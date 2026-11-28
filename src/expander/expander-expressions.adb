@@ -34,9 +34,32 @@ is
 	-- CODE_ARRAY_AGGREGATE.
   INFO_AGG_VAR	: STRING( 1 .. 64 );
   INFO_AGG_LEN	: NATURAL		:= 0;
-  INFO_AGG_CTX	: BOOLEAN		:= FALSE;					--| lot 36 : contrainte applicable
-  CHOIX_EVALUE	: array( 1 .. 8 ) of TREE	:= ( others => TREE_VOID );			--| lot 36 : choix intervalle deja
-												--| evalue pour les bornes (dimension K)
+  INFO_AGG_CTX	: BOOLEAN		:= FALSE;											--| lot 36 : contrainte applicable
+  CHOIX_EVALUE	: array( 1 .. 8 ) of TREE	:= ( others => TREE_VOID );								--| lot 36 : choix intervalle deja
+
+
+
+  function  PREFIXE_ACCES_TABLEAU	( NAME :TREE; IMPLICITE :BOOLEAN := TRUE )	return TREE;
+  procedure CHAMP_EN_TETE		( N :LABEL_TYPE; ARR :TREE; CHAMP :STRING );
+  function  CODE_INFO_ACCES		( ACC_EXP :TREE )				return LABEL_TYPE;
+
+			---------
+  package			ATTRIBUTS
+			---------
+  is
+
+    procedure CODE_ATTRIBUTE		( ATTRIBUTE :TREE );
+
+  end	ATTRIBUTS;
+	---------
+
+  package	body ATTRIBUTS is separate;												--| evalue pour les bornes (dimension K)
+
+
+  procedure CODE_INDEXED		( INDEXED :TREE ) is separate;
+  procedure CODE_RECORD_EQUALITY	( OP_STR :STRING; PRM_1, PRM_2 :TREE; CONTEXT_TYPE :TREE;
+				  A_CELL, B_CELL :STRING := "" )  is separate;
+
 
 				--^^^^^^^^--
   procedure			  CODE_EXP		( EXP :TREE )
@@ -129,7 +152,7 @@ is
 	CODE_SELECTED( NAME_VAL );
 
         elsif  NAME_VAL.TY = DN_ATTRIBUTE  then
-	CODE_ATTRIBUTE( NAME_VAL );
+	ATTRIBUTS.CODE_ATTRIBUTE( NAME_VAL );
 
         elsif  NAME_VAL.TY = DN_FUNCTION_CALL  then
 	CODE_FUNCTION_CALL( NAME_VAL );
@@ -151,8 +174,8 @@ is
 
       elsif  NAME_EXP.TY = DN_INDEXED  then
         CODE_INDEXED( NAME_EXP );									-- LAISSE UNE ADRESSE
-        if  FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME_EXP ) ).TY in CLASS_SCALAR			--| lot 50 : vue pleine (composant prive
-	or else  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME_EXP ) ) )		--| scalaire, c61010a) ; composant d'acces :
+        if  FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME_EXP ) ).TY in CLASS_SCALAR					--| lot 50 : vue pleine (composant prive
+	or else  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME_EXP ) ) )				--| scalaire, c61010a) ; composant d'acces :
         then											--| sa VALEUR (A(I)(J), A(I).all, X := A(I))
 	PUT_LINE( tab & OPER_LOAD_STR( FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME_EXP ) ) ) );
         end if;
@@ -588,780 +611,6 @@ is
 
   end	CODE_ALL;
 	--------
-
-
-				------------
-  procedure			CODE_INDEXED	( INDEXED :TREE )
-  is				------------
-
-    NAME		: TREE	:= D( AS_NAME, INDEXED );
-    DESC_DYN	: LABEL_TYPE	:= 0;						--| option B : /= 0 -> R.A(N), A composant dynamique,
-											--| @descripteur dans la variable __DESC<n>
-
-  begin
-    if  PREFIXE_ACCES_TABLEAU( NAME ) /= TREE_VOID  then					--| Q1b : X(I), X.all(I), F(Y)(I) ...
-      declare										--| bornes et pas lus dans l'en-tete
-        ACC_EXP	: TREE		:= PREFIXE_ACCES_TABLEAU( NAME );
-        ARR	: TREE		:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, ACC_EXP ) );
-        INF	: LABEL_TYPE	:= CODE_INFO_ACCES( ACC_EXP );				-- @donnees en sommet
-        EXP_S	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );
-        EXP	: TREE;
-        NB	: NATURAL		:= 0;
-        K	: NATURAL		:= 0;
-      begin
-        while  not IS_EMPTY( EXP_S )  loop
-	POP( EXP_S, EXP );
-	NB := NB + 1;
-        end loop;
-        EXP_S := LIST( D( AS_EXP_S, INDEXED ) );
-        while  not IS_EMPTY( EXP_S )  loop
-	POP( EXP_S, EXP );
-	K := K + 1;
-	CODE_EXP( EXP );
-	if  CODI.CHECKS_ENABLED  then							-- LRM 4.1.1
-	  PUT_LINE( tab & "DUP" );
-	  CHAMP_EN_TETE( INF, ARR, "FST_" & IMAGE( K ) );
-	  PUT_LINE( tab & "CLT" );
-	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	  PUT_LINE( tab & "DUP" );
-	  CHAMP_EN_TETE( INF, ARR, "LST_" & IMAGE( K ) );
-	  PUT_LINE( tab & "CGT" );
-	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	end if;
-	CHAMP_EN_TETE( INF, ARR, "FST_" & IMAGE( K ) );
-	PUT_LINE( tab & "SUB" );
-	if  K < NB  then
-	  CHAMP_EN_TETE( INF, ARR, "SIZ_" & IMAGE( K ) );				-- pas de la dimension (bits)
-	else
-	  CHAMP_EN_TETE( INF, ARR, "COMP_SIZ" );
-	end if;
-	PUT_LINE( tab & "LI" & tab & "3" );
-	PUT_LINE( tab & "SAR" );								-- bits -> octets
-	PUT_LINE( tab & "MUL" );
-	PUT_LINE( tab & "ADD" );
-        end loop;
-      end;
-      return;
-    end if;
-
-    if  NAME.TY = DN_USED_OBJECT_ID  then
-					----------------------
-					NAME_DN_USED_OBJECT_ID:
-      declare
-        ACCESS_TYPE		: TREE	:= D( SM_EXP_TYPE, NAME );
-      begin
-        while ACCESS_TYPE.TY = DN_PRIVATE or else ACCESS_TYPE.TY = DN_L_PRIVATE loop
-	ACCESS_TYPE := D( SM_TYPE_SPEC, ACCESS_TYPE );
-        end loop;
-
-        if  CODI.EST_ACCES( ACCESS_TYPE )  then
-	declare
-	  DESIG_TYPE	: TREE	:= D( SM_DESIG_TYPE, ACCESS_TYPE );
-	begin
-	  while  DESIG_TYPE.TY = DN_PRIVATE or else DESIG_TYPE.TY = DN_L_PRIVATE  loop
-	    DESIG_TYPE := D( SM_TYPE_SPEC, DESIG_TYPE );
-	  end loop;
-
-	  if  DESIG_TYPE.TY = DN_INCOMPLETE  then
-	    DESIG_TYPE := D( XD_FULL_TYPE_SPEC, DESIG_TYPE );
-	  end if;
-
-        -- Ici DESIG_TYPE doit être T1, donc DN_CONSTRAINED_ARRAY
-	  declare
-	    DESIG_NAME     : TREE := D( XD_SOURCE_NAME, DESIG_TYPE );
-	    TYPE_NAME_STR  : constant STRING := TYPE_INFO_STR( DESIG_TYPE );
-	    TYPE_LVL       : INTEGER := DI( CD_LEVEL, DESIG_TYPE );
-	    INDEX_NUM      : INTEGER := 1;
-	    NB_DIMS        : INTEGER := 0;
-
-			-----
-	    procedure	INDEX	( EXP : TREE )
-	    is		-----
-	    INDEX_NUM_IMG	:constant STRING	:= IMAGE( INDEX_NUM );
-	  begin
-	    CODE_EXP( EXP );
-
-	    -- PILIER CHECKS (E-C) : FST_n <= index <= LST_n (LRM 4.1.1)
-	    if  CODI.CHECKS_ENABLED  then
-	      PUT_LINE( tab & "DUP" );
-	      PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	      REGIONS_PATH( DESIG_NAME );
-	      PUT_LINE( TYPE_NAME_STR & "._FST_" & INDEX_NUM_IMG );
-	      PUT_LINE( tab & "CLT" );
-	      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	      PUT_LINE( tab & "DUP" );
-	      PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	      REGIONS_PATH( DESIG_NAME );
-	      PUT_LINE( TYPE_NAME_STR & "._LST_" & INDEX_NUM_IMG );
-	      PUT_LINE( tab & "CGT" );
-	      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	    end if;
-
-	    PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	    REGIONS_PATH( DESIG_NAME );
-	    PUT_LINE( TYPE_NAME_STR & "._FST_" & INDEX_NUM_IMG );
-
-	    PUT_LINE( tab & "SUB" );
-
-	    PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	    REGIONS_PATH( DESIG_NAME );
-	    if  INDEX_NUM < NB_DIMS  then
-	      PUT_LINE( TYPE_NAME_STR & ".SIZ_" & INDEX_NUM_IMG );
-	    else
-	      PUT_LINE( TYPE_NAME_STR & "._COMP_SIZ" );
-	    end if;
-
-	    if  CODI.STORAGE_UNIT = 8  then
-	      PUT_LINE( tab & "LI" & tab & "3" );
-	      PUT_LINE( tab & "SAR" );									-- bits -> octets : /8 = >>3 (SIZ >= 0)
-	    else
-	      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
-	      PUT_LINE( tab & "DIV" );									-- En STORAGE_UNIT
-	    end if;
-
---	    PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
---	    PUT_LINE( tab & "DIV" );
-	    PUT_LINE( tab & "MUL" );
-	    PUT_LINE( tab & "ADD" );
-
-	  end	INDEX;
-		-----
-	  begin
-	-- Charge la valeur access : @data du tableau désigné.
-	    CODE_EXP( NAME );
-
-	    declare
-	      CNT_SEQ	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );
-	      DUMMY		: TREE;
-	    begin
-	      while  not IS_EMPTY( CNT_SEQ )  loop
-	        POP( CNT_SEQ, DUMMY );
-	      NB_DIMS := NB_DIMS + 1;
-	      end loop;
-	    end;
-
-	    declare
-	      EXP_SEQ : SEQ_TYPE := LIST( D( AS_EXP_S, INDEXED ) );
-	      EXP	    : TREE;
-	    begin
-	      while  not IS_EMPTY( EXP_SEQ )  loop
-	        POP( EXP_SEQ, EXP );
-	        INDEX( EXP );
-	        INDEX_NUM := INDEX_NUM + 1;
-	      end loop;
-	    end;
-
-	    return;
-	  end;
-	end;
-        end if;
-      end				NAME_DN_USED_OBJECT_ID;
-				----------------------
-    end if;
-
-    if  NAME.TY = DN_ALL  then
-					-----------
-					NAME_DN_ALL:
-      declare
-        EXP_TYPE		: TREE		:= D( SM_EXP_TYPE, NAME );
-        EXP_TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, EXP_TYPE );
-        TYPE_NAME_STR	:constant STRING	:= TYPE_INFO_STR( EXP_TYPE );
-        TYPE_LVL		: INTEGER		:= DI( CD_LEVEL, EXP_TYPE );
-        INDEX_NUM		: INTEGER		:= 1;
-        NB_DIMS		: INTEGER		:= 0;
-
-		-----
-        procedure	INDEX	( EXP :TREE )
-        is	-----
-	INDEX_NUM_IMG	:constant STRING	:= IMAGE( INDEX_NUM );
-        begin
-	CODE_EXP( EXP );
-
-	-- PILIER CHECKS (E-C) : FST_n <= index <= LST_n (LRM 4.1.1)
-	if  CODI.CHECKS_ENABLED  then
-	  PUT_LINE( tab & "DUP" );
-	  PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	  REGIONS_PATH( EXP_TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR & "._FST_" & INDEX_NUM_IMG );
-	  PUT_LINE( tab & "CLT" );
-	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	  PUT_LINE( tab & "DUP" );
-	  PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	  REGIONS_PATH( EXP_TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR & "._LST_" & INDEX_NUM_IMG );
-	  PUT_LINE( tab & "CGT" );
-	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	end if;
-
-	PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	REGIONS_PATH( EXP_TYPE_NAME );
-	PUT_LINE( TYPE_NAME_STR & "._FST_" & INDEX_NUM_IMG );
-
-	PUT_LINE( tab & "SUB" );
-
-	PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	REGIONS_PATH( EXP_TYPE_NAME );
-	if  INDEX_NUM < NB_DIMS  then
-	  PUT_LINE( TYPE_NAME_STR & ".SIZ_" & INDEX_NUM_IMG );
-	else
-	  PUT_LINE( TYPE_NAME_STR & "._COMP_SIZ" );
-	end if;
-
-	if  CODI.STORAGE_UNIT = 8  then
-	  PUT_LINE( tab & "LI" & tab & "3" );
-	  PUT_LINE( tab & "SAR" );									-- bits -> octets : /8 = >>3 (SIZ >= 0)
-	else
-	  PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
-	  PUT_LINE( tab & "DIV" );									-- En STORAGE_UNIT
-	end if;
---	PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
---	PUT_LINE( tab & "DIV" );
-	PUT_LINE( tab & "MUL" );
-	PUT_LINE( tab & "ADD" );
-
-        end	INDEX;
-		-----
-
-      begin
-        CODE_OBJECT_ADDRESS( NAME );									-- @data pointee par l'access
-
-        declare
-	CNT_SEQ	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );
-	DUMMY		: TREE;
-        begin
-	while  not IS_EMPTY( CNT_SEQ )  loop
-	  POP( CNT_SEQ, DUMMY );
-	  NB_DIMS := NB_DIMS + 1;
-	end loop;
-        end;
-
-        declare
-	EXP_SEQ	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );
-	EXP		: TREE;
-        begin
-	while  not IS_EMPTY( EXP_SEQ )  loop
-	  POP( EXP_SEQ, EXP );
-	  INDEX( EXP );
-	  INDEX_NUM := INDEX_NUM + 1;
-	end loop;
-        end;
-
-        return;
-      end				NAME_DN_ALL;
-				-----------
-    end if;
-
---    if  NAME.TY = DN_SELECTED  then
---      CODE_SELECTED( NAME, IS_SOURCE=> FALSE );
---      NAME := D( AS_DESIGNATOR, NAME );
---    end if;
-    if  NAME.TY = DN_SELECTED  then
-			--| n 148 (segfaults T2 lot goto : lex, lib_phase, err_phase,
-			--| expressions, declarations, ada_comp -- 12/08) : DOUBLE
-			--| EMPILEMENT de l'@data pour un prefixe NOM ETENDU PKG.ARR(I).
-			--| CODE_SELECTED empilait l'adresse de la table, puis la queue
-			--| commune (ARRAY_DEFN /= DN_COMPONENT_ID) la RE-empilait --
-			--| fuite +1 par reference, resorbee aux frontieres d'instruction
-			--| SAUF quand elle nait dans un bloc de parametres : le calle
-			--| lisait -result__ofs = @table nue, SIq corrompait [table+0]
-			--| en silence et le BLKMOV d'info de CODE_RETURN visait
-			--| [table+8] (petit champ de l'element 1) -- stos sur 0x1.
-			--| Empreinte FINC : deux "LA n, ...ARR_disp" CONSECUTIFS.
-			--| Seul le COMPOSANT (R.A(N)) doit pre-empiler l'adresse --
-			--| meme predicat que la queue commune : DN_COMPONENT_ID.
-      if  D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ).TY = DN_COMPONENT_ID  then
-	CODE_SELECTED( NAME, IS_SOURCE=> FALSE );
-	if  CODI.EST_COMPOSANT_DYNAMIQUE( D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ) )  then
-			--| Option B : CODE_SELECTED a empile l'@descripteur (place du
-			--| composant dans la partie statique) ; on le garde pour les bornes
-			--| (PUT_INFO_DIRECT) et on empile l'@donnees.
-	  DESC_DYN := NEW_LABEL;
-	  PUT_LINE( "VAR __DESC" & LABEL_STR( DESC_DYN ) & ", Q" );
-	  PUT_LINE( tab & "DUP" );
-	  PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", __DESC" & LABEL_STR( DESC_DYN ) );
-	  CODI.DESC_VERS_DONNEES( D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ) );
-	end if;
-      end if;
-      NAME := D( AS_DESIGNATOR, NAME );
-    end if;
-
-    if  NAME.TY = DN_INDEXED  then
-					---------------
-					NAME_DN_INDEXED:
-    declare
-      PREFIX_TYPE	   : TREE := D( SM_EXP_TYPE, NAME );
-      PREFIX_BASE_TYPE : TREE;
-      PREFIX_TYPE_NAME : TREE;
-      TYPE_NAME_STR	   : STRING(1 .. 200);
-      TYPE_NAME_LEN	   : NATURAL := 0;
-      TYPE_LVL	   : INTEGER;
-      INDEX_NUM	   : INTEGER := 1;
-      NB_DIMS	   : INTEGER := 0;
-
-		---------------
-      function	FULL_VIEW_LOCAL ( T : TREE ) return TREE
-      is		---------------
-         R : TREE := T;
-      begin
-         loop
-	  if  R.TY = DN_PRIVATE or else R.TY = DN_L_PRIVATE  then
-	     R := D( SM_TYPE_SPEC, R );
-
-	  elsif  R.TY = DN_INCOMPLETE  then
-	     R := D( XD_FULL_TYPE_SPEC, R );
-
-	  else
-	     return R;
-	  end if;
-         end loop;
-
-      end FULL_VIEW_LOCAL;
-	---------------
-
-		-------------
-      procedure	SET_TYPE_NAME ( S : STRING )
-      is		-------------
-      begin
-       TYPE_NAME_LEN := S'LENGTH;
-       TYPE_NAME_STR(1 .. TYPE_NAME_LEN) := S;
-
-      end SET_TYPE_NAME;
-	-------------
-
-		-----
-      procedure	INDEX ( EXP : TREE )
-      is		-----
-         INDEX_NUM_IMG : constant STRING := IMAGE( INDEX_NUM );
-      begin
-         CODE_EXP( EXP );
-
-         -- PILIER CHECKS (E-C) : FST_n <= index <= LST_n (LRM 4.1.1)
-         if  CODI.CHECKS_ENABLED  then
-	  PUT_LINE( tab & "DUP" );
-	  PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	  REGIONS_PATH( PREFIX_TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR(1 .. TYPE_NAME_LEN) & "._FST_" & INDEX_NUM_IMG );
-	  PUT_LINE( tab & "CLT" );
-	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	  PUT_LINE( tab & "DUP" );
-	  PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	  REGIONS_PATH( PREFIX_TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR(1 .. TYPE_NAME_LEN) & "._LST_" & INDEX_NUM_IMG );
-	  PUT_LINE( tab & "CGT" );
-	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-         end if;
-
-         PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-         REGIONS_PATH( PREFIX_TYPE_NAME );
-         PUT_LINE( TYPE_NAME_STR(1 .. TYPE_NAME_LEN) & "._FST_" & INDEX_NUM_IMG );
-
-         PUT_LINE( tab & "SUB" );
-
-         PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-         REGIONS_PATH( PREFIX_TYPE_NAME );
-
-         if  INDEX_NUM < NB_DIMS  then
-	  PUT_LINE( TYPE_NAME_STR(1 .. TYPE_NAME_LEN) & ".SIZ_" & INDEX_NUM_IMG );
-         else
-	  PUT_LINE( TYPE_NAME_STR(1 .. TYPE_NAME_LEN) & "._COMP_SIZ" );
-         end if;
-
-        if  CODI.STORAGE_UNIT = 8  then
-	PUT_LINE( tab & "LI" & tab & "3" );
-	PUT_LINE( tab & "SAR" );									-- bits -> octets : /8 = >>3 (SIZ >= 0)
-        else
-	PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
-	PUT_LINE( tab & "DIV" );									-- En STORAGE_UNIT
-        end if;
---        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
---        PUT_LINE( tab & "DIV" );
-        PUT_LINE( tab & "MUL" );
-        PUT_LINE( tab & "ADD" );
-
-      end INDEX;
-
-    begin
-      PREFIX_TYPE := FULL_VIEW_LOCAL( PREFIX_TYPE );
-
-      if  PREFIX_TYPE.TY = DN_CONSTRAINED_ARRAY  then
-         PREFIX_BASE_TYPE := D( SM_BASE_TYPE, PREFIX_TYPE );
-      else
-         PREFIX_BASE_TYPE := PREFIX_TYPE;
-      end if;
-
-      PREFIX_TYPE_NAME := D( XD_SOURCE_NAME, PREFIX_TYPE );
-      TYPE_LVL	   := DI( CD_LEVEL, PREFIX_TYPE );
-
-      SET_TYPE_NAME( TYPE_INFO_STR( PREFIX_TYPE ) );
-
-      --  Calcule l'adresse de X2(1), c'est-à-dire l'adresse de début
-      --  du tableau composant T2.
-      CODE_INDEXED( NAME );
-
-      declare
-         CNT_SEQ : SEQ_TYPE := LIST( D( AS_EXP_S, INDEXED ) );
-         DUMMY   : TREE;
-      begin
-         while  not IS_EMPTY( CNT_SEQ )  loop
-	  POP( CNT_SEQ, DUMMY );
-	  NB_DIMS := NB_DIMS + 1;
-         end loop;
-      end;
-
-      declare
-         EXP_SEQ : SEQ_TYPE := LIST( D( AS_EXP_S, INDEXED ) );
-         EXP     : TREE;
-      begin
-        while  not IS_EMPTY( EXP_SEQ )  loop
-	POP( EXP_SEQ, EXP );
-	INDEX( EXP );
-	INDEX_NUM := INDEX_NUM + 1;
-        end loop;
-      end;
-
-        return;
-      end				NAME_DN_INDEXED;
-				---------------
-    end if;
-
-    if  NAME.TY = DN_FUNCTION_CALL  then
-      -- Indexation directe du resultat d'une fonction tableau :
-      -- TOKEN( TOKEN'FIRST ), function TOKEN return STRING (IDL.READ_GRMR).
-      -- Forme RESOLUE par le semantiseur (assoc_s vide, SM_DEFN=FUNCTION_ID),
-      -- pas un reliquat d'ambiguite appel/indexation.
-      -- Modele : CODE_EXP(appel) laisse @doublet anonyme (PREPARE_ARRAY_RESULT_PLACE) ;
-      -- bornes runtime dans <anon>_info (_FST_1/_LST_1/_COMP_SIZ, 1-dim, dette D6).
-      declare
-        ANON      :constant STRING := ANONYMOUS_NAME_AT( NAME );   -- MEME nom que PREPARE_ARRAY_RESULT_PLACE
-        LVL_STR   :constant STRING := IMAGE( CODI.CUR_LEVEL );
-        INDEX_NUM : INTEGER := 1;
-        NB_DIMS   : INTEGER := 0;
-
-        RES_TYPE  : TREE    := D( SM_EXP_TYPE, NAME );
-
-        procedure CHAMP_INFO ( NOM :STRING ) is						--| lot 35 : [info + offset NOM du type
-        begin										--| du resultat], info lue par le doublet
-	PUT( tab & "LID " & LVL_STR & ", " & ANON & "_inf, " );
-	REGIONS_PATH( D( XD_SOURCE_NAME, RES_TYPE ) );
-	PUT_LINE( TYPE_INFO_STR( RES_TYPE ) & "." & NOM );
-        end CHAMP_INFO;
-
-        procedure INDEX ( EXP :TREE ) is
-	INDEX_NUM_IMG :constant STRING := IMAGE( INDEX_NUM );
-        begin
-	CODE_EXP( EXP );
-	-- PILIER CHECKS (E-C) : FST_1 <= index <= LST_1 (LRM 4.1.1)
-	if  CODI.CHECKS_ENABLED  then
-	  PUT_LINE( tab & "DUP" );
-	  CHAMP_INFO( "FST_" & INDEX_NUM_IMG );
-	  PUT_LINE( tab & "CLT" );
-	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	  PUT_LINE( tab & "DUP" );
-	  CHAMP_INFO( "LST_" & INDEX_NUM_IMG );
-	  PUT_LINE( tab & "CGT" );
-	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	end if;
-
-	CHAMP_INFO( "FST_" & INDEX_NUM_IMG );
-	PUT_LINE( tab & "SUB" );
-	if  INDEX_NUM < NB_DIMS  then							--| lot 35 : pas de la dimension =
-	  CHAMP_INFO( "SIZ_" & INDEX_NUM_IMG );						--| taille d'une tranche
-	else
-	  CHAMP_INFO( "COMP_SIZ" );
-	end if;
-
-	if  CODI.STORAGE_UNIT = 8  then
-	  PUT_LINE( tab & "LI" & tab & "3" );
-	  PUT_LINE( tab & "SAR" );									-- bits -> octets : /8 = >>3 (SIZ >= 0)
-	else
-	  PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
-	  PUT_LINE( tab & "DIV" );									-- En STORAGE_UNIT
-	end if;
-
---	PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
---	PUT_LINE( tab & "DIV" );
-	PUT_LINE( tab & "MUL" );
-	PUT_LINE( tab & "ADD" );
-        end INDEX;
-
-      begin
-        CODE_EXP( NAME );			 -- appel : laisse @doublet anonyme
-        PUT_LINE( "VAR" & tab & ANON & "_inf, Q" );						--| lot 35 : info du doublet
-        PUT_LINE( tab & "DUP" );
-        PUT_LINE( tab & "LA  ,  8" );
-        PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_inf" );
-        PUT_LINE( tab & "LA" );		 -- @doublet -> data_ptr (pilier 3.7)
-
-        declare
-	CNT_SEQ : SEQ_TYPE := LIST( D( AS_EXP_S, INDEXED ) );
-	DUMMY   : TREE;
-        begin
-	while  not IS_EMPTY( CNT_SEQ )  loop
-	  POP( CNT_SEQ, DUMMY );
-	  NB_DIMS := NB_DIMS + 1;
-	end loop;
-        end;
-
-
-        declare
-	EXP_SEQ : SEQ_TYPE := LIST( D( AS_EXP_S, INDEXED ) );
-	EXP     : TREE;
-        begin
-	while  not IS_EMPTY( EXP_SEQ )  loop
-	  POP( EXP_SEQ, EXP );
-	  INDEX( EXP );
-	  INDEX_NUM := INDEX_NUM + 1;
-	end loop;
-        end;
-
-        return;
-      end;
-    end if;
-
-
-    declare
-      ARRAY_DEFN		: TREE			:= D( SM_DEFN, NAME );
-      EXP_TYPE		: TREE			:= D( SM_EXP_TYPE, NAME );
-      EXP_TYPE_NAME		: TREE			:= D( XD_SOURCE_NAME, EXP_TYPE );
-      ARRAY_NAME		:constant STRING		:= PRINT_NAME( D( LX_SYMREP, NAME ) );
-      TYPE_NAME_STR		:constant STRING		:= TYPE_INFO_STR( EXP_TYPE );
-      ARRAY_LVL		: INTEGER			:= 0;
-      TYPE_LVL		: INTEGER			:= DI( CD_LEVEL, EXP_TYPE );
-      INDEX_NUM		: INTEGER			:= 1;
-      NB_DIMS		: INTEGER			:= 0;
-      IS_PARAM		: BOOLEAN			:= FALSE;
-      USE_TYPE_INFO_DIRECT	: BOOLEAN			:= FALSE;
-      IS_ANON_COMP		:constant BOOLEAN		:= ARRAY_DEFN.TY = DN_COMPONENT_ID
-					and then  D( SM_TYPE_SPEC, EXP_TYPE_NAME ) /= EXP_TYPE;
-
-		---------------
-      procedure	PUT_INFO_DIRECT	( FIELD :STRING;  EOL :BOOLEAN := TRUE )
-      is		---------------
-      -- Reference "type info direct" du cas R.A(N) (ARRAY_DEFN = DN_COMPONENT_ID).
-      -- Composant de sous-type tableau ANONYME : XD_SOURCE_NAME remonte au type
-      -- de base (STANDARD._STRING), dont le patron NON contraint n'a ni _FST_n
-      -- ni _COMP_SIZ (et que l'ancien " namespace _STRING" du record polluait
-      -- en fasmg) -> viser le bloc LOCAL _<comp>__type emis dans le namespace
-      -- du record par CODE_RECORD_TYPE_DECL ; REGIONS_PATH d'un DN_COMPONENT_ID
-      -- fournit le prefixe ..._<RECORD>. (meme idiome que le LIVA de
-      -- CODE_SELECTED).  Type/sous-type NOMME : chemin historique inchange.
-      begin
-	if  DESC_DYN /= 0  then								--| option B : bornes dans le descripteur de l'objet
-	  PUT( tab & "LID" & tab & IMAGE( CODI.CUR_LEVEL ) & ", __DESC" & LABEL_STR( DESC_DYN ) & "," );
-	  if     FIELD = "._FST_1"     then  PUT( INTEGER'IMAGE( CODI.DESC_FST_1 ) );
-	  elsif  FIELD = "._LST_1"     then  PUT( INTEGER'IMAGE( CODI.DESC_LST_1 ) );
-	  elsif  FIELD = "._COMP_SIZ"  then  PUT( INTEGER'IMAGE( CODI.DESC_COMP_SIZ ) );
-	  else   TROU( "CODE_INDEXED composant dynamique : champ " & FIELD );
-	  end if;
-	  if  EOL  then  NEW_LINE;  end if;
-	  return;
-	end if;
-
-	PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
-	if  IS_ANON_COMP  then
-	  REGIONS_PATH( ARRAY_DEFN );
-	  PUT( '_' & PRINT_NAME( D( LX_SYMREP, ARRAY_DEFN ) ) & "__type" & FIELD );
-	else
-	  REGIONS_PATH( EXP_TYPE_NAME );
-	  PUT( TYPE_NAME_STR & FIELD );
-	end if;
-	if  EOL  then  NEW_LINE;  end if;
-
-      end	PUT_INFO_DIRECT;
-	---------------
-
-		-----
-      procedure	INDEX	( EXP :TREE )
-      is		-----
-
-        INDEX_NUM_IMG	:constant STRING	:= IMAGE( INDEX_NUM );
-        LVL_IMG		:constant STRING	:= IMAGE( ARRAY_LVL );
-
-      begin
-        CODE_EXP( EXP );
-
-        -- PILIER CHECKS (E-C) : FST_n <= index <= LST_n (LRM 4.1.1),
-        -- bornes chargees par la MEME sequence que le calcul d'offset
-        -- ci-dessous, sous-cas par sous-cas.
-        if  CODI.CHECKS_ENABLED  then
-	PUT_LINE( tab & "DUP" );
-
-	if  IS_PARAM  then
-	  PUT_LINE( tab & "LVA" & tab &	LVL_IMG & ", -" & ARRAY_NAME & "_ofs" );
-	  PUT_LINE( tab & "LIA" & tab & ", 0, " & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	  PUT( tab & "LD" & tab & ", " );
-	  REGIONS_PATH( EXP_TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR & ".FST_" & INDEX_NUM_IMG );
-
-	elsif  USE_TYPE_INFO_DIRECT  then
-	  PUT_INFO_DIRECT( "._FST_" & INDEX_NUM_IMG );
-
-	else
-	  PUT( tab & "LID" & tab & LVL_IMG & ", " );
-	  REGIONS_PATH( ARRAY_DEFN );
-	  PUT( ARRAY_NAME & "__u" & ", " );
-	  REGIONS_PATH( EXP_TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR & ".FST_" & INDEX_NUM_IMG );
-
-	end if;
-	PUT_LINE( tab & "CLT" );
-	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-
-	PUT_LINE( tab & "DUP" );
-
-	if  IS_PARAM  then
-	  PUT_LINE( tab & "LVA" & tab & LVL_IMG & ", -" & ARRAY_NAME & "_ofs" );
-	  PUT_LINE( tab & "LIA" & tab & ", 0, " & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	  PUT( tab & "LD" & tab & ", " );
-	  REGIONS_PATH( EXP_TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR & ".LST_" & INDEX_NUM_IMG );
-
-	elsif  USE_TYPE_INFO_DIRECT  then
-	  PUT_INFO_DIRECT( "._LST_" & INDEX_NUM_IMG );
-
-	else
-	  PUT( tab & "LID" & tab & LVL_IMG & ", " );
-	  REGIONS_PATH( ARRAY_DEFN );
-	  PUT( ARRAY_NAME & "__u" );
-	  PUT( ", " );
-	  REGIONS_PATH( EXP_TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR & ".LST_" & INDEX_NUM_IMG );
-
-	end if;
-	PUT_LINE( tab & "CGT" );
-	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-        end if;
-
-        -- Charger FST_n depuis useinfo
-        if  IS_PARAM  then
-
-	PUT_LINE( tab & "LVA" & tab & LVL_IMG & ", -" & ARRAY_NAME & "_ofs" );
-	PUT_LINE( tab & "LIA" & tab & ", 0, " & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	PUT( tab & "LD" & tab & ", " );
-	REGIONS_PATH( EXP_TYPE_NAME );
-	PUT( TYPE_NAME_STR & ".FST_" & INDEX_NUM_IMG );
-
-        elsif  USE_TYPE_INFO_DIRECT  then
-	PUT_INFO_DIRECT( "._FST_" & INDEX_NUM_IMG, EOL => FALSE );
-
-        else
-	PUT( tab & "LID" & tab & LVL_IMG & ", " );
-	REGIONS_PATH( ARRAY_DEFN );
-	PUT( ARRAY_NAME & "__u" );
-	PUT( ", " );
-	REGIONS_PATH( EXP_TYPE_NAME );
-	PUT( TYPE_NAME_STR & ".FST_" & INDEX_NUM_IMG );
-
-        end if;
-
-        if  CODI.DEBUG  then PUT( tab50 & "; (index - FST_" & INDEX_NUM_IMG & ") * SIZ_" & INDEX_NUM_IMG ); end if;
-        NEW_LINE;
-        PUT_LINE( tab & "SUB" );
-
-        -- Charger COMP_SIZ depuis useinfo
-        if  IS_PARAM  then
-	PUT_LINE( tab & "LVA" & tab & LVL_IMG & ", -" & ARRAY_NAME & "_ofs" );
-	PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	PUT( tab & "LD" & tab & ", " );
-	REGIONS_PATH( EXP_TYPE_NAME );
-	if  INDEX_NUM < NB_DIMS  then
-	  PUT_LINE( TYPE_NAME_STR & ".SIZ_" & INDEX_NUM_IMG );		-- En bits
-	else
-	  PUT_LINE( TYPE_NAME_STR & ".COMP_SIZ" );			-- En bits
-	end if;
-
-        elsif  USE_TYPE_INFO_DIRECT  then
-	if  INDEX_NUM < NB_DIMS  then
-	  PUT_INFO_DIRECT( ".SIZ_" & INDEX_NUM_IMG );			-- En bits
-	else
-	  PUT_INFO_DIRECT( "._COMP_SIZ" );				-- En bits
-	end if;
-
-        else
-	PUT( tab & "LID" & tab & LVL_IMG & ", " );
-	REGIONS_PATH( ARRAY_DEFN );
-	PUT( ARRAY_NAME & "__u" );
-	PUT( ", " );
-	REGIONS_PATH( EXP_TYPE_NAME );
-	if  INDEX_NUM < NB_DIMS  then
-	  PUT_LINE( TYPE_NAME_STR & ".SIZ_" & INDEX_NUM_IMG );		-- En bits
-	else
-	  PUT_LINE( TYPE_NAME_STR & ".COMP_SIZ" );			-- En bits
-	end if;
-
-        end if;
-
-        if  CODI.STORAGE_UNIT = 8  then
-	PUT_LINE( tab & "LI" & tab & "3" );
-	PUT_LINE( tab & "SAR" );									-- bits -> octets : /8 = >>3 (SIZ >= 0)
-        else
-	PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
-	PUT_LINE( tab & "DIV" );									-- En STORAGE_UNIT
-        end if;
---        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
---        PUT_LINE( tab & "DIV" );									-- En STORAGE_UNIT
-        PUT_LINE( tab & "MUL" );
-        PUT( tab & "ADD" );
-        if  CODI.DEBUG  then PUT( tab50 & "; add offset to start address" ); end if;
-        NEW_LINE;
-
-      end INDEX;
-	-----
-
-    begin
-      if ARRAY_DEFN.TY /= DN_COMPONENT_ID  then
-
-        ARRAY_LVL := DI( CD_LEVEL, ARRAY_DEFN );
-
-        if  ARRAY_DEFN.TY in CLASS_PARAM_NAME  then
-	-- Parametre composite : charger ptr_data via le doublet
-	IS_PARAM := TRUE;
-	PUT_LINE( tab & "LVA" & tab & IMAGE( ARRAY_LVL ) & ", -" & ARRAY_NAME & "_ofs" );
-	PUT(  tab & "LIA" & tab & ", , 0" );
-
-        else
-	-- Variable locale : acces direct a _disp dans le frame
-	PUT(  tab & "LA" & tab & INTEGER'IMAGE( ARRAY_LVL ) & ", " );
-	REGIONS_PATH( ARRAY_DEFN );
-	PUT( ARRAY_NAME & "_disp" );	      end if;
-        if  CODI.DEBUG  then PUT( tab50 & "; array data start address on stack" ); end if;
-        NEW_LINE;
-
-      else
-
-        if CODI.DEBUG then
-	PUT_LINE( "; EXPRESSIONS.CODE_INDEXED adresse component id" );
-        end if;
-        -- Cas R.A(N) : l'adresse de R.A a deja ete empilee par CODE_SELECTED.
-        -- Il n'y a pas de A__u objet ; les infos viennent du type TABLE.
-        USE_TYPE_INFO_DIRECT := TRUE;
-
-      end if;
-
-      declare
-        CNT_SEQ	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );
-        DUMMY	: TREE;
-      begin
-        while  not IS_EMPTY( CNT_SEQ )  loop
-	POP( CNT_SEQ, DUMMY );
-	NB_DIMS := NB_DIMS + 1;
-        end loop;
-      end;
-
-      declare
-        EXP_SEQ	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );
-        EXP	: TREE;
-      begin
-        while  not IS_EMPTY( EXP_SEQ )  loop
-	POP( EXP_SEQ, EXP );
-	INDEX( EXP );
-	INDEX_NUM := INDEX_NUM + 1;
-        end loop;
-      end;
-
-    end;
-  end	CODE_INDEXED;
-	------------
 
 
 		--------------
@@ -2479,1829 +1728,6 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
   end	IS_GENERIC_FORMAL_SUBPROGRAM;
 	----------------------------
-
-
-		-----------------
-    function	IS_BASE_ATTRIBUTE		( A : TREE )	return BOOLEAN
-    is		-----------------
-    begin
-      if  A.TY = DN_ATTRIBUTE  then
-        declare
-	A_NAME	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, A ) ) );
-        begin
-	return  A_NAME = "BASE";
-        end;
-      end if;
-
-      return FALSE;
-
-    end	IS_BASE_ATTRIBUTE;
-	-----------------
-
-		----------------------
-    function	NORMALIZED_PREFIX_NAME	( RAW_PREFIX :TREE )	return TREE
-    is		----------------------
-    begin
-      if  IS_BASE_ATTRIBUTE( RAW_PREFIX )  then
-        return  LAST_OF_SELECTED( D( AS_NAME, RAW_PREFIX ) );
-      else
-        return  LAST_OF_SELECTED( RAW_PREFIX );
-      end if;
-
-    end	NORMALIZED_PREFIX_NAME;
-	----------------------
-
-
-		---------------
-    function	PREFIX_NAME_STR	( PREFIX_NAME :TREE )	return STRING
-    is		---------------
-	-- Dette D10 : prefixe non nomme (appel de fonction, indexe, tranche)
-	-- -- pas de LX_SYMREP. Chaine vide : les branches nominales de
-	-- CODE_ATTRIBUTE ne sont jamais prises pour ces prefixes (interception
-	-- en tete du begin), mais l'ELABORATION ne doit plus tuer l'entree.
-    begin
-      if  PREFIX_NAME.TY = DN_FUNCTION_CALL
-       or else  PREFIX_NAME.TY = DN_INDEXED
-       or else  PREFIX_NAME.TY = DN_SLICE
-       or else  PREFIX_NAME.TY = DN_ALL							--| Q1b : X.all'LENGTH
-      then
-        return "";
-      else
-        return  PRINT_NAME( D( LX_SYMREP, PREFIX_NAME ) );
-      end if;
-
-    end	PREFIX_NAME_STR;
-	---------------
-
-
-		------------
-    function	DEFN_OU_VIDE	( N :TREE )	return TREE
-    is		------------
-	-- Q1b : un prefixe X.all (DN_ALL) n'a pas de SM_DEFN.
-    begin
-      if  N.TY in CLASS_DESIGNATOR  then
-        return D( SM_DEFN, N );
-      end if;
-      return TREE_VOID;
-    end	DEFN_OU_VIDE;
-	------------
-
-				--------------
-  procedure			CODE_ATTRIBUTE		( ATTRIBUTE :TREE )
-  is				--------------
-
-    RAW_PREFIX		: TREE		:= D( AS_NAME, ATTRIBUTE );
-    CHN_ATTR_NAME		: constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, ATTRIBUTE ) ) );
-
-    PREFIX_NAME		: TREE		:= NORMALIZED_PREFIX_NAME( RAW_PREFIX );
-    PREFIX_HAS_BASE		: BOOLEAN		:= IS_BASE_ATTRIBUTE( RAW_PREFIX );
-    CHN_PREFIX		:constant STRING	:= PREFIX_NAME_STR( PREFIX_NAME );
-    subtype CHN_STD		is STRING( 1 .. CHN_ATTR_NAME'LENGTH );
-    CHN_ATTR		: CHN_STD		:= CHN_ATTR_NAME;						-- NORMALISER EN STRING A FIRST=1
-
-		----------------
-    function	PREFIX_TYPE_SPEC	return TREE
-    is		----------------
-      PREFIX_DEFN : TREE := D( SM_DEFN, PREFIX_NAME );
-      TYPE_SPEC   : TREE := TREE_VOID;
-    begin
-      if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
-        TYPE_SPEC := D( SM_TYPE_SPEC, PREFIX_DEFN );
-
-      elsif  PREFIX_DEFN.TY in CLASS_OBJECT_NAME  then
-        TYPE_SPEC := D( SM_OBJ_TYPE, PREFIX_DEFN );
-
-      else
-        return  TREE_VOID;
-      end if;
-
-      if  TYPE_SPEC /= TREE_VOID  then
-        if  TYPE_SPEC.TY = DN_PRIVATE  or else  TYPE_SPEC.TY = DN_L_PRIVATE  then
-	TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-        end if;
-
-        if  PREFIX_HAS_BASE  then
-	case  TYPE_SPEC.TY  is
-	  when DN_INTEGER
-	     | DN_ENUMERATION
-	     | DN_FLOAT
-	     | DN_FIXED
-	     | DN_CONSTRAINED_ARRAY
-	     | DN_CONSTRAINED_RECORD
-	     | DN_CONSTRAINED_ACCESS =>
-	    TYPE_SPEC := D( SM_BASE_TYPE, TYPE_SPEC );
-
-	  when others =>
-	    null;							-- INTENTIONNEL : type sans vue de base a
-								-- normaliser, TYPE_SPEC reste tel quel.
-	end case;
-        end if;
-      end if;
-
-      return  TYPE_SPEC;
-
-    end	PREFIX_TYPE_SPEC;
-	----------------
-
-		----------
-    function	FLOAT_BITS	return INTEGER
-    is		----------
-      T : TREE := PREFIX_TYPE_SPEC;
-    begin
-      if T /= TREE_VOID and then T.TY = DN_FLOAT then
-
-        if  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) )  then
-	-- Type formel digits <> d'un corps generique PARTAGE : tout
-	-- actuel flottant est represente en double a l'execution
-	-- (conventions TLALOC -- FLOAT et LONG_FLOAT tous deux en
-	-- double ; CVTIF / FMUL 64 bits dans le corps).  Les
-	-- attributs MACHINE_* decrivent la representation machine :
-	-- famille 64 (53 / 1024 / -1021), meme regle "valeur
-	-- machine" que la branche 'DIGITS pour un formel non resolu.
-	-- Temoin : FLOAT_IO(LONG_FLOAT).GET -- P=24 arrondissait
-	-- 1.0E38 a 24 bits et refusait 1.0E308 (EMAX 128).
-	  return 64;
-        end if;
-
-        if DI( CD_IMPL_SIZE, T ) <= 32 then
-	return 32;
-        else
-	return 64;
-        end if;
-      end if;
-
-      return 64;
-
-    end	FLOAT_BITS;
-	----------
-
-    procedure PUSH_INT ( I : INTEGER )
-    is
-    begin
-      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( I ) );
-    end PUSH_INT;
-
-		------------------
-    procedure	PUSH_FLOAT_LITERAL  ( S : STRING )
-    is		------------------
-    begin
-      PUT_LINE( tab & "LIF" & tab & S );
-
-    end	PUSH_FLOAT_LITERAL;
-	------------------
-
-		---------
-    function	FIXED_AFT		( FIXED_SPEC : TREE )	return INTEGER
-    is		---------
-
-	-- F-4a -- RM 14.3.8 : AFT = plus petit N >= 1 tel que
-	-- 10**N * DELTA >= 1. Avec DELTA = Na/Da : 10**N * Na >= Da.
-	-- Valeurs VRAIES, calculees de l'ACTUEL -- pas le 3 de sem-3.
-
-      ACCURACY	: TREE		:= D( SM_ACCURACY, FIXED_SPEC );
-      NA  : LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, ACCURACY ) ) );
-      DA  : LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, ACCURACY ) ) );
-      P		: LONG_INTEGER	:= 10 * NA;
-      N		: INTEGER := 1;
-    begin
-      while  P < DA  loop
-        P := P * 10;
-        N := N + 1;
-      end loop;
-      return N;
-
-    end	FIXED_AFT;
-	---------
-
-		----------
-    function	FIXED_FORE	( FIXED_SPEC : TREE )	return INTEGER
-    is		----------
-
-	-- F-4a -- RM 14.3.8 : FORE = nombre de chiffres de la partie
-	-- entiere de la plus grande borne en valeur absolue, PLUS UN
-	-- (signe ou espace) ; minimum 2, garanti par N >= 1 ci-dessous.
-	-- Bornes lues sur SM_RANGE du spec RESOLU : pour un actuel
-	-- sous-type contraint, c'est bien le FORE de la contrainte.
-
-      R	: TREE		:= D( SM_RANGE, FIXED_SPEC );
-      FN  : LONG_INTEGER	:= abs LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, D( SM_VALUE, D( AS_EXP1, R ) ) ) ) );
-      FD  : LONG_INTEGER	:=     LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, D( SM_VALUE, D( AS_EXP1, R ) ) ) ) );
-      LN  : LONG_INTEGER	:= abs LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, D( SM_VALUE, D( AS_EXP2, R ) ) ) ) );
-      LD  : LONG_INTEGER	:=     LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, D( SM_VALUE, D( AS_EXP2, R ) ) ) ) );
-      M		: LONG_INTEGER;
-      N		: INTEGER := 1;
-    begin
-      FN := FN / FD;										-- partie entiere de |FST|
-      LN := LN / LD;										-- partie entiere de |LST|
-      if  FN > LN  then M := FN;  else M := LN;  end if;							-- pas de 'MAX : hote Ada 83
-      while  M >= 10  loop
-        M := M / 10;
-        N := N + 1;
-      end loop;
-      return N + 1;
-
-    end	FIXED_FORE;
-	----------
-
-		---------------------
-    procedure	CODE_FOLDED_ATTRIBUTE
-    is		---------------------
-	-- Attribut PLIE par sem (dump F-1) : SM_VALUE porte la valeur,
-	-- SM_EXP_TYPE le type du CONTEXTE. Emettre le litteral, rien d'autre.
-	-- Regle post-'DIGITS : exactement UNE valeur emise, sinon ANOMALIE.
-      VAL		: TREE	:= D( SM_VALUE,    ATTRIBUTE );
-      EXP_TYPE	: TREE	:= D( SM_EXP_TYPE, ATTRIBUTE );
-    begin
-      if  VAL = TREE_VOID  then
-	-- Noeud PARTAGE de spec generique : sem ne peut pas plier par
-	-- instance. A l'instanciation, resoudre le formel vers l'ACTUEL
-	-- (table F-4a) et calculer statiquement. Valeurs VRAIES (RM
-	-- 14.3.8), a la difference du pliage sem-3 (3 en dur) -- deux
-	-- chemins, deux verites : CONSIGNE, argument pour corriger sem-3.
-        if  CODI.IN_GENERIC_INSTANTIATION  then
-
-	PUT_LINE( "; F4A GET  cle=" & PRINT_NAME( D( LX_SYMREP, PREFIX_NAME ) )
-		  & "  ty=" & NODE_NAME'IMAGE( D( LX_SYMREP, PREFIX_NAME ).TY ) );
-
-	declare
-	  ACTUAL  : TREE	:= CODI.GENERIC_ACTUAL_TYPE_OF( PRINT_NAME( D( LX_SYMREP, PREFIX_NAME ) ) );
-	begin
-	  if  ACTUAL /= TREE_VOID  and then  ACTUAL.TY = DN_FIXED  then
-	    if	 CHN_ATTR( 1 ) = 'A'  and then  CHN_ATTR( 2 ) = 'F'  then	-- AFT
-	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_AFT( ACTUAL ) ) );
-	      return;
-	    elsif  CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'O'  then	-- FORE
-	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_FORE( ACTUAL ) ) );
-	      return;
-	    end if;
-	    -- DELTA/SMALL de formel en instanciation : pas encore vus en
-	    -- contexte reel -- l'ANOMALIE ci-dessous les revelera.
-	  end if;
-	end;
-        end if;
-        PUT_LINE( "; ANOMALIE CODE_ATTRIBUTE : " & CHN_ATTR & " non plie par sem"
-		& " ( instanciation = " & BOOLEAN'IMAGE( CODI.IN_GENERIC_INSTANTIATION )
-		& ", actuel trouve = " & BOOLEAN'IMAGE(
-		CODI.GENERIC_ACTUAL_TYPE_OF( PRINT_NAME( D( LX_SYMREP, PREFIX_NAME ) ) ) /= TREE_VOID ) & " )" );
-        raise PROGRAM_ERROR;
-      end if;
-
-      if  VAL.PT = HI  then										-- entier plie (AFT, FORE)
-        PUT_LINE( tab & "LI" & tab & IMAGE( NATURAL( VAL.ABSS ) ) );
-
-      elsif  EXP_TYPE /= TREE_VOID  and then  EXP_TYPE.TY = DN_FIXED  then					-- rationnel, contexte fixed
-        CODE_STATIC_FIXED_VALUE( VAL, EXP_TYPE );
-
-      elsif  EXP_TYPE /= TREE_VOID  and then  ( EXP_TYPE.TY = DN_FLOAT  or else  EXP_TYPE.TY = DN_UNIVERSAL_REAL )  then	-- rationnel, contexte FLOTTANT ou universel
-	--| lot 45 : contexte universal_real (T'SMALL /= 2.0), code en flottant comme toute
-	--| expression universal_real ; levait PROGRAM_ERROR (contexte non traite).
-	-- A83041C : FLT := D'DELTA -- l'attribut fixed consomme en flottant.
-	-- Meme idiome que CODE_SMALL (rationnel -> LONG_FLOAT -> LIF).
-        declare
-	NV	: LONG_FLOAT	:= LONG_FLOAT( LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, VAL ) ) ) );
-	DV	: LONG_FLOAT	:= LONG_FLOAT( LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, VAL ) ) ) );
-	package LF_IO	is new FLOAT_IO( LONG_FLOAT );
-        begin
-	PUT( tab & "LIF" & tab ); LF_IO.PUT( NV / DV ); NEW_LINE;
-        end;
-
-      else
-        PUT_LINE( "; ANOMALIE CODE_ATTRIBUTE : " & CHN_ATTR & " contexte non traite" );
-        raise PROGRAM_ERROR;
-      end if;
-
-    end	CODE_FOLDED_ATTRIBUTE;
-	---------------------
-
-		-----------------
-    procedure	CODE_FLOAT_DIGITS
-    is		-----------------
-    begin
-      if FLOAT_BITS <= 32 then
-        PUSH_INT( 6 );
-      else
-        PUSH_INT( 15 );
-      end if;
-    end	CODE_FLOAT_DIGITS;
-	-----------------
-
-		-------------------
-    procedure	CODE_FLOAT_MANTISSA
-    is		-------------------
-    begin
-      if FLOAT_BITS <= 32 then
-        PUSH_INT( 24 );
-      else
-        PUSH_INT( 53 );
-      end if;
-    end	CODE_FLOAT_MANTISSA;
-	-------------------
-
-		------------------
-    procedure	CODE_FLOAT_EPSILON
-    is		------------------
-    begin
-      if FLOAT_BITS <= 32 then
-        PUSH_FLOAT_LITERAL( "1.1920928955078125E-7" );
-      else
-        PUSH_FLOAT_LITERAL( "2.2204460492503131E-16" );
-      end if;
-    end	CODE_FLOAT_EPSILON;
-	------------------
-
-		---------------
-    procedure	CODE_FLOAT_EMAX
-    is		---------------
-    begin
-      if FLOAT_BITS <= 32 then
-        PUSH_INT( 128 );
-      else
-        PUSH_INT( 1024 );
-      end if;
-    end	CODE_FLOAT_EMAX;
-	---------------
-
-		---------------
-    procedure	CODE_FLOAT_EMIN
-    is		---------------
-    begin
-      if FLOAT_BITS <= 32 then
-        PUSH_INT( -125 );
-      else
-        PUSH_INT( -1021 );
-      end if;
-    end	CODE_FLOAT_EMIN;
-	---------------
-
-		----------------
-    procedure	CODE_FLOAT_SMALL
-    is		----------------
-    begin
-      if FLOAT_BITS <= 32 then
-        PUSH_FLOAT_LITERAL( "1.1754943508222875E-38" );
-      else
-        PUSH_FLOAT_LITERAL( "2.2250738585072014E-308" );
-      end if;
-    end	CODE_FLOAT_SMALL;
-	----------------
-
-		----------------
-    procedure	CODE_FLOAT_LARGE
-    is		----------------
-    begin
-      if FLOAT_BITS <= 32 then
-        PUSH_FLOAT_LITERAL( "3.4028234663852886E38" );
-      else
-        PUSH_FLOAT_LITERAL( "1.7976931348623157E308" );
-      end if;
-    end	CODE_FLOAT_LARGE;
-	----------------
-
-		---------------
-    function	FORMEL_FLOTTANT	return TREE
-    is		---------------						--| prefixe : formel DIGITS <> d'un corps generique
-      PREFIX_DEFN	: TREE	:= D( SM_DEFN, PREFIX_NAME );			--| PARTAGE (T ou T'BASE) -> sa specification
-      T		: TREE;
-    begin
-      if  not CODI.IN_GENERIC_BODY  or else  PREFIX_DEFN.TY not in CLASS_TYPE_NAME  then
-        return  TREE_VOID;
-      end if;
-      T := D( SM_TYPE_SPEC, PREFIX_DEFN );
-      if  T /= TREE_VOID  and then  T.TY = DN_FLOAT
-        and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) )
-      then
-        return  T;
-      end if;
-      return  TREE_VOID;
-    end	FORMEL_FLOTTANT;
-	---------------
-
-		------------------
-    function	EST_FLOTTANT_MODELE	return BOOLEAN
-    is		------------------						--| attributs du modele traitables : prefixe flottant
-      T		: TREE	:= PREFIX_TYPE_SPEC;					--| non formel a precision connue, ou formel DIGITS <>
-    begin
-      if  FORMEL_FLOTTANT /= TREE_VOID  then
-        return  TRUE;
-      end if;
-      return  T /= TREE_VOID  and then  T.TY = DN_FLOAT
-	and then  not IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) )
-	and then  D( SM_ACCURACY, T ) /= TREE_VOID;
-    end	EST_FLOTTANT_MODELE;
-	------------------
-
-		---------
-    function	FIXE_PLIE		return BOOLEAN
-    is		---------							--| lot 47 : prefixe fixe non formel dont le frontal a plie
-      T		: TREE	:= PREFIX_TYPE_SPEC;					--| l'attribut (LARGE, MANTISSA : LRM 3.5.10)
-    begin
-      return  T /= TREE_VOID  and then  T.TY = DN_FIXED
-	and then  not ( CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) ) )
-	and then  D( SM_VALUE, ATTRIBUTE ) /= TREE_VOID;
-    end	FIXE_PLIE;
-	---------
-
-		----------------
-    procedure	CODE_FLOAT_MODEL	( QUOI : CHARACTER )
-    is		----------------
-      --| Attributs du MODELE (LRM 3.5.7, 3.5.8) d'un type flottant de precision D :
-      --|   B = MANTISSA ; EMAX = 4 * B ; EPSILON = 2**(1-B) ; SMALL = 2**(-EMAX-1) ;
-      --|   LARGE = 2**EMAX * (1 - 2**(-B)) = 2**(4B) - 2**(3B) ;
-      --|   SAFE_EMAX (base), SAFE_SMALL = 2**(-SAFE_EMAX-1), SAFE_LARGE = 2**SAFE_EMAX - 2**(SAFE_EMAX - B de la base).
-      --| QUOI : 'D' DIGITS, 'M' MANTISSA, 'E' EMAX, 'P' EPSILON, 'S' SMALL, 'L' LARGE,
-      --|        'e' SAFE_EMAX, 's' SAFE_SMALL, 'l' SAFE_LARGE.
-      --| Type non formel : valeurs de la compilation (UTILS.MODELE_FLOTTANT) ; reels en litteraux de base 2,
-      --| convertis exactement par FLOAT_IO.GET (lot 7).
-      --| Formel DIGITS <> : entiers lus dans l'info de l'actuel (STANDARD._FLOAT_USE_INFO, par T__u),
-      --| reels construits par FEXP (2.0 ** N, N >= 0, exact pour une puissance de 2).
-      F		: TREE		:= FORMEL_FLOTTANT;
-      T		: TREE		:= PREFIX_TYPE_SPEC;
-
-			-----
-      function		EXPO		( E : INTEGER )	return STRING
-      is			-----
-      begin
-        if  E < 0  then  return  "-" & IMAGE( -E );
-        else  return  "+" & IMAGE( E );
-        end if;
-      end	EXPO;
-	-----
-
-			---------
-      procedure		PUISSANCE	( E : INTEGER )						--| 2**E
-      is			---------
-      begin
-        PUSH_FLOAT_LITERAL( "2#1.0#E" & EXPO( E ) );
-      end	PUISSANCE;
-	---------
-
-			----------
-      procedure		PLUS_GRAND	( NB_UNS, E : INTEGER )					--| 2**E * (1 - 2**(-NB_UNS))
-      is			----------
-        UNS	: STRING( 1 .. NB_UNS )	:= ( others => '1' );
-      begin
-        PUSH_FLOAT_LITERAL( "2#0." & UNS & "#E" & EXPO( E ) );
-      end	PLUS_GRAND;
-	----------
-
-			-----
-      procedure		CHAMP		( NOM : STRING )					--| formel : entier NOM de l'info de l'actuel
-      is			-----
-        TYPE_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, F ) ) );
-      begin
-        PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-        PUT_LINE( tab & "LID , -" & TYPE_STR & "__u_ofs, STANDARD._FLOAT_USE_INFO." & NOM );
-      end	CHAMP;
-	-----
-
-			------
-      procedure		OP		( MNEMO : STRING )
-      is			------
-      begin
-        PUT_LINE( tab & MNEMO );
-      end	OP;
-	------
-
-			---
-      procedure		LI		( N : INTEGER )
-      is			---
-      begin
-        PUT_LINE( tab & "LI" & tab & IMAGE( N ) );
-      end	LI;
-	---
-
-    begin
-      if  F /= TREE_VOID  then
-			---------------
-			FORMEL_GENERIQUE:
-        declare
-	M	: constant STRING	:= "MANTISSA";
-	BM	: constant STRING	:= "BASE_MANTISSA";
-	MB	: constant BOOLEAN	:= PREFIX_HAS_BASE;
-        begin
-	case  QUOI  is
-	when 'D' =>
-	  if  MB  then  CHAMP( "BASE_DIGITS" );  else  CHAMP( "NB_DIGITS" );  end if;
-	when 'M' =>
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	when 'E' =>
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 4 );  OP( "MUL" );
-	when 'P' =>										-- 1.0 / 2.0 ** (B - 1)
-	  PUSH_FLOAT_LITERAL( "1.0" );  PUSH_FLOAT_LITERAL( "2.0" );
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 1 );  OP( "SUB" );  OP( "FEXP" );  OP( "FDIV" );
-	when 'S' =>										-- 1.0 / 2.0 ** (4 B + 1)
-	  PUSH_FLOAT_LITERAL( "1.0" );  PUSH_FLOAT_LITERAL( "2.0" );
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 4 );  OP( "MUL" );  LI( 1 );  OP( "ADD" );  OP( "FEXP" );  OP( "FDIV" );
-	when 'L' =>										-- 2.0 ** (4 B) - 2.0 ** (3 B)
-	  PUSH_FLOAT_LITERAL( "2.0" );
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 4 );  OP( "MUL" );  OP( "FEXP" );
-	  PUSH_FLOAT_LITERAL( "2.0" );
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 3 );  OP( "MUL" );  OP( "FEXP" );  OP( "FSUB" );
-	when 'e' =>
-	  CHAMP( "SAFE_EMAX" );
-	when 's' =>										-- 1.0 / 2.0 ** (SAFE_EMAX + 1)
-	  PUSH_FLOAT_LITERAL( "1.0" );  PUSH_FLOAT_LITERAL( "2.0" );
-	  CHAMP( "SAFE_EMAX" );  LI( 1 );  OP( "ADD" );  OP( "FEXP" );  OP( "FDIV" );
-	when 'l' =>										-- 2.0 ** SE - 2.0 ** (SE - B de la base)
-	  PUSH_FLOAT_LITERAL( "2.0" );  CHAMP( "SAFE_EMAX" );  OP( "FEXP" );
-	  PUSH_FLOAT_LITERAL( "2.0" );  CHAMP( "SAFE_EMAX" );  CHAMP( BM );  OP( "SUB" );
-	  OP( "FEXP" );  OP( "FSUB" );
-	when others =>
-	  PUT_LINE( "; ANOMALIE CODE_FLOAT_MODEL : " & QUOI );
-	  raise PROGRAM_ERROR;
-	end case;
-        end	FORMEL_GENERIQUE;
-		---------------
-        return;
-      end if;
-
-			--------------
-			TYPE_NON_FORMEL:
-      declare
-        PREC	: INTEGER	:= MODELE_FLOTTANT( T, 'D' );
-        B	: INTEGER	:= MODELE_FLOTTANT( T, 'B' );
-        SE	: INTEGER	:= MODELE_FLOTTANT( T, 'S' );
-        B_BASE	: INTEGER	:= MODELE_FLOTTANT( T, 'b' );
-      begin
-        case  QUOI  is
-        when 'D' =>  LI( PREC );
-        when 'M' =>  LI( B );
-        when 'E' =>  LI( 4 * B );
-        when 'P' =>  PUISSANCE( 1 - B );
-        when 'S' =>  PUISSANCE( -( 4 * B ) - 1 );
-        when 'L' =>  PLUS_GRAND( B, 4 * B );
-        when 'e' =>  LI( SE );
-        when 's' =>  PUISSANCE( -SE - 1 );
-        when 'l' =>  PLUS_GRAND( B_BASE, SE );
-        when others =>
-	PUT_LINE( "; ANOMALIE CODE_FLOAT_MODEL : " & QUOI );
-	raise PROGRAM_ERROR;
-        end case;
-      end	TYPE_NON_FORMEL;
-		--------------
-    end	CODE_FLOAT_MODEL;
-	----------------
-
-		------------
-    procedure	CODE_ADDRESS
-    is		------------
-    begin
-      if  CODI.IN_GENERIC_BODY  and then  RAW_PREFIX.TY = DN_USED_OBJECT_ID  then
-				-----------------
-				OBJECT_IN_GENERIC:
-        declare
-	PREFIX_DEFN : TREE := D( SM_DEFN, RAW_PREFIX );
-        begin
-	if  PREFIX_DEFN.TY in CLASS_PARAM_NAME  then
-				----------------
-				PARAM_IN_GENERIC:
-	  declare
-	    PREFIX_LVL : INTEGER := DI( CD_LEVEL, PREFIX_DEFN );
-	    TYPE_SPEC  : TREE    := D( SM_OBJ_TYPE, PREFIX_DEFN );
-	    TYPE_NAME  : TREE    := D( XD_SOURCE_NAME, TYPE_SPEC );
-	    TYPE_STR   : constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	  begin
-
-	    if  IS_GENERIC_FORMAL_TYPE( TYPE_NAME )  then
-
-	      if  PREFIX_DEFN.TY = DN_IN_ID  then
-	        PUT_LINE( tab & "LVA" & tab & IMAGE( PREFIX_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
-	        PUT_LINE( tab & "LA " & LEVEL_NUM'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-	        PUT_LINE( tab & "LA" & tab & ", -" & TYPE_STR & "__inadr_ofs" );				-- Conversion pout IN
-
-	      elsif  PREFIX_DEFN.TY  in  CLASS_PARAM_IO_O  then
-	        PUT_LINE( tab & "LVA" & tab & IMAGE( PREFIX_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
-	        PUT_LINE( tab & "LA " & LEVEL_NUM'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-	        PUT_LINE( tab & "LA" & tab & ", -" & TYPE_STR & "__outadr_ofs" );				-- Conversion pour OUT ou IN_OUT
-
-	      else
-	        CODE_OBJECT_ADDRESS( RAW_PREFIX );
-	        return;
-
-	      end if;
-
-	      PUT_LINE( tab & "CALLI" );
-	      return;
-	    end if;
-	  end		PARAM_IN_GENERIC;
-			----------------
-	end if;
-        end	OBJECT_IN_GENERIC;
-		-----------------
-      end if;
-
-      -- Cas général : ne pas utiliser PREFIX_NAME ici.
-      -- Pour C3.Y'ADDRESS, RAW_PREFIX est encore le DN_SELECTED complet.
-      CODE_OBJECT_ADDRESS( RAW_PREFIX );
-
-    end	CODE_ADDRESS;
-	------------
-
-
-		----------------
-    procedure	CODE_CONSTRAINED
-    is		----------------
-      PREFIX_DEFN		: TREE	:= TREE_VOID;
-      TYPE_SPEC		: TREE	:= TREE_VOID;
-    begin
-      if  RAW_PREFIX.TY = DN_ALL  then							--| lot 33 (LRM 3.7.4, 4.8) : objet designe,
-	PUT_LINE( tab & "LI" & tab & "1" );							--| toujours contraint
-	return;
-      elsif  RAW_PREFIX.TY = DN_INDEXED  then						--| lot 33 : composant de tableau
-	TYPE_SPEC := FULL_TYPE_VIEW( D( SM_EXP_TYPE, RAW_PREFIX ) );
-	if  TYPE_SPEC.TY = DN_RECORD  and then  CODI.A_DISCRIMINANTS_PAR_DEFAUT( TYPE_SPEC )  then
-	  if  CODI.EST_RECORD_DYNAMIQUE( TYPE_SPEC )  then				--| __MUTABLE de l'objet composant
-	    CODE_COMPOSITE_DATA_ADDRESS( RAW_PREFIX );
-	    PUT( tab & "LD" & tab & ", " );
-	    REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );
-	    PUT_LINE( TYPE_INFO_STR( TYPE_SPEC ) & ".__MUTABLE" );
-	    PUT_LINE( tab & "LI" & tab & "1" );
-	    PUT_LINE( tab & "OUX" );
-	  else
-	    PUT_LINE( tab & "LI" & tab & "0" );
-	  end if;
-	else
-	  PUT_LINE( tab & "LI" & tab & "1" );
-	end if;
-	return;
-      end if;
-      PREFIX_DEFN := D( SM_DEFN, PREFIX_NAME );
-      if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
-        TYPE_SPEC := D( SM_TYPE_SPEC, PREFIX_DEFN );
-
-      elsif  PREFIX_DEFN.TY in CLASS_OBJECT_NAME  then
-        TYPE_SPEC := D( SM_OBJ_TYPE, PREFIX_DEFN );
-
-      else
-        TROU( "CODE_CONSTRAINED prefixe non traite", PREFIX_DEFN );						--| vague 2 (cat. D) : LI 0 mentait, conserve
-        PUT_LINE( tab & "LI" & tab & "0" );								--| apres TROU pour l'equilibre en RECENSEMENT
-        return;
-      end if;
-
-      if  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then
-	declare
-	  TYPE_NAME	: TREE := D( XD_SOURCE_NAME, TYPE_SPEC );
-	  TYPE_STR	: constant STRING := PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	begin
-	  -- Convention provisoire :
-	  -- un type formel est considere contraint ssi sa taille n'est pas -1.
-	  -- Cela couvre correctement le cas vise pour DIRECT_IO : type private contraint.
-	  PUT_LINE( tab & "LA " & INTEGER'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-	  PUT_LINE( tab & "LID , -" & TYPE_STR & "__u_ofs" );
-	  PUT_LINE( tab & "LI" & tab & "-1" );
-	  PUT_LINE( tab & "CNE" );
-	end;
-
-      else
-	if  TYPE_SPEC.TY = DN_PRIVATE  or  TYPE_SPEC.TY = DN_L_PRIVATE  then
-	  TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-	end if;
-
-        case TYPE_SPEC.TY is
-        when DN_ARRAY =>
-	  PUT_LINE( tab & "LI" & tab & "0" );
-
-        when DN_CONSTRAINED_RECORD =>							-- pilier 3.7 : objet contraint
-	  PUT_LINE( tab & "LI" & tab & "1" );
-
-        when DN_RECORD =>
-		-- RM83 3.7.4 : X'CONSTRAINED, decidable statiquement par objet.
-		-- Variable NON contrainte d'un type a defauts (mutable) -> FALSE ;
-		-- constante -> TRUE ; type sans discriminants -> TRUE (une variable
-		-- non contrainte d'un type a discriminants SANS defauts est illegale).
-		-- Formels : la valeur exacte suit l'ACTUEL.  Sans defauts, tout
-		-- actuel est necessairement contraint -> TRUE exact.  Avec defauts,
-		-- approximation statique FALSE, commentee dans le FINC (precedent
-		-- des conventions provisoires d'attributs ; exige par les A-tests
-		-- ACVC -- A62006D applique l'attribut dans un corps jamais appele).
-	  declare
-	    HAS_DEFAULTS	: BOOLEAN := FALSE;
-	    IS_FORMAL	: BOOLEAN := PREFIX_DEFN.TY = DN_IN_ID
-					or PREFIX_DEFN.TY = DN_IN_OUT_ID
-					or PREFIX_DEFN.TY = DN_OUT_ID;
-	    DSCRMT_DECL_S	: SEQ_TYPE	:= LIST( D( SM_DISCRIMINANT_S, TYPE_SPEC ) );
-	    DSCRMT_DECL	: TREE;
-	  begin
-	    while  not IS_EMPTY( DSCRMT_DECL_S )  loop
-	      POP( DSCRMT_DECL_S, DSCRMT_DECL );
-
-	      declare
-	        DISCR_ID_S  : SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, DSCRMT_DECL ) );
-	        DISCR_ID	: TREE;
-	      begin
-	        while  not IS_EMPTY( DISCR_ID_S )  loop
-		POP( DISCR_ID_S, DISCR_ID );
-
-		if  D( SM_INIT_EXP, DISCR_ID ) /= TREE_VOID
-		  and then  D( SM_INIT_EXP, DISCR_ID ) /= TREE_NIL
-		then
-		  HAS_DEFAULTS := TRUE;
-		end if;
-	        end loop;
-	      end;
-	    end loop;
-
-	    if  not HAS_DEFAULTS  or else  PREFIX_DEFN.TY = DN_IN_ID  then		-- formel in = constante (3.7.4)
-	      PUT_LINE( tab & "LI" & tab & "1" );					-- exact, formel compris
-	    elsif  IS_FORMAL  and then  CODI.EST_RECORD_DYNAMIQUE( TYPE_SPEC )  then
-	      -- option B, etape 3 : l'objet porte __MUTABLE -> valeur EXACTE de l'actuel
-	      CODE_COMPOSITE_DATA_ADDRESS( RAW_PREFIX );
-	      PUT( tab & "LD" & tab & ", " );
-	      REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );
-	      PUT_LINE( TYPE_INFO_STR( TYPE_SPEC ) & ".__MUTABLE" );
-	      PUT_LINE( tab & "LI" & tab & "1" );
-	      PUT_LINE( tab & "OUX" );							-- contraint = non mutable
-	    elsif  PREFIX_DEFN.TY = DN_COMPONENT_ID  and then  CODI.EST_RECORD_DYNAMIQUE( TYPE_SPEC )  then
-	      --| lot 32 : composant MUTABLE d'un record -- __MUTABLE de l'objet composant
-	      --| (approximation : le composant d'une CONSTANTE devrait rendre TRUE)
-	      CODE_COMPOSITE_DATA_ADDRESS( RAW_PREFIX );
-	      PUT( tab & "LD" & tab & ", " );
-	      REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );
-	      PUT_LINE( TYPE_INFO_STR( TYPE_SPEC ) & ".__MUTABLE" );
-	      PUT_LINE( tab & "LI" & tab & "1" );
-	      PUT_LINE( tab & "OUX" );
-	    elsif  PREFIX_DEFN.TY = DN_COMPONENT_ID  then
-	      PUT_LINE( tab & "LI" & tab & "0" );						--| lot 32 : composant non contraint, defauts
-	    elsif  IS_FORMAL  and then  not CODI.IN_GENERIC_BODY
-	      and then  DECLARATIONS.A_PATRON_CONTRAINTE( TYPE_SPEC )
-	    then
-	      --| lot 51 (LRM 3.7.4, 6.2) : valeur EXACTE de l'actuel, lue dans le patron
-	      --| du doublet recu : _CONTR (deplacement 4, apres SIZ__)
-	      PUT_LINE( tab & "LA  " & IMAGE( DI( CD_LEVEL, PREFIX_DEFN ) ) & ", -"
-		      & PRINT_NAME( D( LX_SYMREP, PREFIX_DEFN ) ) & "_ofs" );			-- @doublet de l'actuel
-	      PUT_LINE( tab & "LA  ,  8" );							-- @patron
-	      PUT_LINE( tab & "LD  ,  4" );							-- _CONTR
-	      PUT_LINE( tab & "LI" & tab & "0" );
-	      PUT_LINE( tab & "CNE" );
-	    elsif  IS_FORMAL  then
-	      PUT_LINE( "; ATTRIBUTE CONSTRAINED formel mutable : approximation statique FALSE"
-			& " (valeur exacte = celle de l'actuel)" );
-	      PUT_LINE( tab & "LI" & tab & "0" );
-	    elsif  PREFIX_DEFN.TY = DN_VARIABLE_ID  then
-	      PUT_LINE( tab & "LI" & tab & "0" );					-- variable mutable non contrainte
-	    else
-	      PUT_LINE( tab & "LI" & tab & "1" );					-- constante
-	    end if;
-	  end;
-
-        when DN_CONSTRAINED_ARRAY
-	   | DN_INTEGER
-	   | DN_FLOAT
-	   | DN_ENUMERATION
-	   | DN_ACCESS | DN_CONSTRAINED_ACCESS =>
-	  PUT_LINE( tab & "LI" & tab & "1" );
-
-        when others =>
-	  TROU( "'CONSTRAINED type non traite", TYPE_SPEC );			--| vague 2 (cat. D) : LI 0 mentait, conserve
-	  PUT_LINE( tab & "LI" & tab & "0" );					--| apres TROU pour l'equilibre en RECENSEMENT
-        end case;
-      end if;
-
-    end	CODE_CONSTRAINED;
-	----------------
-
-
-		------------------------------
-    procedure	CODE_SCALAR_SUBTYPE_FIRST_LAST	( SUBTYPE_ID :TREE; TYPE_SPEC  :TREE; IS_LAST :BOOLEAN )
-    is		------------------------------
-      SUBTYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, SUBTYPE_ID ) );
-      TYPE_LVL	: INTEGER		:= DI( CD_LEVEL, TYPE_SPEC );
-
-    begin
-      PUT( tab & OPER_LOAD_STR( TYPE_SPEC ) & tab & IMAGE( TYPE_LVL ) & ", " );
-
-      if  TYPE_LVL /= INTEGER( CODI.CUR_LEVEL )  or else  D( XD_REGION, SUBTYPE_ID ).TY = DN_PACKAGE_ID  then
-        REGIONS_PATH( SUBTYPE_ID );
-      end if;
-
-      PUT( SUBTYPE_STR & "." );
-
-      if  IS_LAST  then
-        PUT_LINE( "LST" );
-      else
-        PUT_LINE( "FST" );
-      end if;
-
-    end	CODE_SCALAR_SUBTYPE_FIRST_LAST;
-	------------------------------
-
-		---------------
-    procedure	CODE_FIRST_LAST	( IS_LAST :BOOLEAN )
-    is		---------------
-      PREFIX_DEFN		: TREE		:= DEFN_OU_VIDE( PREFIX_NAME );
-      PREFIX_LVL		: INTEGER;
-
-    begin
-      if  PREFIXE_ACCES_TABLEAU( RAW_PREFIX ) /= TREE_VOID  then					--| Q1b : borne lue dans l'en-tete
-        declare
-	ACC_EXP	: TREE		:= PREFIXE_ACCES_TABLEAU( RAW_PREFIX );
-	ARR	: TREE		:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, ACC_EXP ) );
-	INF	: LABEL_TYPE	:= CODE_INFO_ACCES( ACC_EXP );
-	DIM	: INTEGER		:= 1;
-        begin
-	if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
-	  DIM := DI( SM_VALUE, D( AS_EXP, ATTRIBUTE ) );
-	end if;
-	PUT_LINE( tab & "DROP" );								-- @donnees inutile
-	if  IS_LAST  then
-	  CHAMP_EN_TETE( INF, ARR, "LST_" & IMAGE( DIM ) );
-	else
-	  CHAMP_EN_TETE( INF, ARR, "FST_" & IMAGE( DIM ) );
-	end if;
-        end;
-        return;
-      end if;
-
-      if  CODI.EST_SELECTION_DYNAMIQUE( RAW_PREFIX )  then					--| option B : borne lue dans le descripteur
-        CODE_SELECTED( RAW_PREFIX, IS_SOURCE => FALSE );					--| de l'objet
-        if  IS_LAST  then
-	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_LST_1 ) );
-        else
-	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
-        end if;
-        return;
-      end if;
-
-      if  PREFIX_NAME.TY = DN_USED_OBJECT_ID  then
-
-        if  PREFIX_DEFN.TY = DN_COMPONENT_ID  then
-	declare
-	  PARENT_TYPE_SPEC	: TREE	:= D( SM_TYPE_SPEC, D( XD_REGION, PREFIX_DEFN ) );
-	begin
-	  PREFIX_LVL := DI( CD_LEVEL, PARENT_TYPE_SPEC );
-	end;
-        else
-	PREFIX_LVL := DI( CD_LEVEL, PREFIX_DEFN );
-        end if;
-
-        declare
-	PREFIX_TYPE : TREE := D( SM_EXP_TYPE, PREFIX_NAME );
-        begin
-	while  PREFIX_TYPE.TY = DN_PRIVATE  or else  PREFIX_TYPE.TY = DN_L_PRIVATE  loop
-	  PREFIX_TYPE := D( SM_TYPE_SPEC, PREFIX_TYPE );
-	end loop;
-
-          if  CODI.EST_ACCES( PREFIX_TYPE )  then
-	  declare
-	    DESIG_TYPE	: TREE	:= D( SM_DESIG_TYPE, PREFIX_TYPE );
-	  begin
-	    while  DESIG_TYPE.TY = DN_PRIVATE  or else  DESIG_TYPE.TY = DN_L_PRIVATE  loop
-	      DESIG_TYPE := D( SM_TYPE_SPEC, DESIG_TYPE );
-	    end loop;
-
-	    if  DESIG_TYPE.TY = DN_INCOMPLETE  then
-	      DESIG_TYPE := D( XD_FULL_TYPE_SPEC, DESIG_TYPE );
-	    end if;
-
-	    if  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY or else DESIG_TYPE.TY = DN_ARRAY  then
-	      declare
-	        TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, DESIG_TYPE );
-	        TYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	        TYPE_LVL	: INTEGER		:= DI( CD_LEVEL, DESIG_TYPE );
-	        DIM_EXP	: TREE		:= D( AS_EXP, ATTRIBUTE );
-	        NUM_DIM	: INTEGER		:= 1;
-	      begin
-	        if  DIM_EXP /= TREE_VOID  then
-		NUM_DIM := DI( SM_VALUE, DIM_EXP );
-	        end if;
-
-	        PUT( tab & "LD" & tab & IMAGE( TYPE_LVL ) & ", " );
-	        REGIONS_PATH( TYPE_NAME );
-	        PUT( TYPE_STR );
-
-	        if  IS_LAST  then
-		PUT( "._LST_" );
-	        else
-		PUT( "._FST_" );
-	        end if;
-
-	        PUT_LINE( IMAGE( NUM_DIM ) );
-	        return;
-	      end;
-	    end if;
-	  end;
-	end if;
-        end;
-
-        if  PREFIX_DEFN.TY not in CLASS_PARAM_NAME							--| formel : voie du doublet ci-dessous (c64109d)
-        and then  ( ( D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_CONSTRAINED_ARRAY )				-- UNE VARIABLE TABLEAU
-	or ( D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_ARRAY  and  D( SM_DEFN, PREFIX_NAME ).TY = DN_CONSTANT_ID )
-	or ( D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_ARRAY  and  D( SM_DEFN, PREFIX_NAME ).TY = DN_VARIABLE_ID ) )	-- variable non contrainte (SC : STRING := "..") : __u -> descripteur local a bornes reelles
-        then
-	declare
-	  ARRAY_LVL	: INTEGER		:= PREFIX_LVL;
-	  PREFIX_TYPE	: TREE		:= D( SM_EXP_TYPE, PREFIX_NAME );
-	  TYPE_STR	:constant STRING	:= TYPE_INFO_STR( PREFIX_TYPE );
-	  DIM_EXP		: TREE		:= D( AS_EXP, ATTRIBUTE );
-	  NUM_DIM		: INTEGER		:= 1;
-
-	begin
-	  if DIM_EXP /= TREE_VOID then
-	    NUM_DIM := DI( SM_VALUE, DIM_EXP );
-	  end if;
-
-	  PUT( tab & "LID" & tab & IMAGE( ARRAY_LVL ) & ", " );
-	  REGIONS_PATH( D( SM_DEFN, PREFIX_NAME ) );
-	  PUT( CHN_PREFIX & "__u" & ", " );
-	  REGIONS_PATH( D( XD_SOURCE_NAME, PREFIX_TYPE ) );
-	  PUT( TYPE_STR );
-	  if  IS_LAST  then
-	    PUT( ".LST_"  );
-	  else
-	    PUT( ".FST_" );
-	  end if;
-	  PUT_LINE( IMAGE( NUM_DIM ) );
-
-	end;
-
-        elsif  ( D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_ARRAY
-	       or  D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_CONSTRAINED_ARRAY )
-	and  PREFIX_DEFN.TY in CLASS_PARAM_NAME
-        then
-	-- Parametre array : acces useinfo via le doublet
-	declare
-	  ARRAY_LVL	: INTEGER		:= PREFIX_LVL;
-	  PREFIX_TYPE	: TREE		:= D( SM_EXP_TYPE, PREFIX_NAME );
-	  TYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, PREFIX_TYPE	) ) );
-	  DIM_EXP		: TREE		:= D( AS_EXP, ATTRIBUTE );
-	  NUM_DIM		: INTEGER		:= 1;
-	begin
-	  if DIM_EXP /= TREE_VOID then
-	    NUM_DIM := DI( SM_VALUE, DIM_EXP );
-	  end if;
-	  PUT_LINE( tab & "LVA" & tab & IMAGE( ARRAY_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
-	  PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	  PUT( tab & "LD" & tab & ", " & TYPE_STR );
-	  if  IS_LAST  then
-	    PUT( ".LST_"  );
-	  else
-	    PUT( ".FST_" );
-	  end if;
-	  PUT_LINE( IMAGE( NUM_DIM ) );
-	end;
-
-        end if;
-
-      elsif  PREFIX_NAME.TY = DN_USED_NAME_ID  then							-- UN NOM DE TYPE
-        if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
-
-	if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then
-
-				------------------
-				GENERIC_FIRST_LAST:
-	  declare
-	    CHN_LID	:constant STRING
-			 := tab & "LID , -" & CHN_PREFIX & "__u_ofs, STANDARD._ENUM_USE_INFO";
-
-	  begin
-	    PUT_LINE( tab & "LA " & IMAGE( CODI.GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	    if  IS_LAST  then
-	      PUT_LINE( CHN_LID & ".LST" );
-	    else
-	      PUT_LINE( CHN_LID & ".FST" );
-	    end if;
-
-	  end	GENERIC_FIRST_LAST;
-		------------------
-	else
-				-----------------
-				NORMAL_FIRST_LAST:
-	  declare
-	    TYPE_SPEC	: TREE	:= PREFIX_TYPE_SPEC;
-	  begin
-
-	    if  TYPE_SPEC.TY = DN_FLOAT  then
-	      declare
-	        TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, TYPE_SPEC );
-	        TYPE_STR	: constant STRING	:= TYPE_INFO_STR( TYPE_SPEC );
-	        TYPE_LVL	: INTEGER		:= DI( CD_LEVEL, TYPE_SPEC );
-	      begin
-	        PUT( tab & "LQ" & tab & IMAGE( TYPE_LVL ) & ", " );
-
-	        if  TYPE_LVL /= INTEGER( CODI.CUR_LEVEL )  or else  D( XD_REGION, TYPE_NAME ).TY = DN_PACKAGE_ID
-	        then
-		REGIONS_PATH( TYPE_NAME );
-	        end if;
-
-	        PUT( TYPE_STR & "." );
-	        if  IS_LAST  then
-		PUT_LINE( "LST" );
-	        else
-		PUT_LINE( "FST" );
-	        end if;
-	      end;
-
-	    elsif PREFIX_DEFN.TY = DN_SUBTYPE_ID  and then  not PREFIX_HAS_BASE  and then		--| S'BASE'FIRST : bornes de la BASE (ci-dessous)
-		( TYPE_SPEC.TY = DN_INTEGER  or else  TYPE_SPEC.TY = DN_ENUMERATION
-		  or else  TYPE_SPEC.TY = DN_FIXED )  then
-	      CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID=> PREFIX_DEFN, TYPE_SPEC=> TYPE_SPEC, IS_LAST=> IS_LAST );
-
-	    else
-	      declare
-	        PREFIX_TS	: TREE	:= D( SM_TYPE_SPEC, PREFIX_DEFN );
-	        TYPE_RANGE  : TREE;
-	        DIM		: INTEGER	:= 1;
-	      begin
-	        if  PREFIX_HAS_BASE  then							--| T'BASE'FIRST : la base (PREFIX_TYPE_SPEC),
-		PREFIX_TS := TYPE_SPEC;							--| pas le sous-type nomme (c34001c, c34002c)
-	        end if;
-	        -- Marque de sous-type de tableau CONTRAINT (VEC5'FIRST/'LAST) :
-	        -- le DN_CONSTRAINED_ARRAY ne porte pas SM_RANGE.  Les bornes sont
-	        -- dans les sous-types d'indice (SM_INDEX_SUBTYPE_S), qui portent
-	        -- chacun SM_RANGE (meme idiome que CODE_RANGE_ATTRIBUTE_BOUND, D9,
-	        -- et que les sites 3872/4078).  Dimension voulue = AS_EXP de
-	        -- l'attribut (defaut 1).
-	        if  PREFIX_TS.TY = DN_CONSTRAINED_ARRAY  then
-		declare
-		  DIM_EXP : TREE		:= D( AS_EXP, ATTRIBUTE );
-		  NUM_DIM : INTEGER		:= 1;
-		  IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, PREFIX_TS ) );
-		  IDX_TYPE	: TREE;
-		begin
-		  if  DIM_EXP /= TREE_VOID  then
-		    NUM_DIM := DI( SM_VALUE, DIM_EXP );
-		  end if;
-		  for K in 1 .. NUM_DIM  loop			-- avancer jusqu'a la dimension
-		    POP( IDX_S, IDX_TYPE );
-		  end loop;
-		  DIM := NUM_DIM;
-		  TYPE_RANGE := D( SM_RANGE, IDX_TYPE );
-		end;
-	        else
-		TYPE_RANGE := D( SM_RANGE, PREFIX_TS ); -- scalaires : comportement d'origine
-	        end if;
-
-	        declare
-		BORNE	: TREE	:= D( AS_EXP1, TYPE_RANGE );
-		SV	: TREE;
-	        begin
-		if  IS_LAST  then
-		  BORNE := D( AS_EXP2, TYPE_RANGE );
-		end if;
-		SV := D( SM_VALUE, BORNE );
-		if  ( SV.PT = HI  and then  SV.NOTY = DN_NUM_VAL )
-		  or else  ( SV.PT /= HI  and then  SV.TY = DN_NUM_VAL )
-		then
-		  PUT_LINE( tab & "LI" & tab & PRINT_NUM( SV ) );					-- borne statique
-
-		elsif  PREFIX_TS.TY = DN_CONSTRAINED_ARRAY  then					--| type tableau DERIVE a contrainte dynamique
-		  PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, PREFIX_TS ) ) & ", " );		--| (TYPE T IS NEW P (F (5) .. 7)) : borne
-		  REGIONS_PATH( D( XD_SOURCE_NAME, PREFIX_TS ) );					--| elaboree dans le patron, _T._FST_n
-		  if  IS_LAST  then								--| (c34005c)
-		    PUT_LINE( TYPE_INFO_STR( PREFIX_TS ) & "._LST_" & IMAGE( DIM ) );
-		  else
-		    PUT_LINE( TYPE_INFO_STR( PREFIX_TS ) & "._FST_" & IMAGE( DIM ) );
-		  end if;
-
-		elsif  PREFIX_TS.TY = DN_INTEGER  or else  PREFIX_TS.TY = DN_ENUMERATION  then	--| entier ou enumere DERIVE a contrainte dynamique
-		  CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID=> PREFIX_DEFN, TYPE_SPEC=> PREFIX_TS,	--| (TYPE I IS NEW INTEGER RANGE F (2) .. 9) :
-						  IS_LAST=> IS_LAST );				--| patron _I.FST / _I.LST
-
-		else										--| (enumere : _T.FST est une VAR depuis
-		  TROU( "CODE_FIRST_LAST borne non statique d'un type derive", PREFIX_TS );		--| le lot 18, base dans _T__base)
-		end if;
-	        end;
-	      end;
-	    end if;
-
-	  end		NORMAL_FIRST_LAST;
-			-----------------
-	end if;
-        end if;
-      end if;
-
-    end	CODE_FIRST_LAST;
-	---------------
-
-		----------
-    procedure	CODE_IMAGE
-    is		----------
-    begin
-
-      -- Appel de la primitive Ada cachée de STANDARD.
-      declare
-        TS	: TREE	:= PREFIX_TYPE_SPEC;
-      begin
-      -- Depouiller les vues privees et remonter au type de BASE :
-      -- 'IMAGE est un attribut du type de base (LRM 3.5.5).
-        while  TS /= TREE_VOID
-	and then  ( TS.TY = DN_PRIVATE  or else  TS.TY = DN_L_PRIVATE )  loop
-	TS := D( SM_TYPE_SPEC, TS );
-        end loop;
-        while  TS /= TREE_VOID
-	and then  D( SM_BASE_TYPE, TS ) /= TREE_VOID
-	and then  D( SM_BASE_TYPE, TS ) /= TS  loop
-	TS := D( SM_BASE_TYPE, TS );
-        end loop;
-
-        if      TS /= TREE_VOID
-	and then  TS.TY = DN_ENUMERATION
-	and then  D( XD_SOURCE_NAME, TS ) /= TREE_VOID
-	and then  PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TS ) ) ) /= "CHARACTER"
-        then
-        -- ENUMERE : primitive Ada cachee ENUM_IMAGE( REP, IMAGES ).
-        -- REP est deja empile par l'appelant (convention fonction-tableau :
-        -- descripteur resultat, puis parametres en ordre source) ; on
-        -- empile IMAGES = use__info+16 du type de base, le doublet
-        -- contractuel pose par END_BLOC_DEF (pieges n 29 et 87) --
-        -- directement un doublet STRING, zero copie.
-	declare
-	  TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, TS );
-	  TYPE_NAME_STR	:constant STRING	:= TYPE_INFO_STR( TS );			-- _T__base pour une derivee contrainte
-	begin
-	  PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );
-	  CODI.REGIONS_PATH( TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR & ".use__info" );
-	  PUT_LINE( tab & "LI" & tab & "16" );
-	  PUT_LINE( tab & "ADD" );
-	  PUT_LINE( tab & "CALL" & tab & "STANDARD. ,ENUM_IMAGE_L5" );					-- ATTENTION a ceci : changer avec STANDARD
-	end;
-
-        else
-        -- ENTIERS : comportement d'origine.  CHARACTER'IMAGE (guillemets,
-        -- LRM 3.5.5) et prefixes non resolus : retombee BRUYANTE sur
-        -- l'image de la position, comme avant (piege n 53).
-	if  TS = TREE_VOID  or else  TS.TY /= DN_INTEGER  then
-	  PUT_LINE( "; CODE_IMAGE : prefixe non entier -- retombee image de position" );
-	end if;
-	PUT_LINE( tab & "CALL" & tab & "STANDARD. ,INTEGER_IMAGE_L4" );					-- ATTENTION a ceci : changer avec STANDARD
-        end if;
-      end;
-
-    end	CODE_IMAGE;
-	----------
-
-		-----------
-    procedure	CODE_LENGTH
-    is		-----------
-
-      PREFIX_DEFN		: TREE		:= DEFN_OU_VIDE( PREFIX_NAME );					-- toujours present
-      PREFIX_TYPE		: TREE		:= TREE_VOID;						-- differe : marque de type -> pas de SM_EXP_TYPE
-
-    begin
-      if  PREFIXE_ACCES_TABLEAU( RAW_PREFIX ) /= TREE_VOID  then					--| Q1b : LST - FST + 1 de l'en-tete
-        declare
-	ACC_EXP	: TREE		:= PREFIXE_ACCES_TABLEAU( RAW_PREFIX );
-	ARR	: TREE		:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, ACC_EXP ) );
-	INF	: LABEL_TYPE	:= CODE_INFO_ACCES( ACC_EXP );
-	DIM	: INTEGER		:= 1;
-        begin
-	if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
-	  DIM := DI( SM_VALUE, D( AS_EXP, ATTRIBUTE ) );
-	end if;
-	PUT_LINE( tab & "DROP" );
-	CHAMP_EN_TETE( INF, ARR, "LST_" & IMAGE( DIM ) );
-	CHAMP_EN_TETE( INF, ARR, "FST_" & IMAGE( DIM ) );
-	PUT_LINE( tab & "SUB" );
-	PUT_LINE( tab & "INC" );
-	PUT_LINE( tab & "CLAMP0" );
-        end;
-        return;
-      end if;
-
-      if  CODI.EST_SELECTION_DYNAMIQUE( RAW_PREFIX )  then					--| option B : LST - FST + 1 du descripteur
-        declare
-	DESC	:constant STRING	:= "__DESC" & NEW_LABEL;
-	LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
-        begin
-	PUT_LINE( "VAR " & DESC & ", Q" );
-	CODE_SELECTED( RAW_PREFIX, IS_SOURCE => FALSE );
-	PUT_LINE( tab & "SA" & tab & LVL & ", " & DESC );
-	PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_LST_1 ) );
-	PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
-	PUT_LINE( tab & "SUB" );
-	PUT_LINE( tab & "INC" );
-	PUT_LINE( tab & "CLAMP0" );
-        end;
-        return;
-      end if;
-      -- 'LENGTH d'une MARQUE de sous-type de tableau CONTRAINT (VEC5'LENGTH).
-      -- Le prefixe designe un type, pas un objet : il ne porte pas SM_EXP_TYPE,
-      -- et la longueur est STATIQUE.  On la calcule ici (LST - FST + 1, borne a 0
-      -- par CLAMP0) depuis les sous-types d'indice, meme idiome que C-U1
-      -- (CODE_FIRST_LAST) et CODE_RANGE_ATTRIBUTE_BOUND.  Sortie anticipee AVANT
-      -- toute lecture de SM_EXP_TYPE.
-      if  PREFIX_DEFN.TY = DN_SUBTYPE_ID  or else  PREFIX_DEFN.TY = DN_TYPE_ID  then
-        declare
-	TS	: TREE	:= D( SM_TYPE_SPEC, PREFIX_DEFN );
-        begin
-	if  TS.TY = DN_CONSTRAINED_ARRAY  then
-	  declare
-	    DIM_EXP	: TREE		:= D( AS_EXP, ATTRIBUTE );
-	    NUM_DIM	: INTEGER		:= 1;
-	    IDX_S : SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, TS ) );
-	    IDX_TYPE	: TREE;
-	    RNG	: TREE;
-	    LO, HI_B	: INTEGER;
-	    LEN	: INTEGER;
-	  begin
-	    if  DIM_EXP /= TREE_VOID  then
-	      NUM_DIM := DI( SM_VALUE, DIM_EXP );
-	    end if;
-	    for K in 1 .. NUM_DIM  loop
-	      POP( IDX_S, IDX_TYPE );
-	    end loop;
-	    RNG	:= D( SM_RANGE, IDX_TYPE );
-	    LO	:= DI( SM_VALUE, D( AS_EXP1, RNG ) );
-	    HI_B  := DI( SM_VALUE, D( AS_EXP2, RNG ) );
-	    LEN	:= HI_B - LO + 1;
-	    if  LEN < 0  then  LEN := 0;  end if;			-- intervalle nul
-	    PUT_LINE( tab & "LI" & tab & IMAGE( LEN ) );
-	    return;
-	  end;
-	end if;
-        end;
-      end if;
-
-      PREFIX_TYPE := D( SM_EXP_TYPE, PREFIX_NAME );				-- prefixe = objet : chemin d'origine
-
-
-		-- Cas Ada 83 : attribut LENGTH sur une valeur access-to-array.
-		-- A1'LENGTH est implicitement A1.all'LENGTH.
-		-- A1 est scalaire access : pas de A1__u.
-      declare
-        PTYPE : TREE := D( SM_EXP_TYPE, PREFIX_NAME );
-      begin
-        while  PTYPE.TY = DN_PRIVATE or else PTYPE.TY = DN_L_PRIVATE  loop
-	PTYPE := D( SM_TYPE_SPEC, PTYPE );
-        end loop;
-
-        if  CODI.EST_ACCES( PTYPE )  then
-	declare
-	  DESIG_TYPE : TREE := D( SM_DESIG_TYPE, PTYPE );
-	begin
-	  while  DESIG_TYPE.TY = DN_PRIVATE or else DESIG_TYPE.TY = DN_L_PRIVATE  loop
-	    DESIG_TYPE := D( SM_TYPE_SPEC, DESIG_TYPE );
-	  end loop;
-
-	  if  DESIG_TYPE.TY = DN_INCOMPLETE  then
-	    DESIG_TYPE := D( XD_FULL_TYPE_SPEC, DESIG_TYPE );
-	  end if;
-
-	  if  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY  or else  DESIG_TYPE.TY = DN_ARRAY  then
-	    declare
-	      TYPE_NAME : TREE := D( XD_SOURCE_NAME, DESIG_TYPE );
-	      TYPE_STR  : constant STRING := TYPE_INFO_STR( DESIG_TYPE );
-	      TYPE_LVL  : INTEGER := DI( CD_LEVEL, DESIG_TYPE );
-	      DIM_EXP   : TREE := D( AS_EXP, ATTRIBUTE );
-	      NUM_DIM   : INTEGER := 1;
-	    begin
-	      if  DIM_EXP /= TREE_VOID  then
-	        NUM_DIM := DI( SM_VALUE, DIM_EXP );
-	      end if;
-
-	      PUT( tab & "LD" & tab & IMAGE( TYPE_LVL ) & ", " );
-	      REGIONS_PATH( TYPE_NAME );
-	      PUT_LINE( TYPE_STR & "._LST_" & IMAGE( NUM_DIM ) );
-
-	      PUT( tab & "LD" & tab & IMAGE( TYPE_LVL ) & ", " );
-	      REGIONS_PATH( TYPE_NAME );
-	      PUT_LINE( TYPE_STR & "._FST_" & IMAGE( NUM_DIM ) );
-
-	      PUT_LINE( tab & "SUB" );
-	      PUT_LINE( tab & "INC" );
-	      PUT_LINE( tab & "CLAMP0" );
-	      return;
-	    end;
-	  end if;
-	end;
-        end if;
-      end;
-
-      if  PREFIX_DEFN.TY = DN_COMPONENT_ID  then
-        PREFIX_DEFN := D( SM_OBJ_TYPE, PREFIX_DEFN );
-      end if;
-
-      declare
-        ARRAY_LVL		: INTEGER		:= DI( CD_LEVEL, PREFIX_DEFN );
-        PREFIX_TYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, PREFIX_TYPE ) ) );
-        DIM_EXP		: TREE		:= D( AS_EXP, ATTRIBUTE );
-        NUM_DIM		: INTEGER		:= 1;
-     begin
-        if  DIM_EXP /= TREE_VOID  then
-	NUM_DIM := DI( SM_VALUE, DIM_EXP );
-        end if;
-
-        if  PREFIX_DEFN.TY in CLASS_PARAM_NAME  then							-- On a juste l'adresse de la VAR disp
-
-	PUT_LINE( tab & "LVA" & tab & IMAGE( ARRAY_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
-	PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	PUT_LINE( tab & "LD" & tab & ", " & PREFIX_TYPE_STR & ".LST_" & IMAGE( NUM_DIM ) );			-- Offset LST_n
-	PUT_LINE( tab & "LVA" & tab & IMAGE( ARRAY_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
-	PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	PUT_LINE( tab & "LD" & tab & ", " & PREFIX_TYPE_STR & ".FST_" & IMAGE( NUM_DIM ) );			-- Offset FST_n
-	PUT_LINE( tab & "SUB" );
-	PUT_LINE( tab & "INC" );
-	PUT_LINE( tab & "CLAMP0" );
-
-        else
-	PUT( tab & "LID" & tab & IMAGE( ARRAY_LVL ) & ", " );
-	REGIONS_PATH( D( SM_DEFN, PREFIX_NAME ) );
-	PUT( CHN_PREFIX & "__u" & ", " );
-	REGIONS_PATH( D( XD_SOURCE_NAME, PREFIX_TYPE ) );
-	PUT_LINE( PREFIX_TYPE_STR & ".LST_" & IMAGE( NUM_DIM ) );
-
-	PUT( tab & "LID" & tab & IMAGE( ARRAY_LVL ) & ", " );
-	REGIONS_PATH( D( SM_DEFN, PREFIX_NAME ) );
-	PUT(  CHN_PREFIX & "__u" & ", " );
-	REGIONS_PATH( D( XD_SOURCE_NAME, PREFIX_TYPE ) );
-	PUT_LINE( PREFIX_TYPE_STR & ".FST_" & IMAGE( NUM_DIM ) );
-
-	PUT_LINE( tab & "SUB" );
-	PUT_LINE( tab & "INC" );
-	PUT_LINE( tab & "CLAMP0" );
-        end if;
-      end;
-
-    end	CODE_LENGTH;
-	-----------
-
-
-		---------
-    procedure	CODE_SIZE
-    is		---------
-      PREFIX_DEFN		: TREE	:= D( SM_DEFN, PREFIX_NAME );
-      TYPE_SPEC		: TREE;
-    begin
-      if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
-        TYPE_SPEC := D( SM_TYPE_SPEC, PREFIX_DEFN );
-
-      elsif  PREFIX_DEFN.TY in CLASS_OBJECT_NAME  then
-        TYPE_SPEC := D( SM_OBJ_TYPE, PREFIX_DEFN );
-
-      else
-        TROU( "'SIZE prefixe non traite", PREFIX_DEFN );							--| vague 5 : TYPE_SPEC resterait indefini
-      end if;
-			---------
-			TYPE_SIZE:
-      declare
-        TYPE_NAME		: TREE	:= D( XD_SOURCE_NAME, TYPE_SPEC );
-        TYPE_STR		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-
-      begin
-        if  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then							-- TYPE FORMEL GENERIQUE
-	PUT_LINE( tab & "LA " & INTEGER'IMAGE( CODI.GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	PUT_LINE( tab & "LID , -" & TYPE_STR & "__u_ofs" );
-
-        else
-	if  TYPE_SPEC.TY = DN_PRIVATE  or  TYPE_SPEC.TY = DN_L_PRIVATE  then
-	  TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-	end if;
-
-	PUT( tab & "LID" & tab );
-	PUT( INTEGER'IMAGE( DI( CD_LEVEL, TYPE_SPEC ) ) & ", " );
-	CODI.REGIONS_PATH( TYPE_NAME );
-	PUT_LINE( '_' & TYPE_STR & ".use__info" );
-        end if;
-
-      end		TYPE_SIZE;
-		---------
-
-    end	CODE_SIZE;
-	---------
-
-
-		----------
-    procedure	CODE_SMALL
-    is		----------
-      PREFIX_DEFN		: TREE		:= DEFN_OU_VIDE( PREFIX_NAME );
-      TYPE_SPEC		: TREE		:= D( SM_TYPE_SPEC, PREFIX_DEFN );
-
-    begin
-      if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, TYPE_SPEC ) )  then		-- Passer par le use__info
-        declare
-	TYPE_NAME		: TREE		:= D( XD_SOURCE_NAME, TYPE_SPEC );
-	TYPE_STR		: constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-        begin
-	PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );			-- Adresse de frame generique
-	PUT_LINE( tab & "LIQ , -" & TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER " );			-- Charge l'entier NUMER
-	PUT_LINE( tab & "CVTIF" );
-
-	PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );			-- Adresse de frame generique
-	PUT_LINE( tab & "LIQ , -" & TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );			-- Charge l'entier DENOM
-	PUT_LINE( tab & "CVTIF" );
-	PUT_LINE( tab & "FDIV" );									-- / DENOM
-        end;
-
-      else
-        declare
-	BASE_TYPE		: TREE		:= D( SM_BASE_TYPE, TYPE_SPEC );
-	BASE_TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, BASE_TYPE );
-	BASE_SPEC		: TREE		:= D( SM_TYPE_SPEC, BASE_TYPE_NAME );
-	SMALL_VAL		: TREE		:= D( CD_IMPL_SMALL, BASE_SPEC );
-
-	NUM_PART		: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
-	DEN_PART		: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, SMALL_VAL ) ) );
-	REAL_SMALL	: LONG_FLOAT	:= LONG_FLOAT( NUM_PART ) / LONG_FLOAT( DEN_PART );
-	package LF_IO	is new FLOAT_IO( LONG_FLOAT );
-        begin
-	PUT( tab & "LIF" & tab ); LF_IO.PUT( REAL_SMALL ); NEW_LINE;
-        end;
-      end if;
-
-    end	CODE_SMALL;
-	----------
-
-
-		----------
-    procedure	CODE_VALUE
-    is		----------
-    -- 'VALUE des ENTIERS : appel de la primitive cachee
-    -- STANDARD.INTEGER_VALUE (reciproque de CODE_IMAGE ; une seule
-    -- primitive 64 bits pour INTEGER et LONG_INTEGER, INTG_SIZE = 8).
-    -- A l'entree, l'appelant (forme appel) a DEJA empile @doublet de
-    -- la chaine ; le lieu resultat doit passer DESSOUS (convention
-    -- fonction scalaire) : detour par un temporaire, codi n'a pas
-    -- d'echange de sommet et n'en gagnera pas (machine a pile, pas
-    -- le runtime).
-      ARG_TMP	:constant STRING	:= "VALARG_" & NEW_LABEL;
-      LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
-      TS	: TREE		:= PREFIX_TYPE_SPEC;
-    begin
-      -- Meme depouillement que CODE_IMAGE : vues privees puis type de
-      -- base ('VALUE est un attribut du type de base, LRM 3.5.5).
-      while  TS /= TREE_VOID
-      and then  ( TS.TY = DN_PRIVATE  or else  TS.TY = DN_L_PRIVATE )  loop
-        TS := D( SM_TYPE_SPEC, TS );
-      end loop;
-      while  TS /= TREE_VOID
-      and then  D( SM_BASE_TYPE, TS ) /= TREE_VOID
-      and then  D( SM_BASE_TYPE, TS ) /= TS  loop
-        TS := D( SM_BASE_TYPE, TS );
-      end loop;
-
-      if  TS /= TREE_VOID  and then  TS.TY = DN_INTEGER  then
-        PUT_LINE( "VAR" & tab & ARG_TMP & ", Q" );
-        PUT_LINE( tab & "SA  " & LVL_STR & ", " & ARG_TMP );			-- depiler @doublet chaine
-        PUT( tab & "LI" & tab & '0' );
-        if  CODI.DEBUG  then  PUT( tab50 & "; lieu resultat sur pile" );  end if;
-        NEW_LINE;
-        PUT_LINE( tab & "LA  " & LVL_STR & ", " & ARG_TMP );			-- re-empiler @doublet
-        PUT_LINE( tab & "CALL" & tab & "STANDARD. ,INTEGER_VALUE_L6" );		-- ATTENTION a ceci : changer synchro avec STANDARD
-
-      else
-        -- Enumere (tables de CODE_IMAGE a parcourir en inverse) et
-        -- prefixes non resolus : NON instruits -- pas de besoin corpus.
-        TROU( "CODE_ATTRIBUTE 'VALUE prefixe non entier" );
-      end if;
-
-    end	CODE_VALUE;
-	----------
-
-
-		----------
-    procedure	CODE_WIDTH
-    is		----------
-      PREFIX_DEFN	: TREE := D( SM_DEFN, PREFIX_NAME );
-      TYPE_SPEC	: TREE := TREE_VOID;
-      BITS	: INTEGER := 0;
-    begin
-      if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
-        TYPE_SPEC := D( SM_TYPE_SPEC, PREFIX_DEFN );
-
-      elsif  PREFIX_DEFN.TY in CLASS_OBJECT_NAME  then
-        TYPE_SPEC := D( SM_OBJ_TYPE, PREFIX_DEFN );
-
-      else
-        TROU( "'WIDTH prefixe non traite", PREFIX_DEFN );							--| vague 2 (cat. D) : LI 0 mentait, conserve
-        PUT_LINE( tab & "LI" & tab & "0" );								--| apres TROU pour l'equilibre en RECENSEMENT
-        return;
-      end if;
-
-      if  TYPE_SPEC.TY = DN_PRIVATE  or  TYPE_SPEC.TY = DN_L_PRIVATE  then
-        TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-      end if;
-
-      if  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then
-	declare
-	  TYPE_NAME	: TREE := D( XD_SOURCE_NAME, TYPE_SPEC );
-	  TYPE_STR	: constant STRING := PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	begin
-	  if  CODI.DEBUG  then  PUT_LINE( "; WIDTH POUR FORMAL TYPE" );  end if;
-	  PUT_LINE( tab & "LI" & tab & '0' );								-- lieu resultat sur pile
-	  PUT_LINE( tab & "LA " & INTEGER'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );			-- Adresse de frame generique
-	  PUT_LINE( tab & "LID , -" & TYPE_STR & "__u_ofs" );						-- Charge le SIZ en bits
-	  PUT_LINE( tab & "CALL" & tab & "STANDARD. ,WIDTH_L3" );						-- Calculer le nombre de chiffres plus signe
-	end;
-
-      else
-        case TYPE_SPEC.TY is
-        when DN_INTEGER =>
-	declare
-			----------------------
-	  function	SIGNED_WIDTH_FROM_SIZE	( BITS : INTEGER ) return INTEGER
-	  is		----------------------
-	  begin
-	    case BITS is
-	    when 8  => return 4;   -- -128 .. 127
-	    when 16 => return 6;   -- -32768 .. 32767
-	    when 32 => return 11;  -- -2147483648 .. 2147483647
-	    when 64 => return 20;  -- -9223372036854775808 .. 9223372036854775807
-	    when others =>
-	      if	  BITS <= 8   then return 4;
-	      elsif BITS <= 16  then return 6;
-	      elsif BITS <= 32  then return 11;
-	      elsif BITS <= 64  then return 21;
-	      else	         return 40;								-- 128 bits
-	      end if;
-	    end case;
-
-	  end	SIGNED_WIDTH_FROM_SIZE;
-		----------------------
-
-	begin
-	  BITS := DI( CD_IMPL_SIZE, TYPE_SPEC );
-	  PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( SIGNED_WIDTH_FROM_SIZE( BITS ) ) );
-	end;
-        when others =>
-	  TROU( "CODE_WIDTH type non traite", TYPE_SPEC );						--| vague 2 (cat. D) : LI 0 mentait, conserve
-	  PUT_LINE( tab & "LI" & tab & "0" );								--| apres TROU pour l'equilibre en RECENSEMENT
-        end case;
-      end if;
-
-    end	CODE_WIDTH;
-	----------
-
-
-		------------------------------
-    procedure	CODE_FUNCTION_PREFIX_ATTRIBUTE
-    is		------------------------------
-	-- Dette D10, volet appel : F'FIRST / F'LAST / F'LENGTH, F fonction
-	-- tableau (TOKEN'FIRST dans IDL.READ_GRMR). RM83 4.1.4 : le prefixe
-	-- est EVALUE -- l'appel remplit le doublet + bloc anonymes de
-	-- PREPARE_ARRAY_RESULT_PLACE ; bornes runtime dans <anon>_info, 1-dim
-	-- (_FST_1/_LST_1 ; dette D6 pour multi-dim).
-      ANON	:constant STRING	:= ANONYMOUS_NAME_AT( PREFIX_NAME );	-- MEME nom que PREPARE_ARRAY_RESULT_PLACE
-      LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
-      DIM_EXP	: TREE		:= D( AS_EXP, ATTRIBUTE );
-      DIM_K	: INTEGER		:= 1;
-      RES_TYPE	: TREE		:= D( SM_EXP_TYPE, PREFIX_NAME );
-
-      procedure	CHAMP_INFO	( NOM :STRING )						--| lot 35 : [info + offset NOM du type]
-      is
-      begin
-        PUT( tab & "LID " & LVL_STR & ", " & ANON & "_inf, " );
-        REGIONS_PATH( D( XD_SOURCE_NAME, RES_TYPE ) );
-        PUT_LINE( TYPE_INFO_STR( RES_TYPE ) & "." & NOM );
-      end	CHAMP_INFO;
-    begin
-      if  D( SM_EXP_TYPE, PREFIX_NAME ).TY /= DN_ARRAY
-        and then  D( SM_EXP_TYPE, PREFIX_NAME ).TY /= DN_CONSTRAINED_ARRAY
-      then
-        PUT_LINE( "; CODE_ATTRIBUTE : prefixe appel non tableau, attribut " & CHN_ATTR );
-        raise PROGRAM_ERROR;						-- refus bruyant (piege n 53)
-      end if;
-
-      if  DIM_EXP /= TREE_VOID  and then  DI( SM_VALUE, DIM_EXP ) > 1  then		--| lot 35 (dette D6) : dimension K
-        DIM_K := DI( SM_VALUE, DIM_EXP );							--| du bloc info du lieu-resultat
-      end if;
-
-      CODE_EXP( PREFIX_NAME );						-- appel : laisse @doublet
-      PUT_LINE( tab & "LA  ,  8" );						--| lot 35 : bornes lues par l'info du DOUBLET,
-      PUT_LINE( "VAR" & tab & ANON & "_inf, Q" );					--| aux offsets du type du resultat (lieu-resultat
-      PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_inf" );			--| anonyme, ou patron d'un sous-type contraint)
-
-      if	   CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'I'  then -- FIRST
-        CHAMP_INFO( "FST_" & IMAGE( DIM_K ) );
-
-      elsif  CHN_ATTR( 1 ) = 'L'  and then  CHN_ATTR( 2 ) = 'A'  then -- LAST
-        CHAMP_INFO( "LST_" & IMAGE( DIM_K ) );
-
-      elsif  CHN_ATTR( 1 ) = 'L'  and then  CHN_ATTR( 2 ) = 'E'  then -- LENGTH
-        CHAMP_INFO( "LST_" & IMAGE( DIM_K ) );
-        CHAMP_INFO( "FST_" & IMAGE( DIM_K ) );
-        PUT_LINE( tab & "SUB" );
-        PUT_LINE( tab & "INC" );
-        PUT_LINE( tab & "CLAMP0" );					-- D7 : intervalle nul -> 0 (idiome CODE_LENGTH)
-
-      else
-        PUT_LINE( "; CODE_ATTRIBUTE : prefixe appel, attribut " & CHN_ATTR & " non gere (D10)" );
-        raise PROGRAM_ERROR;
-      end if;
-
-    end	CODE_FUNCTION_PREFIX_ATTRIBUTE;
-	------------------------------
-
-  begin
-    if  PREFIX_NAME.TY = DN_FUNCTION_CALL  then
-      CODE_FUNCTION_PREFIX_ATTRIBUTE;
-      return;
-    end if;
-
-    if  PREFIX_NAME.TY = DN_INDEXED  and then  CHN_ATTR'LENGTH = 11
-      and then  CHN_ATTR = "CONSTRAINED"
-    then											--| lot 33 : A (I)'CONSTRAINED
-      CODE_CONSTRAINED;
-      return;
-    end if;
-
-    if  PREFIX_NAME.TY = DN_INDEXED  or else  PREFIX_NAME.TY = DN_SLICE  then
-      PUT_LINE( "; CODE_ATTRIBUTE : prefixe indexe/tranche non gere (D10)" );
-      raise PROGRAM_ERROR;
-    end if;
-    case  CHN_ATTR( 1 )  is
-
-    when  'A' =>
-      if  CHN_ATTR( 2 ) = 'D'  then CODE_ADDRESS;					-- ADDRESS
-      else CODE_FOLDED_ATTRIBUTE;						-- AFT
-      end if;
-
-    when  'B' => null;							-- INTENTIONNEL : 'BASE = identite, la vue de
-									-- base ne change pas la valeur deja empilee.
-
-    when  'C' =>
-      if  CHN_ATTR( 2 ) = 'A'  then TROU( "CODE_ATTRIBUTE 'CALLABLE (tasking)" );	-- CALLABLE
-      elsif  CHN_ATTR( 2 .. 3 ) = "ON"  then CODE_CONSTRAINED;			-- CONSTRAINED
-      elsif  CHN_ATTR( 2 .. 3 ) = "OU"  then TROU( "CODE_ATTRIBUTE 'COUNT (tasking)" );	-- COUNT
-      else TROU( "CODE_ATTRIBUTE '" & CHN_ATTR );
-      end if;
-
-    when  'D' =>
-      if  CHN_ATTR( 2 ) = 'E'  then CODE_FOLDED_ATTRIBUTE;				-- DELTA
-      elsif  FORMEL_FLOTTANT /= TREE_VOID  then				-- DIGITS d'un formel DIGITS <> (et 'BASE)
-        CODE_FLOAT_MODEL( 'D' );						-- : celui de l'actuel, par T__u
-      else								-- DIGITS
-        if  PREFIX_HAS_BASE  then
-	CODE_FLOAT_DIGITS;
-        else
-	declare
-	  TYPE_SPEC   : TREE  := PREFIX_TYPE_SPEC;
-	  ACCURACY    : TREE;
-	begin
-	  if  TYPE_SPEC /= TREE_VOID  and then  TYPE_SPEC.TY = DN_FLOAT  then
-	    ACCURACY := D( SM_ACCURACY, TYPE_SPEC );
-	    if  ACCURACY /= TREE_VOID  then
-	      if  ACCURACY.PT = HI  then
-	        PUT_LINE( tab & "LI" & tab & IMAGE( NATURAL( ACCURACY.ABSS ) ) );
-	      else
-	        PUT_LINE( tab & "LI" & tab & PRINT_NUM( ACCURACY ) );
-	      end if;
-	    else
-	      CODE_FLOAT_DIGITS;			   			 -- pas d'accuracy : valeur machine
-	    end if;
-	  else
-	    CODE_FLOAT_DIGITS;	    					  -- type formel / non resolu : valeur machine (comportement historique)
-	  end if;
-	end;
-        end if;
-      end if;
-
-    when  'E' =>
-      if  CHN_ATTR( 2 ) = 'M'  then
-        if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'E' );						-- EMAX
-        else CODE_FLOAT_EMAX;
-        end if;
-      else
-        if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'P' );						-- EPSILON
-        else CODE_FLOAT_EPSILON;
-        end if;
-      end if;
-
-    when  'F' =>
-      if  CHN_ATTR( 2 ) = 'I'  then									-- FIRST
-        CODE_FIRST_LAST( IS_LAST => FALSE );
-      else CODE_FOLDED_ATTRIBUTE;									-- FORE
-      end if;
-
-    when  'I' => CODE_IMAGE;										-- IMAGE
-
-    when  'L' =>
-      if  CHN_ATTR( 2 .. 3 ) = "AR"  then
-        if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'L' );						-- LARGE
-        elsif  FIXE_PLIE  then CODE_FOLDED_ATTRIBUTE;							--| lot 47 : FIXED'LARGE plie par le frontal
-        else CODE_FLOAT_LARGE;
-        end if;
-      elsif  CHN_ATTR( 2 .. 3 ) = "AS"  then
-        if  CHN_ATTR'LENGTH = 4  then									-- LAST
-	CODE_FIRST_LAST( IS_LAST => TRUE );
-        else TROU( "CODE_ATTRIBUTE 'LAST_BIT (rep-clauses)" );						-- LAST_BIT
-        end if;
-      elsif  CHN_ATTR( 2 .. 3 ) = "EN"  then CODE_LENGTH;							-- LENGTH
-
-      else TROU( "CODE_ATTRIBUTE '" & CHN_ATTR );
-      end if;
-
-    when  'M' =>
-      if  CHN_ATTR( 3 ) = 'N'  then
-        if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'M' );						-- MANTISSA
-        elsif  FIXE_PLIE  then CODE_FOLDED_ATTRIBUTE;							--| lot 47 : FIXED'MANTISSA plie (rendait 53)
-        else CODE_FLOAT_MANTISSA;
-        end if;
-      elsif  CHN_ATTR( 11 ) = 'A'  then
-         CODE_FLOAT_EMAX;							-- MACHINE_EMAX
-     elsif  CHN_ATTR( 11 ) =  'I'  then
-        CODE_FLOAT_EMIN;							-- MACHINE_EMIN
-      elsif  CHN_ATTR( 9 ) = 'M'   then
-        CODE_FLOAT_MANTISSA;							-- MACHINE_MANTISSA
-      elsif  CHN_ATTR( 9 ) = 'O'   then
-        PUSH_INT( 1 );							-- MACHINE_OVERFLOWS
-      elsif  CHN_ATTR( 10 ) = 'A'  then
-        PUSH_INT( 2 );							-- MACHINE_RADIX
-      elsif  CHN_ATTR( 10 ) = 'O'  then
-        PUSH_INT( 1 );							-- MACHINE_ROUNDS
-
-      else TROU( "CODE_ATTRIBUTE '" & CHN_ATTR );
-      end if;
-
-    when  'P' =>
-      if  CHN_ATTR'LENGTH = 8  then TROU( "CODE_ATTRIBUTE 'POSITION (rep-clauses)" );	-- POSITION
-      elsif  CHN_ATTR( 2 ) = 'O'  then						-- POS
-        -- T'POS(X) : numero d'ordre = identite (sans clause de rep).
-        -- CONTRAT forme appel : l'argument est evalue et empile par
-        -- CODE_FUNCTION_CALL avant d'arriver ici ; AS_EXP est vide
-        -- (recensement 28/07). Rien a emettre.
-        if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
-	TROU( "CODE_ATTRIBUTE 'POS : forme directe AS_EXP imprevue" );
-        end if;
-
-      elsif  CHN_ATTR( 2 ) = 'R'  then						-- PRED
-        -- T'PRED(X) = X-1 sur l'argument DEJA en pile (contrat forme
-        -- appel, cf. 'POS).
-        if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
-	TROU( "CODE_ATTRIBUTE 'PRED : forme directe AS_EXP imprevue" );
-        end if;
-        PUT_LINE( tab & "DEC" );
-        CODE_CONTROLE_TYPE_DE_BASE( PREFIX_TYPE_SPEC, "STANDARD.ce_raise_", DISCRET => TRUE );		--| lot 48 : LRM 3.5.5
-
-      else TROU( "CODE_ATTRIBUTE '" & CHN_ATTR );
-      end if;
-
-    when  'R' =>
-			-- 'RANGE en discrete_range est porte par
-			-- CODE_RANGE_ATTRIBUTE_BOUND ; l'atteindre ICI
-			-- = contexte expression, non modelise.
-      TROU( "CODE_ATTRIBUTE 'RANGE en contexte expression" );							-- RANGE
-
-    when  'S' =>
-      if  CHN_ATTR( 2 ) = 'I'		then CODE_SIZE;				-- SIZE
-      elsif  CHN_ATTR( 2 ) = 'M'	then					-- SMALL
-
-        declare
-	T	: TREE	:= PREFIX_TYPE_SPEC;
-        begin
-	if  EST_FLOTTANT_MODELE  then
-	  CODE_FLOAT_MODEL( 'S' );						-- FLOAT'SMALL du modele
-	elsif T /= TREE_VOID and then T.TY = DN_FLOAT then
-	  CODE_FLOAT_SMALL;							-- FLOAT'SMALL (formel : valeur machine)
-	else
-	  if  D( SM_VALUE, ATTRIBUTE ) /= TREE_VOID  then
-	    CODE_FOLDED_ATTRIBUTE;						-- FIXED'SMALL plie (cas normal)
-	  else
-	    CODE_SMALL;							-- corps generique : via use__info
-	  end if;
-	end if;
-        end;
-
-      elsif  CHN_ATTR( 2 ) = 'T'  then						-- STORAGE_SIZE
-        TROU( "CODE_ATTRIBUTE 'STORAGE_SIZE (contexte expression, rien empile)" );				--| vague 5 : n 115 survivant de la vague 1,
-												--| pris par le grep de la definition de fini
-      elsif  CHN_ATTR( 2 ) = 'U'  then						-- SUCC
-        -- T'SUCC(X) = X+1 sur l'argument DEJA en pile (contrat forme
-        -- appel, cf. 'POS).
-        if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
-	TROU( "CODE_ATTRIBUTE 'SUCC : forme directe AS_EXP imprevue" );
-        end if;
-        PUT_LINE( tab & "INC" );
-        CODE_CONTROLE_TYPE_DE_BASE( PREFIX_TYPE_SPEC, "STANDARD.ce_raise_", DISCRET => TRUE );		--| lot 48 : LRM 3.5.5
-      elsif  CHN_ATTR( 6 ) = 'E'  then
-        if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'e' );						-- SAFE_EMAX
-        else CODE_FLOAT_EMAX;
-        end if;
-      elsif  CHN_ATTR( 6 ) = 'L'  then
-        if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'l' );						-- SAFE_LARGE
-        else CODE_FLOAT_LARGE;
-        end if;
-      elsif  CHN_ATTR( 6 ) = 'S'  then
-        if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 's' );						-- SAFE_SMALL
-        else CODE_FLOAT_SMALL;
-        end if;
-      end if;
-
-    when  'T' =>	TROU( "CODE_ATTRIBUTE 'STORAGE_SIZE (rep/tasking)" );		-- TERMINATED
-
-    when  'V' =>
-      if  CHN_ATTR'LENGTH = 5  then CODE_VALUE;					-- VALUE
-      else								-- VAL
-        -- T'VAL(N) : valeur de position = identite (sans clause de
-        -- rep), argument DEJA en pile (contrat forme appel, cf. 'POS).
-        if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
-	TROU( "CODE_ATTRIBUTE 'VAL : forme directe AS_EXP imprevue" );
-        end if;
-        CODE_CONTROLE_TYPE_DE_BASE( PREFIX_TYPE_SPEC, "STANDARD.ce_raise_", DISCRET => TRUE, OCTETS_PERMIS => TRUE );		--| lot 48 : LRM 3.5.5
-      end if;
-
-    when  'W' => CODE_WIDTH;							-- WIDTH
-
-    when others =>  TROU( "CODE_ATTRIBUTE '" & CHN_ATTR );				-- SIGNALER SI ANOMALIE
-    end case;
-
-  end	CODE_ATTRIBUTE;
-	--------------
 
 
 			--------------------
@@ -5983,851 +3409,6 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	------------
 
 
-			--------------------
-  procedure		CODE_RECORD_EQUALITY	( OP_STR :STRING; PRM_1, PRM_2 :TREE; CONTEXT_TYPE :TREE;
-						  A_CELL, B_CELL :STRING := "" )
-  is			--------------------
-
--- Pilier 3.7 (RM83 4.5.2) : "=" / "/=" de records.
--- SANS variantes : BLKCMP total (champs arrondis au STORAGE_UNIT, contigus).
--- A VARIANTES : le layout ADDITIF laisse des zones mortes -> BLKCMP total
--- serait faux ; generation champ par champ (ET cumules) avec cascade
--- statique sur la valeur du discriminant gouvernant (variante ACTIVE seule
--- comparee).  Indispensable au bootstrap : idl.adb compare des TREE.
--- Convention BLKCMP (miroir BLKMOV) : pile = @A, LEN, @B  ->  0/1.
-
-    BASE  : TREE	:= CONTEXT_TYPE;
-
-		--------------------
-    procedure	OPERAND_DATA_ADDRESS	( E : TREE )
-    is		--------------------
-    begin
-      if  A_CELL /= ""  then								--| lot 28 : @donnees deja dans des cellules
-        if  E = PRM_1  then									--| (composants d'un tableau)
-	PUT_LINE( tab & "LA  " & IMAGE( CODI.CUR_LEVEL ) & ", " & A_CELL );
-        else
-	PUT_LINE( tab & "LA  " & IMAGE( CODI.CUR_LEVEL ) & ", " & B_CELL );
-        end if;
-        return;
-      end if;
-      if  E.TY = DN_AGGREGATE  and then  CODI.EST_RECORD_DYNAMIQUE( CONTEXT_TYPE )  then
-			--| Option B : objet neuf (discriminants de l'agregat) sur la co-pile,
-			--| rempli par CODE_AGGREGATE, puis son @data.
-        DECLARATIONS.CODE_OBJET_DYNAMIQUE( CONTEXT_TYPE, LIST( D( SM_NORMALIZED_COMP_S, E ) ), SUR_LE_TAS => FALSE );
-        PUT_LINE( tab & "DUP" );
-        CODE_AGGREGATE( E, CONTEXT_TYPE );
-        return;
-      end if;
-
-      if  E.TY = DN_AGGREGATE  then
-			--| Operande AGREGAT (R = (1, 2), LRM 4.5.2) : temporaire de cadre a la
-			--| taille STATIQUE du record, rempli par CODE_AGGREGATE (qui consomme
-			--| l'adresse empilee), puis @data du temporaire -- meme contrat que
-			--| CODE_COMPOSITE_DATA_ADDRESS. Idiome du doublet anonyme des actuels.
-        declare
-	ANON		:constant STRING	:= ANONYMOUS_NAME_AT( E );
-	LVL_STR		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
-	REC_TYPE		: TREE		:= FULL_TYPE_VIEW( CONTEXT_TYPE );
-	SIZE_REC		: TREE;
-	SIZE_BITS		: INTEGER		:= 0;
-        begin
-	if  REC_TYPE.TY = DN_CONSTRAINED_RECORD  then
-	  REC_TYPE := D( SM_BASE_TYPE, REC_TYPE );
-	end if;
-	SIZE_REC := REC_TYPE;
-	loop
-	  if  D( CD_IMPL_SIZE, SIZE_REC ) /= TREE_VOID  then
-	    SIZE_BITS := DI( CD_IMPL_SIZE, SIZE_REC );
-	  end if;
-	  exit when  SIZE_BITS > 0  or else  SIZE_REC.TY /= DN_RECORD
-		or else  D( SM_DERIVED, SIZE_REC ) = TREE_VOID;
-			--| lot 49 : TYPE N IS NEW R (C) -- le record derive n'a pas de disposition
-			--| propre (LRM 3.4 : representation du parent, cf. RACINE_DERIVEE) ;
-			--| la taille statique est celle de l'ancetre qui la porte.
-	  SIZE_REC := FULL_TYPE_VIEW( D( SM_DERIVED, SIZE_REC ) );
-	  if  SIZE_REC.TY = DN_CONSTRAINED_RECORD  then
-	    SIZE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, SIZE_REC ) );
-	  end if;
-	end loop;
-	if  SIZE_BITS <= 0  then
-	  TROU( "CODE_RECORD_EQUALITY operande agregat : taille non statique", REC_TYPE );
-	end if;
-
-	PUT_LINE( "VAR" & tab & ANON & "__dat, " & IMAGE( ( SIZE_BITS + CODI.STORAGE_UNIT - 1 ) / CODI.STORAGE_UNIT ) );
-	PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON & "__dat" );
-	CODE_AGGREGATE( E, REC_TYPE );
-	PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON & "__dat" );						-- @data du temporaire
-        end;
-        return;
-      end if;
-
-			--| n 112, 5e occurrence : cette discrimination locale etait
-			--| l'ANCETRE de la regle unique (cf. en-tete de
-			--| CODE_COMPOSITE_DATA_ADDRESS) mais n'avait jamais ete
-			--| rebranchee dessus -- DN_PARENTHESIZED (motif UARITH
-			--| « ( LEFT <= RIGHT ) = U_VAL(1) ») passait sans La : le Ld
-			--| chargeait l'adresse du doublet, CEQ toujours faux.
-			--| La garde agregat ci-dessus reste locale (hors contrat regle).
-      CODE_COMPOSITE_DATA_ADDRESS( E );							-- @data par la regle n 112
-
---      CODE_EXP( E );
---      if  E.TY = DN_USED_OBJECT_ID  or else  E.TY = DN_FUNCTION_CALL  then
---        PUT_LINE( tab & "LA  ,  0" );							-- @doublet -> data_ptr
---      end if;
-    end	OPERAND_DATA_ADDRESS;
-	--------------------
-
-		-----------------------
-    function	TROUS_DE_REMPLISSAGE	( REC : TREE )	return BOOLEAN
-    is		-----------------------
-	-- Record SANS variantes dont le layout STATOFS laisse des TROUS d'alignement
-	-- (I : INTEGER puis J : record, aligne a 8) : le remplissage n'est pas initialise,
-	-- un BLKCMP total le comparerait (c41301a).  Miroir de STATIC_TYPE_ALIGN_BYTES et
-	-- STATIC_RECORD_SIZE_BITS (types_decls).  Reponse PRUDENTE : TRUE seulement si un
-	-- trou est vu ET que chaque champ est comparable par EMIT_FIELD_CMP ; dans le doute,
-	-- FALSE (BLKCMP total, comportement anterieur).
-      CUMUL	: NATURAL	:= 0;
-      TROU	: BOOLEAN	:= FALSE;
-      OK	: BOOLEAN	:= TRUE;
-      DECL_S	: SEQ_TYPE;
-      DECL	: TREE;
-
-		------------
-      function	ALIGN_OCTETS	( T : TREE )	return NATURAL
-      is		------------
-        TS	: TREE	:= FULL_TYPE_VIEW( T );
-        B	: TREE;
-      begin
-        if  TS.TY = DN_INTEGER  or else  TS.TY = DN_ENUMERATION  or else  TS.TY = DN_FIXED  then
-	case  OPER_SIZ_CHAR( TS )  is
-	  when 'B'		=>  return 1;
-	  when 'W'		=>  return 2;
-	  when 'D'		=>  return 4;
-	  when others	=>  return 8;
-	end case;
-        elsif  TS.TY = DN_CONSTRAINED_ARRAY  or else  TS.TY = DN_ARRAY  then
-	B := D( SM_BASE_TYPE, TS );
-	if  B = TREE_VOID  or else  B = TREE_NIL  then
-	  B := TS;
-	end if;
-	if  B.TY = DN_ARRAY  and then  DB( SM_IS_PACKED, B )  then
-	  return 1;
-	end if;
-	return  ALIGN_OCTETS( D( SM_COMP_TYPE, B ) );
-        end if;
-        return 8;										-- flottant, acces, record
-      end	ALIGN_OCTETS;
-	------------
-
-		-----
-      procedure	CHAMP	( COMP_ID : TREE )
-      is		-----
-        TS	: TREE	:= FULL_TYPE_VIEW( D( SM_OBJ_TYPE, COMP_ID ) );
-        A	: NATURAL;
-        S	: NATURAL	:= 0;
-      begin
-        if  TS.TY = DN_CONSTRAINED_RECORD  then
-	TS := FULL_TYPE_VIEW( D( SM_BASE_TYPE, TS ) );
-        end if;
-        if  EST_ACCES( TS )  then
-	S := CODI.ADDR_SIZE;
-        elsif  TS.TY in CLASS_SCALAR  then							-- taille du conteneur (la base)
-	case  OPER_SIZ_CHAR( TS )  is
-	  when 'B'		=>  S := 1;
-	  when 'W'		=>  S := 2;
-	  when 'D'		=>  S := 4;
-	  when others	=>  S := 8;
-	end case;
-        elsif  ( TS.TY = DN_RECORD
-		    and then  ( D( AS_VARIANT_PART, D( SM_COMP_LIST, TS ) ) = TREE_VOID
-			      or else  D( AS_VARIANT_PART, D( SM_COMP_LIST, TS ) ) = TREE_NIL ) )
-	  or else  TS.TY = DN_CONSTRAINED_ARRAY
-        then
-	if  D( CD_IMPL_SIZE, TS ) /= TREE_VOID  and then  DI( CD_IMPL_SIZE, TS ) > 0  then
-	  S := ( DI( CD_IMPL_SIZE, TS ) + CODI.STORAGE_UNIT - 1 ) / CODI.STORAGE_UNIT;
-	end if;
-        end if;
-        if  S = 0  then									-- champ non comparable ou taille
-	OK := FALSE;									-- inconnue : garder le BLKCMP
-	return;
-        end if;
-        A := ALIGN_OCTETS( TS );
-        if  CUMUL mod A /= 0  then
-	TROU := TRUE;
-	CUMUL := ( ( CUMUL + A - 1 ) / A ) * A;
-        end if;
-        CUMUL := CUMUL + S;
-      end	CHAMP;
-	-----
-
-    begin
-      DECL_S := LIST( D( SM_DISCRIMINANT_S, REC ) );
-      while  OK  and then  not IS_EMPTY( DECL_S )  loop
-        POP( DECL_S, DECL );
-        declare
-	ID_S	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, DECL ) );
-	ID	: TREE;
-        begin
-	while  OK  and then  not IS_EMPTY( ID_S )  loop
-	  POP( ID_S, ID );
-	  CHAMP( ID );
-	end loop;
-        end;
-      end loop;
-      DECL_S := LIST( D( AS_DECL_S, D( SM_COMP_LIST, REC ) ) );
-      while  OK  and then  not IS_EMPTY( DECL_S )  loop
-        POP( DECL_S, DECL );
-        if  DECL.TY /= DN_NULL_COMP_DECL  then
-	declare
-	  ID_S	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, DECL ) );
-	  ID	: TREE;
-	begin
-	  while  OK  and then  not IS_EMPTY( ID_S )  loop
-	    POP( ID_S, ID );
-	    CHAMP( ID );
-	  end loop;
-	end;
-        end if;
-      end loop;
-      return  OK  and then  TROU;
-
-    end	TROUS_DE_REMPLISSAGE;
-	-----------------------
-
-  begin
-    if  BASE.TY = DN_CONSTRAINED_RECORD  then
-      BASE := FULL_TYPE_VIEW( D( SM_BASE_TYPE, BASE ) );					-- base PRIVEE possible (derive d'un prive)
-    end if;
-
-    declare
-      BASE_NAME	: TREE		:= D( XD_SOURCE_NAME, BASE );
-      BASE_STR	:constant STRING	:= TYPE_INFO_STR( BASE );
-      LVL :constant STRING	:= IMAGE( CODI.CUR_LEVEL );
-      VP_ROOT	: TREE		:= D( AS_VARIANT_PART, D( SM_COMP_LIST, BASE ) );
-
-		----------
-      procedure	PATH_FIELD	( F_STR : STRING )
-      is		----------
-      begin
-        CODI.REGIONS_PATH( BASE_NAME );
-        PUT( BASE_STR & "." & F_STR );
-      end PATH_FIELD;
-	----------
-
-		----------
-      procedure	TEST_CHOIX	( CH, GOV_ID : TREE;  AV : STRING;
-				  N_TESTS : in out NATURAL;  IS_OTHERS : in out BOOLEAN )
-      is		----------
-	-- Choix de variante (RM83 3.7.3), commun aux voies statique et dynamique (lot 24) :
-	-- empile 1 si le discriminant gouvernant de l'operande AV satisfait CH ; plusieurs
-	-- choix d'une meme variante : OU cumule.  others (seul et dernier) : rien d'empile.
-	-- Intervalle : not ( d < lo or d > hi ), bornes statiques (BORNES_CHOIX).
-        GOV_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, GOV_ID ) );
-        LO, HI	: INTEGER;
-        OK	: BOOLEAN;
-
-		-----
-        procedure	DISCR
-        is		-----
-        begin
-	PUT( tab & OPER_LOADI_STR( D( SM_OBJ_TYPE, GOV_ID ) ) & tab & LVL & ", " & AV & ", " );
-	PATH_FIELD( GOV_STR );	NEW_LINE;
-        end	DISCR;
-		-----
-
-      begin
-        if  CH.TY = DN_CHOICE_OTHERS  then
-	IS_OTHERS := TRUE;
-	return;
-        end if;
-        BORNES_CHOIX( CH, LO, HI, OK );
-        if  not OK  then
-	TROU( "CODE_RECORD_EQUALITY choix de variante non statique", CH );
-        end if;
-        if  LO = HI  then
-	DISCR;
-	PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( LO ) );
-	PUT_LINE( tab & "CEQ" );
-        else
-	DISCR;
-	PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( LO ) );
-	PUT_LINE( tab & "CLT" );								-- d < lo
-	DISCR;
-	PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( HI ) );
-	PUT_LINE( tab & "CGT" );								-- d > hi
-	PUT_LINE( tab & "OU" );
-	PUT_LINE( tab & "LI" & tab & "1" );
-	PUT_LINE( tab & "OUX" );								-- dans l'intervalle
-        end if;
-        N_TESTS := N_TESTS + 1;
-        if  N_TESTS >= 2  then
-	PUT_LINE( tab & "OU" );								-- choix multiples : A | B
-        end if;
-      end	TEST_CHOIX;
-	----------
-
-    begin
-      if CODI.DEBUG then PUT_LINE( "; CODE record equality " & OP_STR & ' ' & BASE_STR ); end if;
-
-      if  REPRESENTED_ITEMS.HAS_RECORD_REP( BASE )  then
-
-		-- Record REPRESENTE (LRM 13.4) : composants = champs de bits,
-		-- pas de symboles d'offset -- ni BLKCMP par .size ni cascade
-		-- par champs. Cas couvert : representation PLEINE d'un mot
-		-- unique (chaque bit appartient a un composant, chaque branche
-		-- de variante couvre le mot -- TREE : 2+7+15+8 = 32 partout) :
-		-- l'egalite 4.5.2 coincide avec l'egalite du MOT.
-		-- Trous ou multi-mots : refus BRUYANT (n 96).
-        if  REPRESENTED_ITEMS.REP_RECORD_USED_BITS( BASE )
-	    = DI( SM_SIZE, BASE )
-	and then  DI( SM_SIZE, BASE ) <= 32
-        then
-	OPERAND_DATA_ADDRESS( PRM_1 );					-- @A
-	PUT_LINE( tab & "LD" );						-- mot A	 (Ld = Ld -1, 0)
-	OPERAND_DATA_ADDRESS( PRM_2 );					-- @B
-	PUT_LINE( tab & "LD" );						-- mot B
-	PUT_LINE( tab & "CEQ" );						-- empile 0/1, comme BLKCMP
-        else
-	PUT_LINE( "; CODE_RECORD_EQUALITY : rep clause a trous ou multi-mots non geree" );
-	raise PROGRAM_ERROR;
-        end if;
-
-      elsif  CODI.EST_RECORD_DYNAMIQUE( BASE )  then
-
-		-- Option B : record a composants DYNAMIQUES.  Pas de BLKCMP total
-		-- (le remplissage avant descripteurs et __TAILLE n'est pas initialise,
-		-- les donnees sont hors partie statique) : discriminants et champs
-		-- un a un, puis les donnees de chaque composant dynamique sur SIZ
-		-- octets (descripteur de A).  ET cumules, comme la cascade a variantes.
-		-- A variantes (lot 24) : composants de chaque liste puis cascade sur le
-		-- discriminant gouvernant (CMP_LISTE, recursive), variante ACTIVE seule ;
-		-- sortie immediate apres les discriminants s'ils different.
-        declare
-	EQ_UID	:constant STRING	:= NEW_LABEL;
-	A_VAR	:constant STRING	:= "EQA_" & EQ_UID;
-	B_VAR	:constant STRING	:= "EQB_" & EQ_UID;
-	DECL_S	: SEQ_TYPE;
-	DECL	: TREE;
-	ID_S	: SEQ_TYPE;
-	ID		: TREE;
-	FIN	:constant STRING	:= NEW_LABEL;						-- sortie si discriminants differents
-
-			---------
-	procedure		CMP_CHAMP	( COMP_ID : TREE )
-	is		---------
-	  F_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, COMP_ID ) );
-	  F_TYPE  : TREE		:= FULL_TYPE_VIEW( D( SM_OBJ_TYPE, COMP_ID ) );
-	begin
-	  if  CODI.EST_COMPOSANT_DYNAMIQUE( COMP_ID )  then
-	    PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );					-- @A + OFS(A)
-	    PUT( tab & "LID" & tab & LVL & ", " & A_VAR & ", " );  PATH_FIELD( F_STR );
-	    PUT_LINE( '+' & IMAGE( CODI.DESC_OFS ) );
-	    PUT_LINE( tab & "ADD" );
-	    PUT( tab & "LID" & tab & LVL & ", " & A_VAR & ", " );  PATH_FIELD( F_STR );		-- LEN = SIZ(A) / 8
-	    PUT_LINE( '+' & IMAGE( CODI.DESC_SIZ ) );
-	    PUT_LINE( tab & "LI" & tab & "3" );
-	    PUT_LINE( tab & "SAR" );
-	    PUT_LINE( tab & "LA  " & LVL & ", " & B_VAR );					-- @B + OFS(B)
-	    PUT( tab & "LID" & tab & LVL & ", " & B_VAR & ", " );  PATH_FIELD( F_STR );
-	    PUT_LINE( '+' & IMAGE( CODI.DESC_OFS ) );
-	    PUT_LINE( tab & "ADD" );
-	    PUT_LINE( tab & "BLKCMP" );
-
-	  elsif  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( COMP_ID )  then				--| lot 31 : composant record dynamique --
-	    declare									--| egalite de records (recursion), operandes
-	      CA	:constant STRING	:= "__EQC" & NEW_LABEL;				--| a objet + OFS (cellules)
-	      CB	:constant STRING	:= "__EQD" & NEW_LABEL;
-	    begin
-	      PUT_LINE( "VAR " & CA & ", Q" );
-	      PUT_LINE( "VAR " & CB & ", Q" );
-	      PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );
-	      PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );  NEW_LINE;
-	      CODI.DESC_REC_VERS_OBJET( COMP_ID );
-	      PUT_LINE( tab & "SA  " & LVL & ", " & CA );
-	      PUT_LINE( tab & "LA  " & LVL & ", " & B_VAR );
-	      PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );  NEW_LINE;
-	      CODI.DESC_REC_VERS_OBJET( COMP_ID );
-	      PUT_LINE( tab & "SA  " & LVL & ", " & CB );
-	      CODE_RECORD_EQUALITY( """=""", TREE_VOID, TREE_NIL, F_TYPE, CA, CB );			-- 0/1
-	    end;
-
-	  elsif  F_TYPE.TY = DN_RECORD  or else  F_TYPE.TY = DN_CONSTRAINED_RECORD
-	  or else  F_TYPE.TY = DN_ARRAY  or else  F_TYPE.TY = DN_CONSTRAINED_ARRAY
-	  then
-	    if  D( CD_IMPL_SIZE, F_TYPE ) = TREE_VOID  then
-	      TROU( "CODE_RECORD_EQUALITY record dynamique : champ composite de taille non statique", COMP_ID );
-	    end if;
-	    PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );
-	    PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );  NEW_LINE;
-	    PUT_LINE( tab & "LI" & tab & IMAGE( ( DI( CD_IMPL_SIZE, F_TYPE ) + CODI.STORAGE_UNIT - 1 ) / CODI.STORAGE_UNIT ) );
-	    PUT_LINE( tab & "LA  " & LVL & ", " & B_VAR );
-	    PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );  NEW_LINE;
-	    PUT_LINE( tab & "BLKCMP" );
-
-	  else										-- scalaire, enumere, access
-	    PUT( tab & OPER_LOADI_STR( F_TYPE ) & tab & LVL & ", " & A_VAR & ", " );  PATH_FIELD( F_STR );  NEW_LINE;
-	    PUT( tab & OPER_LOADI_STR( F_TYPE ) & tab & LVL & ", " & B_VAR & ", " );  PATH_FIELD( F_STR );  NEW_LINE;
-	    PUT_LINE( tab & "CEQ" );
-	  end if;
-	  PUT_LINE( tab & "ET" );
-
-	end	CMP_CHAMP;
-		---------
-
-			---------
-	procedure		CMP_LISTE	( CL : TREE )
-	is		---------
-	  L_S	: SEQ_TYPE;
-	  L_D	: TREE;
-	  VP	: TREE;
-	begin
-	  if  CL = TREE_VOID  or else  CL = TREE_NIL  then
-	    return;
-	  end if;
-	  L_S := LIST( D( AS_DECL_S, CL ) );
-	  while  not IS_EMPTY( L_S )  loop
-	    POP( L_S, L_D );
-	    if  L_D.TY /= DN_NULL_COMP_DECL  then
-	      declare
-	        I_S	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, L_D ) );
-	        I	: TREE;
-	      begin
-	        while  not IS_EMPTY( I_S )  loop
-		POP( I_S, I );
-		CMP_CHAMP( I );
-	        end loop;
-	      end;
-	    end if;
-	  end loop;
-
-	  VP := D( AS_VARIANT_PART, CL );
-	  if  VP = TREE_VOID  or else  VP = TREE_NIL  then
-	    return;
-	  end if;
-	  declare
-	    GOV_ID	: TREE		:= D( SM_DEFN, D( AS_NAME, VP ) );
-	    LBL_DONE	:constant STRING	:= NEW_LABEL;
-	    VAR_S	: SEQ_TYPE	:= LIST( D( AS_VARIANT_S, VP ) );
-	    VAR_E	: TREE;
-	  begin
-	    while  not IS_EMPTY( VAR_S )  loop
-	      POP( VAR_S, VAR_E );
-	      if  VAR_E.TY = DN_VARIANT  then
-	        declare
-		LBL_NEXT	:constant STRING	:= NEW_LABEL;
-		CHOICES	: SEQ_TYPE	:= LIST( D( AS_CHOICE_S, VAR_E ) );
-		CH		: TREE;
-		IS_OTHERS	: BOOLEAN		:= FALSE;
-		N_TESTS	: NATURAL		:= 0;
-	        begin
-		while  not IS_EMPTY( CHOICES )  loop
-		  POP( CHOICES, CH );
-		  TEST_CHOIX( CH, GOV_ID, A_VAR, N_TESTS, IS_OTHERS );
-		end loop;
-		if  not IS_OTHERS  then
-		  PUT_LINE( tab & "BF" & tab & LBL_NEXT );
-		end if;
-		CMP_LISTE( D( AS_COMP_LIST, VAR_E ) );
-		PUT_LINE( tab & "BRA" & tab & LBL_DONE );
-		if  not IS_OTHERS  then
-		  PUT_LINE( LBL_NEXT & ':' );
-		end if;
-	        end;
-	      end if;
-	    end loop;
-	    PUT_LINE( LBL_DONE & ':' );
-	  end;
-	end	CMP_LISTE;
-		---------
-
-        begin
-	PUT_LINE( "VAR " & A_VAR & ", Q" );
-	PUT_LINE( "VAR " & B_VAR & ", Q" );
-	OPERAND_DATA_ADDRESS( PRM_1 );
-	PUT_LINE( tab & "SA  " & LVL & ", " & A_VAR );
-	OPERAND_DATA_ADDRESS( PRM_2 );
-	PUT_LINE( tab & "SA  " & LVL & ", " & B_VAR );
-	PUT_LINE( tab & "LI" & tab & "1" );								-- accumulateur
-
-	DECL_S := LIST( D( SM_DISCRIMINANT_S, BASE ) );						-- discriminants
-	while  not IS_EMPTY( DECL_S )  loop
-	  POP( DECL_S, DECL );
-	  ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
-	  while  not IS_EMPTY( ID_S )  loop
-	    POP( ID_S, ID );
-	    CMP_CHAMP( ID );
-	  end loop;
-	end loop;
-
-	if  VP_ROOT /= TREE_VOID  and then  VP_ROOT /= TREE_NIL  then
-	  PUT_LINE( tab & "DUP" );							-- discriminants differents :
-	  PUT_LINE( tab & "BF" & tab & FIN );						-- resultat faux, variantes non comparees
-	end if;
-	CMP_LISTE( D( SM_COMP_LIST, BASE ) );							-- composants, variantes
-	PUT_LINE( FIN & ':' );
-        end;
-
-      elsif  ( VP_ROOT = TREE_VOID  or else  VP_ROOT = TREE_NIL )
-	and then  ( TROUS_DE_REMPLISSAGE( BASE )
-		    or else  DECLARATIONS.CHAMP_A_VARIANTES( BASE ) )				--| lot 34 : composant a variantes
-      then
-		-- Record SANS variantes a TROUS d'alignement : le remplissage n'est pas
-		-- initialise, BLKCMP total serait faux (c41301a).  Champ par champ,
-		-- ET cumules ; un champ record a trous est compare recursivement, les
-		-- autres champs composites par BLKCMP de leur taille.
-        declare
-	EQ_UID	:constant STRING	:= NEW_LABEL;
-	A_VAR	:constant STRING	:= "EQA_" & EQ_UID;
-	B_VAR	:constant STRING	:= "EQB_" & EQ_UID;
-
-			--------
-	procedure	COMPARER	( REC : TREE;  AV, BV : STRING )
-	is		--------
-	  REC_NAME	: TREE		:= D( XD_SOURCE_NAME, REC );
-	  REC_STR	:constant STRING	:= TYPE_INFO_STR( REC );
-	  DECL_S	: SEQ_TYPE;
-	  DECL		: TREE;
-
-			-----
-	  procedure	CHAMP	( COMP_ID : TREE )
-	  is		-----
-	    F_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, COMP_ID ) );
-	    F_TYPE	: TREE		:= FULL_TYPE_VIEW( D( SM_OBJ_TYPE, COMP_ID ) );
-
-			----------
-	    procedure	ADR_CHAMP	( V : STRING )					-- @V.F
-	    is		----------
-	    begin
-	      PUT_LINE( tab & "LA  " & LVL & ", " & V );
-	      PUT( tab & "LVA" & tab & ", " );  CODI.REGIONS_PATH( REC_NAME );  PUT_LINE( REC_STR & "." & F_STR );
-	    end	ADR_CHAMP;
-			----------
-	  begin
-	    if  F_TYPE.TY = DN_CONSTRAINED_RECORD  then
-	      F_TYPE := FULL_TYPE_VIEW( D( SM_BASE_TYPE, F_TYPE ) );
-	    end if;
-
-	    if  F_TYPE.TY in CLASS_SCALAR  or else  EST_ACCES( F_TYPE )  then
-	      PUT( tab & OPER_LOADI_STR( F_TYPE ) & tab & LVL & ", " & AV & ", " );
-	      CODI.REGIONS_PATH( REC_NAME );  PUT_LINE( REC_STR & "." & F_STR );
-	      PUT( tab & OPER_LOADI_STR( F_TYPE ) & tab & LVL & ", " & BV & ", " );
-	      CODI.REGIONS_PATH( REC_NAME );  PUT_LINE( REC_STR & "." & F_STR );
-	      PUT_LINE( tab & "CEQ" );
-
-	    elsif  F_TYPE.TY = DN_RECORD  and then  DECLARATIONS.RECORD_A_VARIANTES( F_TYPE )  then
-	      declare									--| lot 34 : record a variantes --
-		AV2	:constant STRING	:= AV & "_" & NEW_LABEL;			--| egalite 4.5.2 (variante active seule)
-		BV2	:constant STRING	:= BV & "_" & NEW_LABEL;
-	      begin
-		PUT_LINE( "VAR" & tab & AV2 & ", Q" );
-		PUT_LINE( "VAR" & tab & BV2 & ", Q" );
-		ADR_CHAMP( AV );  PUT_LINE( tab & "SA  " & LVL & ", " & AV2 );
-		ADR_CHAMP( BV );  PUT_LINE( tab & "SA  " & LVL & ", " & BV2 );
-		CODE_RECORD_EQUALITY( """=""", TREE_VOID, TREE_NIL, F_TYPE, AV2, BV2 );
-	      end;
-
-	    elsif  F_TYPE.TY = DN_RECORD  and then  TROUS_DE_REMPLISSAGE( F_TYPE )  then
-	      declare									--| record imbrique a trous : recursion
-	        AV2	:constant STRING	:= AV & "_" & NEW_LABEL;
-	        BV2	:constant STRING	:= BV & "_" & NEW_LABEL;
-	      begin
-	        PUT_LINE( "VAR" & tab & AV2 & ", Q" );
-	        PUT_LINE( "VAR" & tab & BV2 & ", Q" );
-	        ADR_CHAMP( AV );  PUT_LINE( tab & "SA  " & LVL & ", " & AV2 );
-	        ADR_CHAMP( BV );  PUT_LINE( tab & "SA  " & LVL & ", " & BV2 );
-	        PUT_LINE( tab & "LI" & tab & "1" );
-	        COMPARER( F_TYPE, AV2, BV2 );
-	      end;
-
-	    elsif  F_TYPE.TY = DN_RECORD  then							--| record sans trou : BLKCMP de sa taille
-	      ADR_CHAMP( AV );
-	      PUT( tab & "LI" & tab );  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, F_TYPE ) );  PUT_LINE( TYPE_INFO_STR( F_TYPE ) & ".size" );
-	      ADR_CHAMP( BV );
-	      PUT_LINE( tab & "BLKCMP" );
-
-	    else										--| tableau contraint de taille statique
-	      ADR_CHAMP( AV );								--| (garanti par TROUS_DE_REMPLISSAGE)
-	      PUT_LINE( tab & "LI" & tab & IMAGE( ( DI( CD_IMPL_SIZE, F_TYPE ) + CODI.STORAGE_UNIT - 1 ) / CODI.STORAGE_UNIT ) );
-	      ADR_CHAMP( BV );
-	      PUT_LINE( tab & "BLKCMP" );
-	    end if;
-	    PUT_LINE( tab & "ET" );
-	  end	CHAMP;
-		-----
-
-	begin
-	  DECL_S := LIST( D( SM_DISCRIMINANT_S, REC ) );
-	  while  not IS_EMPTY( DECL_S )  loop
-	    POP( DECL_S, DECL );
-	    declare
-	      ID_S	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, DECL ) );
-	      ID	: TREE;
-	    begin
-	      while  not IS_EMPTY( ID_S )  loop
-	        POP( ID_S, ID );  CHAMP( ID );
-	      end loop;
-	    end;
-	  end loop;
-	  DECL_S := LIST( D( AS_DECL_S, D( SM_COMP_LIST, REC ) ) );
-	  while  not IS_EMPTY( DECL_S )  loop
-	    POP( DECL_S, DECL );
-	    if  DECL.TY /= DN_NULL_COMP_DECL  then
-	      declare
-	        ID_S	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, DECL ) );
-	        ID	: TREE;
-	      begin
-	        while  not IS_EMPTY( ID_S )  loop
-		  POP( ID_S, ID );  CHAMP( ID );
-	        end loop;
-	      end;
-	    end if;
-	  end loop;
-	end	COMPARER;
-		--------
-
-        begin
-	PUT_LINE( "VAR" & tab & A_VAR & ", Q" );
-	PUT_LINE( "VAR" & tab & B_VAR & ", Q" );
-	OPERAND_DATA_ADDRESS( PRM_1 );
-	PUT_LINE( tab & "SA  " & LVL & ", " & A_VAR );
-	OPERAND_DATA_ADDRESS( PRM_2 );
-	PUT_LINE( tab & "SA  " & LVL & ", " & B_VAR );
-	PUT_LINE( tab & "LI" & tab & "1" );							-- accumulateur
-	COMPARER( BASE, A_VAR, B_VAR );
-        end;
-
-      elsif  VP_ROOT = TREE_VOID  or else  VP_ROOT = TREE_NIL  then
-
-		-- Record SANS variantes : BLKCMP total (champs arrondis au
-		-- STORAGE_UNIT et contigus : comparaison memoire sure).
-        OPERAND_DATA_ADDRESS( PRM_1 );							-- @A
-
-        PUT( tab & "LI" & tab );							-- LEN (statique)
-        CODI.REGIONS_PATH( BASE_NAME );
-        PUT_LINE( BASE_STR & ".size" );
-
-        OPERAND_DATA_ADDRESS( PRM_2 );							-- @B
-
-        PUT_LINE( tab & "BLKCMP" );							-- empile 0/1
-
-      else
-		-- Record A VARIANTES (RM83 4.5.2) : discriminants, champs fixes,
-		-- puis champs de la variante ACTIVE seulement -- le layout additif
-		-- laisse des zones mortes, BLKCMP total serait faux.  Generation
-		-- statique : comparaisons champ par champ cumulees par ET (pas de
-		-- court-circuit : ET d'un accumulateur deja a 0 reste 0 ; lire la
-		-- zone morte de l'autre operande est sur, memoire allouee), et
-		-- cascade de tests sur la valeur du discriminant gouvernant.
-        declare
-	EQ_UID	:constant STRING	:= NEW_LABEL;
-	A_VAR	:constant STRING	:= "EQA_" & EQ_UID;
-	B_VAR	:constant STRING	:= "EQB_" & EQ_UID;
-
-			--------------
-	procedure		EMIT_FIELD_CMP	( COMP_ID : TREE )
-	is		--------------
-	  F_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, COMP_ID ) );
-	  F_TYPE  : TREE		:= D( SM_OBJ_TYPE, COMP_ID );
-	begin
-	  while  F_TYPE.TY = DN_PRIVATE  or else  F_TYPE.TY = DN_L_PRIVATE  loop
-	    F_TYPE := D( SM_TYPE_SPEC, F_TYPE );
-	  end loop;
-
-	  if  F_TYPE.TY = DN_CONSTRAINED_RECORD  then
-	    F_TYPE := D( SM_BASE_TYPE, F_TYPE );
-	  end if;
-
-	  if  F_TYPE.TY = DN_RECORD  then
-	    declare
-	      SUB_VP	: TREE		:= D( AS_VARIANT_PART, D( SM_COMP_LIST, F_TYPE ) );
-	      SUB_NAME	: TREE		:= D( XD_SOURCE_NAME, F_TYPE );
-	      SUB_STR	:constant STRING	:= TYPE_INFO_STR( F_TYPE );
-	    begin
-	      if  SUB_VP /= TREE_VOID  and then  SUB_VP /= TREE_NIL  then		--| lot 34 : recursion (cellules)
-		declare
-		  CA	:constant STRING	:= "__EQV" & NEW_LABEL;
-		  CB	:constant STRING	:= "__EQW" & NEW_LABEL;
-		begin
-		  PUT_LINE( "VAR " & CA & ", Q" );
-		  PUT_LINE( "VAR " & CB & ", Q" );
-		  PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );
-		  PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );    NEW_LINE;
-		  PUT_LINE( tab & "SA  " & LVL & ", " & CA );
-		  PUT_LINE( tab & "LA  " & LVL & ", " & B_VAR );
-		  PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );    NEW_LINE;
-		  PUT_LINE( tab & "SA  " & LVL & ", " & CB );
-		  CODE_RECORD_EQUALITY( """=""", TREE_VOID, TREE_NIL, F_TYPE, CA, CB );
-		  PUT_LINE( tab & "ET" );
-		end;
-		return;
-	      end if;
-
-	      PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );
-	      PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );	NEW_LINE; -- @A.F
-
-	      PUT( tab & "LI" & tab );
-	      CODI.REGIONS_PATH( SUB_NAME );
-	      PUT_LINE( SUB_STR & ".size" );						-- LEN
-
-	      PUT_LINE( tab & "LA  " & LVL & ", " & B_VAR );
-	      PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );	NEW_LINE; -- @B.F
-
-	      PUT_LINE( tab & "BLKCMP" );
-	      PUT_LINE( tab & "ET" );
-	    end;
-
-	  elsif  F_TYPE.TY = DN_CONSTRAINED_ARRAY
-	    and then  D( CD_IMPL_SIZE, F_TYPE ) /= TREE_VOID  and then  DI( CD_IMPL_SIZE, F_TYPE ) > 0
-	  then										--| lot 24 : tableau contraint de taille
-	    PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );				--| statique, BLKCMP de sa taille
-	    PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );	NEW_LINE;
-	    PUT_LINE( tab & "LI" & tab & IMAGE( ( DI( CD_IMPL_SIZE, F_TYPE ) + CODI.STORAGE_UNIT - 1 ) / CODI.STORAGE_UNIT ) );
-	    PUT_LINE( tab & "LA  " & LVL & ", " & B_VAR );
-	    PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );	NEW_LINE;
-	    PUT_LINE( tab & "BLKCMP" );
-	    PUT_LINE( tab & "ET" );
-
-	  elsif  F_TYPE.TY = DN_ARRAY  or else  F_TYPE.TY = DN_CONSTRAINED_ARRAY  then
-	    PUT_LINE( "; CODE_RECORD_EQUALITY : champ tableau de record a variantes non supporte" );
-	    raise PROGRAM_ERROR;
-
-	  else		-- scalaire, enumere, access ; float compare bit a bit (comme BLKCMP)
-	      PUT( tab & OPER_LOADI_STR( F_TYPE ) & tab & LVL & ", " & A_VAR & ", " );
-	      PATH_FIELD( F_STR );	NEW_LINE;
-
-	      PUT( tab & OPER_LOADI_STR( F_TYPE ) & tab & LVL & ", " & B_VAR & ", " );
-	      PATH_FIELD( F_STR );	NEW_LINE;
-
-	      PUT_LINE( tab & "CEQ" );
-	      PUT_LINE( tab & "ET" );
-	  end if;
-
-	end	EMIT_FIELD_CMP;
-		--------------
-
-		-------
-	procedure WALK_EQ	( CL : TREE )
-	is		-------
-	  V_DECL_S	: SEQ_TYPE;
-	  V_DECL  : TREE;
-	begin
-	  if  CL = TREE_VOID  or else  CL = TREE_NIL  then
-	    return;
-	  end if;
-
-	  V_DECL_S := LIST( D( AS_DECL_S, CL ) );
-
-	  while  not IS_EMPTY( V_DECL_S )  loop
-	    POP( V_DECL_S, V_DECL );
-
-	    if  V_DECL.TY /= DN_NULL_COMP_DECL  then
-	      declare
-	        COMP_ID_S	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, V_DECL ) );
-	        COMP_ID	: TREE;
-	      begin
-	        while  not IS_EMPTY( COMP_ID_S )  loop
-		POP( COMP_ID_S, COMP_ID );
-		EMIT_FIELD_CMP( COMP_ID );
-	        end loop;
-	      end;
-	    end if;
-	  end loop;
-
-	  declare
-	    VP	: TREE	:= D( AS_VARIANT_PART, CL );
-	  begin
-	    if  VP /= TREE_VOID  and then  VP /= TREE_NIL  then
-	      declare
-	        GOV_ID	: TREE		:= D( SM_DEFN, D( AS_NAME, VP ) );
-	        GOV_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, GOV_ID ) );
-	        LBL_DONE	:constant STRING	:= NEW_LABEL;
-	        VAR_S	: SEQ_TYPE	:= LIST( D( AS_VARIANT_S, VP ) );
-	        VAR_E	: TREE;
-	      begin
-	        while  not IS_EMPTY( VAR_S )  loop
-		POP( VAR_S, VAR_E );
-
-		if  VAR_E.TY = DN_VARIANT  then
-		  declare
-		    LBL_NEXT	:constant STRING	:= NEW_LABEL;
-		    CHOICES	: SEQ_TYPE	:= LIST( D( AS_CHOICE_S, VAR_E ) );
-		    CH	: TREE;
-		    IS_OTHERS	: BOOLEAN := FALSE;
-		    N_TESTS	: NATURAL := 0;
-		  begin
-		    while  not IS_EMPTY( CHOICES )  loop
-		      POP( CHOICES, CH );
-		      TEST_CHOIX( CH, GOV_ID, A_VAR, N_TESTS, IS_OTHERS );			-- lot 24 : choix partages
-		    end loop;
-
-		    if  not IS_OTHERS  then
-		      PUT_LINE( tab & "BF" & tab & LBL_NEXT );
-		    end if;
-
-		    WALK_EQ( D( AS_COMP_LIST, VAR_E ) );				-- variantes imbriquees : recursion
-
-		    PUT_LINE( tab & "BRA" & tab & LBL_DONE );
-
-		    if  not IS_OTHERS  then
-		      PUT_LINE( LBL_NEXT & ':' );
-		    end if;
-		  end;
-		end if;
-	        end loop;
-
-	        PUT_LINE( LBL_DONE & ':' );
-	      end;
-	    end if;
-	  end;
-
-	end	WALK_EQ;
-		-------
-
-        begin
-	PUT_LINE( "VAR" & tab & A_VAR & ", Q" );
-	PUT_LINE( "VAR" & tab & B_VAR & ", Q" );
-
-	OPERAND_DATA_ADDRESS( PRM_1 );
-	PUT_LINE( tab & "SA  " & LVL & ", " & A_VAR );					-- @dataA
-
-	OPERAND_DATA_ADDRESS( PRM_2 );
-	PUT_LINE( tab & "SA  " & LVL & ", " & B_VAR );					-- @dataB
-
-	PUT_LINE( tab & "LI" & tab & "1" );						-- accumulateur
-
-			-- 1. Discriminants
-	declare
-	  DSCRMT_DECL_S	: SEQ_TYPE	:= LIST( D( SM_DISCRIMINANT_S, BASE ) );
-	  DSCRMT_DECL	: TREE;
-	begin
-	  while  not IS_EMPTY( DSCRMT_DECL_S )  loop
-	    POP( DSCRMT_DECL_S, DSCRMT_DECL );
-
-	    declare
-	      DISCR_ID_S	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, DSCRMT_DECL ) );
-	      DISCR_ID	: TREE;
-	    begin
-	      while  not IS_EMPTY( DISCR_ID_S )  loop
-	        POP( DISCR_ID_S, DISCR_ID );
-	        EMIT_FIELD_CMP( DISCR_ID );
-	      end loop;
-	    end;
-	  end loop;
-	end;
-
-			-- 2. Champs fixes puis cascade de la variante active
-	WALK_EQ( D( SM_COMP_LIST, BASE ) );
-        end;
-      end if;
-
-      if  OP_STR = """/="""  then
-        PUT_LINE( tab & "LI"  & tab & "1" );
-        PUT_LINE( tab & "OUX" );							-- NOT booleen (piege n 5)
-      end if;
-    end;
-
-  end	CODE_RECORD_EQUALITY;
-	--------------------
 
 
 			-------------------------
@@ -7443,7 +4024,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
         POP( PRM_S, PRM );
         CODE_EXP( PRM );										-- Un seul paramètre pour les attributs fonctions
       end;
-      CODE_ATTRIBUTE( NAME );										-- Gerer l'appel de fonction au besoin
+      ATTRIBUTS.CODE_ATTRIBUTE( NAME );									-- Gerer l'appel de fonction au besoin
       return;											-- On a fini pour ce cas
 
     elsif  NAME.TY = DN_USED_NAME_ID  then
@@ -8471,7 +5052,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
     DIM_TBL	: array( 1 .. MAX_DIMS ) of DIM_INFO;
     NB_DIMS	: NATURAL := 0;
-    IDX_BASE	: array( 1 .. MAX_DIMS ) of TREE;						--| lot 36 : sous-types d'indice du
+    IDX_BASE	: array( 1 .. MAX_DIMS ) of TREE;							--| lot 36 : sous-types d'indice du
     NB_MULTI	: NATURAL := 0;									--| type tableau (premier niveau)
 
     COMP_TYPE	: TREE		:= TREE_VOID;
@@ -8479,11 +5060,11 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
     COMP_BYTES	: INTEGER := 0;
 
     LVL_STR	: constant STRING	:= IMAGE( CODI.CUR_LEVEL );
-    ANON  : constant STRING	:= ANONYMOUS_NAME_AT( AGGREGATE ) & "_aga";
-    DESC_LOC	: constant STRING	:= DESC_AGG_VAR( 1 .. DESC_AGG_LEN );			--| contexte consomme ci-dessous
-    INFO_LOC	: constant STRING	:= INFO_AGG_VAR( 1 .. INFO_AGG_LEN );			--| lot 35 : idem, toutes dimensions
-    LONGUEURS_SURES : constant BOOLEAN	:= INFO_AGG_LEN > 0  or else  TYPE_SPEC.TY = DN_CONSTRAINED_ARRAY;	--| lot 36 : _LEN_ fiables
-    POSITIONNEL_SFIRST : constant BOOLEAN := INFO_AGG_LEN > 0  and then  not INFO_AGG_CTX;	--| lot 36 : positionnel a S'FIRST
+    ANON  	: constant STRING	:= ANONYMOUS_NAME_AT( AGGREGATE ) & "_aga";
+    DESC_LOC	: constant STRING	:= DESC_AGG_VAR( 1 .. DESC_AGG_LEN );					--| contexte consomme ci-dessous
+    INFO_LOC	: constant STRING	:= INFO_AGG_VAR( 1 .. INFO_AGG_LEN );					--| lot 35 : idem, toutes dimensions
+    LONGUEURS_SURES : constant BOOLEAN	:= INFO_AGG_LEN > 0  or else  TYPE_SPEC.TY = DN_CONSTRAINED_ARRAY;		--| lot 36 : _LEN_ fiables
+    POSITIONNEL_SFIRST : constant BOOLEAN := INFO_AGG_LEN > 0  and then  not INFO_AGG_CTX;			--| lot 36 : positionnel a S'FIRST
 
 			---------
     function		VAR_NAME  ( PREFIX :STRING; NUM :NATURAL ) return STRING
@@ -9601,7 +6182,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
         TYPE_NAME_STR	:constant STRING		:= TYPE_INFO_STR( EFFECTIVE_TYPE );
 
       begin
-        if REPRESENTED_ITEMS.HAS_RECORD_REP( EFFECTIVE_TYPE ) then							-- Intercepter les records representes
+        if REPRESENTED_ITEMS.HAS_RECORD_REP( EFFECTIVE_TYPE ) then						-- Intercepter les records representes
 	REPRESENTED_ITEMS.CODE_REPRESENTED_RECORD_AGGREGATE( AGGREGATE, EFFECTIVE_TYPE );
 	return;
         end if;
@@ -9623,8 +6204,8 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	DISCR_VALS	: array ( 1 .. MAX_DISCR ) of INTEGER;
 	DISCR_CNT		: NATURAL		:= 0;
 	COMP_EXP		: TREE;
-	EST_DYN		: BOOLEAN		:= CODI.EST_RECORD_DYNAMIQUE( EFFECTIVE_TYPE );	--| option B : destination a descripteurs
-	REC_VAR		:constant STRING	:= "__RECAGG" & NEW_LABEL;				--| @record de destination (si EST_DYN)
+	EST_DYN		: BOOLEAN		:= CODI.EST_RECORD_DYNAMIQUE( EFFECTIVE_TYPE );			--| option B : destination a descripteurs
+	REC_VAR		:constant STRING	:= "__RECAGG" & NEW_LABEL;					--| @record de destination (si EST_DYN)
 
 			------------------
 	procedure		EMIT_ONE_COMPONENT  ( COMP_ID : TREE; COMP_EXP : TREE )
@@ -9664,8 +6245,8 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	    if  CB.TY /= DN_RECORD  or else  REPRESENTED_ITEMS.HAS_RECORD_REP( CB )  then
 	      return;
 	    end if;
-	    while  D( SM_DERIVED, PROPRIO ) /= TREE_VOID  loop					--| __DC_ : chez le record qui
-	      PROPRIO := FULL_TYPE_VIEW( D( SM_DERIVED, PROPRIO ) );				--| declare le composant
+	    while  D( SM_DERIVED, PROPRIO ) /= TREE_VOID  loop						--| __DC_ : chez le record qui
+	      PROPRIO := FULL_TYPE_VIEW( D( SM_DERIVED, PROPRIO ) );					--| declare le composant
 	      while  PROPRIO.TY = DN_CONSTRAINED_RECORD  loop
 	        PROPRIO := FULL_TYPE_VIEW( D( SM_BASE_TYPE, PROPRIO ) );
 	      end loop;
@@ -9673,11 +6254,11 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	    PUT_LINE( "VAR " & AGD & ", Q" );
 	    PUT_LINE( "VAR " & AGC & ", Q" );
 	    PUT_LINE( tab & "DUP" );
-	    PUT_LINE( tab & "SA" & tab & LVL & ", " & AGD );					-- @record en construction
+	    PUT_LINE( tab & "SA" & tab & LVL & ", " & AGD );						-- @record en construction
 	    PUT( tab & "LIVA" & tab & LVL & ", " & AGD & ", " );
 	    CODI.REGIONS_PATH( TYPE_NAME );
 	    PUT_LINE( TYPE_NAME_STR & "." & COMP_STR );
-	    PUT_LINE( tab & "SA" & tab & LVL & ", " & AGC );					-- @composant
+	    PUT_LINE( tab & "SA" & tab & LVL & ", " & AGC );						-- @composant
 	    CODI.POSER_REC_COURANT( CODI.CUR_LEVEL, AGD );
 	    EXP_S  := LIST( D( SM_NORMALIZED_DSCRMT_S, CT ) );
 	    DECL_S := LIST( D( SM_DISCRIMINANT_S, CB ) );
@@ -9723,15 +6304,15 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	    PUT_LINE( tab & "DUP" );
 	    PUT( tab & "LVA" & tab & ", " );
 	    CODI.REGIONS_PATH( TYPE_NAME );
-	    PUT_LINE( TYPE_NAME_STR & "." & COMP_STR );						-- @descripteur
+	    PUT_LINE( TYPE_NAME_STR & "." & COMP_STR );							-- @descripteur
 	    if  COMP_EXP.TY = DN_AGGREGATE  then
 	      declare
 	        DAG	:constant STRING	:= "__DAG" & LABEL_STR( NEW_LABEL );
 	      begin
 	        PUT_LINE( "VAR " & DAG & ", Q" );
 	        PUT_LINE( tab & "DUP" );
-	        PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & DAG );		-- @descripteur
-	        CODI.DESC_VERS_DONNEES( COMP_ID );						-- @donnees
+	        PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & DAG );				-- @descripteur
+	        CODI.DESC_VERS_DONNEES( COMP_ID );							-- @donnees
 	        DESC_AGG_VAR( 1 .. DAG'LENGTH ) := DAG;
 	        DESC_AGG_LEN := DAG'LENGTH;
 	        CODI.POSER_REC_COURANT( CODI.CUR_LEVEL, REC_VAR );
@@ -9740,13 +6321,13 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	        DESC_AGG_LEN := 0;
 	      end;
 	    else
-	      CODI.DESC_VERS_DONNEES( COMP_ID );						-- @donnees
+	      CODI.DESC_VERS_DONNEES( COMP_ID );							-- @donnees
 	      PUT( tab & "LID" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & REC_VAR & ", " );
 	      CODI.REGIONS_PATH( TYPE_NAME );
 	      PUT_LINE( TYPE_NAME_STR & "." & COMP_STR & '+' & IMAGE( CODI.DESC_SIZ ) );
 	      PUT_LINE( tab & "LI" & tab & "3" );
 	      PUT_LINE( tab & "SAR" );								-- LEN (octets)
-	      if  COMP_EXP.TY = DN_STRING_LITERAL  then						-- nom UNIQUE : A, B : T := agregat
+	      if  COMP_EXP.TY = DN_STRING_LITERAL  then							-- nom UNIQUE : A, B : T := agregat
 	        declare										-- code deux fois le meme arbre
 		NOM	:constant STRING	:= "STRDYN_" & NEW_LABEL;
 	        begin
@@ -9762,10 +6343,10 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	    return;
 	  end if;
 
-	  if  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( COMP_ID )  then					--| lot 31 : objet composant a objet + OFS,
-	    PUT_LINE( tab & "DUP" );								--| deja pose (discriminants, descripteurs) ;
-	    PUT( tab & "LVA" & tab & ", " );							--| valeur comme par affectation (controle
-	    CODI.REGIONS_PATH( TYPE_NAME );							--| des discriminants)
+	  if  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( COMP_ID )  then						--| lot 31 : objet composant a objet + OFS,
+	    PUT_LINE( tab & "DUP" );									--| deja pose (discriminants, descripteurs) ;
+	    PUT( tab & "LVA" & tab & ", " );								--| valeur comme par affectation (controle
+	    CODI.REGIONS_PATH( TYPE_NAME );								--| des discriminants)
 	    PUT_LINE( TYPE_NAME_STR & "." & COMP_STR );
 	    CODI.DESC_REC_VERS_OBJET( COMP_ID );
 	    if  COMP_EXP.TY = DN_AGGREGATE  then
@@ -9791,7 +6372,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
 	  if  COMP_EXP.TY = DN_AGGREGATE  then
 	    CODE_AGGREGATE( COMP_EXP, COMP_TYPE );
-	    if  COMP_TYPE.TY = DN_RECORD  then							--| lot 50 : contrainte du composant
+	    if  COMP_TYPE.TY = DN_RECORD  then								--| lot 50 : contrainte du composant
 	      CONTROLER_CONTRAINTE_COMPOSANT;
 	    end if;
 
@@ -9802,7 +6383,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
 	    CODE_COMPOSITE_DATA_ADDRESS( COMP_EXP );
 	    PUT_LINE( tab & "BLKMOV" );
-	    CONTROLER_CONTRAINTE_COMPOSANT;							--| lot 50
+	    CONTROLER_CONTRAINTE_COMPOSANT;								--| lot 50
 
 	  elsif  COMP_TYPE.TY = DN_CONSTRAINED_ARRAY  then
 	    declare
@@ -9820,8 +6401,8 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
 	  else
 	    CODE_EXP( COMP_EXP );
-	    CODE_RANGE_CHECK( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, COMP_ID ) ) );			--| lot 50 (LRM 4.3) : sous-type du composant
-	    PUT_LINE( tab & "S" & CODI.OPER_SIZ_CHAR( COMP_TYPE ) );				--| (discriminant compris)
+	    CODE_RANGE_CHECK( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, COMP_ID ) ) );					--| lot 50 (LRM 4.3) : sous-type du composant
+	    PUT_LINE( tab & "S" & CODI.OPER_SIZ_CHAR( COMP_TYPE ) );					--| (discriminant compris)
 	  end if;
 
 	end	EMIT_ONE_COMPONENT;
@@ -9852,8 +6433,8 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	  while  not IS_EMPTY( CHOICES )  loop
 	    POP( CHOICES, CH );
 
-	    if  CH.TY = DN_CHOICE_EXP  or else  CH.TY = DN_CHOICE_RANGE  then		--| lot 24 : valeur, intervalle,
-	      declare									--| sous-type (BORNES_CHOIX)
+	    if  CH.TY = DN_CHOICE_EXP  or else  CH.TY = DN_CHOICE_RANGE  then					--| lot 24 : valeur, intervalle,
+	      declare										--| sous-type (BORNES_CHOIX)
 	        LO, HI	: INTEGER;
 	        OK	: BOOLEAN;
 	      begin
@@ -9868,7 +6449,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	      end;
 
 	    elsif  CH.TY = DN_CHOICE_OTHERS  then
-	      return TRUE;								-- toujours en derniere position (RM83 3.7.3)
+	      return TRUE;										-- toujours en derniere position (RM83 3.7.3)
 
 	    else
 	      PUT_LINE( "; CODE_AGGREGATE record : choix de variante non gere "
@@ -9991,10 +6572,10 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 		  end if;
 		end;
 
-		if  EST_DYN  and then  CODI.CHECKS_ENABLED  then				--| option B : la destination a deja ses
-		  declare								--| discriminants (objet existant ou neuf) :
-		    LIBRE	:constant STRING	:= LABEL_STR( NEW_LABEL );			--| egalite exigee (LRM 5.2), avant d'ecrire --
-		  begin									--| sauf destination MUTABLE (etape 3)
+		if  EST_DYN  and then  CODI.CHECKS_ENABLED  then						--| option B : la destination a deja ses
+		  declare										--| discriminants (objet existant ou neuf) :
+		    LIBRE	:constant STRING	:= LABEL_STR( NEW_LABEL );					--| egalite exigee (LRM 5.2), avant d'ecrire --
+		  begin										--| sauf destination MUTABLE (etape 3)
 		    PUT( tab & "LID" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & REC_VAR & ", " );
 		    CODI.REGIONS_PATH( TYPE_NAME );
 		    PUT_LINE( TYPE_NAME_STR & ".__MUTABLE" );
@@ -10016,17 +6597,17 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	    end loop;
 	  end;
 
-	  if  EST_DYN  then									--| option B : les discriminants ont pu
+	  if  EST_DYN  then										--| option B : les discriminants ont pu
 	    DECLARATIONS.CODE_INIT_DESCRIPTEURS( EFFECTIVE_TYPE, CODI.CUR_LEVEL, REC_VAR );
-	    if  DECLARATIONS.A_COMPOSANTS_RECORDS( EFFECTIVE_TYPE )  then				--| lot 31 : composants records reposes
+	    if  DECLARATIONS.A_COMPOSANTS_RECORDS( EFFECTIVE_TYPE )  then					--| lot 31 : composants records reposes
 	      DECLARATIONS.CODE_POSER_COMPOSANTS_RECORDS( EFFECTIVE_TYPE, CODI.CUR_LEVEL, REC_VAR );
 	    end if;	--| CHANGER (destination mutable) : les
-	  end if;										--| descripteurs suivent
+	  end if;											--| descripteurs suivent
 
 				-- 2. Comp_list racine puis variante active, recursivement.
 	  WALK_COMP_LIST( D( SM_COMP_LIST, EFFECTIVE_TYPE ) );
 
-	  PUT_LINE( tab & "DROP" );							-- enlever @data record
+	  PUT_LINE( tab & "DROP" );									-- enlever @data record
 	  return;
 	end if;
         end	CANONICAL_RECORD_AGGREGATE;
@@ -10146,7 +6727,7 @@ SCAN_DECLS:
 SCAN_IDS:
 	      while  not IS_EMPTY( COMP_ID_S )  loop
 	        POP( COMP_ID_S, COMP_ID );
-	        exit SCAN_DECLS  when  IS_EMPTY( NORM_SEQ );							-- securite : agregat plus court que decls
+	        exit SCAN_DECLS  when  IS_EMPTY( NORM_SEQ );						-- securite : agregat plus court que decls
 	        POP( NORM_SEQ, COMP_EXP );
 	        declare
 		COMP_TYPE	: TREE		:= D( SM_OBJ_TYPE, COMP_ID );
@@ -10158,7 +6739,7 @@ SCAN_IDS:
 		  PUT( tab & "LVA" & tab & ", " );							-- composant composite : calculer adresse dans zone parent
 		  CODI.REGIONS_PATH( TYPE_NAME );
 		  PUT_LINE( TYPE_NAME_STR & "." & COMP_STR );
-		  CODE_AGGREGATE( COMP_EXP, COMP_TYPE );							-- adresse du sous-composant empilée, appel récursif
+		  CODE_AGGREGATE( COMP_EXP, COMP_TYPE );						-- adresse du sous-composant empilée, appel récursif
 
 		else
 		  declare
@@ -10587,7 +7168,7 @@ SCAN_IDS:
 	-----------------------------
 
 
-					---------------------------
+			---------------------------
   procedure		CONTROLE_CONVERSION_TABLEAU	( SRC_EXP, SRC_TYPE, TARGET_TYPE :TREE;
 							  DOUBLET_GARANTI :BOOLEAN := FALSE )
   is			---------------------------
@@ -10607,9 +7188,9 @@ SCAN_IDS:
     SRC_BASE	: TREE		:= FULL_TYPE_VIEW( SRC_TYPE );
     TGT		: TREE		:= FULL_TYPE_VIEW( TARGET_TYPE );
     LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
-    CVI		:constant STRING	:= "CVI_" & NEW_LABEL;					-- cellule : @info de l'operande
-    IDX_S	: SEQ_TYPE;
-    IDX	: TREE;
+    CVI		:constant STRING	:= "CVI_" & NEW_LABEL;						-- cellule : @info de l'operande
+    IDX_S		: SEQ_TYPE;
+    IDX		: TREE;
     K		: INTEGER		:= 0;
 
 			-------------
@@ -10620,7 +7201,7 @@ SCAN_IDS:
       OK := FALSE;  V := 0;
       if  EXP = TREE_VOID  or else  EXP.TY not in CLASS_EXP  then  return;  end if;
       if  EXP.TY = DN_USED_NAME_ID  or else  EXP.TY = DN_USED_OP  then
-        return;										--| pas de sm_value (STATIC_BOUND_VALUE)
+        return;											--| pas de sm_value (STATIC_BOUND_VALUE)
       end if;
       SV := D( SM_VALUE, EXP );
       if  SV = TREE_VOID  then  return;  end if;
@@ -10631,7 +7212,7 @@ SCAN_IDS:
 	-------------
 
 			-------------
-    procedure		CHARGER_BORNE	( S :TREE;  IS_LAST :BOOLEAN )			--| idiome LOAD_BOUND de CODE_RANGE_CHECK
+    procedure		CHARGER_BORNE	( S :TREE;  IS_LAST :BOOLEAN )				--| idiome LOAD_BOUND de CODE_RANGE_CHECK
     is			-------------
       NOM	:constant TREE	:= D( XD_SOURCE_NAME, S );
       NIV	:constant INTEGER	:= DI( CD_LEVEL, S );
@@ -10646,8 +7227,8 @@ SCAN_IDS:
 	-------------
 
 			----------
-    function		A_SON_INFO	( S :TREE )	return BOOLEAN			--| bornes elaborees dans _S.FST / _S.LST :
-    is			----------						--| ni sous-type anonyme (piege n 80), ni base
+    function		A_SON_INFO	( S :TREE )	return BOOLEAN				--| bornes elaborees dans _S.FST / _S.LST :
+    is			----------								--| ni sous-type anonyme (piege n 80), ni base
     begin
       if  S = D( SM_BASE_TYPE, S )  then  return  FALSE;  end if;
       return  not ( D( XD_SOURCE_NAME, S ) = D( XD_SOURCE_NAME, D( SM_BASE_TYPE, S ) )
@@ -10664,13 +7245,13 @@ SCAN_IDS:
       OK1, OK2, OK3, OK4	: BOOLEAN;
       F1, L1, F2, L2		: LONG_INTEGER;
     begin
-      if  CS0 = CT0  or else  CS = CT  then  return;  end if;				--| meme sous-type : rien a controler
+      if  CS0 = CT0  or else  CS = CT  then  return;  end if;						--| meme sous-type : rien a controler
 
       if  ( CS.TY = DN_INTEGER  or else  CS.TY = DN_ENUMERATION )
         and then  CS.TY = CT.TY
       then
         if  CS = D( SM_BASE_TYPE, CS )  and then  CT = D( SM_BASE_TYPE, CT )  then
-	return;										--| ni l'un ni l'autre contraint
+	return;											--| ni l'un ni l'autre contraint
         end if;
         BORNE_STATIQUE( D( AS_EXP1, D( SM_RANGE, CS ) ), OK1, F1 );
         BORNE_STATIQUE( D( AS_EXP2, D( SM_RANGE, CS ) ), OK2, L1 );
@@ -10678,11 +7259,11 @@ SCAN_IDS:
         BORNE_STATIQUE( D( AS_EXP2, D( SM_RANGE, CT ) ), OK4, L2 );
         if  OK1  and then  OK2  and then  OK3  and then  OK4  then
 	if  F1 /= F2  or else  L1 /= L2  then
-	  PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );			--| contraintes statiques differentes
+	  PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );						--| contraintes statiques differentes
 	end if;
 	return;
         end if;
-        if  A_SON_INFO( CS )  and then  A_SON_INFO( CT )  then				--| contraintes dynamiques : bornes elaborees
+        if  A_SON_INFO( CS )  and then  A_SON_INFO( CT )  then						--| contraintes dynamiques : bornes elaborees
 	CHARGER_BORNE( CS, IS_LAST => FALSE );  CHARGER_BORNE( CT, IS_LAST => FALSE );
 	PUT_LINE( tab & "CNE" );  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
 	CHARGER_BORNE( CS, IS_LAST => TRUE );   CHARGER_BORNE( CT, IS_LAST => TRUE );
@@ -10723,7 +7304,7 @@ SCAN_IDS:
       TGT_NIV	:constant STRING	:= IMAGE( DI( CD_LEVEL, TGT ) );
 
 			-------
-      procedure		LG_OPER	( K :INTEGER )					--| longueur de la dimension K de l'operande
+      procedure		LG_OPER	( K :INTEGER )							--| longueur de la dimension K de l'operande
       is			-------
       begin
         PUT_LINE( tab & "LA  " & LVL_STR & ", " & CVI );
@@ -10735,7 +7316,7 @@ SCAN_IDS:
 	-------
 
 			-------
-      procedure		LG_CIBLE	( K :INTEGER )					--| longueur de la dimension K de T (_T._FST_k)
+      procedure		LG_CIBLE	( K :INTEGER )							--| longueur de la dimension K de T (_T._FST_k)
       is			-------
 		-----
         procedure	BORNE	( NOM :STRING )
@@ -10756,8 +7337,8 @@ SCAN_IDS:
       if  SRC_EXP.TY /= DN_USED_OBJECT_ID  and then  SRC_EXP.TY /= DN_FUNCTION_CALL
         and then  not DOUBLET_GARANTI
       then
-        return;										--| forme non recensee : identite (comportement
-      end if;										--| anterieur, sans controle ni glissement)
+        return;											--| forme non recensee : identite (comportement
+      end if;											--| anterieur, sans controle ni glissement)
 
       CONTROLE_COMPOSANTS( D( SM_COMP_TYPE, SRC_BASE ), D( SM_COMP_TYPE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TGT ) ) ) );
 
@@ -10769,35 +7350,35 @@ SCAN_IDS:
 
       PUT_LINE( "VAR" & tab & CVI & ", Q" );
       PUT_LINE( tab & "DUP" );
-      PUT_LINE( tab & "LA" & tab & "," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );			-- @info = [@doublet + 8]
+      PUT_LINE( tab & "LA" & tab & "," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );					-- @info = [@doublet + 8]
       PUT_LINE( tab & "SA  " & LVL_STR & ", " & CVI );
 
-      for  K in 1 .. NDIM  loop								-- operande sans composant ?
+      for  K in 1 .. NDIM  loop									-- operande sans composant ?
         LG_OPER( K );
         if  K > 1  then  PUT_LINE( tab & "MUL" );  end if;
       end loop;
       PUT_LINE( tab & "LI" & tab & "0" );  PUT_LINE( tab & "CEQ" );
-      for  K in 1 .. NDIM  loop								-- cible sans composant ?
+      for  K in 1 .. NDIM  loop									-- cible sans composant ?
         LG_CIBLE( K );
         if  K > 1  then  PUT_LINE( tab & "MUL" );  end if;
       end loop;
       PUT_LINE( tab & "LI" & tab & "0" );  PUT_LINE( tab & "CEQ" );
       PUT_LINE( tab & "ET" );
-      PUT_LINE( tab & "BT" & tab & SAUT );							-- les deux : appariement vide
-      for  K in 1 .. NDIM  loop								-- longueurs egales
+      PUT_LINE( tab & "BT" & tab & SAUT );								-- les deux : appariement vide
+      for  K in 1 .. NDIM  loop									-- longueurs egales
         LG_OPER( K );  LG_CIBLE( K );
         PUT_LINE( tab & "CNE" );
         PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
       end loop;
       PUT_LINE( SAUT & ":" );
 
-      PUT_LINE( "VAR" & tab & CVD & "_disp, Q" );						-- nouveau doublet, 2 qwords adjacents
+      PUT_LINE( "VAR" & tab & CVD & "_disp, Q" );								-- nouveau doublet, 2 qwords adjacents
       PUT_LINE( "VAR" & tab & CVD & "__u, Q" );
-      PUT_LINE( tab & "LA" & tab & ", 0" );							-- @donnees de l'operande
+      PUT_LINE( tab & "LA" & tab & ", 0" );								-- @donnees de l'operande
       PUT_LINE( tab & "SA  " & LVL_STR & ", " & CVD & "_disp" );
       PUT( tab & "LA  " & TGT_NIV & ", " );
       REGIONS_PATH( D( XD_SOURCE_NAME, TGT ) );
-      PUT_LINE( TYPE_INFO_STR( TGT ) & ".use__info" );						-- info de T
+      PUT_LINE( TYPE_INFO_STR( TGT ) & ".use__info" );							-- info de T
       PUT_LINE( tab & "SA  " & LVL_STR & ", " & CVD & "__u" );
       PUT_LINE( tab & "LVA " & LVL_STR & ", " & CVD & "_disp" );
     end	CIBLE_CONTRAINTE;
@@ -10814,14 +7395,14 @@ SCAN_IDS:
     end if;
 
     if  SRC_EXP.TY /= DN_USED_OBJECT_ID  and then  SRC_EXP.TY /= DN_FUNCTION_CALL  then
-      TROU( "CODE_CONVERSION vers tableau non contraint : forme d'operande", SRC_EXP );		--| @doublet non garanti
+      TROU( "CODE_CONVERSION vers tableau non contraint : forme d'operande", SRC_EXP );				--| @doublet non garanti
     end if;
 
-    CONTROLE_COMPOSANTS( D( SM_COMP_TYPE, SRC_BASE ), D( SM_COMP_TYPE, TGT ) );		-- 1. composants
+    CONTROLE_COMPOSANTS( D( SM_COMP_TYPE, SRC_BASE ), D( SM_COMP_TYPE, TGT ) );					-- 1. composants
 
-    PUT_LINE( "VAR" & tab & CVI & ", Q" );							-- 2. bornes, dimension par dimension
+    PUT_LINE( "VAR" & tab & CVI & ", Q" );								-- 2. bornes, dimension par dimension
     PUT_LINE( tab & "DUP" );
-    PUT_LINE( tab & "LA" & tab & "," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );			-- @info = [@doublet + 8]
+    PUT_LINE( tab & "LA" & tab & "," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );					-- @info = [@doublet + 8]
     PUT_LINE( tab & "SA  " & LVL_STR & ", " & CVI );
     IDX_S := LIST( D( SM_INDEX_S, TGT ) );
     while  not IS_EMPTY( IDX_S )  loop
@@ -10831,20 +7412,21 @@ SCAN_IDS:
       declare
         SAUT	:constant STRING	:= NEW_LABEL;
 
-			-----
+		-----
         procedure	BORNE	( NOM :STRING )
-        is		-----
+        is	-----
         begin
 	PUT_LINE( tab & "LA  " & LVL_STR & ", " & CVI );
 	PUT( tab & "LD" & tab & ", " );
 	REGIONS_PATH( D( XD_SOURCE_NAME, TGT ) );
 	PUT_LINE( TYPE_INFO_STR( TGT ) & "." & NOM & IMAGE( K ) );
+
         end	BORNE;
-	-----
+		-----
 
       begin
         BORNE( "LST_" );  BORNE( "FST_" );
-        PUT_LINE( tab & "CLT" );								-- LST < FST : dimension nulle, pas de controle
+        PUT_LINE( tab & "CLT" );									-- LST < FST : dimension nulle, pas de controle
         PUT_LINE( tab & "BT" & tab & SAUT );
         BORNE( "FST_" );  CODE_RANGE_CHECK( IDX );  PUT_LINE( tab & "DROP" );
         BORNE( "LST_" );  CODE_RANGE_CHECK( IDX );  PUT_LINE( tab & "DROP" );
@@ -10856,9 +7438,9 @@ SCAN_IDS:
 	---------------------------
 
 
-		---------------
-  procedure			CODE_CONVERSION		( CONVERSION :TREE )
-  is				---------------
+			---------------
+  procedure		CODE_CONVERSION		( CONVERSION :TREE )
+  is			---------------
 
     SRC_EXP	: TREE		:= D( AS_EXP,      CONVERSION );
     SRC_TYPE	: TREE		:= D( SM_EXP_TYPE, SRC_EXP );
@@ -10880,9 +7462,9 @@ SCAN_IDS:
         PUT_LINE( tab & "CVTIF" );
       end if;
 
-    elsif  VALEUR_FIXE_STATIQUE( SRC_EXP, TARGET_TYPE ) /= TREE_VOID  then				--| lot 42 : operande reel statique vers un
-      CODE_STATIC_FIXED_VALUE( VALEUR_FIXE_STATIQUE( SRC_EXP, TARGET_TYPE ),			--| fixe : valeur exacte du frontal (LRM 4.9),
-			 FULL_TYPE_VIEW( TARGET_TYPE ) );					--| pas le calcul flottant de l'expression
+    elsif  VALEUR_FIXE_STATIQUE( SRC_EXP, TARGET_TYPE ) /= TREE_VOID  then					--| lot 42 : operande reel statique vers un
+      CODE_STATIC_FIXED_VALUE( VALEUR_FIXE_STATIQUE( SRC_EXP, TARGET_TYPE ),					--| fixe : valeur exacte du frontal (LRM 4.9),
+			 FULL_TYPE_VIEW( TARGET_TYPE ) );						--| pas le calcul flottant de l'expression
 
     else
 	-- F-D : le multiplicatif fixed n'a QUE la conversion comme
@@ -10924,8 +7506,8 @@ SCAN_IDS:
 		SRC_TYPE.TY not in DN_UNIVERSAL_INTEGER .. DN_UNIVERSAL_REAL
 		and then  not( IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, SRC_TYPE ) ) ) )
       then											-- Laisser les PRIVATE
-        TARGET_TYPE := FULL_TYPE_VIEW( TARGET_TYPE );								--| C1-bis (temoin CONV_DER1 30/07) : regle unique de percage --
-        SRC_TYPE    := FULL_TYPE_VIEW( SRC_TYPE );								--| suit SM_DERIVED ; couvre DN_L_PRIVATE (avant : DN_PRIVATE, un pas)
+        TARGET_TYPE := FULL_TYPE_VIEW( TARGET_TYPE );							--| C1-bis (temoin CONV_DER1 30/07) : regle unique de percage --
+        SRC_TYPE    := FULL_TYPE_VIEW( SRC_TYPE );							--| suit SM_DERIVED ; couvre DN_L_PRIVATE (avant : DN_PRIVATE, un pas)
       end if;
 
       if  CODI.DEBUG  then  PUT_LINE( "; CODE CONVERSION SOURCE " & NODE_NAME'IMAGE( SRC_TYPE.TY )
@@ -10940,7 +7522,7 @@ SCAN_IDS:
 	begin
 	  if  SRC_TYPE.TY = DN_FLOAT  then								-- Verifier si la source est flottante (conversion float -> entier)
 	    PUT_LINE( tab & "CVTFIR" );								-- double -> entier ARRONDI au plus proche (LRM 4.6(7) ; mi-chemin :
-										--| pair, admis par 4.6(7)) ; CVTFI tronquait (c46012a..k)
+												--| pair, admis par 4.6(7)) ; CVTFI tronquait (c46012a..k)
 
 	  elsif  SRC_TYPE.TY = DN_FIXED  then
 
@@ -11069,11 +7651,11 @@ SCAN_IDS:
 		TARGET_TYPE_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
 	        begin
 		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );		-- Charge l'entier DENOM
+		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );	-- Charge l'entier DENOM
 		PUT_LINE( tab & "CVTIF" );
 		PUT_LINE( tab & "FMUL" );								-- MANTISSA * DENOM
 		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );		-- Charge l'entier NUMER
+		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );	-- Charge l'entier NUMER
 		PUT_LINE( tab & "CVTIF" );
 		PUT_LINE( tab & "FDIV" );								-- / NUMER
 		PUT_LINE( tab & "CVTFIR" );
@@ -11089,9 +7671,9 @@ SCAN_IDS:
 		TARGET_TYPE_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
 	        begin
 		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );		-- Charge l'entier DENOM
+		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );	-- Charge l'entier DENOM
 		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );		-- Charge l'entier NUMER
+		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );	-- Charge l'entier NUMER
 		PUT_LINE( tab & "CVTIX" );
 
 	        end	INTEGER_TO_FIXED_IN_GENERIC;
@@ -11148,12 +7730,12 @@ SCAN_IDS:
 		--------------------
 
 	    elsif  SRC_TYPE.TY = DN_FIXED  and then  TARGET_TYPE /= SRC_TYPE  then
-	      declare							-- rX deja empile
+	      declare										-- rX deja empile
 	        use ENTIERS_EXACTS;
 	        SS	: TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
 	      begin										--| lot 43 : termes exacts
 	        EMIT_FIXED_RESCALE( PRODUIT( TERME_SMALL( SS, TRUE ), TERME_SMALL( TARGET_SMALL, FALSE ) ),
-			    PRODUIT( TERME_SMALL( SS, FALSE ), TERME_SMALL( TARGET_SMALL, TRUE ) ) );	-- identite si rationnels reduits egaux
+			    PRODUIT( TERME_SMALL( SS, FALSE ), TERME_SMALL( TARGET_SMALL, TRUE ) ) );		-- identite si rationnels reduits egaux
 	      end;
 	    end if;
 	  end if;
@@ -11350,9 +7932,9 @@ SCAN_IDS:
 	AGG_TYPE : TREE := D( SM_EXP_TYPE, QUALIFIED );
         begin
 	if  AGG_TYPE.TY = DN_ARRAY
-	  and then  ( NB_DIMENSIONS_DE( AGG_TYPE ) > 1  or else  not UN_SEUL_INTERVALLE( SRC_EXP ) )	--| lot 35 (dette D6) : bornes de
+	  and then  ( NB_DIMENSIONS_DE( AGG_TYPE ) > 1  or else  not UN_SEUL_INTERVALLE( SRC_EXP ) )		--| lot 35 (dette D6) : bornes de
 	then											--| l'agregat ; laisse @doublet.  Lot 50 :
-	  CODE_ARRAY_AGGREGATE_OPERAND( SRC_EXP, ANONYMOUS_NAME_AT( SRC_EXP ), AGG_TYPE );		--| aussi T'(5 => A, 3 | 4 => B), T'(A, B)
+	  CODE_ARRAY_AGGREGATE_OPERAND( SRC_EXP, ANONYMOUS_NAME_AT( SRC_EXP ), AGG_TYPE );			--| aussi T'(5 => A, 3 | 4 => B), T'(A, B)
 
 	elsif  AGG_TYPE.TY = DN_ARRAY  then
 	  -- =========================================================
@@ -11459,12 +8041,12 @@ SCAN_IDS:
 	    PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
 	    PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
 
-	    PUT( tab & "LA  " & TYPE_LVL & ", " );			-- __u := use__info du type
+	    PUT( tab & "LA  " & TYPE_LVL & ", " );							-- __u := use__info du type
 	    CODI.REGIONS_PATH( TYPE_NAME );
 	    PUT_LINE( TN_STR & ".use__info" );
 	    PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "__u" );
 
-	    PUT( tab & "LD  " & TYPE_LVL & ", " );			-- data := CO_VAR( SIZ/8 )
+	    PUT( tab & "LD  " & TYPE_LVL & ", " );							-- data := CO_VAR( SIZ/8 )
 	    CODI.REGIONS_PATH( TYPE_NAME );
 	    PUT_LINE( TN_STR & ".SIZ__" );
 	    PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
@@ -11472,10 +8054,10 @@ SCAN_IDS:
 	    PUT_LINE( tab & "CO_VAR" );
 	    PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_disp" );
 
-	    PUT_LINE( tab & "LA  " & LVL_STR & ", " & ANON & "_disp" );	-- @data pour CODE_AGGREGATE
+	    PUT_LINE( tab & "LA  " & LVL_STR & ", " & ANON & "_disp" );					-- @data pour CODE_AGGREGATE
 	    CODE_AGGREGATE( SRC_EXP, AGG_TYPE );
 
-	    PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON & "_disp" );	-- @doublet
+	    PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON & "_disp" );					-- @doublet
 	  end;
 
 	elsif  AGG_TYPE.TY = DN_RECORD  or else  AGG_TYPE.TY = DN_CONSTRAINED_RECORD  then
@@ -11487,7 +8069,7 @@ SCAN_IDS:
 	  declare
 	    REC_TS	: TREE	:= AGG_TYPE;
 	  begin
-	    if  REC_TS.TY = DN_CONSTRAINED_RECORD  then			-- vue contrainte -> base
+	    if  REC_TS.TY = DN_CONSTRAINED_RECORD  then							-- vue contrainte -> base
 	      REC_TS := D( SM_BASE_TYPE, REC_TS );
 	    end if;
 
@@ -11508,15 +8090,15 @@ SCAN_IDS:
 	      PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON & "__dat" );
 	      PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_disp" );
 
-	      PUT( tab & "LA  " & TYPE_LVL & ", " );			-- __u := use__info du type
+	      PUT( tab & "LA  " & TYPE_LVL & ", " );							-- __u := use__info du type
 	      CODI.REGIONS_PATH( TYPE_NAME );
 	      PUT_LINE( TN_STR & ".use__info" );
 	      PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "__u" );
 
-	      PUT_LINE( tab & "LA  " & LVL_STR & ", " & ANON & "_disp" );	-- @data pour CODE_AGGREGATE
+	      PUT_LINE( tab & "LA  " & LVL_STR & ", " & ANON & "_disp" );					-- @data pour CODE_AGGREGATE
 	      CODE_AGGREGATE( SRC_EXP, AGG_TYPE );
 
-	      PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON & "_disp" );	-- @doublet
+	      PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON & "_disp" );					-- @doublet
 	    end;
 	  end;
 
@@ -11540,9 +8122,9 @@ SCAN_IDS:
 	--------------
 
 
-				---------------------
-  procedure			CODE_RANGE_MEMBERSHIP	( RANGE_MEMBERSHIP :TREE )
-  is				---------------------
+			---------------------
+  procedure		CODE_RANGE_MEMBERSHIP	( RANGE_MEMBERSHIP :TREE )
+  is			---------------------
     EXP  : TREE := D( AS_EXP, RANGE_MEMBERSHIP );
     RNG  : TREE := D( AS_RANGE, RANGE_MEMBERSHIP );
     OP   : TREE := D( AS_MEMBERSHIP_OP, RANGE_MEMBERSHIP );
@@ -11618,6 +8200,7 @@ SCAN_IDS:
         PUT_LINE( tab & "ET" );
       end loop;
     end loop;
+
   end	TEST_DISCRIMINANTS;
 	------------------
 
@@ -11658,9 +8241,9 @@ SCAN_IDS:
 	-----------
 
 
-				--------------------
-  procedure			CODE_TYPE_MEMBERSHIP	( TYPE_MEMBERSHIP :TREE )
-  is				--------------------
+			--------------------
+  procedure		CODE_TYPE_MEMBERSHIP	( TYPE_MEMBERSHIP :TREE )
+  is			--------------------
 
 	-- LRM 4.5.2, forme X in MARQUE : pour un scalaire, FST <= X <= LST du sous-type designe.
 	-- MIROIR de CODE_RANGE_MEMBERSHIP. SEMANTIQUE, pas un check : PAS de garde CHECKS_ENABLED.
@@ -11773,7 +8356,8 @@ SCAN_IDS:
 
 				----------
   procedure			CODE_VC_ID		( VC_ID :TREE	)
-  is
+  is				----------
+
     VC_TYPE	: TREE		:= D( SM_OBJ_TYPE, VC_ID );
     VC_LEVEL	: LEVEL_NUM	:= DI( CD_LEVEL, VC_ID );
     VC_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, VC_ID ) );
@@ -11871,7 +8455,7 @@ SCAN_IDS:
         NUM_DIM := DI( SM_VALUE, DIM_EXP );
       end if;
 
-      if  PREFIXE_ACCES_TABLEAU( RAW_PREFIX ) /= TREE_VOID  then					--| Q1b : X'RANGE, X.all'RANGE
+      if  PREFIXE_ACCES_TABLEAU( RAW_PREFIX ) /= TREE_VOID  then						--| Q1b : X'RANGE, X.all'RANGE
         declare
 	ACC_EXP	: TREE		:= PREFIXE_ACCES_TABLEAU( RAW_PREFIX );
 	ARR	: TREE		:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, ACC_EXP ) );
@@ -11887,8 +8471,8 @@ SCAN_IDS:
         return;
       end if;
 
-      if  CODI.EST_SELECTION_DYNAMIQUE( RAW_PREFIX )  then					--| option B : borne lue dans le descripteur
-        CODE_SELECTED( RAW_PREFIX, IS_SOURCE => FALSE );					--| de l'objet (R.A'RANGE)
+      if  CODI.EST_SELECTION_DYNAMIQUE( RAW_PREFIX )  then							--| option B : borne lue dans le descripteur
+        CODE_SELECTED( RAW_PREFIX, IS_SOURCE => FALSE );							--| de l'objet (R.A'RANGE)
         if  IS_LAST  then
 	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_LST_1 ) );
         else
@@ -12146,7 +8730,7 @@ SCAN_IDS:
     PUT_LINE( "VAR " & DAG & ", Q" );
     PUT_LINE( tab & "DUP" );
     PUT_LINE( tab & "SA" & tab & LVL & ", " & DAG );
-    CODI.DESC_VERS_DONNEES( COMP_ID );								-- @donnees
+    CODI.DESC_VERS_DONNEES( COMP_ID );									-- @donnees
     if  VALEUR.TY = DN_AGGREGATE  then
       DESC_AGG_VAR( 1 .. DAG'LENGTH ) := DAG;
       DESC_AGG_LEN := DAG'LENGTH;
@@ -12428,7 +9012,7 @@ SCAN_IDS:
       PUT_LINE( tab & "LA" & tab & LVL & ", " & ACC );
       PUT_LINE( tab & "LI" & tab & "0" );								-- 64 bits : BT/BF ne testent que l'octet bas
       PUT_LINE( tab & "CEQ" );
-      PUT_LINE( tab & "BT" & tab & NUL );							-- null : rien a controler
+      PUT_LINE( tab & "BT" & tab & NUL );								-- null : rien a controler
       while  not IS_EMPTY( DECL_S )  loop
         POP( DECL_S, DECL );
         ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
@@ -12468,7 +9052,7 @@ SCAN_IDS:
     end if;
 
     if  TYPE_SPEC.TY = DN_CONSTRAINED_ACCESS  then
-      CODE_ACCESS_CONSTRAINT_CHECK( TYPE_SPEC );							-- LRM 3.8 : contrainte d'acces
+      CODE_ACCESS_CONSTRAINT_CHECK( TYPE_SPEC );								-- LRM 3.8 : contrainte d'acces
       return;
     end if;
 

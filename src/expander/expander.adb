@@ -162,10 +162,10 @@ is
     function  TYPE_SIZE		( TYPE_SPEC :TREE )			return NATURAL;
     function  TYPE_INFO_STR		( TYPE_SPEC :TREE )			return STRING;
     function  FULL_TYPE_VIEW		( T : TREE )			return TREE;
-    function  MODELE_FLOTTANT	( T : TREE; QUOI : CHARACTER )	return INTEGER;			--| LRM 3.5.7/3.5.8 : 'D' DIGITS 'B' MANTISSA 'S' SAFE_EMAX 'd' 'b' de la base
+    function  MODELE_FLOTTANT		( T : TREE; QUOI : CHARACTER )	return INTEGER;			--| LRM 3.5.7/3.5.8 : 'D' DIGITS 'B' MANTISSA 'S' SAFE_EMAX 'd' 'b' de la base
     function  EST_ACCES		( T : TREE )			return BOOLEAN;			--| DN_ACCESS ou DN_CONSTRAINED_ACCESS (3.8)
-    function  EST_ACCES_TABLEAU_NC	( ACC_TYPE : TREE )		return BOOLEAN;			--| Q1b : designe de base = tableau NON contraint
-    function  TABLEAU_DESIGNE		( ACC_TYPE : TREE )		return TREE;			--| Q1b : ce DN_ARRAY de base
+    function  EST_ACCES_TABLEAU_NC	( ACC_TYPE : TREE )			return BOOLEAN;			--| Q1b : designe de base = tableau NON contraint
+    function  TABLEAU_DESIGNE		( ACC_TYPE : TREE )			return TREE;			--| Q1b : ce DN_ARRAY de base
     function  TAILLE_INFO_TABLEAU	( ARR : TREE )			return NATURAL;			--| Q1b : 4 + 12 n octets (bloc info a n dimensions)
     function  TAILLE_EN_TETE		( ARR : TREE )			return NATURAL;			--| Q1b : idem arrondi a 8 = @donnees - @info
     function  CODE_DATA_TYPE_OF	( EXP_OR_TYPE_SPEC :TREE )		return CHARACTER;
@@ -174,7 +174,7 @@ is
     procedure STORE			( DEST_DEFN :TREE );
 
     function  SUBPROGRAM_ORIGIN	( DEFN :TREE )			return TREE;
-    function  ORIGINE_EGALITE	( DEFN :TREE )			return TREE;			-- "/=" implicite -> origine de son "="
+    function  ORIGINE_EGALITE		( DEFN :TREE )			return TREE;			-- "/=" implicite -> origine de son "="
 
     procedure SET_GENERIC_ACTUAL_TYPE	( FORMAL_NAME : STRING; ACTUAL_SPEC : TREE );
     function  GENERIC_ACTUAL_TYPE_OF	( FORMAL_NAME : STRING )		return TREE;			-- TREE_VOID si absent
@@ -201,16 +201,16 @@ is
 			-- (bloc info 1-dim suivi du deplacement de ses donnees depuis le debut
 			-- de l'objet) ; la partie statique porte aussi __TAILLE, taille totale.
 
-    DESC_SIZ			: constant		:= 0;						--| deplacements dans un descripteur (octets)
-    DESC_COMP_SIZ			: constant		:= 4;
-    DESC_FST_1			: constant		:= 8;
-    DESC_LST_1			: constant		:= 12;
-    DESC_OFS			: constant		:= 16;
-    DESC_TAILLE			: constant		:= 20;
-    DESC_REC_OFS			: constant		:= 0;						--| lot 31 : descripteur d'un composant RECORD
+    DESC_SIZ		: constant		:= 0;						--| deplacements dans un descripteur (octets)
+    DESC_COMP_SIZ		: constant		:= 4;
+    DESC_FST_1		: constant		:= 8;
+    DESC_LST_1		: constant		:= 12;
+    DESC_OFS		: constant		:= 16;
+    DESC_TAILLE		: constant		:= 20;
+    DESC_REC_OFS		: constant		:= 0;						--| lot 31 : descripteur d'un composant RECORD
     DESC_REC_TAILLE		: constant		:= 4;						--| dynamique : OFS | TAILLE (objet composant
-    DESC_REC			: constant		:= 8;						--| auto-relatif a objet + OFS)						--| taille d'un descripteur
-    LIMITE_COMPOSANT		: constant		:= 64 * 1024 * 1024;				--| octets ; au-dela : STORAGE_ERROR (taille
+    DESC_REC		: constant		:= 8;						--| auto-relatif a objet + OFS)						--| taille d'un descripteur
+    LIMITE_COMPOSANT	: constant		:= 64 * 1024 * 1024;				--| octets ; au-dela : STORAGE_ERROR (taille
 												--| max d'un discriminant NATURAL...)
 
     function  CONTIENT_DISCRIMINANT	( EXP :TREE )			return BOOLEAN;			--| EXP reference un discriminant (bornes, LRM 3.7.1)
@@ -218,16 +218,16 @@ is
     function  EST_COMPOSANT_DISCR	( COMP_ID :TREE )			return BOOLEAN;			--| bornes dependant d'un discriminant
     function  EST_COMPOSANT_REGULIER	( COMP_ID :TREE )			return BOOLEAN;			--| bornes non statiques elaborees au TYPE (marque)
     function  EST_COMPOSANT_DYNAMIQUE	( COMP_ID :TREE )			return BOOLEAN;			--| composant tableau contraint par un discriminant
-    function  EST_RECORD_DYNAMIQUE	( REC_TYPE :TREE )		return BOOLEAN;			--| record (vue quelconque) a composant(s) dynamique(s)
-    function  BORNE_ELABOREE	( COMP_ID :TREE;  IS_LAST :BOOLEAN )	return BOOLEAN;		--| lot 34 : borne d'un composant dependant d'un
+    function  EST_RECORD_DYNAMIQUE	( REC_TYPE :TREE )			return BOOLEAN;			--| record (vue quelconque) a composant(s) dynamique(s)
+    function  BORNE_ELABOREE		( COMP_ID :TREE;  IS_LAST :BOOLEAN )	return BOOLEAN;			--| lot 34 : borne d'un composant dependant d'un
 												--| discriminant, SANS discriminant : evaluee au type
-    function  DISCR_ELABORE	( COMP_ID, EXP :TREE )		return BOOLEAN;			--| lot 34 : expression de contrainte d'un composant
+    function  DISCR_ELABORE		( COMP_ID, EXP :TREE )		return BOOLEAN;			--| lot 34 : expression de contrainte d'un composant
 												--| record, SANS discriminant : evaluee au type
     function  EST_COMPOSANT_RECORD_DYNAMIQUE ( COMP_ID :TREE )		return BOOLEAN;			--| lot 31 : composant de sous-type record dynamique CONTRAINT
     procedure DESC_REC_VERS_OBJET	( COMP_ID :TREE );							--| lot 31 : pile : @descripteur -> @objet composant
     procedure DESC_VERS_DONNEES	( COMP_ID :TREE );							--| pile : @descripteur -> @donnees du composant
     function  EST_SELECTION_DYNAMIQUE	( NAME :TREE )			return BOOLEAN;			--| NAME = R.A, A composant dynamique
-    function  A_DISCRIMINANTS_PAR_DEFAUT	( REC_TYPE :TREE )		return BOOLEAN;			--| discriminants avec valeur par defaut (LRM 3.7.1)
+    function  A_DISCRIMINANTS_PAR_DEFAUT( REC_TYPE :TREE )			return BOOLEAN;			--| discriminants avec valeur par defaut (LRM 3.7.1)
 
 			-- OBJET RECORD COURANT : un discriminant lu en contexte d'expression
 			-- (bornes, valeurs par defaut) l'est dans l'objet dont l'adresse est
@@ -247,33 +247,38 @@ is
 			-- de PRINT_NUM, au-dela de 64 bits). Chiffres inutilises toujours nuls ;
 			-- comparer par EGAL, jamais par "=" (lot 17).
 
-	package	ENTIERS_EXACTS
-	is
-    BASE			: constant		:= 10_000;
-    MAX_CHIFFRES		: constant		:= 40;						--| 160 chiffres decimaux
-    type CHIFFRES		is array( 1 .. MAX_CHIFFRES ) of INTEGER;
-    type ENTIER_EXACT	is record
+			--------------
+ 	package		ENTIERS_EXACTS
+			--------------
+    is
+      BASE		: constant		:= 10_000;
+      MAX_CHIFFRES		: constant		:= 40;						--| 160 chiffres decimaux
+      type CHIFFRES		is array( 1 .. MAX_CHIFFRES ) of INTEGER;
+
+      type ENTIER_EXACT	is record
 			  NEGATIF	: BOOLEAN		:= FALSE;
-			  LONG	: NATURAL		:= 0;					--| 0 : valeur nulle
-			  C	: CHIFFRES;						--| pas de valeur implicite (composant tableau d'un
-			end record;							--| record, non traite par l'expanseur) : partir de NUL
-    TROP_GRAND		: exception;							--| plus de MAX_CHIFFRES chiffres
+			  LONG	: NATURAL		:= 0;						--| 0 : valeur nulle
+			  C	: CHIFFRES;							--| pas de valeur implicite (composant tableau d'un
+			end record;								--| record, non traite par l'expanseur) : partir de NUL
 
-    function  NUL								return ENTIER_EXACT;		--| zero, tous chiffres nuls (initialisation)
-    function  LIRE			( S :STRING )			return ENTIER_EXACT;		--| chaine de PRINT_NUM : blancs, '-', zeros de tete
-    function  EXACT			( I :LONG_INTEGER )		return ENTIER_EXACT;
-    function  IMAGE_EXACTE		( E :ENTIER_EXACT )		return STRING;		--| "123", "-123", "0"
-    function  EST_NUL		( E :ENTIER_EXACT )		return BOOLEAN;
-    function  EGAL			( A, B :ENTIER_EXACT )		return BOOLEAN;
-    function  OPPOSE		( A :ENTIER_EXACT )		return ENTIER_EXACT;
-    function  PRODUIT		( A, B :ENTIER_EXACT )		return ENTIER_EXACT;
-    function  QUOTIENT		( A, B :ENTIER_EXACT )		return ENTIER_EXACT;		--| tronque vers zero (comme "/" d'Ada)
-    function  RESTE			( A, B :ENTIER_EXACT )		return ENTIER_EXACT;		--| signe de A (comme "rem")
-    function  PGCD			( A, B :ENTIER_EXACT )		return ENTIER_EXACT;		--| positif ; PGCD( 0, 0 ) = 0
-    function  TIENT_64		( E :ENTIER_EXACT )		return BOOLEAN;		--| -2**63 .. 2**63 - 1
-    function  VALEUR_64		( E :ENTIER_EXACT )		return LONG_INTEGER;		--| exige TIENT_64
-	end	ENTIERS_EXACTS;
+      TROP_GRAND		: exception;								--| plus de MAX_CHIFFRES chiffres
 
+      function  NUL						return ENTIER_EXACT;			--| zero, tous chiffres nuls (initialisation)
+      function  LIRE		( S :STRING )		return ENTIER_EXACT;			--| chaine de PRINT_NUM : blancs, '-', zeros de tete
+      function  EXACT		( I :LONG_INTEGER )		return ENTIER_EXACT;
+      function  IMAGE_EXACTE		( E :ENTIER_EXACT )		return STRING;				--| "123", "-123", "0"
+      function  EST_NUL		( E :ENTIER_EXACT )		return BOOLEAN;
+      function  EGAL		( A, B :ENTIER_EXACT )	return BOOLEAN;
+      function  OPPOSE		( A :ENTIER_EXACT )		return ENTIER_EXACT;
+      function  PRODUIT		( A, B :ENTIER_EXACT )	return ENTIER_EXACT;
+      function  QUOTIENT		( A, B :ENTIER_EXACT )	return ENTIER_EXACT;			--| tronque vers zero (comme "/" d'Ada)
+      function  RESTE		( A, B :ENTIER_EXACT )	return ENTIER_EXACT;			--| signe de A (comme "rem")
+      function  PGCD		( A, B :ENTIER_EXACT )	return ENTIER_EXACT;			--| positif ; PGCD( 0, 0 ) = 0
+      function  TIENT_64		( E :ENTIER_EXACT )		return BOOLEAN;				--| -2**63 .. 2**63 - 1
+      function  VALEUR_64		( E :ENTIER_EXACT )		return LONG_INTEGER;			--| exige TIENT_64
+
+    end	ENTIERS_EXACTS;
+	--------------
 
   end	UTILS;
 	-----
@@ -293,41 +298,42 @@ is
 				-----------
   is
 
-    procedure CODE_EXP		( EXP		:TREE );
-    procedure CODE_INDEXED		( INDEXED		:TREE );
-    procedure CODE_STRING_LITERAL	( STRING_LITERAL	:TREE; STR_NAME :STRING );
-    procedure CODE_SELECTED		( SELECTED	:TREE; IS_SOURCE :BOOLEAN := TRUE; CONTEXT :TREE := TREE_VOID );
-    procedure CODE_SLICE		( SLICE		:TREE; IS_DESTINATION :BOOLEAN := TRUE );
-    procedure CODE_STATIC_FIXED_VALUE	( VALUE, FIXED_TYPE :TREE;  BORNE_DE_TYPE :BOOLEAN := FALSE );			--| lot 42 : calcul exact ; BORNE_DE_TYPE, LRM 3.5.9
-    function  VALEUR_FIXE_STATIQUE	( EXP, FIXED_TYPE :TREE )		return TREE;				--| lot 42 : SM_VALUE reel de EXP si FIXED_TYPE est un fixe
-								--| non formel, sinon TREE_VOID (LRM 4.9)
+    procedure CODE_EXP			( EXP		:TREE );
+    procedure CODE_INDEXED			( INDEXED		:TREE );
+    procedure CODE_STRING_LITERAL		( STRING_LITERAL	:TREE; STR_NAME :STRING );
+    procedure CODE_SELECTED			( SELECTED	:TREE; IS_SOURCE :BOOLEAN := TRUE;
+					  CONTEXT :TREE := TREE_VOID );
+    procedure CODE_SLICE			( SLICE		:TREE; IS_DESTINATION :BOOLEAN := TRUE );
+    procedure CODE_STATIC_FIXED_VALUE		( VALUE, FIXED_TYPE :TREE;  BORNE_DE_TYPE :BOOLEAN := FALSE );	--| lot 42 : calcul exact ; BORNE_DE_TYPE, LRM 3.5.9
+    function  VALEUR_FIXE_STATIQUE		( EXP, FIXED_TYPE :TREE )		return TREE;		--| lot 42 : SM_VALUE reel de EXP si FIXED_TYPE est un fixe
+												--| non formel, sinon TREE_VOID (LRM 4.9)
     procedure CODE_CONTROLE_TYPE_DE_BASE	( RES_TYPE :TREE;
 					  EXCEPTION_LBL :STRING := "STANDARD.ne_raise_";
 					  DISCRET :BOOLEAN := FALSE;
-					  OCTETS_PERMIS :BOOLEAN := FALSE );					--| lot 48 : resultat dans le type de base (LRM 4.5, 3.5.5)
-    procedure CODE_AGGREGATE		( AGGREGATE, TYPE_SPEC	:TREE; DST_SLICE_RANGE :TREE := TREE_VOID );
-    procedure CODE_OBJECT_ADDRESS	( NAME : TREE );
-    procedure CODE_COMPOSITE_DATA_ADDRESS( EXP : TREE );
-    procedure CODE_DOUBLET_DYNAMIQUE	( SELECTED :TREE; ANON :STRING );					--| option B : R.A dynamique -> @doublet {donnees, descripteur}
-    procedure CODE_RECORD_EQUALITY	( OP_STR :STRING; PRM_1, PRM_2 :TREE; CONTEXT_TYPE :TREE;
-				  A_CELL, B_CELL :STRING := "" );				--| lot 28 : operandes en cellules (composants)
-    procedure CODE_AGREGAT_TABLEAU_DYNAMIQUE ( AGG, ARR_TYPE :TREE;  DATA_VAR, FST_VAR, LST_VAR, PAS_VAR :STRING );	--| lot 28
-    procedure CODE_COPIE_RECORD_DYNAMIQUE	( SRC_EXP :TREE; REC_TYPE :TREE );					--| option B : pile @DST -> (copie de __TAILLE(source) octets)
-    procedure CODE_VALEUR_COMPOSANT_DYNAMIQUE ( COMP_ID, VALEUR :TREE );						--| pile : @descripteur ; valeur -> donnees du composant
-    procedure ELABORER_DISCRIMINANTS	( C :TREE );								--| 3.7.2 : evaluation unique + compatibilite, a l'elaboration
-    procedure CODE_VALEUR_DISCRIMINANT	( C, ACCES, DISCR_ID, EXP :TREE );						--| valeur elaboree (ou expression statique)
-    procedure CODE_AFFECTATION_EN_TETE	( DST_ALL, SRC_EXP :TREE );						--| Q1b : X.all := V, X acces a tableau non contraint
-    procedure CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING );				--| LRM 5.2.1 : controle des longueurs, glissement, copie
-    procedure CODE_ARRAY_OPERAND	( E :TREE; ANON :STRING; CONTEXT_TYPE :TREE;
-				  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );					--| LRM 4.3.2 : CONTEXT_TYPE contraint fournit les bornes
-    procedure CONTROLE_CONVERSION_TABLEAU ( SRC_EXP, SRC_TYPE, TARGET_TYPE :TREE;
-				  DOUBLET_GARANTI :BOOLEAN := FALSE );					--| LRM 4.6 ; lot 41 : return (LRM 5.8)
-    function  IS_GENERIC_FORMAL_TYPE	( TYPE_DEFN	:TREE )		return BOOLEAN;
-    function  IS_GENERIC_FORMAL_OBJECT  ( DEFN		:TREE )		return BOOLEAN;
-    function  IS_GENERIC_FORMAL_SUBPROGRAM( ID		:TREE )		return BOOLEAN;
-    procedure CODE_DISCRETE_RANGE_BOUND ( DISCRETE_RANGE :TREE; IS_LAST :BOOLEAN );
-    procedure BORNES_CHOIX		( CH :TREE;  BAS, HAUT :out INTEGER;  OK :out BOOLEAN );		--| bornes statiques d'un choix de variante (lot 24)
-    procedure CODE_RANGE_CHECK	( TYPE_SPEC	:TREE );						--| PILIER CHECKS : gamme scalaire, valeur au
+					  OCTETS_PERMIS :BOOLEAN := FALSE );				--| lot 48 : resultat dans le type de base (LRM 4.5, 3.5.5)
+    procedure CODE_AGGREGATE			( AGGREGATE, TYPE_SPEC	:TREE; DST_SLICE_RANGE :TREE := TREE_VOID );
+    procedure CODE_OBJECT_ADDRESS		( NAME :TREE );
+    procedure CODE_COMPOSITE_DATA_ADDRESS	( EXP :TREE );
+    procedure CODE_DOUBLET_DYNAMIQUE		( SELECTED :TREE; ANON :STRING );				--| option B : R.A dynamique -> @doublet {donnees, descripteur}
+    procedure CODE_RECORD_EQUALITY		( OP_STR :STRING; PRM_1, PRM_2 :TREE; CONTEXT_TYPE :TREE;
+					  A_CELL, B_CELL :STRING := "" );				--| lot 28 : operandes en cellules (composants)
+    procedure CODE_AGREGAT_TABLEAU_DYNAMIQUE	( AGG, ARR_TYPE :TREE;  DATA_VAR, FST_VAR, LST_VAR, PAS_VAR :STRING );--| lot 28
+    procedure CODE_COPIE_RECORD_DYNAMIQUE	( SRC_EXP :TREE; REC_TYPE :TREE );				--| option B : pile @DST -> (copie de __TAILLE(source) octets)
+    procedure CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE );					--| pile : @descripteur ; valeur -> donnees du composant
+    procedure ELABORER_DISCRIMINANTS		( C :TREE );						--| 3.7.2 : evaluation unique + compatibilite, a l'elaboration
+    procedure CODE_VALEUR_DISCRIMINANT		( C, ACCES, DISCR_ID, EXP :TREE );				--| valeur elaboree (ou expression statique)
+    procedure CODE_AFFECTATION_EN_TETE		( DST_ALL, SRC_EXP :TREE );					--| Q1b : X.all := V, X acces a tableau non contraint
+    procedure CODE_COPIE_TABLEAU		( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING );			--| LRM 5.2.1 : controle des longueurs, glissement, copie
+    procedure CODE_ARRAY_OPERAND		( E :TREE; ANON :STRING; CONTEXT_TYPE :TREE;
+					  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );			--| LRM 4.3.2 : CONTEXT_TYPE contraint fournit les bornes
+    procedure CONTROLE_CONVERSION_TABLEAU	( SRC_EXP, SRC_TYPE, TARGET_TYPE :TREE;
+					  DOUBLET_GARANTI :BOOLEAN := FALSE );				--| LRM 4.6 ; lot 41 : return (LRM 5.8)
+    function  IS_GENERIC_FORMAL_TYPE		( TYPE_DEFN	:TREE )		return BOOLEAN;
+    function  IS_GENERIC_FORMAL_OBJECT		( DEFN		:TREE )		return BOOLEAN;
+    function  IS_GENERIC_FORMAL_SUBPROGRAM	( ID		:TREE )		return BOOLEAN;
+    procedure CODE_DISCRETE_RANGE_BOUND		( DISCRETE_RANGE :TREE; IS_LAST :BOOLEAN );
+    procedure BORNES_CHOIX			( CH :TREE;  BAS, HAUT :out INTEGER;  OK :out BOOLEAN );		--| bornes statiques d'un choix de variante (lot 24)
+    procedure CODE_RANGE_CHECK		( TYPE_SPEC	:TREE );					--| PILIER CHECKS : gamme scalaire, valeur au
     procedure CODE_ZERO_DIVIDE_CHECK;									--| PILIER CHECKS E-E : diviseur au sommet,
 
 
@@ -341,7 +347,6 @@ is
     procedure CODE_USED_OBJECT_ID	( USED_OBJECT_ID	:TREE );
     procedure CODE_ALL		( ADA_ALL		:TREE );
 
-    procedure CODE_ATTRIBUTE		( ATTRIBUTE	:TREE );
     procedure CODE_FUNCTION_CALL	( FUNCTION_CALL	:TREE );
     procedure CODE_QUALIFIED_ALLOCATOR  ( QUALIFIED_ALLOCATOR:TREE );
     procedure CODE_SUBTYPE_ALLOCATOR	( SUBTYPE_ALLOCATOR :TREE );

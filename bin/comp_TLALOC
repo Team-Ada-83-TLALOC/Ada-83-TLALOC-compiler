@@ -87,9 +87,15 @@ fi
 ./$AdaC ../src/expander/expander.ads
 ./$AdaC ../src/expander/expander.adb
 ./$AdaC ../src/expander/expander-utils.adb
+
 ./$AdaC ../src/expander/expander-expressions.adb
+./$AdaC ../src/expander/expander-expressions-attributs.adb
+./$AdaC ../src/expander/expander-expressions-code_indexed.adb
+./$AdaC ../src/expander/expander-expressions-code_record_equality.adb
+
 ./$AdaC ../src/expander/expander-declarations.adb
 ./$AdaC ../src/expander/expander-declarations-types_decls.adb
+
 ./$AdaC ../src/expander/expander-represented_items.adb
 ./$AdaC ../src/expander/expander-instructions.adb
 ./$AdaC ../src/expander/expander-structures.adb
