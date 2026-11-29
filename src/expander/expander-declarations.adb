@@ -3262,21 +3262,17 @@ is
 	------------
 
 		-------------------
-    procedure	BORNE_DISCR_OU_TYPE	( COMP_ID, IDX :TREE;  IS_LAST :BOOLEAN )
+    procedure	BORNE_DISCR_OU_TYPE	( COMP_ID, IDX :TREE;  IS_LAST :BOOLEAN;  K :NATURAL := 1 )
     is		-------------------
 	-- Lot 34 : borne evaluee au type (cellule __BF_ / __BL_ du record qui porte la
 	-- disposition : un derive lit celle de son parent), sinon dans l'objet courant.
+	-- Lot 55 : dimension K (__BF<K>_ / __BL<K>_ au-dela de la premiere).
       R		: TREE		:= RACINE_DISPOSITION( BASE_REC );
     begin
-      if  CODI.BORNE_ELABOREE( COMP_ID, IS_LAST )  then
+      if  CODI.BORNE_ELABOREE( COMP_ID, IS_LAST, K )  then
 	PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, R ) ) & ", " );
 	REGIONS_PATH( D( XD_SOURCE_NAME, R ) );
-	if  IS_LAST  then
-	  PUT( TYPE_INFO_STR( R ) & ".__BL_" );
-	else
-	  PUT( TYPE_INFO_STR( R ) & ".__BF_" );
-	end if;
-	PUT_LINE( PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) );
+	PUT_LINE( TYPE_INFO_STR( R ) & "." & CODI.NOM_BORNE_ELABOREE( COMP_ID, IS_LAST, K ) );
       else
 	EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST );
       end if;
@@ -3286,15 +3282,145 @@ is
 		------------
     procedure	UN_COMPOSANT	( COMP_ID :TREE )
     is		------------
+	-- Lot 55 : N dimensions -- descripteur a la disposition d'un patron de type
+	-- tableau (CODI.DESC_FST, DESC_LST, DESC_SIZ_K), suivi de OFS.
       COMP_TYPE		: TREE		:= D( SM_OBJ_TYPE, COMP_ID );
       IDX_S		: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, COMP_TYPE ) );
       IDX			: TREE;
+      IDX_B_S		: SEQ_TYPE	:= LIST( D( SM_INDEX_S, CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, COMP_TYPE ) ) ) );
+      IDX_B		: TREE;
+      N			: NATURAL		:= CODI.DESC_DIMS( COMP_ID );
       ELEM		: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_COMP_TYPE, D( SM_BASE_TYPE, COMP_TYPE ) ) );
       ELEM_BITS		: INTEGER		:= CODI.STORAGE_UNIT;
-    begin
-      POP( IDX_S, IDX );									-- 1-dim (multi : TROU a la declaration)
+      ELEM_DYN		: BOOLEAN		:= EST_TABLEAU_DYNAMIQUE( COMP_TYPE );			--| lot 54 : records dynamiques, pas
+												--| elabore avec le type tableau (_PAS)
+		---------
+      procedure	PAS_BITS
+      is	---------
+	-- Lot 54 : empile le pas des composants en bits -- statique, ou _PAS du patron
+	-- du type tableau de base pour des composants records dynamiques (c52008b).
+	BASE	: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, COMP_TYPE ) );
+      begin
+	if  ELEM_DYN  then
+	  PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, BASE ) ) & ", " );
+	  REGIONS_PATH( D( XD_SOURCE_NAME, BASE ) );
+	  PUT_LINE( TYPE_INFO_STR( BASE ) & "._PAS" );
+	else
+	  PUT_LINE( tab & "LI" & tab & IMAGE( ELEM_BITS ) );
+	end if;
+      end	PAS_BITS;
+		--------
 
-      if  CODI.EST_ACCES( ELEM )  or else  ELEM.TY = DN_FLOAT  then				-- convention octet (COMP_SIZE_BITS)
+		-----------
+      procedure	BORNES_DIM	( K :NATURAL )
+      is	-----------
+	-- bornes de la dimension K dans le descripteur, puis controle LRM 3.6.1
+	FST	:constant NATURAL	:= CODI.DESC_FST( K, N );
+	LST	:constant NATURAL	:= CODI.DESC_LST( K, N );
+	KS	:constant STRING	:= IMAGE( K );
+      begin
+	if  CODI.EST_COMPOSANT_REGULIER( COMP_ID )  then
+	-- Composant REGULIER : bornes elaborees UNE fois au type -- patron du
+	-- sous-type nomme, ou bloc local _<comp>__type du type record.
+	  declare
+	    NOM	: TREE		:= D( XD_SOURCE_NAME, COMP_TYPE );
+	    NIVEAU	:constant STRING	:= IMAGE( DI( CD_LEVEL, COMP_TYPE ) );
+
+	    procedure	BORNE	( CHAMP :STRING )
+	    is
+	    begin
+	      PUT( tab & "LD" & tab & NIVEAU & ", " );
+	      if  NOM /= TREE_VOID  and then  ( NOM.TY = DN_SUBTYPE_ID  or else  NOM.TY = DN_TYPE_ID )
+	        and then  D( SM_TYPE_SPEC, NOM ) = COMP_TYPE
+	      then
+	        REGIONS_PATH( NOM );
+	        PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, NOM ) ) & "." & CHAMP );
+	      else
+	        declare
+		R	: TREE	:= BASE_REC;
+	        begin
+		while  R.TY = DN_CONSTRAINED_RECORD  loop
+		  R := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, R ) );
+		end loop;
+		REGIONS_PATH( D( XD_SOURCE_NAME, R ) );
+		PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, R ) ) ) & "._"
+		          & PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) & "__type." & CHAMP );
+	        end;
+	      end if;
+	    end	BORNE;
+
+	  begin
+	    BORNE( "_FST_" & KS );
+	    DANS_OBJET( COMP_ID, FST );
+	    BORNE( "_LST_" & KS );
+	    DANS_OBJET( COMP_ID, LST );
+	  end;
+	else
+	-- bornes evaluees dans l'objet courant ; une borne sans discriminant est celle
+	-- evaluee au type (lot 34)
+	  BORNE_DISCR_OU_TYPE( COMP_ID, IDX, IS_LAST => FALSE, K => K );
+	  DANS_OBJET( COMP_ID, FST );
+	  BORNE_DISCR_OU_TYPE( COMP_ID, IDX, IS_LAST => TRUE, K => K );
+	  DANS_OBJET( COMP_ID, LST );
+	end if;
+
+	-- LRM 3.6.1 : intervalle NON VIDE -> bornes dans le sous-type d'indice
+	-- du type tableau de base, sinon CONSTRAINT_ERROR
+	if  BORNER_COURANT  then
+	  declare
+	    VIDE	:constant STRING	:= LABEL_STR( NEW_LABEL );
+	    OK_F	:constant STRING	:= LABEL_STR( NEW_LABEL );
+	    OK_L	:constant STRING	:= LABEL_STR( NEW_LABEL );
+	  begin
+	    DEPUIS_OBJET( COMP_ID, LST );
+	    DEPUIS_OBJET( COMP_ID, FST );
+	    PUT_LINE( tab & "CLT" );							-- LST < FST : vide
+	    PUT_LINE( tab & "BT" & tab & VIDE );
+	    DEPUIS_OBJET( COMP_ID, FST );
+	    CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => FALSE );
+	    PUT_LINE( tab & "CLT" );
+	    PUT_LINE( tab & "BF" & tab & OK_F );
+	    CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => FALSE );				-- FST := INDEX'FIRST
+	    DANS_OBJET( COMP_ID, FST );
+	    PUT_LINE( OK_F & ':' );
+	    DEPUIS_OBJET( COMP_ID, LST );
+	    CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => TRUE );
+	    PUT_LINE( tab & "CGT" );
+	    PUT_LINE( tab & "BF" & tab & OK_L );
+	    CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => TRUE );				-- LST := INDEX'LAST
+	    DANS_OBJET( COMP_ID, LST );
+	    PUT_LINE( OK_L & ':' );
+	    PUT_LINE( VIDE & ':' );
+	  end;
+
+	elsif  CODI.CHECKS_ENABLED  then
+	  declare
+	    VIDE	:constant STRING	:= LABEL_STR( NEW_LABEL );
+	  begin
+	    DEPUIS_OBJET( COMP_ID, LST );
+	    DEPUIS_OBJET( COMP_ID, FST );
+	    PUT_LINE( tab & "CLT" );							-- LST < FST : vide
+	    PUT_LINE( tab & "BT" & tab & VIDE );
+	    DEPUIS_OBJET( COMP_ID, FST );
+	    CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => FALSE );
+	    PUT_LINE( tab & "CLT" );
+	    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	    DEPUIS_OBJET( COMP_ID, LST );
+	    CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => TRUE );
+	    PUT_LINE( tab & "CGT" );
+	    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	    PUT_LINE( VIDE & ':' );
+	  end;
+	end if;
+      end	BORNES_DIM;
+		----------
+
+    begin
+      if  ELEM_DYN  then
+        if  not CODI.EST_COMPOSANT_DISCR( COMP_ID )  or else  N /= 1  then
+	CODI.TROU( "CODE_INIT_DESCRIPTEURS composant regulier ou multidimensionnel de records dynamiques", COMP_ID );
+        end if;
+      elsif  CODI.EST_ACCES( ELEM )  or else  ELEM.TY = DN_FLOAT  then				-- convention octet (COMP_SIZE_BITS)
         ELEM_BITS := CODI.ADDR_SIZE * CODI.STORAGE_UNIT;
       elsif  D( CD_IMPL_SIZE, ELEM ) /= TREE_VOID  then
         ELEM_BITS := ( ( DI( CD_IMPL_SIZE, ELEM ) + CODI.STORAGE_UNIT - 1 ) / CODI.STORAGE_UNIT ) * CODI.STORAGE_UNIT;
@@ -3302,130 +3428,43 @@ is
         CODI.TROU( "CODE_INIT_DESCRIPTEURS element de taille non statique", ELEM );
       end if;
 
-      if  CODI.EST_COMPOSANT_REGULIER( COMP_ID )  then
-	-- Composant REGULIER : bornes elaborees UNE fois au type -- patron du
-	-- sous-type nomme, ou bloc local _<comp>__type du type record.
-        declare
-	NOM	: TREE		:= D( XD_SOURCE_NAME, COMP_TYPE );
-	NIVEAU	:constant STRING	:= IMAGE( DI( CD_LEVEL, COMP_TYPE ) );
-
-	procedure	BORNE	( CHAMP :STRING )
-	is
-	begin
-	  PUT( tab & "LD" & tab & NIVEAU & ", " );
-	  if  NOM /= TREE_VOID  and then  ( NOM.TY = DN_SUBTYPE_ID  or else  NOM.TY = DN_TYPE_ID )
-	    and then  D( SM_TYPE_SPEC, NOM ) = COMP_TYPE
-	  then
-	    REGIONS_PATH( NOM );
-	    PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, NOM ) ) & "." & CHAMP );
-	  else
-	    declare
-	      R	: TREE	:= BASE_REC;
-	    begin
-	      while  R.TY = DN_CONSTRAINED_RECORD  loop
-	        R := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, R ) );
-	      end loop;
-	      REGIONS_PATH( D( XD_SOURCE_NAME, R ) );
-	      PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, R ) ) ) & "._"
-		        & PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) & "__type." & CHAMP );
-	    end;
-	  end if;
-	end	BORNE;
-
-        begin
-	BORNE( "_FST_1" );
-	DANS_OBJET( COMP_ID, CODI.DESC_FST_1 );
-	BORNE( "_LST_1" );
-	DANS_OBJET( COMP_ID, CODI.DESC_LST_1 );
-        end;
-      else
-      -- FST_1, LST_1 : bornes evaluees dans l'objet courant ; une borne sans
-      -- discriminant est celle evaluee au type (lot 34)
-      BORNE_DISCR_OU_TYPE( COMP_ID, IDX, IS_LAST => FALSE );
-      DANS_OBJET( COMP_ID, CODI.DESC_FST_1 );
-      BORNE_DISCR_OU_TYPE( COMP_ID, IDX, IS_LAST => TRUE );
-      DANS_OBJET( COMP_ID, CODI.DESC_LST_1 );
-      end if;
-
-      -- LRM 3.6.1 : intervalle NON VIDE -> bornes dans le sous-type d'indice
-      -- du type tableau de base, sinon CONSTRAINT_ERROR
-      if  BORNER_COURANT  then
-        declare
-	VIDE	:constant STRING	:= LABEL_STR( NEW_LABEL );
-	OK_F	:constant STRING	:= LABEL_STR( NEW_LABEL );
-	OK_L	:constant STRING	:= LABEL_STR( NEW_LABEL );
-	IDX_B_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, COMP_TYPE ) ) ) );
-	IDX_B	: TREE;
-        begin
-	POP( IDX_B_S, IDX_B );
-	DEPUIS_OBJET( COMP_ID, CODI.DESC_LST_1 );
-	DEPUIS_OBJET( COMP_ID, CODI.DESC_FST_1 );
-	PUT_LINE( tab & "CLT" );							-- LST < FST : vide
-	PUT_LINE( tab & "BT" & tab & VIDE );
-	DEPUIS_OBJET( COMP_ID, CODI.DESC_FST_1 );
-	CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => FALSE );
-	PUT_LINE( tab & "CLT" );
-	PUT_LINE( tab & "BF" & tab & OK_F );
-	CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => FALSE );				-- FST := INDEX'FIRST
-	DANS_OBJET( COMP_ID, CODI.DESC_FST_1 );
-	PUT_LINE( OK_F & ':' );
-	DEPUIS_OBJET( COMP_ID, CODI.DESC_LST_1 );
-	CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => TRUE );
-	PUT_LINE( tab & "CGT" );
-	PUT_LINE( tab & "BF" & tab & OK_L );
-	CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => TRUE );				-- LST := INDEX'LAST
-	DANS_OBJET( COMP_ID, CODI.DESC_LST_1 );
-	PUT_LINE( OK_L & ':' );
-	PUT_LINE( VIDE & ':' );
-        end;
-
-      elsif  CODI.CHECKS_ENABLED  then
-        declare
-	VIDE	:constant STRING	:= LABEL_STR( NEW_LABEL );
-	IDX_B_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, COMP_TYPE ) ) ) );
-	IDX_B	: TREE;
-        begin
-	POP( IDX_B_S, IDX_B );
-	DEPUIS_OBJET( COMP_ID, CODI.DESC_LST_1 );
-	DEPUIS_OBJET( COMP_ID, CODI.DESC_FST_1 );
-	PUT_LINE( tab & "CLT" );							-- LST < FST : vide
-	PUT_LINE( tab & "BT" & tab & VIDE );
-	DEPUIS_OBJET( COMP_ID, CODI.DESC_FST_1 );
-	CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => FALSE );
-	PUT_LINE( tab & "CLT" );
-	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	DEPUIS_OBJET( COMP_ID, CODI.DESC_LST_1 );
-	CODE_BORNE_SOUS_TYPE( IDX_B, IS_LAST => TRUE );
-	PUT_LINE( tab & "CGT" );
-	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	PUT_LINE( VIDE & ':' );
-        end;
-      end if;
+      for  K  in  1 .. N  loop								--| lot 55 : chaque dimension
+        POP( IDX_S, IDX );
+        POP( IDX_B_S, IDX_B );
+        BORNES_DIM( K );
+      end loop;
 
       -- COMP_SIZ (bits)
-      PUT_LINE( tab & "LI" & tab & IMAGE( ELEM_BITS ) );
+      PAS_BITS;
       DANS_OBJET( COMP_ID, CODI.DESC_COMP_SIZ );
 
-      -- COUNT = LST - FST + 1 (>= 0) ; SIZ = COUNT * COMP_SIZ (bits)
-      DEPUIS_OBJET( COMP_ID, CODI.DESC_LST_1 );
-      DEPUIS_OBJET( COMP_ID, CODI.DESC_FST_1 );
-      PUT_LINE( tab & "SUB" );
-      PUT_LINE( tab & "INC" );
-      PUT_LINE( tab & "CLAMP0" );
+      -- tailles (bits), de la dimension interieure vers l'exterieure : SIZ_K (K < N)
+      -- = taille d'une tranche, pas de l'indice K ; SIZ = taille totale
+      PAS_BITS;
+      for  K  in reverse  1 .. N  loop
+        if  K < N  then
+	PUT_LINE( tab & "DUP" );
+	DANS_OBJET( COMP_ID, CODI.DESC_SIZ_K( K, N ) );
+        end if;
+        DEPUIS_OBJET( COMP_ID, CODI.DESC_LST( K, N ) );
+        DEPUIS_OBJET( COMP_ID, CODI.DESC_FST( K, N ) );
+        PUT_LINE( tab & "SUB" );
+        PUT_LINE( tab & "INC" );
+        PUT_LINE( tab & "CLAMP0" );
+        PUT_LINE( tab & "MUL" );
+      end loop;
       PUT_LINE( tab & "DUP" );
-      PUT_LINE( tab & "LI" & tab & IMAGE( ELEM_BITS ) );
-      PUT_LINE( tab & "MUL" );
       DANS_OBJET( COMP_ID, CODI.DESC_SIZ );
 
       -- OFS = deplacement courant
       PUT_LINE( tab & "LD" & tab & LVL_STR & ", " & OFS_VAR );
-      DANS_OBJET( COMP_ID, CODI.DESC_OFS );
+      DANS_OBJET( COMP_ID, CODI.DESC_OFS_N( N ) );
 
       -- deplacement courant += aligne8( COUNT * octets par element )
       -- (au-dela de LIMITE_COMPOSANT : STORAGE_ERROR, LRM 11.1 -- calcul en
       -- 64 bits, avant toute troncature des champs D)
-      PUT_LINE( tab & "LI" & tab & IMAGE( ELEM_BITS / CODI.STORAGE_UNIT ) );
-      PUT_LINE( tab & "MUL" );
+      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );				--| lot 55 : taille totale (bits) -> octets
+      PUT_LINE( tab & "DIV" );
       declare
         OK_LBL	:constant STRING	:= LABEL_STR( NEW_LABEL );
       begin
@@ -3611,7 +3650,9 @@ is
 	  ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
 	  while  not IS_EMPTY( ID_S )  loop
 	    POP( ID_S, ID );
-	    if  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( ID )  then
+	    if  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( ID )
+	      or else  ( CODI.EST_COMPOSANT_DYNAMIQUE( ID )  and then  EST_TABLEAU_DYNAMIQUE( D( SM_OBJ_TYPE, ID ) ) )	--| lot 54
+	    then
 	      return  TRUE;
 	    end if;
 	  end loop;
@@ -3682,6 +3723,54 @@ is
     end	UN_RECORD;
 	---------
 
+		----------
+    procedure	UN_TABLEAU	( COMP_ID :TREE )
+    is		----------
+	-- Lot 54 (c52008b) : composant dynamique dont les composants sont des records
+	-- DYNAMIQUES (TYPE AR IS ARRAY (NATURAL RANGE <>) OF REC1 (3, 5) ; C : AR (1 .. D)).
+	-- Chaque composant devient un objet valide, copie du gabarit fabrique avec le type
+	-- tableau (CODE_UNCONSTRAINED_ARRAY_DECL), comme pour les objets du lot 27 ;
+	-- longueur et pas lus dans le descripteur.
+      COMP_TYPE		: TREE		:= D( SM_OBJ_TYPE, COMP_ID );
+      BASE		: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, COMP_TYPE ) );
+      CELL		:constant STRING	:= "__CTP" & NEW_LABEL;
+
+		------
+      procedure	CHAMP	( DEPL :NATURAL;  DEST :STRING )
+      is	------
+      begin
+	PUT( tab & "LID" & tab & OBJ_LVL_STR & ", " & OBJ_VAR & ", " );
+	REGIONS_PATH( COMP_ID );
+	PUT_LINE( PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) & '+' & IMAGE( DEPL ) );
+	PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+	PUT_LINE( tab & "DIV" );								-- bits -> octets
+	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & DEST );
+      end	CHAMP;
+	-----
+
+    begin
+      if  ELEMENT_TABLEAU( COMP_TYPE ).TY /= DN_CONSTRAINED_RECORD  then
+	CODI.TROU( "CODE_POSER_COMPOSANTS_RECORDS tableau de records dynamiques non contraints en composant", COMP_ID );
+      end if;
+      PUT_LINE( "VAR " & CELL & "_d, Q" );
+      PUT_LINE( "VAR " & CELL & "_l, Q" );
+      PUT_LINE( "VAR " & CELL & "_p, Q" );
+      PUT_LINE( "VAR " & CELL & "_g, Q" );
+      PUT( tab & "LIVA" & tab & OBJ_LVL_STR & ", " & OBJ_VAR & ", " );				--| @descripteur
+      REGIONS_PATH( COMP_ID );
+      PUT_LINE( PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) );
+      CODI.DESC_VERS_DONNEES( COMP_ID );							--| @donnees
+      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & CELL & "_d" );
+      CHAMP( CODI.DESC_SIZ, CELL & "_l" );							--| longueur (octets)
+      CHAMP( CODI.DESC_COMP_SIZ, CELL & "_p" );						--| pas (octets)
+      PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, BASE ) ) & ", " );				--| gabarit du type tableau
+      REGIONS_PATH( D( XD_SOURCE_NAME, BASE ) );
+      PUT_LINE( TYPE_INFO_STR( BASE ) & "._GABARIT" );
+      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & CELL & "_g" );
+      CODE_INIT_IMPLICITE_TABLEAU( COMP_TYPE, CELL & "_d", CELL & "_l", CELL & "_p", CELL & "_g" );
+    end	UN_TABLEAU;
+	----------
+
 		-----------
     procedure	PARCOURIR	( CL :TREE )
     is		-----------
@@ -3705,6 +3794,8 @@ is
 	    POP( ID_S, ID );
 	    if  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( ID )  then
 	      UN_RECORD( ID );
+	    elsif  CODI.EST_COMPOSANT_DYNAMIQUE( ID )  and then  EST_TABLEAU_DYNAMIQUE( D( SM_OBJ_TYPE, ID ) )  then
+	      UN_TABLEAU( ID );								--| lot 54
 	    end if;
 	  end loop;
 	end if;

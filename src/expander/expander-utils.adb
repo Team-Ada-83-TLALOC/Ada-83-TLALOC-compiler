@@ -1434,7 +1434,7 @@ end	SUBPROGRAM_ORIGIN;
 
 
 		--^^^^^^^^^^^^^^--
-  function	  BORNE_ELABOREE	( COMP_ID :TREE;  IS_LAST :BOOLEAN )	return BOOLEAN
+  function	  BORNE_ELABOREE	( COMP_ID :TREE;  IS_LAST :BOOLEAN;  K :NATURAL := 1 )	return BOOLEAN
   is		----------------
 	-- Lot 34 (LRM 3.7, 3.6.1) : composant tableau dependant d'un discriminant
 	-- (C : T (F .. D)) -- une borne qui ne reference PAS de discriminant est evaluee
@@ -1451,7 +1451,9 @@ end	SUBPROGRAM_ORIGIN;
     end if;
     T := D( SM_OBJ_TYPE, COMP_ID );
     IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, T ) );
-    POP( IDX_S, IDX );
+    for  J  in  1 .. K  loop									--| lot 55 : dimension K
+      POP( IDX_S, IDX );
+    end loop;
     RNG := D( SM_RANGE, IDX );
     if  RNG = TREE_VOID  or else  RNG.TY /= DN_RANGE  then
       return  FALSE;
@@ -1461,6 +1463,90 @@ end	SUBPROGRAM_ORIGIN;
 
   end	BORNE_ELABOREE;
 	--------------
+
+
+		--^^^^^^^^^^^^^^^^^^--
+  function	  NOM_BORNE_ELABOREE	( COMP_ID :TREE;  IS_LAST :BOOLEAN;  K :NATURAL := 1 )	return STRING
+  is		------------------
+	-- Lot 55 : cellule de la borne elaboree au type -- __BF_C / __BL_C pour la
+	-- dimension 1 (noms du lot 34), __BF<K>_C / __BL<K>_C au-dela.
+    C		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, COMP_ID ) );
+    KS		:constant STRING	:= INTEGER'IMAGE( K );
+  begin
+    if  K = 1  and then  IS_LAST  then
+      return  "__BL_" & C;
+    elsif  K = 1  then
+      return  "__BF_" & C;
+    elsif  IS_LAST  then
+      return  "__BL" & KS( 2 .. KS'LAST ) & '_' & C;
+    end if;
+    return  "__BF" & KS( 2 .. KS'LAST ) & '_' & C;
+  end	NOM_BORNE_ELABOREE;
+	------------------
+
+
+		--^^^^^^^^^--
+  function	  DESC_DIMS	( COMP_ID :TREE )	return NATURAL
+  is		---------
+	-- Lot 55 : nombre de dimensions du sous-type tableau d'un composant dynamique.
+    IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, D( SM_OBJ_TYPE, COMP_ID ) ) );
+    IDX		: TREE;
+    N		: NATURAL		:= 0;
+  begin
+    while  not IS_EMPTY( IDX_S )  loop
+      POP( IDX_S, IDX );
+      N := N + 1;
+    end loop;
+    return  N;
+  end	DESC_DIMS;
+	---------
+
+		--^^^^^^^^--
+  function	  DESC_FST	( K, N :NATURAL )	return NATURAL
+  is		--------
+	-- Lot 55 : descripteur a N dimensions = patron d'un type tableau a N dimensions
+	-- (SIZ | COMP_SIZ | FST_N | LST_N | SIZ_(N-1) | FST_(N-1) | LST_(N-1) | ... |
+	-- SIZ_1 | FST_1 | LST_1) suivi de OFS ; 8 + 12 N octets (20 pour N = 1).
+  begin
+    if  K = N  then
+      return  DESC_FST_1;
+    end if;
+    return  16 + 12 * ( N - 1 - K ) + 4;
+  end	DESC_FST;
+	--------
+
+		--^^^^^^^^--
+  function	  DESC_LST	( K, N :NATURAL )	return NATURAL
+  is		--------
+  begin
+    return  DESC_FST( K, N ) + 4;
+  end	DESC_LST;
+	--------
+
+		--^^^^^^^^^^--
+  function	  DESC_SIZ_K	( K, N :NATURAL )	return NATURAL
+  is		----------
+	-- Lot 55 : taille (bits) d'une tranche de la dimension K < N.
+  begin
+    return  16 + 12 * ( N - 1 - K );
+  end	DESC_SIZ_K;
+	----------
+
+		--^^^^^^^^^^--
+  function	  DESC_OFS_N	( N :NATURAL )	return NATURAL
+  is		----------
+  begin
+    return  DESC_OFS + 12 * ( N - 1 );
+  end	DESC_OFS_N;
+	----------
+
+		--^^^^^^^^^^^^^--
+  function	  DESC_TAILLE_N	( N :NATURAL )	return NATURAL
+  is		-------------
+  begin
+    return  DESC_TAILLE + 12 * ( N - 1 );
+  end	DESC_TAILLE_N;
+	-------------
 
 
 
@@ -1606,7 +1692,7 @@ end	SUBPROGRAM_ORIGIN;
 	--	  = @desc + [@desc + OFS] - COMP		(aucune reevaluation du prefixe)
   begin
     PUT_LINE( tab & "DUP" );
-    PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( DESC_OFS ) );
+    PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( DESC_OFS_N( DESC_DIMS( COMP_ID ) ) ) );	--| lot 55
     PUT_LINE( tab & "ADD" );
     PUT( tab & "LI" & tab );
     REGIONS_PATH( COMP_ID );

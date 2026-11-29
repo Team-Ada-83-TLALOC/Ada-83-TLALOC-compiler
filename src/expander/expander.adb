@@ -219,7 +219,14 @@ is
     function  EST_COMPOSANT_REGULIER	( COMP_ID :TREE )			return BOOLEAN;			--| bornes non statiques elaborees au TYPE (marque)
     function  EST_COMPOSANT_DYNAMIQUE	( COMP_ID :TREE )			return BOOLEAN;			--| composant tableau contraint par un discriminant
     function  EST_RECORD_DYNAMIQUE	( REC_TYPE :TREE )			return BOOLEAN;			--| record (vue quelconque) a composant(s) dynamique(s)
-    function  BORNE_ELABOREE		( COMP_ID :TREE;  IS_LAST :BOOLEAN )	return BOOLEAN;			--| lot 34 : borne d'un composant dependant d'un
+    function  BORNE_ELABOREE		( COMP_ID :TREE;  IS_LAST :BOOLEAN;  K :NATURAL := 1 )	return BOOLEAN;	--| lot 34 : borne d'un composant dependant d'un
+    function  NOM_BORNE_ELABOREE	( COMP_ID :TREE;  IS_LAST :BOOLEAN;  K :NATURAL := 1 )	return STRING;	--| lot 55 : __BF_C, __BL_C (dimension 1), __BF2_C...
+    function  DESC_DIMS		( COMP_ID :TREE )			return NATURAL;			--| lot 55 : dimensions d'un composant dynamique
+    function  DESC_FST		( K, N :NATURAL )			return NATURAL;			--| lot 55 : deplacements dans un descripteur a N
+    function  DESC_LST		( K, N :NATURAL )			return NATURAL;			--| dimensions (disposition d'un patron de type
+    function  DESC_SIZ_K		( K, N :NATURAL )			return NATURAL;			--| tableau, dimension interieure d'abord, puis
+    function  DESC_OFS_N		( N :NATURAL )				return NATURAL;			--| OFS) ; N = 1 : constantes DESC_* ci-dessous
+    function  DESC_TAILLE_N		( N :NATURAL )				return NATURAL;
 												--| discriminant, SANS discriminant : evaluee au type
     function  DISCR_ELABORE		( COMP_ID, EXP :TREE )		return BOOLEAN;			--| lot 34 : expression de contrainte d'un composant
 												--| record, SANS discriminant : evaluee au type
@@ -347,18 +354,12 @@ is
     procedure CODE_USED_OBJECT_ID	( USED_OBJECT_ID	:TREE );
     procedure CODE_ALL		( ADA_ALL		:TREE );
 
-    procedure CODE_FUNCTION_CALL	( FUNCTION_CALL	:TREE );
-    procedure CODE_QUALIFIED_ALLOCATOR  ( QUALIFIED_ALLOCATOR:TREE );
-    procedure CODE_SUBTYPE_ALLOCATOR	( SUBTYPE_ALLOCATOR :TREE );
-
     procedure CODE_NUMERIC_LITERAL	( NUMERIC_LITERAL	:TREE );
     procedure CODE_NULL_ACCESS	( NULL_ACCESS	:TREE );
     procedure CODE_SHORT_CIRCUIT	( SHORT_CIRCUIT	:TREE );
     procedure CODE_PARENTHESIZED	( PARENTHESIZED :TREE );
-    procedure CODE_CONVERSION		( CONVERSION	:TREE );
-    procedure CODE_QUALIFIED		( QUALIFIED	:TREE );
-    procedure CODE_RANGE_MEMBERSHIP	( RANGE_MEMBERSHIP  :TREE );
-    procedure CODE_TYPE_MEMBERSHIP	( TYPE_MEMBERSHIP	:TREE );
+												--| appels, allocateurs, conversions, qualifications,
+												--| appartenance : paquetages internes du corps
 
     procedure CODE_VC_ID		( VC_ID		:TREE );
 

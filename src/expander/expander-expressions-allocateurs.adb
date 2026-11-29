@@ -1,0 +1,648 @@
+------------------------------------------------------------------------------------------------------------------------
+-- SPDX-FileCopyrightText: 2026 VINCENT MORIN, UBO
+-- SPDX-License-Identifier: GPL-3.0-or-later
+------------------------------------------------------------------------------------------------------------------------
+--	1	2	3	4	5	6	7	8	9	0	1	2
+
+
+with TEXT_IO; use TEXT_IO;
+
+separate ( EXPANDER.EXPRESSIONS )
+
+				-----------
+	package body		ALLOCATEURS
+				-----------
+is
+
+	-- Allocateurs : NEW T'(...) et NEW T, en-tetes des tableaux non contraints (Q1b).
+
+  package CODI	renames EXPANDER.UTILS;
+  use CODI;
+
+
+
+			----------------------
+  procedure		COMPATIBILITE_INDICES	( ARR :TREE; K :NATURAL; INFO :STRING; FST, LST :STRING := "" )
+  is			----------------------
+	-- LRM 3.6.1 : intervalle NON vide de la dimension K -> ses bornes dans
+	-- le sous-type d'indice de ARR, sinon CONSTRAINT_ERROR.  Bornes lues
+	-- soit dans un bloc info pointe par la variable INFO (FST_k / LST_k du
+	-- type ARR), soit, INFO = "", dans les variables D nommees FST et LST.
+    LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    IDX_S		: SEQ_TYPE	:= LIST( D( SM_INDEX_S, ARR ) );
+    IDX		: TREE;
+    VIDE		:constant STRING	:= LABEL_STR( NEW_LABEL );
+
+    procedure	BORNE	( IS_LAST :BOOLEAN )
+    is
+    begin
+      if  INFO = ""  then
+        if  IS_LAST  then  PUT_LINE( tab & "LD" & tab & LVL & ", " & LST );
+        else  PUT_LINE( tab & "LD" & tab & LVL & ", " & FST );  end if;
+      else
+        PUT( tab & "LID" & tab & LVL & ", " & INFO & ", " );
+        REGIONS_PATH( D( XD_SOURCE_NAME, ARR ) );
+        if  IS_LAST  then  PUT_LINE( TYPE_INFO_STR( ARR ) & ".LST_" & IMAGE( K ) );
+        else  PUT_LINE( TYPE_INFO_STR( ARR ) & ".FST_" & IMAGE( K ) );  end if;
+      end if;
+    end	BORNE;
+
+  begin
+    if  not CODI.CHECKS_ENABLED  then
+      return;
+    end if;
+    for  I in 1 .. K  loop
+      POP( IDX_S, IDX );
+    end loop;
+    BORNE( TRUE );
+    BORNE( FALSE );
+    PUT_LINE( tab & "CLT" );
+    PUT_LINE( tab & "BT" & tab & VIDE );
+    BORNE( FALSE );
+    DECLARATIONS.CODE_BORNE_SOUS_TYPE( IDX, IS_LAST => FALSE );
+    PUT_LINE( tab & "CLT" );
+    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+    BORNE( TRUE );
+    DECLARATIONS.CODE_BORNE_SOUS_TYPE( IDX, IS_LAST => TRUE );
+    PUT_LINE( tab & "CGT" );
+    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+    PUT_LINE( VIDE & ':' );
+  end	COMPATIBILITE_INDICES;
+	---------------------
+
+
+			---------------------
+  procedure		ECRIRE_EN_TETE		( BASE :STRING; ARR :TREE; CHAMP :STRING; VALEUR :STRING )
+  is			---------------------
+	-- Q1b : [__AB<n> + deplacement(CHAMP)] := valeur D.  VALEUR est une ligne
+	-- LLIR complete qui empile la valeur (LD lvl, var | LI n).
+    LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+  begin
+    PUT_LINE( tab & "LA" & tab & LVL & ", " & BASE );
+    if  CHAMP /= "SIZ"  then
+      PUT( tab & "LVA" & tab & ", " );
+      REGIONS_PATH( D( XD_SOURCE_NAME, ARR ) );
+      PUT_LINE( TYPE_INFO_STR( ARR ) & "." & CHAMP );
+    end if;
+    PUT_LINE( VALEUR );
+    PUT_LINE( tab & "SD" );
+  end	ECRIRE_EN_TETE;
+	--------------
+
+
+			----------------------------
+  procedure		ALLOUER_EN_TETE_CONTRAINT	( DESIG :TREE; ARR :TREE )
+  is			----------------------------
+	-- Q1b : new T (L1 .. H1, ...) / new S (S sous-type contraint de T non
+	-- contraint).  Bornes evaluees UNE fois, pas des dimensions, en-tete
+	-- ecrit, donnees laissees a zero (tas neuf : acces null).  Laisse
+	-- l'@donnees = valeur d'acces.
+    N		:constant STRING	:= "" & NEW_LABEL;
+    LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    BASE		:constant STRING	:= "__AB" & N;
+    H		: NATURAL		:= TAILLE_EN_TETE( ARR );
+    COMP_BITS	: INTEGER		:= COMP_SIZE_BITS( D( SM_COMP_TYPE, ARR ) );
+    IDX_S		: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, DESIG ) );
+    IDX		: TREE;
+    NB		: NATURAL		:= 0;
+
+    function	V	( NOM :STRING; K :NATURAL )	return STRING
+    is
+    begin
+      return "__A" & NOM & N & '_' & IMAGE( K );
+    end	V;
+
+  begin
+    PUT_LINE( "VAR " & BASE & ", Q" );
+    PUT_LINE( "VAR __ASIZ" & N & ", D" );
+    while  not IS_EMPTY( IDX_S )  loop								-- bornes, une evaluation
+      POP( IDX_S, IDX );
+      NB := NB + 1;
+      PUT_LINE( "VAR " & V( "F", NB ) & ", D" );
+      PUT_LINE( "VAR " & V( "L", NB ) & ", D" );
+      PUT_LINE( "VAR " & V( "S", NB ) & ", D" );
+      CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+      PUT_LINE( tab & "SD" & tab & LVL & ", " & V( "F", NB ) );
+      CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => TRUE );
+      PUT_LINE( tab & "SD" & tab & LVL & ", " & V( "L", NB ) );
+      COMPATIBILITE_INDICES( ARR, NB, "", V( "F", NB ), V( "L", NB ) );
+    end loop;
+
+    PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );						-- pas de la derniere dimension
+    for  K in reverse 1 .. NB  loop
+      if  K < NB  then
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "SD" & tab & LVL & ", " & V( "S", K ) );					-- SIZ_k = pas de la dimension k
+      end if;
+      PUT_LINE( tab & "LD" & tab & LVL & ", " & V( "L", K ) );
+      PUT_LINE( tab & "LD" & tab & LVL & ", " & V( "F", K ) );
+      PUT_LINE( tab & "SUB" );
+      PUT_LINE( tab & "INC" );
+      PUT_LINE( tab & "CLAMP0" );
+      PUT_LINE( tab & "MUL" );
+    end loop;
+    PUT_LINE( tab & "DUP" );
+    PUT_LINE( tab & "SD" & tab & LVL & ", __ASIZ" & N );						-- SIZ (bits)
+    PUT_LINE( tab & "LI" & tab & "3" );
+    PUT_LINE( tab & "SAR" );
+    PUT_LINE( tab & "LI" & tab & IMAGE( H ) );
+    PUT_LINE( tab & "ADD" );
+    PUT_LINE( tab & "HEAP_ALLOC" );
+    PUT_LINE( tab & "SA" & tab & LVL & ", " & BASE );
+
+    ECRIRE_EN_TETE( BASE, ARR, "SIZ", tab & "LD" & tab & LVL & ", __ASIZ" & N );
+    ECRIRE_EN_TETE( BASE, ARR, "COMP_SIZ", tab & "LI" & tab & IMAGE( COMP_BITS ) );
+    for  K in 1 .. NB  loop
+      ECRIRE_EN_TETE( BASE, ARR, "FST_" & IMAGE( K ), tab & "LD" & tab & LVL & ", " & V( "F", K ) );
+      ECRIRE_EN_TETE( BASE, ARR, "LST_" & IMAGE( K ), tab & "LD" & tab & LVL & ", " & V( "L", K ) );
+      if  K < NB  then
+        ECRIRE_EN_TETE( BASE, ARR, "SIZ_" & IMAGE( K ), tab & "LD" & tab & LVL & ", " & V( "S", K ) );
+      end if;
+    end loop;
+
+    PUT_LINE( tab & "LA" & tab & LVL & ", " & BASE );
+    PUT_LINE( tab & "LI" & tab & IMAGE( H ) );
+    PUT_LINE( tab & "ADD" );									-- @donnees
+
+  end	ALLOUER_EN_TETE_CONTRAINT;
+	-------------------------
+
+
+			-------------------------
+  procedure		ALLOUER_EN_TETE_COPIE	( QUALIFIED :TREE; ARR :TREE )
+  is			-------------------------
+	-- Q1b : new T'( expression ) -- litteral, agregat, objet, tranche, appel,
+	-- concatenation : doublet de la source, copie de son bloc info (bornes de
+	-- la source, LRM 4.8) puis de ses donnees.  T'(...) sous-type contraint :
+	-- bornes de la source egales aux siennes (LRM 4.7), sinon CONSTRAINT_ERROR.
+    N		:constant STRING	:= "" & NEW_LABEL;
+    LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    BASE		:constant STRING	:= "__AB" & N;
+    SRC_D		:constant STRING	:= "__ASD" & N;
+    SRC_I		:constant STRING	:= "__ASI" & N;
+    H		: NATURAL		:= TAILLE_EN_TETE( ARR );
+    QUAL_TYPE	: TREE		:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, QUALIFIED ) );
+    EXP		: TREE		:= D( AS_EXP, QUALIFIED );
+
+    procedure	CHAMP_SOURCE	( CHAMP :STRING )
+    is
+    begin
+      PUT( tab & "LID" & tab & LVL & ", " & SRC_I & ", " );
+      if  CHAMP = "SIZ"  then
+        PUT_LINE( "0" );
+      else
+        REGIONS_PATH( D( XD_SOURCE_NAME, ARR ) );
+        PUT_LINE( TYPE_INFO_STR( ARR ) & "." & CHAMP );
+      end if;
+    end	CHAMP_SOURCE;
+
+  begin
+    PUT_LINE( "VAR " & BASE & ", Q" );
+    PUT_LINE( "VAR " & SRC_D & ", Q" );
+    PUT_LINE( "VAR " & SRC_I & ", Q" );
+    while  EXP.TY = DN_PARENTHESIZED  loop
+      EXP := D( AS_EXP, EXP );
+    end loop;
+    CODE_ARRAY_OPERAND( EXP, "ALQ_" & N, QUAL_TYPE,
+		    CONTRAINTE_APPLICABLE => QUAL_TYPE.TY = DN_CONSTRAINED_ARRAY );		-- @doublet
+    PUT_LINE( tab & "DUP" );
+    PUT_LINE( tab & "LA" & tab & "-1, 0" );
+    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_D );
+    PUT_LINE( tab & "LA" & tab & "-1, 8" );
+    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_I );
+
+    if  CODI.CHECKS_ENABLED  and then  QUAL_TYPE.TY = DN_CONSTRAINED_ARRAY  then
+      declare
+        IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, QUAL_TYPE ) );
+        IDX	: TREE;
+        K	: NATURAL		:= 0;
+      begin
+        while  not IS_EMPTY( IDX_S )  loop
+	POP( IDX_S, IDX );
+	K := K + 1;
+	CHAMP_SOURCE( "FST_" & IMAGE( K ) );
+	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+	PUT_LINE( tab & "CNE" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	CHAMP_SOURCE( "LST_" & IMAGE( K ) );
+	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => TRUE );
+	PUT_LINE( tab & "CNE" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end loop;
+      end;
+    end if;
+
+    for  K in 1 .. ( TAILLE_INFO_TABLEAU( ARR ) - 4 ) / 12  loop					-- LRM 3.6.1 / 4.8 : bornes
+      COMPATIBILITE_INDICES( ARR, K, SRC_I );							-- de la source
+    end loop;
+
+    CHAMP_SOURCE( "SIZ" );
+    PUT_LINE( tab & "LI" & tab & "3" );
+    PUT_LINE( tab & "SAR" );
+    PUT_LINE( tab & "LI" & tab & IMAGE( H ) );
+    PUT_LINE( tab & "ADD" );
+    PUT_LINE( tab & "HEAP_ALLOC" );
+    PUT_LINE( tab & "SA" & tab & LVL & ", " & BASE );
+
+    PUT_LINE( tab & "LA" & tab & LVL & ", " & BASE );						-- bloc info
+    PUT_LINE( tab & "LI" & tab & IMAGE( TAILLE_INFO_TABLEAU( ARR ) ) );
+    PUT_LINE( tab & "LA" & tab & LVL & ", " & SRC_I );
+    PUT_LINE( tab & "BLKMOV" );
+
+    PUT_LINE( tab & "LA" & tab & LVL & ", " & BASE );						-- donnees
+    PUT_LINE( tab & "LI" & tab & IMAGE( H ) );
+    PUT_LINE( tab & "ADD" );
+    CHAMP_SOURCE( "SIZ" );
+    PUT_LINE( tab & "LI" & tab & "3" );
+    PUT_LINE( tab & "SAR" );
+    PUT_LINE( tab & "LA" & tab & LVL & ", " & SRC_D );
+    PUT_LINE( tab & "BLKMOV" );
+
+    PUT_LINE( tab & "LA" & tab & LVL & ", " & BASE );
+    PUT_LINE( tab & "LI" & tab & IMAGE( H ) );
+    PUT_LINE( tab & "ADD" );									-- @donnees
+
+  end	ALLOUER_EN_TETE_COPIE;
+	---------------------
+
+
+			-----------------------
+  procedure		ALLOUER_CONTRAINT_COPIE	( QUALIFIED :TREE; DESIG_C :TREE )
+  is			-----------------------
+	-- Acces a tableau CONTRAINT (pas d'en-tete), new T'( X ) avec T non
+	-- contraint : bornes de X egales a celles du designe (LRM 4.8), sinon
+	-- CONSTRAINT_ERROR ; bloc de SIZ(X) / 8 octets, copie.  @donnees.
+    N		:constant STRING	:= "" & NEW_LABEL;
+    LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    SRC_D		:constant STRING	:= "__ACD" & N;
+    SRC_I		:constant STRING	:= "__ACI" & N;
+    ARR		: TREE		:= FULL_TYPE_VIEW( D( SM_BASE_TYPE, DESIG_C ) );
+    IDX_S		: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, DESIG_C ) );
+    IDX		: TREE;
+    K		: NATURAL		:= 0;
+    EXP		: TREE		:= D( AS_EXP, QUALIFIED );
+
+    procedure	CHAMP_SOURCE	( CHAMP :STRING )
+    is
+    begin
+      PUT( tab & "LID" & tab & LVL & ", " & SRC_I & ", " );
+      if  CHAMP = "SIZ"  then
+        PUT_LINE( "0" );
+      else
+        REGIONS_PATH( D( XD_SOURCE_NAME, ARR ) );
+        PUT_LINE( TYPE_INFO_STR( ARR ) & "." & CHAMP );
+      end if;
+    end	CHAMP_SOURCE;
+
+  begin
+    PUT_LINE( "VAR " & SRC_D & ", Q" );
+    PUT_LINE( "VAR " & SRC_I & ", Q" );
+    while  EXP.TY = DN_PARENTHESIZED  loop
+      EXP := D( AS_EXP, EXP );
+    end loop;
+    CODE_ARRAY_OPERAND( EXP, "ACQ_" & N, FULL_TYPE_VIEW( D( SM_EXP_TYPE, QUALIFIED ) ) );
+    PUT_LINE( tab & "DUP" );
+    PUT_LINE( tab & "LA" & tab & "-1, 0" );
+    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_D );
+    PUT_LINE( tab & "LA" & tab & "-1, 8" );
+    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_I );
+    if  CODI.CHECKS_ENABLED  then
+      while  not IS_EMPTY( IDX_S )  loop
+        POP( IDX_S, IDX );
+        K := K + 1;
+        CHAMP_SOURCE( "FST_" & IMAGE( K ) );
+        CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+        PUT_LINE( tab & "CNE" );
+        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        CHAMP_SOURCE( "LST_" & IMAGE( K ) );
+        CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => TRUE );
+        PUT_LINE( tab & "CNE" );
+        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      end loop;
+    end if;
+    CHAMP_SOURCE( "SIZ" );
+    PUT_LINE( tab & "LI" & tab & "3" );
+    PUT_LINE( tab & "SAR" );
+    PUT_LINE( tab & "HEAP_ALLOC" );
+    PUT_LINE( tab & "DUP" );									-- @DST (reste : valeur d'acces)
+    CHAMP_SOURCE( "SIZ" );
+    PUT_LINE( tab & "LI" & tab & "3" );
+    PUT_LINE( tab & "SAR" );
+    PUT_LINE( tab & "LA" & tab & LVL & ", " & SRC_D );
+    PUT_LINE( tab & "BLKMOV" );
+  end	ALLOUER_CONTRAINT_COPIE;
+	-----------------------
+
+
+				------------------------
+  procedure			CODE_QUALIFIED_ALLOCATOR	( QUALIFIED_ALLOCATOR :TREE )
+  is				------------------------
+
+    QUALIFIED	: TREE		:= D( AS_QUALIFIED, QUALIFIED_ALLOCATOR );
+    DESIG_TYPE	: TREE		:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, QUALIFIED ) );
+    ANON		:constant STRING	:= "NEW_" & NEW_LABEL;
+
+    DESIG_NAME	: TREE		:= D( XD_SOURCE_NAME, DESIG_TYPE );
+    DESIG_STR	:constant STRING	:= TYPE_INFO_STR( DESIG_TYPE );
+
+  begin
+    if  EST_ACCES_TABLEAU_NC( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) )  then				--| Q1b : en-tete de bornes
+      ALLOUER_EN_TETE_COPIE( QUALIFIED, TABLEAU_DESIGNE( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) ) );
+      return;
+    end if;
+
+    if  TABLEAU_DESIGNE( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) ) /= TREE_VOID
+      and then  TABLEAU_DESIGNE( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) ).TY = DN_CONSTRAINED_ARRAY
+      and then  DESIG_TYPE.TY = DN_ARRAY
+    then												--| acces a tableau contraint, T'( X ) non
+      ALLOUER_CONTRAINT_COPIE( QUALIFIED, TABLEAU_DESIGNE( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) ) );	--| contraint : bornes de X controlees (4.8)
+      return;
+    end if;
+
+    if  CODI.EST_RECORD_DYNAMIQUE( DESIG_TYPE )  then
+			--| Option B : new R'( agregat ) -> objet neuf sur le TAS (discriminants
+			--| de l'agregat), puis remplissage ; new R'( X ) -> copie integrale de
+			--| __TAILLE(X) octets.  Laisse l'@objet = valeur d'acces.
+      if  D( AS_EXP, QUALIFIED ).TY = DN_AGGREGATE  then
+        DECLARATIONS.CODE_OBJET_DYNAMIQUE( DESIG_TYPE, LIST( D( SM_NORMALIZED_COMP_S, D( AS_EXP, QUALIFIED ) ) ),
+				     SUR_LE_TAS => TRUE );
+        PUT_LINE( tab & "DUP" );
+        CODE_AGGREGATE( D( AS_EXP, QUALIFIED ), DESIG_TYPE );					-- consomme une copie
+      else
+        declare
+	SRC	:constant STRING	:= "__SRC" & NEW_LABEL;
+	LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	BASE_REC	: TREE		:= DESIG_TYPE;
+        begin
+	if  BASE_REC.TY = DN_CONSTRAINED_RECORD  then
+	  BASE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, BASE_REC ) );
+	end if;
+	PUT_LINE( "VAR " & SRC & ", Q" );
+	CODE_COMPOSITE_DATA_ADDRESS( D( AS_EXP, QUALIFIED ) );
+	PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC );
+	PUT( tab & "LID" & tab & LVL & ", " & SRC & ", " );
+	REGIONS_PATH( D( XD_SOURCE_NAME, BASE_REC ) );
+	PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".__TAILLE" );
+	PUT_LINE( tab & "HEAP_ALLOC" );
+	PUT_LINE( tab & "DUP" );								-- @DST (reste : @objet)
+	PUT( tab & "LID" & tab & LVL & ", " & SRC & ", " );
+	REGIONS_PATH( D( XD_SOURCE_NAME, BASE_REC ) );
+	PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".__TAILLE" );					-- LEN
+	PUT_LINE( tab & "LA" & tab & LVL & ", " & SRC );						-- @SRC (une seule evaluation)
+	PUT_LINE( tab & "BLKMOV" );
+        end;
+      end if;
+      return;
+    end if;
+
+    if  DESIG_TYPE.TY = DN_RECORD  then
+      PUT( tab & "LI" & tab );
+      REGIONS_PATH( DESIG_NAME );
+      PUT_LINE( DESIG_STR & ".size" );
+    elsif  DESIG_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( DESIG_TYPE )  then
+      PUT_LINE( tab & "LI" & tab & "8" );							-- scalaire ou acces : un mot au plus
+    else
+      PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );
+      REGIONS_PATH( DESIG_NAME );
+      PUT_LINE( DESIG_STR & ".SIZ__" );
+      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+      PUT_LINE( tab & "DIV" );
+    end if;
+    PUT_LINE( tab & "HEAP_ALLOC" );
+
+    if  D( AS_EXP, QUALIFIED ).TY = DN_AGGREGATE  then
+      PUT_LINE( "VAR " & ANON & "_ptr, Q" );
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & ANON & "_ptr" );
+      CODE_AGGREGATE( D( AS_EXP, QUALIFIED ), DESIG_TYPE );
+      PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & ANON & "_ptr" );
+
+    elsif  D( AS_EXP, QUALIFIED ).TY = DN_STRING_LITERAL  then
+			--| FIX 30/07 (paye par SLICE1, new LIN'("ABCDEFGH")) : l'init
+			--| NON-agregat etait IGNOREE en silence -- HEAP_ALLOC puis rien,
+			--| tas non initialise.  Litteral : copie en place, l'@alloc reste
+			--| en sommet comme valeur d'acces ([ptr] DUP -> [ptr,ptr] + LEN +
+			--| @SRC, BLKMOV en consomme 3).  LEN = longueur du litteral
+			--| (LX_SYMREP avec guillemets : 'LENGTH - 2).  Les autres formes
+			--| d'init restent a faire : TROU ci-dessous, bruyant desormais.
+      declare
+        LIT_LEN	:constant INTEGER	:= PRINT_NAME( D( LX_SYMREP, D( AS_EXP, QUALIFIED ) ) )'LENGTH - 2;
+        LIT_STR	:constant STRING	:= "NEWLIT_" & NEW_LABEL;
+      begin
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "LI" & tab & IMAGE( LIT_LEN ) );
+        CODE_STRING_LITERAL( D( AS_EXP, QUALIFIED ), LIT_STR );
+        PUT_LINE( tab & "LCA" & tab & LIT_STR & ".data_ptr" );
+        PUT_LINE( tab & "LA" );
+        PUT_LINE( tab & "BLKMOV" );
+      end;
+
+    elsif  D( AS_EXP, QUALIFIED ).TY /= DN_VOID
+      and then  ( DESIG_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( DESIG_TYPE ) )
+    then
+			--| new T'( expression ), T scalaire ou acces : valeur controlee
+			--| contre le sous-type qualifie (4.7), rangee dans le bloc.
+      PUT_LINE( tab & "DUP" );									-- @objet (reste : valeur d'acces)
+      CODE_EXP( D( AS_EXP, QUALIFIED ) );
+      CODE_RANGE_CHECK( D( SM_EXP_TYPE, QUALIFIED ) );
+      CODE_RANGE_CHECK( D( SM_DESIG_TYPE, FULL_TYPE_VIEW( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) ) ) );	-- LRM 4.8 : et le sous-type DESIGNE
+      PUT_LINE( tab & "S" & OPER_SIZ_CHAR( DESIG_TYPE ) );
+
+    elsif  D( AS_EXP, QUALIFIED ).TY /= DN_VOID
+      and then  ( DESIG_TYPE.TY = DN_RECORD  or else  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY )
+    then
+			--| new T'( objet ), T composite statique : copie du bloc.  Record :
+			--| .size octets ; tableau contraint : SIZ du sous-type.  Sous-type
+			--| record contraint : discriminants de la source controles (4.7).
+      PUT_LINE( tab & "DUP" );									-- @DST
+      if  DESIG_TYPE.TY = DN_RECORD  then
+        PUT( tab & "LI" & tab );
+        REGIONS_PATH( DESIG_NAME );
+        PUT_LINE( DESIG_STR & ".size" );
+      else
+        PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );
+        REGIONS_PATH( DESIG_NAME );
+        PUT_LINE( DESIG_STR & ".SIZ__" );
+        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+        PUT_LINE( tab & "DIV" );
+      end if;
+      CODE_COMPOSITE_DATA_ADDRESS( D( AS_EXP, QUALIFIED ) );					-- @SRC
+      PUT_LINE( tab & "BLKMOV" );
+
+    elsif  D( AS_EXP, QUALIFIED ).TY /= DN_VOID  then
+      TROU( "CODE_QUALIFIED_ALLOCATOR init non faite (etait IGNOREE en silence)", D( AS_EXP, QUALIFIED ) );
+    end if;
+
+  end	CODE_QUALIFIED_ALLOCATOR;
+	------------------------
+
+
+				----------------------
+  procedure			CODE_SUBTYPE_ALLOCATOR	( SUBTYPE_ALLOCATOR :TREE )
+  is				----------------------
+    DESIG_TYPE	: TREE	:= FULL_TYPE_VIEW( D( SM_DESIG_TYPE, SUBTYPE_ALLOCATOR ) );
+    DESIG_NAME	: TREE	:= D( XD_SOURCE_NAME, DESIG_TYPE );
+    DESIG_STR	:constant STRING := TYPE_INFO_STR( DESIG_TYPE );
+
+  begin
+    if  EST_ACCES_TABLEAU_NC( D( SM_EXP_TYPE, SUBTYPE_ALLOCATOR ) )  then				--| Q1b : en-tete de bornes
+      ALLOUER_EN_TETE_CONTRAINT( DESIG_TYPE, TABLEAU_DESIGNE( D( SM_EXP_TYPE, SUBTYPE_ALLOCATOR ) ) );
+      return;
+    end if;
+
+    if  CODI.EST_RECORD_DYNAMIQUE( DESIG_TYPE )  then
+			--| Option B : new R ( D ) -> objet neuf sur le TAS ; new R (type a
+			--| defauts) -> discriminants par defaut (liste vide), puis valeurs
+			--| implicites des composants (lot 25).
+      if  DESIG_TYPE.TY = DN_CONSTRAINED_RECORD  then
+        DECLARATIONS.CODE_OBJET_DYNAMIQUE( DESIG_TYPE, LIST( D( SM_NORMALIZED_DSCRMT_S, DESIG_TYPE ) ),
+				     SUR_LE_TAS => TRUE );
+      else
+        DECLARATIONS.CODE_OBJET_DYNAMIQUE( DESIG_TYPE, ( TREE_NIL, TREE_NIL ), SUR_LE_TAS => TRUE );
+      end if;
+      if  DECLARATIONS.A_INIT_IMPLICITE( DESIG_TYPE )  then					--| lot 25 : valeurs implicites (LRM 4.8)
+        declare
+          OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
+        begin
+          PUT_LINE( "VAR " & OBJ & ", Q" );
+          PUT_LINE( tab & "DUP" );								-- @objet (reste : valeur d'acces)
+          PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & OBJ );
+          DECLARATIONS.CODE_INIT_IMPLICITE( DESIG_TYPE, OBJ );
+        end;
+      end if;
+      return;
+    end if;
+
+    if  DESIG_TYPE.TY = DN_RECORD  or else  DESIG_TYPE.TY = DN_CONSTRAINED_RECORD  then
+			--| Record statique : bloc de .size (base), puis DISCRIMINANTS
+			--| (LRM 4.8) : ceux de la contrainte (new R (3)), sinon les
+			--| defauts (new R), puis valeurs implicites des composants (lot 25).
+      declare
+        BASE_REC	: TREE		:= DESIG_TYPE;
+        EXP_S	: SEQ_TYPE	:= ( TREE_NIL, TREE_NIL );
+        USE_NORM	: BOOLEAN		:= FALSE;
+        EXP	: TREE;
+        DECL_S	: SEQ_TYPE;
+        DECL	: TREE;
+        ID_S	: SEQ_TYPE;
+        ID	: TREE;
+      begin
+        if  DESIG_TYPE.TY = DN_CONSTRAINED_RECORD  then
+	BASE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, DESIG_TYPE ) );
+	EXP_S    := LIST( D( SM_NORMALIZED_DSCRMT_S, DESIG_TYPE ) );
+	USE_NORM := TRUE;
+        end if;
+        PUT( tab & "LI" & tab );
+        REGIONS_PATH( D( XD_SOURCE_NAME, BASE_REC ) );
+        PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".size" );
+        PUT_LINE( tab & "HEAP_ALLOC" );							-- @objet (valeur d'acces)
+
+        if  BASE_REC.TY = DN_RECORD  and then  not REPRESENTED_ITEMS.HAS_RECORD_REP( BASE_REC )  then
+	DECL_S := LIST( D( SM_DISCRIMINANT_S, BASE_REC ) );
+	while  not IS_EMPTY( DECL_S )  loop
+	  POP( DECL_S, DECL );
+	  ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
+	  while  not IS_EMPTY( ID_S )  loop
+	    POP( ID_S, ID );
+	    EXP := TREE_VOID;
+	    if  USE_NORM  then
+	      if  not IS_EMPTY( EXP_S )  then  POP( EXP_S, EXP );  end if;
+	    else
+	      EXP := D( SM_INIT_EXP, ID );
+	    end if;
+	    if  EXP /= TREE_VOID  and then  EXP /= TREE_NIL  then
+	      PUT_LINE( tab & "DUP" );
+	      PUT( tab & "LVA" & tab & ", " );						-- @objet + deplacement
+	      REGIONS_PATH( ID );
+	      PUT_LINE( PRINT_NAME( D( LX_SYMREP, ID ) ) );
+	      CODE_VALEUR_DISCRIMINANT( DESIG_TYPE, TREE_VOID, ID, EXP );
+	      CODE_RANGE_CHECK( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, ID ) ) );
+	      PUT_LINE( tab & "S" & OPER_SIZ_CHAR( D( SM_OBJ_TYPE, ID ) ) );
+	    end if;
+	  end loop;
+	end loop;
+	if  DECLARATIONS.A_INIT_IMPLICITE( DESIG_TYPE )  then					--| lot 25 : valeurs implicites (LRM 4.8)
+	  declare
+	    OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
+	  begin
+	    PUT_LINE( "VAR " & OBJ & ", Q" );
+	    PUT_LINE( tab & "DUP" );								-- @objet (reste : valeur d'acces)
+	    PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & OBJ );
+	    DECLARATIONS.CODE_INIT_IMPLICITE( DESIG_TYPE, OBJ );
+	  end;
+	end if;
+        end if;
+      end;
+
+    else
+      PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );
+      REGIONS_PATH( DESIG_NAME );
+      PUT_LINE( DESIG_STR & ".SIZ__" );
+      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+      PUT_LINE( tab & "DIV" );
+      PUT_LINE( tab & "HEAP_ALLOC" );
+      if  DECLARATIONS.EST_TABLEAU_DYNAMIQUE( DESIG_TYPE )  then					--| lot 27 : composants records dynamiques
+        declare
+	OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
+	LEN	:constant STRING	:= OBJ & "_L";
+	PAS	:constant STRING	:= OBJ & "_P";
+	GAB	:constant STRING	:= OBJ & "_G";
+	NIV	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	TNIV	:constant STRING	:= IMAGE( DI( CD_LEVEL, DESIG_TYPE ) );
+        begin
+	PUT_LINE( "VAR " & OBJ & ", Q" );
+	PUT_LINE( "VAR " & LEN & ", Q" );
+	PUT_LINE( "VAR " & PAS & ", Q" );
+	PUT_LINE( "VAR " & GAB & ", Q" );
+	PUT_LINE( tab & "DUP" );								-- @donnees (reste : valeur d'acces)
+	PUT_LINE( tab & "SA" & tab & NIV & ", " & OBJ );
+	PUT( tab & "LD" & tab & TNIV & ", " );							-- longueur : SIZ / 8
+	REGIONS_PATH( DESIG_NAME );
+	PUT_LINE( DESIG_STR & ".SIZ__" );
+	PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+	PUT_LINE( tab & "DIV" );
+	PUT_LINE( tab & "SA" & tab & NIV & ", " & LEN );
+	PUT( tab & "LD" & tab & TNIV & ", " );							-- pas : COMP_SIZ / 8
+	REGIONS_PATH( DESIG_NAME );
+	PUT_LINE( DESIG_STR & "._COMP_SIZ" );
+	PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+	PUT_LINE( tab & "DIV" );
+	PUT_LINE( tab & "SA" & tab & NIV & ", " & PAS );
+	if  DECLARATIONS.ELEMENT_TABLEAU( DESIG_TYPE ).TY = DN_CONSTRAINED_RECORD  then
+	  PUT( tab & "LA" & tab & TNIV & ", " );						-- gabarit du type
+	  REGIONS_PATH( DESIG_NAME );
+	  PUT_LINE( DESIG_STR & "._GABARIT" );
+	else
+	  DECLARATIONS.CODE_OBJET_DYNAMIQUE( DECLARATIONS.ELEMENT_TABLEAU( DESIG_TYPE ), ( TREE_NIL, TREE_NIL ),
+					 SUR_LE_TAS => FALSE, MUTABLE => TRUE, INITIALISER => TRUE );	-- gabarit aux defauts
+	end if;
+	PUT_LINE( tab & "SA" & tab & NIV & ", " & GAB );
+	DECLARATIONS.CODE_INIT_IMPLICITE_TABLEAU( DESIG_TYPE, OBJ, LEN, PAS, GAB );
+        end;
+      elsif  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY  and then  DECLARATIONS.A_INIT_IMPLICITE_TYPE( DESIG_TYPE )  then
+        declare										--| lot 26 : composants records (LRM 4.8)
+	OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
+	LEN	:constant STRING	:= OBJ & "_L";
+        begin
+	PUT_LINE( "VAR " & OBJ & ", Q" );
+	PUT_LINE( "VAR " & LEN & ", Q" );
+	PUT_LINE( tab & "DUP" );								-- @donnees (reste : valeur d'acces)
+	PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & OBJ );
+	PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );
+	REGIONS_PATH( DESIG_NAME );
+	PUT_LINE( DESIG_STR & ".SIZ__" );
+	PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+	PUT_LINE( tab & "DIV" );
+	PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & LEN );
+	DECLARATIONS.CODE_INIT_IMPLICITE_TABLEAU( DESIG_TYPE, OBJ, LEN );
+        end;
+      end if;
+    end if;
+
+  end	CODE_SUBTYPE_ALLOCATOR;
+	----------------------
+
+
+	-----------
+end	ALLOCATEURS;
+	-----------

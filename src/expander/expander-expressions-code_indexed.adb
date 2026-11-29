@@ -13,6 +13,7 @@ separate ( EXPANDER.EXPRESSIONS )
     NAME		: TREE	:= D( AS_NAME, INDEXED );
     DESC_DYN	: LABEL_TYPE	:= 0;						--| option B : /= 0 -> R.A(N), A composant dynamique,
 											--| @descripteur dans la variable __DESC<n>
+    DESC_N	: NATURAL		:= 1;						--| lot 55 : dimensions de ce composant
 
   begin
     if  PREFIXE_ACCES_TABLEAU( NAME ) /= TREE_VOID  then					--| Q1b : X(I), X.all(I), F(Y)(I) ...
@@ -122,8 +123,8 @@ separate ( EXPANDER.EXPRESSIONS )
 	    PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
 	    REGIONS_PATH( DESIG_NAME );
 	    if  INDEX_NUM < NB_DIMS  then
-	      PUT_LINE( TYPE_NAME_STR & ".SIZ_" & INDEX_NUM_IMG );
-	    else
+	      PUT_LINE( TYPE_NAME_STR & "._SIZ_" & INDEX_NUM_IMG );					--| lot 53 : cellule _SIZ_k du
+	    else													--| bloc (pas le deplacement SIZ_k)
 	      PUT_LINE( TYPE_NAME_STR & "._COMP_SIZ" );
 	    end if;
 
@@ -218,7 +219,7 @@ separate ( EXPANDER.EXPRESSIONS )
 	PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
 	REGIONS_PATH( EXP_TYPE_NAME );
 	if  INDEX_NUM < NB_DIMS  then
-	  PUT_LINE( TYPE_NAME_STR & ".SIZ_" & INDEX_NUM_IMG );
+	  PUT_LINE( TYPE_NAME_STR & "._SIZ_" & INDEX_NUM_IMG );						--| lot 53 : idem
 	else
 	  PUT_LINE( TYPE_NAME_STR & "._COMP_SIZ" );
 	end if;
@@ -292,6 +293,7 @@ separate ( EXPANDER.EXPRESSIONS )
 			--| composant dans la partie statique) ; on le garde pour les bornes
 			--| (PUT_INFO_DIRECT) et on empile l'@donnees.
 	  DESC_DYN := NEW_LABEL;
+	  DESC_N := CODI.DESC_DIMS( D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ) );
 	  PUT_LINE( "VAR __DESC" & LABEL_STR( DESC_DYN ) & ", Q" );
 	  PUT_LINE( tab & "DUP" );
 	  PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", __DESC" & LABEL_STR( DESC_DYN ) );
@@ -313,6 +315,95 @@ separate ( EXPANDER.EXPRESSIONS )
       TYPE_LVL	   : INTEGER;
       INDEX_NUM	   : INTEGER := 1;
       NB_DIMS	   : INTEGER := 0;
+
+		---------------
+      function	NIVEAU_CONNU	( T :TREE )	return BOOLEAN
+      is		---------------
+      -- Lot 53 : le sous-type a ete compile par l'expanseur (CD_LEVEL entier).
+         ATTR	: TREE	:= D( CD_LEVEL, T );
+      begin
+         return  ( ATTR.PT = HI  and then  ATTR.NOTY = DN_NUM_VAL )
+	or else  ( ATTR.PT = P  and then  ATTR.TY = DN_NUM_VAL );
+      end NIVEAU_CONNU;
+	------------
+
+		------------------------
+      procedure	INDEXER_SOUS_TYPE_ANONYME
+      is		------------------------
+      -- Lot 53 (dette D6) : X (I) (J), ou le prefixe X (I) est un composant d'un tableau
+      -- de tableaux dont le sous-type composant ANONYME (ARRAY (1 .. 2) OF T1 (2 .. 3))
+      -- n'a pas de bloc info elabore.  Bornes re-emises au site d'emploi, comme pour un
+      -- operande composant inline (CODE_ARRAY_OPERAND) : litteral, constante, nombre
+      -- nomme, litteral d'enumeration ; sinon TROU explicite.  Pas de la dimension K :
+      -- taille du composant x produit des longueurs des dimensions suivantes.
+         IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, PREFIX_TYPE ) );
+         IDX	: TREE;
+         RNG	: TREE;
+         FST, LST	: array( 1 .. 8 ) of TREE;
+         N	: NATURAL	:= 0;
+         COMP_BITS	: INTEGER	:= COMP_SIZE_BITS( FULL_TYPE_VIEW( D( SM_COMP_TYPE, PREFIX_BASE_TYPE ) ) );
+         EXP_SEQ	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );
+         EXP	: TREE;
+
+         function	RE_EMISSIBLE	( B :TREE )	return BOOLEAN
+         is
+         begin
+	if  B = TREE_VOID  then
+	  return  FALSE;
+	elsif  B.TY = DN_NUMERIC_LITERAL  or else  B.TY = DN_USED_CHAR  then
+	  return  TRUE;
+	elsif  B.TY = DN_USED_OBJECT_ID  or else  B.TY = DN_USED_NAME_ID  then
+	  return  D( SM_DEFN, B ).TY = DN_CONSTANT_ID  or else  D( SM_DEFN, B ).TY = DN_NUMBER_ID
+	    or else  D( SM_DEFN, B ).TY = DN_ENUMERATION_ID  or else  D( SM_DEFN, B ).TY = DN_CHARACTER_ID;
+	end if;
+	return  FALSE;
+         end RE_EMISSIBLE;
+
+      begin
+         while  not IS_EMPTY( IDX_S )  loop
+	  POP( IDX_S, IDX );
+	  RNG := D( SM_RANGE, FULL_TYPE_VIEW( IDX ) );
+	  if  N = 8  or else  RNG = TREE_VOID  or else  RNG.TY /= DN_RANGE
+	    or else  not RE_EMISSIBLE( D( AS_EXP1, RNG ) )  or else  not RE_EMISSIBLE( D( AS_EXP2, RNG ) )
+	  then
+	    TROU( "CODE_INDEXED composant de sous-type anonyme a bornes non re-emissibles", PREFIX_TYPE );
+	  end if;
+	  N := N + 1;
+	  FST( N ) := D( AS_EXP1, RNG );
+	  LST( N ) := D( AS_EXP2, RNG );
+         end loop;
+
+         CODE_INDEXED( NAME );								-- @donnees du composant X (I)
+
+         for  K  in  1 .. N  loop
+	  POP( EXP_SEQ, EXP );
+	  CODE_EXP( EXP );
+	  if  CODI.CHECKS_ENABLED  then							-- LRM 4.1.1
+	    PUT_LINE( tab & "DUP" );
+	    CODE_EXP( FST( K ) );
+	    PUT_LINE( tab & "CLT" );
+	    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	    PUT_LINE( tab & "DUP" );
+	    CODE_EXP( LST( K ) );
+	    PUT_LINE( tab & "CGT" );
+	    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	  end if;
+	  CODE_EXP( FST( K ) );
+	  PUT_LINE( tab & "SUB" );
+	  PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS / CODI.STORAGE_UNIT ) );
+	  for  J  in  K + 1 .. N  loop
+	    CODE_EXP( LST( J ) );
+	    CODE_EXP( FST( J ) );
+	    PUT_LINE( tab & "SUB" );
+	    PUT_LINE( tab & "INC" );
+	    PUT_LINE( tab & "CLAMP0" );
+	    PUT_LINE( tab & "MUL" );
+	  end loop;
+	  PUT_LINE( tab & "MUL" );
+	  PUT_LINE( tab & "ADD" );
+         end loop;
+      end INDEXER_SOUS_TYPE_ANONYME;
+	-------------------------
 
 		---------------
       function	FULL_VIEW_LOCAL ( T : TREE ) return TREE
@@ -377,7 +468,7 @@ separate ( EXPANDER.EXPRESSIONS )
          REGIONS_PATH( PREFIX_TYPE_NAME );
 
          if  INDEX_NUM < NB_DIMS  then
-	  PUT_LINE( TYPE_NAME_STR(1 .. TYPE_NAME_LEN) & ".SIZ_" & INDEX_NUM_IMG );
+	  PUT_LINE( TYPE_NAME_STR(1 .. TYPE_NAME_LEN) & "._SIZ_" & INDEX_NUM_IMG );			--| lot 53 : idem (c64109b)
          else
 	  PUT_LINE( TYPE_NAME_STR(1 .. TYPE_NAME_LEN) & "._COMP_SIZ" );
          end if;
@@ -404,6 +495,10 @@ separate ( EXPANDER.EXPRESSIONS )
       end if;
 
       PREFIX_TYPE_NAME := D( XD_SOURCE_NAME, PREFIX_TYPE );
+      if  PREFIX_TYPE.TY = DN_CONSTRAINED_ARRAY  and then  not NIVEAU_CONNU( PREFIX_TYPE )  then	--| lot 53 : sous-type composant
+         INDEXER_SOUS_TYPE_ANONYME;									--| anonyme non elabore
+         return;
+      end if;
       TYPE_LVL	   := DI( CD_LEVEL, PREFIX_TYPE );
 
       SET_TYPE_NAME( TYPE_INFO_STR( PREFIX_TYPE ) );
@@ -560,9 +655,21 @@ separate ( EXPANDER.EXPRESSIONS )
       begin
 	if  DESC_DYN /= 0  then								--| option B : bornes dans le descripteur de l'objet
 	  PUT( tab & "LID" & tab & IMAGE( CODI.CUR_LEVEL ) & ", __DESC" & LABEL_STR( DESC_DYN ) & "," );
-	  if     FIELD = "._FST_1"     then  PUT( INTEGER'IMAGE( CODI.DESC_FST_1 ) );
-	  elsif  FIELD = "._LST_1"     then  PUT( INTEGER'IMAGE( CODI.DESC_LST_1 ) );
-	  elsif  FIELD = "._COMP_SIZ"  then  PUT( INTEGER'IMAGE( CODI.DESC_COMP_SIZ ) );
+	  if  FIELD = "._COMP_SIZ"  then
+	    PUT( INTEGER'IMAGE( CODI.DESC_COMP_SIZ ) );
+	  elsif  FIELD'LENGTH = 7  and then  FIELD( FIELD'FIRST + 5 ) = '_'				--| lot 55 : ._FST_k, ._LST_k,
+	    and then  FIELD( FIELD'LAST ) in '1' .. '8'							--| ._SIZ_k (N dimensions)
+	  then
+	    declare
+	      K	:constant NATURAL	:= CHARACTER'POS( FIELD( FIELD'LAST ) ) - CHARACTER'POS( '0' );
+	      CH	:constant STRING	:= FIELD( FIELD'FIRST .. FIELD'FIRST + 4 );
+	    begin
+	      if     CH = "._FST"  then  PUT( INTEGER'IMAGE( CODI.DESC_FST( K, DESC_N ) ) );
+	      elsif  CH = "._LST"  then  PUT( INTEGER'IMAGE( CODI.DESC_LST( K, DESC_N ) ) );
+	      elsif  CH = "._SIZ"  then  PUT( INTEGER'IMAGE( CODI.DESC_SIZ_K( K, DESC_N ) ) );
+	      else   TROU( "CODE_INDEXED composant dynamique : champ " & FIELD );
+	      end if;
+	    end;
 	  else   TROU( "CODE_INDEXED composant dynamique : champ " & FIELD );
 	  end if;
 	  if  EOL  then  NEW_LINE;  end if;
@@ -684,7 +791,7 @@ separate ( EXPANDER.EXPRESSIONS )
 
         elsif  USE_TYPE_INFO_DIRECT  then
 	if  INDEX_NUM < NB_DIMS  then
-	  PUT_INFO_DIRECT( ".SIZ_" & INDEX_NUM_IMG );			-- En bits
+	  PUT_INFO_DIRECT( "._SIZ_" & INDEX_NUM_IMG );			-- En bits (lot 53 : cellule _SIZ_k)
 	else
 	  PUT_INFO_DIRECT( "._COMP_SIZ" );				-- En bits
 	end if;

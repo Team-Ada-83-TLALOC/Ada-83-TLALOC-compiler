@@ -90,8 +90,17 @@ fi
 
 ./$AdaC ../src/expander/expander-expressions.adb
 ./$AdaC ../src/expander/expander-expressions-attributs.adb
+./$AdaC ../src/expander/expander-expressions-fixes.adb
+./$AdaC ../src/expander/expander-expressions-controles.adb
+./$AdaC ../src/expander/expander-expressions-agregats.adb
+./$AdaC ../src/expander/expander-expressions-agregats-code_array_aggregate.adb
+./$AdaC ../src/expander/expander-expressions-agregats-code_array_aggregate_operand.adb
+./$AdaC ../src/expander/expander-expressions-composites.adb
+./$AdaC ../src/expander/expander-expressions-composites-code_record_equality.adb
+./$AdaC ../src/expander/expander-expressions-conversions.adb
+./$AdaC ../src/expander/expander-expressions-appels.adb
+./$AdaC ../src/expander/expander-expressions-allocateurs.adb
 ./$AdaC ../src/expander/expander-expressions-code_indexed.adb
-./$AdaC ../src/expander/expander-expressions-code_record_equality.adb
 
 ./$AdaC ../src/expander/expander-declarations.adb
 ./$AdaC ../src/expander/expander-declarations-types_decls.adb

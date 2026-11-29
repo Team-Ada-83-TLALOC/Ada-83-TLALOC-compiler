@@ -475,7 +475,50 @@ is
 	---------------
 
 
-			-----------------------------
+			--------------
+  procedure		GABARIT_ET_PAS		( COMP_TYPE :TREE )
+  is			--------------
+	-- Lot 27, sorti au lot 54 : composant record DYNAMIQUE (option B) d'un type tableau.
+	-- Declare la cellule _GABARIT du patron (espace de nom courant) et laisse au sommet
+	-- le PAS en bits, taille d'un objet composant auto-relatif :
+	--   contraint : GABARIT fabrique ici, avec le type (contrainte elaboree et
+	--     controlee maintenant, LRM 3.6.1, 3.7.2) ; chaque objet tableau en recopie un
+	--     par composant ; pas = son __TAILLE ;
+	--   non contraint (discriminants par defaut, composants mutables) : pas = taille
+	--     MAXIMALE, sans controle ; le gabarit aux defauts est fabrique, et controle, a
+	--     chaque creation d'objet (_GABARIT = 0).
+    LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    E_TYPE	: TREE		:= CODI.FULL_TYPE_VIEW( COMP_TYPE );
+    E_BASE	: TREE		:= E_TYPE;
+  begin
+    PUT_LINE( "VAR _GABARIT, Q" );
+    if  E_BASE.TY = DN_CONSTRAINED_RECORD  then
+      E_BASE := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, E_BASE ) );
+    end if;
+    if  E_TYPE.TY = DN_CONSTRAINED_RECORD  then
+      DECLARATIONS.CODE_OBJET_DYNAMIQUE( E_TYPE, LIST( D( SM_NORMALIZED_DSCRMT_S, E_TYPE ) ),
+				 SUR_LE_TAS => FALSE, INITIALISER => TRUE );
+      PUT_LINE( tab & "SA" & tab & LVL_STR & ", _GABARIT" );
+      PUT( tab & "LID" & tab & LVL_STR & ", _GABARIT, " );
+      CODI.REGIONS_PATH( D( XD_SOURCE_NAME, E_BASE ) );
+      PUT_LINE( CODI.TYPE_INFO_STR( E_BASE ) & ".__TAILLE" );
+    else
+      declare
+        MAX	:constant STRING	:= "__PAS" & CODI.NEW_LABEL;
+      begin
+        PUT_LINE( tab & "LI" & tab & "0" );
+        PUT_LINE( tab & "SA" & tab & LVL_STR & ", _GABARIT" );					--| pas de gabarit au type
+        DECLARATIONS.CODE_TAILLE_MAX( E_BASE, MAX );
+        PUT_LINE( tab & "LD" & tab & LVL_STR & ", " & MAX );
+      end;
+    end if;
+    PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+    PUT_LINE( tab & "MUL" );									-- octets -> bits
+  end	GABARIT_ET_PAS;
+	--------------
+
+
+		-----------------------------
   procedure		CODE_UNCONSTRAINED_ARRAY_DECL		( TYPE_DECL :TREE;  MARQUER :BOOLEAN := TRUE )
   is			-----------------------------
 
@@ -546,6 +589,11 @@ is
     PUT_LINE( tab & "LI" & tab & '1' );
     PUT_LINE( tab & "NEG" );
     PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- SIZ=-1 UNCONSTRAINED
+    if  DECLARATIONS.EST_TABLEAU_DYNAMIQUE( TYPE_SPEC )  then						--| lot 54 (c52008b) : composants records
+      GABARIT_ET_PAS( D( SM_COMP_TYPE, TYPE_SPEC ) );							--| dynamiques -- gabarit et pas fabriques
+      PUT_LINE( "VAR _PAS, D" );									--| une fois, avec le type (lot 27), pour
+      PUT_LINE( tab & "SD" & tab & LVL_STR & ", _PAS" );							--| les sous-types contraints anonymes
+    end if;												--| (composant dynamique d'un record)
 
     PUT( "  virtual at 4" );										-- Commence apres SIZ
     if  CODI.DEBUG  then  PUT_LINE( tab50 & "; use info offsets pour acces sur array contraint" ); end if;
@@ -932,34 +980,7 @@ is
 		--     pas = taille MAXIMALE, sans controle ; le gabarit aux defauts
 		--     est fabrique, et controle, a chaque creation d'objet.
 	  IS_STATIC := FALSE;
-	  PUT_LINE( "VAR _GABARIT, Q" );
-	  declare
-	    E_TYPE	: TREE		:= CODI.FULL_TYPE_VIEW( COMP_TYPE );
-	    E_BASE	: TREE		:= E_TYPE;
-	  begin
-	    if  E_BASE.TY = DN_CONSTRAINED_RECORD  then
-	      E_BASE := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, E_BASE ) );
-	    end if;
-	    if  E_TYPE.TY = DN_CONSTRAINED_RECORD  then
-	      DECLARATIONS.CODE_OBJET_DYNAMIQUE( E_TYPE, LIST( D( SM_NORMALIZED_DSCRMT_S, E_TYPE ) ),
-					 SUR_LE_TAS => FALSE, INITIALISER => TRUE );
-	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", _GABARIT" );
-	      PUT( tab & "LID" & tab & LVL_STR & ", _GABARIT, " );
-	      CODI.REGIONS_PATH( D( XD_SOURCE_NAME, E_BASE ) );
-	      PUT_LINE( CODI.TYPE_INFO_STR( E_BASE ) & ".__TAILLE" );
-	    else
-	      declare
-	        MAX	:constant STRING	:= "__PAS" & CODI.NEW_LABEL;
-	      begin
-	        PUT_LINE( tab & "LI" & tab & "0" );
-	        PUT_LINE( tab & "SA" & tab & LVL_STR & ", _GABARIT" );			--| pas de gabarit au type
-	        DECLARATIONS.CODE_TAILLE_MAX( E_BASE, MAX );
-	        PUT_LINE( tab & "LD" & tab & LVL_STR & ", " & MAX );
-	      end;
-	    end if;
-	    PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
-	    PUT_LINE( tab & "MUL" );								-- octets -> bits
-	  end;
+	  GABARIT_ET_PAS( COMP_TYPE );								--| lot 54 : sorti pour le type non contraint
 
 	elsif  ELEMENT_SIZ = 0
 	  and then ( COMP_TYPE.TY = DN_RECORD  or else  COMP_TYPE.TY = DN_CONSTRAINED_RECORD )
@@ -1706,8 +1727,7 @@ is
 	        ELEM	: TREE		:= FULL_TYPE_VIEW( D( SM_COMP_TYPE, D( SM_BASE_TYPE, T ) ) );
 	      begin
 	        POP( IDX_S, IDX );
-	        if  IS_EMPTY( IDX_S )								-- 1 dimension (descripteur 1-dim)
-		and then  ( CODI.EST_ACCES( ELEM )  or else  ELEM.TY = DN_FLOAT
+	        if  ( CODI.EST_ACCES( ELEM )  or else  ELEM.TY = DN_FLOAT				-- lot 55 : N dimensions
 			  or else  ( D( CD_IMPL_SIZE, ELEM ) /= TREE_VOID
 				   and then  DI( CD_IMPL_SIZE, ELEM ) > 0 ) )		-- element de taille statique
 	        then
@@ -2004,18 +2024,25 @@ is
 	VAR_E	: TREE;
 
 		---
-	procedure	UNE	( COMP_ID :TREE;  IS_LAST :BOOLEAN;  NOM :STRING )
+	procedure	UNE	( COMP_ID :TREE;  IS_LAST :BOOLEAN )
 	is		---
 	  IDX_S	: SEQ_TYPE;
 	  IDX	: TREE;
+	  K	: NATURAL		:= 0;
 	begin
-	  if  CODI.BORNE_ELABOREE( COMP_ID, IS_LAST )  then
-	    IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, D( SM_OBJ_TYPE, COMP_ID ) ) );
-	    POP( IDX_S, IDX );
-	    PUT_LINE( "VAR " & NOM & PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) & ", D" );
-	    EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST );
-	    PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & NOM & PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) );
+	  if  not CODI.EST_COMPOSANT_DISCR( COMP_ID )  then
+	    return;
 	  end if;
+	  IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, D( SM_OBJ_TYPE, COMP_ID ) ) );
+	  while  not IS_EMPTY( IDX_S )  loop							--| lot 55 : chaque dimension
+	    POP( IDX_S, IDX );
+	    K := K + 1;
+	    if  CODI.BORNE_ELABOREE( COMP_ID, IS_LAST, K )  then
+	      PUT_LINE( "VAR " & CODI.NOM_BORNE_ELABOREE( COMP_ID, IS_LAST, K ) & ", D" );
+	      EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST );
+	      PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & CODI.NOM_BORNE_ELABOREE( COMP_ID, IS_LAST, K ) );
+	    end if;
+	  end loop;
 	end	UNE;
 		---
 
@@ -2070,8 +2097,8 @@ is
 	    ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
 	    while  not IS_EMPTY( ID_S )  loop
 	      POP( ID_S, ID );
-	      UNE( ID, FALSE, "__BF_" );
-	      UNE( ID, TRUE,  "__BL_" );
+	      UNE( ID, FALSE );
+	      UNE( ID, TRUE );
 	      DISCRS( ID );
 	    end loop;
 	  end if;
@@ -2124,19 +2151,11 @@ is
 
 	      begin
 	        if  IS_STATIC  and then  CODI.EST_COMPOSANT_DYNAMIQUE( COMP_ID )  then
-		--| Option B : DESCRIPTEUR dans la partie statique (aligne sur 4).
-		declare
-		  IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, COMP_TYPE ) );
-		  IDX	: TREE;
-		begin
-		  POP( IDX_S, IDX );
-		  if  not IS_EMPTY( IDX_S )  then
-		    CODI.TROU( "CODE_RECORD_DECL composant dynamique multi-dimensions (descripteur 1-dim)", COMP_TYPE );
-		  end if;
-		end;
-		PUT_LINE( "STATOFS " & COMP_ID_STR & ',' & INTEGER'IMAGE( CODI.DESC_TAILLE ) & ", 4" );
+		--| Option B : DESCRIPTEUR dans la partie statique (aligne sur 4) ; lot 55 :
+		--| N dimensions, disposition d'un patron de type tableau suivie de OFS.
+		PUT_LINE( "STATOFS " & COMP_ID_STR & ',' & INTEGER'IMAGE( CODI.DESC_TAILLE_N( CODI.DESC_DIMS( COMP_ID ) ) ) & ", 4" );
 		STATIC_SIZE := ( ( STATIC_SIZE + 31 ) / 32 ) * 32
-			   + CODI.DESC_TAILLE * CODI.STORAGE_UNIT;
+			   + CODI.DESC_TAILLE_N( CODI.DESC_DIMS( COMP_ID ) ) * CODI.STORAGE_UNIT;
 
 	        elsif  IS_STATIC  and then  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( COMP_ID )  then
 		--| Lot 31 : composant record dynamique contraint -- descripteur OFS | TAILLE

@@ -4,7 +4,7 @@
 ------------------------------------------------------------------------------------------------------------------------
 --	1	2	3	4	5	6	7	8	9	0	1	2
 
-separate ( EXPANDER.EXPRESSIONS )
+separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 
 			--------------------
   procedure		CODE_RECORD_EQUALITY	( OP_STR :STRING; PRM_1, PRM_2 :TREE; CONTEXT_TYPE :TREE;
@@ -344,7 +344,7 @@ separate ( EXPANDER.EXPRESSIONS )
 	  if  CODI.EST_COMPOSANT_DYNAMIQUE( COMP_ID )  then
 	    PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );					-- @A + OFS(A)
 	    PUT( tab & "LID" & tab & LVL & ", " & A_VAR & ", " );  PATH_FIELD( F_STR );
-	    PUT_LINE( '+' & IMAGE( CODI.DESC_OFS ) );
+	    PUT_LINE( '+' & IMAGE( CODI.DESC_OFS_N( CODI.DESC_DIMS( COMP_ID ) ) ) );			--| lot 55 : N dimensions
 	    PUT_LINE( tab & "ADD" );
 	    PUT( tab & "LID" & tab & LVL & ", " & A_VAR & ", " );  PATH_FIELD( F_STR );		-- LEN = SIZ(A) / 8
 	    PUT_LINE( '+' & IMAGE( CODI.DESC_SIZ ) );
@@ -352,7 +352,7 @@ separate ( EXPANDER.EXPRESSIONS )
 	    PUT_LINE( tab & "SAR" );
 	    PUT_LINE( tab & "LA  " & LVL & ", " & B_VAR );					-- @B + OFS(B)
 	    PUT( tab & "LID" & tab & LVL & ", " & B_VAR & ", " );  PATH_FIELD( F_STR );
-	    PUT_LINE( '+' & IMAGE( CODI.DESC_OFS ) );
+	    PUT_LINE( '+' & IMAGE( CODI.DESC_OFS_N( CODI.DESC_DIMS( COMP_ID ) ) ) );
 	    PUT_LINE( tab & "ADD" );
 	    PUT_LINE( tab & "BLKCMP" );
 

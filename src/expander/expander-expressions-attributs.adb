@@ -857,12 +857,20 @@ is
       end if;
 
       if  CODI.EST_SELECTION_DYNAMIQUE( RAW_PREFIX )  then					--| option B : borne lue dans le descripteur
-        CODE_SELECTED( RAW_PREFIX, IS_SOURCE => FALSE );					--| de l'objet
-        if  IS_LAST  then
-	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_LST_1 ) );
-        else
-	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
-        end if;
+        declare										--| de l'objet ; lot 55 : dimension K
+	CID	: TREE		:= D( SM_DEFN, D( AS_DESIGNATOR, RAW_PREFIX ) );
+	K	: INTEGER		:= 1;
+        begin
+	if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
+	  K := DI( SM_VALUE, D( AS_EXP, ATTRIBUTE ) );
+	end if;
+	CODE_SELECTED( RAW_PREFIX, IS_SOURCE => FALSE );
+	if  IS_LAST  then
+	  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_LST( K, CODI.DESC_DIMS( CID ) ) ) );
+	else
+	  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_FST( K, CODI.DESC_DIMS( CID ) ) ) );
+	end if;
+        end;
         return;
       end if;
 
@@ -1207,12 +1215,17 @@ is
         declare
 	DESC	:constant STRING	:= "__DESC" & NEW_LABEL;
 	LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	CID	: TREE		:= D( SM_DEFN, D( AS_DESIGNATOR, RAW_PREFIX ) );		--| lot 55 : dimension K
+	K	: INTEGER		:= 1;
         begin
+	if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
+	  K := DI( SM_VALUE, D( AS_EXP, ATTRIBUTE ) );
+	end if;
 	PUT_LINE( "VAR " & DESC & ", Q" );
 	CODE_SELECTED( RAW_PREFIX, IS_SOURCE => FALSE );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & DESC );
-	PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_LST_1 ) );
-	PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
+	PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_LST( K, CODI.DESC_DIMS( CID ) ) ) );
+	PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_FST( K, CODI.DESC_DIMS( CID ) ) ) );
 	PUT_LINE( tab & "SUB" );
 	PUT_LINE( tab & "INC" );
 	PUT_LINE( tab & "CLAMP0" );
