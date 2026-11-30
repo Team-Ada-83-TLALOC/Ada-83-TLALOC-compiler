@@ -117,7 +117,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    procedure	CODE_INDEX_SUBTYPE_FIRST
 	    is		------------------------
 	      -- Empile S'FIRST, S sous-type d'indice (premiere dimension) du type de
-	      -- base du contexte. Litteral d'enumeration DEFINISSANT : SM_REP direct
+	      -- base du contexte. Litteral d'enumeration DEFINISSANT : SM_POS direct
 	      -- (meme regle que STATIC_BOUND_VALUE de TYPES_DECLS).
 	      BASE_TYPE	: TREE		:= FULL_TYPE_VIEW( D( SM_BASE_TYPE, CONTEXT_TYPE ) );
 	      IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, BASE_TYPE ) );				-- DN_ARRAY : sm_index_s (diana.idl)
@@ -134,7 +134,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      if  IDX_RANGE.TY = DN_RANGE  then
 	        FST := D( AS_EXP1, IDX_RANGE );
 	        if  FST.TY = DN_ENUMERATION_ID  or else  FST.TY = DN_CHARACTER_ID  then
-		PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_REP, FST ) ) );
+		PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, FST ) ) );
 	        else
 		CODE_EXP( FST );
 	        end if;
@@ -247,7 +247,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	        if  IDX_RANGE.TY = DN_RANGE  then
 		FST := D( AS_EXP1, IDX_RANGE );
 		if  FST.TY = DN_ENUMERATION_ID  or else  FST.TY = DN_CHARACTER_ID  then
-		  PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_REP, FST ) ) );
+		  PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, FST ) ) );
 		else
 		  CODE_EXP( FST );
 		end if;
@@ -407,7 +407,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 		      and then  ( D( AS_EXP2, IDX_RANGE ).TY = DN_ENUMERATION_ID
 				or else  D( AS_EXP2, IDX_RANGE ).TY = DN_CHARACTER_ID )
 		    then
-		      PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_REP, D( AS_EXP2, IDX_RANGE ) ) ) );
+		      PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, D( AS_EXP2, IDX_RANGE ) ) ) );
 		    else
 		      CODE_DISCRETE_RANGE_BOUND( IDX_RANGE, IS_LAST => TRUE );
 		    end if;

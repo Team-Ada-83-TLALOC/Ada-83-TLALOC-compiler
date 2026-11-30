@@ -165,12 +165,22 @@ is
       ENUM_LITERAL_SEQ	: SEQ_TYPE	:= LIST ( ENUM_LITERAL_S );
       ENUM_LITERAL_ID	: TREE;
       LAST_LITERAL		: TREE;
+
+      function	IMAGE_DE_TABLE	( S :STRING )	return STRING			--| lot 61 : les caracteres non graphiques
+      is									--| de STANDARD s'appellent _nul, _soh... ;
+      begin									--| leur image est NUL, SOH (LRM 3.5.5,
+        if  S'LENGTH > 1  and then  S( S'FIRST ) = '_'  then			--| C.1) : un identificateur Ada ne
+	return  S( S'FIRST + 1 .. S'LAST );					--| commence jamais par '_'
+        end if;
+        return  S;
+      end	IMAGE_DE_TABLE;
+
     begin
       while  not IS_EMPTY( ENUM_LITERAL_SEQ )  loop
         POP( ENUM_LITERAL_SEQ, ENUM_LITERAL_ID );
         declare
-	ENUM_ID_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, ENUM_LITERAL_ID ) );
-	REP		: INTEGER		:= DI( SM_REP, ENUM_LITERAL_ID );
+	ENUM_ID_STR	:constant STRING	:= IMAGE_DE_TABLE( PRINT_NAME( D( LX_SYMREP, ENUM_LITERAL_ID ) ) );
+	REP		: INTEGER		:= DI( SM_POS, ENUM_LITERAL_ID );
         begin
 	if  MIN_REP > REP  then MIN_REP := REP; end if;
 	if  MAX_REP < REP  then MAX_REP := REP; end if;
@@ -181,7 +191,7 @@ is
         end;
         LAST_LITERAL := ENUM_LITERAL_ID;
       end loop;
-      DI( CD_LAST, ENUM_LITERAL_S, DI ( SM_REP, LAST_LITERAL ) );
+      DI( CD_LAST, ENUM_LITERAL_S, DI ( SM_POS, LAST_LITERAL ) );
 
   end	CODE_ENUM_LITERAL_S;
 	-------------------
@@ -719,13 +729,13 @@ is
 
 	DEFN := D( SM_DEFN, BOUND );
 	if  DEFN.TY = DN_ENUMERATION_ID  or else  DEFN.TY = DN_CHARACTER_ID  then
-	  VAL := DI( SM_REP, DEFN );  OK := TRUE;
+	  VAL := DI( SM_POS, DEFN );  OK := TRUE;
 	elsif  DEFN.TY = DN_NUMBER_ID  then
 	  STATIC_BOUND_VALUE( D( SM_INIT_EXP, DEFN ), VAL, OK );						-- nombre nomme (LRM 3.2.2)
 	end if;
 
       when  DN_ENUMERATION_ID  |  DN_CHARACTER_ID  =>							-- borne = litteral DEFINISSANT
-	VAL := DI( SM_REP, BOUND );
+	VAL := DI( SM_POS, BOUND );
 	OK := TRUE;
 
       when  others  =>
@@ -1079,7 +1089,7 @@ is
 	-- elles, par HAS_RANGES / CODE_DISCRETE_RANGE_BOUND).
 	-- Les bornes vivent dans SM_RANGE du type_spec ; ce sont des
 	-- litteraux (definissants ou used names) : STATIC_BOUND_VALUE
-	-- rend leur SM_REP, coherent avec le LI SM_REP emis au runtime
+	-- rend leur SM_POS, coherent avec le LI SM_POS emis au runtime (lot 60)
 	-- pour les litteraux d'enumeration.
         declare
 	IDX_RANGE		: TREE		:= D( SM_RANGE, IDX_TYPE );

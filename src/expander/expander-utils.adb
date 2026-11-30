@@ -599,11 +599,8 @@ is					-----
     end if;
 
     if  TS.TY = DN_ENUMERATION  then
-	-- Le conteneur porte les CODES internes (SM_REP), pas les positions.
-	-- Sans clause de representation : code = position >= 0.  Avec clause
-	-- (RM83 13.3), les codes sont strictement CROISSANTS : le SM_REP du
-	-- PREMIER litteral du type de BASE est donc le minimum representable
-	-- dans le conteneur.  Pas de sm_representation sur dn_enumeration
+	-- Lot 60 : le conteneur porte les POSITIONS (SM_POS), clause de
+	-- representation ou non (modele des positions) : toujours >= 0.  Pas de sm_representation sur dn_enumeration
 	-- dans diana.idl (D stricte, piege 95a) : on lit SM_LITERAL_S,
 	-- qui couvre les deux cas.
       declare
@@ -620,7 +617,7 @@ is					-----
 	  return FALSE;							-- conservateur : load signe
 	end if;
 	POP( LITS, FIRST_LIT );
-	return  DI( SM_REP, FIRST_LIT ) >= 0;
+	return  DI( SM_POS, FIRST_LIT ) >= 0;
       end;
     end if;
 
@@ -952,7 +949,7 @@ is					-----
       while  not IS_EMPTY( LF )  and then  not IS_EMPTY( LP )  loop
         POP( LF, XF );
         POP( LP, XP );
-        if  DI( SM_REP, XF ) /= DI( SM_REP, XP )  then
+        if  DI( SM_POS, XF ) /= DI( SM_POS, XP )  then
 	return TRUE;
         end if;
       end loop;

@@ -147,38 +147,38 @@ _CHARACTER = '_CHARACTER'
 namespace _CHARACTER
 VAR use__info, Q
 BEGIN_BLOC_DEF
-db 0, 4, "_NUL"
-db 1, 4, "_SOH"
-db 2, 4, "_STX"
-db 3, 4, "_ETX"
-db 4, 4, "_EOT"
-db 5, 4, "_ENQ"
-db 6, 4, "_ACK"
-db 7, 4, "_BEL"
-db 8, 3, "_BS"
-db 9, 3, "_HT"
-db 10, 3, "_LF"
-db 11, 3, "_VT"
-db 12, 3, "_FF"
-db 13, 3, "_CR"
-db 14, 3, "_SO"
-db 15, 3, "_SI"
-db 16, 4, "_DLE"
-db 17, 4, "_DC1"
-db 18, 4, "_DC2"
-db 19, 4, "_DC3"
-db 20, 4, "_DC4"
-db 21, 4, "_NAK"
-db 22, 4, "_SYN"
-db 23, 4, "_ETB"
-db 24, 4, "_CAN"
-db 25, 3, "_EM"
-db 26, 4, "_SUB"
-db 27, 4, "_ESC"
-db 28, 3, "_FS"
-db 29, 3, "_GS"
-db 30, 3, "_RS"
-db 31, 3, "_US"
+db 0, 3, "NUL"
+db 1, 3, "SOH"
+db 2, 3, "STX"
+db 3, 3, "ETX"
+db 4, 3, "EOT"
+db 5, 3, "ENQ"
+db 6, 3, "ACK"
+db 7, 3, "BEL"
+db 8, 2, "BS"
+db 9, 2, "HT"
+db 10, 2, "LF"
+db 11, 2, "VT"
+db 12, 2, "FF"
+db 13, 2, "CR"
+db 14, 2, "SO"
+db 15, 2, "SI"
+db 16, 3, "DLE"
+db 17, 3, "DC1"
+db 18, 3, "DC2"
+db 19, 3, "DC3"
+db 20, 3, "DC4"
+db 21, 3, "NAK"
+db 22, 3, "SYN"
+db 23, 3, "ETB"
+db 24, 3, "CAN"
+db 25, 2, "EM"
+db 26, 3, "SUB"
+db 27, 3, "ESC"
+db 28, 2, "FS"
+db 29, 2, "GS"
+db 30, 2, "RS"
+db 31, 2, "US"
 db 32, 3, "' '"
 db 33, 3, "'!'"
 db 34, 3, "'""'"
@@ -274,7 +274,7 @@ db 123, 3, "'{'"
 db 124, 3, "'|'"
 db 125, 3, "'}'"
 db 126, 3, "'~'"
-db 127, 4, "_DEL"
+db 127, 3, "DEL"
 END_BLOC_DEF 8, 0, 127
 
 	LCA	SIZ
@@ -1013,6 +1013,8 @@ VAR EXC_CTX0__dat, STANDARD._EXCEPTION_CONTEXT.size
 
 
 
+
+
 if defined WIDTH_L3_
 PRO	WIDTH_L3
  hexa_show 'WIDTH_L3 ', $
@@ -1027,43 +1029,43 @@ begin:
 	LD  1,	-BIT_SIZE_ofs
 	LI	8
 	CLE
-	BF	L12
+	BF	L14
 	LI	4
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-	BRA	L11
-L12:
+	BRA	L13
+L14:
 	LD  1,	-BIT_SIZE_ofs
 	LI	16
 	CLE
-	BF	L13
+	BF	L15
 	LI	6
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-	BRA	L11
-L13:
+	BRA	L13
+L15:
 	LD  1,	-BIT_SIZE_ofs
 	LI	32
 	CLE
-	BF	L14
+	BF	L16
 	LI	11
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-	BRA	L11
-L14:
+	BRA	L13
+L16:
 	LD  1,	-BIT_SIZE_ofs
 	LI	64
 	CLE
-	BF	L15
+	BF	L17
 	LI	21
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-	BRA	L11
-L15:
+	BRA	L13
+L17:
 	LI	40
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-L11:
+L13:
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
@@ -1101,27 +1103,27 @@ begin:
 	LQ 2,	N_disp
 	LI	0
 	CEQ
-	BF	L21
+	BF	L23
 	LI	2
 	SD  1,	STANDARD.INTEGER_IMAGE_L4.LEN_disp
-	BRA	L20
-L21:
+	BRA	L22
+L23:
 
 	LQ 2,	N_disp
 	LI	0
 	CGT
-	BF	L23
+	BF	L25
 	LQ 2,	N_disp
 	NEG
 	SQ  2,	N_disp
-	BRA	L22
-L23:
-L22:
+	BRA	L24
+L25:
+L24:
 LOOP__2:
 	LQ 2,	N_disp
 	LI	0
 	CNE
-	BF	L24
+	BF	L26
 	LD 1,	STANDARD.INTEGER_IMAGE_L4.LEN_disp
 	LI	1
 	ADD
@@ -1143,8 +1145,8 @@ LOOP__2:
 	DIV
 	SQ  2,	N_disp
 	BRA	LOOP__2
-L24:
-L20:
+L26:
+L22:
 	UNLINKR 2
 endPRO
 namespace	BLOCK__1
@@ -1215,7 +1217,7 @@ begin:
 	LQ 2,	N_disp
 	LI	0
 	CEQ
-	BF	L28
+	BF	L30
 	LA	 2, STANDARD.INTEGER_IMAGE_L4.BLOCK__1.BUF_disp
 	LD 2,	POS_disp
 	DUP
@@ -1247,24 +1249,24 @@ begin:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  2,	POS_disp
-	BRA	L27
-L28:
+	BRA	L29
+L30:
 
 	LQ 2,	N_disp
 	LI	0
 	CGT
-	BF	L30
+	BF	L32
 	LQ 2,	N_disp
 	NEG
 	SQ  2,	N_disp
-	BRA	L29
-L30:
-L29:
+	BRA	L31
+L32:
+L31:
 LOOP__3:
 	LQ 2,	N_disp
 	LI	0
 	CNE
-	BF	L31
+	BF	L33
 	LQ 2,	N_disp
 	LI	10
 	DUP
@@ -1324,13 +1326,13 @@ LOOP__3:
 	DIV
 	SQ  2,	N_disp
 	BRA	LOOP__3
-L31:
-L27:
+L33:
+L29:
 
 	LQ  1,	-ITEM_ofs
 	LI	0
 	CLT
-	BF	L33
+	BF	L35
 	LA	 2, STANDARD.INTEGER_IMAGE_L4.BLOCK__1.BUF_disp
 	LD 2,	POS_disp
 	DUP
@@ -1350,8 +1352,8 @@ L27:
 	ADD
 	LI	45
 	SB
-	BRA	L32
-L33:
+	BRA	L34
+L35:
 	LA	 2, STANDARD.INTEGER_IMAGE_L4.BLOCK__1.BUF_disp
 	LD 2,	POS_disp
 	DUP
@@ -1371,20 +1373,20 @@ L33:
 	ADD
 	LI	32
 	SB
-L32:
+L34:
 	LVA 2,	BUF_disp
-VAR	RET_INFO_L34, Q
+VAR	RET_INFO_L36, Q
 	DUP
 	LA  ,  0
 	SIQ   1, -result__ofs,  0
 	DUP
 	LA  ,  8
-	SA   2, RET_INFO_L34
+	SA   2, RET_INFO_L36
 	DROP
 	LA   1, -result__ofs
 	LA  ,  8
 	LI	16
-	LA   2, RET_INFO_L34
+	LA   2, RET_INFO_L36
 	BLKMOV
 	UNLINK 2
 	BRA ret_lbl
@@ -1438,7 +1440,7 @@ LOOP__4:
 	LIA	, , 8
 	LD	, _STRING.LST_1
 	CLE
-	BF	L37
+	BF	L39
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -1509,7 +1511,7 @@ LOOP__4:
 	LD 1,	ITEM_REP_disp
 	LD  1,	-REP_ofs
 	CEQ
-	BF	L39
+	BF	L41
 namespace	BLOCK__5
 ELB 2
  hexa_show 'var elab IMG ', $
@@ -1554,8 +1556,8 @@ VAR IMG__u, Q
 	DIV
 	CO_VAR
 	SA	2, IMG_disp
-VAR __CTSL40, Q
-VAR __CTIL40, Q
+VAR __CTSL42, Q
+VAR __CTIL42, Q
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
 	LD 1,	STANDARD.ENUM_IMAGE_L5.I_disp
@@ -1576,16 +1578,16 @@ VAR __CTIL40, Q
 	LI	1
 	MUL
 	ADD
-namespace ANON_163_39
-VAR ANON_163_39_disp, Q
-VAR ANON_163_39__u, Q
+namespace ANON_165_39
+VAR ANON_165_39_disp, Q
+VAR ANON_165_39__u, Q
 VAR SIZ__, D
 VAR COMP_SIZ, D
 VAR _FST_1, D
 VAR _LST_1, D
-	SA	2, ANON_163_39_disp
+	SA	2, ANON_165_39_disp
 	LVA	2, SIZ__
-	SA	2, ANON_163_39__u
+	SA	2, ANON_165_39__u
 	LI	8
 	SD	2, COMP_SIZ
 	LD 1,	STANDARD.ENUM_IMAGE_L5.I_disp
@@ -1630,16 +1632,16 @@ VAR _LST_1, D
 	LI	8
 	MUL
 	SD	2, SIZ__
-	LVA	2, ANON_163_39_disp
+	LVA	2, ANON_165_39_disp
 end namespace
 	DUP
 	LA	-1, 0
-	SA	2, __CTSL40
+	SA	2, __CTSL42
 	LA	-1, 8
-	SA	2, __CTIL40
-	LA  2, __CTIL40
+	SA	2, __CTIL42
+	LA  2, __CTIL42
 	LD	, 12
-	LA  2, __CTIL40
+	LA  2, __CTIL42
 	LD	, 8
 	SUB
 	INC
@@ -1656,10 +1658,10 @@ end namespace
 	LI	0
 	CEQ
 	ET
-	BT	__CTVL40
-	LA  2, __CTIL40
+	BT	__CTVL42
+	LA  2, __CTIL42
 	LD	, 12
-	LA  2, __CTIL40
+	LA  2, __CTIL42
 	LD	, 8
 	SUB
 	INC
@@ -1673,39 +1675,39 @@ end namespace
 	CLAMP0
 	CNE
 	BT	STANDARD.ce_raise_
-__CTVL40:
+__CTVL42:
 	LA	2, IMG_disp
 	LA	2, IMG__u
 	LD	, 0
 	LI	3
 	SAR
-	LA	2, __CTSL40
+	LA	2, __CTSL42
 	BLKMOV
 
  hexa_show ' disp ', IMG_disp
 
 begin:
 	LVA 2,	IMG_disp
-VAR	RET_INFO_L43, Q
+VAR	RET_INFO_L45, Q
 	DUP
 	LA  ,  0
 	SIQ   1, -result__ofs,  0
 	DUP
 	LA  ,  8
-	SA   2, RET_INFO_L43
+	SA   2, RET_INFO_L45
 	DROP
 	LA   1, -result__ofs
 	LA  ,  8
 	LI	16
-	LA   2, RET_INFO_L43
+	LA   2, RET_INFO_L45
 	BLKMOV
 	UNLINK 2
 	BRA ret_lbl
 	UNLINKR 2
 endPRO
-	BRA	L38
-L39:
-L38:
+	BRA	L40
+L41:
+L40:
 	LD 1,	I_disp
 	LI	2
 	ADD
@@ -1737,7 +1739,7 @@ L38:
 	BT	STANDARD.ce_raise_
 	SD  1,	I_disp
 	BRA	LOOP__4
-L37:
+L39:
 	LCA	STANDARD.PROGRAM_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -1791,7 +1793,7 @@ LOOP__6:
 	LD	, _STRING.LST_1
 	CLE
 	DUP
-	BF	L47
+	BF	L49
 	DROP
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -1822,8 +1824,8 @@ LOOP__6:
 	ULB
 	LI	32
 	CEQ
-L47:
-	BF	L46
+L49:
+	BF	L48
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -1837,7 +1839,7 @@ L47:
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
 	BRA	LOOP__6
-L46:
+L48:
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -1845,7 +1847,7 @@ L46:
 	LD	, _STRING.LST_1
 	CLE
 	DUP
-	BF	L50
+	BF	L52
 	DROP
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -1877,7 +1879,7 @@ L46:
 	LI	45
 	CEQ
 	DUP
-	BT	L51
+	BT	L53
 	DROP
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -1908,9 +1910,9 @@ L46:
 	ULB
 	LI	43
 	CEQ
-L51:
-L50:
-	BF	L49
+L53:
+L52:
+	BF	L51
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -1953,9 +1955,9 @@ L50:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
-	BRA	L48
-L49:
-L48:
+	BRA	L50
+L51:
+L50:
 LOOP__7:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -1963,7 +1965,7 @@ LOOP__7:
 	LD	, _STRING.LST_1
 	CLE
 	DUP
-	BF	L53
+	BF	L55
 	DROP
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -1995,7 +1997,7 @@ LOOP__7:
 	LI	48
 	CGE
 	DUP
-	BF	L55
+	BF	L57
 	DROP
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -2026,9 +2028,9 @@ LOOP__7:
 	ULB
 	LI	57
 	CLE
-L55:
+L57:
 	DUP
-	BT	L54
+	BT	L56
 	DROP
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -2060,13 +2062,13 @@ L55:
 	LI	95
 	CEQ
 	DUP
-	BF	L56
+	BF	L58
 	DROP
 	ULB 1,	SOME_DIGIT_disp
+L58:
 L56:
-L54:
-L53:
-	BF	L52
+L55:
+	BF	L54
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -2097,7 +2099,7 @@ L53:
 	ULB
 	LI	95
 	CNE
-	BF	L58
+	BF	L60
 	LQ 1,	N_disp
 	LI	10
 	MUL
@@ -2134,9 +2136,9 @@ L53:
 	SQ  1,	N_disp
 	LI	1
 	SB  1,	SOME_DIGIT_disp
-	BRA	L57
-L58:
-L57:
+	BRA	L59
+L60:
+L59:
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -2150,7 +2152,7 @@ L57:
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
 	BRA	LOOP__7
-L52:
+L54:
 LOOP__8:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -2158,7 +2160,7 @@ LOOP__8:
 	LD	, _STRING.LST_1
 	CLE
 	DUP
-	BF	L60
+	BF	L62
 	DROP
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -2189,8 +2191,8 @@ LOOP__8:
 	ULB
 	LI	32
 	CEQ
-L60:
-	BF	L59
+L62:
+	BF	L61
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -2204,40 +2206,40 @@ L60:
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
 	BRA	LOOP__8
-L59:
+L61:
 
 	ULB 1,	SOME_DIGIT_disp
 	LI	1
 	OUX
 	DUP
-	BT	L63
+	BT	L65
 	DROP
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
 	LD	, _STRING.LST_1
 	CLE
-L63:
-	BF	L62
+L65:
+	BF	L64
 	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
-	BRA	L61
-L62:
-L61:
+	BRA	L63
+L64:
+L63:
 
 	ULB 1,	NEGATIVE_disp
-	BF	L65
+	BF	L67
 	LQ 1,	N_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-	BRA	L64
-L65:
+	BRA	L66
+L67:
 	LQ 1,	N_disp
 	NEG
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-L64:
+L66:
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
@@ -2278,18 +2280,18 @@ begin:
 	LQ 1,	E_disp
 	LI	0
 	CLT
-	BF	L69
+	BF	L71
 	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
-	BRA	L68
-L69:
-L68:
+	BRA	L70
+L71:
+L70:
 LOOP__9:
 	LQ 1,	E_disp
 	LI	0
 	CGT
-	BF	L70
+	BF	L72
 	LQ 1,	R_disp
 	LQ 1,	B_disp
 	MUL
@@ -2299,7 +2301,7 @@ LOOP__9:
 	SUB
 	SQ  1,	E_disp
 	BRA	LOOP__9
-L70:
+L72:
 	LQ 1,	R_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -2336,19 +2338,19 @@ VAR _LST_1, D
 	SD	1, _FST_1
 	LVA	1, -L_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, 12
 	LVA	1, -L_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, 8
 	SUB
 	INC
 	CLAMP0
 	LVA	1, -R_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, 12
 	LVA	1, -R_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, 8
 	SUB
 	INC
 	CLAMP0
@@ -2391,6 +2393,8 @@ VAR RES__u, Q
  hexa_show ' disp ', RES_disp
 
 begin:
+VAR __AFVL75, Q
+VAR __AFWL75, Q
 	LA 1, STANDARD.CONCAT_STRING_L8.RES_disp
 	LI	1
 	LID 1, STANDARD.CONCAT_STRING_L8.RES__u, STANDARD._STRING.FST_1
@@ -2398,31 +2402,106 @@ begin:
 	LI	1
 	MUL
 	ADD
+namespace ANON_271_5
+VAR ANON_271_5_disp, Q
+VAR ANON_271_5__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_271_5_disp
+	LVA	1, SIZ__
+	SA	1, ANON_271_5__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
 	LVA	1, -L_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, 12
 	LVA	1, -L_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, 8
 	SUB
 	INC
 	CLAMP0
-	LI	1
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
 	SUB
 	INC
 	CLAMP0
-	LI	1
+	LI	8
 	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_271_5_disp
+end namespace
+	DUP
+	LA	-1, 0
+	SA	1, __AFVL75
+	LA	-1, 8
+	SA	1, __AFWL75
+VAR __CTSL76, Q
+VAR __CTIL76, Q
 	LA  1,	-L_ofs
-	LA
+	DUP
+	LA	-1, 0
+	SA	1, __CTSL76
+	LA	-1, 8
+	SA	1, __CTIL76
+	LA  1, __CTIL76
+	LD	, 12
+	LA  1, __CTIL76
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	LA  1, __AFWL75
+	LD	, 12
+	LA  1, __AFWL75
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	ET
+	BT	__CTVL76
+	LA  1, __CTIL76
+	LD	, 12
+	LA  1, __CTIL76
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LA  1, __AFWL75
+	LD	, 12
+	LA  1, __AFWL75
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	CNE
+	BT	STANDARD.ce_raise_
+__CTVL76:
+	LA	1, __AFVL75
+	LA	1, __AFWL75
+	LD	, 0
+	LI	3
+	SAR
+	LA	1, __CTSL76
 	BLKMOV
+VAR __AFVL77, Q
+VAR __AFWL77, Q
 	LA 1, STANDARD.CONCAT_STRING_L8.RES_disp
 	LVA	1, -L_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, 12
 	LVA	1, -L_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, 8
 	SUB
 	INC
 	CLAMP0
@@ -2441,13 +2520,24 @@ begin:
 	LI	1
 	MUL
 	ADD
-	LID	1, STANDARD.CONCAT_STRING_L8.RES__u, STANDARD._STRING.LST_1
+namespace ANON_272_5
+VAR ANON_272_5_disp, Q
+VAR ANON_272_5__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_272_5_disp
+	LVA	1, SIZ__
+	SA	1, ANON_272_5__u
+	LI	8
+	SD	1, COMP_SIZ
 	LVA	1, -L_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, 12
 	LVA	1, -L_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, 8
 	SUB
 	INC
 	CLAMP0
@@ -2461,31 +2551,740 @@ begin:
 	LI	2147483647
 	CGT
 	BT	STANDARD.ne_raise_
+	SD	1, _FST_1
+	LID	1, STANDARD.CONCAT_STRING_L8.RES__u, STANDARD._STRING.LST_1
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
 	SUB
 	INC
 	CLAMP0
-	LI	1
+	LI	8
 	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_272_5_disp
+end namespace
+	DUP
+	LA	-1, 0
+	SA	1, __AFVL77
+	LA	-1, 8
+	SA	1, __AFWL77
+VAR __CTSL78, Q
+VAR __CTIL78, Q
 	LA  1,	-R_ofs
-	LA
+	DUP
+	LA	-1, 0
+	SA	1, __CTSL78
+	LA	-1, 8
+	SA	1, __CTIL78
+	LA  1, __CTIL78
+	LD	, 12
+	LA  1, __CTIL78
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	LA  1, __AFWL77
+	LD	, 12
+	LA  1, __AFWL77
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	ET
+	BT	__CTVL78
+	LA  1, __CTIL78
+	LD	, 12
+	LA  1, __CTIL78
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LA  1, __AFWL77
+	LD	, 12
+	LA  1, __AFWL77
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	CNE
+	BT	STANDARD.ce_raise_
+__CTVL78:
+	LA	1, __AFVL77
+	LA	1, __AFWL77
+	LD	, 0
+	LI	3
+	SAR
+	LA	1, __CTSL78
 	BLKMOV
 	LVA 1,	RES_disp
-VAR	RET_INFO_L73, Q
+VAR	RET_INFO_L79, Q
 	DUP
 	LA  ,  0
 	SIQ   1, -result__ofs,  0
 	DUP
 	LA  ,  8
-	SA   1, RET_INFO_L73
+	SA   1, RET_INFO_L79
 	DROP
 	LA   1, -result__ofs
 	LA  ,  8
 	LI	16
-	LA   1, RET_INFO_L73
+	LA   1, RET_INFO_L79
 	BLKMOV
 	BRA ret_lbl
 ret_lbl:
 	UNLINK 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined ENUM_VALUE_L9_
+PRO	ENUM_VALUE_L9
+ hexa_show 'ENUM_VALUE_L9 ', $
+PRMS
+	PRM IMAGES_ofs
+	PRM S_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab F ', $
+VAR F_disp, D
+	LVA	1, -S_ofs
+	LIA	, , 8
+	LD	, _STRING.FST_1
+	SD  1,	F_disp
+
+ hexa_show ' disp ', F_disp
+ hexa_show 'var elab L ', $
+VAR L_disp, D
+	LVA	1, -S_ofs
+	LIA	, , 8
+	LD	, _STRING.LST_1
+	SD  1,	L_disp
+
+ hexa_show ' disp ', L_disp
+ hexa_show 'var elab I ', $
+VAR I_disp, D
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, _STRING.FST_1
+	SD  1,	I_disp
+
+ hexa_show ' disp ', I_disp
+ hexa_show 'var elab ITEM_REP ', $
+VAR ITEM_REP_disp, D
+
+ hexa_show ' disp ', ITEM_REP_disp
+ hexa_show 'var elab LEN ', $
+VAR LEN_disp, D
+
+ hexa_show ' disp ', LEN_disp
+ hexa_show 'var elab K ', $
+VAR K_disp, D
+
+ hexa_show ' disp ', K_disp
+ hexa_show 'var elab C ', $
+VAR C_disp, B
+
+ hexa_show ' disp ', C_disp
+ hexa_show 'var elab EGAL ', $
+VAR EGAL_disp, B
+
+ hexa_show ' disp ', EGAL_disp
+
+begin:
+LOOP__10:
+	LD 1,	F_disp
+	LD 1,	L_disp
+	CLE
+	DUP
+	BF	L83
+	DROP
+	LVA	1, -S_ofs
+	LIA	, , 0
+	LD 1,	F_disp
+	DUP
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -S_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	LI	32
+	CEQ
+L83:
+	BF	L82
+	LD 1,	F_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	F_disp
+	BRA	LOOP__10
+L82:
+LOOP__11:
+	LD 1,	L_disp
+	LD 1,	F_disp
+	CGE
+	DUP
+	BF	L85
+	DROP
+	LVA	1, -S_ofs
+	LIA	, , 0
+	LD 1,	L_disp
+	DUP
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -S_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	LI	32
+	CEQ
+L85:
+	BF	L84
+	LD 1,	L_disp
+	LI	1
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	L_disp
+	BRA	LOOP__11
+L84:
+
+	LD 1,	F_disp
+	LD 1,	L_disp
+	CGT
+	BF	L87
+	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L86
+L87:
+L86:
+LOOP__12:
+	LD 1,	I_disp
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, _STRING.LST_1
+	CLE
+	BF	L88
+	LVA	1, -IMAGES_ofs
+	LIA	, , 0
+	LD 1,	I_disp
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	SD  1,	ITEM_REP_disp
+	LVA	1, -IMAGES_ofs
+	LIA	, , 0
+	LD 1,	I_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	SD  1,	LEN_disp
+
+	LD 1,	LEN_disp
+	LD 1,	L_disp
+	LD 1,	F_disp
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	CEQ
+	BF	L90
+	LI	1
+	SB  1,	EGAL_disp
+	LI	0
+	SD  1,	K_disp
+LOOP__13:
+	ULB 1,	EGAL_disp
+	DUP
+	BF	L92
+	DROP
+	LD 1,	K_disp
+	LD 1,	LEN_disp
+	CLT
+L92:
+	BF	L91
+	LVA	1, -S_ofs
+	LIA	, , 0
+	LD 1,	F_disp
+	LD 1,	K_disp
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -S_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	SB  1,	C_disp
+
+	LVA	1, -S_ofs
+	LIA	, , 0
+	LD 1,	F_disp
+	DUP
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -S_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -S_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	LI	39
+	CNE
+	DUP
+	BF	L96
+	DROP
+	ULB 1,	C_disp
+	LI	97
+	CGE
+L96:
+	DUP
+	BF	L95
+	DROP
+	ULB 1,	C_disp
+	LI	122
+	CLE
+L95:
+	BF	L94
+	ULB 1,	C_disp
+	LI	32
+	SUB
+	SB  1,	C_disp
+	BRA	L93
+L94:
+L93:
+	ULB 1,	C_disp
+	LVA	1, -IMAGES_ofs
+	LIA	, , 0
+	LD 1,	I_disp
+	LI	2
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LD 1,	K_disp
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	CEQ
+	SB  1,	EGAL_disp
+	LD 1,	K_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	K_disp
+	BRA	LOOP__13
+L91:
+
+	ULB 1,	EGAL_disp
+	BF	L98
+	LD 1,	ITEM_REP_disp
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	L97
+L98:
+L97:
+	BRA	L89
+L90:
+L89:
+	LD 1,	I_disp
+	LI	2
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LD 1,	LEN_disp
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	I_disp
+	BRA	LOOP__12
+L88:
+	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined ENUM_WIDTH_L10_
+PRO	ENUM_WIDTH_L10
+ hexa_show 'ENUM_WIDTH_L10 ', $
+PRMS
+	PRM IMAGES_ofs
+	PRM LO_ofs
+	PRM HI_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab I ', $
+VAR I_disp, D
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, _STRING.FST_1
+	SD  1,	I_disp
+
+ hexa_show ' disp ', I_disp
+ hexa_show 'var elab ITEM_REP ', $
+VAR ITEM_REP_disp, D
+
+ hexa_show ' disp ', ITEM_REP_disp
+ hexa_show 'var elab LEN ', $
+VAR LEN_disp, D
+
+ hexa_show ' disp ', LEN_disp
+ hexa_show 'var elab W ', $
+VAR W_disp, D
+	LI	0
+	SD  1,	W_disp
+
+ hexa_show ' disp ', W_disp
+
+begin:
+LOOP__14:
+	LD 1,	I_disp
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, _STRING.LST_1
+	CLE
+	BF	L101
+	LVA	1, -IMAGES_ofs
+	LIA	, , 0
+	LD 1,	I_disp
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	SD  1,	ITEM_REP_disp
+	LVA	1, -IMAGES_ofs
+	LIA	, , 0
+	LD 1,	I_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+	LVA	1, -IMAGES_ofs
+	LIA	, 0,  8
+	LD	, STANDARD._STRING.FST_1
+	SUB
+	LVA	1, -IMAGES_ofs
+	LIA	, , 8
+	LD	, STANDARD._STRING.COMP_SIZ
+	LI	3
+	SAR
+	MUL
+	ADD
+	ULB
+	SD  1,	LEN_disp
+
+	LD 1,	ITEM_REP_disp
+	LD  1,	-LO_ofs
+	CGE
+	DUP
+	BF	L105
+	DROP
+	LD 1,	ITEM_REP_disp
+	LD  1,	-HI_ofs
+	CLE
+L105:
+	DUP
+	BF	L104
+	DROP
+	LD 1,	LEN_disp
+	LD 1,	W_disp
+	CGT
+L104:
+	BF	L103
+	LD 1,	LEN_disp
+	SD  1,	W_disp
+	BRA	L102
+L103:
+L102:
+	LD 1,	I_disp
+	LI	2
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LD 1,	LEN_disp
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	I_disp
+	BRA	LOOP__14
+L101:
+	LD 1,	W_disp
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO

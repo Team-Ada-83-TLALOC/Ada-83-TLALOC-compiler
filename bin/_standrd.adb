@@ -48,6 +48,8 @@ is				--------
   function		INTEGER_VALUE	( S :STRING )				return LONG_INTEGER;
   function		INTEGER_POW	( X, N : LONG_INTEGER )			return LONG_INTEGER;
   function		CONCAT_STRING	( L, R :STRING )			return STRING;
+  function		ENUM_VALUE	( IMAGES :STRING; S :STRING )		return LONG_INTEGER;
+  function		ENUM_WIDTH	( IMAGES :STRING; LO, HI :INTEGER )	return INTEGER;
 
 			-----
   function		WIDTH	( BIT_SIZE :INTEGER )	return INTEGER
@@ -271,6 +273,89 @@ is				--------
     return  RES;
   end	CONCAT_STRING;
 	-------------
+
+
+			----------
+  function		ENUM_VALUE	( IMAGES :STRING; S :STRING )	return LONG_INTEGER
+  is			----------
+  -- Lot 61 : primitive Ada cachee de 'VALUE des ENUMERES, reciproque
+  -- d'ENUM_IMAGE.  Appelee par le code genere : CODE_VALUE empile le lieu
+  -- resultat (qword), puis @doublet de S (l'argument, deja empile par
+  -- l'appelant), puis le doublet IMAGES du type (use__info+16) -- les
+  -- parametres arrivent en ordre inverse, comme pour ENUM_IMAGE.
+  -- LRM 3.5.5 : blancs (espaces) de tete et de queue ignores ; un
+  -- identificateur se compare sans tenir compte de la casse (les images
+  -- de la table sont en majuscules), un litteral caractere tel quel.
+  -- Aucune correspondance -> CONSTRAINT_ERROR.  Rend la POSITION (lot 60).
+    F		: INTEGER	:= S'FIRST;
+    L		: INTEGER	:= S'LAST;
+    I		: INTEGER	:= IMAGES'FIRST;
+    ITEM_REP	: INTEGER;
+    LEN		: INTEGER;
+    K		: INTEGER;
+    C		: CHARACTER;
+    EGAL	: BOOLEAN;
+  begin
+    while  F <= L  and then  S( F ) = ' '  loop					-- blancs de tete
+      F := F + 1;
+    end loop;
+    while  L >= F  and then  S( L ) = ' '  loop					-- blancs de queue
+      L := L - 1;
+    end loop;
+    if  F > L  then
+      raise CONSTRAINT_ERROR;
+    end if;
+
+    while  I <= IMAGES'LAST  loop
+      ITEM_REP := CHARACTER'POS( IMAGES( I ) );
+      LEN	     := CHARACTER'POS( IMAGES( I + 1 ) );
+      if  LEN = L - F + 1  then
+        EGAL := TRUE;
+        K := 0;
+        while  EGAL  and then  K < LEN  loop
+	C := S( F + K );
+	if  S( F ) /= '''  and then  C >= 'a'  and then  C <= 'z'  then		-- identificateur : majuscules
+	  C := CHARACTER'VAL( CHARACTER'POS( C ) - 32 );
+	end if;
+	EGAL := C = IMAGES( I + 2 + K );
+	K := K + 1;
+        end loop;
+        if  EGAL  then
+	return  LONG_INTEGER( ITEM_REP );
+        end if;
+      end if;
+      I := I + 2 + LEN;
+    end loop;
+
+    raise CONSTRAINT_ERROR;
+
+  end	ENUM_VALUE;
+	----------
+
+
+			----------
+  function		ENUM_WIDTH	( IMAGES :STRING; LO, HI :INTEGER )	return INTEGER
+  is			----------
+  -- Lot 61 : 'WIDTH d'un sous-type ENUMERE a bornes dynamiques (LRM 3.5.5) :
+  -- plus longue image des litteraux de positions LO .. HI (0 si l'intervalle
+  -- est nul).  Les bornes statiques sont pliees par l'expanseur.  Appel :
+  -- lieu resultat, puis HI, LO, IMAGES (ordre inverse, comme ENUM_IMAGE).
+    I		: INTEGER	:= IMAGES'FIRST;
+    ITEM_REP	: INTEGER;
+    LEN		: INTEGER;
+    W		: INTEGER	:= 0;
+  begin
+    while  I <= IMAGES'LAST  loop
+      ITEM_REP := CHARACTER'POS( IMAGES( I ) );
+      LEN	     := CHARACTER'POS( IMAGES( I + 1 ) );
+      if  ITEM_REP >= LO  and then  ITEM_REP <= HI  and then  LEN > W  then
+        W := LEN;
+      end if;
+      I := I + 2 + LEN;
+    end loop;
+    return  W;
+  end	ENUM_WIDTH;
+	----------
 
 
 	--------

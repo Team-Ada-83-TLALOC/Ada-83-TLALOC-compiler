@@ -1075,10 +1075,9 @@ separate ( EXPANDER )
 	    end;
 
 	  elsif  DEFN.TY = DN_ENUMERATION_ID  then							-- Appel avec un énuméré
-	    PUT_LINE( tab & "LI" & ' ' & INTEGER'IMAGE( DI( SM_REP, DEFN ) ) );				--| Reclassement n 3 : SM_POS -> SM_REP, alignement sur
-												--| la convention valeur (expressions:368, pliage bornes).
-												--| Divergence relevee par l'audit n 117 de seance ;
-												--| rep = pos sur tout le corpus actuel -> diff FINC vide.
+	    PUT_LINE( tab & "LI" & ' ' & INTEGER'IMAGE( DI( SM_POS, DEFN ) ) );				--| Lot 60 : modele des POSITIONS (la valeur d'un
+												--| enumere est sa position partout ; la clause de
+												--| representation ne change pas le code genere).
 
 	  elsif  DEFN.TY = DN_COMPONENT_ID  then							-- Appel avec une composante
 			--| Vague 3, DECOUVERTE : ce site emettait un "LI " SANS
@@ -2387,30 +2386,36 @@ separate ( EXPANDER )
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & DESC );
 	    CODI.DESC_VERS_DONNEES( D( SM_DEFN, D( AS_DESIGNATOR, DST_NAME ) ) );		-- @DST
+	    if  SRC_EXP.TY /= DN_AGGREGATE  then						--| lot 58 (LRM 5.2.1) : le descripteur a la
+	      declare									--| disposition d'un patron (lot 55) : c'est
+	        DD	:constant STRING	:= "__AFV" & NEW_LABEL;			--| l'info de la destination ; longueurs
+	      begin									--| controlees (tranche, fonction, objet)
+	        PUT_LINE( "VAR " & DD & ", Q" );
+	        PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );
+	        EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, DST_TYPE, DD, DESC );
+	      end;
+	      return;
+	    end if;
 	    PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );
 	    PUT_LINE( tab & "LI" & tab & "3" );
 	    PUT_LINE( tab & "SAR" );									-- LEN
-	    if  SRC_EXP.TY = DN_AGGREGATE  then							--| agregat : doublet a bornes propres
-	      declare										--| (choix, ou S'FIRST) ; longueur
-	        SRCI	:constant STRING	:= "__AFI" & NEW_LABEL;					--| controlee (SIZ egales, 5.2.1)
-	      begin
-	        PUT_LINE( "VAR " & SRCI & ", Q" );
-	        EXPRESSIONS.CODE_ARRAY_OPERAND( SRC_EXP, "AFDYN_" & NEW_LABEL,
+	    declare										--| agregat : doublet a bornes propres (choix,
+	      SRCI	:constant STRING	:= "__AFI" & NEW_LABEL;					--| ou S'FIRST) ; longueur controlee (SIZ egales)
+	    begin
+	      PUT_LINE( "VAR " & SRCI & ", Q" );
+	      EXPRESSIONS.CODE_ARRAY_OPERAND( SRC_EXP, "AFDYN_" & NEW_LABEL,
 					  CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, D( SM_EXP_TYPE, DST_NAME ) ) ) );
-	        PUT_LINE( tab & "DUP" );
-	        PUT_LINE( tab & "LA" & tab & "-1, 8" );
-	        PUT_LINE( tab & "SA" & tab & LVL & ", " & SRCI );
-	        PUT_LINE( tab & "LA" & tab & "-1, 0" );						-- @SRC
-	        if  CODI.CHECKS_ENABLED  then
+	      PUT_LINE( tab & "DUP" );
+	      PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	      PUT_LINE( tab & "SA" & tab & LVL & ", " & SRCI );
+	      PUT_LINE( tab & "LA" & tab & "-1, 0" );						-- @SRC
+	      if  CODI.CHECKS_ENABLED  then
 		PUT_LINE( tab & "LID" & tab & LVL & ", " & SRCI & ", 0" );
 		PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );
 		PUT_LINE( tab & "CNE" );
 		PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	        end if;
-	      end;
-	    else
-	      EXPRESSIONS.CODE_COMPOSITE_DATA_ADDRESS( SRC_EXP );					-- @SRC
-	    end if;
+	      end if;
+	    end;
 	    PUT_LINE( tab & "BLKMOV" );
 	  end;
 	  return;
@@ -2443,11 +2448,23 @@ separate ( EXPANDER )
 	  if  SRC_EXP.TY = DN_AGGREGATE  then
 	    EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, DST_TYPE );
 	  else
-	    PUT( tab & "LI" & tab );
-	    CODI.REGIONS_PATH( D( XD_SOURCE_NAME, DST_TYPE ) );
-	    PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, DST_TYPE ) ) ) & ".size" );
-	    EXPRESSIONS.CODE_EXP( SRC_EXP );						-- A VERIFIER POUR EXPRESSIONS.CODE_COMPOSITE_DATA_ADDRESS( SRC_EXP );
-	    PUT_LINE( tab & "BLKMOV" );
+			--| Lot 58 (LRM 5.2.1) : composant tableau R.C d'un sous-type contraint.  Pas
+			--| de .size pour un tableau : la destination devient un doublet de cellules
+			--| ( @donnees, @info ELABOREE du sous-type du composant ), puis copie avec
+			--| controle des longueurs et glissement.
+	    declare
+	      N	:constant STRING	:= NEW_LABEL;
+	      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	      DD	:constant STRING	:= "__AFV" & N;
+	      DIC	:constant STRING	:= "__AFW" & N;
+	    begin
+	      PUT_LINE( "VAR " & DD & ", Q" );
+	      PUT_LINE( "VAR " & DIC & ", Q" );
+	      PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );					-- @donnees du composant (deja empilee)
+	      EXPRESSIONS.CODE_INFO_COMPOSANT( DST_NAME, "AFC_" & N );				-- @info
+	      PUT_LINE( tab & "SA" & tab & LVL & ", " & DIC );
+	      EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, DST_TYPE, DD, DIC );
+	    end;
 	  end if;
 
 	else
@@ -2486,7 +2503,7 @@ separate ( EXPANDER )
 		or else  INDEXED_TYPE.TY = DN_CONSTRAINED_RECORD
 		or else  INDEXED_TYPE.TY = DN_CONSTRAINED_ARRAY
 	then
-	  if  SRC_EXP.TY = DN_STRING_LITERAL  then
+	  if  SRC_EXP.TY = DN_STRING_LITERAL  and then  INDEXED_TYPE.TY /= DN_CONSTRAINED_ARRAY  then	--| lot 58 : tableau contraint -> copie controlee
 			--| FIX v3 30/07 (SLICE1 : le v2 emettait LI 0 -- CD_IMPL_SIZE
 			--| n'est PAS pose sur les sous-types composants, et DI rend 0
 			--| sans aboyer, contrairement a CD_LEVEL : incoherence des
@@ -2505,8 +2522,20 @@ separate ( EXPANDER )
 	      PUT_LINE( tab & "BLKMOV" );
 	    end;
 
-	  elsif  INDEXED_TYPE.TY = DN_CONSTRAINED_ARRAY  then
-	    CODI.TROU( "CODE_ASSIGN composant TABLEAU indexe, source non litterale (LEN indisponible : CD_IMPL_SIZE absent des sous-types composants)", DST_NAME );
+	  elsif  INDEXED_TYPE.TY = DN_CONSTRAINED_ARRAY  then					--| lot 58 (LRM 5.2.1) : element tableau d'un
+	    declare									--| tableau de tableaux -- doublet de cellules
+	      N	:constant STRING	:= NEW_LABEL;					--| ( @donnees, @info elaboree ), longueurs
+	      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );			--| controlees, glissement
+	      DD	:constant STRING	:= "__AFV" & N;
+	      DIC	:constant STRING	:= "__AFW" & N;
+	    begin
+	      PUT_LINE( "VAR " & DD & ", Q" );
+	      PUT_LINE( "VAR " & DIC & ", Q" );
+	      PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );
+	      EXPRESSIONS.CODE_INFO_COMPOSANT( DST_NAME, "AFC_" & N );
+	      PUT_LINE( tab & "SA" & tab & LVL & ", " & DIC );
+	      EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, INDEXED_TYPE, DD, DIC );
+	    end;
 
 	  else
 	    PUT( tab & "LI" & tab );								-- record : .size existe (nomme par construction)
@@ -2611,8 +2640,11 @@ separate ( EXPANDER )
 	    end if;
 	    EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, NAME_TYPE );
 
-	  elsif  ( ( SRC_EXP.TY = DN_INDEXED  or else  SRC_EXP.TY = DN_SELECTED )		--| composant tableau inline (bornes non
-		    and then  not CODI.EST_SELECTION_DYNAMIQUE( SRC_EXP ) )			--| re-emissibles en general), agregat
+	  elsif  ( ( SRC_EXP.TY = DN_INDEXED  or else  SRC_EXP.TY = DN_SELECTED )		--| composant tableau inline dont l'info
+		    and then  not CODI.EST_SELECTION_DYNAMIQUE( SRC_EXP )			--| n'est pas disponible (lot 58 : sinon
+		    and then  not ( ( SRC_EXP.TY = DN_INDEXED					--| copie controlee ci-dessous), agregat
+				  or else  D( SM_DEFN, D( AS_DESIGNATOR, SRC_EXP ) ).TY = DN_COMPONENT_ID )
+				and then  EXPRESSIONS.INFO_COMPOSANT_DISPONIBLE( SRC_EXP ) ) )
 	    or else  ( SRC_EXP.TY = DN_QUALIFIED							--| qualifie (bornes d'un agregat vide
 		       and then  D( AS_EXP, SRC_EXP ).TY = DN_AGGREGATE )			--| multidimensionnel non fiables, c52103s) :
 	  then										--| copie non controlee, comme avant le lot 30
@@ -2817,25 +2849,28 @@ separate ( EXPANDER )
 		--------------------------
 
       elsif  DST_NAME.TY = DN_SLICE  then								-- AFFECTATION A UNE TRANCHE
-        EXPRESSIONS.CODE_SLICE( DST_NAME );
-
         if  SRC_EXP.TY = DN_AGGREGATE  then
+	EXPRESSIONS.CODE_SLICE( DST_NAME );
 	PUT_LINE( tab & "DROP" );
 	EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, D( SM_EXP_TYPE, DST_NAME ), D( AS_DISCRETE_RANGE, DST_NAME ) );
 
-        elsif SRC_EXP.TY = DN_SLICE then
-      -- Source slice : laisse @src, len_src
-	EXPRESSIONS.CODE_SLICE( SRC_EXP, IS_DESTINATION => TRUE );
-
-      -- On copie avec la longueur destination.
-      -- Pile avant DROP : @dst, len_dst, @src, len_src
-      -- Pile après DROP : @dst, len_dst, @src
-	PUT_LINE( tab & "DROP" );
-	PUT_LINE( tab & "BLKMOV" );									-- COPY_BLOCK;	- @DST @SRC LEN
-
-        else
-	EXPRESSIONS.CODE_COMPOSITE_DATA_ADDRESS( SRC_EXP );
-	PUT_LINE( tab & "BLKMOV" );									-- COPY_BLOCK;	- @DST @SRC LEN
+        else										--| lot 59 (LRM 5.2.1) : la tranche
+	declare									--| destination en doublet (mode source
+	  N	:constant STRING	:= NEW_LABEL;					--| de CODE_SLICE : bornes de la
+	  LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );			--| tranche), copie a longueurs
+	  DD	:constant STRING	:= "__AFV" & N;					--| controlees (c52104c, sous-test 8 :
+	  DIC	:constant STRING	:= "__AFW" & N;					--| avant, longueur de la destination
+	begin									--| sans controle)
+	  PUT_LINE( "VAR " & DD & ", Q" );
+	  PUT_LINE( "VAR " & DIC & ", Q" );
+	  EXPRESSIONS.CODE_SLICE( DST_NAME, IS_DESTINATION => FALSE );			-- @doublet de la tranche
+	  PUT_LINE( tab & "DUP" );
+	  PUT_LINE( tab & "LA" & tab & "-1, 0" );
+	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );
+	  PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DIC );
+	  EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, D( SM_EXP_TYPE, DST_NAME ), DD, DIC );
+	end;
         end if;
 
       end if;

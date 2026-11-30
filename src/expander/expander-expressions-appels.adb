@@ -73,6 +73,26 @@ is
 	--------------------------
 
 
+			-----------------
+  function		ORIGINE_SI_DERIVE		( FUNC_DEF :TREE )	return TREE
+  is			-----------------
+			--| Lot 59 : l'appel d'une fonction DERIVEE execute le corps du PARENT
+			--| (SUBPROGRAM_ORIGIN, lot 11) : le lieu-resultat suit le protocole du
+			--| parent.  TYPE T IS NEW PARENT (5 .. 7), PARENT non contraint : le
+			--| derive rend T (contraint), mais le corps du parent ecrit ses bornes
+			--| dans l'info du doublet-resultat -- qui etait le PATRON de T, ecrase
+			--| (T'FIRST = 2 apres l'appel, c34005a).  Autres fonctions : inchange.
+  begin
+    if  FUNC_DEF /= TREE_VOID
+      and then  D( SM_UNIT_DESC, FUNC_DEF ) /= TREE_VOID
+      and then  D( SM_UNIT_DESC, FUNC_DEF ).TY = DN_DERIVED_SUBPROG
+    then
+      return  CODI.SUBPROGRAM_ORIGIN( FUNC_DEF );
+    end if;
+    return  FUNC_DEF;
+  end	ORIGINE_SI_DERIVE;
+	-----------------
+
 			-----------------------------
   procedure		PREPARE_FUNCTION_RESULT_PLACE	( FUNC_DEF, CALL_NODE :TREE )
   is			-----------------------------
@@ -88,7 +108,7 @@ is
 			--| (DN_USED_NAME_ID) est transplante tel quel et PARTAGE par les
 			--| deux sites.  CONTEXT=TREE_VOID + resultat composite : ne peut
 			--| plus passer silencieusement (ANONYMOUS_NAME_AT aboiera).
-    FUNC_SPEC	: TREE	:= D( SM_SPEC, FUNC_DEF );
+    FUNC_SPEC	: TREE	:= D( SM_SPEC, ORIGINE_SI_DERIVE( FUNC_DEF ) );
     RET_NAME	: TREE	:= D( AS_NAME, FUNC_SPEC );	 -- nom du type de retour (DN_FUNCTION_SPEC)
     RET_TS	: TREE	:= TREE_VOID;
 

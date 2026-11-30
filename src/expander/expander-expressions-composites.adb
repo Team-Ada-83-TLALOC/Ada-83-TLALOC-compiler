@@ -21,6 +21,8 @@ is
   package CODI	renames EXPANDER.UTILS;
   use CODI;
 
+  type	SORTE_INFO	is ( PATRON_NOMME, BLOC_COMPOSANT, BORNES_REEMISES, LONGUEUR_ELABOREE, INDISPONIBLE );	--| lot 58 : CODE_INFO_COMPOSANT
+
 
   procedure CODE_RECORD_EQUALITY	( OP_STR :STRING; PRM_1, PRM_2 :TREE; CONTEXT_TYPE :TREE;
 				  A_CELL, B_CELL :STRING := "" )  is separate;
@@ -269,6 +271,163 @@ is
 		------------------
 
 
+	--| Lot 58 (LRM 5.2.1) : info ELABOREE du sous-type tableau contraint d'un composant designe
+	--| par E (R.C, A (I), P.C).  Un tableau n'a pas de .size : une copie lit SIZ et les bornes
+	--| dans cette info.  Sortes, dans l'ordre :
+	--|   PATRON_NOMME	sous-type NOMME -> patron _<nom>.use__info (idiome lot 53) ;
+	--|   BLOC_COMPOSANT	composant de record anonyme -> bloc _<comp>__type elabore avec le record ;
+	--|   BORNES_REEMISES	1 dimension, bornes re-emissibles -> info locale <ANON>_info ;
+	--|   LONGUEUR_ELABOREE	X (I), X nom simple, 1 dimension, bornes elaborees une fois (c36204a)
+	--|			-> info locale, longueur = COMP_SIZ de l'info de X / taille d'un element ;
+	--|   INDISPONIBLE	sous-type composant anonyme non elabore (refus bruyant).
+
+	--|   (type SORTE_INFO en tete du corps : Ada 83, pas de declaration apres un corps)
+
+			------------
+	  function	RE_EMISSIBLE	( B :TREE )	return BOOLEAN
+	  is		------------
+	  begin
+	    if  B = TREE_VOID  then
+	      return  FALSE;
+	    elsif  B.TY = DN_NUMERIC_LITERAL  or else  B.TY = DN_USED_CHAR  then
+	      return  TRUE;
+	    elsif  B.TY = DN_USED_OBJECT_ID  or else  B.TY = DN_USED_NAME_ID  then
+	      return  D( SM_DEFN, B ).TY = DN_CONSTANT_ID  or else  D( SM_DEFN, B ).TY = DN_NUMBER_ID
+		or else  D( SM_DEFN, B ).TY = DN_ENUMERATION_ID  or else  D( SM_DEFN, B ).TY = DN_CHARACTER_ID;
+	    end if;
+	    return  FALSE;
+	  end	RE_EMISSIBLE;
+		------------
+
+			-------------------
+	  function	SORTE_INFO_COMPOSANT	( E :TREE )	return SORTE_INFO
+	  is		-------------------
+	    T		: TREE	:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, E ) );
+	    TYPE_NAME	: TREE	:= D( XD_SOURCE_NAME, T );
+	    IDX_S	: SEQ_TYPE;
+	    IDX		: TREE;
+	    RNG		: TREE	:= TREE_VOID;
+	  begin
+	    if  T.TY /= DN_CONSTRAINED_ARRAY  then
+	      return  INDISPONIBLE;
+
+	    elsif  TYPE_NAME /= TREE_VOID
+	      and then  ( TYPE_NAME.TY = DN_TYPE_ID  or else  TYPE_NAME.TY = DN_SUBTYPE_ID )
+	      and then  FULL_TYPE_VIEW( D( SM_TYPE_SPEC, TYPE_NAME ) ) = T
+	    then
+	      return  PATRON_NOMME;
+
+	    elsif  E.TY = DN_SELECTED  and then  D( SM_DEFN, D( AS_DESIGNATOR, E ) ).TY = DN_COMPONENT_ID  then
+	      return  BLOC_COMPOSANT;
+	    end if;
+
+	    IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, T ) );
+	    if  not IS_EMPTY( IDX_S )  then
+	      POP( IDX_S, IDX );
+	      RNG := D( SM_RANGE, FULL_TYPE_VIEW( IDX ) );
+	    end if;
+
+	    if  not IS_EMPTY( IDX_S )  or else  RNG = TREE_VOID  or else  RNG.TY /= DN_RANGE  then
+	      return  INDISPONIBLE;
+	    elsif  RE_EMISSIBLE( D( AS_EXP1, RNG ) )  and then  RE_EMISSIBLE( D( AS_EXP2, RNG ) )  then
+	      return  BORNES_REEMISES;
+	    elsif  E.TY = DN_INDEXED  and then  D( AS_NAME, E ).TY = DN_USED_OBJECT_ID  then
+	      return  LONGUEUR_ELABOREE;
+	    end if;
+	    return  INDISPONIBLE;
+	  end	SORTE_INFO_COMPOSANT;
+		--------------------
+
+			-------------------------
+	  function	INFO_COMPOSANT_DISPONIBLE	( E :TREE )	return BOOLEAN
+	  is		-------------------------
+	  begin
+	    return  SORTE_INFO_COMPOSANT( E ) /= INDISPONIBLE;
+	  end	INFO_COMPOSANT_DISPONIBLE;
+		-------------------------
+
+			-------------------
+	  procedure	CODE_INFO_COMPOSANT	( E :TREE;  ANON :STRING )
+	  is		-------------------
+	--| Pile -> @info elaboree du sous-type du composant E, selon sa sorte.
+	    T		: TREE	:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, E ) );
+	    LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	    SORTE	:constant SORTE_INFO	:= SORTE_INFO_COMPOSANT( E );
+
+			---------
+	    procedure	INFO_LOCALE						-- namespace <ANON>_info, 1 dimension
+	    is		---------
+	    begin
+	      PUT_LINE( "namespace " & ANON & "_info" );
+	      PUT_LINE( "  VAR SIZ__, D" );
+	      PUT_LINE( "  VAR _COMP_SIZ, D" );
+	      PUT_LINE( "  VAR _FST_1, D" );
+	      PUT_LINE( "  VAR _LST_1, D" );
+	      PUT_LINE( "end namespace" );
+	    end	INFO_LOCALE;
+		---------
+
+	  begin
+	    case  SORTE  is
+
+	    when  PATRON_NOMME  =>
+	      PUT( tab & "LA  " & IMAGE( DI( CD_LEVEL, T ) ) & ", " );
+	      REGIONS_PATH( D( XD_SOURCE_NAME, T ) );
+	      PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, T ) ) ) & ".use__info" );
+
+	    when  BLOC_COMPOSANT  =>
+	      PUT( tab & "LA  " & IMAGE( DI( CD_LEVEL, T ) ) & ", " );
+	      REGIONS_PATH( D( SM_DEFN, D( AS_DESIGNATOR, E ) ) );
+	      PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( SM_DEFN, D( AS_DESIGNATOR, E ) ) ) ) & "__type.use__info" );
+
+	    when  BORNES_REEMISES  |  LONGUEUR_ELABOREE  =>
+	      declare
+	        COMP_BITS	: INTEGER	:= COMP_SIZE_BITS( FULL_TYPE_VIEW( D( SM_COMP_TYPE, D( SM_BASE_TYPE, T ) ) ) );
+	        IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, T ) );
+	        IDX	: TREE;
+	        RNG	: TREE;
+	      begin
+	        POP( IDX_S, IDX );
+	        RNG := D( SM_RANGE, FULL_TYPE_VIEW( IDX ) );
+	        INFO_LOCALE;
+	        if  SORTE = LONGUEUR_ELABOREE  then
+			--| La copie ne lit que les longueurs (glissement) : SIZ du composant = COMP_SIZ de
+			--| l'info de X (nom simple, sans effet de bord a re-evaluer), bornes 1 .. longueur.
+		CODE_ARRAY_OPERAND( D( AS_NAME, E ), ANON & "p", FULL_TYPE_VIEW( D( SM_EXP_TYPE, D( AS_NAME, E ) ) ) );
+		PUT_LINE( tab & "LA" & tab & "-1, 8" );						-- @info de X
+		PUT_LINE( tab & "LD" & tab & ", 4" );							-- COMP_SIZ (bits)
+		PUT_LINE( tab & "DUP" );
+		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
+		PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
+		PUT_LINE( tab & "DIV" );
+		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._LST_1" );
+		PUT_LINE( tab & "LI" & tab & "1" );
+		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._FST_1" );
+	        else
+		CODE_EXP( D( AS_EXP1, RNG ) );
+		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._FST_1" );
+		CODE_EXP( D( AS_EXP2, RNG ) );
+		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._LST_1" );
+		CODE_EXP( D( AS_EXP2, RNG ) );						-- SIZ = longueur x COMP_SIZ
+		CODE_EXP( D( AS_EXP1, RNG ) );
+		PUT_LINE( tab & "SUB" );  PUT_LINE( tab & "INC" );  PUT_LINE( tab & "CLAMP0" );
+		PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
+		PUT_LINE( tab & "MUL" );
+		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
+	        end if;
+	        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
+	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );
+	        PUT_LINE( tab & "LVA " & LVL & ", " & ANON & "_info.SIZ__" );			-- @info locale
+	      end;
+
+	    when  INDISPONIBLE  =>
+	      TROU( "CODE_INFO_COMPOSANT : sous-type composant anonyme non elabore", E );
+
+	    end case;
+	  end	CODE_INFO_COMPOSANT;
+		-------------------
+
+
 			------------------
 	  procedure	CODE_ARRAY_OPERAND ( E : TREE; ANON : STRING; CONTEXT_TYPE :TREE;
 				     CONTRAINTE_APPLICABLE :BOOLEAN := FALSE )
@@ -396,34 +555,15 @@ is
 	    -- de bornes re-emises : le doublet temporaire pointe l'info ELABOREE de son
 	    -- sous-type, a la disposition des types (toutes les dimensions), comme SELARG_
 	    -- dans CODE_PROCEDURE_CALL : patron d'un sous-type NOMME, ou bloc _<comp>__type
-	    -- d'un composant de record de sous-type anonyme.  Autre forme : refus bruyant.
-	      declare
-	        SEL_TYPE	: TREE	:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, E ) );
-	        TYPE_NAME	: TREE	:= D( XD_SOURCE_NAME, SEL_TYPE );
-	        SEL_DEFN	: TREE	:= TREE_VOID;
-	      begin
-	        if  E.TY = DN_SELECTED  then
-		SEL_DEFN := D( SM_DEFN, D( AS_DESIGNATOR, E ) );
-	        end if;
-	        PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	        PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
-	        CODE_OBJECT_ADDRESS( E );								-- @donnees dans la zone du parent
-	        PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "_disp" );
-	        if  TYPE_NAME /= TREE_VOID  and then  D( SM_TYPE_SPEC, TYPE_NAME ) = SEL_TYPE  then
-		PUT( tab & "LA  " & IMAGE( DI( CD_LEVEL, SEL_TYPE ) ) & ", " );
-		REGIONS_PATH( TYPE_NAME );
-		PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) ) & ".use__info" );
-	        elsif  SEL_DEFN /= TREE_VOID  and then  SEL_DEFN.TY = DN_COMPONENT_ID  then
-		PUT( tab & "LA  " & IMAGE( DI( CD_LEVEL, SEL_TYPE ) ) & ", " );
-		REGIONS_PATH( SEL_DEFN );
-		PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, SEL_DEFN ) ) & "__type.use__info" );
-	        else
-		PUT_LINE( "; CODE_ARRAY_OPERAND : composant tableau inline multi-dimensions non gere" );
-		raise PROGRAM_ERROR;
-	        end if;
-	        PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "__u" );
-	        PUT_LINE( tab & "LVA " & LVL & ", " & ANON & "_disp" );				-- @doublet, comme les autres branches
-	      end;
+	    -- d'un composant de record de sous-type anonyme.  Lot 58 : regle unique
+	    -- CODE_INFO_COMPOSANT (et info locale pour X (I) a bornes elaborees).
+	      PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
+	      PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	      CODE_OBJECT_ADDRESS( E );								-- @donnees dans la zone du parent
+	      PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "_disp" );
+	      CODE_INFO_COMPOSANT( E, ANON );							-- @info elaboree
+	      PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "__u" );
+	      PUT_LINE( tab & "LVA " & LVL & ", " & ANON & "_disp" );				-- @doublet, comme les autres branches
 
 	    elsif  ( E.TY = DN_SELECTED  or else  E.TY = DN_INDEXED  or else  E.TY = DN_ALL )
 	      and then  D( SM_EXP_TYPE, E ) /= TREE_VOID

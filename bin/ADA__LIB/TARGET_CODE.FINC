@@ -1017,10 +1017,10 @@ L125:
 
 	LVA	1, -UNIT_NAME_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, 12
 	LVA	1, -UNIT_NAME_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, 8
 	SUB
 	INC
 	CLAMP0
@@ -1229,6 +1229,12 @@ namespace ANON_425_50_L141_R_info
   VAR _LST_1, D
 end namespace
 	LA 0, STANDARD.IDL.LIB_PATH_disp
+	LI	1
+	LID 0, STANDARD.IDL.LIB_PATH__u, STANDARD._STRING.FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
 namespace ANON_425_50
 VAR ANON_425_50_disp, Q
 VAR ANON_425_50__u, Q

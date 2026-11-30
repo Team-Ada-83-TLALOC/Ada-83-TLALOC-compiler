@@ -676,7 +676,9 @@ is
     and then  ( ( VAL.PT = HI  and then  VAL.NOTY = DN_NUM_VAL )
 	      or else  VAL.TY = DN_NUM_VAL )
     then
-      if  VAL.PT = HI  then
+      if  VAL.PT = HI  and then  DI( SM_VALUE, QUALIFIED ) < 0  then					--| lot 58 : NI'(-3) (c36204a) --
+        PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( DI( SM_VALUE, QUALIFIED ) ) );			--| IMAGE ne prend qu'un NATURAL
+      elsif  VAL.PT = HI  then
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_VALUE, QUALIFIED ) ) );
       else
         PUT_LINE( tab & "LI" & tab & PRINT_NUM( VAL ) );
@@ -880,22 +882,42 @@ is
 	--------------
 
 
+			--------------
+  function		COMPARAISON_GE	( EXP :TREE )	return STRING
+  is			--------------
+			--| Lot 60 : appartenance d'un reel FLOTTANT -> FCGE (CGE comparait les bits) ;
+			--| fixes (entiers mis a l'echelle), entiers, enumerations -> CGE.
+    T	: TREE	:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, EXP ) );
+  begin
+    if  T /= TREE_VOID  and then  ( T.TY = DN_FLOAT  or else  T.TY = DN_UNIVERSAL_REAL )  then
+      return  "FCGE";
+    end if;
+    return  "CGE";
+  end	COMPARAISON_GE;
+	--------------
+
 			---------------------
   procedure		CODE_RANGE_MEMBERSHIP	( RANGE_MEMBERSHIP :TREE )
   is			---------------------
     EXP  : TREE := D( AS_EXP, RANGE_MEMBERSHIP );
     RNG  : TREE := D( AS_RANGE, RANGE_MEMBERSHIP );
     OP   : TREE := D( AS_MEMBERSHIP_OP, RANGE_MEMBERSHIP );
+    V    :constant STRING	:= "__MBS" & LABEL_STR( NEW_LABEL );			--| lot 60 (LRM 4.5.2) : EXP evaluee UNE
+    LVL  :constant STRING	:= IMAGE( CODI.CUR_LEVEL );				--| fois (elle l'etait deux fois)
   begin
-  -- EXP >= FIRST
+    PUT_LINE( "VAR " & V & ", Q" );
     CODE_EXP( EXP );
+    PUT_LINE( tab & "SQ  " & LVL & ", " & V );
+
+  -- EXP >= FIRST
+    PUT_LINE( tab & "LQ  " & LVL & ", " & V );
     CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
-    PUT_LINE( tab & "CGE" );
+    PUT_LINE( tab & COMPARAISON_GE( EXP ) );
 
   -- LAST >= EXP, équivalent EXP <= LAST
     CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );
-    CODE_EXP( EXP );
-    PUT_LINE( tab & "CGE" );
+    PUT_LINE( tab & "LQ  " & LVL & ", " & V );
+    PUT_LINE( tab & COMPARAISON_GE( EXP ) );
 
     PUT_LINE( tab & "ET" );
 
@@ -1086,21 +1108,33 @@ is
       return;
     end if;
 
-    if  TS.TY /= DN_INTEGER  and  TS.TY /= DN_ENUMERATION  then
+    if  TS.TY /= DN_INTEGER  and  TS.TY /= DN_ENUMERATION
+      and  TS.TY /= DN_FLOAT  and  TS.TY /= DN_FIXED							--| lot 60 : marques reelles (FCGE / CGE)
+    then
       PUT_LINE( "; !! CODE_TYPE_MEMBERSHIP : MARQUE NON SCALAIRE " & NODE_NAME'IMAGE( TS.TY ) );
       raise PROGRAM_ERROR;										-- A FAIRE BRUYANT : lecon du stub
     end if;
 
     if  TS = D( SM_BASE_TYPE, TS )  then								-- marque = type de base, sans contrainte
+      CODE_EXP( EXP );										--| lot 60 (LRM 4.5.2) : EXP evaluee quand
+      PUT_LINE( tab & "DROP" );									--| meme (T'SUCC (X) IN T leve, c35507i)
       PUT_LINE( tab & "LI" & tab & "1" );								-- statiquement VRAI, mais il faut EMPILER
     else
-      CODE_EXP( EXP );										-- EXP >= FST
-      CODE_SCALAR_SUBTYPE_BOUND( TS, IS_LAST => FALSE );
-      PUT_LINE( tab & "CGE" );
-      CODE_SCALAR_SUBTYPE_BOUND( TS, IS_LAST => TRUE );							-- LST >= EXP
-      CODE_EXP( EXP );
-      PUT_LINE( tab & "CGE" );
-      PUT_LINE( tab & "ET" );
+      declare
+        V	:constant STRING	:= "__MBS" & LABEL_STR( NEW_LABEL );			--| lot 60 : EXP evaluee UNE fois
+        LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      begin
+        PUT_LINE( "VAR " & V & ", Q" );
+        CODE_EXP( EXP );
+        PUT_LINE( tab & "SQ  " & LVL & ", " & V );
+        PUT_LINE( tab & "LQ  " & LVL & ", " & V );						-- EXP >= FST
+        CODE_SCALAR_SUBTYPE_BOUND( TS, IS_LAST => FALSE );
+        PUT_LINE( tab & COMPARAISON_GE( EXP ) );
+        CODE_SCALAR_SUBTYPE_BOUND( TS, IS_LAST => TRUE );						-- LST >= EXP
+        PUT_LINE( tab & "LQ  " & LVL & ", " & V );
+        PUT_LINE( tab & COMPARAISON_GE( EXP ) );
+        PUT_LINE( tab & "ET" );
+      end;
     end if;
 
     if  OP.TY = DN_NOT_IN  then

@@ -57,7 +57,7 @@ is
       begin
         while  not IS_EMPTY( LITS )  loop
 	POP( LITS, LIT );
-	if  DI( SM_REP, LIT ) /= N  then
+	if  DI( SM_POS, LIT ) /= N  then
 	  return;									--| clause de representation : rien
 	end if;
 	N := N + 1;
@@ -164,6 +164,31 @@ is
         else
 	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_FST( NUM_DIM, CODI.DESC_DIMS( D( SM_DEFN, D( AS_DESIGNATOR, RAW_PREFIX ) ) ) ) ) );
         end if;
+        return;
+      end if;
+
+      if  RAW_PREFIX.TY = DN_FUNCTION_CALL								--| lot 59 : F (X)'RANGE (c34005a...) :
+        and then  ( FULL_TYPE_VIEW( D( SM_EXP_TYPE, RAW_PREFIX ) ).TY = DN_ARRAY				--| bornes lues dans l'info du doublet
+		  or else  FULL_TYPE_VIEW( D( SM_EXP_TYPE, RAW_PREFIX ) ).TY = DN_CONSTRAINED_ARRAY )		--| de la valeur rendue (disposition
+      then												--| d'un patron, comme un descripteur).
+        declare											--| Pour 'RANGE, une evaluation par
+	ARR	: TREE		:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, RAW_PREFIX ) );			--| borne (limite connue).
+	IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, ARR ) ) ) );
+	IDX	: TREE;
+	NDIM	: NATURAL		:= 0;
+        begin
+	while  not IS_EMPTY( IDX_S )  loop
+	  POP( IDX_S, IDX );
+	  NDIM := NDIM + 1;
+	end loop;
+	CODE_ARRAY_OPERAND( RAW_PREFIX, "__RAF" & NEW_LABEL, ARR );					-- @doublet de la valeur
+	PUT_LINE( tab & "LA" & tab & "-1, 8" );								-- @info
+	if  IS_LAST  then
+	  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_LST( NUM_DIM, NDIM ) ) );
+	else
+	  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_FST( NUM_DIM, NDIM ) ) );
+	end if;
+        end;
         return;
       end if;
 

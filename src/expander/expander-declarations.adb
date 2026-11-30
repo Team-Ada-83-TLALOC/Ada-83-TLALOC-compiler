@@ -710,6 +710,62 @@ is
 		-----------------
 
 
+		------------------
+      function	NB_DIMENSIONS_TYPE	return INTEGER				--| lot 62 : dimensions de TYPE_SPEC
+      is	------------------
+        NB	: INTEGER	:= 0;
+        IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TYPE_SPEC ) ) ) );
+        IDX	: TREE;
+      begin
+        while  not IS_EMPTY( IDX_S )  loop
+	POP( IDX_S, IDX );
+	NB := NB + 1;
+        end loop;
+        return  NB;
+      end	NB_DIMENSIONS_TYPE;
+	------------------
+
+		-------------------------------
+      procedure	INIT_NON_CONTRAINTE_PAR_DOUBLET	( INIT_EXP :TREE )
+      is	-------------------------------
+	--| Lot 62 (LRM 3.6.1) : objet NON contraint initialise par une valeur tableau qui a
+	--| un doublet (objet entier, conversion, agregat multidimensionnel) : les bornes de
+	--| l'objet sont celles de la valeur.  Modele de la branche tranche (commit 6), a N
+	--| dimensions : doublet par CODE_ARRAY_OPERAND, __u partage son info (bornes
+	--| immuables), longueur = produit des (LST_k - FST_k + 1) x COMP_SIZ / 8, deplacements
+	--| numeriques de l'info (DESC_FST / DESC_LST, disposition d'un patron).
+        NB_DIM	:constant INTEGER	:= NB_DIMENSIONS_TYPE;
+      begin
+	PUT_LINE( "VAR " & VC_STR & "__isrc, Q" );
+	PUT_LINE( "VAR " & VC_STR & "__ilen, Q" );
+	EXPRESSIONS.CODE_ARRAY_OPERAND( INIT_EXP, VC_STR & "__init", TYPE_SPEC );		-- @doublet source
+	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
+	PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
+	PUT_LINE( tab & "LA , 8" );
+	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__u" );			-- __u := info de la valeur
+	PUT_LINE( tab & "LID " & LVL_STR & ", " & VC_STR & "__u, 4" );			-- COMP_SIZ (bits)
+	PUT_LINE( tab & "LI" & tab & '8' );
+	PUT_LINE( tab & "DIV" );
+	for  K in 1 .. NB_DIM  loop
+	  PUT_LINE( tab & "LID " & LVL_STR & ", " & VC_STR & "__u," & INTEGER'IMAGE( CODI.DESC_LST( K, NB_DIM ) ) );
+	  PUT_LINE( tab & "LID " & LVL_STR & ", " & VC_STR & "__u," & INTEGER'IMAGE( CODI.DESC_FST( K, NB_DIM ) ) );
+	  PUT_LINE( tab & "SUB" );
+	  PUT_LINE( tab & "INC" );
+	  PUT_LINE( tab & "CLAMP0" );
+	  PUT_LINE( tab & "MUL" );
+	end loop;
+	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__ilen" );
+	PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "__ilen" );
+	PUT_LINE( tab & "CO_VAR" );
+	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "_disp" );
+	PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "_disp" );			-- @DST
+	PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "__ilen" );			-- LEN
+	PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
+	PUT_LINE( tab & "LA" );								-- @SRC = data_ptr du doublet
+	PUT_LINE( tab & "BLKMOV" );
+      end	INIT_NON_CONTRAINTE_PAR_DOUBLET;
+	-------------------------------
+
 		------------------------------
       procedure	UNCONSTRAINED_AGGREGATE_OBJECT	( AGG :TREE )
       is		------------------------------
@@ -854,9 +910,9 @@ is
 	raise PROGRAM_ERROR;
         end if;
 
-        if  SEEN_NAMED  and then  not ALL_CHOICES_STATIC  then
-	PUT_LINE( "; COMPILE_ARRAY_VAR : agregat non contraint a choix non statiques" );
-	raise PROGRAM_ERROR;
+        if  SEEN_NAMED  and then  not ALL_CHOICES_STATIC  then			--| lot 62 : choix NON statiques (c36304a) :
+	INIT_NON_CONTRAINTE_PAR_DOUBLET( AGG );					--| bornes evaluees par l'agregat operande
+	return;									--| (doublet, CHOIX_EVALUE du lot 36)
         end if;
 
         if  SEEN_POSITIONAL  and then  NB_ELEMENTS = 0  then
@@ -1082,7 +1138,9 @@ is
 
 
 	  elsif  INIT_EXP.TY = DN_AGGREGATE  then
-	    if  TYPE_SPEC.TY = DN_ARRAY  then								-- objet NON contraint : bornes déduites
+	    if  TYPE_SPEC.TY = DN_ARRAY  and then  NB_DIMENSIONS_TYPE > 1  then			--| lot 62 : agregat MULTIDIMENSIONNEL
+	      INIT_NON_CONTRAINTE_PAR_DOUBLET( INIT_EXP );							--| (c36174a, c36304a) : doublet (lot 35)
+	    elsif  TYPE_SPEC.TY = DN_ARRAY  then								-- objet NON contraint : bornes déduites
 	      UNCONSTRAINED_AGGREGATE_OBJECT( INIT_EXP );							-- nouveau, ci-dessous
 
 	    else
@@ -1262,17 +1320,19 @@ is
 	  -- preuve CONV_DER1 v1 du 30/07) -- le bilan prescrivait cette forme
 	  -- au temoin, il precedait la preuve.
 	    if  TYPE_SPEC.TY = DN_ARRAY  then
-	      CODI.TROU( "COMPILE_ARRAY_VAR init NON CONTRAINTE par objet entier (remede : modele tranche, commit 6)", INIT_EXP );
+			--| Lot 62 (LRM 3.6.1) : X : ARR := Y, ou ARR (Z), ARR NON contraint.
+	      INIT_NON_CONTRAINTE_PAR_DOUBLET( INIT_EXP );
+	    else
+	      COVAR_ALLOCATE;
+	      PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "_disp" );					-- @DST
+	      PUT( tab & "LD" & tab & IMAGE( TYPE_LEVEL ) & ", " );						-- LEN en octets : SIZ destination / 8
+	      PUT_TYPE_INFO_PREFIX;
+	      PUT_LINE( ".SIZ__" );
+	      PUT_LINE( tab & "LI" & tab & '8' );
+	      PUT_LINE( tab & "DIV" );
+	      EXPRESSIONS.CODE_COMPOSITE_DATA_ADDRESS( INIT_EXP );						-- @SRC (@doublet -> La par la regle)
+	      PUT_LINE( tab & "BLKMOV" );
 	    end if;
-	    COVAR_ALLOCATE;
-	    PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "_disp" );					-- @DST
-	    PUT( tab & "LD" & tab & IMAGE( TYPE_LEVEL ) & ", " );						-- LEN en octets : SIZ destination / 8
-	    PUT_TYPE_INFO_PREFIX;
-	    PUT_LINE( ".SIZ__" );
-	    PUT_LINE( tab & "LI" & tab & '8' );
-	    PUT_LINE( tab & "DIV" );
-	    EXPRESSIONS.CODE_COMPOSITE_DATA_ADDRESS( INIT_EXP );						-- @SRC (@doublet -> La par la regle)
-	    PUT_LINE( tab & "BLKMOV" );
 
 	  else
 	    CODI.TROU( "COMPILE_ARRAY_VAR forme d'initialisation", INIT_EXP );				--| vague 5 : ni allocation ni init emises ;
@@ -1842,12 +1902,14 @@ is
 			--| Reclassement n 3 (recensement auto-compilation, 28/07) :
 			--| le noeud couvre DEUX clauses, sorts distincts.
       if  D( AS_EXP, NAMED_REP ).TY = DN_AGGREGATE  then
-			--| for T use (...) : representation d'ENUMERATION.  Les
-			--| VALEURS sont pliees (SM_REP partout) mais la machinerie
-			--| ORDINALE ne l'est pas ('POS/'VAL identite, 'SUCC/'PRED
-			--| par INC/DEC, indexation par la valeur) : rep /= pos
-			--| donnerait du code faux.  Reste TROU -- dossier n 117-bis.
-        CODI.TROU( "rep-clause d'ENUMERATION (machinerie ordinale non auditee, n 117-bis)", NAMED_REP );
+			--| for T use (...) : representation d'ENUMERATION.  Lot 60,
+			--| modele des POSITIONS (note conception_representation_enumeration) :
+			--| la valeur d'un enumere est sa position partout dans le code
+			--| genere ('POS/'VAL identite, 'SUCC/'PRED par INC/DEC,
+			--| indexation, CASE, 'IMAGE), comme les valeurs statiques du
+			--| frontal (SM_VALUE = SM_POS).  Les codes (SM_REP) ne servent
+			--| qu'a une conversion non controlee, non traitee (limite connue).
+        null;											--| INTENTIONNEL (cf. ci-dessus)
       else
 			--| INTENTIONNEL : clause de LONGUEUR (for T'SIZE/'SMALL/... use N),
 			--| pliee par le FRONT-END -- CD_IMPL_SIZE porte la taille (les
@@ -2924,7 +2986,7 @@ is
   procedure		CODE_BORNE_SOUS_TYPE	( T :TREE; IS_LAST :BOOLEAN )
   is			--------------------
 	-- Option B : empile FIRST ou LAST d'un sous-type discret (litteral
-	-- d'enumeration DEFINISSANT : SM_REP, regle de STATIC_BOUND_VALUE).
+	-- d'enumeration DEFINISSANT : SM_POS, regle de STATIC_BOUND_VALUE, lot 60).
     FT		: TREE	:= CODI.FULL_TYPE_VIEW( T );
     RNG		: TREE;
     E		: TREE;
@@ -2936,7 +2998,7 @@ is
     if  RNG.TY = DN_RANGE  then
       if  IS_LAST  then  E := D( AS_EXP2, RNG );  else  E := D( AS_EXP1, RNG );  end if;
       if  E.TY = DN_ENUMERATION_ID  or else  E.TY = DN_CHARACTER_ID  then
-        PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_REP, E ) ) );
+        PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, E ) ) );
       else
         EXPRESSIONS.CODE_EXP( E );
       end if;

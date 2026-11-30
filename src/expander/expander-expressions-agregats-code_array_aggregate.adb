@@ -742,7 +742,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       if  IDX_RANGE.TY = DN_RANGE  then
         if  IS_LAST  then  B := D( AS_EXP2, IDX_RANGE );  else  B := D( AS_EXP1, IDX_RANGE );  end if;
         if  B.TY = DN_ENUMERATION_ID  or else  B.TY = DN_CHARACTER_ID  then
-	PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_REP, B ) ) );
+	PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, B ) ) );
         else
 	CODE_EXP( B );
         end if;

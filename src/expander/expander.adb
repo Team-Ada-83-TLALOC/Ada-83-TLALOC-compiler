@@ -331,6 +331,8 @@ is
     procedure CODE_VALEUR_DISCRIMINANT		( C, ACCES, DISCR_ID, EXP :TREE );				--| valeur elaboree (ou expression statique)
     procedure CODE_AFFECTATION_EN_TETE		( DST_ALL, SRC_EXP :TREE );					--| Q1b : X.all := V, X acces a tableau non contraint
     procedure CODE_COPIE_TABLEAU		( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING );			--| LRM 5.2.1 : controle des longueurs, glissement, copie
+    procedure CODE_INFO_COMPOSANT		( E :TREE;  ANON :STRING );					--| lot 58 : pile -> @info elaboree d'un composant tableau
+    function  INFO_COMPOSANT_DISPONIBLE	( E :TREE )			return BOOLEAN;			--| lot 58 : CODE_INFO_COMPOSANT sans refus
     procedure CODE_ARRAY_OPERAND		( E :TREE; ANON :STRING; CONTEXT_TYPE :TREE;
 					  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );			--| LRM 4.3.2 : CONTEXT_TYPE contraint fournit les bornes
     procedure CONTROLE_CONVERSION_TABLEAU	( SRC_EXP, SRC_TYPE, TARGET_TYPE :TREE;

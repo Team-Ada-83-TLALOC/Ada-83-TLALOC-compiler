@@ -121,6 +121,8 @@ is
     procedure CODE_DOUBLET_DYNAMIQUE	( SELECTED : TREE; ANON : STRING );
     procedure CODE_COPIE_RECORD_DYNAMIQUE	( SRC_EXP : TREE; REC_TYPE : TREE );
     procedure CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING );
+    procedure CODE_INFO_COMPOSANT	( E :TREE;  ANON :STRING );
+    function  INFO_COMPOSANT_DISPONIBLE	( E :TREE )	return BOOLEAN;
     procedure CODE_AFFECTATION_EN_TETE	( DST_ALL, SRC_EXP :TREE );
 
   end	COMPOSITES;
@@ -318,6 +320,20 @@ is
   begin
     COMPOSITES.CODE_COPIE_TABLEAU( SRC_EXP, ARR, DST_D, DST_I );
   end	CODE_COPIE_TABLEAU;
+
+			-------------------
+  procedure		CODE_INFO_COMPOSANT	( E :TREE;  ANON :STRING )
+  is			-------------------
+  begin
+    COMPOSITES.CODE_INFO_COMPOSANT( E, ANON );
+  end	CODE_INFO_COMPOSANT;
+
+			-------------------------
+  function		INFO_COMPOSANT_DISPONIBLE	( E :TREE )	return BOOLEAN
+  is			-------------------------
+  begin
+    return  COMPOSITES.INFO_COMPOSANT_DISPONIBLE( E );
+  end	INFO_COMPOSANT_DISPONIBLE;
 
 			------------------------
   procedure		CODE_AFFECTATION_EN_TETE	( DST_ALL, SRC_EXP :TREE )
@@ -725,7 +741,7 @@ is
 		& INTEGER'IMAGE( DI( CD_LEVEL, ITERATION_ID ) ) & ',' & tab & ITERATION_ID_VARSTR );
       end;
 
-    when DN_ENUMERATION_ID | DN_CHARACTER_ID	=> PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_REP, DEFN ) ) );
+    when DN_ENUMERATION_ID | DN_CHARACTER_ID	=> PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, DEFN ) ) );
 
     when DN_IN_ID | DN_IN_OUT_ID		=>
       if  not CODI.IN_GENERIC_BODY  then
@@ -948,6 +964,30 @@ is
     SLICE_COMP_TYPE		: TREE;
     COMP_SIZE		: INTEGER;
 
+		----------------
+    function	OBJET_DU_PREFIXE	return TREE					--| lot 59 : objet designe par un nom simple
+    is		----------------					--| ou par un nom etendu (P.V), sinon vide
+    begin
+      if  NAME.TY = DN_USED_OBJECT_ID  then
+        return  D( SM_DEFN, NAME );
+      elsif  NAME.TY = DN_SELECTED
+        and then  ( D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ).TY = DN_VARIABLE_ID
+		  or else  D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ).TY = DN_CONSTANT_ID )
+      then
+        return  D( SM_DEFN, D( AS_DESIGNATOR, NAME ) );
+      end if;
+      return  TREE_VOID;
+    end	OBJET_DU_PREFIXE;
+	----------------
+
+		------------------
+    function	NOM_ETENDU_D_OBJET	return BOOLEAN
+    is		------------------
+    begin
+      return  NAME.TY = DN_SELECTED  and then  OBJET_DU_PREFIXE /= TREE_VOID;
+    end	NOM_ETENDU_D_OBJET;
+	------------------
+
   begin
     -- Une tranche d'un tableau contraint a souvent pour SM_EXP_TYPE un
     -- DN_CONSTRAINED_ARRAY. Le type composant est alors porte par le
@@ -1007,7 +1047,33 @@ is
         PUT_LINE( tab & "ADD" );
       end;
 
-    elsif  NAME.TY = DN_SELECTED  then
+    elsif  TABLEAU_DESIGNE( D( SM_EXP_TYPE, NAME ) ) /= TREE_VOID
+	and then  TABLEAU_DESIGNE( D( SM_EXP_TYPE, NAME ) ).TY = DN_CONSTRAINED_ARRAY  then
+			--| Lot 59 : dereference IMPLICITE d'un acces a tableau CONTRAINT (P (L .. H), F (X) (L .. H),
+			--| F rendant un acces ; c41203a) : pas d'en-tete (Q1b ne vaut que pour le non contraint),
+			--| valeur d'acces = @donnees ; FST(prefixe) par les sous-types d'indice du designe, comme
+			--| la branche DN_ALL ci-dessous.  Acces null : CONSTRAINT_ERROR (LRM 4.1).
+      declare
+        ARR	: TREE		:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, NAME ) );
+        IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, ARR ) );
+        IDX	: TREE;
+      begin
+        CODE_EXP( NAME );									-- @donnees du designe
+        if  CODI.CHECKS_ENABLED  then
+	  PUT_LINE( tab & "DUP" );
+	  PUT_LINE( tab & "LI" & tab & "0" );
+	  PUT_LINE( tab & "CEQ" );
+	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end if;
+        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );								-- FIRST(tranche)
+        POP( IDX_S, IDX );
+        CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );				-- FIRST(prefixe)
+        PUT_LINE( tab & "SUB" );
+        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        PUT_LINE( tab & "MUL" );
+        PUT_LINE( tab & "ADD" );
+      end;
+    elsif  NAME.TY = DN_SELECTED  and then  not NOM_ETENDU_D_OBJET  then
       CODE_SELECTED( NAME );							-- @data de la BASE du composant
 
       declare
@@ -1049,9 +1115,9 @@ is
         end if;
       end;
 
-    elsif  NAME.TY = DN_USED_OBJECT_ID  then
-      declare
-        DEFN		: TREE		:= D( SM_DEFN, NAME );
+    elsif  NAME.TY = DN_USED_OBJECT_ID  or else  NOM_ETENDU_D_OBJET  then				--| lot 59 : P.V (L .. H), nom etendu d'un
+      declare										--| objet (c41203a) : comme le nom simple
+        DEFN		: TREE		:= OBJET_DU_PREFIXE;
         DEFN_LVL		: INTEGER		:= DI( CD_LEVEL, DEFN );
         DEFN_STR		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );
         PREFIX_ARRAY_TYPE	: TREE		:= D( SM_EXP_TYPE, NAME );
@@ -1152,10 +1218,33 @@ is
         PUT_LINE( tab & "ADD" );
       end;
 
+    elsif  NAME.TY = DN_FUNCTION_CALL  or else  NAME.TY = DN_SLICE  then
+			--| Lot 59 : prefixe appel de fonction F (X) (L .. H) ou tranche T (A .. B) (L .. H).
+			--| Le prefixe est une VALEUR tableau a une dimension : son @doublet (regle n 112)
+			--| donne @donnees en [+0] et l'info des bornes de l'objet en [+8], FST en [info+8]
+			--| (disposition d'un patron 1-dim, comme CODE_COPIE_TABLEAU).  Pas de re-evaluation.
+      declare
+        PFX	:constant STRING	:= "__SLP" & NEW_LABEL;
+        LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      begin
+        PUT_LINE( "VAR " & PFX & ", Q" );
+        CODE_ARRAY_OPERAND( NAME, PFX & "_op", FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) ) );		-- @doublet du prefixe
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "SA" & tab & LVL & ", " & PFX );
+        PUT_LINE( tab & "LA" & tab & "-1, 0" );								-- @donnees du prefixe
+        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );								-- FIRST(tranche)
+        PUT_LINE( tab & "LA" & tab & LVL & ", " & PFX );
+        PUT_LINE( tab & "LA" & tab & "-1, 8" );								-- @info du prefixe
+        PUT_LINE( tab & "LD" & tab & ", 8" );								-- FIRST(prefixe)
+        PUT_LINE( tab & "SUB" );
+        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        PUT_LINE( tab & "MUL" );
+        PUT_LINE( tab & "ADD" );
+      end;
+
     else
       TROU( "CODE_SLICE forme de nom", NAME );								--| vague 5 : adresse de base absente ;
-												--| reste : prefixe tranche-de-tranche, appel,
-												--| .all vers designe NON contraint (Q1b)
+												--| reste : .all vers designe NON contraint (Q1b)
     end if;
 
     if  IS_DESTINATION  then										-- Taille pour un BLKMOV

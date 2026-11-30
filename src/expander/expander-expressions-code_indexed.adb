@@ -15,6 +15,22 @@ separate ( EXPANDER.EXPRESSIONS )
 											--| @descripteur dans la variable __DESC<n>
     DESC_N	: NATURAL		:= 1;						--| lot 55 : dimensions de ce composant
 
+		--------------------
+    function	DESIGNE_CONTRAINT_1D	return BOOLEAN				--| lot 59 : NAME rend un acces a un
+    is		--------------------					--| tableau contraint a une dimension
+      ARR	: TREE	:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, NAME ) );
+      IDX_S	: SEQ_TYPE;
+      IDX	: TREE;
+    begin
+      if  ARR = TREE_VOID  or else  ARR.TY /= DN_CONSTRAINED_ARRAY  then
+        return  FALSE;
+      end if;
+      IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, ARR ) );
+      POP( IDX_S, IDX );
+      return  IS_EMPTY( IDX_S );
+    end	DESIGNE_CONTRAINT_1D;
+	--------------------
+
   begin
     if  PREFIXE_ACCES_TABLEAU( NAME ) /= TREE_VOID  then					--| Q1b : X(I), X.all(I), F(Y)(I) ...
       declare										--| bornes et pas lus dans l'en-tete
@@ -57,6 +73,89 @@ separate ( EXPANDER.EXPRESSIONS )
 	PUT_LINE( tab & "MUL" );
 	PUT_LINE( tab & "ADD" );
         end loop;
+      end;
+      return;
+    end if;
+
+    if  NAME.TY = DN_FUNCTION_CALL							--| lot 59 : F (X) (I), F rendant un acces
+      and then  DESIGNE_CONTRAINT_1D							--| a tableau CONTRAINT a une dimension
+    then										--| (c41103a) : dereference implicite,
+											--| valeur d'acces = @donnees, bornes
+											--| du designe (regle C2)
+      declare
+        ARR	: TREE		:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, NAME ) );
+        IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, ARR ) );
+        IDX	: TREE;
+        EXP_S	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );
+        EXP	: TREE;
+        COMP_BITS	: INTEGER	:= COMP_SIZE_BITS( FULL_TYPE_VIEW( D( SM_COMP_TYPE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, ARR ) ) ) ) );
+      begin
+        POP( IDX_S, IDX );
+        POP( EXP_S, EXP );
+        CODE_EXP( NAME );									-- @donnees du designe
+        if  CODI.CHECKS_ENABLED  then							-- LRM 4.1 : acces null
+	PUT_LINE( tab & "DUP" );
+	PUT_LINE( tab & "LI" & tab & "0" );
+	PUT_LINE( tab & "CEQ" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end if;
+        CODE_EXP( EXP );
+        if  CODI.CHECKS_ENABLED  then							-- LRM 4.1.1
+	PUT_LINE( tab & "DUP" );
+	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+	PUT_LINE( tab & "CLT" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	PUT_LINE( tab & "DUP" );
+	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => TRUE );
+	PUT_LINE( tab & "CGT" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end if;
+        CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+        PUT_LINE( tab & "SUB" );
+        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS / CODI.STORAGE_UNIT ) );
+        PUT_LINE( tab & "MUL" );
+        PUT_LINE( tab & "ADD" );
+      end;
+      return;
+    end if;
+
+    if  NAME.TY = DN_SLICE  then							--| lot 59 : H (2 .. 3) (2) (c41201d) : la
+      declare										--| tranche, une dimension, en doublet ; ses
+        PFX	:constant STRING	:= "__IXS" & NEW_LABEL;				--| bornes et la taille d'un composant sont
+        LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );			--| dans l'info (FST [+8], LST [+12],
+        EXP_S	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );			--| COMP_SIZ [+4], bits)
+        EXP	: TREE;
+
+        procedure  CHAMP	( OFS :STRING )	is
+        begin
+	PUT_LINE( tab & "LA" & tab & LVL & ", " & PFX );
+	PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	PUT_LINE( tab & "LD" & tab & ", " & OFS );
+        end	CHAMP;
+
+      begin
+        PUT_LINE( "VAR " & PFX & ", Q" );
+        CODE_ARRAY_OPERAND( NAME, PFX & "_op", FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) ) );	-- @doublet de la tranche
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "SA" & tab & LVL & ", " & PFX );
+        PUT_LINE( tab & "LA" & tab & "-1, 0" );							-- @donnees
+        POP( EXP_S, EXP );
+        CODE_EXP( EXP );
+        if  CODI.CHECKS_ENABLED  then							-- LRM 4.1.1
+	PUT_LINE( tab & "DUP" );  CHAMP( "8" );
+	PUT_LINE( tab & "CLT" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	PUT_LINE( tab & "DUP" );  CHAMP( "12" );
+	PUT_LINE( tab & "CGT" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end if;
+        CHAMP( "8" );
+        PUT_LINE( tab & "SUB" );
+        CHAMP( "4" );
+        PUT_LINE( tab & "LI" & tab & "3" );
+        PUT_LINE( tab & "SAR" );								-- bits -> octets
+        PUT_LINE( tab & "MUL" );
+        PUT_LINE( tab & "ADD" );
       end;
       return;
     end if;

@@ -1105,7 +1105,8 @@ is
 		    PUT_LINE( TYPE_INFO_STR( PREFIX_TS ) & "._FST_" & IMAGE( DIM ) );
 		  end if;
 
-		elsif  PREFIX_TS.TY = DN_INTEGER  or else  PREFIX_TS.TY = DN_ENUMERATION  then	--| entier ou enumere DERIVE a contrainte dynamique
+		elsif  PREFIX_TS.TY = DN_INTEGER  or else  PREFIX_TS.TY = DN_ENUMERATION		--| entier ou enumere DERIVE a contrainte dynamique
+		  or else  PREFIX_TS.TY = DN_FIXED  or else  PREFIX_TS.TY = DN_FLOAT  then		--| lot 61 : fixe ou flottant derive (borne reelle)
 		  CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID=> PREFIX_DEFN, TYPE_SPEC=> PREFIX_TS,	--| (TYPE I IS NEW INTEGER RANGE F (2) .. 9) :
 						  IS_LAST=> IS_LAST );				--| patron _I.FST / _I.LST
 
@@ -1146,10 +1147,9 @@ is
 	TS := D( SM_BASE_TYPE, TS );
         end loop;
 
-        if      TS /= TREE_VOID
-	and then  TS.TY = DN_ENUMERATION
+        if      TS /= TREE_VOID								--| lot 61 : CHARACTER aussi ('A' entre
+	and then  TS.TY = DN_ENUMERATION						--| apostrophes, NUL... : table sans '_')
 	and then  D( XD_SOURCE_NAME, TS ) /= TREE_VOID
-	and then  PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TS ) ) ) /= "CHARACTER"
         then
         -- ENUMERE : primitive Ada cachee ENUM_IMAGE( REP, IMAGES ).
         -- REP est deja empile par l'appelant (convention fonction-tableau :
@@ -1251,6 +1251,15 @@ is
 	    RNG	: TREE;
 	    LO, HI_B	: INTEGER;
 	    LEN	: INTEGER;
+
+	    function	VALEUR_ENTIERE	( E :TREE )	return BOOLEAN		--| lot 59 : SM_VALUE entier pose (statique)
+	    is
+	      VAL	: TREE	:= D( SM_VALUE, E );
+	    begin
+	      return  VAL /= TREE_VOID
+		and then  ( ( VAL.PT = HI  and then  VAL.NOTY = DN_NUM_VAL )  or else  VAL.TY = DN_NUM_VAL );
+	    end	VALEUR_ENTIERE;
+
 	  begin
 	    if  DIM_EXP /= TREE_VOID  then
 	      NUM_DIM := DI( SM_VALUE, DIM_EXP );
@@ -1259,6 +1268,15 @@ is
 	      POP( IDX_S, IDX_TYPE );
 	    end loop;
 	    RNG	:= D( SM_RANGE, IDX_TYPE );
+	    if  RNG.TY /= DN_RANGE
+	      or else  not VALEUR_ENTIERE( D( AS_EXP1, RNG ) )
+	      or else  not VALEUR_ENTIERE( D( AS_EXP2, RNG ) )
+	    then								--| lot 59 : sous-type d'indice DYNAMIQUE
+	      CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );		--| (SNI : -N .. N, c34005a, c36204a) :
+	      CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );		--| longueur calculee par la regle C2
+	      PUT_LINE( tab & "SUB" );  PUT_LINE( tab & "INC" );  PUT_LINE( tab & "CLAMP0" );
+	      return;
+	    end if;
 	    LO	:= DI( SM_VALUE, D( AS_EXP1, RNG ) );
 	    HI_B  := DI( SM_VALUE, D( AS_EXP2, RNG ) );
 	    LEN	:= HI_B - LO + 1;
@@ -1331,22 +1349,29 @@ is
 
       declare
         ARRAY_LVL		: INTEGER		:= DI( CD_LEVEL, PREFIX_DEFN );
-        PREFIX_TYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, PREFIX_TYPE ) ) );
         DIM_EXP		: TREE		:= D( AS_EXP, ATTRIBUTE );
         NUM_DIM		: INTEGER		:= 1;
-     begin
-        if  DIM_EXP /= TREE_VOID  then
-	NUM_DIM := DI( SM_VALUE, DIM_EXP );
+        NB_DIM		: INTEGER		:= 0;						--| lot 60 : deplacements NUMERIQUES dans
+        IDX_S		: SEQ_TYPE;							--| l'info (disposition d'un patron,
+        IDX		: TREE;								--| DESC_FST / DESC_LST) : un objet de
+     begin										--| sous-type ANONYME n'a pas de _<nom>
+        if  DIM_EXP /= TREE_VOID  then							--| portant FST_k / LST_k (symbole
+	NUM_DIM := DI( SM_VALUE, DIM_EXP );						--| introuvable _T.LST_1)
         end if;
+        IDX_S := LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, FULL_TYPE_VIEW( PREFIX_TYPE ) ) ) ) );
+        while  not IS_EMPTY( IDX_S )  loop
+	POP( IDX_S, IDX );
+	NB_DIM := NB_DIM + 1;
+        end loop;
 
         if  PREFIX_DEFN.TY in CLASS_PARAM_NAME  then							-- On a juste l'adresse de la VAR disp
 
 	PUT_LINE( tab & "LVA" & tab & IMAGE( ARRAY_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
 	PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	PUT_LINE( tab & "LD" & tab & ", " & PREFIX_TYPE_STR & ".LST_" & IMAGE( NUM_DIM ) );			-- Offset LST_n
+	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_LST( NUM_DIM, NB_DIM ) ) );		-- Offset LST_n
 	PUT_LINE( tab & "LVA" & tab & IMAGE( ARRAY_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
 	PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	PUT_LINE( tab & "LD" & tab & ", " & PREFIX_TYPE_STR & ".FST_" & IMAGE( NUM_DIM ) );			-- Offset FST_n
+	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_FST( NUM_DIM, NB_DIM ) ) );		-- Offset FST_n
 	PUT_LINE( tab & "SUB" );
 	PUT_LINE( tab & "INC" );
 	PUT_LINE( tab & "CLAMP0" );
@@ -1354,15 +1379,13 @@ is
         else
 	PUT( tab & "LID" & tab & IMAGE( ARRAY_LVL ) & ", " );
 	REGIONS_PATH( D( SM_DEFN, PREFIX_NAME ) );
-	PUT( CHN_PREFIX & "__u" & ", " );
-	REGIONS_PATH( D( XD_SOURCE_NAME, PREFIX_TYPE ) );
-	PUT_LINE( PREFIX_TYPE_STR & ".LST_" & IMAGE( NUM_DIM ) );
+	PUT( CHN_PREFIX & "__u" & "," );
+	PUT_LINE( INTEGER'IMAGE( CODI.DESC_LST( NUM_DIM, NB_DIM ) ) );
 
 	PUT( tab & "LID" & tab & IMAGE( ARRAY_LVL ) & ", " );
 	REGIONS_PATH( D( SM_DEFN, PREFIX_NAME ) );
-	PUT(  CHN_PREFIX & "__u" & ", " );
-	REGIONS_PATH( D( XD_SOURCE_NAME, PREFIX_TYPE ) );
-	PUT_LINE( PREFIX_TYPE_STR & ".FST_" & IMAGE( NUM_DIM ) );
+	PUT(  CHN_PREFIX & "__u" & "," );
+	PUT_LINE( INTEGER'IMAGE( CODI.DESC_FST( NUM_DIM, NB_DIM ) ) );
 
 	PUT_LINE( tab & "SUB" );
 	PUT_LINE( tab & "INC" );
@@ -1389,6 +1412,64 @@ is
       else
         TROU( "'SIZE prefixe non traite", PREFIX_DEFN );							--| vague 5 : TYPE_SPEC resterait indefini
       end if;
+
+      if  not IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  and then  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
+			--| Lot 59 (LRM 13.7.2) : T'SIZE d'un type tableau NON contraint, ou T'BASE'SIZE
+			--| d'un type tableau : nombre de bits du plus grand objet possible -- produit
+			--| des longueurs des sous-types d'indice, s'ils sont statiques, par la taille
+			--| d'un composant (c34005a : T'BASE'SIZE >= (LAST - FIRST + 1) * COMPONENT'SIZE ;
+			--| rendait la taille de T, ou -1 pour la base).  Indices non statiques, ou
+			--| produit trop grand : chemin historique ci-dessous.
+        declare
+	ARR	: TREE	:= FULL_TYPE_VIEW( TYPE_SPEC );
+	IDX_S	: SEQ_TYPE;
+	IDX	: TREE;
+	RNG	: TREE;
+	BITS	: INTEGER	:= 0;
+	LONG	: INTEGER;
+	STATIQUE	: BOOLEAN	:= TRUE;
+
+	function  ENTIER	( E :TREE )	return BOOLEAN	is
+	  VAL	: TREE	:= D( SM_VALUE, E );
+	begin
+	  return  VAL /= TREE_VOID  and then  VAL.PT = HI  and then  VAL.NOTY = DN_NUM_VAL;
+	end	ENTIER;
+
+        begin
+	if  PREFIX_HAS_BASE  and then  ARR.TY = DN_CONSTRAINED_ARRAY  then
+	  ARR := FULL_TYPE_VIEW( D( SM_BASE_TYPE, ARR ) );
+	end if;
+	if  ARR.TY = DN_ARRAY  then
+	  BITS := COMP_SIZE_BITS( D( SM_COMP_TYPE, ARR ) );
+	  IDX_S := LIST( D( SM_INDEX_S, ARR ) );
+	  while  STATIQUE  and then  not IS_EMPTY( IDX_S )  loop
+	    POP( IDX_S, IDX );
+	    if  IDX.TY = DN_INDEX  then
+	      RNG := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX ) ) );
+	    else
+	      RNG := D( SM_RANGE, IDX );
+	    end if;
+	    if  RNG = TREE_VOID  or else  RNG.TY /= DN_RANGE
+	      or else  not ENTIER( D( AS_EXP1, RNG ) )  or else  not ENTIER( D( AS_EXP2, RNG ) )
+	    then
+	      STATIQUE := FALSE;
+	    else
+	      LONG := DI( SM_VALUE, D( AS_EXP2, RNG ) ) - DI( SM_VALUE, D( AS_EXP1, RNG ) ) + 1;
+	      if  LONG < 0  then  LONG := 0;  end if;
+	      if  LONG > 0  and then  BITS > ( 2 ** 30 ) / LONG  then
+	        STATIQUE := FALSE;
+	      else
+	        BITS := BITS * LONG;
+	      end if;
+	    end if;
+	  end loop;
+	  if  STATIQUE  then
+	    PUT_LINE( tab & "LI" & tab & IMAGE( BITS ) );
+	    return;
+	  end if;
+	end if;
+        end;
+      end if;
 			---------
 			TYPE_SIZE:
       declare
@@ -1407,8 +1488,9 @@ is
 
 	PUT( tab & "LID" & tab );
 	PUT( INTEGER'IMAGE( DI( CD_LEVEL, TYPE_SPEC ) ) & ", " );
-	CODI.REGIONS_PATH( TYPE_NAME );
-	PUT_LINE( '_' & TYPE_STR & ".use__info" );
+	CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );				--| lot 62 : nom de la vue PLEINE --
+	PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TYPE_SPEC ) ) )		--| SUBTYPE C IS LP (prive) n'a pas de
+		& ".use__info" );								--| patron _C (c34006g, c34005s)
         end if;
 
       end		TYPE_SIZE;
@@ -1496,15 +1578,56 @@ is
         PUT_LINE( tab & "LA  " & LVL_STR & ", " & ARG_TMP );			-- re-empiler @doublet
         PUT_LINE( tab & "CALL" & tab & "STANDARD. ,INTEGER_VALUE_L6" );		-- ATTENTION a ceci : changer synchro avec STANDARD
 
+      elsif  TS /= TREE_VOID  and then  TS.TY = DN_ENUMERATION
+        and then  D( XD_SOURCE_NAME, TS ) /= TREE_VOID
+      then
+			--| Lot 61 : ENUMERE (CHARACTER et BOOLEAN compris) : primitive cachee
+			--| ENUM_VALUE( IMAGES, S ) -- la table de CODE_IMAGE parcourue en sens
+			--| inverse ; parametres empiles en ordre inverse (S, puis IMAGES).
+        PUT_LINE( "VAR" & tab & ARG_TMP & ", Q" );
+        PUT_LINE( tab & "SA  " & LVL_STR & ", " & ARG_TMP );			-- depiler @doublet chaine
+        PUT_LINE( tab & "LI" & tab & '0' );						-- lieu resultat
+        PUT_LINE( tab & "LA  " & LVL_STR & ", " & ARG_TMP );			-- S
+        PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );			-- IMAGES = use__info + 16
+        CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TS ) );
+        PUT_LINE( TYPE_INFO_STR( TS ) & ".use__info" );
+        PUT_LINE( tab & "LI" & tab & "16" );
+        PUT_LINE( tab & "ADD" );
+        PUT_LINE( tab & "CALL" & tab & "STANDARD. ,ENUM_VALUE_L9" );		-- ATTENTION a ceci : changer synchro avec STANDARD
+
       else
-        -- Enumere (tables de CODE_IMAGE a parcourir en inverse) et
-        -- prefixes non resolus : NON instruits -- pas de besoin corpus.
-        TROU( "CODE_ATTRIBUTE 'VALUE prefixe non entier" );
+        TROU( "CODE_ATTRIBUTE 'VALUE prefixe non discret" );			-- reels : 'VALUE n'existe pas (LRM 3.5.5)
       end if;
 
     end	CODE_VALUE;
 	----------
 
+
+		--------------
+    function	BORNE_STATIQUE	( E :TREE )	return BOOLEAN			--| lot 61 : SM_VALUE entier (petit) pose
+    is		--------------
+      V	: TREE	:= D( SM_VALUE, E );
+    begin
+      return  V /= TREE_VOID  and then  V.PT = HI  and then  V.NOTY = DN_NUM_VAL;
+    end	BORNE_STATIQUE;
+	--------------
+
+		---------------
+    function	LARGEUR_ENTIERE	( RNG :TREE )	return INTEGER			--| lot 61 : 'WIDTH d'un intervalle entier
+    is		---------------							--| statique (image : signe ou blanc)
+      LO	: INTEGER	:= DI( SM_VALUE, D( AS_EXP1, RNG ) );
+      HI	: INTEGER	:= DI( SM_VALUE, D( AS_EXP2, RNG ) );
+      W1	: INTEGER	:= INTEGER'IMAGE( LO )'LENGTH;
+      W2	: INTEGER	:= INTEGER'IMAGE( HI )'LENGTH;
+    begin
+      if  LO > HI  then
+        return  0;
+      elsif  W1 > W2  then
+        return  W1;
+      end if;
+      return  W2;
+    end	LARGEUR_ENTIERE;
+	---------------
 
 		----------
     procedure	CODE_WIDTH
@@ -1529,6 +1652,12 @@ is
         TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
       end if;
 
+      if  PREFIX_HAS_BASE  and then  not IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )		--| lot 61 : T'BASE'WIDTH porte sur le
+        and then  D( SM_BASE_TYPE, TYPE_SPEC ) /= TREE_VOID				--| type de base (c34001d)
+      then
+        TYPE_SPEC := D( SM_BASE_TYPE, TYPE_SPEC );
+      end if;
+
       if  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then
 	declare
 	  TYPE_NAME	: TREE := D( XD_SOURCE_NAME, TYPE_SPEC );
@@ -1545,6 +1674,7 @@ is
         case TYPE_SPEC.TY is
         when DN_INTEGER =>
 	declare
+	  RNG	: TREE	:= D( SM_RANGE, TYPE_SPEC );
 			----------------------
 	  function	SIGNED_WIDTH_FROM_SIZE	( BITS : INTEGER ) return INTEGER
 	  is		----------------------
@@ -1567,9 +1697,61 @@ is
 		----------------------
 
 	begin
-	  BITS := DI( CD_IMPL_SIZE, TYPE_SPEC );
-	  PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( SIGNED_WIDTH_FROM_SIZE( BITS ) ) );
+	  if  RNG /= TREE_VOID  and then  RNG.TY = DN_RANGE
+	    and then  BORNE_STATIQUE( D( AS_EXP1, RNG ) )  and then  BORNE_STATIQUE( D( AS_EXP2, RNG ) )
+	  then									--| lot 61 (LRM 3.5.5) : plus longue image des
+	    PUT_LINE( tab & "LI" & tab						--| valeurs du SOUS-TYPE (1 .. 10 -> 3),
+		    & INTEGER'IMAGE( LARGEUR_ENTIERE( RNG ) ) );			--| 0 pour un intervalle nul
+	  else
+	    BITS := DI( CD_IMPL_SIZE, TYPE_SPEC );				-- bornes dynamiques : approximation par
+	    PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( SIGNED_WIDTH_FROM_SIZE( BITS ) ) );	-- la taille (comportement d'origine)
+	  end if;
 	end;
+
+        when DN_ENUMERATION =>							--| lot 61 (LRM 3.5.5) : plus longue image
+	declare									--| des litteraux du sous-type (positions
+	  BASE	: TREE		:= D( SM_BASE_TYPE, TYPE_SPEC );		--| FST .. LST) ; caractere : 'A' (3) ;
+	  LITS	: SEQ_TYPE	:= LIST( D( SM_LITERAL_S, BASE ) );		--| non graphique de STANDARD : _nul -> NUL
+	  LIT	: TREE;
+	  RNG	: TREE		:= D( SM_RANGE, TYPE_SPEC );
+	  LO	: INTEGER		:= INTEGER'FIRST;
+	  HI	: INTEGER		:= INTEGER'LAST;
+	  W	: INTEGER		:= 0;
+	begin
+	  if  RNG /= TREE_VOID  and then  RNG.TY = DN_RANGE  then
+	    if  not BORNE_STATIQUE( D( AS_EXP1, RNG ) )  or else  not BORNE_STATIQUE( D( AS_EXP2, RNG ) )  then
+			--| bornes DYNAMIQUES (TYPE T IS NEW P RANGE IDENT (A) .. B, c34001a ;
+			--| sous-types de BOOLEAN, c35508a) : primitive ENUM_WIDTH sur la table,
+			--| bornes elaborees du patron du sous-type ; ordre inverse des parametres.
+	      PUT_LINE( tab & "LI" & tab & '0' );						-- lieu resultat
+	      CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID => PREFIX_DEFN, TYPE_SPEC => TYPE_SPEC, IS_LAST => TRUE );
+	      CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID => PREFIX_DEFN, TYPE_SPEC => TYPE_SPEC, IS_LAST => FALSE );
+	      PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, BASE ) ) & ", " );				-- IMAGES = use__info + 16
+	      CODI.REGIONS_PATH( D( XD_SOURCE_NAME, BASE ) );
+	      PUT_LINE( TYPE_INFO_STR( BASE ) & ".use__info" );
+	      PUT_LINE( tab & "LI" & tab & "16" );
+	      PUT_LINE( tab & "ADD" );
+	      PUT_LINE( tab & "CALL" & tab & "STANDARD. ,ENUM_WIDTH_L10" );			-- ATTENTION : synchro avec STANDARD
+	      return;
+	    end if;
+	    LO := DI( SM_VALUE, D( AS_EXP1, RNG ) );
+	    HI := DI( SM_VALUE, D( AS_EXP2, RNG ) );
+	  end if;
+	  while  not IS_EMPTY( LITS )  loop
+	    POP( LITS, LIT );
+	    if  DI( SM_POS, LIT ) >= LO  and then  DI( SM_POS, LIT ) <= HI  then
+	      declare
+	        NOM	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, LIT ) );
+	        LG	: INTEGER		:= NOM'LENGTH;
+	      begin
+	        if  LG > 1  and then  NOM( NOM'FIRST ) = '_'  then  LG := LG - 1;  end if;
+	        if  LG > W  then  W := LG;  end if;
+	      end;
+	    end if;
+	  end loop;
+	  PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( W ) );
+	end;
+
         when others =>
 	  TROU( "CODE_WIDTH type non traite", TYPE_SPEC );						--| vague 2 (cat. D) : LI 0 mentait, conserve
 	  PUT_LINE( tab & "LI" & tab & "0" );								--| apres TROU pour l'equilibre en RECENSEMENT
@@ -1579,6 +1761,77 @@ is
     end	CODE_WIDTH;
 	----------
 
+
+		------------------
+    procedure	CODE_BIT_ATTRIBUTE	( QUOI :CHARACTER )
+    is		------------------
+		--| Lot 62 (LRM 13.7.2) : R.C'POSITION (octets depuis le debut du record),
+		--| R.C'FIRST_BIT, R.C'LAST_BIT (bits depuis cet octet).  Composant d'une
+		--| clause de representation : valeurs de la clause (GET_COMPONENT_REP) ;
+		--| sinon composant aligne sur l'octet : POSITION = deplacement STATOFS du
+		--| composant (le symbole de CODE_SELECTED), FIRST_BIT = 0, LAST_BIT =
+		--| C'SIZE - 1.  Composant dynamique (option B) : refus bruyant.
+      CID		: TREE	:= D( SM_DEFN, D( AS_DESIGNATOR, RAW_PREFIX ) );
+      OCTET, PREMIER, DERNIER, LARGEUR	: INTEGER;
+    begin
+      if  REPRESENTED_ITEMS.HAS_COMPONENT_REP( CID )  then
+        REPRESENTED_ITEMS.GET_COMPONENT_REP( CID, OCTET, PREMIER, DERNIER, LARGEUR );
+        case  QUOI  is
+        when  'P'	=> PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( OCTET ) );
+        when  'F'	=> PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( PREMIER ) );
+        when  others	=> PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( DERNIER ) );
+        end case;
+
+      elsif  CODI.EST_SELECTION_DYNAMIQUE( RAW_PREFIX )  then
+        TROU( "CODE_BIT_ATTRIBUTE composant dynamique (option B)", CID );
+
+      else
+        case  QUOI  is
+        when  'P'	=> PUT( tab & "LI" & tab );
+		   REGIONS_PATH( CID );
+		   PUT_LINE( PRINT_NAME( D( LX_SYMREP, CID ) ) );
+        when  'F'	=> PUT_LINE( tab & "LI" & tab & "0" );
+        when  others	=> CODE_SIZE;							-- C'SIZE - 1 : coherent avec
+		   PUT_LINE( tab & "DEC" );						-- l'attribut 'SIZE du composant
+        end case;
+      end if;
+    end	CODE_BIT_ATTRIBUTE;
+	------------------
+
+		-----------------
+    procedure	CODE_STORAGE_SIZE
+    is		-----------------
+		--| Lot 62 (LRM 13.2, 13.7.2) : T'STORAGE_SIZE d'un type d'ACCES : valeur
+		--| de la clause FOR T'STORAGE_SIZE USE E (SM_STORAGE_SIZE, posee par le
+		--| frontal sur le type, ou sur un ancetre pour un type derive), sinon 0
+		--| (tas commun, aucune reserve propre a la collection).  E est evaluee a
+		--| l'emploi (regle C2).  Type tache : hors champ (tasking).
+      PREFIX_DEFN	: TREE	:= DEFN_OU_VIDE( PREFIX_NAME );
+      TS		: TREE	:= TREE_VOID;
+      PRECEDENT	: TREE	:= TREE_VOID;
+    begin
+      if  PREFIX_DEFN /= TREE_VOID  and then  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
+        TS := FULL_TYPE_VIEW( D( SM_TYPE_SPEC, PREFIX_DEFN ) );
+      end if;
+      if  TS = TREE_VOID  or else  TS.TY = DN_TASK_SPEC  then
+        TROU( "CODE_ATTRIBUTE 'STORAGE_SIZE (tache ou prefixe non traite)" );
+      end if;
+
+      while  TS /= TREE_VOID  and then  TS /= PRECEDENT  loop
+        if  TS.TY = DN_ACCESS  and then  D( SM_STORAGE_SIZE, TS ) /= TREE_VOID  then
+	CODE_EXP( D( SM_STORAGE_SIZE, TS ) );
+	return;
+        end if;
+        PRECEDENT := TS;
+        if  D( SM_BASE_TYPE, TS ) /= TREE_VOID  and then  D( SM_BASE_TYPE, TS ) /= TS  then
+	TS := FULL_TYPE_VIEW( D( SM_BASE_TYPE, TS ) );
+        elsif  TS.TY = DN_ACCESS  and then  D( SM_DERIVED, TS ) /= TREE_VOID  then
+	TS := FULL_TYPE_VIEW( D( SM_DERIVED, TS ) );
+        end if;
+      end loop;
+      PUT_LINE( tab & "LI" & tab & "0" );								-- pas de clause
+    end	CODE_STORAGE_SIZE;
+	-----------------
 
 		------------------------------
     procedure	CODE_FUNCTION_PREFIX_ATTRIBUTE
@@ -1715,7 +1968,8 @@ is
       end if;
 
     when  'F' =>
-      if  CHN_ATTR( 2 ) = 'I'  then									-- FIRST
+      if  CHN_ATTR = "FIRST_BIT"  then CODE_BIT_ATTRIBUTE( 'F' );						--| lot 62 : FIRST_BIT (prenait FIRST)
+      elsif  CHN_ATTR( 2 ) = 'I'  then									-- FIRST
         CODE_FIRST_LAST( IS_LAST => FALSE );
       else CODE_FOLDED_ATTRIBUTE;									-- FORE
       end if;
@@ -1731,7 +1985,7 @@ is
       elsif  CHN_ATTR( 2 .. 3 ) = "AS"  then
         if  CHN_ATTR'LENGTH = 4  then									-- LAST
 	CODE_FIRST_LAST( IS_LAST => TRUE );
-        else TROU( "CODE_ATTRIBUTE 'LAST_BIT (rep-clauses)" );						-- LAST_BIT
+        else CODE_BIT_ATTRIBUTE( 'L' );									--| lot 62 : LAST_BIT
         end if;
       elsif  CHN_ATTR( 2 .. 3 ) = "EN"  then CODE_LENGTH;							-- LENGTH
 
@@ -1761,7 +2015,7 @@ is
       end if;
 
     when  'P' =>
-      if  CHN_ATTR'LENGTH = 8  then TROU( "CODE_ATTRIBUTE 'POSITION (rep-clauses)" );	-- POSITION
+      if  CHN_ATTR'LENGTH = 8  then CODE_BIT_ATTRIBUTE( 'P' );						--| lot 62 : POSITION
       elsif  CHN_ATTR( 2 ) = 'O'  then						-- POS
         -- T'POS(X) : numero d'ordre = identite (sans clause de rep).
         -- CONTRAT forme appel : l'argument est evalue et empile par
@@ -1810,8 +2064,7 @@ is
         end;
 
       elsif  CHN_ATTR( 2 ) = 'T'  then						-- STORAGE_SIZE
-        TROU( "CODE_ATTRIBUTE 'STORAGE_SIZE (contexte expression, rien empile)" );				--| vague 5 : n 115 survivant de la vague 1,
-												--| pris par le grep de la definition de fini
+        CODE_STORAGE_SIZE;										--| lot 62
       elsif  CHN_ATTR( 2 ) = 'U'  then						-- SUCC
         -- T'SUCC(X) = X+1 sur l'argument DEJA en pile (contrat forme
         -- appel, cf. 'POS).

@@ -68,6 +68,12 @@ namespace ANON_19_24_L3_R_info
   VAR _LST_1, D
 end namespace
 	LA 0, STANDARD.IDL.LIB_PATH_disp
+	LI	1
+	LID 0, STANDARD.IDL.LIB_PATH__u, STANDARD._STRING.FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
 namespace ANON_19_24
 VAR ANON_19_24_disp, Q
 VAR ANON_19_24__u, Q
