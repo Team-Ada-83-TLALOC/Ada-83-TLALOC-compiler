@@ -586,6 +586,18 @@ end	LAST_BLOCK;
 	----------
 
 
+			--^^^^^^^^^^^^^^^^^--
+function			  MARQUE_ALLOCATION	return INTEGER
+is			---------------------
+--| LES NOEUDS DU LIEU D'INSERTION 1 SONT ALLOUES DANS L'ORDRE CROISSANT DE ( PAGE, LIGNE ) :
+--| UN NOEUD T FABRIQUE APRES L'APPEL A UNE CLE INTEGER( T.PG ) * 129 + INTEGER( T.LN ) >= MARQUE
+begin
+  return INTEGER( AREA( 1 ).VP ) * 129 + INTEGER( AREA( 1 ).FREE_LINE );
+
+end	MARQUE_ALLOCATION;
+	-----------------
+
+
 			--^^^^^^^^^^--
 function			  PRINT_NAME	( PG :VPG_IDX; LN :LINE_IDX )		return STRING
 is			--------------

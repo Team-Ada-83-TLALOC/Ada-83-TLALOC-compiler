@@ -351,6 +351,22 @@ is
     end	EMIT_TERME_SMALL;
 	----------------
 
+			-----
+    procedure		BORNE		( EXP :TREE )
+    is			-----
+	--| Lot 67 : borne statique -> representant exact ; borne dynamique
+	--| (SUBTYPE SFX IS FIX RANGE FIX (I) .. 3.0, cc3407b) : evaluee, sa
+	--| valeur est deja le representant dans le type.
+      VALEUR	: TREE	:= EXPRESSIONS.VALEUR_FIXE_STATIQUE( EXP, TYPE_SPEC );
+    begin
+      if  VALEUR = TREE_VOID  then
+        EXPRESSIONS.CODE_EXP( EXP );
+      else
+        EXPRESSIONS.CODE_STATIC_FIXED_VALUE( VALEUR, TYPE_SPEC, BORNE_DE_TYPE => TRUE );
+      end if;
+    end	BORNE;
+	-----
+
   begin
 	-- Bornes = SM_VALUE rationnels en unites du type (piege 71),
 	-- scalees par la formule unique. Pas de PARENT__u : layout
@@ -369,9 +385,9 @@ is
 
     PUT_LINE( "VAR FST, " & SIZE_CHAR );
     PUT_LINE( "VAR LST, " & SIZE_CHAR );
-    EXPRESSIONS.CODE_STATIC_FIXED_VALUE( D( SM_VALUE, EXP_FST ), TYPE_SPEC, BORNE_DE_TYPE => TRUE );
+    BORNE( EXP_FST );
     PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", FST" );
-    EXPRESSIONS.CODE_STATIC_FIXED_VALUE( D( SM_VALUE, EXP_LST ), TYPE_SPEC, BORNE_DE_TYPE => TRUE );
+    BORNE( EXP_LST );
     PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", LST" );
 
     PUT_LINE( "VAR NUMER, Q" );
@@ -2681,6 +2697,75 @@ begin
 	----------------
 
 
+			-----------------------------
+  procedure		CODE_COMPATIBILITE_INTERVALLE	( TYPE_SPEC, MARQUE :TREE;  NOM :STRING )
+  is			-----------------------------
+	-- Lot 66 (LRM 3.3.2, 3.5) : une contrainte d'intervalle NON NULLE est compatible
+	-- avec le sous-type MARQUE de l'indication si ses deux bornes appartiennent a
+	-- l'intervalle de MARQUE ; sinon CONSTRAINT_ERROR a l'elaboration.  Les bornes
+	-- de la contrainte viennent d'etre rangees dans le patron NOM, au niveau courant.
+	-- MARQUE egale a sa base (INTEGER, FLOAT, formel generique) : pas de controle.
+    LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    FLOTTANT	:constant BOOLEAN	:= TYPE_SPEC.TY = DN_FLOAT;
+    MARQUE_NOM	: TREE;
+    MARQUE_LVL	: INTEGER;
+
+  begin
+    if  not CODI.CHECKS_ENABLED  then
+      return;
+    end if;
+    if  MARQUE = TREE_VOID  or else  MARQUE.TY /= TYPE_SPEC.TY
+      or else  MARQUE = D( SM_BASE_TYPE, MARQUE )
+    then
+      return;
+    end if;
+    MARQUE_NOM := D( XD_SOURCE_NAME, MARQUE );
+    if  MARQUE_NOM = D( XD_SOURCE_NAME, D( SM_BASE_TYPE, MARQUE ) )				--| marque sans patron propre (meme critere
+      and then  ( MARQUE_NOM.TY not in CLASS_TYPE_NAME						--| que l'elision du controle de gamme)
+	        or else  D( SM_TYPE_SPEC, MARQUE_NOM ) /= MARQUE )
+    then
+      return;
+    end if;
+    MARQUE_LVL := DI( CD_LEVEL, MARQUE );
+
+    declare
+      NULLE	:constant STRING	:= LABEL_STR( NEW_LABEL );					--| etiquette prise seulement si le controle est
+      CHARGE	:constant STRING	:= OPER_LOAD_STR( TYPE_SPEC );					--| emis (numerotation des etiquettes stable)
+
+		-----------
+      procedure	BORNE_MARQUE	( CHAMP :STRING )
+      is		-----------
+      begin
+        PUT( tab & CHARGE & tab & IMAGE( MARQUE_LVL ) & ", " );
+        if  MARQUE_LVL /= INTEGER( CODI.CUR_LEVEL )
+	or else  D( XD_REGION, MARQUE_NOM ).TY = DN_PACKAGE_ID
+        then
+	REGIONS_PATH( MARQUE_NOM );
+        end if;
+        PUT_LINE( TYPE_INFO_STR( MARQUE ) & '.' & CHAMP );
+      end	BORNE_MARQUE;
+	-----------
+
+    begin
+      PUT_LINE( tab & CHARGE & tab & LVL_STR & ", " & NOM & ".FST" );
+      PUT_LINE( tab & CHARGE & tab & LVL_STR & ", " & NOM & ".LST" );
+      if  FLOTTANT  then  PUT_LINE( tab & "FCGT" );  else  PUT_LINE( tab & "CGT" );  end if;
+      PUT_LINE( tab & "BT" & tab & NULLE );								--| intervalle nul : toujours compatible
+      PUT_LINE( tab & CHARGE & tab & LVL_STR & ", " & NOM & ".FST" );
+      BORNE_MARQUE( "FST" );
+      if  FLOTTANT  then  PUT_LINE( tab & "FCLT" );  else  PUT_LINE( tab & "CLT" );  end if;
+      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      PUT_LINE( tab & CHARGE & tab & LVL_STR & ", " & NOM & ".LST" );
+      BORNE_MARQUE( "LST" );
+      if  FLOTTANT  then  PUT_LINE( tab & "FCGT" );  else  PUT_LINE( tab & "CGT" );  end if;
+      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      PUT_LINE( NULLE & ':' );
+    end;
+
+  end	CODE_COMPATIBILITE_INTERVALLE;
+	-----------------------------
+
+
 				--^^^^^^^^^^^^^^^^^--
   procedure			  CODE_SUBTYPE_DECL		( SUBTYPE_DECL :TREE )
   is				---------------------
@@ -2689,6 +2774,8 @@ begin
     TYPE_SPEC		: TREE		:= D( SM_TYPE_SPEC, SUBTYPE_ID );
     SUBTYPE_STR		:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, SUBTYPE_ID	) );
     LVL_STR		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    PARTAGE		: BOOLEAN		:= FALSE;					--| SUBTYPE S IS T scalaire sans contrainte :
+    NIVEAU_PARTAGE	: INTEGER		:= 0;					--| TYPE_SPEC est le noeud de T
   begin
     if  TYPE_SPEC.TY = DN_PRIVATE  or else  TYPE_SPEC.TY = DN_L_PRIVATE  then
       if  CODI.DEBUG  then
@@ -2752,7 +2839,19 @@ begin
       end;
     end if;
 
-    DI( CD_LEVEL,	  TYPE_SPEC, INTEGER( CODI.CUR_LEVEL ) );
+    if  ( TYPE_SPEC.TY = DN_INTEGER  or else  TYPE_SPEC.TY = DN_ENUMERATION
+	or else  TYPE_SPEC.TY = DN_FLOAT  or else  TYPE_SPEC.TY = DN_FIXED )
+      and then  D( XD_SOURCE_NAME, TYPE_SPEC ) /= SUBTYPE_ID
+      and then  not ( D( CD_LEVEL, TYPE_SPEC ).PT = P  and then  D( CD_LEVEL, TYPE_SPEC ).TY = DN_VIRGIN )
+    then											--| le niveau reste celui du type nomme :
+      PARTAGE := TRUE;										--| ses bornes sont lues par _T, au niveau de T
+      NIVEAU_PARTAGE := DI( CD_LEVEL, TYPE_SPEC );						--| (piege : sous-type d'un actuel dans une
+      NOTER_NIVEAU_SOUS_TYPE( SUBTYPE_ID, INTEGER( CODI.CUR_LEVEL ) );				--| instance copiee, niveau plus profond) ;
+    end if;											--| S'FIRST lit _S a son niveau
+
+    if  not PARTAGE  then										--| lot 67 : le noeud partage garde son niveau
+      DI( CD_LEVEL,	  TYPE_SPEC, INTEGER( CODI.CUR_LEVEL ) );					--| PENDANT l'emission aussi (base = noeud
+    end if;											--| d'une enumeration : PARENT__u, c35502e)
     DB( CD_COMPILED,  TYPE_SPEC, TRUE );
 
     if  TYPE_SPEC.TY = DN_INTEGER  or else  TYPE_SPEC.TY = DN_ENUMERATION  then
@@ -2889,7 +2988,9 @@ begin
       -- Minimalement : le type est connu/compilé, mais aucun patron FST/LST
       -- propre n'est généré.
       DB( CD_COMPILED, TYPE_SPEC, TRUE );
-
+      if  PARTAGE  then
+        DI( CD_LEVEL, TYPE_SPEC, NIVEAU_PARTAGE );
+      end if;
       return;
     end if;
 
@@ -2996,6 +3097,64 @@ begin
 											--| y lit _STR.FST_1 ; c36205)
     else
       PUT_LINE( ";  CODE_SUBTYPE_DECL : TYPE_SPEC.TY PAS FAIT " & NODE_NAME'IMAGE( TYPE_SPEC.TY ) );
+    end if;
+
+    if  ( TYPE_SPEC.TY = DN_INTEGER  or else  TYPE_SPEC.TY = DN_ENUMERATION
+	or else  TYPE_SPEC.TY = DN_FLOAT  or else  TYPE_SPEC.TY = DN_FIXED )
+      and then  not PARTAGE
+    then											--| lot 66 : contrainte d'intervalle ecrite,
+      declare										--| compatible avec la marque (LRM 3.3.2)
+        INDICATION	: TREE	:= D( AS_SUBTYPE_INDICATION, SUBTYPE_DECL );
+        CONTRAINTE	: TREE	:= D( AS_CONSTRAINT, INDICATION );
+        MARQUE	: TREE	:= D( AS_NAME, INDICATION );
+        MARQUE_SPEC	: TREE	:= TREE_VOID;
+      begin
+        if  MARQUE.TY = DN_SELECTED  then
+	MARQUE := D( AS_DESIGNATOR, MARQUE );
+        end if;
+        if  ( MARQUE.TY = DN_USED_NAME_ID  or else  MARQUE.TY = DN_USED_OBJECT_ID )
+	and then  D( SM_DEFN, MARQUE ).TY in CLASS_TYPE_NAME
+        then
+	MARQUE_SPEC := FULL_TYPE_VIEW( D( SM_TYPE_SPEC, D( SM_DEFN, MARQUE ) ) );
+        end if;
+
+        if  MARQUE_SPEC /= TREE_VOID  and then  MARQUE_SPEC.TY = TYPE_SPEC.TY
+	and then  CODI.CHECKS_ENABLED
+        then
+	if  CONTRAINTE.TY = DN_FLOAT_CONSTRAINT						--| LRM 3.5.7 : DIGITS au plus celui de la marque
+	  and then  MODELE_FLOTTANT( MARQUE_SPEC, 'D' ) > 0
+	  and then  MODELE_FLOTTANT( TYPE_SPEC, 'D' ) > MODELE_FLOTTANT( MARQUE_SPEC, 'D' )
+	then
+	  PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
+	elsif  CONTRAINTE.TY = DN_FIXED_CONSTRAINT					--| LRM 3.5.9 : DELTA au moins celui de la marque
+	  and then  D( SM_ACCURACY, TYPE_SPEC ) /= TREE_VOID
+	  and then  D( SM_ACCURACY, MARQUE_SPEC ) /= TREE_VOID
+	then
+	  declare
+	    use ENTIERS_EXACTS;
+	    SOUS	: TREE	:= D( SM_ACCURACY, TYPE_SPEC );
+	    MAR	: TREE	:= D( SM_ACCURACY, MARQUE_SPEC );
+	    A	: ENTIER_EXACT	:= PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, SOUS ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, MAR ) ) ) );
+	    B	: ENTIER_EXACT	:= PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, MAR ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, SOUS ) ) ) );
+	  begin
+	    if  EST_NUL( QUOTIENT( A, B ) )  and then  not EST_NUL( A )  then	--| 0 < A < B : delta plus fin que la marque
+	      PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
+	    end if;
+	  end;
+	end if;
+        end if;
+
+        if  CONTRAINTE.TY = DN_FLOAT_CONSTRAINT  or else  CONTRAINTE.TY = DN_FIXED_CONSTRAINT  then
+	CONTRAINTE := D( AS_RANGE, CONTRAINTE );
+        end if;
+        if  CONTRAINTE.TY = DN_RANGE  and then  MARQUE_SPEC /= TREE_VOID  then
+	CODE_COMPATIBILITE_INTERVALLE( TYPE_SPEC, MARQUE_SPEC, SUBTYPE_STR );
+        end if;
+      end;
+    end if;
+
+    if  PARTAGE  then
+      DI( CD_LEVEL, TYPE_SPEC, NIVEAU_PARTAGE );
     end if;
 
   end	  CODE_SUBTYPE_DECL;

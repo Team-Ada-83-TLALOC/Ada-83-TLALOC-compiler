@@ -12,6 +12,9 @@ include '_STANDRD.FINC'
 	LVA	0, EXC_CTX0__dat
 	SA	0, EXCEPTIONS_TOP_CTX_disp
 
+if ~ definite APPELS_SYSTEME
+include 'APPELS_SYSTEME.FINC'
+end if
 if ~ definite DIRECT_IO
 include 'DIRECT_IO.FINC'
 end if

@@ -117,7 +117,9 @@ is
     procedure	INSERT_WITHED_UNIT  ( DEFN :TREE )
     is
     begin
-      if  EMIT_INCLUDES  then
+      if  EMIT_INCLUDES
+        and then  D( SM_FIRST, D( AS_SOURCE_NAME, D( AS_ALL_DECL, THE_COMPILATION_UNIT ) ) ) /= DEFN	--| lot 68 : corps qui withe sa
+      then											--| propre specification (ca1106a)
         declare
 	UNIT_NAME :constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );
         begin
@@ -227,120 +229,22 @@ is
 	------------------------
 
 
-		--------------------------
-  procedure	CODE_GENERIC_FRAME_OFFSETS ( GENERIC_ID : TREE )
-  is		--------------------------
-    GPRM_SEQ : SEQ_TYPE := LIST( D( SM_GENERIC_PARAM_S, GENERIC_ID ) );
-		---------------
-    procedure	INVERSE_RECURSE
-    is		---------------
-      GPRM	: TREE;
-
-    begin
-      POP( GPRM_SEQ, GPRM );
-      if  not IS_EMPTY( GPRM_SEQ )  then INVERSE_RECURSE; end if;
-
-      if  GPRM.TY = DN_TYPE_DECL  then
-        declare
-	GTYPE_ID	 : TREE := D( AS_SOURCE_NAME, GPRM );
-	GPRM_NAME  : constant STRING := PRINT_NAME( D( LX_SYMREP, GTYPE_ID ) );
-        begin
-	PUT_LINE( tab & GPRM_NAME & "__u_ofs = $" );
-	PUT_LINE( tab & "rq 1" );
-
-	PUT_LINE( tab & GPRM_NAME & "__ld_ofs = $" );
-	PUT_LINE( tab & "rq 1" );
-
-	PUT_LINE( tab & GPRM_NAME & "__st_ofs = $" );
-	PUT_LINE( tab & "rq 1" );
-
-	PUT_LINE( tab & GPRM_NAME & "__inadr_ofs = $" );
-	PUT_LINE( tab & "rq 1" );
-
-	PUT_LINE( tab & GPRM_NAME & "__outadr_ofs = $" );
-	PUT_LINE( tab & "rq 1" );
-        end;
-
-      elsif  GPRM.TY = DN_SUBPROG_ENTRY_DECL  then
-        declare
-	SUBP_ID	: TREE		:= D( AS_SOURCE_NAME, GPRM );
-	SUBP_STR  : constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, SUBP_ID ) ) );
-
-        begin
-	PUT_LINE( tab & SUBP_STR & "__call_ofs = $" );
-	PUT_LINE( tab & "rq 1" );
-        end;
-
-      elsif  GPRM.TY = DN_IN  or else  GPRM.TY = DN_IN_OUT  or else  GPRM.TY = DN_OUT  then
-        declare
-	GOBJ_SEQ  : SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, GPRM ) );
-	GOBJ_ID	: TREE;
-
-        begin
-	while  not IS_EMPTY( GOBJ_SEQ )  loop
-	  POP( GOBJ_SEQ, GOBJ_ID );
-
-	  declare
-	    GOBJ_NAME	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, GOBJ_ID ) );
-	    GOBJ_TYPE	: TREE		:= D( SM_OBJ_TYPE, GOBJ_ID );
-	  begin
-	    while  GOBJ_TYPE.TY = DN_PRIVATE  or else  GOBJ_TYPE.TY = DN_L_PRIVATE  loop
-	      GOBJ_TYPE := D( SM_TYPE_SPEC, GOBJ_TYPE );
-	    end loop;
-
-	    if  GOBJ_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( GOBJ_TYPE )  then
-	         -- Objet formel scalaire :
-	         -- slot unique X_ofs, utilisé par LVA , -X_ofs
-	         --
-	         -- Physique attendu côté instance :
-	         --     VAR X_disp, q
-	         --
-	         -- Donc :
-	         --     X_ofs = 8  =>  GFP - 8 = X_disp
-
-	      PUT_LINE( tab & GOBJ_NAME & "_ofs = $" );
-	      PUT_LINE( tab & "rq 1" );
-
-	    else
-	         -- Objet formel composite :
-	         -- doublet X_disp / X__u.
-	         --
-	         -- Physique attendu côté instance :
-	         --     VAR X_disp, q
-	         --     VAR X__u,   q
-	         --     VAR GFP_disp, q
-	         --
-	         -- Donc :
-	         --     X__u_ofs = 8	 => GFP - 8  = X__u
-	         --     X_ofs    = 16  => GFP - 16 = X_disp
-	         --
-	         -- LVA , -X_ofs donne bien l'adresse du doublet.
-
-	      PUT_LINE( tab & GOBJ_NAME & "__u_ofs = $" );
-	      PUT_LINE( tab & "rq 1" );
-
-	      PUT_LINE( tab & GOBJ_NAME & "_ofs = $" );
-	      PUT_LINE( tab & "rq 1" );
-	    end if;
-	  end;
-	end loop;
-        end;
-
-      else
-        CODI.TROU( "CODE_GENERIC_FRAME_OFFSETS parametre generique", GPRM );					--| vague 4, HORS LISTE : un formel non couvert
-      end if;
-
-    end	INVERSE_RECURSE;
-	---------------
+			-----------------------
+  procedure		DEFINIR_UNITE_SANS_CODE	( GENERIC_ID :TREE )
+  is			-----------------------
+		--| Lot 68 : le corps d'une unite generique de bibliotheque n'est plus code (ses
+		--| instances copient le .BDY) ; son .FINC definit tout de meme le nom de l'unite,
+		--| que la garde "if ~ definite <unite>" des inclusions attend (le corps qui withe
+		--| sa propre specification, ca1106a, s'inclurait sinon lui-meme).
+		--| Lot 69 : seulement pour une unite de bibliotheque, pas pour un generique d'un paquetage.
+    NOM		: constant STRING	:= PRINT_NAME( D( LX_SYMREP, GENERIC_ID ) );
   begin
-    if  not IS_EMPTY( GPRM_SEQ )  then
-      PUT_LINE( "virtual at 8" );
-      INVERSE_RECURSE;
-      PUT_LINE( "end virtual" );
+    if  PRINT_NAME( D( LX_SYMREP, D( XD_REGION, GENERIC_ID ) ) ) = "STANDARD"  then
+      PUT_LINE( NOM & " = '" & NOM & "'" );
     end if;
 
-  end	CODE_GENERIC_FRAME_OFFSETS;
-	--------------------------
+  end	DEFINIR_UNITE_SANS_CODE;
+	-----------------------
 
 
 			--------------------
@@ -355,41 +259,30 @@ is
     SAVE_NO_SUB_PARAM	: BOOLEAN		:= CODI.NO_SUBP_PARAMS;
     SUB_BODY		: TREE		:= D( AS_BODY, SUBPROGRAM_BODY );
 
-    SAVE_IN_GENERIC_BODY	: BOOLEAN		:= CODI.IN_GENERIC_BODY;
-    SAVE_ENCLOSING_GENERIC	: TREE		:= CODI.ENCLOSING_GENERIC;
-    SAVE_GENERIC_BASE_LEVEL	: LEVEL_NUM	:= CODI.GENERIC_BASE_LEVEL;
-    SAVE_GFP_LEVEL		: LEVEL_NUM	:= CODI.GFP_LEVEL;
     SAVE_GOTO_BASE		: GOTO_LBL_IDX	:= CODI.GOTO_BODY_BASE;
     SAVE_GOTO_TOP		: GOTO_LBL_IDX	:= CODI.GOTO_LBL_TOP;
     SAVE_GOTO_PEND_BASE	: GOTO_LBL_IDX	:= CODI.GOTO_PEND_BASE;
     SAVE_GOTO_PEND_TOP	: GOTO_LBL_IDX	:= CODI.GOTO_PEND_TOP;
 
   begin
+    if  DECL_ID.TY = DN_GENERIC_ID  then
+      CODI.NOTER_CORPS_GENERIQUE( DECL_ID );								--| lot 65 : point d'elaboration du corps (LRM 3.9)
+      DEFINIR_UNITE_SANS_CODE( DECL_ID );								--| lot 70 : un corps generique n'est jamais
+      return;											--| code, seules ses instances (copies)
+    end if;
+
     INC_LEVEL;
-    CODI.GFP_LEVEL := CODI.CUR_LEVEL;									-- ce PRO porte le PRM GFP_ofs vu par ses blocs
     CODI.GOTO_BODY_BASE := CODI.GOTO_LBL_TOP;								-- ouvrir le perimetre goto de CE corps
     CODI.GOTO_PEND_BASE := CODI.GOTO_PEND_TOP;
-    if  DECL_ID.TY /= DN_GENERIC_ID  then
-      if  DECL_ID = SOURCE_NAME  then									-- PREMIERE DEFINITION PAS DE SPEC DEJA ETIQUETEE
-        LBL := NEW_LABEL;
-        DI( CD_LEVEL, SOURCE_NAME, INTEGER( CODI.CUR_LEVEL ) );
-        DI( CD_LABEL, SOURCE_NAME, INTEGER( LBL ) );
-
-      else
-        LBL := LABEL_TYPE( DI( CD_LABEL, DECL_ID ) );
-        DI( CD_LEVEL, SOURCE_NAME, DI( CD_LEVEL, DECL_ID ) );
-        DI( CD_LABEL, SOURCE_NAME, INTEGER( LBL ) );
-
-      end if;
-
-    else
+    if  DECL_ID = SOURCE_NAME  then									-- PREMIERE DEFINITION PAS DE SPEC DEJA ETIQUETEE
       LBL := NEW_LABEL;
       DI( CD_LEVEL, SOURCE_NAME, INTEGER( CODI.CUR_LEVEL ) );
       DI( CD_LABEL, SOURCE_NAME, INTEGER( LBL ) );
-      DB( CD_COMPILED, SOURCE_NAME, TRUE );
-      CODI.IN_GENERIC_BODY := TRUE;
-      CODI.ENCLOSING_GENERIC := DECL_ID;
-      CODI.GENERIC_BASE_LEVEL := CODI.CUR_LEVEL - 1;
+
+    else
+      LBL := LABEL_TYPE( DI( CD_LABEL, DECL_ID ) );
+      DI( CD_LEVEL, SOURCE_NAME, DI( CD_LEVEL, DECL_ID ) );
+      DI( CD_LABEL, SOURCE_NAME, INTEGER( LBL ) );
 
     end if;
 
@@ -423,10 +316,6 @@ is
         PUT_LINE( " hexa_show '" & SUB_NAME & '_' & LABEL_STR( LBL ) & " ', $" );
       end if;
 
-
-      if DECL_ID.TY = DN_GENERIC_ID then
-        CODE_GENERIC_FRAME_OFFSETS( DECL_ID );
-      end if;
 
       DECLARATIONS.CODE_HEADER( D( SM_SPEC, SOURCE_NAME ) );
 
@@ -465,10 +354,6 @@ is
     CODI.GOTO_BODY_BASE  := SAVE_GOTO_BASE;
     CODI.GOTO_PEND_TOP   := SAVE_GOTO_PEND_TOP;
     CODI.GOTO_PEND_BASE  := SAVE_GOTO_PEND_BASE;
-    CODI.IN_GENERIC_BODY    := SAVE_IN_GENERIC_BODY;
-    CODI.ENCLOSING_GENERIC  := SAVE_ENCLOSING_GENERIC;
-    CODI.GENERIC_BASE_LEVEL := SAVE_GENERIC_BASE_LEVEL;
-    CODI.GFP_LEVEL          := SAVE_GFP_LEVEL;
 
   end	CODE_SUBPROGRAM_BODY;
 	--------------------
@@ -486,127 +371,56 @@ is
     CAS_NORMAL	: BOOLEAN		:= PACK_NAME /= "STANDARD" and PACK_NAME /= "_STANDRD";
   begin
     if  PACK_DEF.TY = DN_GENERIC_ID  then
+      CODI.NOTER_CORPS_GENERIQUE( PACK_DEF );								--| lot 65 : point d'elaboration du corps (LRM 3.9)
+      DEFINIR_UNITE_SANS_CODE( PACK_DEF );								--| lot 70 : un corps generique n'est jamais
+      return;											--| code, seules ses instances (copies)
+    end if;
+
+    if  PACK_BODY.TY = DN_STUB  then
       declare
-        SAVE_GENERIC_LEVEL	:LEVEL_NUM	:= CODI.GENERIC_BASE_LEVEL;
-        SAVE_GFP_LEVEL	:LEVEL_NUM	:= CODI.GFP_LEVEL;
-      begin
-      CODI.GENERIC_BASE_LEVEL := CUR_LEVEL;
-      CODI.GFP_LEVEL := CUR_LEVEL;									-- code d'elaboration du corps : meme niveau qu'avant (CUR_LEVEL)
-
-      CODI.IN_GENERIC_BODY := TRUE;
-      CODI.ENCLOSING_GENERIC := PACK_DEF;
-      PUT_LINE( PACK_NAME & " = " & "'" & PACK_NAME & "'" );
-      PUT( "namespace " & PACK_NAME );
-      if  CODI.DEBUG  then NEW_LINE; PUT( tab50 & ";---------- GENERIC PACKAGE ----------" ); NEW_LINE; end if;
-      NEW_LINE;
-      if  CODI.GENERATE_BINARY_MAP  then
-        PUT_LINE( " hexa_show '" & PACK_NAME & " body ', $" );
-      end if;
-
-      PUT_LINE( "PRMS" );
-
-      declare
-        GPRM_SEQ	: SEQ_TYPE	:= LIST( D( SM_GENERIC_PARAM_S, PACK_DEF ) );
-        GPRM	: TREE;
-      begin
-        while  not IS_EMPTY( GPRM_SEQ )  loop
-	POP( GPRM_SEQ, GPRM );
-
-	if  GPRM.TY = DN_TYPE_DECL  then
-	  declare
-	    GTYPE_ID	: TREE		:= D( AS_SOURCE_NAME, GPRM );
-	    GPRM_NAME	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, GTYPE_ID ) );
-	    GTYPE_DEF	: TREE		:= D( AS_TYPE_DEF, GPRM );
-	  begin
-	    PUT_LINE( tab & "PRM " & GPRM_NAME & "__u_ofs" );
-	    PUT_LINE( tab & "PRM " & GPRM_NAME & "__ld_ofs" );
-	    PUT_LINE( tab & "PRM " & GPRM_NAME & "__st_ofs" );
-	    PUT_LINE( tab & "PRM " & GPRM_NAME & "__inadr_ofs" );
-	    PUT_LINE( tab & "PRM " & GPRM_NAME & "__outadr_ofs" );
-	  end;
-
-	elsif  GPRM.TY = DN_SUBPROG_ENTRY_DECL  then
-	declare
-	  SUBP_ID		: TREE		:= D( AS_SOURCE_NAME, GPRM );
-	  SUBP_STR	: constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, SUBP_ID ) ) );
-
-	begin
-	  PUT_LINE( tab & "PRM " & SUBP_STR & "__call_ofs" );
-	end;
-
-	end if;
-        end loop;
-      end;
-
-      PUT_LINE( "endPRMS" );
-
-      if  CODI.DEBUG  then NEW_LINE; PUT( tab50 & ";---------- GENERIC PACKAGE SPEC OF BODY ----------" );
-        NEW_LINE; end if;
-      NEW_LINE;
-      DECLARATIONS.CODE_PACKAGE_SPEC( D( SM_SPEC, PACK_ID ) );						-- POUR LES EMPLACEMENTS DES VARS DE SPEC DE GENERIQUE
-
-      ENCLOSING_BODY := PACKAGE_BODY;
-      if  CODI.DEBUG  then NEW_LINE; PUT( tab50 & ";---------- GENERIC PACKAGE BODY ----------" ); NEW_LINE; end if;
-      NEW_LINE;
-      CODE_BLOCK_BODY( PACK_BODY, IS_PACK_BODY=> TRUE );							-- POUR LES VARS ET LES SUBS DU CORPS DE GENERIQUE
-
-      PUT( "end namespace " );
-      if  CODI.DEBUG  then
-        PUT( tab50 & ";---------- end generic package BDY " & PACK_NAME );
-      end if;
-      NEW_LINE;
-      CODI.IN_GENERIC_BODY := FALSE;
-      CODI.GENERIC_BASE_LEVEL := SAVE_GENERIC_LEVEL;
-      CODI.GFP_LEVEL := SAVE_GFP_LEVEL;
-      end;
-    else
-
-      if  PACK_BODY.TY = DN_STUB  then
-        declare
 	UNIT_FILE_NAME	:constant STRING	:= PRINT_NAME( D( XD_LIB_NAME, THE_COMPILATION_UNIT ) );
 	FULL_UNIT_NAME	:constant STRING	:= UNIT_FILE_NAME( UNIT_FILE_NAME'FIRST .. UNIT_FILE_NAME'LAST-4 )
 						& '-' & PACK_NAME & ".FINC";
-        begin
+      begin
 	PUT_LINE( "include '" & FULL_UNIT_NAME & ''' );
 	if  CODI.GENERATE_BINARY_MAP  then
 	  PUT_LINE( "display 'including sub unit " & FULL_UNIT_NAME & ''' & ", 10" );
 	end if;
-        end;
+      end;
 
-      else
-        if  CAS_NORMAL  then
+    else
+      if  CAS_NORMAL  then
 	PUT_LINE( PACK_NAME & " = " & "'" & PACK_NAME & "'" );
 	PUT( "namespace " & PACK_NAME );
 	if  CODI.DEBUG  then PUT( tab50 & ";---------- PACKAGE (BDY)" ); end if;
 	NEW_LINE;
-        end if;
+      end if;
 
 --  Si la spec du package a déjà été émise par CODE_PACKAGE_DECL
 --  dans la même unité / le même bloc, ne pas la réémettre dans le body.
 --  Le body ne doit coder ici que ses déclarations propres.
-        if  not DB( CD_COMPILED, D( SM_FIRST, PACK_ID ) )
+      if  D( SM_UNIT_DESC, D( SM_FIRST, PACK_ID ) ).TY /= DN_INSTANTIATION				--| lot 69 : le corps copie du .BDY d'un
+	and then  ( not DB( CD_COMPILED, D( SM_FIRST, PACK_ID ) )						--| generique de bibliotheque garde la region
 	or else D( XD_REGION, PACK_ID ) = TREE_VOID							-- STANDARD
-	or else  PRINT_NAME( D( LX_SYMREP, D( XD_REGION, PACK_ID ) ) ) = "STANDARD"				-- Package librairie
-        then
+	or else  PRINT_NAME( D( LX_SYMREP, D( XD_REGION, PACK_ID ) ) ) = "STANDARD" )			-- Package librairie
+      then
 	PUT( "elab_spec:" );
 	if  CODI.DEBUG  then PUT_LINE( tab50 & ";    SPEC ELAB" ); end if;
 	NEW_LINE;
 
 	DECLARATIONS.CODE_PACKAGE_SPEC( D( SM_SPEC, PACK_ID ) );
 	DB( CD_COMPILED, PACK_ID, TRUE );
-        end if;
-        ENCLOSING_BODY := PACKAGE_BODY;
-        CODE_BLOCK_BODY( PACK_BODY, IS_PACK_BODY=> TRUE );
+      end if;
+      ENCLOSING_BODY := PACKAGE_BODY;
+      CODE_BLOCK_BODY( PACK_BODY, IS_PACK_BODY=> TRUE );
 
-        if  CAS_NORMAL  then
+      if  CAS_NORMAL  then
 	PUT( "end namespace " );
 	if  CODI.DEBUG
 	then  PUT_LINE( tab50 & ";---------- end package BDY " & PACK_NAME );
 	end if;
-        end if;
-        NEW_LINE;
       end if;
-
+      NEW_LINE;
     end if;
 
   end	CODE_PACKAGE_BODY;
@@ -683,17 +497,13 @@ is
       DSP_LBL		:constant STRING	:= LABEL_STR( DSP_NUM );
       POST_LBL		:constant STRING	:= NEW_LABEL;
       CTX_NAME		:constant STRING	:= "exc_ctx_" & LABEL_STR( DSP_NUM );
+      CTX_ENGLOBANT		:constant BOOLEAN	:= CODI.HANDLER_CTX_AT( CODI.CUR_LEVEL );	--| lot 65 : un corps de paquetage partage le niveau
 
     begin
       if  HAS_HANDLERS  then
-        if  IS_PACK_BODY  then
-	PUT_LINE( ";ANOMALIE : handlers sur corps de package non modelises" );				--| DEFAUT DOCUMENTE (vague 5) : bruyant volontairement
-												--| non fatal -- exceptions d'elaboration, differe
-												--| (croiser pilier 11)
-
-        else
-			-- PILIER 11 : frame porteur -> contexte de reprise (push a begin:, apres
-			-- l'elaboration : LRM 11.4.2 gratuit).  Publication d'EXC_TOP en DERNIER.
+        begin											--| lot 65 : corps de paquetage (instance comprise) :
+			-- PILIER 11 : frame porteur -> contexte de reprise (push a begin:, apres		--| meme contexte de reprise, dans le cadre englobant
+			-- l'elaboration : LRM 11.4.2 gratuit).  Publication d'EXC_TOP en DERNIER.		--| ou il s'elabore (LRM 11.4.1)
 	PUT_LINE( "VAR" & tab & CTX_NAME & ", q," & INTEGER'IMAGE( 8 + CODI.CUR_LEVEL ) );			-- 7 en-tete + (lvl+1) display
 	PUT_LINE( tab & "LA" & tab & "0, STANDARD.EXCEPTIONS_TOP_CTX_disp" );
 	PUT_LINE( tab & "SA " & LVL_STR & ',' & tab & CTX_NAME );						-- PREV_CTX
@@ -703,13 +513,13 @@ is
 	PUT_LINE( tab & "LVA " & LVL_STR & ',' & tab & CTX_NAME );
 	PUT_LINE( tab & "SA" & tab & "0, STANDARD.EXCEPTIONS_TOP_CTX_disp" );
 	CODI.HANDLER_CTX_AT( CODI.CUR_LEVEL ) := TRUE;							-- pour les pops de CODE_RETURN / CODE_EXIT
-        end if;
+        end;
       end if;
 
       INSTRUCTIONS.CODE_STM_S( D( AS_STM_S, BLOCK_BODY ) );
 
-      if  HAS_HANDLERS  and then  not IS_PACK_BODY  then
-        CODI.HANDLER_CTX_AT( CODI.CUR_LEVEL ) := FALSE;							-- AVANT les handlers : leur contexte est
+      if  HAS_HANDLERS  then
+        CODI.HANDLER_CTX_AT( CODI.CUR_LEVEL ) := IS_PACK_BODY  and then  CTX_ENGLOBANT;							-- AVANT les handlers : leur contexte est
 												-- deja depile a l'entree du dispatch
         CODI.EXC_POP;										-- sortie normale du corps protege
         PUT_LINE( tab & "BRA" & tab & POST_LBL );								-- sauter la section dispatch+handlers

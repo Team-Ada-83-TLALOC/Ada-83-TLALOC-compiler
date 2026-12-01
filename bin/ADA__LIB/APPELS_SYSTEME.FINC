@@ -1,0 +1,1131 @@
+if ~ definite MACHINE_CODE
+include 'MACHINE_CODE.FINC'
+display 'including withed unit MACHINE_CODE.FINC', 10
+end if
+if ~ definite IO_EXCEPTIONS
+include 'IO_EXCEPTIONS.FINC'
+display 'including withed unit IO_EXCEPTIONS.FINC', 10
+end if
+if ~ definite SYSTEM
+include 'SYSTEM.FINC'
+display 'including trans withed unit SYSTEM.FINC', 10
+end if
+if ~ definite MACHINE_CODE
+include 'MACHINE_CODE.FINC'
+display 'including trans withed unit MACHINE_CODE.FINC', 10
+end if
+if ~ definite IO_EXCEPTIONS
+include 'IO_EXCEPTIONS.FINC'
+display 'including trans withed unit IO_EXCEPTIONS.FINC', 10
+end if
+APPELS_SYSTEME = 'APPELS_SYSTEME'
+namespace APPELS_SYSTEME
+elab_spec:
+
+ hexa_show ' spec ', $
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ hexa_show 'var elab COMPTEUR_TEMPORAIRE ', $
+VAR COMPTEUR_TEMPORAIRE_disp, D
+	LI	0
+	DUP
+	LD	0, STANDARD._NATURAL.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD  0,	STANDARD.APPELS_SYSTEME.COMPTEUR_TEMPORAIRE_disp
+
+ hexa_show ' disp ', COMPTEUR_TEMPORAIRE_disp
+
+if defined CREER_L1_
+PRO	CREER_L1
+ hexa_show 'CREER_L1 ', $
+PRMS
+	PRM NOM_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LA 1 ,	-8
+	SYS_FILE_CREATE
+	SD 1 ,	-16
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined OUVRIR_L2_
+PRO	OUVRIR_L2
+ hexa_show 'OUVRIR_L2 ', $
+PRMS
+	PRM NOM_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LA 1 ,	-8
+	SYS_FILE_OPEN
+	SD 1 ,	-16
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined FERMER_L3_
+PRO	FERMER_L3
+ hexa_show 'FERMER_L3 ', $
+PRMS
+	PRM ID_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LD 1 ,	-8
+	SYS_FILE_CLOSE
+	SD 1 ,	-16
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined DETRUIRE_L4_
+PRO	DETRUIRE_L4
+ hexa_show 'DETRUIRE_L4 ', $
+PRMS
+	PRM NOM_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LA 1 ,	-8
+	SYS_FILE_DELETE
+	SD 1 ,	-16
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined POSITIONNER_L5_
+PRO	POSITIONNER_L5
+ hexa_show 'POSITIONNER_L5 ', $
+PRMS
+	PRM ID_ofs
+	PRM POSITION_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LD 1 ,	-16
+	LD 1 ,	-8
+	SYS_FILE_SET_POS
+	SD 1 ,	-24
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined POSITION_L6_
+PRO	POSITION_L6
+ hexa_show 'POSITION_L6 ', $
+PRMS
+	PRM ID_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LD 1 ,	-8
+	SYS_FILE_GET_POS
+	SD 1 ,	-16
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined TAILLE_L7_
+PRO	TAILLE_L7
+ hexa_show 'TAILLE_L7 ', $
+PRMS
+	PRM ID_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LD 1 ,	-8
+	SYS_FILE_GET_SIZE
+	SD 1 ,	-16
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined LIRE_L8_
+PRO	LIRE_L8
+ hexa_show 'LIRE_L8 ', $
+PRMS
+	PRM ID_ofs
+	PRM LONGUEUR_ofs
+	PRM ADR_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LD 1 ,	-16
+	LA 1 ,	-24
+	LD 1 ,	-8
+	SYS_FILE_READ
+	SD 1 ,	-32
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined ECRIRE_L9_
+PRO	ECRIRE_L9
+ hexa_show 'ECRIRE_L9 ', $
+PRMS
+	PRM ID_ofs
+	PRM LONGUEUR_ofs
+	PRM ADR_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LD 1 ,	-16
+	LA 1 ,	-24
+	LD 1 ,	-8
+	SYS_FILE_WRITE
+	SD 1 ,	-32
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined NOM_TEMPORAIRE_L10_
+PRO	NOM_TEMPORAIRE_L10
+ hexa_show 'NOM_TEMPORAIRE_L10 ', $
+PRMS
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ID ', $
+VAR ID_disp, D
+
+ hexa_show ' disp ', ID_disp
+ hexa_show 'var elab R ', $
+VAR R_disp, D
+
+ hexa_show ' disp ', R_disp
+
+begin:
+LOOP__1:
+	LD 0,	STANDARD.APPELS_SYSTEME.COMPTEUR_TEMPORAIRE_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD  0,	STANDARD.APPELS_SYSTEME.COMPTEUR_TEMPORAIRE_disp
+namespace	BLOCK__2
+ELB 2
+ hexa_show 'var elab N ', $
+VAR N_disp, Q
+VAR N__u, Q
+	LA 0, STANDARD._STRING.use__info
+	SA	2, N__u
+VAR	ANON_141_31_disp, Q
+VAR	ANON_141_31__u,   Q
+namespace ANON_141_31_info
+  VAR SIZ__, D
+  VAR _COMP_SIZ, D
+  VAR _FST_1, D
+  VAR _LST_1, D
+end namespace
+	LVA 2, ANON_141_31_info.SIZ__
+	SA  2, ANON_141_31__u
+	LVA 2, ANON_141_31_disp
+	LD 0,	STANDARD.APPELS_SYSTEME.COMPTEUR_TEMPORAIRE_disp
+	CALL	STANDARD. ,INTEGER_IMAGE_L4
+	DUP
+	LA
+	SA	2, N_disp
+	LA , 8
+	SA	2, N__u
+
+ hexa_show ' disp ', N_disp
+ hexa_show 'var elab NOM ', $
+VAR NOM_disp, Q
+VAR NOM__u, Q
+	LA 0, STANDARD._STRING.use__info
+	SA	2, NOM__u
+VAR	ANON_142_33_L22_G_data, Q
+VAR	ANON_142_33_L22_G_info, Q
+VAR	ANON_142_79_L22_D_data, Q
+VAR	ANON_142_79_L22_D_info, Q
+VAR	ANON_142_33_L22_G_len,  Q
+VAR	ANON_142_79_L22_D_len,  Q
+VAR	ANON_142_33_L22_R_disp, Q
+VAR	ANON_142_33_L22_R__u,   Q
+namespace ANON_142_33_L22_R_info
+  VAR SIZ__, D
+  VAR _COMP_SIZ, D
+  VAR _FST_1, D
+  VAR _LST_1, D
+end namespace
+VAR	ANON_142_33_L23_G_data, Q
+VAR	ANON_142_33_L23_G_info, Q
+VAR	ANON_142_50_L23_D_data, Q
+VAR	ANON_142_50_L23_D_info, Q
+VAR	ANON_142_33_L23_G_len,  Q
+VAR	ANON_142_50_L23_D_len,  Q
+VAR	ANON_142_33_L23_R_disp, Q
+VAR	ANON_142_33_L23_R__u,   Q
+namespace ANON_142_33_L23_R_info
+  VAR SIZ__, D
+  VAR _COMP_SIZ, D
+  VAR _FST_1, D
+  VAR _LST_1, D
+end namespace
+STR ANON_142_33_L23_G, "TLALOC_TMPF_"
+	LCA	ANON_142_33_L23_G.data_ptr
+	SA  2, ANON_142_33_L23_G_data
+	LA 2, STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.BLOCK__2.N_disp
+	LID	2, STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.BLOCK__2.N__u, STANDARD._STRING.FST_1
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LID 2, STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.BLOCK__2.N__u, STANDARD._STRING.FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_142_50
+VAR ANON_142_50_disp, Q
+VAR ANON_142_50__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	2, ANON_142_50_disp
+	LVA	2, SIZ__
+	SA	2, ANON_142_50__u
+	LI	8
+	SD	2, COMP_SIZ
+	LID	2, STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.BLOCK__2.N__u, STANDARD._STRING.FST_1
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD	2, _FST_1
+	LID	2, STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.BLOCK__2.N__u, STANDARD._STRING.LST_1
+	SD	2, _LST_1
+	LD	2, _LST_1
+	LD	2, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	2, SIZ__
+	LVA	2, ANON_142_50_disp
+end namespace
+	SA  2, ANON_142_50_L23_D_data
+	LVA 2, ANON_142_33_L23_R_info.SIZ__
+	SA  2, ANON_142_33_L23_R__u
+	LVA 2, ANON_142_33_L23_R_disp
+	LA  2, ANON_142_50_L23_D_data
+	LA  2, ANON_142_33_L23_G_data
+	CALL	STANDARD. ,CONCAT_STRING_L8
+	SA  2, ANON_142_33_L22_G_data
+STR ANON_142_79_L22_D, ".tmp"
+	LCA	ANON_142_79_L22_D.data_ptr
+	SA  2, ANON_142_79_L22_D_data
+	LVA 2, ANON_142_33_L22_R_info.SIZ__
+	SA  2, ANON_142_33_L22_R__u
+	LVA 2, ANON_142_33_L22_R_disp
+	LA  2, ANON_142_79_L22_D_data
+	LA  2, ANON_142_33_L22_G_data
+	CALL	STANDARD. ,CONCAT_STRING_L8
+	DUP
+	LA
+	SA	2, NOM_disp
+	LA , 8
+	SA	2, NOM__u
+
+ hexa_show ' disp ', NOM_disp
+
+begin:
+	LI	0
+	LVA  2,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.BLOCK__2.NOM_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,OUVRIR_L2
+	SD  1,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.ID_disp
+
+	LD 1,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.ID_disp
+	LI	0
+	CLT
+	BF	L27
+	LVA 2,	NOM_disp
+VAR	RET_INFO_L28, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   2, RET_INFO_L28
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   2, RET_INFO_L28
+	BLKMOV
+	UNLINK 2
+	BRA ret_lbl
+	BRA	L26
+L27:
+L26:
+	LI	0
+	LD 1,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.ID_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
+	SD  1,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.R_disp
+	UNLINKR 2
+endPRO
+	BRA	LOOP__1
+L21:
+ret_lbl:
+	UNLINK 1
+	RTD
+excep:
+endPRO
+end if
+
+if defined LIRE_DOUBLE_L11_
+PRO	LIRE_DOUBLE_L11
+ hexa_show 'LIRE_DOUBLE_L11 ', $
+PRMS
+	PRM ADR_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LIQ 1 ,	-8
+	SQ 1 ,	-16
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined ECRIRE_DOUBLE_L12_
+PRO	ECRIRE_DOUBLE_L12
+ hexa_show 'ECRIRE_DOUBLE_L12 ', $
+PRMS
+	PRM ADR_ofs
+	PRM V_ofs
+endPRMS
+ELB 1
+
+begin:
+	LQ 1 ,	-16
+	SIQ 1 ,	-8
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined EN_SIMPLE_L13_
+PRO	EN_SIMPLE_L13
+ hexa_show 'EN_SIMPLE_L13 ', $
+PRMS
+	PRM V_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab A ', $
+VAR A_disp, Q
+	LQ  1,	-V_ofs
+	SQ  1,	A_disp
+
+ hexa_show ' disp ', A_disp
+ hexa_show 'var elab E ', $
+VAR E_disp, D
+	LI	0
+	SD  1,	E_disp
+
+ hexa_show ' disp ', E_disp
+ hexa_show 'var elab M ', $
+VAR M_disp, D
+
+ hexa_show ' disp ', M_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+ hexa_show 'var elab NEGATIF ', $
+VAR NEGATIF_disp, B
+	LI	0
+	SB  1,	NEGATIF_disp
+
+ hexa_show ' disp ', NEGATIF_disp
+
+begin:
+
+	LQ  1,	-V_ofs
+	LIF	0.0
+	FCEQ
+	BF	L36
+	LI	0
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	L35
+L36:
+L35:
+
+	LQ 1,	A_disp
+	LIF	0.0
+	FCLT
+	BF	L38
+	LI	1
+	SB  1,	NEGATIF_disp
+	LQ 1,	A_disp
+	FNEG
+	SQ  1,	A_disp
+	BRA	L37
+L38:
+L37:
+LOOP__3:
+	LQ 1,	A_disp
+	LIF	2.0
+	FCGE
+	BF	L39
+	LQ 1,	A_disp
+	LIF	2.0
+	FDIV
+	SQ  1,	A_disp
+	LD 1,	E_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	E_disp
+	LD 1,	E_disp
+	LI	128
+	CGT
+	BT	L39
+	BRA	LOOP__3
+L39:
+LOOP__4:
+	LQ 1,	A_disp
+	LIF	1.0
+	FCLT
+	BF	L41
+	LQ 1,	A_disp
+	LIF	2.0
+	FMUL
+	SQ  1,	A_disp
+	LD 1,	E_disp
+	LI	1
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	E_disp
+	LD 1,	E_disp
+	LI	160
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	CLT
+	BT	L41
+	BRA	LOOP__4
+L41:
+
+	LD 1,	E_disp
+	LI	126
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	CGE
+	BF	L44
+	LQ 1,	A_disp
+	LIF	2.0
+	LI	23
+VAR	FEXPN_L45, Q
+VAR	FEXPX_L46, Q
+	SQ  1, FEXPN_L45
+	LQ  1, FEXPN_L45
+	LI	0
+	CLT
+	BF	L47
+	LQ  1, FEXPN_L45
+	NEG
+	FEXP
+	SQ  1, FEXPX_L46
+	LIF	1.0
+	LQ  1, FEXPX_L46
+	FDIV
+	BRA	L48
+L47:
+	LQ  1, FEXPN_L45
+	FEXP
+L48:
+	FMUL
+	CVTFIR
+	SD  1,	M_disp
+
+	LD 1,	M_disp
+	LI	2
+	LI	24
+	DEC
+	SHL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	CEQ
+	BF	L50
+	LI	2
+	LI	23
+	DEC
+	SHL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	M_disp
+	LD 1,	E_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	E_disp
+	BRA	L49
+L50:
+L49:
+
+	LD 1,	E_disp
+	LI	127
+	CGT
+	BF	L52
+	LI	255
+	LI	2
+	LI	23
+	DEC
+	SHL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	MUL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	MOTIF_disp
+	BRA	L51
+L52:
+	LD 1,	E_disp
+	LI	127
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	2
+	LI	23
+	DEC
+	SHL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	MUL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LD 1,	M_disp
+	LI	2
+	LI	23
+	DEC
+	SHL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	MOTIF_disp
+L51:
+	BRA	L43
+L44:
+	LD 1,	E_disp
+	LI	150
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	CGE
+	BF	L53
+	LQ 1,	A_disp
+	LIF	2.0
+	LD 1,	E_disp
+	LI	149
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+VAR	FEXPN_L54, Q
+VAR	FEXPX_L55, Q
+	SQ  1, FEXPN_L54
+	LQ  1, FEXPN_L54
+	LI	0
+	CLT
+	BF	L56
+	LQ  1, FEXPN_L54
+	NEG
+	FEXP
+	SQ  1, FEXPX_L55
+	LIF	1.0
+	LQ  1, FEXPX_L55
+	FDIV
+	BRA	L57
+L56:
+	LQ  1, FEXPN_L54
+	FEXP
+L57:
+	FMUL
+	CVTFIR
+	SD  1,	MOTIF_disp
+	BRA	L43
+L53:
+	LI	0
+	SD  1,	MOTIF_disp
+L43:
+
+	ULB 1,	NEGATIF_disp
+	BF	L59
+	LD 1,	MOTIF_disp
+	LI	-002147483648
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	MOTIF_disp
+	BRA	L58
+L59:
+L58:
+	LD 1,	MOTIF_disp
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined DE_SIMPLE_L14_
+PRO	DE_SIMPLE_L14
+ hexa_show 'DE_SIMPLE_L14 ', $
+PRMS
+	PRM MOTIF_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab B ', $
+VAR B_disp, D
+	LD  1,	-MOTIF_ofs
+	SD  1,	B_disp
+
+ hexa_show ' disp ', B_disp
+ hexa_show 'var elab NEGATIF ', $
+VAR NEGATIF_disp, B
+	LI	0
+	SB  1,	NEGATIF_disp
+
+ hexa_show ' disp ', NEGATIF_disp
+ hexa_show 'var elab E ', $
+VAR E_disp, D
+
+ hexa_show ' disp ', E_disp
+ hexa_show 'var elab M ', $
+VAR M_disp, D
+
+ hexa_show ' disp ', M_disp
+ hexa_show 'var elab V ', $
+VAR V_disp, Q
+
+ hexa_show ' disp ', V_disp
+
+begin:
+
+	LD 1,	B_disp
+	LI	0
+	CLT
+	BF	L63
+	LI	1
+	SB  1,	NEGATIF_disp
+	LD 1,	B_disp
+	LI	-002147483648
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	B_disp
+	BRA	L62
+L63:
+L62:
+	LD 1,	B_disp
+	LI	2
+	LI	23
+	DEC
+	SHL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	E_disp
+	LD 1,	B_disp
+	LI	2
+	LI	23
+	DEC
+	SHL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	MODI
+	SD  1,	M_disp
+
+	LD 1,	E_disp
+	LI	255
+	CEQ
+	BF	L65
+	LCA	STANDARD.IO_EXCEPTIONS.DATA_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L64
+L65:
+	LD 1,	E_disp
+	LI	0
+	CEQ
+	BF	L66
+	LD 1,	M_disp
+	CVTIF
+	LIF	2.0
+	LI	149
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+VAR	FEXPN_L67, Q
+VAR	FEXPX_L68, Q
+	SQ  1, FEXPN_L67
+	LQ  1, FEXPN_L67
+	LI	0
+	CLT
+	BF	L69
+	LQ  1, FEXPN_L67
+	NEG
+	FEXP
+	SQ  1, FEXPX_L68
+	LIF	1.0
+	LQ  1, FEXPX_L68
+	FDIV
+	BRA	L70
+L69:
+	LQ  1, FEXPN_L67
+	FEXP
+L70:
+	FMUL
+	SQ  1,	V_disp
+	BRA	L64
+L66:
+	LIF	1.0
+	LD 1,	M_disp
+	CVTIF
+	LIF	2.0
+	LI	23
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+VAR	FEXPN_L71, Q
+VAR	FEXPX_L72, Q
+	SQ  1, FEXPN_L71
+	LQ  1, FEXPN_L71
+	LI	0
+	CLT
+	BF	L73
+	LQ  1, FEXPN_L71
+	NEG
+	FEXP
+	SQ  1, FEXPX_L72
+	LIF	1.0
+	LQ  1, FEXPX_L72
+	FDIV
+	BRA	L74
+L73:
+	LQ  1, FEXPN_L71
+	FEXP
+L74:
+	FMUL
+	FADD
+	LIF	2.0
+	LD 1,	E_disp
+	LI	127
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+VAR	FEXPN_L75, Q
+VAR	FEXPX_L76, Q
+	SQ  1, FEXPN_L75
+	LQ  1, FEXPN_L75
+	LI	0
+	CLT
+	BF	L77
+	LQ  1, FEXPN_L75
+	NEG
+	FEXP
+	SQ  1, FEXPX_L76
+	LIF	1.0
+	LQ  1, FEXPX_L76
+	FDIV
+	BRA	L78
+L77:
+	LQ  1, FEXPN_L75
+	FEXP
+L78:
+	FMUL
+	SQ  1,	V_disp
+L64:
+
+	ULB 1,	NEGATIF_disp
+	BF	L80
+	LQ 1,	V_disp
+	FNEG
+	SQ  1,	V_disp
+	BRA	L79
+L80:
+L79:
+	LQ 1,	V_disp
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+begin:
+end namespace 

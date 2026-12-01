@@ -744,32 +744,7 @@ is
     when DN_ENUMERATION_ID | DN_CHARACTER_ID	=> PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, DEFN ) ) );
 
     when DN_IN_ID | DN_IN_OUT_ID		=>
-      if  not CODI.IN_GENERIC_BODY  then
-        LOAD_MEM( DEFN );
-
-      elsif  EXPRESSIONS.IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, DEFN ) ) )  then
-        PUT_LINE( tab & "LVA " & INTEGER'IMAGE( DI( CD_LEVEL, DEFN ) ) & ','
-		    & tab & '-' & PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );
-
-        PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-
-        if  DEFN.TY = DN_IN_ID  then
-	PUT_LINE( tab & "LA ," & tab & '-'
-	  & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, DEFN ) ) ) ) & "__inadr_ofs" );
-        else
-	PUT_LINE( tab & "LA ," & tab & '-'
-	  & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, DEFN ) ) ) ) & "__outadr_ofs" );
-        end if;
-        PUT_LINE( tab & "CALLI" );
-
-        PUT_LINE( tab & "LA " & LEVEL_NUM'IMAGE( CODI.GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-        PUT_LINE( tab & "LA ," & tab & '-'
-	& PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, DEFN ) ) ) ) & "__ld_ofs" );
-        PUT_LINE( tab & "CALLI" );
-
-      else
-        LOAD_MEM( DEFN );
-      end if;
+      LOAD_MEM( DEFN );
 
     when DN_OUT_ID				=>
 			--| Chantier C3 (recensement 28/07, 2 traversees types_decls ;
@@ -778,12 +753,7 @@ is
 			--| corpus en vit).  Protocole n 91/94 : le slot d'un out scalaire
 			--| contient l'ADRESSE de la valeur, exactement comme in out --
 			--| MEME chemin, LOAD_MEM (qui traite deja CLASS_PARAM_NAME).
-      if  not CODI.IN_GENERIC_BODY  then
-        LOAD_MEM( DEFN );
-      else
-	TROU( "CODE_USED_OBJECT_ID lecture d'un OUT en corps generique", DEFN );				--| C3 : zero traversee observee en corps
-												--| generique, on ne benit pas (n 122)
-      end if;
+      LOAD_MEM( DEFN );
 
     when DN_NUMBER_ID			=>
       if  VALEUR_FIXE_STATIQUE( USED_OBJECT_ID, D( SM_EXP_TYPE, USED_OBJECT_ID ) ) /= TREE_VOID  then	--| lot 42 : nombre nomme reel en contexte
@@ -1493,7 +1463,20 @@ is
 
         elsif  DESIGNATOR_DEFN.TY = DN_CONSTANT_ID  then
 	if  IS_SOURCE  then
-	  if  FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ).TY in CLASS_SCALAR
+	  if  ( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ).TY in CLASS_SCALAR
+	      or else  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ) ) )
+	    and then  D( SM_VALUE, DESIGNATOR ) = TREE_VOID
+	  then											--| lot 67 : PKG.C, constante NON statique
+	    if  DESIG_TYPE.TY in CLASS_SCALAR  then						--| (C : CONSTANT T := IDENT_INT (3)) : lue
+	      PUT( tab & OPER_LOAD_STR( DESIG_TYPE ) & tab						--| comme une variable (c64104o, c74401d)
+		 & IMAGE( DI( CD_LEVEL, DESIGNATOR_DEFN ) ) & ", " );
+	    else
+	      PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, DESIGNATOR_DEFN ) ) & ", " );
+	    end if;
+	    REGIONS_PATH( DESIGNATOR_DEFN );
+	    PUT_LINE( DESIGNATOR_STR & "_disp" );
+
+	  elsif  FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ).TY in CLASS_SCALAR
 	  or else  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ) )
 	  then
 	    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( SM_VALUE, DESIGNATOR ) ) );
@@ -1678,8 +1661,8 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 				USED_OBJECT_ID_ADDRESS:
       declare
         DEFN	: TREE		:= D( SM_DEFN, NAME );
-        OBJ_TYPE	: TREE		:= D( SM_EXP_TYPE, NAME );
-        DEFN_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );
+        OBJ_TYPE	: TREE		:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) );			--| lot 69 : vue pleine (prive scalaire :
+        DEFN_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );			--| ITEM'ADDRESS de SEQUENTIAL_IO, ce2201f)
         DEFN_LVL	: INTEGER		:= DI( CD_LEVEL, DEFN );
 
       begin
@@ -1692,11 +1675,12 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
         elsif  DEFN.TY in CLASS_PARAM_NAME  then
         -- Paramètre scalaire in : adresse de la copie locale.
-	if  DEFN.TY = DN_IN_ID  and then  OBJ_TYPE.TY in CLASS_SCALAR  then
-	  PUT_LINE( tab & "LVA" & tab & IMAGE( DEFN_LVL ) & ", -" & DEFN_STR & "_ofs" );
+	if  DEFN.TY = DN_IN_ID  and then  ( OBJ_TYPE.TY in CLASS_SCALAR  or else  EST_ACCES( OBJ_TYPE ) )  then	--| lot 71 : un acces est
+	  PUT_LINE( tab & "LVA" & tab & IMAGE( DEFN_LVL ) & ", -" & DEFN_STR & "_ofs" );					--| une cellule (LRM 13.7.2 :
+													--| pas de dereference)
 
         -- Paramètre out/in_out scalaire : le slot contient déjà @destination.
-	elsif  OBJ_TYPE.TY in CLASS_SCALAR  then
+	elsif  OBJ_TYPE.TY in CLASS_SCALAR  or else  EST_ACCES( OBJ_TYPE )  then
 	  PUT_LINE( tab & "LA" & tab & IMAGE( DEFN_LVL ) & ", -" & DEFN_STR & "_ofs" );
 
         -- Paramètre composite : le slot contient @doublet ; on extrait data_ptr.
@@ -1707,7 +1691,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
         else
         -- Variable autonome.
-	if  OBJ_TYPE.TY in CLASS_SCALAR  then
+	if  OBJ_TYPE.TY in CLASS_SCALAR  or else  EST_ACCES( OBJ_TYPE )  then
 	  PUT( tab & "LVA" & tab & IMAGE( DEFN_LVL ) & ", " );
 	  REGIONS_PATH( DEFN );
 	  PUT_LINE( DEFN_STR & "_disp" );
@@ -1796,113 +1780,6 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	---------------------------
 
 
-			----------------------
-  function		IS_GENERIC_FORMAL_TYPE	( TYPE_DEFN : TREE )	return BOOLEAN
-  is			----------------------
-
-    REGION_ID	: TREE	:= D( XD_REGION, TYPE_DEFN );
-
-  begin
-    if  REGION_ID.TY /= DN_GENERIC_ID  then
-      return FALSE;
-    end if;
-				------------------
-				SEARCH_FORMAL_TYPE:
-    declare
-      G_PARAMS	: SEQ_TYPE	:= LIST( D( SM_GENERIC_PARAM_S, REGION_ID ) );
-      G_PARAM	: TREE;
-    begin
-      while  not IS_EMPTY( G_PARAMS )  loop
-        POP( G_PARAMS, G_PARAM );
-
-        if  G_PARAM.TY = DN_TYPE_DECL
-        and then  D( AS_SOURCE_NAME, G_PARAM ) = TYPE_DEFN
-        then
-	return TRUE;
-        end if;
-      end loop;
-    end			SEARCH_FORMAL_TYPE;
-			------------------
-    return FALSE;
-
-  end	IS_GENERIC_FORMAL_TYPE;
-	----------------------
-
-
-			------------------------
-  function		IS_GENERIC_FORMAL_OBJECT	( DEFN : TREE )	return BOOLEAN
-  is			------------------------
-
-    REGION_ID	: TREE;
-
-  begin
-    if  not (DEFN.TY in CLASS_PARAM_NAME)  then
-      return FALSE;
-    end if;
-
-    REGION_ID := D( XD_REGION, DEFN );
-
-    if  REGION_ID.TY /= DN_GENERIC_ID  then
-      return  FALSE;
-    end if;
-
-    declare
-      G_PARAMS	: SEQ_TYPE	:= LIST( D( SM_GENERIC_PARAM_S, REGION_ID ) );
-      G_PARAM	: TREE;
-    begin
-      while not IS_EMPTY( G_PARAMS ) loop
-        POP( G_PARAMS, G_PARAM );
-
-        if G_PARAM.TY = DN_IN  or else  G_PARAM.TY = DN_IN_OUT  or else  G_PARAM.TY = DN_OUT  then
-	declare
-	  ID_SEQ  : SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, G_PARAM ) );
-	  ID	: TREE;
-	begin
-	  while  not IS_EMPTY( ID_SEQ )  loop
-	    POP( ID_SEQ, ID );
-
-	    if  ID = DEFN  then
-	      return  TRUE;
-	    end if;
-	  end loop;
-	end;
-        end if;
-      end loop;
-    end;
-
-    return  FALSE;
-
-  end	IS_GENERIC_FORMAL_OBJECT;
-	------------------------
-
-
-		----------------------------
-  function	IS_GENERIC_FORMAL_SUBPROGRAM		( ID : TREE )	return BOOLEAN
-  is		----------------------------
-
-     GSEQ		: SEQ_TYPE;
-     FORMAL	: TREE;
-
-  begin
-    if  not CODI.IN_GENERIC_BODY  or else  CODI.ENCLOSING_GENERIC = TREE_VOID  then
-      return  FALSE;
-    end if;
-
-    GSEQ := LIST( D( SM_GENERIC_PARAM_S, CODI.ENCLOSING_GENERIC ) );
-
-    while  not IS_EMPTY( GSEQ )  loop
-      POP( GSEQ, FORMAL );
-
-      if  FORMAL.TY = DN_SUBPROG_ENTRY_DECL  and then  D( AS_SOURCE_NAME, FORMAL ) = ID  then
-        return  TRUE;
-      end if;
-    end loop;
-
-    return  FALSE;
-
-  end	IS_GENERIC_FORMAL_SUBPROGRAM;
-	----------------------------
-
 
 				-------------------
   procedure			CODE_STRING_LITERAL		( STRING_LITERAL :TREE; STR_NAME :STRING )
@@ -1948,25 +1825,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
       begin
         if  NUM_LIT_TYPE.TY = DN_FIXED  then								-- Valeur FIXED limitation temporaire NUMER = 1
 
-	if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, NUM_LIT_TYPE ) )  then	-- Passer par le use__info
-	  declare
-	    TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, NUM_LIT_TYPE );
-	    TYPE_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-
-	  begin		-- repr = Nv.Ds / (Dv.Ns), Ds et Ns via le use__info (formule unique)
-	    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, VALUE ) ) );					-- Nv
-	    PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	    PUT_LINE( tab & "LIQ , -" & TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );			-- Ds
-	    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, VALUE ) ) );					-- Dv
-	    PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	    PUT_LINE( tab & "LIQ , -" & TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );			-- Ns
-	    PUT_LINE( tab & "MUL" );									-- Dv.Ns
-	    PUT_LINE( tab & "CVTIX" );
-	  end;
-
-	else
 	  CODE_STATIC_FIXED_VALUE( VALUE, NUM_LIT_TYPE );							--| lot 42 : calcul exact, formule unique
-	end if;
 
         else											-- Valeur flottante
 	declare
@@ -2067,44 +1926,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
     when DN_INTEGER | DN_ACCESS | DN_CONSTRAINED_ACCESS | DN_ENUMERATION | DN_FLOAT | DN_FIXED
     =>
-      if  not CODI.IN_GENERIC_BODY  then
-        LOAD_MEM( VC_ID );
-
-      elsif  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, VC_TYPE ) )  then
-
-	PUT( tab & "LVA " & IMAGE( VC_LEVEL ) & ',' & tab );
-	if  VC_LEVEL /= INTEGER( CUR_LEVEL )
-	or else	D( XD_REGION, VC_ID ).TY = DN_PACKAGE_ID
-	then
-	  REGIONS_PATH( VC_ID );
-	end if;
-	PUT_LINE( PRINT_NAME( D( LX_SYMREP, VC_ID ) )  & "_disp" );
-
-	-- Piege n 144 (jumeau CODE_VC_ID, temoin FLOAT_IO.GET/MAKE_FLOAT) :
-	-- GFP est un PRM du PRO COURANT (propage a chaque appel) et le
-	-- symbole GFP_ofs se resout au PRO englobant le plus proche --
-	-- niveau GFP_LEVEL. Jamais GENERIC_BASE_LEVEL+1 (faux des
-	-- l'imbrication 2 : pseudo-GFP lu dans le frame englobant -> CALLI
-	-- dans la pile), jamais CUR_LEVEL (faux dans un bloc declare : le
-	-- bloc a un frame mais pas de PRM ; segfault FLOAT_IO.PUT, ROUNDING).
-	PUT_LINE( tab & "LA " & IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-
--- VC = variable ou constante LOCALE du corps partage : son slot porte
-	-- la VALEUR (meme situation qu'un parametre in). Adaptateur INADR
-	-- (no-op), JAMAIS outadr, qui ajouterait une dereference et lirait la
-	-- valeur comme une adresse (segfault FLOAT_IO.PUT, lecture de VAL).
-	-- L'ancien test VC_ID.TY = DN_IN_ID, copie du site parametre de
-	-- CODE_USED_OBJECT_ID, etait toujours faux ici.
-	PUT_LINE( tab & "LA ," & tab & '-' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, VC_ID ) ) ) ) & "__inadr_ofs" );
-	PUT_LINE( tab & "CALLI" );
-
-	PUT_LINE( tab & "LA " & IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-	PUT_LINE( tab & "LA ," & tab & '-' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, VC_TYPE ) ) )  & "__ld_ofs" );
-	PUT_LINE( tab & "CALLI" );
-
-      else
-        LOAD_MEM( VC_ID );
-      end if;
+      LOAD_MEM( VC_ID );
 
     when DN_RECORD | DN_CONSTRAINED_RECORD
 	| DN_ARRAY | DN_CONSTRAINED_ARRAY

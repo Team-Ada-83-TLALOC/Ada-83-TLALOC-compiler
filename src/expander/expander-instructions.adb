@@ -691,29 +691,6 @@ separate ( EXPANDER )
     NB_COPIES	: NATURAL	:= 0;
 
 
-		---------------------
-    function	IS_IN_CURRENT_GENERIC	( ID : TREE ) return BOOLEAN
-    is		---------------------
-      REGION : TREE := ID;
-    begin
-      if  not CODI.IN_GENERIC_BODY  then
-        return FALSE;
-      end if;
-
-      while  REGION /= TREE_VOID  loop
-        if  REGION = CODI.ENCLOSING_GENERIC  then
-	return TRUE;
-        end if;
-
-        exit when REGION = TREE_VOID;
-
-        REGION := D( XD_REGION, REGION );
-      end loop;
-      return FALSE;
-
-    end	IS_IN_CURRENT_GENERIC;
-	---------------------
-
 		----------------
     function	COPIE_PAR_VALEUR	( FRM, ACT :TREE ) return BOOLEAN
     is		----------------
@@ -723,14 +700,11 @@ separate ( EXPANDER )
       F_TYPE	: TREE;
       DEFN	: TREE;
     begin
-      if  CODI.IN_GENERIC_BODY
-        or else  ( FRM.TY /= DN_OUT_ID  and then  FRM.TY /= DN_IN_OUT_ID )
-      then
+      if  FRM.TY /= DN_OUT_ID  and then  FRM.TY /= DN_IN_OUT_ID  then
         return FALSE;
       end if;
       F_TYPE := CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM ) );
       if  not ( F_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( F_TYPE ) )
-        or else  EXPRESSIONS.IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, FRM ) ) )
         or else  CODI.EST_SELECTION_DYNAMIQUE( ACT )
       then
         return FALSE;
@@ -965,7 +939,7 @@ separate ( EXPANDER )
 	      EXP_TYPE := D( SM_TYPE_SPEC, EXP_TYPE );							-- (TREE_VOID et autres constantes differees
 	    end loop;										-- en actuel), reflexe maison avant dispatch.
 
-	    if EXP_TYPE.TY = DN_ENUMERATION then
+	    if  EXP_TYPE.TY = DN_ENUMERATION  and then  D( SM_VALUE, ACT_PRM ) /= TREE_VOID  then
 	      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( DI( SM_VALUE, ACT_PRM ) ) );
 
 	    elsif EXP_TYPE.TY = DN_ARRAY  or else  EXP_TYPE.TY = DN_CONSTRAINED_ARRAY
@@ -976,7 +950,8 @@ separate ( EXPANDER )
 	      if  CODI.DEBUG  then PUT( tab50 & "; array actual" ); end if;
 	      NEW_LINE;
 
-	    elsif  EXP_TYPE.TY = DN_INTEGER  then							-- PIEGE n 81 : INTEGER/FIXED/FLOAT.
+	    elsif  EXP_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( EXP_TYPE )  then			-- PIEGE n 81 : INTEGER/FIXED/FLOAT ; lot 67 :
+												-- enumeration non statique, reels, acces
 	      LOAD_MEM( DEFN );									-- Constante ELABOREE (slot _disp, cf.
 
 	    else											-- style BRUYANT (piege n 53) : la retombee
@@ -1004,37 +979,7 @@ separate ( EXPANDER )
 
 	  elsif  DEFN.TY = DN_IN_ID  then								-- Appel avec un parametre entrant de la procedure englobante
 
-	    if  not CODI.IN_GENERIC_BODY  then
-	      LOAD_MEM( DEFN );									-- Parametre entree "normal" hors generique
-
-	    else											-- On fait un appel au sein d'un generique
-				-----------------------------
-				PARAMETRE_ENTREE_EN_GENERIQUE:
-	      declare
-	        HAS_GENERIC_TYPE	: BOOLEAN
-			:= EXPRESSIONS.IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, DEFN ) ) );
-
-	      begin
-	        if  D( XD_REGION, DEFN ).TY /= DN_GENERIC_ID  then						-- Un parametre entree "normal"
-		if  HAS_GENERIC_TYPE  then								-- Mais a type generique
-		  PUT_LINE( tab & "LVA " & IMAGE( DI( CD_LEVEL, DEFN ) ) & ','
-		    & tab & '-' & PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );
-		  PUT_LINE( tab & "LA" & LEVEL_NUM'IMAGE( CODI.GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-		  PUT_LINE( tab & "LA ," & tab & '-'
-			& PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, DEFN ) ) ) )
-			& "__ld_ofs" );
-		  PUT_LINE( tab & "CALLI" );
-
-		else										-- Mais a type non generique
-		  LOAD_MEM( DEFN );
-		end if;
-
-	        else										-- Un objet formel generique en entree
-		LOAD_MEM( DEFN );
-	        end if;
-	      end		PARAMETRE_ENTREE_EN_GENERIQUE;
-			-----------------------------
-	    end if;
+	    LOAD_MEM( DEFN );
 
 	  elsif  DEFN.TY = DN_OUT_ID  or  DEFN.TY = DN_IN_OUT_ID  then					-- Param out/in_out de la procedure englobante
 	    if  FRM_PRM_ID.TY = DN_IN_ID  then
@@ -1288,13 +1233,6 @@ separate ( EXPANDER )
 	-----------------------------
 
   begin
-    if  IS_IN_CURRENT_GENERIC( PROC_ID )  and then  not EXPRESSIONS.IS_GENERIC_FORMAL_SUBPROGRAM( PROC_ID )
-    then
-      PUT( tab & "LA " & INTEGER'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-      if  CODI.DEBUG  then PUT( tab50 & "; propagation GFP generique" ); end if;
-      NEW_LINE;
-    end if;
-
     if not IS_EMPTY( SPEC_PRM_GRP_S ) then
       POP( SPEC_PRM_GRP_S, FRM_PRM_GRP );
       SPEC_PRM_ID_S := LIST( D( AS_SOURCE_NAME_S, FRM_PRM_GRP ) );
@@ -1303,16 +1241,9 @@ separate ( EXPANDER )
 
     end if;
 
-    if  EXPRESSIONS.IS_GENERIC_FORMAL_SUBPROGRAM( PROC_ID )  then
-      PUT_LINE( tab & "LA " & IMAGE( CODI.GFP_LEVEL ) & "," & tab & "-GFP_ofs" );
-      PUT_LINE( tab & "LA ," & tab & "-" & SUB_NAME & "__call_ofs" );
-      PUT_LINE( tab & "CALLI" );
-
-    else
-      PUT( tab & "CALL" & tab );
-      CODI.REGIONS_PATH( PROC_ID );
-      PUT_LINE( " ," & SUB_NAME & '_' & LABEL_STR( LBL ) );
-    end if;
+    PUT( tab & "CALL" & tab );
+    CODI.REGIONS_PATH( PROC_ID );
+    PUT_LINE( " ," & SUB_NAME & '_' & LABEL_STR( LBL ) );
 
     if  NEGATION  then										--| "/=" implicite : NOT du resultat booleen
       PUT_LINE( tab & "LI" & tab & "1" );								--| du "=" (LRM 6.7)
@@ -2255,7 +2186,8 @@ separate ( EXPANDER )
 	PUT_LINE( tab & "SA" );
 
         when  DN_ENUMERATION | DN_INTEGER | DN_FIXED | DN_FLOAT =>
-	PUT_LINE( tab & "S" & CODI.OPER_SIZ_CHAR( TYPE_SPEC ) );						-- Juste stocker la valeur sur pile
+	EXPRESSIONS.CODE_RANGE_CHECK( TYPE_SPEC );							--| lot 66 (LRM 5.2) : gamme du sous-type du
+	PUT_LINE( tab & "S" & CODI.OPER_SIZ_CHAR( TYPE_SPEC ) );						--| composant, de l'objet designe ou nomme
 
         when others =>
 	PUT_LINE ( "!!! STORE_VAL TYPE_SPEC.TY ILLICITE " & NODE_NAME'IMAGE ( TYPE_SPEC.TY ) );
@@ -2560,44 +2492,28 @@ separate ( EXPANDER )
 	NAME_TYPE : TREE		:= D( SM_EXP_TYPE, DST_NAME );
 	DEFN	: TREE		:= D( SM_DEFN, DST_NAME );
 
-			------------
-	function		ST_VIA_CALLI	return BOOLEAN
-	is		------------
-	    -- Invariant (lot n° 84) : l'adresse destination n'est empilee AVANT
-	    -- l'expression source que si STORE_OR_CALLI la consommera par le
-	    -- thunk ST -- MEME PREDICAT des deux cotes, sinon adresse orpheline
-	    -- sur la pile d'evaluation.
+			-----------------
+	function		SOUS_TYPE_CONTROLE	return TREE
+	is		-----------------
+	    -- Lot 67 (LRM 8.5) : un objet renommant a le sous-type de l'objet renomme
+	    -- (XJ : INTEGER RENAMES J, J : INT -- XJ := INTEGER'LAST leve) ; a travers
+	    -- une chaine de renommages (formel in out d'une instance, c85005g).
+	  T	: TREE	:= NAME_TYPE;
+	  O	: TREE	:= DEFN;
+	  E	: TREE;
 	begin
-	  return  CODI.IN_GENERIC_BODY
-	    and then  EXPRESSIONS.IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, NAME_TYPE ) )
-	    and then  ( DEFN.TY = DN_OUT_ID  or  DEFN.TY = DN_IN_OUT_ID );
-
-	end	ST_VIA_CALLI;
-		------------
-
-			--------------
-	procedure		STORE_OR_CALLI
-	is		--------------
-	    -- Si dans un body generique et parametre out/in_out, utiliser CALLI vers ST
-	    -- pour respecter la taille du type actuel. Sinon, store classique.
-	    -- Convention: pile = [..., @param_out, valeur]  (valeur en sommet, empilee par l'appelant)
-	    -- ST fait SIb -1,0 : POP_RBX (valeur), INDIRECT_BASE_IN_RAX (deref @param → @dest), STORE
-	begin
-	  if  ST_VIA_CALLI  then
-	    declare
-	      FORMAL_TYPE_NAME :constant STRING := PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, NAME_TYPE ) ) );
-	    begin
-	        -- Charger l'adresse de ST via le GFP
-	        -- Utiliser le niveau du parametre (= niveau de la procedure, pas du bloc declare)
-	      PUT_LINE( tab & "LA " & INTEGER'IMAGE( CODI.GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	      PUT_LINE( tab & "LA ," & tab & '-' & FORMAL_TYPE_NAME & "__st_ofs" );
-	      PUT_LINE( tab & "CALLI" );
-	    end;
-	  else
-	    CODI.STORE( DEFN );
-	  end if;
-	end	STORE_OR_CALLI;
-		--------------
+	  while  O.TY in CLASS_VC_NAME  and then  DB( SM_RENAMES_OBJ, O )  loop
+	    E := D( SM_INIT_EXP, O );
+	    exit when  E = TREE_VOID  or else  E.TY not in CLASS_NAME;
+	    if  D( SM_EXP_TYPE, E ) /= TREE_VOID  then
+	      T := D( SM_EXP_TYPE, E );
+	    end if;
+	    exit when  E.TY /= DN_USED_OBJECT_ID;
+	    O := D( SM_DEFN, E );
+	  end loop;
+	  return  T;
+	end	SOUS_TYPE_CONTROLE;
+		-----------------
 
         begin
 				-- Resolve private to full type -- regle unique de percage (suit
@@ -2613,6 +2529,7 @@ separate ( EXPANDER )
 	  begin
 	    if  NAME_TYPE.TY in CLASS_SCALAR  then
 	      EXPRESSIONS.CODE_EXP( SRC_EXP );
+	      EXPRESSIONS.CODE_RANGE_CHECK( SOUS_TYPE_CONTROLE );					--| lot 67 : sous-type de l'objet renomme
 	      PUT( tab & "SI" & CODI.OPER_SIZ_CHAR( NAME_TYPE ) & tab & IMAGE( DEFN_LVL ) & ", " & tab );
 	      REGIONS_PATH( DEFN );
 	      PUT_LINE( DEFN_STR & "_disp, 0" );
@@ -2666,10 +2583,8 @@ separate ( EXPANDER )
 
 	    else											-- idiome CODE_LENGTH, chemin variable
 	      PUT( tab & "LID" & tab & IMAGE( DI( CD_LEVEL, DEFN ) ) & ", " );
-	      if  DI( CD_LEVEL, DEFN ) /= INTEGER( CODI.CUR_LEVEL )  then					-- uplevel : chemin absolu
-	        CODI.REGIONS_PATH( DEFN );								-- (! traverse mal une region generique, cf. PIEGES)
-	      end if;										-- local : nom relatif, comme l'elaboration
-	      PUT_LINE( PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "__u, 0" );					-- SIZ (bits)
+	      CODI.REGIONS_PATH( DEFN );								-- chemin absolu (lot 67 : aussi au meme niveau,
+	      PUT_LINE( PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "__u, 0" );					-- objet d'un paquetage ou d'une instance : cc3234a)
 
 	    end if;
 
@@ -2712,28 +2627,16 @@ separate ( EXPANDER )
 
 
 	elsif  NAME_TYPE.TY = DN_ENUMERATION  then							-- OBJET ASSIGNE ENUMERATION (DONT BOOLEAN, CHARACTER)
-	  if  ST_VIA_CALLI  then
-	    PUT_LINE( tab & "LVA " & INTEGER'IMAGE( DI( CD_LEVEL, DEFN ) ) & ','
-		    & tab & '-' & PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );
-	    PUT_LINE( tab & "LA" );
-	  end if;
 	  EXPRESSIONS.CODE_EXP( SRC_EXP );
-	  EXPRESSIONS.CODE_RANGE_CHECK( NAME_TYPE );							-- PILIER CHECKS : gamme du sous-type de la vue
-	  STORE_OR_CALLI;
+	  EXPRESSIONS.CODE_RANGE_CHECK( SOUS_TYPE_CONTROLE );						-- PILIER CHECKS : gamme du sous-type de la vue
+	  CODI.STORE( DEFN );
 
 	elsif  NAME_TYPE.TY = DN_INTEGER  or  NAME_TYPE.TY = DN_FIXED  or  NAME_TYPE.TY = DN_FLOAT  then		-- OBJET ASSIGNE SCALAIRE
 
-	  if  ST_VIA_CALLI  then
-
-	      PUT_LINE( tab & "LVA " & INTEGER'IMAGE( DI( CD_LEVEL, DEFN ) ) & ','
-		    & tab & '-' & PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );
-	      PUT_LINE( tab & "LA" );
-
-	  end if;
 
 	  EXPRESSIONS.CODE_EXP( SRC_EXP );
-	  EXPRESSIONS.CODE_RANGE_CHECK( NAME_TYPE );							-- PILIER CHECKS : gamme du sous-type de la vue
-	  STORE_OR_CALLI;
+	  EXPRESSIONS.CODE_RANGE_CHECK( SOUS_TYPE_CONTROLE );						-- PILIER CHECKS : gamme du sous-type de la vue
+	  CODI.STORE( DEFN );
 
 	elsif  NAME_TYPE.TY = DN_RECORD  or else NAME_TYPE.TY = DN_CONSTRAINED_RECORD  then
 	  declare
@@ -2752,7 +2655,7 @@ separate ( EXPANDER )
 	    PUT_LINE( tab & "LA" );									-- @DST (adresse des data)
 
 	    if  ( DEFN.TY = DN_OUT_ID  or else  DEFN.TY = DN_IN_OUT_ID )				--| lot 51 (LRM 5.2, 6.2) : formel d'un
-	      and then  CODI.CHECKS_ENABLED  and then  not CODI.IN_GENERIC_BODY			--| record a defauts -- controle si le
+	      and then  CODI.CHECKS_ENABLED									--| record a defauts -- controle si le
 	      and then  NAME_TYPE.TY = DN_RECORD							--| patron de l'actuel est contraint
 	      and then  DECLARATIONS.A_PATRON_CONTRAINTE( REC_TYPE )
 	    then
@@ -2808,41 +2711,9 @@ separate ( EXPANDER )
 	  end;
 
 	else											-- AUTRE TYPE SCALAIRE (type formel generique, etc.)
-	  if  ST_VIA_CALLI  then
-	    PUT_LINE( tab & "LVA " & INTEGER'IMAGE( DI( CD_LEVEL, DEFN ) ) & ',' & tab & '-' & PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );
-	    PUT_LINE( tab & "LA" );
-	  end if;
 	  EXPRESSIONS.CODE_EXP( SRC_EXP );
 
-	  -- E-D6 : gamme du FORMEL en corps partage -- bornes via le dictionnaire
-	  -- d'instance (GFP), idiome GENERIC_FIRST_LAST verbatim (expressions ~1830).
-	  -- Seul site hors CODE_RANGE_CHECK ; AUCUNE elision (note, Q6).
-	  if  CODI.CHECKS_ENABLED
-	  and then  CODI.IN_GENERIC_BODY
-	  and then  EXPRESSIONS.IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, NAME_TYPE ) )
-	  then
-	    declare
-	      LA_GFP	:constant STRING
-			 := tab & "LVA" & INTEGER'IMAGE( INTEGER( CODI.GENERIC_BASE_LEVEL ) + 1 )
-			  & ',' & tab & "-GFP_ofs";
-	      CHN_LID	:constant STRING
-			 := tab & "LID , -"
-			  & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, NAME_TYPE ) ) )
-			  & "__u_ofs, STANDARD._ENUM_USE_INFO";
-	    begin
-	      PUT_LINE( tab & "DUP" );
-	      PUT_LINE( LA_GFP );
-	      PUT_LINE( CHN_LID & ".FST" );
-	      PUT_LINE( tab & "CLT" );
-	      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	      PUT_LINE( tab & "DUP" );
-	      PUT_LINE( LA_GFP );
-	      PUT_LINE( CHN_LID & ".LST" );
-	      PUT_LINE( tab & "CGT" );
-	      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	    end;
-	  end if;
-	  STORE_OR_CALLI;
+	  CODI.STORE( DEFN );
 	end if;
 
         end	DESTINATION_USED_OBJECT_ID;

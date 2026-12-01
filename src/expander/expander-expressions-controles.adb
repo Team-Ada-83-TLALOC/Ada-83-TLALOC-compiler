@@ -85,9 +85,6 @@ is
     if  T = TREE_VOID  or else  T.TY /= DN_INTEGER  then
       return;
     end if;
-    if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) )  then
-      return;
-    end if;
     BASE := D( SM_BASE_TYPE, T );
     if  BASE = TREE_VOID  or else  BASE.TY /= DN_INTEGER  then
       return;
@@ -717,6 +714,9 @@ is
 	--   a l'etape E-D, pas ici.
 	-- E-A : DN_INTEGER et DN_ENUMERATION seulement ; fixed/float -> perimetre 2 (note §4).
 	-- Comparaisons CLT/CGT signees, coherentes par construction : fetch codi movsx des deux cotes.
+	-- Lot 66 : flottants (FCLT/FCGT) et fixes (representants, CLT/CGT) ; sous-type anonyme
+	-- d'un objet (X : T RANGE A .. B) : bornes dans _X__sta (UTILS.OBJET_DU_SOUS_TYPE_ANONYME).
+    ANONYME	: TREE	:= TREE_VOID;
   begin
     if  not CODI.CHECKS_ENABLED  then
       return;
@@ -727,8 +727,10 @@ is
       return;
     end if;
 
-    if  TYPE_SPEC.TY /= DN_INTEGER  and  TYPE_SPEC.TY /= DN_ENUMERATION  then
-      return;											-- fixed/float : perimetre 2
+    if  TYPE_SPEC.TY /= DN_INTEGER  and  TYPE_SPEC.TY /= DN_ENUMERATION
+      and  TYPE_SPEC.TY /= DN_FLOAT  and  TYPE_SPEC.TY /= DN_FIXED
+    then
+      return;
     end if;
 
     if  TYPE_SPEC = D( SM_BASE_TYPE, TYPE_SPEC )  then
@@ -746,8 +748,11 @@ is
     -- partage son XD_SOURCE_NAME avec sa base anonyme, mais il EST le sous-type
     -- designe par ce nom (SM_TYPE_SPEC du nom) : bornes _INT.FST/LST elaborees,
     -- controle du. Seul le sous-type vraiment anonyme est elide.
-    if  D( XD_SOURCE_NAME, TYPE_SPEC )
-      = D( XD_SOURCE_NAME, D( SM_BASE_TYPE, TYPE_SPEC ) )
+    ANONYME := OBJET_DU_SOUS_TYPE_ANONYME( TYPE_SPEC );
+
+    if  ANONYME = TREE_VOID
+      and then  D( XD_SOURCE_NAME, TYPE_SPEC )
+	      = D( XD_SOURCE_NAME, D( SM_BASE_TYPE, TYPE_SPEC ) )
       and then  ( D( XD_SOURCE_NAME, TYPE_SPEC ).TY not in CLASS_TYPE_NAME
 		or else  D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, TYPE_SPEC ) ) /= TYPE_SPEC )
     then
@@ -755,9 +760,22 @@ is
     end if;
 
     declare
-      SUBTYPE_NAME  :constant TREE	:= D( XD_SOURCE_NAME, TYPE_SPEC );
-      SUBTYPE_STR	:constant STRING	:= TYPE_INFO_STR( TYPE_SPEC );
-      TYPE_LVL	:constant INTEGER	:= DI( CD_LEVEL, TYPE_SPEC );
+      SUBTYPE_NAME  : TREE		:= D( XD_SOURCE_NAME, TYPE_SPEC );
+      TYPE_LVL	: INTEGER;
+      FLOTTANT	:constant BOOLEAN	:= TYPE_SPEC.TY = DN_FLOAT;
+
+		-----------
+      function	SUBTYPE_STR	return STRING
+      is		-----------
+      begin
+        if  ANONYME /= TREE_VOID  then
+	return  '_' & PRINT_NAME( D( LX_SYMREP, ANONYME ) ) & "__sta";
+        else
+	return  TYPE_INFO_STR( TYPE_SPEC );
+        end if;
+
+      end SUBTYPE_STR;
+	-----------
 
 		----------
       procedure	LOAD_BOUND	( IS_LAST :BOOLEAN )
@@ -776,13 +794,20 @@ is
 	----------
 
     begin
+      if  ANONYME /= TREE_VOID  then
+        SUBTYPE_NAME := ANONYME;
+        TYPE_LVL := DI( CD_LEVEL, ANONYME );
+      else
+        TYPE_LVL := DI( CD_LEVEL, TYPE_SPEC );
+      end if;
+
       PUT_LINE( tab & "DUP" );
       LOAD_BOUND( IS_LAST => FALSE );
-      PUT_LINE( tab & "CLT" );									-- val < FST ?
+      if  FLOTTANT  then  PUT_LINE( tab & "FCLT" );  else  PUT_LINE( tab & "CLT" );  end if;
       PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
       PUT_LINE( tab & "DUP" );
       LOAD_BOUND( IS_LAST => TRUE );
-      PUT_LINE( tab & "CGT" );									-- val > LST ?
+      if  FLOTTANT  then  PUT_LINE( tab & "FCGT" );  else  PUT_LINE( tab & "CGT" );  end if;
       PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
     end;
 

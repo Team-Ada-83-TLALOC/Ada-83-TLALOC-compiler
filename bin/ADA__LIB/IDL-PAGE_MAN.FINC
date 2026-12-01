@@ -3,43 +3,6 @@ namespace PAGE_MAN
 
 PAGE_IO = 'PAGE_IO'
 namespace PAGE_IO
-elab_spec:
-BRA post_LD_ELEMENT_TYPE
-LD_ELEMENT_TYPE.elab:
-	LI 0
-	RTD 0
-post_LD_ELEMENT_TYPE:
-BRA post_ST_ELEMENT_TYPE
-ST_ELEMENT_TYPE.elab:
-	DROP
-	RTD 0
-post_ST_ELEMENT_TYPE:
-BRA post_INADR_ELEMENT_TYPE
-INADR_ELEMENT_TYPE.elab:
-	LIA
-	RTD 0
-post_INADR_ELEMENT_TYPE:
-BRA post_OUTADR_ELEMENT_TYPE
-OUTADR_ELEMENT_TYPE.elab:
-	LIA
-	RTD 0
-post_OUTADR_ELEMENT_TYPE:
-VAR ELEMENT_TYPE__outadr_ofs, Q
-	LCA OUTADR_ELEMENT_TYPE.elab
-	SA	 0, ELEMENT_TYPE__outadr_ofs
-VAR ELEMENT_TYPE__inadr_ofs, Q
-	LCA INADR_ELEMENT_TYPE.elab
-	SA	 0, ELEMENT_TYPE__inadr_ofs
-VAR ELEMENT_TYPE__st_ofs, Q
-	LCA ST_ELEMENT_TYPE.elab
-	SA	 0, ELEMENT_TYPE__st_ofs
-VAR ELEMENT_TYPE__ld_ofs, Q
-	LCA LD_ELEMENT_TYPE.elab
-	SA	 0, ELEMENT_TYPE__ld_ofs
-VAR ELEMENT_TYPE__u_ofs, Q
-	LA	 0, STANDARD.IDL.PAGE_MAN._SECTOR.use__info
-	SA	 0, ELEMENT_TYPE__u_ofs
-VAR GFP_disp, Q
 
  hexa_show ' spec ', $
 _FILE_MODE = '_FILE_MODE'
@@ -88,340 +51,23 @@ VAR PARENT__u, Q
 	SA	0, PARENT__u
 end namespace
 
-if defined CREATE_L1_
-PRO	CREATE_L1
- hexa_show 'CREATE_L1 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-	PRM NAME_ofs
-	PRM FORM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FORM_ofs
-	LA 	 1, -NAME_ofs
-	LB	 1, -MODE_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,CREATE_L1
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined OPEN_L2_
-PRO	OPEN_L2
- hexa_show 'OPEN_L2 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-	PRM NAME_ofs
-	PRM FORM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FORM_ofs
-	LA 	 1, -NAME_ofs
-	LB	 1, -MODE_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,OPEN_L2
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined CLOSE_L3_
-PRO	CLOSE_L3
- hexa_show 'CLOSE_L3 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,CLOSE_L3
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined DELETE_L4_
-PRO	DELETE_L4
- hexa_show 'DELETE_L4 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,DELETE_L4
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined RESET_L5_
-PRO	RESET_L5
- hexa_show 'RESET_L5 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LB	 1, -MODE_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,RESET_L5
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined RESET_L6_
-PRO	RESET_L6
- hexa_show 'RESET_L6 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,RESET_L6
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined MODE_L7_
-PRO	MODE_L7
- hexa_show 'MODE_L7 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LI	0
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,MODE_L7
-	SB	 1, -result__ofs
-	UNLINKR	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined NAME_L8_
-PRO	NAME_L8
- hexa_show 'NAME_L8 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LA 	 1, -result__ofs
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,NAME_L8
-	UNLINK	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined FORM_L9_
-PRO	FORM_L9
- hexa_show 'FORM_L9 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LA 	 1, -result__ofs
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,FORM_L9
-	UNLINK	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined IS_OPEN_L10_
-PRO	IS_OPEN_L10
- hexa_show 'IS_OPEN_L10 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LI	0
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,IS_OPEN_L10
-	SB	 1, -result__ofs
-	UNLINKR	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined READ_L11_
-PRO	READ_L11
- hexa_show 'READ_L11 ', $
-PRMS
-	PRM FILE_ofs
-	PRM ITEM_ofs
-	PRM FROM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LD	 1, -FROM_ofs
-	LA 	 1, -ITEM_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,READ_L11
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined READ_L12_
-PRO	READ_L12
- hexa_show 'READ_L12 ', $
-PRMS
-	PRM FILE_ofs
-	PRM ITEM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -ITEM_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,READ_L12
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined WRITE_L13_
-PRO	WRITE_L13
- hexa_show 'WRITE_L13 ', $
-PRMS
-	PRM FILE_ofs
-	PRM ITEM_ofs
-	PRM TO_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LD	 1, -TO_ofs
-	LA 	 1, -ITEM_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,WRITE_L13
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined WRITE_L14_
-PRO	WRITE_L14
- hexa_show 'WRITE_L14 ', $
-PRMS
-	PRM FILE_ofs
-	PRM ITEM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -ITEM_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,WRITE_L14
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined SET_INDEX_L15_
-PRO	SET_INDEX_L15
- hexa_show 'SET_INDEX_L15 ', $
-PRMS
-	PRM FILE_ofs
-	PRM TO_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LD	 1, -TO_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,SET_INDEX_L15
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined INDEX_L16_
-PRO	INDEX_L16
- hexa_show 'INDEX_L16 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LI	0
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,INDEX_L16
-	SD	 1, -result__ofs
-	UNLINKR	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined SIZE_L17_
-PRO	SIZE_L17
- hexa_show 'SIZE_L17 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LI	0
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,SIZE_L17
-	SD	 1, -result__ofs
-	UNLINKR	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined END_OF_FILE_L18_
-PRO	END_OF_FILE_L18
- hexa_show 'END_OF_FILE_L18 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LI	0
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.DIRECT_IO. ,END_OF_FILE_L18
-	SB	 1, -result__ofs
-	UNLINKR	 1
-	RTD	prm_siz-8
-endPRO
-end if
 _FILE_NAME_BUFFER = '_FILE_NAME_BUFFER'
 namespace _FILE_NAME_BUFFER
 VAR use__info, Q
@@ -462,8 +108,9 @@ VAR SIZ__, D
 	SA	0, use__info
 USEINFO 0, ID, 	LA 0, STANDARD._INTEGER.use__info
 USEINFO 0, NAME, 	LA 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_NAME_BUFFER.use__info
-USEINFO 0, NAME_LEN, 	LA 0, STANDARD._POSITIVE.use__info
+USEINFO 0, NAME_LEN, 	LA 0, STANDARD._NATURAL.use__info
 USEINFO 0, IS_OPENED, 	LA 0, STANDARD._BOOLEAN.use__info
+USEINFO 0, IS_TEMP, 	LA 0, STANDARD._BOOLEAN.use__info
 USEINFO 0, MODE, 	LA 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_MODE.use__info
 USEINFO 0, INDEX, 	LA 0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.use__info
 USEINFO 0, AT_END_OF_FILE, 	LA 0, STANDARD._BOOLEAN.use__info
@@ -472,6 +119,7 @@ STATOFS ID, 4, 4
 STATOFS NAME, 256, 1
 STATOFS NAME_LEN, 4, 4
 STATOFS IS_OPENED, 1, 1
+STATOFS IS_TEMP, 1, 1
 STATOFS MODE, 1, 1
 STATOFS INDEX, 4, 4
 STATOFS AT_END_OF_FILE, 1, 1
@@ -480,8 +128,1800 @@ end virtual
 	LI	 size*8
 	SD	0, SIZ__
 end namespace
-
 end namespace
+PAGE_IO = 'PAGE_IO'
+namespace PAGE_IO
+
+_PAIRE = '_PAIRE'
+namespace _PAIRE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR _COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	LI	4096
+	SD	0, _COMP_SIZ
+	LD	0, _COMP_SIZ
+	LI	1
+	SD	0, _FST_1
+	LI	2
+	SD	0, _LST_1
+	LD	0, _LST_1
+	LD	0, _FST_1
+	SUB
+	INC
+	CLAMP0
+	MUL
+	SD	0, SIZ__
+  virtual at 4
+COMP_SIZ = $
+	rd 1 
+FST_1 = $
+	rd 1 
+LST_1 = $
+	rd 1 
+  end virtual
+end namespace
+
+if defined EST_SIMPLE_L1_
+PRO	EST_SIMPLE_L1
+ hexa_show 'EST_SIMPLE_L1 ', $
+PRMS
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LID	 0, STANDARD.IDL.PAGE_MAN._SECTOR.use__info
+	LI	32
+	CEQ
+	DUP
+	BF	L4
+	DROP
+	LID	 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._PAIRE.use__info
+	LI	2
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	LI	64
+	CEQ
+L4:
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD
+excep:
+endPRO
+end if
+
+if defined OCTETS_L5_
+PRO	OCTETS_L5
+ hexa_show 'OCTETS_L5 ', $
+PRMS
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab PAS ', $
+VAR PAS_disp, D
+	LID	 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._PAIRE.use__info
+	LI	2
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	PAS_disp
+
+ hexa_show ' disp ', PAS_disp
+
+begin:
+
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,EST_SIMPLE_L1
+	BF	L9
+	LI	4
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	L8
+L9:
+	LD 1,	PAS_disp
+	LI	64
+	CLE
+	BF	L10
+	LD 1,	PAS_disp
+	LI	8
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	L8
+L10:
+	LID	 0, STANDARD.IDL.PAGE_MAN._SECTOR.use__info
+	LI	8
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	1
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	8
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+L8:
+ret_lbl:
+	UNLINKR 1
+	RTD
+excep:
+endPRO
+end if
+
+if defined INSTALLER_L11_
+PRO	INSTALLER_L11
+ hexa_show 'INSTALLER_L11 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ID_ofs
+	PRM NAME_ofs
+	PRM MODE_ofs
+	PRM TEMP_ofs
+endPRMS
+ELB 1
+
+begin:
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	LD  1,	-ID_ofs
+	SD
+VAR __AFVL14, Q
+VAR __AFWL14, Q
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_61_5
+VAR ANON_61_5_disp, Q
+VAR ANON_61_5__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_61_5_disp
+	LVA	1, SIZ__
+	SA	1, ANON_61_5__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_61_5_disp
+end namespace
+	DUP
+	LA	-1, 0
+	SA	1, __AFVL14
+	LA	-1, 8
+	SA	1, __AFWL14
+VAR __CTSL15, Q
+VAR __CTIL15, Q
+	LA  1,	-NAME_ofs
+	DUP
+	LA	-1, 0
+	SA	1, __CTSL15
+	LA	-1, 8
+	SA	1, __CTIL15
+	LA  1, __CTIL15
+	LD	, 12
+	LA  1, __CTIL15
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	LA  1, __AFWL14
+	LD	, 12
+	LA  1, __AFWL14
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	ET
+	BT	__CTVL15
+	LA  1, __CTIL15
+	LD	, 12
+	LA  1, __CTIL15
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LA  1, __AFWL14
+	LD	, 12
+	LA  1, __AFWL14
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	CNE
+	BT	STANDARD.ce_raise_
+__CTVL15:
+	LA	1, __AFVL14
+	LA	1, __AFWL14
+	LD	, 0
+	LI	3
+	SAR
+	LA	1, __CTSL15
+	BLKMOV
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME_LEN
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	DUP
+	LD	0, STANDARD._NATURAL.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_TEMP
+	ULB  1,	-TEMP_ofs
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	ULB  1,	-MODE_ofs
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.INDEX
+	LI	1
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.AT_END_OF_FILE
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined CREATE_L1_
+PRO	CREATE_L1
+ hexa_show 'CREATE_L1 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+	PRM NAME_ofs
+	PRM FORM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_OR_ID ', $
+VAR ERR_OR_ID_disp, D
+
+ hexa_show ' disp ', ERR_OR_ID_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	BF	L19
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L18
+L19:
+L18:
+
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	BF	L21
+namespace	BLOCK__1
+ELB 2
+ hexa_show 'var elab NOM ', $
+VAR NOM_disp, Q
+VAR NOM__u, Q
+	LA 0, STANDARD._STRING.use__info
+	SA	2, NOM__u
+VAR	ANON_89_33_disp, Q
+VAR	ANON_89_33__u,   Q
+namespace ANON_89_33_info
+  VAR SIZ__, D
+  VAR _COMP_SIZ, D
+  VAR _FST_1, D
+  VAR _LST_1, D
+end namespace
+	LVA 2, ANON_89_33_info.SIZ__
+	SA  2, ANON_89_33__u
+	LVA 2, ANON_89_33_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,NOM_TEMPORAIRE_L10
+	DUP
+	LA
+	SA	2, NOM_disp
+	LA , 8
+	SA	2, NOM__u
+
+ hexa_show ' disp ', NOM_disp
+
+begin:
+	LI	0
+	LVA  2,	STANDARD.IDL.PAGE_MAN.PAGE_IO.CREATE_L1.BLOCK__1.NOM_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
+	SD  1,	STANDARD.IDL.PAGE_MAN.PAGE_IO.CREATE_L1.ERR_OR_ID_disp
+
+	LD 1,	STANDARD.IDL.PAGE_MAN.PAGE_IO.CREATE_L1.ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L25
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L24
+L25:
+L24:
+	LI  1
+	ULB  1,	-MODE_ofs
+	LVA  2,	STANDARD.IDL.PAGE_MAN.PAGE_IO.CREATE_L1.BLOCK__1.NOM_disp
+	LD 1,	STANDARD.IDL.PAGE_MAN.PAGE_IO.CREATE_L1.ERR_OR_ID_disp
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,INSTALLER_L11
+	UNLINKR 2
+endPRO
+	BRA ret_lbl
+	BRA	L20
+L21:
+L20:
+
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	256
+	CGT
+	BF	L27
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L26
+L27:
+L26:
+	LI	0
+	LA  1,	-NAME_ofs
+	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
+	SD  1,	ERR_OR_ID_disp
+
+	LD 1,	ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L29
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L28
+L29:
+L28:
+	LI  0
+	ULB  1,	-MODE_ofs
+	LA  1,	-NAME_ofs
+	LD 1,	ERR_OR_ID_disp
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,INSTALLER_L11
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined OPEN_L2_
+PRO	OPEN_L2
+ hexa_show 'OPEN_L2 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+	PRM NAME_ofs
+	PRM FORM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_OR_ID ', $
+VAR ERR_OR_ID_disp, D
+
+ hexa_show ' disp ', ERR_OR_ID_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	BF	L33
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L32
+L33:
+L32:
+
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	DUP
+	BT	L36
+	DROP
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	256
+	CGT
+L36:
+	BF	L35
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L34
+L35:
+L34:
+	LI	0
+	LA  1,	-NAME_ofs
+	CALL	STANDARD.APPELS_SYSTEME. ,OUVRIR_L2
+	SD  1,	ERR_OR_ID_disp
+
+	LD 1,	ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L38
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L37
+L38:
+L37:
+	LI  0
+	ULB  1,	-MODE_ofs
+	LA  1,	-NAME_ofs
+	LD 1,	ERR_OR_ID_disp
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,INSTALLER_L11
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined CLOSE_L3_
+PRO	CLOSE_L3
+ hexa_show 'CLOSE_L3 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L42
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L41
+L42:
+L41:
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
+	SD  1,	ERR_CODE_disp
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_TEMP
+	BF	L44
+	LI	0
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_137_44
+VAR ANON_137_44_disp, Q
+VAR ANON_137_44__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_137_44_disp
+	LVA	1, SIZ__
+	SA	1, ANON_137_44__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME_LEN
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_137_44_disp
+end namespace
+	CALL	STANDARD.APPELS_SYSTEME. ,DETRUIRE_L4
+	SD  1,	ERR_CODE_disp
+	BRA	L43
+L44:
+L43:
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	LI	1
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	0
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_TEMP
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined DELETE_L4_
+PRO	DELETE_L4
+ hexa_show 'DELETE_L4 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+ hexa_show 'var elab TEMP ', $
+VAR TEMP_disp, B
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_TEMP
+	SB  1,	TEMP_disp
+
+ hexa_show ' disp ', TEMP_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L48
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L47
+L48:
+L47:
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,CLOSE_L3
+
+	ULB 1,	TEMP_disp
+	LI	1
+	OUX
+	BF	L50
+	LI	0
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_158_44
+VAR ANON_158_44_disp, Q
+VAR ANON_158_44__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_158_44_disp
+	LVA	1, SIZ__
+	SA	1, ANON_158_44__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME_LEN
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_158_44_disp
+end namespace
+	CALL	STANDARD.APPELS_SYSTEME. ,DETRUIRE_L4
+	SD  1,	ERR_CODE_disp
+	BRA	L49
+L50:
+L49:
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined RESET_L5_
+PRO	RESET_L5
+ hexa_show 'RESET_L5 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L54
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L53
+L54:
+L53:
+	LI	0
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITIONNER_L5
+	SD  1,	ERR_CODE_disp
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	ULB  1,	-MODE_ofs
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.INDEX
+	LI	1
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.AT_END_OF_FILE
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined RESET_L6_
+PRO	RESET_L6
+ hexa_show 'RESET_L6 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 1
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L58
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L57
+L58:
+L57:
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,RESET_L5
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined MODE_L7_
+PRO	MODE_L7
+ hexa_show 'MODE_L7 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L62
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L61
+L62:
+L61:
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined NAME_L8_
+PRO	NAME_L8
+ hexa_show 'NAME_L8 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L66
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L65
+L66:
+L65:
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_209_12
+VAR ANON_209_12_disp, Q
+VAR ANON_209_12__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_209_12_disp
+	LVA	1, SIZ__
+	SA	1, ANON_209_12__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME_LEN
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_209_12_disp
+end namespace
+VAR	RET_INFO_L67, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   1, RET_INFO_L67
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   1, RET_INFO_L67
+	BLKMOV
+	BRA ret_lbl
+ret_lbl:
+	UNLINK 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined FORM_L9_
+PRO	FORM_L9
+ hexa_show 'FORM_L9 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L71
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L70
+L71:
+L70:
+STR RET_STR_L72, ""
+	LCA	RET_STR_L72.data_ptr
+VAR	RET_INFO_L73, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   1, RET_INFO_L73
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   1, RET_INFO_L73
+	BLKMOV
+	BRA ret_lbl
+ret_lbl:
+	UNLINK 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined IS_OPEN_L10_
+PRO	IS_OPEN_L10
+ hexa_show 'IS_OPEN_L10 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined READ_L11_
+PRO	READ_L11
+ hexa_show 'READ_L11 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ITEM_ofs
+	PRM FROM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab BYTES_READ ', $
+VAR BYTES_READ_disp, D
+
+ hexa_show ' disp ', BYTES_READ_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,OCTETS_L5
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+ hexa_show 'var elab DUMMY ', $
+VAR DUMMY_disp, D
+
+ hexa_show ' disp ', DUMMY_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L79
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L78
+L79:
+L78:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	LI	2
+	CEQ
+	BF	L81
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L80
+L81:
+L80:
+	LI	0
+	ULD  1,	-FROM_ofs
+	LI	1
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LD 1,	SIZE_BYTES_disp
+	MUL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITIONNER_L5
+	SD  1,	DUMMY_disp
+
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,EST_SIMPLE_L1
+	BF	L83
+	LI	0
+	LVA	1, STANDARD.IDL.PAGE_MAN.PAGE_IO.READ_L11.MOTIF_disp
+	LI	4
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
+	SD  1,	BYTES_READ_disp
+
+	LD 1,	BYTES_READ_disp
+	LI	4
+	CEQ
+	BF	L85
+	LI	0
+	LD 1,	MOTIF_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,DE_SIMPLE_L14
+	LA	1, -ITEM_ofs
+	LA	, 0
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_DOUBLE_L12
+	BRA	L84
+L85:
+L84:
+	BRA	L82
+L83:
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	LD 1,	SIZE_BYTES_disp
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
+	SD  1,	BYTES_READ_disp
+L82:
+
+	LD 1,	BYTES_READ_disp
+	LD 1,	SIZE_BYTES_disp
+	CLT
+	BF	L87
+	LCA	STANDARD.IO_EXCEPTIONS.END_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L86
+L87:
+L86:
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined READ_L12_
+PRO	READ_L12
+ hexa_show 'READ_L12 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ITEM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab BYTES_READ ', $
+VAR BYTES_READ_disp, D
+
+ hexa_show ' disp ', BYTES_READ_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,OCTETS_L5
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L91
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L90
+L91:
+L90:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	LI	2
+	CEQ
+	BF	L93
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L92
+L93:
+L92:
+
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,EST_SIMPLE_L1
+	BF	L95
+	LI	0
+	LVA	1, STANDARD.IDL.PAGE_MAN.PAGE_IO.READ_L12.MOTIF_disp
+	LI	4
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
+	SD  1,	BYTES_READ_disp
+
+	LD 1,	BYTES_READ_disp
+	LI	4
+	CEQ
+	BF	L97
+	LI	0
+	LD 1,	MOTIF_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,DE_SIMPLE_L14
+	LA	1, -ITEM_ofs
+	LA	, 0
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_DOUBLE_L12
+	BRA	L96
+L97:
+L96:
+	BRA	L94
+L95:
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	LD 1,	SIZE_BYTES_disp
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
+	SD  1,	BYTES_READ_disp
+L94:
+
+	LD 1,	BYTES_READ_disp
+	LD 1,	SIZE_BYTES_disp
+	CLT
+	BF	L99
+	LCA	STANDARD.IO_EXCEPTIONS.END_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L98
+L99:
+L98:
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined WRITE_L13_
+PRO	WRITE_L13
+ hexa_show 'WRITE_L13 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ITEM_ofs
+	PRM TO_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,OCTETS_L5
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+ hexa_show 'var elab DUMMY ', $
+VAR DUMMY_disp, D
+
+ hexa_show ' disp ', DUMMY_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L103
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L102
+L103:
+L102:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	LI	0
+	CEQ
+	BF	L105
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L104
+L105:
+L104:
+	LI	0
+	ULD  1,	-TO_ofs
+	LI	1
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LD 1,	SIZE_BYTES_disp
+	MUL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITIONNER_L5
+	SD  1,	DUMMY_disp
+
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,EST_SIMPLE_L1
+	BF	L107
+	LI	0
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_DOUBLE_L11
+	CALL	STANDARD.APPELS_SYSTEME. ,EN_SIMPLE_L13
+	SD  1,	MOTIF_disp
+	LI	0
+	LVA	1, STANDARD.IDL.PAGE_MAN.PAGE_IO.WRITE_L13.MOTIF_disp
+	LI	4
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
+	SD  1,	ERR_CODE_disp
+	BRA	L106
+L107:
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	LD 1,	SIZE_BYTES_disp
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
+	SD  1,	ERR_CODE_disp
+L106:
+
+	LD 1,	ERR_CODE_disp
+	LD 1,	SIZE_BYTES_disp
+	CLT
+	BF	L109
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L108
+L109:
+L108:
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined WRITE_L14_
+PRO	WRITE_L14
+ hexa_show 'WRITE_L14 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ITEM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,OCTETS_L5
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L113
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L112
+L113:
+L112:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	LI	0
+	CEQ
+	BF	L115
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L114
+L115:
+L114:
+
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,EST_SIMPLE_L1
+	BF	L117
+	LI	0
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_DOUBLE_L11
+	CALL	STANDARD.APPELS_SYSTEME. ,EN_SIMPLE_L13
+	SD  1,	MOTIF_disp
+	LI	0
+	LVA	1, STANDARD.IDL.PAGE_MAN.PAGE_IO.WRITE_L14.MOTIF_disp
+	LI	4
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
+	SD  1,	ERR_CODE_disp
+	BRA	L116
+L117:
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	LD 1,	SIZE_BYTES_disp
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
+	SD  1,	ERR_CODE_disp
+L116:
+
+	LD 1,	ERR_CODE_disp
+	LD 1,	SIZE_BYTES_disp
+	CLT
+	BF	L119
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L118
+L119:
+L118:
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined SET_INDEX_L15_
+PRO	SET_INDEX_L15
+ hexa_show 'SET_INDEX_L15 ', $
+PRMS
+	PRM FILE_ofs
+	PRM TO_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,OCTETS_L5
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L123
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L122
+L123:
+L122:
+	LI	0
+	ULD  1,	-TO_ofs
+	LI	1
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LD 1,	SIZE_BYTES_disp
+	MUL
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITIONNER_L5
+	SD  1,	ERR_CODE_disp
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined INDEX_L16_
+PRO	INDEX_L16
+ hexa_show 'INDEX_L16 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab BYTES ', $
+VAR BYTES_disp, D
+
+ hexa_show ' disp ', BYTES_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,OCTETS_L5
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L127
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L126
+L127:
+L126:
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITION_L6
+	SD  1,	BYTES_disp
+	LD 1,	BYTES_disp
+	LD 1,	SIZE_BYTES_disp
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined SIZE_L17_
+PRO	SIZE_L17
+ hexa_show 'SIZE_L17 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab BYTES ', $
+VAR BYTES_disp, D
+
+ hexa_show ' disp ', BYTES_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,OCTETS_L5
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L131
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L130
+L131:
+L130:
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,TAILLE_L7
+	SD  1,	BYTES_disp
+	LD 1,	BYTES_disp
+	LD 1,	SIZE_BYTES_disp
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN.PAGE_IO._COUNT.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN.PAGE_IO._COUNT.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN.PAGE_IO._COUNT.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN.PAGE_IO._COUNT.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined END_OF_FILE_L18_
+PRO	END_OF_FILE_L18
+ hexa_show 'END_OF_FILE_L18 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab POS_BYTES ', $
+VAR POS_BYTES_disp, D
+
+ hexa_show ' disp ', POS_BYTES_disp
+ hexa_show 'var elab SIZ_BYTES ', $
+VAR SIZ_BYTES_disp, D
+
+ hexa_show ' disp ', SIZ_BYTES_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L135
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L134
+L135:
+L134:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.MODE
+	LI	2
+	CEQ
+	BF	L137
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L136
+L137:
+L136:
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITION_L6
+	SD  1,	POS_BYTES_disp
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,TAILLE_L7
+	SD  1,	SIZ_BYTES_disp
+	LD 1,	POS_BYTES_disp
+	LD 1,	SIZ_BYTES_disp
+	CGE
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+begin:
+end namespace 
 _POSITIVE_COUNT = '_POSITIVE_COUNT'
 namespace _POSITIVE_COUNT
 VAR use__info, Q
@@ -520,7 +1960,21 @@ VAR WORK_FILE__dat, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.size
 	CGT
 	BT	STANDARD.ne_raise_
 	SD
+	LIVA 0, WORK_FILE_disp, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.NAME_LEN
+	LI	0
+	DUP
+	LD	0, STANDARD._NATURAL.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD
 	LIVA 0, WORK_FILE_disp, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_OPENED
+	LI	0
+	SB
+	LIVA 0, WORK_FILE_disp, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.IS_TEMP
 	LI	0
 	SB
 	LIVA 0, WORK_FILE_disp, STANDARD.IDL.PAGE_MAN.PAGE_IO._FILE_TYPE.AT_END_OF_FILE
@@ -549,13 +2003,13 @@ VAR PAGE_MAN_DEBUG_disp, B
 
  hexa_show ' disp ', PAGE_MAN_DEBUG_disp
 
-if defined INIT_PAGE_MAN_L19_
-PRO	INIT_PAGE_MAN_L19
- hexa_show 'INIT_PAGE_MAN_L19 ', $
+if defined INIT_PAGE_MAN_L140_
+PRO	INIT_PAGE_MAN_L140
+ hexa_show 'INIT_PAGE_MAN_L140 ', $
 ELB 1
 
 begin:
-	LA  0,	ASSOC_PAGE_disp
+	LA  0,	STANDARD.IDL.PAGE_MAN.ASSOC_PAGE_disp
 namespace ANON_29_17_aga
   VAR _FST_1, D
   VAR _LST_1, D
@@ -592,11 +2046,11 @@ end namespace
 	SD  1, ANON_29_17_aga._IX_1
 	LA  1, ANON_29_17_aga._BAS_1
 	SA  1, ANON_29_17_aga._PTR_1
-L22:
+L143:
 	LD  1, ANON_29_17_aga._IX_1
 	LD  1, ANON_29_17_aga._LST_1
 	CGT
-	BT  L23
+	BT  L144
 	LI	0
 	SID  1, ANON_29_17_aga._PTR_1, 0
 	LA  1, ANON_29_17_aga._PTR_1
@@ -606,32 +2060,32 @@ L22:
 	LD  1, ANON_29_17_aga._EMIS_1
 	INC
 	SD  1, ANON_29_17_aga._EMIS_1
-	BRA L25
-L24:
+	BRA L146
+L145:
 	LA  1, ANON_29_17_aga._PTR_1
 	LD  1, ANON_29_17_aga._STR_1
 	ADD
 	SA  1, ANON_29_17_aga._PTR_1
-L25:
+L146:
 	LD  1, ANON_29_17_aga._IX_1
 	INC
 	SD  1, ANON_29_17_aga._IX_1
-	BRA L22
-L23:
-VAR	RPL27_disp, D
+	BRA L143
+L144:
+VAR	RPL148_disp, D
 	LI	1
-	SD  1,	RPL27_disp
-VAR	LMT_RPL27_disp, D
+	SD  1,	RPL148_disp
+VAR	LMT_RPL148_disp, D
 	LI	16384
-	SD  1,	LMT_RPL27_disp
-	ULD  1,	RPL27_disp
-	ULD  1,	LMT_RPL27_disp
+	SD  1,	LMT_RPL148_disp
+	ULD  1,	RPL148_disp
+	ULD  1,	LMT_RPL148_disp
 	CGT
-	BT	L26
+	BT	L147
 LOOP__1:
 
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
-	ULD 1,	RPL27_disp
+	ULD 1,	RPL148_disp
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.PAG__u, STANDARD.IDL.PAGE_MAN._PAG__type.FST_1
 	CLT
@@ -650,9 +2104,9 @@ LOOP__1:
 	LQ	, STANDARD.IDL.PAGE_MAN._RPG_DATA.DATA
 	LI	0
 	CEQ
-	BF	L29
+	BF	L150
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
-	ULD 1,	RPL27_disp
+	ULD 1,	RPL148_disp
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.PAG__u, STANDARD.IDL.PAGE_MAN._PAG__type.FST_1
 	CLT
@@ -674,11 +2128,11 @@ LOOP__1:
 	DIV
 	HEAP_ALLOC
 	SA
-	BRA	L28
-L29:
-L28:
+	BRA	L149
+L150:
+L149:
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
-	ULD 1,	RPL27_disp
+	ULD 1,	RPL148_disp
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.PAG__u, STANDARD.IDL.PAGE_MAN._PAG__type.FST_1
 	CLT
@@ -696,9 +2150,17 @@ L28:
 	ADD
 	LVA	, STANDARD.IDL.PAGE_MAN._RPG_DATA.VP
 	LI	0
+	DUP
+	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SW
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
-	ULD 1,	RPL27_disp
+	ULD 1,	RPL148_disp
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.PAG__u, STANDARD.IDL.PAGE_MAN._PAG__type.FST_1
 	CLT
@@ -716,9 +2178,17 @@ L28:
 	ADD
 	LVA	, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
 	LI	0
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._AREA_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._AREA_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SD
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
-	ULD 1,	RPL27_disp
+	ULD 1,	RPL148_disp
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.PAG__u, STANDARD.IDL.PAGE_MAN._PAG__type.FST_1
 	CLT
@@ -738,7 +2208,7 @@ L28:
 	LI	1
 	SB
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
-	ULD 1,	RPL27_disp
+	ULD 1,	RPL148_disp
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.PAG__u, STANDARD.IDL.PAGE_MAN._PAG__type.FST_1
 	CLT
@@ -757,16 +2227,16 @@ L28:
 	LVA	, STANDARD.IDL.PAGE_MAN._RPG_DATA.CHANGED
 	LI	0
 	SB
-	ULD  1,	RPL27_disp
-	ULD  1,	LMT_RPL27_disp
+	ULD  1,	RPL148_disp
+	ULD  1,	LMT_RPL148_disp
 	CEQ
-	BT	L26
-	ULD  1,	RPL27_disp
+	BT	L147
+	ULD  1,	RPL148_disp
 	INC
-	SD  1,	RPL27_disp
+	SD  1,	RPL148_disp
 	BRA	LOOP__1
-L26:
-	LA  0,	AREA_disp
+L147:
+	LA  0,	STANDARD.IDL.PAGE_MAN.AREA_disp
 namespace ANON_39_14_aga
   VAR _FST_1, D
   VAR _LST_1, D
@@ -803,11 +2273,11 @@ end namespace
 	SD  1, ANON_39_14_aga._IX_1
 	LA  1, ANON_39_14_aga._BAS_1
 	SA  1, ANON_39_14_aga._PTR_1
-L30:
+L151:
 	LD  1, ANON_39_14_aga._IX_1
 	LD  1, ANON_39_14_aga._LST_1
 	CGT
-	BT  L31
+	BT  L152
 	LA  1, ANON_39_14_aga._PTR_1
 	DUP
 	LVA	, STANDARD.IDL.PAGE_MAN._AREA_DATA.VP
@@ -841,18 +2311,18 @@ L30:
 	LD  1, ANON_39_14_aga._EMIS_1
 	INC
 	SD  1, ANON_39_14_aga._EMIS_1
-	BRA L33
-L32:
+	BRA L154
+L153:
 	LA  1, ANON_39_14_aga._PTR_1
 	LD  1, ANON_39_14_aga._STR_1
 	ADD
 	SA  1, ANON_39_14_aga._PTR_1
-L33:
+L154:
 	LD  1, ANON_39_14_aga._IX_1
 	INC
 	SD  1, ANON_39_14_aga._IX_1
-	BRA L30
-L31:
+	BRA L151
+L152:
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.LST
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
@@ -870,26 +2340,26 @@ excep:
 endPRO
 end if
 
-if defined CREATE_PAGE_MANAGER_L21_
-PRO	CREATE_PAGE_MANAGER_L21
- hexa_show 'CREATE_PAGE_MANAGER_L21 ', $
+if defined CREATE_PAGE_MANAGER_L114_
+PRO	CREATE_PAGE_MANAGER_L114
+ hexa_show 'CREATE_PAGE_MANAGER_L114 ', $
 PRMS
 	PRM PAGE_FILE_NAME_ofs
 endPRMS
 ELB 1
 
 begin:
-VAR	exc_ctx_L35, q, 9
+VAR	exc_ctx_L156, q, 9
 	LA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
-	SA  1,	exc_ctx_L35
-	LCA	L35
-	SA  1,	exc_ctx_L35 + STANDARD._EXCEPTION_CONTEXT.DISPATCH
-	EXC_MACH  1,	exc_ctx_L35
-	LVA  1,	exc_ctx_L35
+	SA  1,	exc_ctx_L156
+	LCA	L156
+	SA  1,	exc_ctx_L156 + STANDARD._EXCEPTION_CONTEXT.DISPATCH
+	EXC_MACH  1,	exc_ctx_L156
+	LVA  1,	exc_ctx_L156
 	SA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
-	CALL	STANDARD.IDL.PAGE_MAN. ,INIT_PAGE_MAN_L19
-STR STR_L37, ""
-	LCA	STR_L37.data_ptr
+	CALL	STANDARD.IDL.PAGE_MAN. ,INIT_PAGE_MAN_L140
+STR STR_L158, ""
+	LCA	STR_L158.data_ptr
 	LA  1,	-PAGE_FILE_NAME_ofs
 	LI  1
 	LVA  0,	STANDARD.IDL.PAGE_MAN.WORK_FILE_disp
@@ -916,73 +2386,73 @@ STR STR_L37, ""
 	SW  0,	STANDARD.IDL.PAGE_MAN.CUR_VP_disp
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L39
-STR STR_L40, "page_man : create_page_manager"
-	LCA	STR_L40.data_ptr
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L38
-L39:
-L38:
+	BF	L160
+STR STR_L161, "page_man : create_page_manager"
+	LCA	STR_L161.data_ptr
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L159
+L160:
+L159:
 	LA 0,	STANDARD.EXCEPTIONS_TOP_CTX_disp
 	LA , 0
 	SA 0,	STANDARD.EXCEPTIONS_TOP_CTX_disp
-	BRA	L36
-L35:
+	BRA	L157
+L156:
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
-	SA  1,	exc_ctx_L35
-VAR	ANON_58_28_L44_G_data, Q
-VAR	ANON_58_28_L44_G_info, Q
-VAR	ANON_58_95_L44_D_data, Q
-VAR	ANON_58_95_L44_D_info, Q
-VAR	ANON_58_28_L44_G_len,  Q
-VAR	ANON_58_95_L44_D_len,  Q
-VAR	ANON_58_28_L44_R_disp, Q
-VAR	ANON_58_28_L44_R__u,   Q
-namespace ANON_58_28_L44_R_info
+	SA  1,	exc_ctx_L156
+VAR	ANON_58_28_L165_G_data, Q
+VAR	ANON_58_28_L165_G_info, Q
+VAR	ANON_58_95_L165_D_data, Q
+VAR	ANON_58_95_L165_D_info, Q
+VAR	ANON_58_28_L165_G_len,  Q
+VAR	ANON_58_95_L165_D_len,  Q
+VAR	ANON_58_28_L165_R_disp, Q
+VAR	ANON_58_28_L165_R__u,   Q
+namespace ANON_58_28_L165_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_58_28_L45_G_data, Q
-VAR	ANON_58_28_L45_G_info, Q
-VAR	ANON_58_78_L45_D_data, Q
-VAR	ANON_58_78_L45_D_info, Q
-VAR	ANON_58_28_L45_G_len,  Q
-VAR	ANON_58_78_L45_D_len,  Q
-VAR	ANON_58_28_L45_R_disp, Q
-VAR	ANON_58_28_L45_R__u,   Q
-namespace ANON_58_28_L45_R_info
+VAR	ANON_58_28_L166_G_data, Q
+VAR	ANON_58_28_L166_G_info, Q
+VAR	ANON_58_78_L166_D_data, Q
+VAR	ANON_58_78_L166_D_info, Q
+VAR	ANON_58_28_L166_G_len,  Q
+VAR	ANON_58_78_L166_D_len,  Q
+VAR	ANON_58_28_L166_R_disp, Q
+VAR	ANON_58_28_L166_R__u,   Q
+namespace ANON_58_28_L166_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_58_28_L45_G, "ERREUR CREATE_PAGE_MANAGER (PAGE_FILE_NAME = "
-	LCA	ANON_58_28_L45_G.data_ptr
-	SA  1, ANON_58_28_L45_G_data
+STR ANON_58_28_L166_G, "ERREUR CREATE_PAGE_MANAGER (PAGE_FILE_NAME = "
+	LCA	ANON_58_28_L166_G.data_ptr
+	SA  1, ANON_58_28_L166_G_data
 	LA  1,	-PAGE_FILE_NAME_ofs
-	SA  1, ANON_58_78_L45_D_data
-	LVA 1, ANON_58_28_L45_R_info.SIZ__
-	SA  1, ANON_58_28_L45_R__u
-	LVA 1, ANON_58_28_L45_R_disp
-	LA  1, ANON_58_78_L45_D_data
-	LA  1, ANON_58_28_L45_G_data
+	SA  1, ANON_58_78_L166_D_data
+	LVA 1, ANON_58_28_L166_R_info.SIZ__
+	SA  1, ANON_58_28_L166_R__u
+	LVA 1, ANON_58_28_L166_R_disp
+	LA  1, ANON_58_78_L166_D_data
+	LA  1, ANON_58_28_L166_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_58_28_L44_G_data
-STR ANON_58_95_L44_D, ")"
-	LCA	ANON_58_95_L44_D.data_ptr
-	SA  1, ANON_58_95_L44_D_data
-	LVA 1, ANON_58_28_L44_R_info.SIZ__
-	SA  1, ANON_58_28_L44_R__u
-	LVA 1, ANON_58_28_L44_R_disp
-	LA  1, ANON_58_95_L44_D_data
-	LA  1, ANON_58_28_L44_G_data
+	SA  1, ANON_58_28_L165_G_data
+STR ANON_58_95_L165_D, ")"
+	LCA	ANON_58_95_L165_D.data_ptr
+	SA  1, ANON_58_95_L165_D_data
+	LVA 1, ANON_58_28_L165_R_info.SIZ__
+	SA  1, ANON_58_28_L165_R__u
+	LVA 1, ANON_58_28_L165_R_disp
+	LA  1, ANON_58_95_L165_D_data
+	LA  1, ANON_58_28_L165_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L41
-L41:
-L36:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L162
+L162:
+L157:
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz
@@ -990,39 +2460,39 @@ excep:
 endPRO
 end if
 
-if defined OPEN_PAGE_MANAGER_L22_
-PRO	OPEN_PAGE_MANAGER_L22
- hexa_show 'OPEN_PAGE_MANAGER_L22 ', $
+if defined OPEN_PAGE_MANAGER_L115_
+PRO	OPEN_PAGE_MANAGER_L115
+ hexa_show 'OPEN_PAGE_MANAGER_L115 ', $
 PRMS
 	PRM PAGE_FILE_NAME_ofs
 endPRMS
 ELB 1
 
 begin:
-VAR	exc_ctx_L46, q, 9
+VAR	exc_ctx_L167, q, 9
 	LA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
-	SA  1,	exc_ctx_L46
-	LCA	L46
-	SA  1,	exc_ctx_L46 + STANDARD._EXCEPTION_CONTEXT.DISPATCH
-	EXC_MACH  1,	exc_ctx_L46
-	LVA  1,	exc_ctx_L46
+	SA  1,	exc_ctx_L167
+	LCA	L167
+	SA  1,	exc_ctx_L167 + STANDARD._EXCEPTION_CONTEXT.DISPATCH
+	EXC_MACH  1,	exc_ctx_L167
+	LVA  1,	exc_ctx_L167
 	SA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
-	CALL	STANDARD.IDL.PAGE_MAN. ,INIT_PAGE_MAN_L19
-STR STR_L48, ""
-	LCA	STR_L48.data_ptr
+	CALL	STANDARD.IDL.PAGE_MAN. ,INIT_PAGE_MAN_L140
+STR STR_L169, ""
+	LCA	STR_L169.data_ptr
 	LA  1,	-PAGE_FILE_NAME_ofs
 	LI  1
 	LVA  0,	STANDARD.IDL.PAGE_MAN.WORK_FILE_disp
 	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,OPEN_L2
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L50
-STR STR_L51, "page_man : open_page_manager"
-	LCA	STR_L51.data_ptr
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L49
-L50:
-L49:
+	BF	L171
+STR STR_L172, "page_man : open_page_manager"
+	LCA	STR_L172.data_ptr
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L170
+L171:
+L170:
 	LI	0
 	LI	1
 	DUP
@@ -1033,7 +2503,7 @@ L49:
 	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,READ_PAGE_L23
+	CALL	STANDARD.IDL.PAGE_MAN. ,READ_PAGE_L116
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
 	CLT
@@ -1111,97 +2581,97 @@ L49:
 	LA 0,	STANDARD.EXCEPTIONS_TOP_CTX_disp
 	LA , 0
 	SA 0,	STANDARD.EXCEPTIONS_TOP_CTX_disp
-	BRA	L47
-L46:
+	BRA	L168
+L167:
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
-	SA  1,	exc_ctx_L46
+	SA  1,	exc_ctx_L167
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
 	CEQ
-	BT	L53
-	BRA	L54
-L53:
-VAR	ANON_79_15_L55_G_data, Q
-VAR	ANON_79_15_L55_G_info, Q
-VAR	ANON_79_51_L55_D_data, Q
-VAR	ANON_79_51_L55_D_info, Q
-VAR	ANON_79_15_L55_G_len,  Q
-VAR	ANON_79_51_L55_D_len,  Q
-VAR	ANON_79_15_L55_R_disp, Q
-VAR	ANON_79_15_L55_R__u,   Q
-namespace ANON_79_15_L55_R_info
+	BT	L174
+	BRA	L175
+L174:
+VAR	ANON_79_15_L176_G_data, Q
+VAR	ANON_79_15_L176_G_info, Q
+VAR	ANON_79_51_L176_D_data, Q
+VAR	ANON_79_51_L176_D_info, Q
+VAR	ANON_79_15_L176_G_len,  Q
+VAR	ANON_79_51_L176_D_len,  Q
+VAR	ANON_79_15_L176_R_disp, Q
+VAR	ANON_79_15_L176_R__u,   Q
+namespace ANON_79_15_L176_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_79_15_L55_G, "OPEN_PAGE_MANAGER : NAME_ERROR "
-	LCA	ANON_79_15_L55_G.data_ptr
-	SA  1, ANON_79_15_L55_G_data
+STR ANON_79_15_L176_G, "OPEN_PAGE_MANAGER : NAME_ERROR "
+	LCA	ANON_79_15_L176_G.data_ptr
+	SA  1, ANON_79_15_L176_G_data
 	LA  1,	-PAGE_FILE_NAME_ofs
-	SA  1, ANON_79_51_L55_D_data
-	LVA 1, ANON_79_15_L55_R_info.SIZ__
-	SA  1, ANON_79_15_L55_R__u
-	LVA 1, ANON_79_15_L55_R_disp
-	LA  1, ANON_79_51_L55_D_data
-	LA  1, ANON_79_15_L55_G_data
+	SA  1, ANON_79_51_L176_D_data
+	LVA 1, ANON_79_15_L176_R_info.SIZ__
+	SA  1, ANON_79_15_L176_R__u
+	LVA 1, ANON_79_15_L176_R_disp
+	LA  1, ANON_79_51_L176_D_data
+	LA  1, ANON_79_15_L176_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L52
-L54:
-VAR	ANON_81_15_L58_G_data, Q
-VAR	ANON_81_15_L58_G_info, Q
-VAR	ANON_81_80_L58_D_data, Q
-VAR	ANON_81_80_L58_D_info, Q
-VAR	ANON_81_15_L58_G_len,  Q
-VAR	ANON_81_80_L58_D_len,  Q
-VAR	ANON_81_15_L58_R_disp, Q
-VAR	ANON_81_15_L58_R__u,   Q
-namespace ANON_81_15_L58_R_info
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L173
+L175:
+VAR	ANON_81_15_L179_G_data, Q
+VAR	ANON_81_15_L179_G_info, Q
+VAR	ANON_81_80_L179_D_data, Q
+VAR	ANON_81_80_L179_D_info, Q
+VAR	ANON_81_15_L179_G_len,  Q
+VAR	ANON_81_80_L179_D_len,  Q
+VAR	ANON_81_15_L179_R_disp, Q
+VAR	ANON_81_15_L179_R__u,   Q
+namespace ANON_81_15_L179_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_81_15_L59_G_data, Q
-VAR	ANON_81_15_L59_G_info, Q
-VAR	ANON_81_63_L59_D_data, Q
-VAR	ANON_81_63_L59_D_info, Q
-VAR	ANON_81_15_L59_G_len,  Q
-VAR	ANON_81_63_L59_D_len,  Q
-VAR	ANON_81_15_L59_R_disp, Q
-VAR	ANON_81_15_L59_R__u,   Q
-namespace ANON_81_15_L59_R_info
+VAR	ANON_81_15_L180_G_data, Q
+VAR	ANON_81_15_L180_G_info, Q
+VAR	ANON_81_63_L180_D_data, Q
+VAR	ANON_81_63_L180_D_info, Q
+VAR	ANON_81_15_L180_G_len,  Q
+VAR	ANON_81_63_L180_D_len,  Q
+VAR	ANON_81_15_L180_R_disp, Q
+VAR	ANON_81_15_L180_R__u,   Q
+namespace ANON_81_15_L180_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_81_15_L59_G, "ERREUR OPEN_PAGE_MANAGER (PAGE_FILE_NAME = "
-	LCA	ANON_81_15_L59_G.data_ptr
-	SA  1, ANON_81_15_L59_G_data
+STR ANON_81_15_L180_G, "ERREUR OPEN_PAGE_MANAGER (PAGE_FILE_NAME = "
+	LCA	ANON_81_15_L180_G.data_ptr
+	SA  1, ANON_81_15_L180_G_data
 	LA  1,	-PAGE_FILE_NAME_ofs
-	SA  1, ANON_81_63_L59_D_data
-	LVA 1, ANON_81_15_L59_R_info.SIZ__
-	SA  1, ANON_81_15_L59_R__u
-	LVA 1, ANON_81_15_L59_R_disp
-	LA  1, ANON_81_63_L59_D_data
-	LA  1, ANON_81_15_L59_G_data
+	SA  1, ANON_81_63_L180_D_data
+	LVA 1, ANON_81_15_L180_R_info.SIZ__
+	SA  1, ANON_81_15_L180_R__u
+	LVA 1, ANON_81_15_L180_R_disp
+	LA  1, ANON_81_63_L180_D_data
+	LA  1, ANON_81_15_L180_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_81_15_L58_G_data
-STR ANON_81_80_L58_D, ")"
-	LCA	ANON_81_80_L58_D.data_ptr
-	SA  1, ANON_81_80_L58_D_data
-	LVA 1, ANON_81_15_L58_R_info.SIZ__
-	SA  1, ANON_81_15_L58_R__u
-	LVA 1, ANON_81_15_L58_R_disp
-	LA  1, ANON_81_80_L58_D_data
-	LA  1, ANON_81_15_L58_G_data
+	SA  1, ANON_81_15_L179_G_data
+STR ANON_81_80_L179_D, ")"
+	LCA	ANON_81_80_L179_D.data_ptr
+	SA  1, ANON_81_80_L179_D_data
+	LVA 1, ANON_81_15_L179_R_info.SIZ__
+	SA  1, ANON_81_15_L179_R__u
+	LVA 1, ANON_81_15_L179_R_disp
+	LA  1, ANON_81_80_L179_D_data
+	LA  1, ANON_81_15_L179_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L52
-L52:
-L47:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L173
+L173:
+L168:
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz
@@ -1209,9 +2679,9 @@ excep:
 endPRO
 end if
 
-if defined INDIQUE_RECUPERABLE_L60_
-PRO	INDIQUE_RECUPERABLE_L60
- hexa_show 'INDIQUE_RECUPERABLE_L60 ', $
+if defined INDIQUE_RECUPERABLE_L181_
+PRO	INDIQUE_RECUPERABLE_L181
+ hexa_show 'INDIQUE_RECUPERABLE_L181 ', $
 PRMS
 	PRM RP_ofs
 endPRMS
@@ -1242,118 +2712,118 @@ VAR THE_PAGE__u, Q
 begin:
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L64
-VAR	ANON_96_34_L65_G_data, Q
-VAR	ANON_96_34_L65_G_info, Q
-VAR	ANON_98_56_L65_D_data, Q
-VAR	ANON_98_56_L65_D_info, Q
-VAR	ANON_96_34_L65_G_len,  Q
-VAR	ANON_98_56_L65_D_len,  Q
-VAR	ANON_96_34_L65_R_disp, Q
-VAR	ANON_96_34_L65_R__u,   Q
-namespace ANON_96_34_L65_R_info
+	BF	L185
+VAR	ANON_96_34_L186_G_data, Q
+VAR	ANON_96_34_L186_G_info, Q
+VAR	ANON_98_56_L186_D_data, Q
+VAR	ANON_98_56_L186_D_info, Q
+VAR	ANON_96_34_L186_G_len,  Q
+VAR	ANON_98_56_L186_D_len,  Q
+VAR	ANON_96_34_L186_R_disp, Q
+VAR	ANON_96_34_L186_R__u,   Q
+namespace ANON_96_34_L186_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_96_34_L66_G_data, Q
-VAR	ANON_96_34_L66_G_info, Q
-VAR	ANON_98_16_L66_D_data, Q
-VAR	ANON_98_16_L66_D_info, Q
-VAR	ANON_96_34_L66_G_len,  Q
-VAR	ANON_98_16_L66_D_len,  Q
-VAR	ANON_96_34_L66_R_disp, Q
-VAR	ANON_96_34_L66_R__u,   Q
-namespace ANON_96_34_L66_R_info
+VAR	ANON_96_34_L187_G_data, Q
+VAR	ANON_96_34_L187_G_info, Q
+VAR	ANON_98_16_L187_D_data, Q
+VAR	ANON_98_16_L187_D_info, Q
+VAR	ANON_96_34_L187_G_len,  Q
+VAR	ANON_98_16_L187_D_len,  Q
+VAR	ANON_96_34_L187_R_disp, Q
+VAR	ANON_96_34_L187_R__u,   Q
+namespace ANON_96_34_L187_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_96_34_L67_G_data, Q
-VAR	ANON_96_34_L67_G_info, Q
-VAR	ANON_98_4_L67_D_data, Q
-VAR	ANON_98_4_L67_D_info, Q
-VAR	ANON_96_34_L67_G_len,  Q
-VAR	ANON_98_4_L67_D_len,  Q
-VAR	ANON_96_34_L67_R_disp, Q
-VAR	ANON_96_34_L67_R__u,   Q
-namespace ANON_96_34_L67_R_info
+VAR	ANON_96_34_L188_G_data, Q
+VAR	ANON_96_34_L188_G_info, Q
+VAR	ANON_98_4_L188_D_data, Q
+VAR	ANON_98_4_L188_D_info, Q
+VAR	ANON_96_34_L188_G_len,  Q
+VAR	ANON_98_4_L188_D_len,  Q
+VAR	ANON_96_34_L188_R_disp, Q
+VAR	ANON_96_34_L188_R__u,   Q
+namespace ANON_96_34_L188_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_96_34_L68_G_data, Q
-VAR	ANON_96_34_L68_G_info, Q
-VAR	ANON_97_46_L68_D_data, Q
-VAR	ANON_97_46_L68_D_info, Q
-VAR	ANON_96_34_L68_G_len,  Q
-VAR	ANON_97_46_L68_D_len,  Q
-VAR	ANON_96_34_L68_R_disp, Q
-VAR	ANON_96_34_L68_R__u,   Q
-namespace ANON_96_34_L68_R_info
+VAR	ANON_96_34_L189_G_data, Q
+VAR	ANON_96_34_L189_G_info, Q
+VAR	ANON_97_46_L189_D_data, Q
+VAR	ANON_97_46_L189_D_info, Q
+VAR	ANON_96_34_L189_G_len,  Q
+VAR	ANON_97_46_L189_D_len,  Q
+VAR	ANON_96_34_L189_R_disp, Q
+VAR	ANON_96_34_L189_R__u,   Q
+namespace ANON_96_34_L189_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_96_34_L69_G_data, Q
-VAR	ANON_96_34_L69_G_info, Q
-VAR	ANON_97_35_L69_D_data, Q
-VAR	ANON_97_35_L69_D_info, Q
-VAR	ANON_96_34_L69_G_len,  Q
-VAR	ANON_97_35_L69_D_len,  Q
-VAR	ANON_96_34_L69_R_disp, Q
-VAR	ANON_96_34_L69_R__u,   Q
-namespace ANON_96_34_L69_R_info
+VAR	ANON_96_34_L190_G_data, Q
+VAR	ANON_96_34_L190_G_info, Q
+VAR	ANON_97_35_L190_D_data, Q
+VAR	ANON_97_35_L190_D_info, Q
+VAR	ANON_96_34_L190_G_len,  Q
+VAR	ANON_97_35_L190_D_len,  Q
+VAR	ANON_96_34_L190_R_disp, Q
+VAR	ANON_96_34_L190_R__u,   Q
+namespace ANON_96_34_L190_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_96_34_L70_G_data, Q
-VAR	ANON_96_34_L70_G_info, Q
-VAR	ANON_97_13_L70_D_data, Q
-VAR	ANON_97_13_L70_D_info, Q
-VAR	ANON_96_34_L70_G_len,  Q
-VAR	ANON_97_13_L70_D_len,  Q
-VAR	ANON_96_34_L70_R_disp, Q
-VAR	ANON_96_34_L70_R__u,   Q
-namespace ANON_96_34_L70_R_info
+VAR	ANON_96_34_L191_G_data, Q
+VAR	ANON_96_34_L191_G_info, Q
+VAR	ANON_97_13_L191_D_data, Q
+VAR	ANON_97_13_L191_D_info, Q
+VAR	ANON_96_34_L191_G_len,  Q
+VAR	ANON_97_13_L191_D_len,  Q
+VAR	ANON_96_34_L191_R_disp, Q
+VAR	ANON_96_34_L191_R__u,   Q
+namespace ANON_96_34_L191_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_96_34_L71_G_data, Q
-VAR	ANON_96_34_L71_G_info, Q
-VAR	ANON_97_4_L71_D_data, Q
-VAR	ANON_97_4_L71_D_info, Q
-VAR	ANON_96_34_L71_G_len,  Q
-VAR	ANON_97_4_L71_D_len,  Q
-VAR	ANON_96_34_L71_R_disp, Q
-VAR	ANON_96_34_L71_R__u,   Q
-namespace ANON_96_34_L71_R_info
+VAR	ANON_96_34_L192_G_data, Q
+VAR	ANON_96_34_L192_G_info, Q
+VAR	ANON_97_4_L192_D_data, Q
+VAR	ANON_97_4_L192_D_info, Q
+VAR	ANON_96_34_L192_G_len,  Q
+VAR	ANON_97_4_L192_D_len,  Q
+VAR	ANON_96_34_L192_R_disp, Q
+VAR	ANON_96_34_L192_R__u,   Q
+namespace ANON_96_34_L192_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_96_34_L71_G, "page_man : indique_recuperable"
-	LCA	ANON_96_34_L71_G.data_ptr
-	SA  1, ANON_96_34_L71_G_data
-STR ANON_97_4_L71_D, " rp="
-	LCA	ANON_97_4_L71_D.data_ptr
-	SA  1, ANON_97_4_L71_D_data
-	LVA 1, ANON_96_34_L71_R_info.SIZ__
-	SA  1, ANON_96_34_L71_R__u
-	LVA 1, ANON_96_34_L71_R_disp
-	LA  1, ANON_97_4_L71_D_data
-	LA  1, ANON_96_34_L71_G_data
+STR ANON_96_34_L192_G, "page_man : indique_recuperable"
+	LCA	ANON_96_34_L192_G.data_ptr
+	SA  1, ANON_96_34_L192_G_data
+STR ANON_97_4_L192_D, " rp="
+	LCA	ANON_97_4_L192_D.data_ptr
+	SA  1, ANON_97_4_L192_D_data
+	LVA 1, ANON_96_34_L192_R_info.SIZ__
+	SA  1, ANON_96_34_L192_R__u
+	LVA 1, ANON_96_34_L192_R_disp
+	LA  1, ANON_97_4_L192_D_data
+	LA  1, ANON_96_34_L192_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_96_34_L70_G_data
+	SA  1, ANON_96_34_L191_G_data
 VAR	ANON_97_13_disp, Q
 VAR	ANON_97_13__u,   Q
 namespace ANON_97_13_info
@@ -1367,24 +2837,24 @@ end namespace
 	LVA 1, ANON_97_13_disp
 	ULD  1,	-RP_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_97_13_L70_D_data
-	LVA 1, ANON_96_34_L70_R_info.SIZ__
-	SA  1, ANON_96_34_L70_R__u
-	LVA 1, ANON_96_34_L70_R_disp
-	LA  1, ANON_97_13_L70_D_data
-	LA  1, ANON_96_34_L70_G_data
+	SA  1, ANON_97_13_L191_D_data
+	LVA 1, ANON_96_34_L191_R_info.SIZ__
+	SA  1, ANON_96_34_L191_R__u
+	LVA 1, ANON_96_34_L191_R_disp
+	LA  1, ANON_97_13_L191_D_data
+	LA  1, ANON_96_34_L191_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_96_34_L69_G_data
-STR ANON_97_35_L69_D, "(area="
-	LCA	ANON_97_35_L69_D.data_ptr
-	SA  1, ANON_97_35_L69_D_data
-	LVA 1, ANON_96_34_L69_R_info.SIZ__
-	SA  1, ANON_96_34_L69_R__u
-	LVA 1, ANON_96_34_L69_R_disp
-	LA  1, ANON_97_35_L69_D_data
-	LA  1, ANON_96_34_L69_G_data
+	SA  1, ANON_96_34_L190_G_data
+STR ANON_97_35_L190_D, "(area="
+	LCA	ANON_97_35_L190_D.data_ptr
+	SA  1, ANON_97_35_L190_D_data
+	LVA 1, ANON_96_34_L190_R_info.SIZ__
+	SA  1, ANON_96_34_L190_R__u
+	LVA 1, ANON_96_34_L190_R_disp
+	LA  1, ANON_97_35_L190_D_data
+	LA  1, ANON_96_34_L190_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_96_34_L68_G_data
+	SA  1, ANON_96_34_L189_G_data
 VAR	ANON_97_46_disp, Q
 VAR	ANON_97_46__u,   Q
 namespace ANON_97_46_info
@@ -1396,26 +2866,26 @@ end namespace
 	LVA 1, ANON_97_46_info.SIZ__
 	SA  1, ANON_97_46__u
 	LVA 1, ANON_97_46_disp
-	ULID	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L60.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
+	ULID	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L181.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_97_46_L68_D_data
-	LVA 1, ANON_96_34_L68_R_info.SIZ__
-	SA  1, ANON_96_34_L68_R__u
-	LVA 1, ANON_96_34_L68_R_disp
-	LA  1, ANON_97_46_L68_D_data
-	LA  1, ANON_96_34_L68_G_data
+	SA  1, ANON_97_46_L189_D_data
+	LVA 1, ANON_96_34_L189_R_info.SIZ__
+	SA  1, ANON_96_34_L189_R__u
+	LVA 1, ANON_96_34_L189_R_disp
+	LA  1, ANON_97_46_L189_D_data
+	LA  1, ANON_96_34_L189_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_96_34_L67_G_data
-STR ANON_98_4_L67_D, " recup="
-	LCA	ANON_98_4_L67_D.data_ptr
-	SA  1, ANON_98_4_L67_D_data
-	LVA 1, ANON_96_34_L67_R_info.SIZ__
-	SA  1, ANON_96_34_L67_R__u
-	LVA 1, ANON_96_34_L67_R_disp
-	LA  1, ANON_98_4_L67_D_data
-	LA  1, ANON_96_34_L67_G_data
+	SA  1, ANON_96_34_L188_G_data
+STR ANON_98_4_L188_D, " recup="
+	LCA	ANON_98_4_L188_D.data_ptr
+	SA  1, ANON_98_4_L188_D_data
+	LVA 1, ANON_96_34_L188_R_info.SIZ__
+	SA  1, ANON_96_34_L188_R__u
+	LVA 1, ANON_96_34_L188_R_disp
+	LA  1, ANON_98_4_L188_D_data
+	LA  1, ANON_96_34_L188_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_96_34_L66_G_data
+	SA  1, ANON_96_34_L187_G_data
 VAR	ANON_98_16_disp, Q
 VAR	ANON_98_16__u,   Q
 namespace ANON_98_16_info
@@ -1427,54 +2897,62 @@ end namespace
 	LVA 1, ANON_98_16_info.SIZ__
 	SA  1, ANON_98_16__u
 	LVA 1, ANON_98_16_disp
-	ULIB	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L60.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
+	ULIB	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L181.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
 	LA 0, STANDARD._BOOLEAN.use__info
 	LI	16
 	ADD
 	CALL	STANDARD. ,ENUM_IMAGE_L5
-	SA  1, ANON_98_16_L66_D_data
-	LVA 1, ANON_96_34_L66_R_info.SIZ__
-	SA  1, ANON_96_34_L66_R__u
-	LVA 1, ANON_96_34_L66_R_disp
-	LA  1, ANON_98_16_L66_D_data
-	LA  1, ANON_96_34_L66_G_data
+	SA  1, ANON_98_16_L187_D_data
+	LVA 1, ANON_96_34_L187_R_info.SIZ__
+	SA  1, ANON_96_34_L187_R__u
+	LVA 1, ANON_96_34_L187_R_disp
+	LA  1, ANON_98_16_L187_D_data
+	LA  1, ANON_96_34_L187_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_96_34_L65_G_data
-STR ANON_98_56_L65_D, ")"
-	LCA	ANON_98_56_L65_D.data_ptr
-	SA  1, ANON_98_56_L65_D_data
-	LVA 1, ANON_96_34_L65_R_info.SIZ__
-	SA  1, ANON_96_34_L65_R__u
-	LVA 1, ANON_96_34_L65_R_disp
-	LA  1, ANON_98_56_L65_D_data
-	LA  1, ANON_96_34_L65_G_data
+	SA  1, ANON_96_34_L186_G_data
+STR ANON_98_56_L186_D, ")"
+	LCA	ANON_98_56_L186_D.data_ptr
+	SA  1, ANON_98_56_L186_D_data
+	LVA 1, ANON_96_34_L186_R_info.SIZ__
+	SA  1, ANON_96_34_L186_R__u
+	LVA 1, ANON_96_34_L186_R_disp
+	LA  1, ANON_98_56_L186_D_data
+	LA  1, ANON_96_34_L186_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L63
-L64:
-L63:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L184
+L185:
+L184:
 
-	ULIB	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L60.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
-	BF	L73
+	ULIB	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L181.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
+	BF	L194
 	BRA ret_lbl
-	BRA	L72
-L73:
-L72:
+	BRA	L193
+L194:
+L193:
 
-	ULID	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L60.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
+	ULID	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L181.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
 	LI	0
 	CGT
-	BF	L75
-	LIVA 	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L60.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
+	BF	L196
+	LIVA 	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L181.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
 	LI	0
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._AREA_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._AREA_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SD
-	LIVA 	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L60.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.CHANGED
+	LIVA 	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L181.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.CHANGED
 	LI	1
 	SB
-	BRA	L74
-L75:
-L74:
-	LIVA 	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L60.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
+	BRA	L195
+L196:
+L195:
+	LIVA 	1, STANDARD.IDL.PAGE_MAN.INDIQUE_RECUPERABLE_L181.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
 	LI	1
 	SB
 ret_lbl:
@@ -1484,9 +2962,9 @@ excep:
 endPRO
 end if
 
-if defined WRITE_PAGE_L76_
-PRO	WRITE_PAGE_L76
- hexa_show 'WRITE_PAGE_L76 ', $
+if defined WRITE_PAGE_L197_
+PRO	WRITE_PAGE_L197
+ hexa_show 'WRITE_PAGE_L197 ', $
 PRMS
 	PRM RP_ofs
 endPRMS
@@ -1495,66 +2973,66 @@ ELB 1
 begin:
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L80
-VAR	ANON_116_34_L81_G_data, Q
-VAR	ANON_116_34_L81_G_info, Q
-VAR	ANON_117_45_L81_D_data, Q
-VAR	ANON_117_45_L81_D_info, Q
-VAR	ANON_116_34_L81_G_len,  Q
-VAR	ANON_117_45_L81_D_len,  Q
-VAR	ANON_116_34_L81_R_disp, Q
-VAR	ANON_116_34_L81_R__u,   Q
-namespace ANON_116_34_L81_R_info
+	BF	L201
+VAR	ANON_116_34_L202_G_data, Q
+VAR	ANON_116_34_L202_G_info, Q
+VAR	ANON_117_45_L202_D_data, Q
+VAR	ANON_117_45_L202_D_info, Q
+VAR	ANON_116_34_L202_G_len,  Q
+VAR	ANON_117_45_L202_D_len,  Q
+VAR	ANON_116_34_L202_R_disp, Q
+VAR	ANON_116_34_L202_R__u,   Q
+namespace ANON_116_34_L202_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_116_34_L82_G_data, Q
-VAR	ANON_116_34_L82_G_info, Q
-VAR	ANON_117_13_L82_D_data, Q
-VAR	ANON_117_13_L82_D_info, Q
-VAR	ANON_116_34_L82_G_len,  Q
-VAR	ANON_117_13_L82_D_len,  Q
-VAR	ANON_116_34_L82_R_disp, Q
-VAR	ANON_116_34_L82_R__u,   Q
-namespace ANON_116_34_L82_R_info
+VAR	ANON_116_34_L203_G_data, Q
+VAR	ANON_116_34_L203_G_info, Q
+VAR	ANON_117_13_L203_D_data, Q
+VAR	ANON_117_13_L203_D_info, Q
+VAR	ANON_116_34_L203_G_len,  Q
+VAR	ANON_117_13_L203_D_len,  Q
+VAR	ANON_116_34_L203_R_disp, Q
+VAR	ANON_116_34_L203_R__u,   Q
+namespace ANON_116_34_L203_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_116_34_L83_G_data, Q
-VAR	ANON_116_34_L83_G_info, Q
-VAR	ANON_117_4_L83_D_data, Q
-VAR	ANON_117_4_L83_D_info, Q
-VAR	ANON_116_34_L83_G_len,  Q
-VAR	ANON_117_4_L83_D_len,  Q
-VAR	ANON_116_34_L83_R_disp, Q
-VAR	ANON_116_34_L83_R__u,   Q
-namespace ANON_116_34_L83_R_info
+VAR	ANON_116_34_L204_G_data, Q
+VAR	ANON_116_34_L204_G_info, Q
+VAR	ANON_117_4_L204_D_data, Q
+VAR	ANON_117_4_L204_D_info, Q
+VAR	ANON_116_34_L204_G_len,  Q
+VAR	ANON_117_4_L204_D_len,  Q
+VAR	ANON_116_34_L204_R_disp, Q
+VAR	ANON_116_34_L204_R__u,   Q
+namespace ANON_116_34_L204_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_116_34_L84_G_data, Q
-VAR	ANON_116_34_L84_G_info, Q
-VAR	ANON_116_64_L84_D_data, Q
-VAR	ANON_116_64_L84_D_info, Q
-VAR	ANON_116_34_L84_G_len,  Q
-VAR	ANON_116_64_L84_D_len,  Q
-VAR	ANON_116_34_L84_R_disp, Q
-VAR	ANON_116_34_L84_R__u,   Q
-namespace ANON_116_34_L84_R_info
+VAR	ANON_116_34_L205_G_data, Q
+VAR	ANON_116_34_L205_G_info, Q
+VAR	ANON_116_64_L205_D_data, Q
+VAR	ANON_116_64_L205_D_info, Q
+VAR	ANON_116_34_L205_G_len,  Q
+VAR	ANON_116_64_L205_D_len,  Q
+VAR	ANON_116_34_L205_R_disp, Q
+VAR	ANON_116_34_L205_R__u,   Q
+namespace ANON_116_34_L205_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_116_34_L84_G, "page_man : write_page rp="
-	LCA	ANON_116_34_L84_G.data_ptr
-	SA  1, ANON_116_34_L84_G_data
+STR ANON_116_34_L205_G, "page_man : write_page rp="
+	LCA	ANON_116_34_L205_G.data_ptr
+	SA  1, ANON_116_34_L205_G_data
 VAR	ANON_116_64_disp, Q
 VAR	ANON_116_64__u,   Q
 namespace ANON_116_64_info
@@ -1568,24 +3046,24 @@ end namespace
 	LVA 1, ANON_116_64_disp
 	ULD  1,	-RP_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_116_64_L84_D_data
-	LVA 1, ANON_116_34_L84_R_info.SIZ__
-	SA  1, ANON_116_34_L84_R__u
-	LVA 1, ANON_116_34_L84_R_disp
-	LA  1, ANON_116_64_L84_D_data
-	LA  1, ANON_116_34_L84_G_data
+	SA  1, ANON_116_64_L205_D_data
+	LVA 1, ANON_116_34_L205_R_info.SIZ__
+	SA  1, ANON_116_34_L205_R__u
+	LVA 1, ANON_116_34_L205_R_disp
+	LA  1, ANON_116_64_L205_D_data
+	LA  1, ANON_116_34_L205_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_116_34_L83_G_data
-STR ANON_117_4_L83_D, "(vp="
-	LCA	ANON_117_4_L83_D.data_ptr
-	SA  1, ANON_117_4_L83_D_data
-	LVA 1, ANON_116_34_L83_R_info.SIZ__
-	SA  1, ANON_116_34_L83_R__u
-	LVA 1, ANON_116_34_L83_R_disp
-	LA  1, ANON_117_4_L83_D_data
-	LA  1, ANON_116_34_L83_G_data
+	SA  1, ANON_116_34_L204_G_data
+STR ANON_117_4_L204_D, "(vp="
+	LCA	ANON_117_4_L204_D.data_ptr
+	SA  1, ANON_117_4_L204_D_data
+	LVA 1, ANON_116_34_L204_R_info.SIZ__
+	SA  1, ANON_116_34_L204_R__u
+	LVA 1, ANON_116_34_L204_R_disp
+	LA  1, ANON_117_4_L204_D_data
+	LA  1, ANON_116_34_L204_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_116_34_L82_G_data
+	SA  1, ANON_116_34_L203_G_data
 VAR	ANON_117_13_disp, Q
 VAR	ANON_117_13__u,   Q
 namespace ANON_117_13_info
@@ -1616,27 +3094,27 @@ end namespace
 	ADD
 	ULW	, STANDARD.IDL.PAGE_MAN._RPG_DATA.VP
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_117_13_L82_D_data
-	LVA 1, ANON_116_34_L82_R_info.SIZ__
-	SA  1, ANON_116_34_L82_R__u
-	LVA 1, ANON_116_34_L82_R_disp
-	LA  1, ANON_117_13_L82_D_data
-	LA  1, ANON_116_34_L82_G_data
+	SA  1, ANON_117_13_L203_D_data
+	LVA 1, ANON_116_34_L203_R_info.SIZ__
+	SA  1, ANON_116_34_L203_R__u
+	LVA 1, ANON_116_34_L203_R_disp
+	LA  1, ANON_117_13_L203_D_data
+	LA  1, ANON_116_34_L203_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_116_34_L81_G_data
-STR ANON_117_45_L81_D, ")"
-	LCA	ANON_117_45_L81_D.data_ptr
-	SA  1, ANON_117_45_L81_D_data
-	LVA 1, ANON_116_34_L81_R_info.SIZ__
-	SA  1, ANON_116_34_L81_R__u
-	LVA 1, ANON_116_34_L81_R_disp
-	LA  1, ANON_117_45_L81_D_data
-	LA  1, ANON_116_34_L81_G_data
+	SA  1, ANON_116_34_L202_G_data
+STR ANON_117_45_L202_D, ")"
+	LCA	ANON_117_45_L202_D.data_ptr
+	SA  1, ANON_117_45_L202_D_data
+	LVA 1, ANON_116_34_L202_R_info.SIZ__
+	SA  1, ANON_116_34_L202_R__u
+	LVA 1, ANON_116_34_L202_R_disp
+	LA  1, ANON_117_45_L202_D_data
+	LA  1, ANON_116_34_L202_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L79
-L80:
-L79:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L200
+L201:
+L200:
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD  1,	-RP_ofs
 	DUP
@@ -1671,8 +3149,8 @@ L79:
 	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	VAR SELARG_L85_disp, q
-	VAR SELARG_L85__u, q
+	VAR SELARG_L206_disp, q
+	VAR SELARG_L206__u, q
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD  1,	-RP_ofs
 	DUP
@@ -1691,10 +3169,10 @@ L79:
 	MUL
 	ADD
 	LQ	, STANDARD.IDL.PAGE_MAN._RPG_DATA.DATA
-	SA	1, SELARG_L85_disp
+	SA	1, SELARG_L206_disp
 	LA 0, STANDARD.IDL.PAGE_MAN._SECTOR.use__info
-	SA	1, SELARG_L85__u
-	LVA 1, SELARG_L85_disp
+	SA	1, SELARG_L206__u
+	LVA 1, SELARG_L206_disp
 	LVA 0,	STANDARD.IDL.PAGE_MAN.WORK_FILE_disp
 	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,WRITE_L13
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
@@ -1724,9 +3202,9 @@ excep:
 endPRO
 end if
 
-if defined FREE_PAGE_L86_
-PRO	FREE_PAGE_L86
- hexa_show 'FREE_PAGE_L86 ', $
+if defined FREE_PAGE_L207_
+PRO	FREE_PAGE_L207
+ hexa_show 'FREE_PAGE_L207 ', $
 PRMS
 	PRM RP_ofs
 endPRMS
@@ -1754,100 +3232,100 @@ VAR THE_PAGE__u, Q
 	LVA	0, STANDARD.IDL.PAGE_MAN._RPG_DATA.SIZ__
 	SA	1, THE_PAGE__u
 VAR VP_disp, Q
-	LIVA 	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L86.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.VP
+	LIVA 	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L207.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.VP
 	SA	1, VP_disp
 
 begin:
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L90
-VAR	ANON_132_34_L91_G_data, Q
-VAR	ANON_132_34_L91_G_info, Q
-VAR	ANON_134_62_L91_D_data, Q
-VAR	ANON_134_62_L91_D_info, Q
-VAR	ANON_132_34_L91_G_len,  Q
-VAR	ANON_134_62_L91_D_len,  Q
-VAR	ANON_132_34_L91_R_disp, Q
-VAR	ANON_132_34_L91_R__u,   Q
-namespace ANON_132_34_L91_R_info
+	BF	L211
+VAR	ANON_132_34_L212_G_data, Q
+VAR	ANON_132_34_L212_G_info, Q
+VAR	ANON_134_62_L212_D_data, Q
+VAR	ANON_134_62_L212_D_info, Q
+VAR	ANON_132_34_L212_G_len,  Q
+VAR	ANON_134_62_L212_D_len,  Q
+VAR	ANON_132_34_L212_R_disp, Q
+VAR	ANON_132_34_L212_R__u,   Q
+namespace ANON_132_34_L212_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_132_34_L92_G_data, Q
-VAR	ANON_132_34_L92_G_info, Q
-VAR	ANON_134_22_L92_D_data, Q
-VAR	ANON_134_22_L92_D_info, Q
-VAR	ANON_132_34_L92_G_len,  Q
-VAR	ANON_134_22_L92_D_len,  Q
-VAR	ANON_132_34_L92_R_disp, Q
-VAR	ANON_132_34_L92_R__u,   Q
-namespace ANON_132_34_L92_R_info
+VAR	ANON_132_34_L213_G_data, Q
+VAR	ANON_132_34_L213_G_info, Q
+VAR	ANON_134_22_L213_D_data, Q
+VAR	ANON_134_22_L213_D_info, Q
+VAR	ANON_132_34_L213_G_len,  Q
+VAR	ANON_134_22_L213_D_len,  Q
+VAR	ANON_132_34_L213_R_disp, Q
+VAR	ANON_132_34_L213_R__u,   Q
+namespace ANON_132_34_L213_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_132_34_L93_G_data, Q
-VAR	ANON_132_34_L93_G_info, Q
-VAR	ANON_134_4_L93_D_data, Q
-VAR	ANON_134_4_L93_D_info, Q
-VAR	ANON_132_34_L93_G_len,  Q
-VAR	ANON_134_4_L93_D_len,  Q
-VAR	ANON_132_34_L93_R_disp, Q
-VAR	ANON_132_34_L93_R__u,   Q
-namespace ANON_132_34_L93_R_info
+VAR	ANON_132_34_L214_G_data, Q
+VAR	ANON_132_34_L214_G_info, Q
+VAR	ANON_134_4_L214_D_data, Q
+VAR	ANON_134_4_L214_D_info, Q
+VAR	ANON_132_34_L214_G_len,  Q
+VAR	ANON_134_4_L214_D_len,  Q
+VAR	ANON_132_34_L214_R_disp, Q
+VAR	ANON_132_34_L214_R__u,   Q
+namespace ANON_132_34_L214_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_132_34_L94_G_data, Q
-VAR	ANON_132_34_L94_G_info, Q
-VAR	ANON_133_13_L94_D_data, Q
-VAR	ANON_133_13_L94_D_info, Q
-VAR	ANON_132_34_L94_G_len,  Q
-VAR	ANON_133_13_L94_D_len,  Q
-VAR	ANON_132_34_L94_R_disp, Q
-VAR	ANON_132_34_L94_R__u,   Q
-namespace ANON_132_34_L94_R_info
+VAR	ANON_132_34_L215_G_data, Q
+VAR	ANON_132_34_L215_G_info, Q
+VAR	ANON_133_13_L215_D_data, Q
+VAR	ANON_133_13_L215_D_info, Q
+VAR	ANON_132_34_L215_G_len,  Q
+VAR	ANON_133_13_L215_D_len,  Q
+VAR	ANON_132_34_L215_R_disp, Q
+VAR	ANON_132_34_L215_R__u,   Q
+namespace ANON_132_34_L215_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_132_34_L95_G_data, Q
-VAR	ANON_132_34_L95_G_info, Q
-VAR	ANON_133_4_L95_D_data, Q
-VAR	ANON_133_4_L95_D_info, Q
-VAR	ANON_132_34_L95_G_len,  Q
-VAR	ANON_133_4_L95_D_len,  Q
-VAR	ANON_132_34_L95_R_disp, Q
-VAR	ANON_132_34_L95_R__u,   Q
-namespace ANON_132_34_L95_R_info
+VAR	ANON_132_34_L216_G_data, Q
+VAR	ANON_132_34_L216_G_info, Q
+VAR	ANON_133_4_L216_D_data, Q
+VAR	ANON_133_4_L216_D_info, Q
+VAR	ANON_132_34_L216_G_len,  Q
+VAR	ANON_133_4_L216_D_len,  Q
+VAR	ANON_132_34_L216_R_disp, Q
+VAR	ANON_132_34_L216_R__u,   Q
+namespace ANON_132_34_L216_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_132_34_L96_G_data, Q
-VAR	ANON_132_34_L96_G_info, Q
-VAR	ANON_132_63_L96_D_data, Q
-VAR	ANON_132_63_L96_D_info, Q
-VAR	ANON_132_34_L96_G_len,  Q
-VAR	ANON_132_63_L96_D_len,  Q
-VAR	ANON_132_34_L96_R_disp, Q
-VAR	ANON_132_34_L96_R__u,   Q
-namespace ANON_132_34_L96_R_info
+VAR	ANON_132_34_L217_G_data, Q
+VAR	ANON_132_34_L217_G_info, Q
+VAR	ANON_132_63_L217_D_data, Q
+VAR	ANON_132_63_L217_D_info, Q
+VAR	ANON_132_34_L217_G_len,  Q
+VAR	ANON_132_63_L217_D_len,  Q
+VAR	ANON_132_34_L217_R_disp, Q
+VAR	ANON_132_34_L217_R__u,   Q
+namespace ANON_132_34_L217_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_132_34_L96_G, "page_man : free_page rp="
-	LCA	ANON_132_34_L96_G.data_ptr
-	SA  1, ANON_132_34_L96_G_data
+STR ANON_132_34_L217_G, "page_man : free_page rp="
+	LCA	ANON_132_34_L217_G.data_ptr
+	SA  1, ANON_132_34_L217_G_data
 VAR	ANON_132_63_disp, Q
 VAR	ANON_132_63__u,   Q
 namespace ANON_132_63_info
@@ -1861,24 +3339,24 @@ end namespace
 	LVA 1, ANON_132_63_disp
 	ULD  1,	-RP_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_132_63_L96_D_data
-	LVA 1, ANON_132_34_L96_R_info.SIZ__
-	SA  1, ANON_132_34_L96_R__u
-	LVA 1, ANON_132_34_L96_R_disp
-	LA  1, ANON_132_63_L96_D_data
-	LA  1, ANON_132_34_L96_G_data
+	SA  1, ANON_132_63_L217_D_data
+	LVA 1, ANON_132_34_L217_R_info.SIZ__
+	SA  1, ANON_132_34_L217_R__u
+	LVA 1, ANON_132_34_L217_R_disp
+	LA  1, ANON_132_63_L217_D_data
+	LA  1, ANON_132_34_L217_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_132_34_L95_G_data
-STR ANON_133_4_L95_D, "(vp="
-	LCA	ANON_133_4_L95_D.data_ptr
-	SA  1, ANON_133_4_L95_D_data
-	LVA 1, ANON_132_34_L95_R_info.SIZ__
-	SA  1, ANON_132_34_L95_R__u
-	LVA 1, ANON_132_34_L95_R_disp
-	LA  1, ANON_133_4_L95_D_data
-	LA  1, ANON_132_34_L95_G_data
+	SA  1, ANON_132_34_L216_G_data
+STR ANON_133_4_L216_D, "(vp="
+	LCA	ANON_133_4_L216_D.data_ptr
+	SA  1, ANON_133_4_L216_D_data
+	LVA 1, ANON_132_34_L216_R_info.SIZ__
+	SA  1, ANON_132_34_L216_R__u
+	LVA 1, ANON_132_34_L216_R_disp
+	LA  1, ANON_133_4_L216_D_data
+	LA  1, ANON_132_34_L216_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_132_34_L94_G_data
+	SA  1, ANON_132_34_L215_G_data
 VAR	ANON_133_13_disp, Q
 VAR	ANON_133_13__u,   Q
 namespace ANON_133_13_info
@@ -1890,26 +3368,26 @@ end namespace
 	LVA 1, ANON_133_13_info.SIZ__
 	SA  1, ANON_133_13__u
 	LVA 1, ANON_133_13_disp
-	ULIW	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L86.VP_disp, 0
+	ULIW	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L207.VP_disp, 0
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_133_13_L94_D_data
-	LVA 1, ANON_132_34_L94_R_info.SIZ__
-	SA  1, ANON_132_34_L94_R__u
-	LVA 1, ANON_132_34_L94_R_disp
-	LA  1, ANON_133_13_L94_D_data
-	LA  1, ANON_132_34_L94_G_data
+	SA  1, ANON_133_13_L215_D_data
+	LVA 1, ANON_132_34_L215_R_info.SIZ__
+	SA  1, ANON_132_34_L215_R__u
+	LVA 1, ANON_132_34_L215_R_disp
+	LA  1, ANON_133_13_L215_D_data
+	LA  1, ANON_132_34_L215_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_132_34_L93_G_data
-STR ANON_134_4_L93_D, " recuperable="
-	LCA	ANON_134_4_L93_D.data_ptr
-	SA  1, ANON_134_4_L93_D_data
-	LVA 1, ANON_132_34_L93_R_info.SIZ__
-	SA  1, ANON_132_34_L93_R__u
-	LVA 1, ANON_132_34_L93_R_disp
-	LA  1, ANON_134_4_L93_D_data
-	LA  1, ANON_132_34_L93_G_data
+	SA  1, ANON_132_34_L214_G_data
+STR ANON_134_4_L214_D, " recuperable="
+	LCA	ANON_134_4_L214_D.data_ptr
+	SA  1, ANON_134_4_L214_D_data
+	LVA 1, ANON_132_34_L214_R_info.SIZ__
+	SA  1, ANON_132_34_L214_R__u
+	LVA 1, ANON_132_34_L214_R_disp
+	LA  1, ANON_134_4_L214_D_data
+	LA  1, ANON_132_34_L214_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_132_34_L92_G_data
+	SA  1, ANON_132_34_L213_G_data
 VAR	ANON_134_22_disp, Q
 VAR	ANON_134_22__u,   Q
 namespace ANON_134_22_info
@@ -1921,44 +3399,44 @@ end namespace
 	LVA 1, ANON_134_22_info.SIZ__
 	SA  1, ANON_134_22__u
 	LVA 1, ANON_134_22_disp
-	ULIB	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L86.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
+	ULIB	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L207.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
 	LA 0, STANDARD._BOOLEAN.use__info
 	LI	16
 	ADD
 	CALL	STANDARD. ,ENUM_IMAGE_L5
-	SA  1, ANON_134_22_L92_D_data
-	LVA 1, ANON_132_34_L92_R_info.SIZ__
-	SA  1, ANON_132_34_L92_R__u
-	LVA 1, ANON_132_34_L92_R_disp
-	LA  1, ANON_134_22_L92_D_data
-	LA  1, ANON_132_34_L92_G_data
+	SA  1, ANON_134_22_L213_D_data
+	LVA 1, ANON_132_34_L213_R_info.SIZ__
+	SA  1, ANON_132_34_L213_R__u
+	LVA 1, ANON_132_34_L213_R_disp
+	LA  1, ANON_134_22_L213_D_data
+	LA  1, ANON_132_34_L213_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_132_34_L91_G_data
-STR ANON_134_62_L91_D, ")"
-	LCA	ANON_134_62_L91_D.data_ptr
-	SA  1, ANON_134_62_L91_D_data
-	LVA 1, ANON_132_34_L91_R_info.SIZ__
-	SA  1, ANON_132_34_L91_R__u
-	LVA 1, ANON_132_34_L91_R_disp
-	LA  1, ANON_134_62_L91_D_data
-	LA  1, ANON_132_34_L91_G_data
+	SA  1, ANON_132_34_L212_G_data
+STR ANON_134_62_L212_D, ")"
+	LCA	ANON_134_62_L212_D.data_ptr
+	SA  1, ANON_134_62_L212_D_data
+	LVA 1, ANON_132_34_L212_R_info.SIZ__
+	SA  1, ANON_132_34_L212_R__u
+	LVA 1, ANON_132_34_L212_R_disp
+	LA  1, ANON_134_62_L212_D_data
+	LA  1, ANON_132_34_L212_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L89
-L90:
-L89:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L210
+L211:
+L210:
 
-	ULIW	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L86.VP_disp, 0
+	ULIW	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L207.VP_disp, 0
 	LI	0
 	CEQ
-	BF	L98
+	BF	L219
 	BRA ret_lbl
-	BRA	L97
-L98:
-L97:
+	BRA	L218
+L219:
+L218:
 
-	ULIB	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L86.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.CHANGED
-	BF	L100
+	ULIB	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L207.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.CHANGED
+	BF	L221
 	ULD  1,	-RP_ofs
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
@@ -1968,12 +3446,12 @@ L97:
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,WRITE_PAGE_L76
-	BRA	L99
-L100:
-L99:
+	CALL	STANDARD.IDL.PAGE_MAN. ,WRITE_PAGE_L197
+	BRA	L220
+L221:
+L220:
 	LA	 0, STANDARD.IDL.PAGE_MAN.ASSOC_PAGE_disp
-	ULIW	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L86.VP_disp, 0
+	ULIW	1, STANDARD.IDL.PAGE_MAN.FREE_PAGE_L207.VP_disp, 0
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.ASSOC_PAGE__u, STANDARD.IDL.PAGE_MAN._ASSOC_PAGE__type.FST_1
 	CLT
@@ -1990,9 +3468,25 @@ L99:
 	MUL
 	ADD
 	LI	0
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SD
 	LI	0
-	SIW	1, 	STANDARD.IDL.PAGE_MAN.FREE_PAGE_L86.VP_disp, 0
+	DUP
+	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SIW	1, 	STANDARD.IDL.PAGE_MAN.FREE_PAGE_L207.VP_disp, 0
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz
@@ -2000,9 +3494,9 @@ excep:
 endPRO
 end if
 
-if defined ASSIGN_PAGE_L101_
-PRO	ASSIGN_PAGE_L101
- hexa_show 'ASSIGN_PAGE_L101 ', $
+if defined ASSIGN_PAGE_L222_
+PRO	ASSIGN_PAGE_L222
+ hexa_show 'ASSIGN_PAGE_L222 ', $
 PRMS
 	PRM VP_ofs
 	PRM result__ofs
@@ -2012,48 +3506,48 @@ ELB 1
 begin:
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L105
-VAR	ANON_151_34_L106_G_data, Q
-VAR	ANON_151_34_L106_G_info, Q
-VAR	ANON_152_13_L106_D_data, Q
-VAR	ANON_152_13_L106_D_info, Q
-VAR	ANON_151_34_L106_G_len,  Q
-VAR	ANON_152_13_L106_D_len,  Q
-VAR	ANON_151_34_L106_R_disp, Q
-VAR	ANON_151_34_L106_R__u,   Q
-namespace ANON_151_34_L106_R_info
+	BF	L226
+VAR	ANON_151_34_L227_G_data, Q
+VAR	ANON_151_34_L227_G_info, Q
+VAR	ANON_152_13_L227_D_data, Q
+VAR	ANON_152_13_L227_D_info, Q
+VAR	ANON_151_34_L227_G_len,  Q
+VAR	ANON_152_13_L227_D_len,  Q
+VAR	ANON_151_34_L227_R_disp, Q
+VAR	ANON_151_34_L227_R__u,   Q
+namespace ANON_151_34_L227_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_151_34_L107_G_data, Q
-VAR	ANON_151_34_L107_G_info, Q
-VAR	ANON_152_4_L107_D_data, Q
-VAR	ANON_152_4_L107_D_info, Q
-VAR	ANON_151_34_L107_G_len,  Q
-VAR	ANON_152_4_L107_D_len,  Q
-VAR	ANON_151_34_L107_R_disp, Q
-VAR	ANON_151_34_L107_R__u,   Q
-namespace ANON_151_34_L107_R_info
+VAR	ANON_151_34_L228_G_data, Q
+VAR	ANON_151_34_L228_G_info, Q
+VAR	ANON_152_4_L228_D_data, Q
+VAR	ANON_152_4_L228_D_info, Q
+VAR	ANON_151_34_L228_G_len,  Q
+VAR	ANON_152_4_L228_D_len,  Q
+VAR	ANON_151_34_L228_R_disp, Q
+VAR	ANON_151_34_L228_R__u,   Q
+namespace ANON_151_34_L228_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_151_34_L107_G, "page_man : start assign ----------"
-	LCA	ANON_151_34_L107_G.data_ptr
-	SA  1, ANON_151_34_L107_G_data
-STR ANON_152_4_L107_D, " vp="
-	LCA	ANON_152_4_L107_D.data_ptr
-	SA  1, ANON_152_4_L107_D_data
-	LVA 1, ANON_151_34_L107_R_info.SIZ__
-	SA  1, ANON_151_34_L107_R__u
-	LVA 1, ANON_151_34_L107_R_disp
-	LA  1, ANON_152_4_L107_D_data
-	LA  1, ANON_151_34_L107_G_data
+STR ANON_151_34_L228_G, "page_man : start assign ----------"
+	LCA	ANON_151_34_L228_G.data_ptr
+	SA  1, ANON_151_34_L228_G_data
+STR ANON_152_4_L228_D, " vp="
+	LCA	ANON_152_4_L228_D.data_ptr
+	SA  1, ANON_152_4_L228_D_data
+	LVA 1, ANON_151_34_L228_R_info.SIZ__
+	SA  1, ANON_151_34_L228_R__u
+	LVA 1, ANON_151_34_L228_R_disp
+	LA  1, ANON_152_4_L228_D_data
+	LA  1, ANON_151_34_L228_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_151_34_L106_G_data
+	SA  1, ANON_151_34_L227_G_data
 VAR	ANON_152_13_disp, Q
 VAR	ANON_152_13__u,   Q
 namespace ANON_152_13_info
@@ -2067,23 +3561,23 @@ end namespace
 	LVA 1, ANON_152_13_disp
 	ULW  1,	-VP_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_152_13_L106_D_data
-	LVA 1, ANON_151_34_L106_R_info.SIZ__
-	SA  1, ANON_151_34_L106_R__u
-	LVA 1, ANON_151_34_L106_R_disp
-	LA  1, ANON_152_13_L106_D_data
-	LA  1, ANON_151_34_L106_G_data
+	SA  1, ANON_152_13_L227_D_data
+	LVA 1, ANON_151_34_L227_R_info.SIZ__
+	SA  1, ANON_151_34_L227_R__u
+	LVA 1, ANON_151_34_L227_R_disp
+	LA  1, ANON_152_13_L227_D_data
+	LA  1, ANON_151_34_L227_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L104
-L105:
-L104:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L225
+L226:
+L225:
 CHERCHE_ET_DEGAGE:
 
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
 	LI	16384
 	CLT
-	BF	L110
+	BF	L231
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
 	LI	1
 	ADD
@@ -2104,8 +3598,8 @@ CHERCHE_ET_DEGAGE:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
-	BRA	L109
-L110:
+	BRA	L230
+L231:
 	LI	1
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
@@ -2116,121 +3610,121 @@ L110:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
-L109:
+L230:
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L112
-VAR	ANON_162_34_L113_G_data, Q
-VAR	ANON_162_34_L113_G_info, Q
-VAR	ANON_165_69_L113_D_data, Q
-VAR	ANON_165_69_L113_D_info, Q
-VAR	ANON_162_34_L113_G_len,  Q
-VAR	ANON_165_69_L113_D_len,  Q
-VAR	ANON_162_34_L113_R_disp, Q
-VAR	ANON_162_34_L113_R__u,   Q
-namespace ANON_162_34_L113_R_info
+	BF	L233
+VAR	ANON_162_34_L234_G_data, Q
+VAR	ANON_162_34_L234_G_info, Q
+VAR	ANON_165_69_L234_D_data, Q
+VAR	ANON_165_69_L234_D_info, Q
+VAR	ANON_162_34_L234_G_len,  Q
+VAR	ANON_165_69_L234_D_len,  Q
+VAR	ANON_162_34_L234_R_disp, Q
+VAR	ANON_162_34_L234_R__u,   Q
+namespace ANON_162_34_L234_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_162_34_L114_G_data, Q
-VAR	ANON_162_34_L114_G_info, Q
-VAR	ANON_165_22_L114_D_data, Q
-VAR	ANON_165_22_L114_D_info, Q
-VAR	ANON_162_34_L114_G_len,  Q
-VAR	ANON_165_22_L114_D_len,  Q
-VAR	ANON_162_34_L114_R_disp, Q
-VAR	ANON_162_34_L114_R__u,   Q
-namespace ANON_162_34_L114_R_info
+VAR	ANON_162_34_L235_G_data, Q
+VAR	ANON_162_34_L235_G_info, Q
+VAR	ANON_165_22_L235_D_data, Q
+VAR	ANON_165_22_L235_D_info, Q
+VAR	ANON_162_34_L235_G_len,  Q
+VAR	ANON_165_22_L235_D_len,  Q
+VAR	ANON_162_34_L235_R_disp, Q
+VAR	ANON_162_34_L235_R__u,   Q
+namespace ANON_162_34_L235_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_162_34_L115_G_data, Q
-VAR	ANON_162_34_L115_G_info, Q
-VAR	ANON_165_4_L115_D_data, Q
-VAR	ANON_165_4_L115_D_info, Q
-VAR	ANON_162_34_L115_G_len,  Q
-VAR	ANON_165_4_L115_D_len,  Q
-VAR	ANON_162_34_L115_R_disp, Q
-VAR	ANON_162_34_L115_R__u,   Q
-namespace ANON_162_34_L115_R_info
+VAR	ANON_162_34_L236_G_data, Q
+VAR	ANON_162_34_L236_G_info, Q
+VAR	ANON_165_4_L236_D_data, Q
+VAR	ANON_165_4_L236_D_info, Q
+VAR	ANON_162_34_L236_G_len,  Q
+VAR	ANON_165_4_L236_D_len,  Q
+VAR	ANON_162_34_L236_R_disp, Q
+VAR	ANON_162_34_L236_R__u,   Q
+namespace ANON_162_34_L236_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_162_34_L116_G_data, Q
-VAR	ANON_162_34_L116_G_info, Q
-VAR	ANON_164_14_L116_D_data, Q
-VAR	ANON_164_14_L116_D_info, Q
-VAR	ANON_162_34_L116_G_len,  Q
-VAR	ANON_164_14_L116_D_len,  Q
-VAR	ANON_162_34_L116_R_disp, Q
-VAR	ANON_162_34_L116_R__u,   Q
-namespace ANON_162_34_L116_R_info
+VAR	ANON_162_34_L237_G_data, Q
+VAR	ANON_162_34_L237_G_info, Q
+VAR	ANON_164_14_L237_D_data, Q
+VAR	ANON_164_14_L237_D_info, Q
+VAR	ANON_162_34_L237_G_len,  Q
+VAR	ANON_164_14_L237_D_len,  Q
+VAR	ANON_162_34_L237_R_disp, Q
+VAR	ANON_162_34_L237_R__u,   Q
+namespace ANON_162_34_L237_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_162_34_L117_G_data, Q
-VAR	ANON_162_34_L117_G_info, Q
-VAR	ANON_164_4_L117_D_data, Q
-VAR	ANON_164_4_L117_D_info, Q
-VAR	ANON_162_34_L117_G_len,  Q
-VAR	ANON_164_4_L117_D_len,  Q
-VAR	ANON_162_34_L117_R_disp, Q
-VAR	ANON_162_34_L117_R__u,   Q
-namespace ANON_162_34_L117_R_info
+VAR	ANON_162_34_L238_G_data, Q
+VAR	ANON_162_34_L238_G_info, Q
+VAR	ANON_164_4_L238_D_data, Q
+VAR	ANON_164_4_L238_D_info, Q
+VAR	ANON_162_34_L238_G_len,  Q
+VAR	ANON_164_4_L238_D_len,  Q
+VAR	ANON_162_34_L238_R_disp, Q
+VAR	ANON_162_34_L238_R__u,   Q
+namespace ANON_162_34_L238_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_162_34_L118_G_data, Q
-VAR	ANON_162_34_L118_G_info, Q
-VAR	ANON_163_20_L118_D_data, Q
-VAR	ANON_163_20_L118_D_info, Q
-VAR	ANON_162_34_L118_G_len,  Q
-VAR	ANON_163_20_L118_D_len,  Q
-VAR	ANON_162_34_L118_R_disp, Q
-VAR	ANON_162_34_L118_R__u,   Q
-namespace ANON_162_34_L118_R_info
+VAR	ANON_162_34_L239_G_data, Q
+VAR	ANON_162_34_L239_G_info, Q
+VAR	ANON_163_20_L239_D_data, Q
+VAR	ANON_163_20_L239_D_info, Q
+VAR	ANON_162_34_L239_G_len,  Q
+VAR	ANON_163_20_L239_D_len,  Q
+VAR	ANON_162_34_L239_R_disp, Q
+VAR	ANON_162_34_L239_R__u,   Q
+namespace ANON_162_34_L239_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_162_34_L119_G_data, Q
-VAR	ANON_162_34_L119_G_info, Q
-VAR	ANON_163_4_L119_D_data, Q
-VAR	ANON_163_4_L119_D_info, Q
-VAR	ANON_162_34_L119_G_len,  Q
-VAR	ANON_163_4_L119_D_len,  Q
-VAR	ANON_162_34_L119_R_disp, Q
-VAR	ANON_162_34_L119_R__u,   Q
-namespace ANON_162_34_L119_R_info
+VAR	ANON_162_34_L240_G_data, Q
+VAR	ANON_162_34_L240_G_info, Q
+VAR	ANON_163_4_L240_D_data, Q
+VAR	ANON_163_4_L240_D_info, Q
+VAR	ANON_162_34_L240_G_len,  Q
+VAR	ANON_163_4_L240_D_len,  Q
+VAR	ANON_162_34_L240_R_disp, Q
+VAR	ANON_162_34_L240_R__u,   Q
+namespace ANON_162_34_L240_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_162_34_L119_G, "page_man :       assign  cherche_degage"
-	LCA	ANON_162_34_L119_G.data_ptr
-	SA  1, ANON_162_34_L119_G_data
-STR ANON_163_4_L119_D, " rpg_alloc="
-	LCA	ANON_163_4_L119_D.data_ptr
-	SA  1, ANON_163_4_L119_D_data
-	LVA 1, ANON_162_34_L119_R_info.SIZ__
-	SA  1, ANON_162_34_L119_R__u
-	LVA 1, ANON_162_34_L119_R_disp
-	LA  1, ANON_163_4_L119_D_data
-	LA  1, ANON_162_34_L119_G_data
+STR ANON_162_34_L240_G, "page_man :       assign  cherche_degage"
+	LCA	ANON_162_34_L240_G.data_ptr
+	SA  1, ANON_162_34_L240_G_data
+STR ANON_163_4_L240_D, " rpg_alloc="
+	LCA	ANON_163_4_L240_D.data_ptr
+	SA  1, ANON_163_4_L240_D_data
+	LVA 1, ANON_162_34_L240_R_info.SIZ__
+	SA  1, ANON_162_34_L240_R__u
+	LVA 1, ANON_162_34_L240_R_disp
+	LA  1, ANON_163_4_L240_D_data
+	LA  1, ANON_162_34_L240_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_162_34_L118_G_data
+	SA  1, ANON_162_34_L239_G_data
 VAR	ANON_163_20_disp, Q
 VAR	ANON_163_20__u,   Q
 namespace ANON_163_20_info
@@ -2244,24 +3738,24 @@ end namespace
 	LVA 1, ANON_163_20_disp
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_163_20_L118_D_data
-	LVA 1, ANON_162_34_L118_R_info.SIZ__
-	SA  1, ANON_162_34_L118_R__u
-	LVA 1, ANON_162_34_L118_R_disp
-	LA  1, ANON_163_20_L118_D_data
-	LA  1, ANON_162_34_L118_G_data
+	SA  1, ANON_163_20_L239_D_data
+	LVA 1, ANON_162_34_L239_R_info.SIZ__
+	SA  1, ANON_162_34_L239_R__u
+	LVA 1, ANON_162_34_L239_R_disp
+	LA  1, ANON_163_20_L239_D_data
+	LA  1, ANON_162_34_L239_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_162_34_L117_G_data
-STR ANON_164_4_L117_D, " (vp="
-	LCA	ANON_164_4_L117_D.data_ptr
-	SA  1, ANON_164_4_L117_D_data
-	LVA 1, ANON_162_34_L117_R_info.SIZ__
-	SA  1, ANON_162_34_L117_R__u
-	LVA 1, ANON_162_34_L117_R_disp
-	LA  1, ANON_164_4_L117_D_data
-	LA  1, ANON_162_34_L117_G_data
+	SA  1, ANON_162_34_L238_G_data
+STR ANON_164_4_L238_D, " (vp="
+	LCA	ANON_164_4_L238_D.data_ptr
+	SA  1, ANON_164_4_L238_D_data
+	LVA 1, ANON_162_34_L238_R_info.SIZ__
+	SA  1, ANON_162_34_L238_R__u
+	LVA 1, ANON_162_34_L238_R_disp
+	LA  1, ANON_164_4_L238_D_data
+	LA  1, ANON_162_34_L238_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_162_34_L116_G_data
+	SA  1, ANON_162_34_L237_G_data
 VAR	ANON_164_14_disp, Q
 VAR	ANON_164_14__u,   Q
 namespace ANON_164_14_info
@@ -2292,24 +3786,24 @@ end namespace
 	ADD
 	ULW	, STANDARD.IDL.PAGE_MAN._RPG_DATA.VP
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_164_14_L116_D_data
-	LVA 1, ANON_162_34_L116_R_info.SIZ__
-	SA  1, ANON_162_34_L116_R__u
-	LVA 1, ANON_162_34_L116_R_disp
-	LA  1, ANON_164_14_L116_D_data
-	LA  1, ANON_162_34_L116_G_data
+	SA  1, ANON_164_14_L237_D_data
+	LVA 1, ANON_162_34_L237_R_info.SIZ__
+	SA  1, ANON_162_34_L237_R__u
+	LVA 1, ANON_162_34_L237_R_disp
+	LA  1, ANON_164_14_L237_D_data
+	LA  1, ANON_162_34_L237_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_162_34_L115_G_data
-STR ANON_165_4_L115_D, " recuperable="
-	LCA	ANON_165_4_L115_D.data_ptr
-	SA  1, ANON_165_4_L115_D_data
-	LVA 1, ANON_162_34_L115_R_info.SIZ__
-	SA  1, ANON_162_34_L115_R__u
-	LVA 1, ANON_162_34_L115_R_disp
-	LA  1, ANON_165_4_L115_D_data
-	LA  1, ANON_162_34_L115_G_data
+	SA  1, ANON_162_34_L236_G_data
+STR ANON_165_4_L236_D, " recuperable="
+	LCA	ANON_165_4_L236_D.data_ptr
+	SA  1, ANON_165_4_L236_D_data
+	LVA 1, ANON_162_34_L236_R_info.SIZ__
+	SA  1, ANON_162_34_L236_R__u
+	LVA 1, ANON_162_34_L236_R_disp
+	LA  1, ANON_165_4_L236_D_data
+	LA  1, ANON_162_34_L236_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_162_34_L114_G_data
+	SA  1, ANON_162_34_L235_G_data
 VAR	ANON_165_22_disp, Q
 VAR	ANON_165_22__u,   Q
 namespace ANON_165_22_info
@@ -2343,27 +3837,27 @@ end namespace
 	LI	16
 	ADD
 	CALL	STANDARD. ,ENUM_IMAGE_L5
-	SA  1, ANON_165_22_L114_D_data
-	LVA 1, ANON_162_34_L114_R_info.SIZ__
-	SA  1, ANON_162_34_L114_R__u
-	LVA 1, ANON_162_34_L114_R_disp
-	LA  1, ANON_165_22_L114_D_data
-	LA  1, ANON_162_34_L114_G_data
+	SA  1, ANON_165_22_L235_D_data
+	LVA 1, ANON_162_34_L235_R_info.SIZ__
+	SA  1, ANON_162_34_L235_R__u
+	LVA 1, ANON_162_34_L235_R_disp
+	LA  1, ANON_165_22_L235_D_data
+	LA  1, ANON_162_34_L235_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_162_34_L113_G_data
-STR ANON_165_69_L113_D, ")"
-	LCA	ANON_165_69_L113_D.data_ptr
-	SA  1, ANON_165_69_L113_D_data
-	LVA 1, ANON_162_34_L113_R_info.SIZ__
-	SA  1, ANON_162_34_L113_R__u
-	LVA 1, ANON_162_34_L113_R_disp
-	LA  1, ANON_165_69_L113_D_data
-	LA  1, ANON_162_34_L113_G_data
+	SA  1, ANON_162_34_L234_G_data
+STR ANON_165_69_L234_D, ")"
+	LCA	ANON_165_69_L234_D.data_ptr
+	SA  1, ANON_165_69_L234_D_data
+	LVA 1, ANON_162_34_L234_R_info.SIZ__
+	SA  1, ANON_162_34_L234_R__u
+	LVA 1, ANON_162_34_L234_R_disp
+	LA  1, ANON_165_69_L234_D_data
+	LA  1, ANON_162_34_L234_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L111
-L112:
-L111:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L232
+L233:
+L232:
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
 	DUP
@@ -2385,7 +3879,7 @@ L111:
 	LI	0
 	CEQ
 	DUP
-	BT	L121
+	BT	L242
 	DROP
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
@@ -2405,10 +3899,10 @@ L111:
 	MUL
 	ADD
 	ULB	, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
-L121:
-	BT	L108
+L242:
+	BT	L229
 	BRA	CHERCHE_ET_DEGAGE
-L108:
+L229:
 
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
@@ -2428,7 +3922,7 @@ L108:
 	MUL
 	ADD
 	ULB	, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
-	BF	L123
+	BF	L244
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
@@ -2438,10 +3932,10 @@ L108:
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,FREE_PAGE_L86
-	BRA	L122
-L123:
-L122:
+	CALL	STANDARD.IDL.PAGE_MAN. ,FREE_PAGE_L207
+	BRA	L243
+L244:
+L243:
 	LA	 0, STANDARD.IDL.PAGE_MAN.ASSOC_PAGE_disp
 	ULW  1,	-VP_ofs
 	DUP
@@ -2460,6 +3954,14 @@ L122:
 	MUL
 	ADD
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SD
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
@@ -2480,79 +3982,87 @@ L122:
 	ADD
 	LVA	, STANDARD.IDL.PAGE_MAN._RPG_DATA.VP
 	ULW  1,	-VP_ofs
+	DUP
+	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SW
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L125
-VAR	ANON_175_34_L126_G_data, Q
-VAR	ANON_175_34_L126_G_info, Q
-VAR	ANON_177_16_L126_D_data, Q
-VAR	ANON_177_16_L126_D_info, Q
-VAR	ANON_175_34_L126_G_len,  Q
-VAR	ANON_177_16_L126_D_len,  Q
-VAR	ANON_175_34_L126_R_disp, Q
-VAR	ANON_175_34_L126_R__u,   Q
-namespace ANON_175_34_L126_R_info
+	BF	L246
+VAR	ANON_175_34_L247_G_data, Q
+VAR	ANON_175_34_L247_G_info, Q
+VAR	ANON_177_16_L247_D_data, Q
+VAR	ANON_177_16_L247_D_info, Q
+VAR	ANON_175_34_L247_G_len,  Q
+VAR	ANON_177_16_L247_D_len,  Q
+VAR	ANON_175_34_L247_R_disp, Q
+VAR	ANON_175_34_L247_R__u,   Q
+namespace ANON_175_34_L247_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_175_34_L127_G_data, Q
-VAR	ANON_175_34_L127_G_info, Q
-VAR	ANON_177_4_L127_D_data, Q
-VAR	ANON_177_4_L127_D_info, Q
-VAR	ANON_175_34_L127_G_len,  Q
-VAR	ANON_177_4_L127_D_len,  Q
-VAR	ANON_175_34_L127_R_disp, Q
-VAR	ANON_175_34_L127_R__u,   Q
-namespace ANON_175_34_L127_R_info
+VAR	ANON_175_34_L248_G_data, Q
+VAR	ANON_175_34_L248_G_info, Q
+VAR	ANON_177_4_L248_D_data, Q
+VAR	ANON_177_4_L248_D_info, Q
+VAR	ANON_175_34_L248_G_len,  Q
+VAR	ANON_177_4_L248_D_len,  Q
+VAR	ANON_175_34_L248_R_disp, Q
+VAR	ANON_175_34_L248_R__u,   Q
+namespace ANON_175_34_L248_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_175_34_L128_G_data, Q
-VAR	ANON_175_34_L128_G_info, Q
-VAR	ANON_176_13_L128_D_data, Q
-VAR	ANON_176_13_L128_D_info, Q
-VAR	ANON_175_34_L128_G_len,  Q
-VAR	ANON_176_13_L128_D_len,  Q
-VAR	ANON_175_34_L128_R_disp, Q
-VAR	ANON_175_34_L128_R__u,   Q
-namespace ANON_175_34_L128_R_info
+VAR	ANON_175_34_L249_G_data, Q
+VAR	ANON_175_34_L249_G_info, Q
+VAR	ANON_176_13_L249_D_data, Q
+VAR	ANON_176_13_L249_D_info, Q
+VAR	ANON_175_34_L249_G_len,  Q
+VAR	ANON_176_13_L249_D_len,  Q
+VAR	ANON_175_34_L249_R_disp, Q
+VAR	ANON_175_34_L249_R__u,   Q
+namespace ANON_175_34_L249_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_175_34_L129_G_data, Q
-VAR	ANON_175_34_L129_G_info, Q
-VAR	ANON_176_4_L129_D_data, Q
-VAR	ANON_176_4_L129_D_info, Q
-VAR	ANON_175_34_L129_G_len,  Q
-VAR	ANON_176_4_L129_D_len,  Q
-VAR	ANON_175_34_L129_R_disp, Q
-VAR	ANON_175_34_L129_R__u,   Q
-namespace ANON_175_34_L129_R_info
+VAR	ANON_175_34_L250_G_data, Q
+VAR	ANON_175_34_L250_G_info, Q
+VAR	ANON_176_4_L250_D_data, Q
+VAR	ANON_176_4_L250_D_info, Q
+VAR	ANON_175_34_L250_G_len,  Q
+VAR	ANON_176_4_L250_D_len,  Q
+VAR	ANON_175_34_L250_R_disp, Q
+VAR	ANON_175_34_L250_R__u,   Q
+namespace ANON_175_34_L250_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_175_34_L129_G, "page_man : ok assign -----"
-	LCA	ANON_175_34_L129_G.data_ptr
-	SA  1, ANON_175_34_L129_G_data
-STR ANON_176_4_L129_D, " vp="
-	LCA	ANON_176_4_L129_D.data_ptr
-	SA  1, ANON_176_4_L129_D_data
-	LVA 1, ANON_175_34_L129_R_info.SIZ__
-	SA  1, ANON_175_34_L129_R__u
-	LVA 1, ANON_175_34_L129_R_disp
-	LA  1, ANON_176_4_L129_D_data
-	LA  1, ANON_175_34_L129_G_data
+STR ANON_175_34_L250_G, "page_man : ok assign -----"
+	LCA	ANON_175_34_L250_G.data_ptr
+	SA  1, ANON_175_34_L250_G_data
+STR ANON_176_4_L250_D, " vp="
+	LCA	ANON_176_4_L250_D.data_ptr
+	SA  1, ANON_176_4_L250_D_data
+	LVA 1, ANON_175_34_L250_R_info.SIZ__
+	SA  1, ANON_175_34_L250_R__u
+	LVA 1, ANON_175_34_L250_R_disp
+	LA  1, ANON_176_4_L250_D_data
+	LA  1, ANON_175_34_L250_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_175_34_L128_G_data
+	SA  1, ANON_175_34_L249_G_data
 VAR	ANON_176_13_disp, Q
 VAR	ANON_176_13__u,   Q
 namespace ANON_176_13_info
@@ -2566,24 +4076,24 @@ end namespace
 	LVA 1, ANON_176_13_disp
 	ULW  1,	-VP_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_176_13_L128_D_data
-	LVA 1, ANON_175_34_L128_R_info.SIZ__
-	SA  1, ANON_175_34_L128_R__u
-	LVA 1, ANON_175_34_L128_R_disp
-	LA  1, ANON_176_13_L128_D_data
-	LA  1, ANON_175_34_L128_G_data
+	SA  1, ANON_176_13_L249_D_data
+	LVA 1, ANON_175_34_L249_R_info.SIZ__
+	SA  1, ANON_175_34_L249_R__u
+	LVA 1, ANON_175_34_L249_R_disp
+	LA  1, ANON_176_13_L249_D_data
+	LA  1, ANON_175_34_L249_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_175_34_L127_G_data
-STR ANON_177_4_L127_D, " >> rp="
-	LCA	ANON_177_4_L127_D.data_ptr
-	SA  1, ANON_177_4_L127_D_data
-	LVA 1, ANON_175_34_L127_R_info.SIZ__
-	SA  1, ANON_175_34_L127_R__u
-	LVA 1, ANON_175_34_L127_R_disp
-	LA  1, ANON_177_4_L127_D_data
-	LA  1, ANON_175_34_L127_G_data
+	SA  1, ANON_175_34_L248_G_data
+STR ANON_177_4_L248_D, " >> rp="
+	LCA	ANON_177_4_L248_D.data_ptr
+	SA  1, ANON_177_4_L248_D_data
+	LVA 1, ANON_175_34_L248_R_info.SIZ__
+	SA  1, ANON_175_34_L248_R__u
+	LVA 1, ANON_175_34_L248_R_disp
+	LA  1, ANON_177_4_L248_D_data
+	LA  1, ANON_175_34_L248_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_175_34_L126_G_data
+	SA  1, ANON_175_34_L247_G_data
 VAR	ANON_177_16_disp, Q
 VAR	ANON_177_16__u,   Q
 namespace ANON_177_16_info
@@ -2597,17 +4107,17 @@ end namespace
 	LVA 1, ANON_177_16_disp
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_177_16_L126_D_data
-	LVA 1, ANON_175_34_L126_R_info.SIZ__
-	SA  1, ANON_175_34_L126_R__u
-	LVA 1, ANON_175_34_L126_R_disp
-	LA  1, ANON_177_16_L126_D_data
-	LA  1, ANON_175_34_L126_G_data
+	SA  1, ANON_177_16_L247_D_data
+	LVA 1, ANON_175_34_L247_R_info.SIZ__
+	SA  1, ANON_175_34_L247_R__u
+	LVA 1, ANON_175_34_L247_R_disp
+	LA  1, ANON_177_16_L247_D_data
+	LA  1, ANON_175_34_L247_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L124
-L125:
-L124:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L245
+L246:
+L245:
 	ULD 0,	STANDARD.IDL.PAGE_MAN.RPG_ALLOC_disp
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
@@ -2626,9 +4136,9 @@ excep:
 endPRO
 end if
 
-if defined READ_PAGE_L23_
-PRO	READ_PAGE_L23
- hexa_show 'READ_PAGE_L23 ', $
+if defined READ_PAGE_L116_
+PRO	READ_PAGE_L116
+ hexa_show 'READ_PAGE_L116 ', $
 PRMS
 	PRM VP_ofs
 	PRM result__ofs
@@ -2657,76 +4167,76 @@ VAR RP_disp, Q
 begin:
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L133
-VAR	ANON_190_34_L134_G_data, Q
-VAR	ANON_190_34_L134_G_info, Q
-VAR	ANON_192_13_L134_D_data, Q
-VAR	ANON_192_13_L134_D_info, Q
-VAR	ANON_190_34_L134_G_len,  Q
-VAR	ANON_192_13_L134_D_len,  Q
-VAR	ANON_190_34_L134_R_disp, Q
-VAR	ANON_190_34_L134_R__u,   Q
-namespace ANON_190_34_L134_R_info
+	BF	L254
+VAR	ANON_190_34_L255_G_data, Q
+VAR	ANON_190_34_L255_G_info, Q
+VAR	ANON_192_13_L255_D_data, Q
+VAR	ANON_192_13_L255_D_info, Q
+VAR	ANON_190_34_L255_G_len,  Q
+VAR	ANON_192_13_L255_D_len,  Q
+VAR	ANON_190_34_L255_R_disp, Q
+VAR	ANON_190_34_L255_R__u,   Q
+namespace ANON_190_34_L255_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_190_34_L135_G_data, Q
-VAR	ANON_190_34_L135_G_info, Q
-VAR	ANON_192_4_L135_D_data, Q
-VAR	ANON_192_4_L135_D_info, Q
-VAR	ANON_190_34_L135_G_len,  Q
-VAR	ANON_192_4_L135_D_len,  Q
-VAR	ANON_190_34_L135_R_disp, Q
-VAR	ANON_190_34_L135_R__u,   Q
-namespace ANON_190_34_L135_R_info
+VAR	ANON_190_34_L256_G_data, Q
+VAR	ANON_190_34_L256_G_info, Q
+VAR	ANON_192_4_L256_D_data, Q
+VAR	ANON_192_4_L256_D_info, Q
+VAR	ANON_190_34_L256_G_len,  Q
+VAR	ANON_192_4_L256_D_len,  Q
+VAR	ANON_190_34_L256_R_disp, Q
+VAR	ANON_190_34_L256_R__u,   Q
+namespace ANON_190_34_L256_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_190_34_L136_G_data, Q
-VAR	ANON_190_34_L136_G_info, Q
-VAR	ANON_191_13_L136_D_data, Q
-VAR	ANON_191_13_L136_D_info, Q
-VAR	ANON_190_34_L136_G_len,  Q
-VAR	ANON_191_13_L136_D_len,  Q
-VAR	ANON_190_34_L136_R_disp, Q
-VAR	ANON_190_34_L136_R__u,   Q
-namespace ANON_190_34_L136_R_info
+VAR	ANON_190_34_L257_G_data, Q
+VAR	ANON_190_34_L257_G_info, Q
+VAR	ANON_191_13_L257_D_data, Q
+VAR	ANON_191_13_L257_D_info, Q
+VAR	ANON_190_34_L257_G_len,  Q
+VAR	ANON_191_13_L257_D_len,  Q
+VAR	ANON_190_34_L257_R_disp, Q
+VAR	ANON_190_34_L257_R__u,   Q
+namespace ANON_190_34_L257_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_190_34_L137_G_data, Q
-VAR	ANON_190_34_L137_G_info, Q
-VAR	ANON_191_4_L137_D_data, Q
-VAR	ANON_191_4_L137_D_info, Q
-VAR	ANON_190_34_L137_G_len,  Q
-VAR	ANON_191_4_L137_D_len,  Q
-VAR	ANON_190_34_L137_R_disp, Q
-VAR	ANON_190_34_L137_R__u,   Q
-namespace ANON_190_34_L137_R_info
+VAR	ANON_190_34_L258_G_data, Q
+VAR	ANON_190_34_L258_G_info, Q
+VAR	ANON_191_4_L258_D_data, Q
+VAR	ANON_191_4_L258_D_info, Q
+VAR	ANON_190_34_L258_G_len,  Q
+VAR	ANON_191_4_L258_D_len,  Q
+VAR	ANON_190_34_L258_R_disp, Q
+VAR	ANON_190_34_L258_R__u,   Q
+namespace ANON_190_34_L258_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_190_34_L137_G, "page_man : start read_page ----------"
-	LCA	ANON_190_34_L137_G.data_ptr
-	SA  1, ANON_190_34_L137_G_data
-STR ANON_191_4_L137_D, " vp="
-	LCA	ANON_191_4_L137_D.data_ptr
-	SA  1, ANON_191_4_L137_D_data
-	LVA 1, ANON_190_34_L137_R_info.SIZ__
-	SA  1, ANON_190_34_L137_R__u
-	LVA 1, ANON_190_34_L137_R_disp
-	LA  1, ANON_191_4_L137_D_data
-	LA  1, ANON_190_34_L137_G_data
+STR ANON_190_34_L258_G, "page_man : start read_page ----------"
+	LCA	ANON_190_34_L258_G.data_ptr
+	SA  1, ANON_190_34_L258_G_data
+STR ANON_191_4_L258_D, " vp="
+	LCA	ANON_191_4_L258_D.data_ptr
+	SA  1, ANON_191_4_L258_D_data
+	LVA 1, ANON_190_34_L258_R_info.SIZ__
+	SA  1, ANON_190_34_L258_R__u
+	LVA 1, ANON_190_34_L258_R_disp
+	LA  1, ANON_191_4_L258_D_data
+	LA  1, ANON_190_34_L258_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_190_34_L136_G_data
+	SA  1, ANON_190_34_L257_G_data
 VAR	ANON_191_13_disp, Q
 VAR	ANON_191_13__u,   Q
 namespace ANON_191_13_info
@@ -2740,24 +4250,24 @@ end namespace
 	LVA 1, ANON_191_13_disp
 	ULW  1,	-VP_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_191_13_L136_D_data
-	LVA 1, ANON_190_34_L136_R_info.SIZ__
-	SA  1, ANON_190_34_L136_R__u
-	LVA 1, ANON_190_34_L136_R_disp
-	LA  1, ANON_191_13_L136_D_data
-	LA  1, ANON_190_34_L136_G_data
+	SA  1, ANON_191_13_L257_D_data
+	LVA 1, ANON_190_34_L257_R_info.SIZ__
+	SA  1, ANON_190_34_L257_R__u
+	LVA 1, ANON_190_34_L257_R_disp
+	LA  1, ANON_191_13_L257_D_data
+	LA  1, ANON_190_34_L257_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_190_34_L135_G_data
-STR ANON_192_4_L135_D, " rp="
-	LCA	ANON_192_4_L135_D.data_ptr
-	SA  1, ANON_192_4_L135_D_data
-	LVA 1, ANON_190_34_L135_R_info.SIZ__
-	SA  1, ANON_190_34_L135_R__u
-	LVA 1, ANON_190_34_L135_R_disp
-	LA  1, ANON_192_4_L135_D_data
-	LA  1, ANON_190_34_L135_G_data
+	SA  1, ANON_190_34_L256_G_data
+STR ANON_192_4_L256_D, " rp="
+	LCA	ANON_192_4_L256_D.data_ptr
+	SA  1, ANON_192_4_L256_D_data
+	LVA 1, ANON_190_34_L256_R_info.SIZ__
+	SA  1, ANON_190_34_L256_R__u
+	LVA 1, ANON_190_34_L256_R_disp
+	LA  1, ANON_192_4_L256_D_data
+	LA  1, ANON_190_34_L256_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_190_34_L134_G_data
+	SA  1, ANON_190_34_L255_G_data
 VAR	ANON_192_13_disp, Q
 VAR	ANON_192_13__u,   Q
 namespace ANON_192_13_info
@@ -2769,24 +4279,24 @@ end namespace
 	LVA 1, ANON_192_13_info.SIZ__
 	SA  1, ANON_192_13__u
 	LVA 1, ANON_192_13_disp
-	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L23.RP_disp, 0
+	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L116.RP_disp, 0
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_192_13_L134_D_data
-	LVA 1, ANON_190_34_L134_R_info.SIZ__
-	SA  1, ANON_190_34_L134_R__u
-	LVA 1, ANON_190_34_L134_R_disp
-	LA  1, ANON_192_13_L134_D_data
-	LA  1, ANON_190_34_L134_G_data
+	SA  1, ANON_192_13_L255_D_data
+	LVA 1, ANON_190_34_L255_R_info.SIZ__
+	SA  1, ANON_190_34_L255_R__u
+	LVA 1, ANON_190_34_L255_R_disp
+	LA  1, ANON_192_13_L255_D_data
+	LA  1, ANON_190_34_L255_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L132
-L133:
-L132:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L253
+L254:
+L253:
 
-	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L23.RP_disp, 0
+	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L116.RP_disp, 0
 	LI	0
 	CEQ
-	BF	L139
+	BF	L260
 	LI	0
 	ULW  1,	-VP_ofs
 	DUP
@@ -2797,8 +4307,16 @@ L132:
 	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,ASSIGN_PAGE_L101
-	SID	1, 	STANDARD.IDL.PAGE_MAN.READ_PAGE_L23.RP_disp, 0
+	CALL	STANDARD.IDL.PAGE_MAN. ,ASSIGN_PAGE_L222
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SID	1, 	STANDARD.IDL.PAGE_MAN.READ_PAGE_L116.RP_disp, 0
 	ULW  1,	-VP_ofs
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.FST
@@ -2816,10 +4334,10 @@ L132:
 	ULD	0, STANDARD.IDL.PAGE_MAN._POSITIVE_COUNT.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	VAR SELARG_L140_disp, q
-	VAR SELARG_L140__u, q
+	VAR SELARG_L261_disp, q
+	VAR SELARG_L261__u, q
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
-	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L23.RP_disp, 0
+	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L116.RP_disp, 0
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.PAG__u, STANDARD.IDL.PAGE_MAN._PAG__type.FST_1
 	CLT
@@ -2836,87 +4354,87 @@ L132:
 	MUL
 	ADD
 	LQ	, STANDARD.IDL.PAGE_MAN._RPG_DATA.DATA
-	SA	1, SELARG_L140_disp
+	SA	1, SELARG_L261_disp
 	LA 0, STANDARD.IDL.PAGE_MAN._SECTOR.use__info
-	SA	1, SELARG_L140__u
-	LVA 1, SELARG_L140_disp
+	SA	1, SELARG_L261__u
+	LVA 1, SELARG_L261_disp
 	LVA 0,	STANDARD.IDL.PAGE_MAN.WORK_FILE_disp
 	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,READ_L11
-	BRA	L138
-L139:
-L138:
+	BRA	L259
+L260:
+L259:
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L142
-VAR	ANON_199_34_L143_G_data, Q
-VAR	ANON_199_34_L143_G_info, Q
-VAR	ANON_201_13_L143_D_data, Q
-VAR	ANON_201_13_L143_D_info, Q
-VAR	ANON_199_34_L143_G_len,  Q
-VAR	ANON_201_13_L143_D_len,  Q
-VAR	ANON_199_34_L143_R_disp, Q
-VAR	ANON_199_34_L143_R__u,   Q
-namespace ANON_199_34_L143_R_info
+	BF	L263
+VAR	ANON_199_34_L264_G_data, Q
+VAR	ANON_199_34_L264_G_info, Q
+VAR	ANON_201_13_L264_D_data, Q
+VAR	ANON_201_13_L264_D_info, Q
+VAR	ANON_199_34_L264_G_len,  Q
+VAR	ANON_201_13_L264_D_len,  Q
+VAR	ANON_199_34_L264_R_disp, Q
+VAR	ANON_199_34_L264_R__u,   Q
+namespace ANON_199_34_L264_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_199_34_L144_G_data, Q
-VAR	ANON_199_34_L144_G_info, Q
-VAR	ANON_201_4_L144_D_data, Q
-VAR	ANON_201_4_L144_D_info, Q
-VAR	ANON_199_34_L144_G_len,  Q
-VAR	ANON_201_4_L144_D_len,  Q
-VAR	ANON_199_34_L144_R_disp, Q
-VAR	ANON_199_34_L144_R__u,   Q
-namespace ANON_199_34_L144_R_info
+VAR	ANON_199_34_L265_G_data, Q
+VAR	ANON_199_34_L265_G_info, Q
+VAR	ANON_201_4_L265_D_data, Q
+VAR	ANON_201_4_L265_D_info, Q
+VAR	ANON_199_34_L265_G_len,  Q
+VAR	ANON_201_4_L265_D_len,  Q
+VAR	ANON_199_34_L265_R_disp, Q
+VAR	ANON_199_34_L265_R__u,   Q
+namespace ANON_199_34_L265_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_199_34_L145_G_data, Q
-VAR	ANON_199_34_L145_G_info, Q
-VAR	ANON_200_13_L145_D_data, Q
-VAR	ANON_200_13_L145_D_info, Q
-VAR	ANON_199_34_L145_G_len,  Q
-VAR	ANON_200_13_L145_D_len,  Q
-VAR	ANON_199_34_L145_R_disp, Q
-VAR	ANON_199_34_L145_R__u,   Q
-namespace ANON_199_34_L145_R_info
+VAR	ANON_199_34_L266_G_data, Q
+VAR	ANON_199_34_L266_G_info, Q
+VAR	ANON_200_13_L266_D_data, Q
+VAR	ANON_200_13_L266_D_info, Q
+VAR	ANON_199_34_L266_G_len,  Q
+VAR	ANON_200_13_L266_D_len,  Q
+VAR	ANON_199_34_L266_R_disp, Q
+VAR	ANON_199_34_L266_R__u,   Q
+namespace ANON_199_34_L266_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_199_34_L146_G_data, Q
-VAR	ANON_199_34_L146_G_info, Q
-VAR	ANON_200_4_L146_D_data, Q
-VAR	ANON_200_4_L146_D_info, Q
-VAR	ANON_199_34_L146_G_len,  Q
-VAR	ANON_200_4_L146_D_len,  Q
-VAR	ANON_199_34_L146_R_disp, Q
-VAR	ANON_199_34_L146_R__u,   Q
-namespace ANON_199_34_L146_R_info
+VAR	ANON_199_34_L267_G_data, Q
+VAR	ANON_199_34_L267_G_info, Q
+VAR	ANON_200_4_L267_D_data, Q
+VAR	ANON_200_4_L267_D_info, Q
+VAR	ANON_199_34_L267_G_len,  Q
+VAR	ANON_200_4_L267_D_len,  Q
+VAR	ANON_199_34_L267_R_disp, Q
+VAR	ANON_199_34_L267_R__u,   Q
+namespace ANON_199_34_L267_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_199_34_L146_G, "page_man : ok read_page ----------"
-	LCA	ANON_199_34_L146_G.data_ptr
-	SA  1, ANON_199_34_L146_G_data
-STR ANON_200_4_L146_D, " vp="
-	LCA	ANON_200_4_L146_D.data_ptr
-	SA  1, ANON_200_4_L146_D_data
-	LVA 1, ANON_199_34_L146_R_info.SIZ__
-	SA  1, ANON_199_34_L146_R__u
-	LVA 1, ANON_199_34_L146_R_disp
-	LA  1, ANON_200_4_L146_D_data
-	LA  1, ANON_199_34_L146_G_data
+STR ANON_199_34_L267_G, "page_man : ok read_page ----------"
+	LCA	ANON_199_34_L267_G.data_ptr
+	SA  1, ANON_199_34_L267_G_data
+STR ANON_200_4_L267_D, " vp="
+	LCA	ANON_200_4_L267_D.data_ptr
+	SA  1, ANON_200_4_L267_D_data
+	LVA 1, ANON_199_34_L267_R_info.SIZ__
+	SA  1, ANON_199_34_L267_R__u
+	LVA 1, ANON_199_34_L267_R_disp
+	LA  1, ANON_200_4_L267_D_data
+	LA  1, ANON_199_34_L267_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_199_34_L145_G_data
+	SA  1, ANON_199_34_L266_G_data
 VAR	ANON_200_13_disp, Q
 VAR	ANON_200_13__u,   Q
 namespace ANON_200_13_info
@@ -2930,24 +4448,24 @@ end namespace
 	LVA 1, ANON_200_13_disp
 	ULW  1,	-VP_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_200_13_L145_D_data
-	LVA 1, ANON_199_34_L145_R_info.SIZ__
-	SA  1, ANON_199_34_L145_R__u
-	LVA 1, ANON_199_34_L145_R_disp
-	LA  1, ANON_200_13_L145_D_data
-	LA  1, ANON_199_34_L145_G_data
+	SA  1, ANON_200_13_L266_D_data
+	LVA 1, ANON_199_34_L266_R_info.SIZ__
+	SA  1, ANON_199_34_L266_R__u
+	LVA 1, ANON_199_34_L266_R_disp
+	LA  1, ANON_200_13_L266_D_data
+	LA  1, ANON_199_34_L266_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_199_34_L144_G_data
-STR ANON_201_4_L144_D, " rp="
-	LCA	ANON_201_4_L144_D.data_ptr
-	SA  1, ANON_201_4_L144_D_data
-	LVA 1, ANON_199_34_L144_R_info.SIZ__
-	SA  1, ANON_199_34_L144_R__u
-	LVA 1, ANON_199_34_L144_R_disp
-	LA  1, ANON_201_4_L144_D_data
-	LA  1, ANON_199_34_L144_G_data
+	SA  1, ANON_199_34_L265_G_data
+STR ANON_201_4_L265_D, " rp="
+	LCA	ANON_201_4_L265_D.data_ptr
+	SA  1, ANON_201_4_L265_D_data
+	LVA 1, ANON_199_34_L265_R_info.SIZ__
+	SA  1, ANON_199_34_L265_R__u
+	LVA 1, ANON_199_34_L265_R_disp
+	LA  1, ANON_201_4_L265_D_data
+	LA  1, ANON_199_34_L265_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_199_34_L143_G_data
+	SA  1, ANON_199_34_L264_G_data
 VAR	ANON_201_13_disp, Q
 VAR	ANON_201_13__u,   Q
 namespace ANON_201_13_info
@@ -2959,20 +4477,20 @@ end namespace
 	LVA 1, ANON_201_13_info.SIZ__
 	SA  1, ANON_201_13__u
 	LVA 1, ANON_201_13_disp
-	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L23.RP_disp, 0
+	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L116.RP_disp, 0
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  1, ANON_201_13_L143_D_data
-	LVA 1, ANON_199_34_L143_R_info.SIZ__
-	SA  1, ANON_199_34_L143_R__u
-	LVA 1, ANON_199_34_L143_R_disp
-	LA  1, ANON_201_13_L143_D_data
-	LA  1, ANON_199_34_L143_G_data
+	SA  1, ANON_201_13_L264_D_data
+	LVA 1, ANON_199_34_L264_R_info.SIZ__
+	SA  1, ANON_199_34_L264_R__u
+	LVA 1, ANON_199_34_L264_R_disp
+	LA  1, ANON_201_13_L264_D_data
+	LA  1, ANON_199_34_L264_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L141
-L142:
-L141:
-	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L23.RP_disp, 0
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L262
+L263:
+L262:
+	ULID	1, STANDARD.IDL.PAGE_MAN.READ_PAGE_L116.RP_disp, 0
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
 	CLT
@@ -2990,9 +4508,9 @@ excep:
 endPRO
 end if
 
-if defined NEW_BLOCK_L24_
-PRO	NEW_BLOCK_L24
- hexa_show 'NEW_BLOCK_L24 ', $
+if defined NEW_BLOCK_L117_
+PRO	NEW_BLOCK_L117
+ hexa_show 'NEW_BLOCK_L117 ', $
 ELB 1
 
 begin:
@@ -3015,6 +4533,14 @@ begin:
 	ADD
 	LVA	, STANDARD.IDL.PAGE_MAN._AREA_DATA.FREE_LINE
 	LI	 128
+	DUP
+	ULW	0, STANDARD.IDL._LINE_NBR.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULW	0, STANDARD.IDL._LINE_NBR.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SW
 ret_lbl:
 	UNLINKR 1
@@ -3023,9 +4549,9 @@ excep:
 endPRO
 end if
 
-if defined ALLOC_PAGE_L25_
-PRO	ALLOC_PAGE_L25
- hexa_show 'ALLOC_PAGE_L25 ', $
+if defined ALLOC_PAGE_L118_
+PRO	ALLOC_PAGE_L118
+ hexa_show 'ALLOC_PAGE_L118 ', $
 PRMS
 	PRM AR_ofs
 	PRM REQUESTED_SIZE_ofs
@@ -3096,7 +4622,7 @@ begin:
 	ULW 1,	NB_FREE_LINES_disp
 	ULW  1,	-REQUESTED_SIZE_ofs
 	CGE
-	BF	L152
+	BF	L273
 namespace	BLOCK__2
 ELB 2
 VAR VP_disp, Q
@@ -3121,7 +4647,7 @@ VAR VP_disp, Q
 	SA	2, VP_disp
 VAR RP_disp, Q
 	LA	 0, STANDARD.IDL.PAGE_MAN.ASSOC_PAGE_disp
-	ULIW	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.VP_disp, 0
+	ULIW	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.VP_disp, 0
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.ASSOC_PAGE__u, STANDARD.IDL.PAGE_MAN._ASSOC_PAGE__type.FST_1
 	CLT
@@ -3141,12 +4667,12 @@ VAR RP_disp, Q
 
 begin:
 
-	ULID	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.RP_disp, 0
+	ULID	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.RP_disp, 0
 	LI	0
 	CEQ
-	BF	L156
+	BF	L277
 	LI	0
-	ULIW	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.VP_disp, 0
+	ULIW	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.VP_disp, 0
 	DUP
 	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_NUM.FST
 	CLT
@@ -3155,80 +4681,88 @@ begin:
 	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,READ_PAGE_L23
-	SID	2, 	STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.RP_disp, 0
+	CALL	STANDARD.IDL.PAGE_MAN. ,READ_PAGE_L116
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SID	2, 	STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.RP_disp, 0
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L158
-VAR	ANON_231_34_L159_G_data, Q
-VAR	ANON_231_34_L159_G_info, Q
-VAR	ANON_233_13_L159_D_data, Q
-VAR	ANON_233_13_L159_D_info, Q
-VAR	ANON_231_34_L159_G_len,  Q
-VAR	ANON_233_13_L159_D_len,  Q
-VAR	ANON_231_34_L159_R_disp, Q
-VAR	ANON_231_34_L159_R__u,   Q
-namespace ANON_231_34_L159_R_info
+	BF	L279
+VAR	ANON_231_34_L280_G_data, Q
+VAR	ANON_231_34_L280_G_info, Q
+VAR	ANON_233_13_L280_D_data, Q
+VAR	ANON_233_13_L280_D_info, Q
+VAR	ANON_231_34_L280_G_len,  Q
+VAR	ANON_233_13_L280_D_len,  Q
+VAR	ANON_231_34_L280_R_disp, Q
+VAR	ANON_231_34_L280_R__u,   Q
+namespace ANON_231_34_L280_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_231_34_L160_G_data, Q
-VAR	ANON_231_34_L160_G_info, Q
-VAR	ANON_233_4_L160_D_data, Q
-VAR	ANON_233_4_L160_D_info, Q
-VAR	ANON_231_34_L160_G_len,  Q
-VAR	ANON_233_4_L160_D_len,  Q
-VAR	ANON_231_34_L160_R_disp, Q
-VAR	ANON_231_34_L160_R__u,   Q
-namespace ANON_231_34_L160_R_info
+VAR	ANON_231_34_L281_G_data, Q
+VAR	ANON_231_34_L281_G_info, Q
+VAR	ANON_233_4_L281_D_data, Q
+VAR	ANON_233_4_L281_D_info, Q
+VAR	ANON_231_34_L281_G_len,  Q
+VAR	ANON_233_4_L281_D_len,  Q
+VAR	ANON_231_34_L281_R_disp, Q
+VAR	ANON_231_34_L281_R__u,   Q
+namespace ANON_231_34_L281_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_231_34_L161_G_data, Q
-VAR	ANON_231_34_L161_G_info, Q
-VAR	ANON_232_13_L161_D_data, Q
-VAR	ANON_232_13_L161_D_info, Q
-VAR	ANON_231_34_L161_G_len,  Q
-VAR	ANON_232_13_L161_D_len,  Q
-VAR	ANON_231_34_L161_R_disp, Q
-VAR	ANON_231_34_L161_R__u,   Q
-namespace ANON_231_34_L161_R_info
+VAR	ANON_231_34_L282_G_data, Q
+VAR	ANON_231_34_L282_G_info, Q
+VAR	ANON_232_13_L282_D_data, Q
+VAR	ANON_232_13_L282_D_info, Q
+VAR	ANON_231_34_L282_G_len,  Q
+VAR	ANON_232_13_L282_D_len,  Q
+VAR	ANON_231_34_L282_R_disp, Q
+VAR	ANON_231_34_L282_R__u,   Q
+namespace ANON_231_34_L282_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_231_34_L162_G_data, Q
-VAR	ANON_231_34_L162_G_info, Q
-VAR	ANON_232_4_L162_D_data, Q
-VAR	ANON_232_4_L162_D_info, Q
-VAR	ANON_231_34_L162_G_len,  Q
-VAR	ANON_232_4_L162_D_len,  Q
-VAR	ANON_231_34_L162_R_disp, Q
-VAR	ANON_231_34_L162_R__u,   Q
-namespace ANON_231_34_L162_R_info
+VAR	ANON_231_34_L283_G_data, Q
+VAR	ANON_231_34_L283_G_info, Q
+VAR	ANON_232_4_L283_D_data, Q
+VAR	ANON_232_4_L283_D_info, Q
+VAR	ANON_231_34_L283_G_len,  Q
+VAR	ANON_232_4_L283_D_len,  Q
+VAR	ANON_231_34_L283_R_disp, Q
+VAR	ANON_231_34_L283_R__u,   Q
+namespace ANON_231_34_L283_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_231_34_L162_G, "page_man : alloc_page read_page"
-	LCA	ANON_231_34_L162_G.data_ptr
-	SA  2, ANON_231_34_L162_G_data
-STR ANON_232_4_L162_D, " vp="
-	LCA	ANON_232_4_L162_D.data_ptr
-	SA  2, ANON_232_4_L162_D_data
-	LVA 2, ANON_231_34_L162_R_info.SIZ__
-	SA  2, ANON_231_34_L162_R__u
-	LVA 2, ANON_231_34_L162_R_disp
-	LA  2, ANON_232_4_L162_D_data
-	LA  2, ANON_231_34_L162_G_data
+STR ANON_231_34_L283_G, "page_man : alloc_page read_page"
+	LCA	ANON_231_34_L283_G.data_ptr
+	SA  2, ANON_231_34_L283_G_data
+STR ANON_232_4_L283_D, " vp="
+	LCA	ANON_232_4_L283_D.data_ptr
+	SA  2, ANON_232_4_L283_D_data
+	LVA 2, ANON_231_34_L283_R_info.SIZ__
+	SA  2, ANON_231_34_L283_R__u
+	LVA 2, ANON_231_34_L283_R_disp
+	LA  2, ANON_232_4_L283_D_data
+	LA  2, ANON_231_34_L283_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  2, ANON_231_34_L161_G_data
+	SA  2, ANON_231_34_L282_G_data
 VAR	ANON_232_13_disp, Q
 VAR	ANON_232_13__u,   Q
 namespace ANON_232_13_info
@@ -3240,26 +4774,26 @@ end namespace
 	LVA 2, ANON_232_13_info.SIZ__
 	SA  2, ANON_232_13__u
 	LVA 2, ANON_232_13_disp
-	ULIW	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.VP_disp, 0
+	ULIW	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.VP_disp, 0
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  2, ANON_232_13_L161_D_data
-	LVA 2, ANON_231_34_L161_R_info.SIZ__
-	SA  2, ANON_231_34_L161_R__u
-	LVA 2, ANON_231_34_L161_R_disp
-	LA  2, ANON_232_13_L161_D_data
-	LA  2, ANON_231_34_L161_G_data
+	SA  2, ANON_232_13_L282_D_data
+	LVA 2, ANON_231_34_L282_R_info.SIZ__
+	SA  2, ANON_231_34_L282_R__u
+	LVA 2, ANON_231_34_L282_R_disp
+	LA  2, ANON_232_13_L282_D_data
+	LA  2, ANON_231_34_L282_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  2, ANON_231_34_L160_G_data
-STR ANON_233_4_L160_D, " rp="
-	LCA	ANON_233_4_L160_D.data_ptr
-	SA  2, ANON_233_4_L160_D_data
-	LVA 2, ANON_231_34_L160_R_info.SIZ__
-	SA  2, ANON_231_34_L160_R__u
-	LVA 2, ANON_231_34_L160_R_disp
-	LA  2, ANON_233_4_L160_D_data
-	LA  2, ANON_231_34_L160_G_data
+	SA  2, ANON_231_34_L281_G_data
+STR ANON_233_4_L281_D, " rp="
+	LCA	ANON_233_4_L281_D.data_ptr
+	SA  2, ANON_233_4_L281_D_data
+	LVA 2, ANON_231_34_L281_R_info.SIZ__
+	SA  2, ANON_231_34_L281_R__u
+	LVA 2, ANON_231_34_L281_R_disp
+	LA  2, ANON_233_4_L281_D_data
+	LA  2, ANON_231_34_L281_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  2, ANON_231_34_L159_G_data
+	SA  2, ANON_231_34_L280_G_data
 VAR	ANON_233_13_disp, Q
 VAR	ANON_233_13__u,   Q
 namespace ANON_233_13_info
@@ -3271,27 +4805,27 @@ end namespace
 	LVA 2, ANON_233_13_info.SIZ__
 	SA  2, ANON_233_13__u
 	LVA 2, ANON_233_13_disp
-	ULID	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.RP_disp, 0
+	ULID	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.RP_disp, 0
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  2, ANON_233_13_L159_D_data
-	LVA 2, ANON_231_34_L159_R_info.SIZ__
-	SA  2, ANON_231_34_L159_R__u
-	LVA 2, ANON_231_34_L159_R_disp
-	LA  2, ANON_233_13_L159_D_data
-	LA  2, ANON_231_34_L159_G_data
+	SA  2, ANON_233_13_L280_D_data
+	LVA 2, ANON_231_34_L280_R_info.SIZ__
+	SA  2, ANON_231_34_L280_R__u
+	LVA 2, ANON_231_34_L280_R_disp
+	LA  2, ANON_233_13_L280_D_data
+	LA  2, ANON_231_34_L280_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L157
-L158:
-L157:
-	BRA	L155
-L156:
-L155:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L278
+L279:
+L278:
+	BRA	L276
+L277:
+L276:
 namespace	BLOCK__4
 ELB 3
 VAR THE_PAGE_disp, Q
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
-	ULID	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.RP_disp, 0
+	ULID	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.RP_disp, 0
 	DUP
 	LID	0, STANDARD.IDL.PAGE_MAN.PAG__u, STANDARD.IDL.PAGE_MAN._PAG__type.FST_1
 	CLT
@@ -3314,80 +4848,80 @@ VAR THE_PAGE__u, Q
 
 begin:
 
-	ULIB	3, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.BLOCK__4.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
-	BF	L166
+	ULIB	3, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.BLOCK__4.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
+	BF	L287
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L168
-VAR	ANON_242_34_L169_G_data, Q
-VAR	ANON_242_34_L169_G_info, Q
-VAR	ANON_244_13_L169_D_data, Q
-VAR	ANON_244_13_L169_D_info, Q
-VAR	ANON_242_34_L169_G_len,  Q
-VAR	ANON_244_13_L169_D_len,  Q
-VAR	ANON_242_34_L169_R_disp, Q
-VAR	ANON_242_34_L169_R__u,   Q
-namespace ANON_242_34_L169_R_info
+	BF	L289
+VAR	ANON_242_34_L290_G_data, Q
+VAR	ANON_242_34_L290_G_info, Q
+VAR	ANON_244_13_L290_D_data, Q
+VAR	ANON_244_13_L290_D_info, Q
+VAR	ANON_242_34_L290_G_len,  Q
+VAR	ANON_244_13_L290_D_len,  Q
+VAR	ANON_242_34_L290_R_disp, Q
+VAR	ANON_242_34_L290_R__u,   Q
+namespace ANON_242_34_L290_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_242_34_L170_G_data, Q
-VAR	ANON_242_34_L170_G_info, Q
-VAR	ANON_244_4_L170_D_data, Q
-VAR	ANON_244_4_L170_D_info, Q
-VAR	ANON_242_34_L170_G_len,  Q
-VAR	ANON_244_4_L170_D_len,  Q
-VAR	ANON_242_34_L170_R_disp, Q
-VAR	ANON_242_34_L170_R__u,   Q
-namespace ANON_242_34_L170_R_info
+VAR	ANON_242_34_L291_G_data, Q
+VAR	ANON_242_34_L291_G_info, Q
+VAR	ANON_244_4_L291_D_data, Q
+VAR	ANON_244_4_L291_D_info, Q
+VAR	ANON_242_34_L291_G_len,  Q
+VAR	ANON_244_4_L291_D_len,  Q
+VAR	ANON_242_34_L291_R_disp, Q
+VAR	ANON_242_34_L291_R__u,   Q
+namespace ANON_242_34_L291_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_242_34_L171_G_data, Q
-VAR	ANON_242_34_L171_G_info, Q
-VAR	ANON_243_13_L171_D_data, Q
-VAR	ANON_243_13_L171_D_info, Q
-VAR	ANON_242_34_L171_G_len,  Q
-VAR	ANON_243_13_L171_D_len,  Q
-VAR	ANON_242_34_L171_R_disp, Q
-VAR	ANON_242_34_L171_R__u,   Q
-namespace ANON_242_34_L171_R_info
+VAR	ANON_242_34_L292_G_data, Q
+VAR	ANON_242_34_L292_G_info, Q
+VAR	ANON_243_13_L292_D_data, Q
+VAR	ANON_243_13_L292_D_info, Q
+VAR	ANON_242_34_L292_G_len,  Q
+VAR	ANON_243_13_L292_D_len,  Q
+VAR	ANON_242_34_L292_R_disp, Q
+VAR	ANON_242_34_L292_R__u,   Q
+namespace ANON_242_34_L292_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_242_34_L172_G_data, Q
-VAR	ANON_242_34_L172_G_info, Q
-VAR	ANON_243_4_L172_D_data, Q
-VAR	ANON_243_4_L172_D_info, Q
-VAR	ANON_242_34_L172_G_len,  Q
-VAR	ANON_243_4_L172_D_len,  Q
-VAR	ANON_242_34_L172_R_disp, Q
-VAR	ANON_242_34_L172_R__u,   Q
-namespace ANON_242_34_L172_R_info
+VAR	ANON_242_34_L293_G_data, Q
+VAR	ANON_242_34_L293_G_info, Q
+VAR	ANON_243_4_L293_D_data, Q
+VAR	ANON_243_4_L293_D_info, Q
+VAR	ANON_242_34_L293_G_len,  Q
+VAR	ANON_243_4_L293_D_len,  Q
+VAR	ANON_242_34_L293_R_disp, Q
+VAR	ANON_242_34_L293_R__u,   Q
+namespace ANON_242_34_L293_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_242_34_L172_G, "page_man : alloc recuperation"
-	LCA	ANON_242_34_L172_G.data_ptr
-	SA  3, ANON_242_34_L172_G_data
-STR ANON_243_4_L172_D, " vp="
-	LCA	ANON_243_4_L172_D.data_ptr
-	SA  3, ANON_243_4_L172_D_data
-	LVA 3, ANON_242_34_L172_R_info.SIZ__
-	SA  3, ANON_242_34_L172_R__u
-	LVA 3, ANON_242_34_L172_R_disp
-	LA  3, ANON_243_4_L172_D_data
-	LA  3, ANON_242_34_L172_G_data
+STR ANON_242_34_L293_G, "page_man : alloc recuperation"
+	LCA	ANON_242_34_L293_G.data_ptr
+	SA  3, ANON_242_34_L293_G_data
+STR ANON_243_4_L293_D, " vp="
+	LCA	ANON_243_4_L293_D.data_ptr
+	SA  3, ANON_243_4_L293_D_data
+	LVA 3, ANON_242_34_L293_R_info.SIZ__
+	SA  3, ANON_242_34_L293_R__u
+	LVA 3, ANON_242_34_L293_R_disp
+	LA  3, ANON_243_4_L293_D_data
+	LA  3, ANON_242_34_L293_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  3, ANON_242_34_L171_G_data
+	SA  3, ANON_242_34_L292_G_data
 VAR	ANON_243_13_disp, Q
 VAR	ANON_243_13__u,   Q
 namespace ANON_243_13_info
@@ -3399,26 +4933,26 @@ end namespace
 	LVA 3, ANON_243_13_info.SIZ__
 	SA  3, ANON_243_13__u
 	LVA 3, ANON_243_13_disp
-	ULIW	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.VP_disp, 0
+	ULIW	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.VP_disp, 0
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  3, ANON_243_13_L171_D_data
-	LVA 3, ANON_242_34_L171_R_info.SIZ__
-	SA  3, ANON_242_34_L171_R__u
-	LVA 3, ANON_242_34_L171_R_disp
-	LA  3, ANON_243_13_L171_D_data
-	LA  3, ANON_242_34_L171_G_data
+	SA  3, ANON_243_13_L292_D_data
+	LVA 3, ANON_242_34_L292_R_info.SIZ__
+	SA  3, ANON_242_34_L292_R__u
+	LVA 3, ANON_242_34_L292_R_disp
+	LA  3, ANON_243_13_L292_D_data
+	LA  3, ANON_242_34_L292_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  3, ANON_242_34_L170_G_data
-STR ANON_244_4_L170_D, " rp="
-	LCA	ANON_244_4_L170_D.data_ptr
-	SA  3, ANON_244_4_L170_D_data
-	LVA 3, ANON_242_34_L170_R_info.SIZ__
-	SA  3, ANON_242_34_L170_R__u
-	LVA 3, ANON_242_34_L170_R_disp
-	LA  3, ANON_244_4_L170_D_data
-	LA  3, ANON_242_34_L170_G_data
+	SA  3, ANON_242_34_L291_G_data
+STR ANON_244_4_L291_D, " rp="
+	LCA	ANON_244_4_L291_D.data_ptr
+	SA  3, ANON_244_4_L291_D_data
+	LVA 3, ANON_242_34_L291_R_info.SIZ__
+	SA  3, ANON_242_34_L291_R__u
+	LVA 3, ANON_242_34_L291_R_disp
+	LA  3, ANON_244_4_L291_D_data
+	LA  3, ANON_242_34_L291_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  3, ANON_242_34_L169_G_data
+	SA  3, ANON_242_34_L290_G_data
 VAR	ANON_244_13_disp, Q
 VAR	ANON_244_13__u,   Q
 namespace ANON_244_13_info
@@ -3430,28 +4964,36 @@ end namespace
 	LVA 3, ANON_244_13_info.SIZ__
 	SA  3, ANON_244_13__u
 	LVA 3, ANON_244_13_disp
-	ULID	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.RP_disp, 0
+	ULID	2, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.RP_disp, 0
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  3, ANON_244_13_L169_D_data
-	LVA 3, ANON_242_34_L169_R_info.SIZ__
-	SA  3, ANON_242_34_L169_R__u
-	LVA 3, ANON_242_34_L169_R_disp
-	LA  3, ANON_244_13_L169_D_data
-	LA  3, ANON_242_34_L169_G_data
+	SA  3, ANON_244_13_L290_D_data
+	LVA 3, ANON_242_34_L290_R_info.SIZ__
+	SA  3, ANON_242_34_L290_R__u
+	LVA 3, ANON_242_34_L290_R_disp
+	LA  3, ANON_244_13_L290_D_data
+	LA  3, ANON_242_34_L290_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L167
-L168:
-L167:
-	LIVA 	3, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.BLOCK__4.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L288
+L289:
+L288:
+	LIVA 	3, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.BLOCK__4.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.RECUPERABLE
 	LI	0
 	SB
-	LIVA 	3, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L25.BLOCK__2.BLOCK__4.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
+	LIVA 	3, STANDARD.IDL.PAGE_MAN.ALLOC_PAGE_L118.BLOCK__2.BLOCK__4.THE_PAGE_disp, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
 	ULD  1,	-AR_ofs
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._AREA_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._AREA_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SD
-	BRA	L165
-L166:
-L165:
+	BRA	L286
+L287:
+L286:
 	UNLINK 3
 	UNLINK 2
 	BRA ret_lbl
@@ -3459,8 +5001,8 @@ L165:
 endPRO
 	UNLINKR 2
 endPRO
-	BRA	L151
-L152:
+	BRA	L272
+L273:
 namespace	LACHE_PAGE_REELLE_TROP_PLEINE
 ELB 2
  hexa_show 'var elab VP ', $
@@ -3501,7 +5043,7 @@ begin:
 	LI	0
 	CNE
 	DUP
-	BF	L177
+	BF	L298
 	DROP
 	LA	 0, STANDARD.IDL.PAGE_MAN.ASSOC_PAGE_disp
 	ULW 2,	VP_disp
@@ -3523,8 +5065,8 @@ begin:
 	ULD
 	LI	0
 	CNE
-L177:
-	BF	L176
+L298:
+	BF	L297
 	LA	 0, STANDARD.IDL.PAGE_MAN.ASSOC_PAGE_disp
 	ULW 2,	VP_disp
 	DUP
@@ -3551,23 +5093,23 @@ L177:
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,INDIQUE_RECUPERABLE_L60
-	BRA	L175
-L176:
-L175:
+	CALL	STANDARD.IDL.PAGE_MAN. ,INDIQUE_RECUPERABLE_L181
+	BRA	L296
+L297:
+L296:
 	UNLINKR 2
 endPRO
 namespace	BLOCK__3
 ELB 2
 
 begin:
-VAR	exc_ctx_L178, q, 10
+VAR	exc_ctx_L299, q, 10
 	LA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
-	SA  2,	exc_ctx_L178
-	LCA	L178
-	SA  2,	exc_ctx_L178 + STANDARD._EXCEPTION_CONTEXT.DISPATCH
-	EXC_MACH  2,	exc_ctx_L178
-	LVA  2,	exc_ctx_L178
+	SA  2,	exc_ctx_L299
+	LCA	L299
+	SA  2,	exc_ctx_L299 + STANDARD._EXCEPTION_CONTEXT.DISPATCH
+	EXC_MACH  2,	exc_ctx_L299
+	LVA  2,	exc_ctx_L299
 	SA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
 	ULW 0,	STANDARD.IDL.PAGE_MAN.HIGH_VPG_disp
 	LI	1
@@ -3592,33 +5134,33 @@ VAR	exc_ctx_L178, q, 10
 	LA 0,	STANDARD.EXCEPTIONS_TOP_CTX_disp
 	LA , 0
 	SA 0,	STANDARD.EXCEPTIONS_TOP_CTX_disp
-	BRA	L179
-L178:
+	BRA	L300
+L299:
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
-	SA  2,	exc_ctx_L178
+	SA  2,	exc_ctx_L299
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
 	CEQ
-	BT	L181
-	BRA	L182
-L181:
-VAR	ANON_268_28_L183_G_data, Q
-VAR	ANON_268_28_L183_G_info, Q
-VAR	ANON_268_69_L183_D_data, Q
-VAR	ANON_268_69_L183_D_info, Q
-VAR	ANON_268_28_L183_G_len,  Q
-VAR	ANON_268_69_L183_D_len,  Q
-VAR	ANON_268_28_L183_R_disp, Q
-VAR	ANON_268_28_L183_R__u,   Q
-namespace ANON_268_28_L183_R_info
+	BT	L302
+	BRA	L303
+L302:
+VAR	ANON_268_28_L304_G_data, Q
+VAR	ANON_268_28_L304_G_info, Q
+VAR	ANON_268_69_L304_D_data, Q
+VAR	ANON_268_69_L304_D_info, Q
+VAR	ANON_268_28_L304_G_len,  Q
+VAR	ANON_268_69_L304_D_len,  Q
+VAR	ANON_268_28_L304_R_disp, Q
+VAR	ANON_268_28_L304_R__u,   Q
+namespace ANON_268_28_L304_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_268_28_L183_G, "EXCES DE PAGES VIRTUELLES ! PLUS DE "
-	LCA	ANON_268_28_L183_G.data_ptr
-	SA  2, ANON_268_28_L183_G_data
+STR ANON_268_28_L304_G, "EXCES DE PAGES VIRTUELLES ! PLUS DE "
+	LCA	ANON_268_28_L304_G.data_ptr
+	SA  2, ANON_268_28_L304_G_data
 VAR	ANON_268_69_disp, Q
 VAR	ANON_268_69__u,   Q
 namespace ANON_268_69_info
@@ -3632,20 +5174,20 @@ end namespace
 	LVA 2, ANON_268_69_disp
 	ULW 0,	STANDARD.IDL.PAGE_MAN.HIGH_VPG_disp
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
-	SA  2, ANON_268_69_L183_D_data
-	LVA 2, ANON_268_28_L183_R_info.SIZ__
-	SA  2, ANON_268_28_L183_R__u
-	LVA 2, ANON_268_28_L183_R_disp
-	LA  2, ANON_268_69_L183_D_data
-	LA  2, ANON_268_28_L183_G_data
+	SA  2, ANON_268_69_L304_D_data
+	LVA 2, ANON_268_28_L304_R_info.SIZ__
+	SA  2, ANON_268_28_L304_R__u
+	LVA 2, ANON_268_28_L304_R_disp
+	LA  2, ANON_268_69_L304_D_data
+	LA  2, ANON_268_28_L304_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	CALL	STANDARD.IDL.PAGE_MAN. ,CLOSE_PAGE_MANAGER_L26
-	BRA	L180
-L182:
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	CALL	STANDARD.IDL.PAGE_MAN. ,CLOSE_PAGE_MANAGER_L119
+	BRA	L301
+L303:
 	BRA	STANDARD.exc_raise_
-L180:
-L179:
+L301:
+L300:
 	UNLINKR 2
 endPRO
 namespace	ASSIGNE_PAGE_REELLE
@@ -3662,7 +5204,7 @@ VAR RP_disp, D
 	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,ASSIGN_PAGE_L101
+	CALL	STANDARD.IDL.PAGE_MAN. ,ASSIGN_PAGE_L222
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
 	CLT
@@ -3730,11 +5272,11 @@ end namespace
 	SD  2, ANON_276_29_aga._IX_1
 	LA  2, ANON_276_29_aga._BAS_1
 	SA  2, ANON_276_29_aga._PTR_1
-L186:
+L307:
 	LD  2, ANON_276_29_aga._IX_1
 	LD  2, ANON_276_29_aga._LST_1
 	CGT
-	BT  L187
+	BT  L308
 	LA  2, ANON_276_29_aga._PTR_1
 	LI	4
 	LVA 0,	STANDARD.IDL.TREE_VIRGIN_disp
@@ -3747,18 +5289,18 @@ L186:
 	LD  2, ANON_276_29_aga._EMIS_1
 	INC
 	SD  2, ANON_276_29_aga._EMIS_1
-	BRA L189
-L188:
+	BRA L310
+L309:
 	LA  2, ANON_276_29_aga._PTR_1
 	LD  2, ANON_276_29_aga._STR_1
 	ADD
 	SA  2, ANON_276_29_aga._PTR_1
-L189:
+L310:
 	LD  2, ANON_276_29_aga._IX_1
 	INC
 	SD  2, ANON_276_29_aga._IX_1
-	BRA L186
-L187:
+	BRA L307
+L308:
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD 2,	RP_disp
 	DUP
@@ -3778,6 +5320,14 @@ L187:
 	ADD
 	LVA	, STANDARD.IDL.PAGE_MAN._RPG_DATA.AREA
 	ULD  1,	-AR_ofs
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._AREA_IDX.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.IDL.PAGE_MAN._AREA_IDX.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SD
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD 2,	RP_disp
@@ -3843,7 +5393,7 @@ endPRO
 	BT	STANDARD.ce_raise_
 	SW
 	DROP
-L151:
+L272:
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz
@@ -3851,9 +5401,9 @@ excep:
 endPRO
 end if
 
-if defined CLOSE_PAGE_MANAGER_L26_
-PRO	CLOSE_PAGE_MANAGER_L26
- hexa_show 'CLOSE_PAGE_MANAGER_L26 ', $
+if defined CLOSE_PAGE_MANAGER_L119_
+PRO	CLOSE_PAGE_MANAGER_L119
+ hexa_show 'CLOSE_PAGE_MANAGER_L119 ', $
 ELB 1
 
 begin:
@@ -3871,7 +5421,7 @@ VAR RP_disp, D
 	ULW	0, STANDARD.IDL.PAGE_MAN._VPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,READ_PAGE_L23
+	CALL	STANDARD.IDL.PAGE_MAN. ,READ_PAGE_L116
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
 	CLT
@@ -3934,7 +5484,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	CNE
-	BF	L196
+	BF	L317
 	LA	 0, STANDARD.IDL.PAGE_MAN.PAG_disp
 	ULD 2,	RP_disp
 	DUP
@@ -4004,23 +5554,23 @@ begin:
 	LVA	, STANDARD.IDL.PAGE_MAN._RPG_DATA.CHANGED
 	LI	1
 	SB
-	BRA	L195
-L196:
-L195:
+	BRA	L316
+L317:
+L316:
 	UNLINKR 2
 endPRO
-VAR	IL198_disp, D
+VAR	IL319_disp, D
 	LI	1
-	SD  1,	IL198_disp
-VAR	LMT_IL198_disp, D
+	SD  1,	IL319_disp
+VAR	LMT_IL319_disp, D
 	LI	16384
-	SD  1,	LMT_IL198_disp
-	ULD  1,	IL198_disp
-	ULD  1,	LMT_IL198_disp
+	SD  1,	LMT_IL319_disp
+	ULD  1,	IL319_disp
+	ULD  1,	LMT_IL319_disp
 	CGT
-	BT	L197
+	BT	L318
 LOOP__6:
-	ULD  1,	IL198_disp
+	ULD  1,	IL319_disp
 	DUP
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.FST
 	CLT
@@ -4029,25 +5579,25 @@ LOOP__6:
 	ULD	0, STANDARD.IDL.PAGE_MAN._RPG_NUM.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.PAGE_MAN. ,FREE_PAGE_L86
-	ULD  1,	IL198_disp
-	ULD  1,	LMT_IL198_disp
+	CALL	STANDARD.IDL.PAGE_MAN. ,FREE_PAGE_L207
+	ULD  1,	IL319_disp
+	ULD  1,	LMT_IL319_disp
 	CEQ
-	BT	L197
-	ULD  1,	IL198_disp
+	BT	L318
+	ULD  1,	IL319_disp
 	INC
-	SD  1,	IL198_disp
+	SD  1,	IL319_disp
 	BRA	LOOP__6
-L197:
+L318:
 
 	ULB 0,	STANDARD.IDL.PAGE_MAN.PAGE_MAN_DEBUG_disp
-	BF	L200
-STR STR_L201, "page_man : close_page_manager"
-	LCA	STR_L201.data_ptr
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
-	BRA	L199
-L200:
-L199:
+	BF	L321
+STR STR_L322, "page_man : close_page_manager"
+	LCA	STR_L322.data_ptr
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+	BRA	L320
+L321:
+L320:
 	LVA  0,	STANDARD.IDL.PAGE_MAN.WORK_FILE_disp
 	CALL	STANDARD.IDL.PAGE_MAN.PAGE_IO. ,CLOSE_L3
 ret_lbl:
@@ -4057,9 +5607,9 @@ excep:
 endPRO
 end if
 
-if defined DELETE_PAGE_MANAGER_L27_
-PRO	DELETE_PAGE_MANAGER_L27
- hexa_show 'DELETE_PAGE_MANAGER_L27 ', $
+if defined DELETE_PAGE_MANAGER_L120_
+PRO	DELETE_PAGE_MANAGER_L120
+ hexa_show 'DELETE_PAGE_MANAGER_L120 ', $
 ELB 1
 
 begin:

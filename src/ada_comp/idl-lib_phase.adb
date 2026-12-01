@@ -20,6 +20,7 @@ is					---------
 
   NEW_UNIT_LIST		: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);
   TRANS_WITH_SEQ		: SEQ_TYPE;								--| LISTE FERMETURE TRANSITIVE DES "WITH" D UNE UNITE DE LA COMPILATION
+  CORPS_ANCETRE		: TREE		:= TREE_VOID;						--| LOT 68 : CORPS ANCETRE D'UNE SOUS-UNITE (NI COPIE NI REMIS A ZERO)
 
   CHTABLE			: constant STRING( 1..32 ) := "0123456789ABCDEFGHJKLMNPRSTVWXYZ";
 
@@ -39,6 +40,7 @@ is					---------
 is				---------------
 
 begin
+  CORPS_GENERIQUES_CHARGES := (TREE_NIL, TREE_NIL);
   OPEN_IDL_TREE_FILE( IDL.LIB_PATH( 1..LIB_PATH_LENGTH ) & "$$$.TMP" );
 
   if  DI( XD_ERR_COUNT, TREE_ROOT) = 0  then
@@ -693,6 +695,7 @@ if debug_lib then put_line( "INCLUDE_PARENT simple nom terme charge " & ANCESTOR
 	  LIST( MAKE_FILE_SYM( ANCESTOR_NAME, ".BDY" ), SINGLETON( ANC_UNIT ) );				--| CHAINER DANS LE LIB_INFO
 	else
 	  ANC_UNIT := LOAD_UNIT( ANCESTOR_NAME, ".BDY" );							--| SEPARE D UN PAQUET, CHARGER AUSSI LE CORPS
+	  CORPS_ANCETRE := ANC_UNIT;
 	end if;
         end if;
 
@@ -937,6 +940,123 @@ TRAITE_ELEMENT_DE_CONTEXTE:
 	--------------------
 
 
+				------------------------
+  procedure			CHARGER_CORPS_GENERIQUES	( COMP_UNIT :TREE )
+				------------------------
+  is
+--|	LOT 68 (TEMPS 2 DES GENERIQUES) : UNE UNITE GENERIQUE DE BIBLIOTHEQUE, HORS RUNTIME, EST INSTANCIEE PAR COPIE
+--|	(LOT 69 : SEQUENTIAL_IO ET DIRECT_IO AUSSI, ET LES GENERIQUES DE TEXT_IO : LE .BDY D'UN PAQUETAGE QUI EN DECLARE)
+--|	DE SON CORPS.  LE .BDY D'UNE UNITE GENERIQUE CHARGEE DU DISQUE EST CHARGE ICI, AVANT SEM_PHASE : SES PAGES
+--|	SONT DES PAGES WITHEES, QUE WRITE_LIB NE RECOPIE PAS.  IL ENTRE DANS LA FERMETURE DES WITH DE L'UNITE (LRM
+--|	10.3 : L'UNITE QUI INSTANCIE DEPEND DU CORPS ; AU BIND, LE CORPS EST ELABORE AVANT ELLE).  SANS .BDY (OU .BDY
+--|	PERIME), L'INSTANCE N'A QUE SA SPECIFICATION COPIEE : JUSTE POUR UN PAQUETAGE GENERIQUE SANS CORPS ; UN CORPS
+--|	COMPILE APRES L'INSTANCE N'EST PAS PRIS EN CHARGE (TEMPS 2C : REFUS, LRM 10.3).  SEM_PHASE NOTE CES CORPS
+--|	(GEN_SUBS.NOTER_CORPS_CHARGES)
+    FERMETURE		: SEQ_TYPE	:= TRANS_WITH_SEQ;
+    ELEMENT		: TREE;
+    UNIT			: TREE;
+
+			------------
+    function		EST_DANS		( U :TREE; LISTE :SEQ_TYPE ) return BOOLEAN
+    is
+      RESTE		: SEQ_TYPE	:= LISTE;
+      X		: TREE;
+    begin
+      while  not IS_EMPTY( RESTE )  loop
+        POP( RESTE, X );
+        if  X = U  then
+	return TRUE;
+        end if;
+      end loop;
+      return FALSE;
+    end	EST_DANS;
+	------------
+
+			-------------------
+    function		GENERIQUE_MENTIONNE	( HEADER :TREE ) return BOOLEAN
+    is
+--|	LOT 69 : LA SPECIFICATION D'UN PAQUETAGE DE BIBLIOTHEQUE DECLARE UN GENERIQUE (TEXT_IO.INTEGER_IO...) DONT LE
+--|	NOM FIGURE DANS LA COMPILATION (FIND_SYM : SYMBOLE DEJA RENCONTRE).  SINON ON NE CHARGE PAS LE CORPS DU
+--|	PAQUETAGE (TEXT_IO.BDY : PLUS DE 500 KO, WITHE PAR PRESQUE TOUT)
+      RESTE		: SEQ_TYPE;
+      ITEM		: TREE;
+    begin
+      if  HEADER.TY /= DN_PACKAGE_SPEC  then
+        return FALSE;
+      end if;
+      for  PARTIE in 1 .. 2  loop
+        if  PARTIE = 1  then
+	RESTE := LIST( D( AS_DECL_S1, HEADER ) );
+        else
+	RESTE := LIST( D( AS_DECL_S2, HEADER ) );
+        end if;
+        while  not IS_EMPTY( RESTE )  loop
+	POP( RESTE, ITEM );
+	if  ITEM.TY = DN_GENERIC_DECL
+	  and then  FIND_SYM( PRINT_NAME( D( LX_SYMREP, D( AS_SOURCE_NAME, ITEM ) ) ) ) /= TREE_VOID
+	then
+	  return TRUE;
+	end if;
+        end loop;
+      end loop;
+      return FALSE;
+    end	GENERIQUE_MENTIONNE;
+	-------------------
+
+			-------------
+    procedure		CHARGER_CORPS	( GENERIC_DECL :TREE )						--| OU PAQUETAGE (LOT 69)
+    is
+      NOM		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_SOURCE_NAME, GENERIC_DECL ) ) );
+      FILESYM	: TREE;
+      CORPS		: TREE		:= TREE_VOID;
+    begin
+      if  NOM = "UNCHECKED_CONVERSION"  or else  NOM = "UNCHECKED_DEALLOCATION"  then			--| TRAITES A PART PAR L'EXPANSEUR
+        return;
+      end if;
+
+      FILESYM := MAKE_FILE_SYM( NOM, ".BDY" );
+      if  not IS_EMPTY( LIST( FILESYM ) )  then								--| DEJA CHARGE (OU UNITE DE LA COMPILATION)
+        CORPS := HEAD( LIST( FILESYM ) );
+        if  not EST_DANS( CORPS, LOADED_UNIT_LIST )  or else  CORPS = CORPS_ANCETRE  then			--| CORPS COMPILE ICI, OU ANCETRE D'UNE SOUS-UNITE
+	return;
+        end if;
+      else
+        begin
+	CORPS := LOAD_UNIT( FILESYM );
+        exception
+	when NAME_ERROR =>										--| CORPS PERIME (ESTAMPILLES)
+	  return;
+        end;
+        if  CORPS = TREE_VOID  then									--| PAS DE CORPS
+	return;
+        end if;
+      end if;
+
+      if  not EST_DANS( CORPS, CORPS_GENERIQUES_CHARGES )  then
+        CORPS_GENERIQUES_CHARGES := APPEND( CORPS_GENERIQUES_CHARGES, CORPS );
+      end if;
+      INTEGRER_EN_FERMETURE_DES_WITH( CORPS );
+
+    end	CHARGER_CORPS;
+	-------------
+
+  begin
+    while  not IS_EMPTY( FERMETURE )  loop
+      POP( FERMETURE, ELEMENT );
+      UNIT := D( TW_COMP_UNIT, ELEMENT );
+      if  D( AS_ALL_DECL, UNIT ).TY = DN_GENERIC_DECL  and then  EST_DANS( UNIT, LOADED_UNIT_LIST )  then
+        CHARGER_CORPS( D( AS_ALL_DECL, UNIT ) );
+      elsif  D( AS_ALL_DECL, UNIT ).TY = DN_PACKAGE_DECL  and then  EST_DANS( UNIT, LOADED_UNIT_LIST )
+        and then  GENERIQUE_MENTIONNE( D( AS_HEADER, D( AS_ALL_DECL, UNIT ) ) )
+      then
+        CHARGER_CORPS( D( AS_ALL_DECL, UNIT ) );							--| LOT 69 : TEXT_IO.INTEGER_IO...
+      end if;
+    end loop;
+
+  end	CHARGER_CORPS_GENERIQUES;
+	------------------------
+
+
 			---------------------
 	procedure		LOAD_RELOC_LIB_BLOCKS		( COMP_UNIT :TREE )
 			---------------------
@@ -949,6 +1069,7 @@ TRAITE_ELEMENT_DE_CONTEXTE:
     SPC_UNIT		: TREE;
   begin
     TRANS_WITH_SEQ := (TREE_NIL, TREE_NIL);								--| FERMETURE TRANSITIVE DES WITH INITIALEMENT VIDE
+    CORPS_ANCETRE  := TREE_VOID;
 
 					-------------------
 					TREAT_STANDARD_SPEC:
@@ -1042,6 +1163,7 @@ if debug_lib then put_line( "with_for_one_comp_unit INCLUDES_PARENTS : unit_body
     LIST( FILE_SYM, SINGLETON( COMP_UNIT ) );
 
     PROCESS_WITH_CLAUSES( COMP_UNIT );							--| TRAITER LES WITH EXPLICITES EN CLAUSE POUR L UNITE
+    CHARGER_CORPS_GENERIQUES( COMP_UNIT );						--| LOT 68 : CORPS DES GENERIQUES DE BIBLIOTHEQUE
 
     LIST( COMP_UNIT, TRANS_WITH_SEQ );
     NEW_UNIT_LIST := APPEND( NEW_UNIT_LIST, COMP_UNIT );

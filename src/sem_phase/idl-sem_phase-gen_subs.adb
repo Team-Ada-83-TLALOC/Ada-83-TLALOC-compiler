@@ -15,6 +15,34 @@ is
   use PRE_FCNS;
 
 
+  type FICHE_CORPS;
+  type ACCES_FICHE		is access FICHE_CORPS;
+  type FICHE_CORPS		is record										--| UN CORPS GENERIQUE ANALYSE DANS CETTE COMPILATION
+			  GENERIQUE	: TREE;
+			  AST_DEB	: INTEGER;							--| NOEUDS SYNTAXIQUES : DU NOM DU CORPS AU NOEUD DU CORPS
+			  AST_FIN	: INTEGER;
+			  SEM_DEB	: INTEGER;							--| NOEUDS FABRIQUES PENDANT L'ANALYSE SEMANTIQUE DU CORPS
+			  SEM_FIN	: INTEGER;
+			  SUIVANTE	: ACCES_FICHE;
+			end record;
+  FICHES			: ACCES_FICHE	:= null;
+
+  type ATTENTE;
+  type ACCES_ATTENTE		is access ATTENTE;
+  type ATTENTE		is record										--| INSTANCIATION ANALYSEE AVANT LE CORPS DE SON GENERIQUE
+			  UNIT_ID	: TREE;
+			  GENERIQUE	: TREE;
+			  NODE_HASH	: NODE_HASH_TYPE;							--| TABLE DE L'INSTANCIATION, SPECIFICATION COPIEE
+			  H		: H_TYPE;
+			  SUIVANTE	: ACCES_ATTENTE;
+			end record;
+  ATTENTES			: ACCES_ATTENTE	:= null;
+
+  CONTROLE_COPIES		: constant BOOLEAN	:= FALSE;						--| MISE AU POINT : CONTROLE ET COMPTE CHAQUE COPIE
+
+
+
+
 			--------------
 	function		HASH_NODE_HASH		( NODE_HASH :NODE_HASH_TYPE;
 						  NODE	  :TREE )
@@ -83,6 +111,29 @@ is
 
 
 
+			---------------------
+	function		BASE_SI_ATTRIBUT_BASE	( NODE :TREE; RANG :INTEGER; ANCIEN, VALEUR :TREE ) return TREE
+  is
+--|	UN TYPE FORMEL DE GENERIQUE LOCAL EST REMPLACE PAR LE SOUS-TYPE ACTUEL (FORMELS_TYPES_A_L_ACTUEL) ; LA OU IL
+--|	SERVAIT DE TYPE DE BASE (ATTRIBUT SM_BASE_TYPE), C'EST LA BASE DE L'ACTUEL QU'IL FAUT.  (UNE COPIE EN COURS
+--|	D'UN TYPE DE BASE DU CORPS A ENCORE POUR BASE L'ORIGINAL : ELLE N'EST PAS CONCERNEE)
+    use IDL_TBL;
+  begin
+    if A_SPEC( N_SPEC( NODE.TY ).NS_FIRST_A + RANG - 1 ).ATTR = SM_BASE_TYPE
+      and then  VALEUR.TY in CLASS_TYPE_SPEC  and then  VALEUR.TY /= DN_INCOMPLETE
+      and then  D( SM_BASE_TYPE, VALEUR ) /= TREE_VOID
+      and then  D( SM_BASE_TYPE, VALEUR ) /= VALEUR
+      and then  D( SM_BASE_TYPE, VALEUR ) /= ANCIEN
+    then
+      return D( SM_BASE_TYPE, VALEUR );
+    end if;
+    return VALEUR;
+
+  end	BASE_SI_ATTRIBUT_BASE;
+	---------------------
+
+
+
 			--=================--
 	procedure		SUBSTITUTE_ATTRIBUTES		( NODE	  :in out TREE;
 							  NODE_HASH :in out NODE_HASH_TYPE;
@@ -102,6 +153,7 @@ is
       SUBSTITUTE( ATTRIBUTE, NODE_HASH, H );
 
       if ATTRIBUTE /= OLD_ATTRIBUTE then
+        ATTRIBUTE := BASE_SI_ATTRIBUT_BASE( NODE, INTEGER( I ), OLD_ATTRIBUTE, ATTRIBUTE );
         DABS( I, NODE, ATTRIBUTE );
       end if;
     end loop;
@@ -131,6 +183,7 @@ is
       SUBSTITUTE( ATTRIBUTE, NODE_HASH, H );
 
       if ATTRIBUTE /= OLD_ATTRIBUTE then
+        ATTRIBUTE := BASE_SI_ATTRIBUT_BASE( NODE, INTEGER( I ), OLD_ATTRIBUTE, ATTRIBUTE );
 
         if NODE = OLD_NODE then NODE := COPY_NODE( NODE ); end if;
 
@@ -142,6 +195,111 @@ is
   end	SUBSTITUTE_ATTRIBUTES_ON_NODE_COPY;
 	----------------------------------
 
+
+
+			---
+	function		CLE			( T :TREE ) return INTEGER
+  is
+  begin
+    return INTEGER( T.PG ) * 129 + INTEGER( T.LN );									--| ORDRE D'ALLOCATION DU LIEU D'INSERTION 1 (CF. MARQUE_ALLOCATION)
+
+  end	CLE;
+	---
+
+
+
+			--------
+	function		COPIABLE			( NODE :TREE ) return BOOLEAN
+  is
+  begin
+    case NODE.TY is
+      when  DN_TXTREP		| DN_NUM_VAL		| DN_REAL_VAL		| DN_SYMBOL_REP
+	| DN_HASH			| DN_LIB_INFO		| DN_DEF			| DN_SOURCELINE
+	| DN_VIRGIN
+	=>
+	return FALSE;												--| VALEURS, SYMBOLES, TABLES : JAMAIS RECOPIES
+      when others =>
+	return TRUE;
+    end case;
+
+  end	COPIABLE;
+	--------
+
+
+
+			----------
+	function		EST_PROPRE		( NODE_HASH :NODE_HASH_TYPE;
+						  NODE	  :TREE )
+						return BOOLEAN
+  is
+--|	UN NOEUD APPARTIENT EN PROPRE AU CORPS GENERIQUE EN COPIE S'IL A ETE FABRIQUE PAR L'ANALYSE SYNTAXIQUE
+--|	DU CORPS, OU PENDANT SON ANALYSE SEMANTIQUE (HORS PAGES D'UNITES WITHEES CHARGEES AVANT SEM_PHASE)
+    K		: constant INTEGER	:= CLE( NODE );
+  begin
+    if K >= NODE_HASH.AST_DEB and then K <= NODE_HASH.AST_FIN then
+      return TRUE;
+    end if;
+    if K >= NODE_HASH.SEM_DEB and then K <= NODE_HASH.SEM_FIN then
+      return INTEGER( NODE.PG ) = PAGE_SEM_ZERO  or else  INTEGER( NODE.PG ) > PAGE_LIB_FIN;
+    end if;
+    return FALSE;
+
+  end	EST_PROPRE;
+	----------
+
+
+
+			------------------
+	procedure		COMPLETER_SCALAIRE		( NODE :TREE )
+  is			------------------
+		--| LOT 67 : UN SOUS-TYPE SCALAIRE FAIT D'UN FORMEL (SUBTYPE S IS FIX DELTA
+		--| 0.1 RANGE ..., FIX FORMEL DELTA <>) N'A PAS, A L'ANALYSE, CE QUE SEUL
+		--| L'ACTUEL CONNAIT : TAILLE, SMALL, INTERVALLE.  LA COPIE LES PREND A SA
+		--| BASE, SUBSTITUEE PAR CELLE DE L'ACTUEL (12.3) : c35904b.  (UN TYPE DERIVE
+		--| D'UN FORMEL, TYPE D IS NEW FORM, A POUR PARENT LA BASE PREDEFINIE DANS
+		--| DIANA, PAS LE FORMEL : NON TRAITE, cc1227a, c35003b, c38102e.)
+    PARENT	: TREE;
+
+    function  VIDE ( T :TREE ) return BOOLEAN is
+    begin
+      return  T = TREE_VOID  or else  T = TREE_NIL;
+    end VIDE;
+
+  begin
+    if  NODE.TY /= DN_INTEGER  and then  NODE.TY /= DN_ENUMERATION
+      and then  NODE.TY /= DN_FLOAT  and then  NODE.TY /= DN_FIXED
+    then
+      return;
+    end if;
+    PARENT := D( SM_DERIVED, NODE );
+    if  VIDE( PARENT )  then
+      PARENT := D( SM_BASE_TYPE, NODE );
+      if  not VIDE( PARENT )  and then  PARENT /= NODE  and then  PARENT.TY = NODE.TY  then
+        if  not VIDE( D( SM_DERIVED, PARENT ) )  then
+	PARENT := D( SM_DERIVED, PARENT );							--| PREMIER SOUS-TYPE D'UN DERIVE : PARENT DE SA BASE
+        end if;
+      end if;
+    end if;
+    if  VIDE( PARENT )  or else  PARENT = NODE  or else  PARENT.TY /= NODE.TY  then
+      return;
+    end if;
+
+    if  VIDE( D( SM_RANGE, NODE ) )  and then  not VIDE( D( SM_RANGE, PARENT ) )  then
+      D( SM_RANGE, NODE, D( SM_RANGE, PARENT ) );
+    end if;
+    if  NODE.TY /= DN_ENUMERATION  then
+      if  ( VIDE( D( CD_IMPL_SIZE, NODE ) )  or else  ( D( CD_IMPL_SIZE, NODE ).PT = HI  and then  DI( CD_IMPL_SIZE, NODE ) <= 0 ) )
+        and then  D( CD_IMPL_SIZE, PARENT ).PT = HI  and then  DI( CD_IMPL_SIZE, PARENT ) > 0
+      then
+        DI( CD_IMPL_SIZE, NODE, DI( CD_IMPL_SIZE, PARENT ) );
+      end if;
+    end if;
+    if  NODE.TY = DN_FIXED  and then  VIDE( D( CD_IMPL_SMALL, NODE ) )  then
+      D( CD_IMPL_SMALL, NODE, D( CD_IMPL_SMALL, PARENT ) );
+    end if;
+
+  end	COMPLETER_SCALAIRE;
+	------------------
 
 
 				--======--
@@ -167,6 +325,33 @@ is
     SEARCH_NODE_HASH( NODE_HASH, NODE );
 
     if NODE /= OLD_NODE then return; end if;
+
+    if NODE_HASH.COPIE_CORPS  and then  COPIABLE( NODE )  and then  EST_PROPRE( NODE_HASH, NODE ) then	--| NOEUD PROPRE AU CORPS GENERIQUE : COPIE FORCEE
+      if NODE.TY = DN_ENUMERATION  and then  D( SM_BASE_TYPE, NODE ) /= NODE then
+        declare										--| SOUS-TYPE D'UN TYPE FORMEL DISCRET (<>) DONT L'ACTUEL
+	BASE	: TREE	:= D( SM_BASE_TYPE, NODE );					--| EST ENTIER : LE SOUS-TYPE COPIE EST UN ENTIER
+        begin
+	SUBSTITUTE( BASE, NODE_HASH, H );
+	if BASE.TY = DN_INTEGER then
+	  NODE := COPY_NODE( BASE );
+	  D ( SM_DERIVED,	  NODE, D ( SM_DERIVED,	    OLD_NODE ) );
+	  DB( SM_IS_ANONYMOUS, NODE, DB( SM_IS_ANONYMOUS, OLD_NODE ) );
+	  D ( SM_BASE_TYPE,	  NODE, D ( SM_BASE_TYPE,   OLD_NODE ) );
+	  D ( SM_RANGE,	  NODE, D ( SM_RANGE,	    OLD_NODE ) );
+	  D ( XD_SOURCE_NAME,  NODE, D ( XD_SOURCE_NAME, OLD_NODE ) );
+	  DI( CD_LEVEL,	  NODE, 0 );
+	  DB( CD_COMPILED,	  NODE, FALSE );
+	  INSERT_NODE_HASH( NODE_HASH, NODE, OLD_NODE );
+	  SUBSTITUTE_ATTRIBUTES( NODE, NODE_HASH, H );
+	  return;
+	end if;
+        end;
+      end if;
+      REPLACE_NODE( NODE, NODE_HASH );									--| COPIE INSCRITE AVANT LES ATTRIBUTS (CYCLES, REFERENCES AVANT)
+      SUBSTITUTE_ATTRIBUTES( NODE, NODE_HASH, H );
+      COMPLETER_SCALAIRE( NODE );
+      return;
+    end if;
 
     case NODE.TY is
 
@@ -285,6 +470,9 @@ is
       when CLASS_NON_TASK =>
         if D( SM_BASE_TYPE, NODE ) /= NODE then
 	SUBSTITUTE_ATTRIBUTES_ON_NODE_COPY( NODE, NODE_HASH, H );
+	if NODE /= OLD_NODE then
+	  COMPLETER_SCALAIRE( NODE );								--| LOT 67 : SOUS-TYPE D'UN FORMEL
+	end if;
         end if;
 
       when  DN_ROOT			| CLASS_BOOLEAN		| DN_NIL
@@ -318,6 +506,551 @@ is
 
   end	SUBSTITUTE;
 	--======--
+
+
+
+			---------------
+	procedure		CONTROLER_COPIE		( COPIE	  :TREE;
+						  GENERIC_ID :TREE;
+						  SEM_FIN	  :INTEGER;
+						  NODE_HASH  :NODE_HASH_TYPE )
+  is
+--|	MISE AU POINT : AUCUN NOEUD ATTEINT DEPUIS LA COPIE NE DOIT ETRE UN NOEUD PROPRE AU CORPS D'ORIGINE,
+--|	NI UNE ENTITE DECLAREE DANS LE GENERIQUE (FORMEL OU SPECIFICATION NON REMPLACE)
+    VUS		: NODE_HASH_TYPE;
+    NB		: INTEGER	:= 0;
+    FUITES	: INTEGER	:= 0;
+
+    procedure PARCOURIR ( T :TREE ) is
+      use IDL_TBL;
+      X		: TREE	:= T;
+    begin
+      if (T.PT = HI or T.PT = S) or else (T.PG = 0 or else DABS( 0, T ).NSIZ = 0) or else not COPIABLE( T ) then
+        return;
+      end if;
+      if EST_PROPRE( NODE_HASH, T ) then
+        FUITES := FUITES + 1;
+        PUT_LINE( "!! COPIE GENERIQUE : NOEUD DU CORPS D'ORIGINE " & NODE_REP( T ) );
+        return;
+      end if;
+      if CLE( T ) <= SEM_FIN then										--| NOEUD EXTERIEUR A LA COPIE
+        if T.TY in CLASS_SOURCE_NAME and then D( XD_REGION, T ) = GENERIC_ID then
+	FUITES := FUITES + 1;
+	PUT_LINE( "!! COPIE GENERIQUE : ENTITE DU GENERIQUE " & NODE_REP( T ) & ' ' & PRINT_NAME( D( LX_SYMREP, T ) ) );
+        end if;
+        return;
+      end if;
+      SEARCH_NODE_HASH( VUS, X );
+      if X /= T then
+        return;
+      end if;
+      INSERT_NODE_HASH( VUS, TREE_TRUE, T );
+      NB := NB + 1;
+      for I in 1 .. N_SPEC( T.TY ).NS_SIZE loop
+        PARCOURIR( DABS( I, T ) );
+      end loop;
+    end PARCOURIR;
+
+  begin
+    PARCOURIR( COPIE );
+    PUT_LINE( "!! COPIE GENERIQUE " & PRINT_NAME( D( LX_SYMREP, GENERIC_ID ) ) & INTEGER'IMAGE( NB ) & " NOEUDS,"
+	    & INTEGER'IMAGE( FUITES ) & " FUITES" );
+
+  end	CONTROLER_COPIE;
+	---------------
+
+
+
+			----------------------
+	procedure		FORMELS_TYPES_A_L_ACTUEL	( DECL_S	  :TREE;
+						  NODE_HASH :in out NODE_HASH_TYPE )
+  is
+--|	DANS LE CORPS COPIE, UN TYPE FORMEL DESIGNE LE SOUS-TYPE ACTUEL LUI-MEME (LRM 12.3) : LA TABLE, QUI L'ASSOCIE AU
+--|	SOUS-TYPE "SUBTYPE T IS ACTUEL" DE SM_DECL_S (UTILE AU MODELE PARTAGE), RECOIT UNE ENTREE PLUS RECENTE, FORMEL ->
+--|	ID DE L'ACTUEL ; LA DECLARATION DU SOUS-TYPE N'A ALORS RIEN A ELABORER
+    DECLS		: SEQ_TYPE	:= LIST( DECL_S );
+    DECL		: TREE;
+    NOUVEAU	: TREE;
+    ACTUEL	: TREE;
+    MAILLON	: TREE;
+  begin
+    while not IS_EMPTY( DECLS ) loop
+      POP( DECLS, DECL );
+      if DECL.TY = DN_SUBTYPE_DECL then
+        NOUVEAU := D( AS_SOURCE_NAME, DECL );
+        ACTUEL  := D( AS_SUBTYPE_INDICATION, DECL );
+        while ACTUEL.TY = DN_SELECTED loop
+	ACTUEL := D( AS_DESIGNATOR, ACTUEL );
+        end loop;
+        if ACTUEL.TY = DN_USED_NAME_ID or else ACTUEL.TY = DN_USED_OBJECT_ID then
+	ACTUEL := D( SM_DEFN, ACTUEL );
+	for I in NODE_HASH.A'RANGE loop									--| RETROUVER LE FORMEL : L'ENTREE FORMEL -> NOUVEAU
+	  MAILLON := NODE_HASH.A( I );
+	  while MAILLON /= TREE_VOID loop
+	    if D( XD_SECONDARY, MAILLON ) = NOUVEAU then
+	      INSERT_NODE_HASH( NODE_HASH, ACTUEL, D( XD_PRIMARY, MAILLON ) );
+	      INSERT_NODE_HASH( NODE_HASH, D( SM_TYPE_SPEC, NOUVEAU ),					--| LE TYPE DU FORMEL : LE SOUS-TYPE ACTUEL,
+			    REQ_UTIL.GET_BASE_STRUCT( D( SM_TYPE_SPEC, D( XD_PRIMARY, MAILLON ) ) ) );	--| CONTRAINTES COMPRISES (LRM 12.3.2)
+	    end if;
+	    MAILLON := D( XD_SHORT, MAILLON );
+	  end loop;
+	end loop;
+        end if;
+      end if;
+    end loop;
+
+  end	FORMELS_TYPES_A_L_ACTUEL;
+	----------------------
+
+
+
+			---------------
+	function		GENERIQUE_LOCAL		( GENERIC_ID :TREE ) return BOOLEAN
+  is
+--|	UN GENERIQUE DECLARE DANS UN CORPS (SOUS-PROGRAMME, TACHE, BLOC ; AU TRAVERS DE PAQUETAGES) N'EST INSTANCIABLE
+--|	QUE DANS LA COMPILATION QUI L'ANALYSE : SES INSTANCES SONT DES COPIES COMPILEES COMME DU CODE ORDINAIRE (MEME
+--|	CRITERE QUE EXPANDER.STRUCTURES.EST_GENERIQUE_LOCAL)
+    REGION	: TREE	:= D( XD_REGION, GENERIC_ID );
+  begin
+    while REGION /= TREE_VOID and then REGION /= TREE_NIL loop
+      case REGION.TY is
+        when DN_PROCEDURE_ID | DN_FUNCTION_ID | DN_OPERATOR_ID | DN_TASK_BODY_ID | DN_BLOCK_LOOP_ID =>
+	return TRUE;
+        when DN_PACKAGE_ID =>
+	REGION := D( XD_REGION, REGION );
+        when others =>
+	return FALSE;
+      end case;
+    end loop;
+    return FALSE;
+
+  end	GENERIQUE_LOCAL;
+	---------------
+
+
+
+			-------------------------
+	function		GENERIQUE_DE_BIBLIOTHEQUE	( GENERIC_ID :TREE ) return BOOLEAN
+  is
+--|	LOT 68 : UNITE GENERIQUE DE BIBLIOTHEQUE, HORS RUNTIME (SEQUENTIAL_IO, DIRECT_IO, UNCHECKED_*) : SES INSTANCES
+--|	SONT DES COPIES, MEME SANS CORPS (PAQUETAGE GENERIQUE QUI N'EN DEMANDE PAS).  LOT 69 : AUSSI UN GENERIQUE
+--|	DECLARE DANS UN PAQUETAGE DE BIBLIOTHEQUE (TEXT_IO.INTEGER_IO), ET SEQUENTIAL_IO, DIRECT_IO ; RESTENT AU
+--|	MODELE PARTAGE TEXT_IO.ENUMERATION_IO (CODE MACHINE SUR LE GFP, LOT 70) ET UNCHECKED_*.  MEME CRITERE QUE
+--|	EXPANDER.UTILS.EST_GENERIQUE_DE_BIBLIOTHEQUE
+    REGION	: constant TREE	:= D( XD_REGION, GENERIC_ID );
+    NOM		: constant STRING	:= PRINT_NAME( D( LX_SYMREP, GENERIC_ID ) );
+
+    function	EST_STANDARD	( R :TREE ) return BOOLEAN is
+    begin
+      return  R.TY = DN_PACKAGE_ID  and then  PRINT_NAME( D( LX_SYMREP, R ) ) = "STANDARD";
+    end	EST_STANDARD;
+
+  begin
+    return  ( EST_STANDARD( REGION )
+	or else  ( REGION.TY = DN_PACKAGE_ID  and then  EST_STANDARD( D( XD_REGION, REGION ) ) ) )
+      and then  NOM /= "UNCHECKED_CONVERSION"	and then  NOM /= "UNCHECKED_DEALLOCATION";
+
+  end	GENERIQUE_DE_BIBLIOTHEQUE;
+	-------------------------
+
+
+
+			-----------
+	procedure		FAIRE_COPIE		( UNIT_ID	  :TREE;
+						  FICHE	  :ACCES_FICHE;
+						  NODE_HASH :in out NODE_HASH_TYPE;
+						  H	  :H_TYPE )
+  is
+    CORPS		: TREE	:= D( SM_BODY, FICHE.GENERIQUE );
+  begin
+    NODE_HASH.COPIE_CORPS := TRUE;										--| LES NOEUDS PROPRES AU CORPS SONT TOUS RECOPIES
+    NODE_HASH.AST_DEB	  := FICHE.AST_DEB;
+    NODE_HASH.AST_FIN	  := FICHE.AST_FIN;
+    NODE_HASH.SEM_DEB	  := FICHE.SEM_DEB;
+    NODE_HASH.SEM_FIN	  := FICHE.SEM_FIN;
+    if D( SM_UNIT_DESC, UNIT_ID ).TY = DN_INSTANTIATION then
+      FORMELS_TYPES_A_L_ACTUEL( D( SM_DECL_S, D( SM_UNIT_DESC, UNIT_ID ) ), NODE_HASH );
+    end if;
+    SUBSTITUTE( CORPS, NODE_HASH, H );
+    NODE_HASH.COPIE_CORPS := FALSE;
+
+    D( XD_BODY, UNIT_ID, CORPS );										--| LE CORPS DE L'INSTANCE
+    D( LX_SYMREP, D( AS_SOURCE_NAME, CORPS ), D( LX_SYMREP, UNIT_ID ) );						--| QUI PORTE LE NOM DE L'INSTANCE
+
+    if CONTROLE_COPIES then
+      CONTROLER_COPIE( CORPS, FICHE.GENERIQUE, FICHE.SEM_FIN, NODE_HASH );
+    end if;
+
+  end	FAIRE_COPIE;
+	-----------
+
+
+
+			-----------------------
+	function		DANS_UN_CORPS_GENERIQUE	( NODE :TREE ) return BOOLEAN
+  is
+--|	UNE INSTANCIATION SITUEE DANS UN CORPS GENERIQUE DEJA ANALYSE N'EST QU'UN MODELE : SES COPIES SONT FAITES AVEC
+--|	CE CORPS, ET LA COPIE DIFFEREE DE SON PROPRE CORPS N'APPARTIENDRAIT PAS AU CORPS ENGLOBANT
+    FICHE		: ACCES_FICHE	:= FICHES;
+    HASH		: NODE_HASH_TYPE;
+  begin
+    while FICHE /= null loop
+      HASH.AST_DEB := FICHE.AST_DEB;
+      HASH.AST_FIN := FICHE.AST_FIN;
+      HASH.SEM_DEB := FICHE.SEM_DEB;
+      HASH.SEM_FIN := FICHE.SEM_FIN;
+      if EST_PROPRE( HASH, NODE ) then
+        return TRUE;
+      end if;
+      FICHE := FICHE.SUIVANTE;
+    end loop;
+    return FALSE;
+
+  end	DANS_UN_CORPS_GENERIQUE;
+	-----------------------
+
+
+
+			--=================--
+	procedure		NOTER_CORPS_GENERIQUE	( GENERIC_ID :TREE; CORPS :TREE; SEM_DEB :INTEGER )
+  is
+    FICHE		: ACCES_FICHE	:= new FICHE_CORPS;
+    PREC		: ACCES_ATTENTE	:= null;
+    COUR		: ACCES_ATTENTE	:= ATTENTES;
+  begin
+    FICHE.GENERIQUE := GENERIC_ID;
+    FICHE.AST_DEB   := CLE( D( AS_SOURCE_NAME, CORPS ) );							--| PREMIER NOEUD SYNTAXIQUE DU CORPS
+    FICHE.AST_FIN   := CLE( CORPS );									--| DERNIER : LE CORPS LUI-MEME
+    FICHE.SEM_DEB   := SEM_DEB;
+    FICHE.SEM_FIN   := MARQUE_ALLOCATION - 1;
+    FICHE.SUIVANTE  := FICHES;
+    FICHES := FICHE;
+
+    while COUR /= null loop											--| INSTANCIATIONS QUI ATTENDAIENT CE CORPS
+      if COUR.GENERIQUE = GENERIC_ID then
+        if not DANS_UN_CORPS_GENERIQUE( COUR.UNIT_ID ) then
+	FAIRE_COPIE( COUR.UNIT_ID, FICHE, COUR.NODE_HASH, COUR.H );
+        end if;
+        if PREC = null then
+	ATTENTES := COUR.SUIVANTE;
+        else
+	PREC.SUIVANTE := COUR.SUIVANTE;
+        end if;
+      else
+        PREC := COUR;
+      end if;
+      COUR := COUR.SUIVANTE;
+    end loop;
+
+  end	NOTER_CORPS_GENERIQUE;
+	--=================--
+
+
+
+			-----------
+	function		CORPS_CONNU		( GENERIC_ID :TREE ) return BOOLEAN
+  is
+--|	LE CORPS DU GENERIQUE EST DEJA ANALYSE DANS CETTE COMPILATION, OU CHARGE DE SON .BDY (LOT 68) : L'INSTANCE
+--|	EN SERA UNE COPIE, DES LA SPECIFICATION (FORMELS_TYPES_A_L_ACTUEL)
+    FICHE		: ACCES_FICHE	:= FICHES;
+  begin
+    while FICHE /= null loop
+      if FICHE.GENERIQUE = GENERIC_ID then
+        return TRUE;
+      end if;
+      FICHE := FICHE.SUIVANTE;
+    end loop;
+    return FALSE;
+
+  end	CORPS_CONNU;
+	-----------
+
+
+
+			-------------------------
+	procedure		REMETTRE_A_ZERO_LE_CODAGE	( UNITE :TREE; CLE_DEB, CLE_FIN :INTEGER )
+  is
+--|	LES NOEUDS D'UN .BDY PORTENT LES ATTRIBUTS QUE L'EXPANSEUR LEUR A DONNES EN COMPILANT LE CORPS PARTAGE (DEJA
+--|	COMPILE, ETIQUETTE, NIVEAU, MARQUES DE CD_ALIGNMENT).  LES COPIES DOIVENT PARTIR DE L'ETAT LAISSE PAR LE
+--|	FRONTAL, COMME CELLES D'UN CORPS ANALYSE DANS LA COMPILATION : ON LE REND AUX NOEUDS DU CORPS CHARGE (CLES
+--|	CLE_DEB .. CLE_FIN), QUE RIEN D'AUTRE NE LIT DANS CETTE COMPILATION (L'ANCETRE D'UNE SOUS-UNITE N'EST PAS
+--|	DANS LA LISTE, LIB_PHASE).  LOT 69 : SEULEMENT LE SOUS-ARBRE DU CORPS D'UN GENERIQUE DECLARE DANS UN
+--|	PAQUETAGE : LE RESTE DU CORPS DU PAQUETAGE (SOUS-PROGRAMMES APPELES PAR LA COPIE) GARDE SES ETIQUETTES.
+--|	CD_IMPL_SIZE ET CD_IMPL_SMALL, CALCULES PAR LE FRONTAL, SONT GARDES
+    use IDL_TBL;
+    PNTR		: TREE	:= UNITE;
+    WORD_ZERO	: TREE;
+  begin
+    for I in 1 .. DI( XD_NBR_PAGES, UNITE ) loop
+      PNTR.LN := LINE_IDX'FIRST;
+      loop
+        WORD_ZERO := DABS( 0, PNTR );
+        exit when WORD_ZERO = TREE_VIRGIN;									--| FIN DE LA PARTIE REMPLIE DE LA PAGE
+        PNTR.TY := WORD_ZERO.NOTY;
+        if PNTR.TY /= DN_TXTREP and then PNTR.TY /= DN_NUM_VAL
+	and then CLE( PNTR ) >= CLE_DEB and then CLE( PNTR ) <= CLE_FIN
+        then
+	for K in 1 .. N_SPEC( PNTR.TY ).NS_SIZE loop
+	  if DABS( K, PNTR ).PT = HI then
+	    case A_SPEC( N_SPEC( PNTR.TY ).NS_FIRST_A + INTEGER( K ) - 1 ).ATTR is
+	    when CD_COMPILED =>
+	      DB( CD_COMPILED, PNTR, FALSE );
+	    when CD_LEVEL =>
+	      DI( CD_LEVEL, PNTR, 0 );
+	    when CD_LABEL =>
+	      DI( CD_LABEL, PNTR, 0 );
+	    when CD_ALIGNMENT =>
+	      DI( CD_ALIGNMENT, PNTR, -1 );
+	    when others =>
+	      null;
+	    end case;
+	  end if;
+	end loop;
+        end if;
+        exit when PNTR.LN >= LINE_IDX'LAST - WORD_ZERO.NSIZ;
+        PNTR.LN := PNTR.LN + WORD_ZERO.NSIZ + 1;
+      end loop;
+      PNTR.PG := PNTR.PG + 1;
+    end loop;
+
+  end	REMETTRE_A_ZERO_LE_CODAGE;
+	-------------------------
+
+
+
+			-----------------
+	function		FIN_DU_SOUS_ARBRE		( UNITE, CORPS :TREE ) return INTEGER
+  is
+--|	LOT 69 : CORPS D'UN GENERIQUE DECLARE DANS UN PAQUETAGE DE BIBLIOTHEQUE, DANS LE .BDY DU PAQUETAGE.  WRITE_LIB
+--|	ECRIT L'UNITE PAR RECOPIE EN PROFONDEUR, CHAQUE NOEUD ALLOUE A SA PREMIERE VISITE, AVANT SES FILS : LES NOEUDS
+--|	VISITES POUR LA PREMIERE FOIS SOUS LE CORPS FORMENT L'INTERVALLE DE CLES CLE( CORPS ) .. FIN.  CE QUE LE CORPS
+--|	DESIGNE ET QUI LUI EST EXTERIEUR (DECLARATIONS DU PAQUETAGE QUI LE PRECEDENT) A ETE VISITE AVANT LUI, DONC A
+--|	UNE CLE INFERIEURE ; CE QUI LE SUIT N'EST PAS ATTEINT DEPUIS LUI.  ON RETROUVE FIN EN PARCOURANT DEPUIS LE
+--|	CORPS LES NOEUDS DES PAGES DE L'UNITE DE CLE AU MOINS CLE( CORPS )
+    PREMIERE	:constant INTEGER	:= INTEGER( UNITE.PG );
+    NB_PAGES	:constant INTEGER	:= DI( XD_NBR_PAGES, UNITE );
+    DEB		:constant INTEGER	:= CLE( CORPS );
+    type VUS_TYPE	is array( 0 .. NB_PAGES * 129 - 1 ) of BOOLEAN;
+    VUS		: VUS_TYPE;
+    FIN		: INTEGER	:= DEB;
+
+    procedure	PARCOURIR	( T :TREE )
+    is
+      K		: INTEGER;
+      W		: TREE;
+    begin
+      if T.PT = S or else T.PT = HI or else T.PG = 0 then						--| POSITION SOURCE, VALEUR, NIL
+        return;
+      end if;
+      if INTEGER( T.PG ) < PREMIERE or else INTEGER( T.PG ) >= PREMIERE + NB_PAGES then			--| HORS DE L'UNITE
+        return;
+      end if;
+      K := CLE( T );
+      if K < DEB or else VUS( K - PREMIERE * 129 ) then							--| VISITE AVANT LE CORPS, OU DEJA VU
+        return;
+      end if;
+      VUS( K - PREMIERE * 129 ) := TRUE;
+      if K > FIN then
+        FIN := K;
+      end if;
+      if T.TY = DN_TXTREP or else T.TY = DN_NUM_VAL then
+        return;
+      end if;
+      W := DABS( 0, T );
+      for I in 1 .. W.NSIZ loop
+        PARCOURIR( DABS( I, T ) );
+      end loop;
+    end	PARCOURIR;
+
+  begin
+    for I in VUS'RANGE loop
+      VUS( I ) := FALSE;
+    end loop;
+    PARCOURIR( CORPS );
+    return FIN;
+
+  end	FIN_DU_SOUS_ARBRE;
+	-----------------
+
+
+
+			-------------
+	procedure		NOTER_UN_CORPS		( UNITE, CORPS :TREE; CLE_DEB, CLE_FIN :INTEGER )
+  is
+--|	SM_BODY DU GENERIQUE ET FICHE DE PROPRIETE D'UN CORPS CHARGE : LES NOEUDS DE CLES CLE_DEB .. CLE_FIN, SANS
+--|	INTERVALLE SEMANTIQUE
+    GENERIQUE	:constant TREE	:= D( SM_FIRST, D( AS_SOURCE_NAME, CORPS ) );
+    FICHE		: ACCES_FICHE;
+  begin
+    if GENERIQUE.TY = DN_GENERIC_ID and then not CORPS_CONNU( GENERIQUE )
+      and then GENERIQUE_DE_BIBLIOTHEQUE( GENERIQUE )							--| PAS TEXT_IO.ENUMERATION_IO (MODELE PARTAGE)
+    then
+      REMETTRE_A_ZERO_LE_CODAGE( UNITE, CLE_DEB, CLE_FIN );
+      D( SM_BODY, GENERIQUE, CORPS );
+      FICHE := new FICHE_CORPS;
+      FICHE.GENERIQUE := GENERIQUE;
+      FICHE.AST_DEB   := CLE_DEB;
+      FICHE.AST_FIN   := CLE_FIN;
+      FICHE.SEM_DEB   := MARQUE_ALLOCATION;								--| INTERVALLE SEMANTIQUE VIDE ; LE CONTROLE DES
+      FICHE.SEM_FIN   := MARQUE_ALLOCATION - 1;							--| COPIES TIENT POUR EXTERIEUR CE QUI PRECEDE
+      FICHE.SUIVANTE  := FICHES;
+      FICHES := FICHE;
+    end if;
+
+  end	NOTER_UN_CORPS;
+	-------------
+
+
+
+			--===============--
+	procedure		NOTER_CORPS_CHARGES
+  is
+--|	LOT 68 (TEMPS 2) : LES CORPS DES GENERIQUES DE BIBLIOTHEQUE CHARGES PAR LIB_PHASE (IDL.CORPS_GENERIQUES_CHARGES)
+--|	SONT COPIES A L'INSTANCIATION COMME CEUX DES GENERIQUES LOCAUX.  L'UNITE .BDY CHARGEE EST UN BLOC DE PAGES
+--|	CONTIGUES ; WRITE_LIB Y A RECOPIE LES NOEUDS ATTEINTS DEPUIS LE CORPS ET FABRIQUES PAR SA COMPILATION.  CORPS
+--|	D'UNE UNITE GENERIQUE : TOUS SES NOEUDS SONT PROPRES AU CORPS, LA FICHE DESIGNE L'INTERVALLE DES PAGES.
+--|	LOT 69 : CORPS D'UN PAQUETAGE DE BIBLIOTHEQUE QUI DECLARE DES GENERIQUES (TEXT_IO) : UNE FICHE PAR CORPS
+--|	GENERIQUE DE SA PARTIE DECLARATIVE, SUR L'INTERVALLE DE SON SOUS-ARBRE (FIN_DU_SOUS_ARBRE)
+    RESTE		: SEQ_TYPE	:= CORPS_GENERIQUES_CHARGES;
+    UNITE		: TREE;
+    CORPS		: TREE;
+    ITEMS		: SEQ_TYPE;
+    ITEM		: TREE;
+  begin
+    while not IS_EMPTY( RESTE ) loop
+      POP( RESTE, UNITE );
+      CORPS := D( AS_ALL_DECL, UNITE );
+      if ( CORPS.TY = DN_SUBPROGRAM_BODY or else CORPS.TY = DN_PACKAGE_BODY )
+        and then D( SM_FIRST, D( AS_SOURCE_NAME, CORPS ) ).TY = DN_GENERIC_ID
+      then
+        NOTER_UN_CORPS( UNITE, CORPS, INTEGER( UNITE.PG ) * 129,
+		    ( INTEGER( UNITE.PG ) + DI( XD_NBR_PAGES, UNITE ) ) * 129 - 1 );
+      elsif CORPS.TY = DN_PACKAGE_BODY and then D( AS_BODY, CORPS ).TY = DN_BLOCK_BODY then
+        ITEMS := LIST( D( AS_ITEM_S, D( AS_BODY, CORPS ) ) );
+        while not IS_EMPTY( ITEMS ) loop
+	POP( ITEMS, ITEM );
+	if ( ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY )
+	  and then D( SM_FIRST, D( AS_SOURCE_NAME, ITEM ) ).TY = DN_GENERIC_ID
+	then
+	  NOTER_UN_CORPS( UNITE, ITEM, CLE( ITEM ), FIN_DU_SOUS_ARBRE( UNITE, ITEM ) );
+	end if;
+        end loop;
+      end if;
+    end loop;
+
+  end	NOTER_CORPS_CHARGES;
+	--===============--
+
+
+			--==================--
+	procedure		COPIER_CORPS_GENERIQUE	( UNIT_ID	  :TREE;
+						  GENERIC_ID :TREE;
+						  NODE_HASH  :in out NODE_HASH_TYPE;
+						  H_IN	  :H_TYPE )
+  is
+    FICHE		: ACCES_FICHE	:= FICHES;
+    ATT		: ACCES_ATTENTE;
+  begin
+    while FICHE /= null and then FICHE.GENERIQUE /= GENERIC_ID loop
+      FICHE := FICHE.SUIVANTE;
+    end loop;
+
+    if FICHE /= null then											--| CORPS DEJA ANALYSE : COPIE IMMEDIATE
+      FAIRE_COPIE( UNIT_ID, FICHE, NODE_HASH, H_IN );
+    else													--| CORPS A VENIR (OU HORS COMPILATION) : ATTENTE
+      ATT := new ATTENTE;
+      ATT.UNIT_ID   := UNIT_ID;
+      ATT.GENERIQUE := GENERIC_ID;
+      ATT.NODE_HASH := NODE_HASH;
+      ATT.H	    := H_IN;
+      ATT.SUIVANTE  := ATTENTES;
+      ATTENTES := ATT;
+    end if;
+
+  end	COPIER_CORPS_GENERIQUE;
+	--==================--
+
+
+
+			--------------
+	function		EXIGE_UN_CORPS		( GENERIC_ID :TREE ) return BOOLEAN
+  is
+--|	LOT 70 : UN SOUS-PROGRAMME GENERIQUE A TOUJOURS UN CORPS ; UN PAQUETAGE GENERIQUE EN DEMANDE UN S'IL DECLARE UN
+--|	SOUS-PROGRAMME (NI RENOMME NI INSTANCE), UNE TACHE, UN GENERIQUE, OU UN PAQUETAGE QUI EN DEMANDE UN (LRM 7.1)
+    SPEC		: constant TREE	:= D( SM_SPEC, GENERIC_ID );
+
+    function	DECLS_EXIGENT	( DECL_S :TREE ) return BOOLEAN
+    is
+      RESTE	: SEQ_TYPE;
+      DECL	: TREE;
+    begin
+      if DECL_S.TY /= DN_DECL_S then
+        return FALSE;
+      end if;
+      RESTE := LIST( DECL_S );
+      while not IS_EMPTY( RESTE ) loop
+        POP( RESTE, DECL );
+        case DECL.TY is
+        when DN_SUBPROG_ENTRY_DECL =>
+	if D( AS_UNIT_KIND, DECL ).TY not in CLASS_RENAME_INSTANT then
+	  return TRUE;
+	end if;
+        when DN_TASK_DECL | DN_GENERIC_DECL =>
+	return TRUE;
+        when DN_PACKAGE_DECL =>
+	if D( AS_UNIT_KIND, DECL ).TY not in CLASS_RENAME_INSTANT
+	  and then D( AS_HEADER, DECL ).TY = DN_PACKAGE_SPEC
+	  and then ( DECLS_EXIGENT( D( AS_DECL_S1, D( AS_HEADER, DECL ) ) )
+		   or else DECLS_EXIGENT( D( AS_DECL_S2, D( AS_HEADER, DECL ) ) ) )
+	then
+	  return TRUE;
+	end if;
+        when others =>
+	null;
+        end case;
+      end loop;
+      return FALSE;
+    end	DECLS_EXIGENT;
+
+  begin
+    if SPEC.TY /= DN_PACKAGE_SPEC then
+      return TRUE;
+    end if;
+    return DECLS_EXIGENT( D( AS_DECL_S1, SPEC ) ) or else DECLS_EXIGENT( D( AS_DECL_S2, SPEC ) );
+
+  end	EXIGE_UN_CORPS;
+	--------------
+
+
+
+			--==================--
+	procedure		SIGNALER_CORPS_ABSENTS
+  is
+--|	LOT 70 (TEMPS 2C, PLUS DE MODELE PARTAGE) : TOUTE INSTANCE EST UNE COPIE DU CORPS GENERIQUE.  UNE INSTANCIATION
+--|	ENCORE EN ATTENTE A LA FIN DE LA COMPILATION N'A PAS DE CORPS A COPIER : CORPS NON ENCORE COMPILE, OU HORS DE
+--|	PORTEE DE LA COPIE (GENERIQUE IMBRIQUE DANS UNE INSTANCE, SOUS-UNITE) : REFUS, COMME LE PERMET LE LRM 10.3.
+--|	RESTENT HORS DU REFUS : UNE INSTANCIATION MODELE D'UN CORPS GENERIQUE, UNCHECKED_CONVERSION ET
+--|	UNCHECKED_DEALLOCATION (INTRINSEQUES DE L'EXPANSEUR), UN PAQUETAGE GENERIQUE QUI N'EXIGE PAS DE CORPS.
+    COUR		: ACCES_ATTENTE	:= ATTENTES;
+  begin
+    while COUR /= null loop
+      declare
+        NOM	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, COUR.GENERIQUE ) );
+      begin
+        if not DANS_UN_CORPS_GENERIQUE( COUR.UNIT_ID )
+	and then NOM /= "UNCHECKED_CONVERSION" and then NOM /= "UNCHECKED_DEALLOCATION"
+	and then EXIGE_UN_CORPS( COUR.GENERIQUE )
+        then
+	ERROR( D( LX_SRCPOS, COUR.UNIT_ID ), "CORPS DU GENERIQUE " & NOM
+					   & " NON DISPONIBLE POUR L'INSTANCIER (LRM 10.3)" );
+        end if;
+      end;
+      COUR := COUR.SUIVANTE;
+    end loop;
+    ATTENTES := null;
+
+  end	SIGNALER_CORPS_ABSENTS;
+	--==================--
 
 
 	--------

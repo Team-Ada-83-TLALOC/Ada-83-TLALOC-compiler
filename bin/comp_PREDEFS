@@ -27,6 +27,7 @@ rm -f ./ADA__LIB/*.FINC
 ./$AdaC machine_code.ads
 ./$AdaC calendar.ads
 ./$AdaC io_exceptions.ads
+./$AdaC appels_systeme.ads
 ./$AdaC text_io.ads
 ./$AdaC direct_io.ads
 ./$AdaC sequential_io.ads
@@ -36,6 +37,7 @@ rm -f ./ADA__LIB/*.FINC
 ./$AdaC _standrd.adb
 ./$AdaC calendar.adb
 ./$AdaC text_io.adb
+./$AdaC appels_systeme.adb
 ./$AdaC direct_io.adb
 ./$AdaC sequential_io.adb
 #./T1 ./ unchecked_conversion.adb W		intrinsèque expander ne pas compiler !

@@ -83,8 +83,9 @@ private
   type FILE_TYPE		is record
 			  ID		: INTEGER		:= -1;
 			  NAME		: FILE_NAME_BUFFER;
-			  NAME_LEN	: POSITIVE;
+			  NAME_LEN	: NATURAL		:= 0;
 			  IS_OPENED	: BOOLEAN		:= FALSE;
+			  IS_TEMP		: BOOLEAN		:= FALSE;				-- lot 71 : detruit a CLOSE
 			  MODE		: FILE_MODE;
 			  INDEX		: POSITIVE_COUNT;
 			  AT_END_OF_FILE	: BOOLEAN		:= FALSE;

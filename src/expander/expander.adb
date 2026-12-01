@@ -63,23 +63,11 @@ is
     OUTPUT_CODE			: BOOLEAN			:= TRUE;					-- Dans le traitement de spécif on désactive le codage
 
 
-			-- GENERICS MANAGEMENT
-
-    IN_GENERIC_INSTANTIATION		: BOOLEAN			:= FALSE;					-- Traitement special pour les spec d instantiation
-    INSTANTIATION_MODEL_NAME		: TREE;
-    GENERIC_MODEL_DECL_SEQ		: SEQ_TYPE;
-    IN_GENERIC_BODY			: BOOLEAN			:= FALSE;					-- Traitement special pour les corps de generique
-    ENCLOSING_GENERIC		: TREE;
-    GENERIC_BASE_LEVEL		: LEVEL_NUM		:= 0;
-    MAX_GENERIC_FORMALS		: constant		:= 8;
+			-- GENERICS MANAGEMENT : lot 70, plus de modele partage (instances copiees)
 
     IN_SPEC_UNIT			: BOOLEAN			:= FALSE;
 
     CUR_LEVEL			: LEVEL_NUM;							--| NIVEAU D'IMBRICATION COURANT
-    GFP_LEVEL			: LEVEL_NUM		:= 0;					--| NIVEAU DU PRO (ou corps de package generique) ENGLOBANT :
-												--| frame porteur du PRM GFP_ofs (piege n 144). Pose par
-												--| CODE_SUBPROGRAM_BODY / CODE_PACKAGE_BODY, JAMAIS par
-												--| CODE_BLOCK : un bloc declare a son frame mais pas de PRM.
     CUR_OFFSET			: OFFSET_VAL		:= 0;
 
 
@@ -176,10 +164,6 @@ is
     function  SUBPROGRAM_ORIGIN	( DEFN :TREE )			return TREE;
     function  ORIGINE_EGALITE		( DEFN :TREE )			return TREE;			-- "/=" implicite -> origine de son "="
 
-    procedure SET_GENERIC_ACTUAL_TYPE	( FORMAL_NAME : STRING; ACTUAL_SPEC : TREE );
-    function  GENERIC_ACTUAL_TYPE_OF	( FORMAL_NAME : STRING )		return TREE;			-- TREE_VOID si absent
-    procedure CLEAR_GENERIC_ACTUAL_TYPES;
-
     procedure EXC_POP;
     function  EXCEPTION_ID_OF		( NAME :TREE )			return TREE;			--| PILIER 11 : SM_DEFN a travers DN_SELECTED, puis chaine des renommages (LRM 8.5)
 
@@ -187,6 +171,15 @@ is
     function  IMAGE			( I : NATURAL )			return STRING;
 
     procedure REGIONS_PATH		( ID : TREE; WITH_DOT :BOOLEAN := TRUE );
+    function  EST_DECLARATION_D_INSTANCE ( ID :TREE; REGION :TREE )	return BOOLEAN;		--| lot 64 : namespace <instance>__A
+    function  EST_GENERIQUE_LOCAL	( GENERIC_ID :TREE )		return BOOLEAN;		--| lot 64 : instances toutes copiees
+    function  EST_GENERIQUE_DE_BIBLIOTHEQUE ( GENERIC_ID :TREE )	return BOOLEAN;		--| lot 68 : instances copiees du .BDY
+    procedure NOTER_CORPS_GENERIQUE	( GENERIC_ID :TREE );						--| lot 65 : corps (non code) d'un generique local atteint
+    function  CORPS_GENERIQUE_NOTE	( GENERIC_ID :TREE )		return BOOLEAN;
+    procedure NOTER_SOUS_TYPE_ANONYME	( TYPE_SPEC, OBJET :TREE );					--| lot 66 : bornes de X : T RANGE A .. B dans _X__sta
+    function  OBJET_DU_SOUS_TYPE_ANONYME ( TYPE_SPEC :TREE )		return TREE;			--| TREE_VOID si non note
+    procedure NOTER_NIVEAU_SOUS_TYPE	( SUBTYPE_ID :TREE; NIVEAU :INTEGER );				--| lot 66 : SUBTYPE S IS T scalaire, patron _S
+    function  NIVEAU_SOUS_TYPE		( SUBTYPE_ID :TREE )		return INTEGER;			--| -1 si non note
 
     function  LETTERED_SUBNAME	( SUB_NAME : STRING )		return STRING;
 
@@ -337,9 +330,6 @@ is
 					  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );			--| LRM 4.3.2 : CONTEXT_TYPE contraint fournit les bornes
     procedure CONTROLE_CONVERSION_TABLEAU	( SRC_EXP, SRC_TYPE, TARGET_TYPE :TREE;
 					  DOUBLET_GARANTI :BOOLEAN := FALSE );				--| LRM 4.6 ; lot 41 : return (LRM 5.8)
-    function  IS_GENERIC_FORMAL_TYPE		( TYPE_DEFN	:TREE )		return BOOLEAN;
-    function  IS_GENERIC_FORMAL_OBJECT		( DEFN		:TREE )		return BOOLEAN;
-    function  IS_GENERIC_FORMAL_SUBPROGRAM	( ID		:TREE )		return BOOLEAN;
     procedure CODE_DISCRETE_RANGE_BOUND		( DISCRETE_RANGE :TREE; IS_LAST :BOOLEAN );
     procedure BORNES_CHOIX			( CH :TREE;  BAS, HAUT :out INTEGER;  OK :out BOOLEAN );		--| bornes statiques d'un choix de variante (lot 24)
     procedure CODE_RANGE_CHECK		( TYPE_SPEC	:TREE );					--| PILIER CHECKS : gamme scalaire, valeur au
@@ -478,7 +468,6 @@ is
   end	DECLARATIONS;
 	------------
 
-  package body DECLARATIONS is separate;
 
 
 
@@ -541,13 +530,13 @@ is
 
     procedure CODE_COMPILATION_UNIT	( COMPILATION_UNIT :TREE );
     procedure CODE_BLOCK_BODY		( BLOCK_BODY :TREE; IS_PACK_BODY :BOOLEAN := FALSE );
+    procedure CODE_SUBPROGRAM_BODY	( SUBPROGRAM_BODY :TREE );					--| lot 64 : aussi pour le corps copie d'une instance
+    procedure CODE_PACKAGE_BODY	( PACKAGE_BODY :TREE );						--| lot 65 : aussi pour le corps copie d'une instance
 
 
   private
 
     procedure CODE_WITH_CONTEXT	( CONTEXT_ELEM_S  :TREE; EMIT_INCLUDES :BOOLEAN := TRUE );
-    procedure CODE_SUBPROGRAM_BODY	( SUBPROGRAM_BODY :TREE );
-    procedure CODE_PACKAGE_BODY	( PACKAGE_BODY :TREE );
     procedure CODE_SUBUNIT_BODY	( SUBUNIT_BODY :TREE );
     procedure CODE_TASK_BODY		( TASK_BODY :TREE );
     procedure CODE_EXCEPTIONS_ALTERNATIVE_S ( ALTERNATIVE_S :TREE );
@@ -556,6 +545,7 @@ is
   end	STRUCTURES;
 	----------
 
+  package body DECLARATIONS  is separate;								--| lot 64 : apres STRUCTURES (instances copiees)
   package body STRUCTURES    is separate;
   package body INSTRUCTIONS  is separate;
 
@@ -650,7 +640,13 @@ is
   begin
     case OBJECT.TY is
     when DN_VARIABLE_ID =>
-      PUT_LINE( tab & "LA " & INTEGER'IMAGE( DI( CD_LEVEL, OBJECT ) ) & ',' & tab & PRINT_NAME( D( LX_SYMREP, OBJECT ) ) & "_disp" );
+      PUT( tab & "LA " & INTEGER'IMAGE( DI( CD_LEVEL, OBJECT ) ) & ',' & tab );
+      if  DI( CD_LEVEL, OBJECT ) /= INTEGER( CODI.CUR_LEVEL )					--| lot 67 : chemin (objet d'un paquetage,
+        or else  D( XD_REGION, OBJECT ).TY = DN_PACKAGE_ID					--| d'une instance : cc3234a)
+      then
+        CODI.REGIONS_PATH( OBJECT );
+      end if;
+      PUT_LINE( PRINT_NAME( D( LX_SYMREP, OBJECT ) ) & "_disp" );
 
     when DN_IN_ID =>
       PUT_LINE( tab & "LVA " & INTEGER'IMAGE( DI( CD_LEVEL, OBJECT ) ) & ',' & tab & PRINT_NAME( D( LX_SYMREP, OBJECT ) ) );

@@ -19,7 +19,7 @@ is
 
   subtype ASM_OPCODE_0	is ASM_OPCODE range ET .. SYS_FILE_DELETE;
   subtype ASM_OPCODE_1	is ASM_OPCODE range DB .. UNLINK;
-  subtype ASM_OPCODE_2	is ASM_OPCODE range LVA .. SA;
+  subtype ASM_OPCODE_2	is ASM_OPCODE range LVA .. SIA;					-- lot 71 : aussi l'indirect (LIQ, SIQ...)
   subtype ASM_OPCODE_3	is ASM_OPCODE range LIB .. SIA;
 
   type ASM_OP_0		is record

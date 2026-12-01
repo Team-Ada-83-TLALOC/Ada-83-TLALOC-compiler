@@ -3,42 +3,32 @@ namespace EMITS
 
 BIO = 'BIO'
 namespace BIO
-elab_spec:
-BRA post_LD_ELEMENT_TYPE
-LD_ELEMENT_TYPE.elab:
-	ULB -1, 0
-	RTD 0
-post_LD_ELEMENT_TYPE:
-BRA post_ST_ELEMENT_TYPE
-ST_ELEMENT_TYPE.elab:
-	SB -1, 0
-	RTD 0
-post_ST_ELEMENT_TYPE:
-BRA post_INADR_ELEMENT_TYPE
-INADR_ELEMENT_TYPE.elab:
-	RTD 0
-post_INADR_ELEMENT_TYPE:
-BRA post_OUTADR_ELEMENT_TYPE
-OUTADR_ELEMENT_TYPE.elab:
-	LA
-	RTD 0
-post_OUTADR_ELEMENT_TYPE:
-VAR ELEMENT_TYPE__outadr_ofs, Q
-	LCA OUTADR_ELEMENT_TYPE.elab
-	SA	 1, ELEMENT_TYPE__outadr_ofs
-VAR ELEMENT_TYPE__inadr_ofs, Q
-	LCA INADR_ELEMENT_TYPE.elab
-	SA	 1, ELEMENT_TYPE__inadr_ofs
-VAR ELEMENT_TYPE__st_ofs, Q
-	LCA ST_ELEMENT_TYPE.elab
-	SA	 1, ELEMENT_TYPE__st_ofs
-VAR ELEMENT_TYPE__ld_ofs, Q
-	LCA LD_ELEMENT_TYPE.elab
-	SA	 1, ELEMENT_TYPE__ld_ofs
-VAR ELEMENT_TYPE__u_ofs, Q
-	LA	 0, STANDARD._CHARACTER.use__info
-	SA	 1, ELEMENT_TYPE__u_ofs
-VAR GFP_disp, Q
+_ELEMENT_TYPE = '_ELEMENT_TYPE'
+namespace _ELEMENT_TYPE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	1, SIZ__
+	SA	1, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	1, SIZ__
+	LI	0
+	SD	1, FST
+	LI	127
+	SD	1, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD._CHARACTER.use__info
+	SA	1, PARENT__u
+	LA	1, PARENT__u
+	LA  ,  16
+	SA	1, IMAGES__d
+	LA	1, PARENT__u
+	LA  ,  24
+	SA	1, IMAGES__i
+end namespace
 
  hexa_show ' spec ', $
 _FILE_MODE = '_FILE_MODE'
@@ -53,244 +43,18 @@ END_BLOC_DEF 8, 0, 1
 	SA	1, use__info
 end namespace
 
-if defined CREATE_L1_
-PRO	CREATE_L1
- hexa_show 'CREATE_L1 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-	PRM NAME_ofs
-	PRM FORM_ofs
-endPRMS
-ELB 2
-begin:
-	LVA	 1, GFP_disp
-	LA 	 2, -FORM_ofs
-	LA 	 2, -NAME_ofs
-	LB	 2, -MODE_ofs
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,CREATE_L1
-	UNLINKR	 2
-	RTD	prm_siz
-endPRO
-end if
 
-if defined OPEN_L2_
-PRO	OPEN_L2
- hexa_show 'OPEN_L2 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-	PRM NAME_ofs
-	PRM FORM_ofs
-endPRMS
-ELB 2
-begin:
-	LVA	 1, GFP_disp
-	LA 	 2, -FORM_ofs
-	LA 	 2, -NAME_ofs
-	LB	 2, -MODE_ofs
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,OPEN_L2
-	UNLINKR	 2
-	RTD	prm_siz
-endPRO
-end if
 
-if defined CLOSE_L3_
-PRO	CLOSE_L3
- hexa_show 'CLOSE_L3 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 2
-begin:
-	LVA	 1, GFP_disp
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,CLOSE_L3
-	UNLINKR	 2
-	RTD	prm_siz
-endPRO
-end if
 
-if defined DELETE_L4_
-PRO	DELETE_L4
- hexa_show 'DELETE_L4 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 2
-begin:
-	LVA	 1, GFP_disp
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,DELETE_L4
-	UNLINKR	 2
-	RTD	prm_siz
-endPRO
-end if
 
-if defined RESET_L5_
-PRO	RESET_L5
- hexa_show 'RESET_L5 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-endPRMS
-ELB 2
-begin:
-	LVA	 1, GFP_disp
-	LB	 2, -MODE_ofs
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,RESET_L5
-	UNLINKR	 2
-	RTD	prm_siz
-endPRO
-end if
 
-if defined RESET_L6_
-PRO	RESET_L6
- hexa_show 'RESET_L6 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 2
-begin:
-	LVA	 1, GFP_disp
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,RESET_L6
-	UNLINKR	 2
-	RTD	prm_siz
-endPRO
-end if
 
-if defined MODE_L7_
-PRO	MODE_L7
- hexa_show 'MODE_L7 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 2
-begin:
-	LI	0
-	LVA	 1, GFP_disp
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,MODE_L7
-	SB	 2, -result__ofs
-	UNLINKR	 2
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined NAME_L8_
-PRO	NAME_L8
- hexa_show 'NAME_L8 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 2
-begin:
-	LA 	 2, -result__ofs
-	LVA	 1, GFP_disp
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,NAME_L8
-	UNLINK	 2
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined FORM_L9_
-PRO	FORM_L9
- hexa_show 'FORM_L9 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 2
-begin:
-	LA 	 2, -result__ofs
-	LVA	 1, GFP_disp
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,FORM_L9
-	UNLINK	 2
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined IS_OPEN_L10_
-PRO	IS_OPEN_L10
- hexa_show 'IS_OPEN_L10 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 2
-begin:
-	LI	0
-	LVA	 1, GFP_disp
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,IS_OPEN_L10
-	SB	 2, -result__ofs
-	UNLINKR	 2
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined READ_L11_
-PRO	READ_L11
- hexa_show 'READ_L11 ', $
-PRMS
-	PRM FILE_ofs
-	PRM ITEM_ofs
-endPRMS
-ELB 2
-begin:
-	LVA	 1, GFP_disp
-	LA 	 2, -ITEM_ofs
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,READ_L11
-	UNLINKR	 2
-	RTD	prm_siz
-endPRO
-end if
 
-if defined WRITE_L12_
-PRO	WRITE_L12
- hexa_show 'WRITE_L12 ', $
-PRMS
-	PRM FILE_ofs
-	PRM ITEM_ofs
-endPRMS
-ELB 2
-begin:
-	LVA	 1, GFP_disp
-	LB	 2, -ITEM_ofs
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,WRITE_L12
-	UNLINKR	 2
-	RTD	prm_siz
-endPRO
-end if
 
-if defined END_OF_FILE_L13_
-PRO	END_OF_FILE_L13
- hexa_show 'END_OF_FILE_L13 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 2
-begin:
-	LI	0
-	LVA	 1, GFP_disp
-	LA 	 2, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,END_OF_FILE_L13
-	SB	 2, -result__ofs
-	UNLINKR	 2
-	RTD	prm_siz-8
-endPRO
-end if
 _FILE_NAME_BUFFER = '_FILE_NAME_BUFFER'
 namespace _FILE_NAME_BUFFER
 VAR use__info, Q
@@ -331,8 +95,9 @@ VAR SIZ__, D
 	SA	1, use__info
 USEINFO 1, ID, 	LA 0, STANDARD._INTEGER.use__info
 USEINFO 1, NAME, 	LA 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_NAME_BUFFER.use__info
-USEINFO 1, NAME_LEN, 	LA 0, STANDARD._POSITIVE.use__info
+USEINFO 1, NAME_LEN, 	LA 0, STANDARD._NATURAL.use__info
 USEINFO 1, IS_OPENED, 	LA 0, STANDARD._BOOLEAN.use__info
+USEINFO 1, IS_TEMP, 	LA 0, STANDARD._BOOLEAN.use__info
 USEINFO 1, MODE, 	LA 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_MODE.use__info
 USEINFO 1, AT_END_OF_FILE, 	LA 0, STANDARD._BOOLEAN.use__info
 virtual at 0
@@ -340,6 +105,7 @@ STATOFS ID, 4, 4
 STATOFS NAME, 256, 1
 STATOFS NAME_LEN, 4, 4
 STATOFS IS_OPENED, 1, 1
+STATOFS IS_TEMP, 1, 1
 STATOFS MODE, 1, 1
 STATOFS AT_END_OF_FILE, 1, 1
 size = $
@@ -347,8 +113,1349 @@ end virtual
 	LI	 size*8
 	SD	1, SIZ__
 end namespace
-
 end namespace
+BIO = 'BIO'
+namespace BIO
+
+_PAIRE = '_PAIRE'
+namespace _PAIRE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	1, SIZ__
+	SA	1, use__info
+VAR _COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	LI	8
+	SD	1, _COMP_SIZ
+	LD	1, _COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LI	2
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	MUL
+	SD	1, SIZ__
+  virtual at 4
+COMP_SIZ = $
+	rd 1 
+FST_1 = $
+	rd 1 
+LST_1 = $
+	rd 1 
+  end virtual
+end namespace
+
+if defined EST_SIMPLE_L1_
+PRO	EST_SIMPLE_L1
+ hexa_show 'EST_SIMPLE_L1 ', $
+PRMS
+	PRM result__ofs
+endPRMS
+ELB 2
+
+begin:
+	LID	 0, STANDARD._CHARACTER.use__info
+	LI	32
+	CEQ
+	DUP
+	BF	L4
+	DROP
+	LID	 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._PAIRE.use__info
+	LI	2
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	LI	64
+	CEQ
+L4:
+	SQ  2,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 2
+	RTD
+excep:
+endPRO
+end if
+
+if defined OCTETS_L5_
+PRO	OCTETS_L5
+ hexa_show 'OCTETS_L5 ', $
+PRMS
+	PRM result__ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab PAS ', $
+VAR PAS_disp, D
+	LID	 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._PAIRE.use__info
+	LI	2
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  2,	PAS_disp
+
+ hexa_show ' disp ', PAS_disp
+
+begin:
+
+	LI	0
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,EST_SIMPLE_L1
+	BF	L9
+	LI	4
+	SQ  2,	-result__ofs
+	BRA ret_lbl
+	BRA	L8
+L9:
+	LD 2,	PAS_disp
+	LI	64
+	CLE
+	BF	L10
+	LD 2,	PAS_disp
+	LI	 8
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SQ  2,	-result__ofs
+	BRA ret_lbl
+	BRA	L8
+L10:
+	LID	 0, STANDARD._CHARACTER.use__info
+	LI	 8
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	1
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	 8
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SQ  2,	-result__ofs
+	BRA ret_lbl
+L8:
+ret_lbl:
+	UNLINKR 2
+	RTD
+excep:
+endPRO
+end if
+
+if defined INSTALLER_L11_
+PRO	INSTALLER_L11
+ hexa_show 'INSTALLER_L11 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ID_ofs
+	PRM NAME_ofs
+	PRM MODE_ofs
+	PRM TEMP_ofs
+endPRMS
+ELB 2
+
+begin:
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	LD  2,	-ID_ofs
+	SD
+VAR __AFVL14, Q
+VAR __AFWL14, Q
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME
+	LI	1
+	LD	 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_61_5
+VAR ANON_61_5_disp, Q
+VAR ANON_61_5__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	2, ANON_61_5_disp
+	LVA	2, SIZ__
+	SA	2, ANON_61_5__u
+	LI	8
+	SD	2, COMP_SIZ
+	LI	1
+	SD	2, _FST_1
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	SD	2, _LST_1
+	LD	2, _LST_1
+	LD	2, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	2, SIZ__
+	LVA	2, ANON_61_5_disp
+end namespace
+	DUP
+	LA	-1, 0
+	SA	2, __AFVL14
+	LA	-1, 8
+	SA	2, __AFWL14
+VAR __CTSL15, Q
+VAR __CTIL15, Q
+	LA  2,	-NAME_ofs
+	DUP
+	LA	-1, 0
+	SA	2, __CTSL15
+	LA	-1, 8
+	SA	2, __CTIL15
+	LA  2, __CTIL15
+	LD	, 12
+	LA  2, __CTIL15
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	LA  2, __AFWL14
+	LD	, 12
+	LA  2, __AFWL14
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	ET
+	BT	__CTVL15
+	LA  2, __CTIL15
+	LD	, 12
+	LA  2, __CTIL15
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LA  2, __AFWL14
+	LD	, 12
+	LA  2, __AFWL14
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	CNE
+	BT	STANDARD.ce_raise_
+__CTVL15:
+	LA	2, __AFVL14
+	LA	2, __AFWL14
+	LD	, 0
+	LI	3
+	SAR
+	LA	2, __CTSL15
+	BLKMOV
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME_LEN
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	DUP
+	LD	0, STANDARD._NATURAL.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	SB
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_TEMP
+	ULB  2,	-TEMP_ofs
+	SB
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.MODE
+	ULB  2,	-MODE_ofs
+	SB
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.AT_END_OF_FILE
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined CREATE_L1_
+PRO	CREATE_L1
+ hexa_show 'CREATE_L1 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+	PRM NAME_ofs
+	PRM FORM_ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab ERR_OR_ID ', $
+VAR ERR_OR_ID_disp, D
+
+ hexa_show ' disp ', ERR_OR_ID_disp
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	BF	L19
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L18
+L19:
+L18:
+
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	BF	L21
+namespace	BLOCK__1
+ELB 3
+ hexa_show 'var elab NOM ', $
+VAR NOM_disp, Q
+VAR NOM__u, Q
+	LA 0, STANDARD._STRING.use__info
+	SA	3, NOM__u
+VAR	ANON_88_33_disp, Q
+VAR	ANON_88_33__u,   Q
+namespace ANON_88_33_info
+  VAR SIZ__, D
+  VAR _COMP_SIZ, D
+  VAR _FST_1, D
+  VAR _LST_1, D
+end namespace
+	LVA 3, ANON_88_33_info.SIZ__
+	SA  3, ANON_88_33__u
+	LVA 3, ANON_88_33_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,NOM_TEMPORAIRE_L10
+	DUP
+	LA
+	SA	3, NOM_disp
+	LA , 8
+	SA	3, NOM__u
+
+ hexa_show ' disp ', NOM_disp
+
+begin:
+	LI	0
+	LVA  3,	STANDARD.TARGET_CODE_L1.EMITS.BIO.CREATE_L1.BLOCK__1.NOM_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
+	SD  2,	STANDARD.TARGET_CODE_L1.EMITS.BIO.CREATE_L1.ERR_OR_ID_disp
+
+	LD 2,	STANDARD.TARGET_CODE_L1.EMITS.BIO.CREATE_L1.ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L25
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L24
+L25:
+L24:
+	LI  1
+	ULB  2,	-MODE_ofs
+	LVA  3,	STANDARD.TARGET_CODE_L1.EMITS.BIO.CREATE_L1.BLOCK__1.NOM_disp
+	LD 2,	STANDARD.TARGET_CODE_L1.EMITS.BIO.CREATE_L1.ERR_OR_ID_disp
+	LA  2,	-FILE_ofs
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,INSTALLER_L11
+	UNLINKR 3
+endPRO
+	BRA ret_lbl
+	BRA	L20
+L21:
+L20:
+
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	256
+	CGT
+	BF	L27
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L26
+L27:
+L26:
+	LI	0
+	LA  2,	-NAME_ofs
+	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
+	SD  2,	ERR_OR_ID_disp
+
+	LD 2,	ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L29
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L28
+L29:
+L28:
+	LI  0
+	ULB  2,	-MODE_ofs
+	LA  2,	-NAME_ofs
+	LD 2,	ERR_OR_ID_disp
+	LA  2,	-FILE_ofs
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,INSTALLER_L11
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined OPEN_L2_
+PRO	OPEN_L2
+ hexa_show 'OPEN_L2 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+	PRM NAME_ofs
+	PRM FORM_ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab ERR_OR_ID ', $
+VAR ERR_OR_ID_disp, D
+
+ hexa_show ' disp ', ERR_OR_ID_disp
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	BF	L33
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L32
+L33:
+L32:
+
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	DUP
+	BT	L36
+	DROP
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	2, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	256
+	CGT
+L36:
+	BF	L35
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L34
+L35:
+L34:
+	LI	0
+	LA  2,	-NAME_ofs
+	CALL	STANDARD.APPELS_SYSTEME. ,OUVRIR_L2
+	SD  2,	ERR_OR_ID_disp
+
+	LD 2,	ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L38
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L37
+L38:
+L37:
+	LI  0
+	ULB  2,	-MODE_ofs
+	LA  2,	-NAME_ofs
+	LD 2,	ERR_OR_ID_disp
+	LA  2,	-FILE_ofs
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,INSTALLER_L11
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined CLOSE_L3_
+PRO	CLOSE_L3
+ hexa_show 'CLOSE_L3 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L42
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L41
+L42:
+L41:
+	LI	0
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
+	SD  2,	ERR_CODE_disp
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_TEMP
+	BF	L44
+	LI	0
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME
+	LI	1
+	LD	 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_136_44
+VAR ANON_136_44_disp, Q
+VAR ANON_136_44__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	2, ANON_136_44_disp
+	LVA	2, SIZ__
+	SA	2, ANON_136_44__u
+	LI	8
+	SD	2, COMP_SIZ
+	LI	1
+	SD	2, _FST_1
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME_LEN
+	SD	2, _LST_1
+	LD	2, _LST_1
+	LD	2, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	2, SIZ__
+	LVA	2, ANON_136_44_disp
+end namespace
+	CALL	STANDARD.APPELS_SYSTEME. ,DETRUIRE_L4
+	SD  2,	ERR_CODE_disp
+	BRA	L43
+L44:
+L43:
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	LI	1
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	0
+	SB
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_TEMP
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined DELETE_L4_
+PRO	DELETE_L4
+ hexa_show 'DELETE_L4 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+ hexa_show 'var elab TEMP ', $
+VAR TEMP_disp, B
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_TEMP
+	SB  2,	TEMP_disp
+
+ hexa_show ' disp ', TEMP_disp
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L48
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L47
+L48:
+L47:
+	LA  2,	-FILE_ofs
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,CLOSE_L3
+
+	ULB 2,	TEMP_disp
+	LI	1
+	OUX
+	BF	L50
+	LI	0
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME
+	LI	1
+	LD	 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_157_44
+VAR ANON_157_44_disp, Q
+VAR ANON_157_44__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	2, ANON_157_44_disp
+	LVA	2, SIZ__
+	SA	2, ANON_157_44__u
+	LI	8
+	SD	2, COMP_SIZ
+	LI	1
+	SD	2, _FST_1
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME_LEN
+	SD	2, _LST_1
+	LD	2, _LST_1
+	LD	2, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	2, SIZ__
+	LVA	2, ANON_157_44_disp
+end namespace
+	CALL	STANDARD.APPELS_SYSTEME. ,DETRUIRE_L4
+	SD  2,	ERR_CODE_disp
+	BRA	L49
+L50:
+L49:
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined RESET_L5_
+PRO	RESET_L5
+ hexa_show 'RESET_L5 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L54
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L53
+L54:
+L53:
+
+	ULB  2,	-MODE_ofs
+	LI	1
+	CEQ
+	BF	L56
+	LI	0
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
+	SD  2,	ERR_CODE_disp
+	LI	0
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME
+	LI	1
+	LD	 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_174_41
+VAR ANON_174_41_disp, Q
+VAR ANON_174_41__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	2, ANON_174_41_disp
+	LVA	2, SIZ__
+	SA	2, ANON_174_41__u
+	LI	8
+	SD	2, COMP_SIZ
+	LI	1
+	SD	2, _FST_1
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME_LEN
+	SD	2, _LST_1
+	LD	2, _LST_1
+	LD	2, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	2, SIZ__
+	LVA	2, ANON_174_41_disp
+end namespace
+	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
+	SD  2,	ERR_CODE_disp
+
+	LD 2,	ERR_CODE_disp
+	LI	0
+	CLT
+	BF	L58
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	0
+	SB
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L57
+L58:
+L57:
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	LD 2,	ERR_CODE_disp
+	SD
+	BRA	L55
+L56:
+	LI	0
+	LI	0
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITIONNER_L5
+	SD  2,	ERR_CODE_disp
+L55:
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.MODE
+	ULB  2,	-MODE_ofs
+	SB
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.AT_END_OF_FILE
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined RESET_L6_
+PRO	RESET_L6
+ hexa_show 'RESET_L6 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 2
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L62
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L61
+L62:
+L61:
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.MODE
+	LA  2,	-FILE_ofs
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,RESET_L5
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined MODE_L7_
+PRO	MODE_L7
+ hexa_show 'MODE_L7 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 2
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L66
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L65
+L66:
+L65:
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.MODE
+	SQ  2,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined NAME_L8_
+PRO	NAME_L8
+ hexa_show 'NAME_L8 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 2
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L70
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L69
+L70:
+L69:
+	LA 2, -FILE_ofs
+	LIVA 	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME
+	LI	1
+	LD	 1, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_217_12
+VAR ANON_217_12_disp, Q
+VAR ANON_217_12__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	2, ANON_217_12_disp
+	LVA	2, SIZ__
+	SA	2, ANON_217_12__u
+	LI	8
+	SD	2, COMP_SIZ
+	LI	1
+	SD	2, _FST_1
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME_LEN
+	SD	2, _LST_1
+	LD	2, _LST_1
+	LD	2, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	2, SIZ__
+	LVA	2, ANON_217_12_disp
+end namespace
+VAR	RET_INFO_L71, Q
+	DUP
+	LA  ,  0
+	SIQ   2, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   2, RET_INFO_L71
+	DROP
+	LA   2, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   2, RET_INFO_L71
+	BLKMOV
+	BRA ret_lbl
+ret_lbl:
+	UNLINK 2
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined FORM_L9_
+PRO	FORM_L9
+ hexa_show 'FORM_L9 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 2
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L75
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L74
+L75:
+L74:
+STR RET_STR_L76, ""
+	LCA	RET_STR_L76.data_ptr
+VAR	RET_INFO_L77, Q
+	DUP
+	LA  ,  0
+	SIQ   2, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   2, RET_INFO_L77
+	DROP
+	LA   2, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   2, RET_INFO_L77
+	BLKMOV
+	BRA ret_lbl
+ret_lbl:
+	UNLINK 2
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined IS_OPEN_L10_
+PRO	IS_OPEN_L10
+ hexa_show 'IS_OPEN_L10 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 2
+
+begin:
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	SQ  2,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined READ_L11_
+PRO	READ_L11
+ hexa_show 'READ_L11 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ITEM_ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab BYTES_READ ', $
+VAR BYTES_READ_disp, D
+
+ hexa_show ' disp ', BYTES_READ_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,OCTETS_L5
+	SD  2,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L83
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L82
+L83:
+L82:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.MODE
+	LI	1
+	CEQ
+	BF	L85
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L84
+L85:
+L84:
+
+	LI	0
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,EST_SIMPLE_L1
+	BF	L87
+	LI	0
+	LVA	2, STANDARD.TARGET_CODE_L1.EMITS.BIO.READ_L11.MOTIF_disp
+	LI	4
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
+	SD  2,	BYTES_READ_disp
+
+	LD 2,	BYTES_READ_disp
+	LI	4
+	CEQ
+	BF	L89
+	LI	0
+	LD 2,	MOTIF_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,DE_SIMPLE_L14
+	LA	2, -ITEM_ofs
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_DOUBLE_L12
+	BRA	L88
+L89:
+L88:
+	BRA	L86
+L87:
+	LI	0
+	LA	2, -ITEM_ofs
+	LD 2,	SIZE_BYTES_disp
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
+	SD  2,	BYTES_READ_disp
+L86:
+
+	LD 2,	BYTES_READ_disp
+	LD 2,	SIZE_BYTES_disp
+	CLT
+	BF	L91
+	LCA	STANDARD.IO_EXCEPTIONS.END_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L90
+L91:
+L90:
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined WRITE_L12_
+PRO	WRITE_L12
+ hexa_show 'WRITE_L12 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ITEM_ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,OCTETS_L5
+	SD  2,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L95
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L94
+L95:
+L94:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.MODE
+	LI	0
+	CEQ
+	BF	L97
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L96
+L97:
+L96:
+
+	LI	0
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,EST_SIMPLE_L1
+	BF	L99
+	LI	0
+	LI	0
+	LVA	2, -ITEM_ofs
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_DOUBLE_L11
+	CALL	STANDARD.APPELS_SYSTEME. ,EN_SIMPLE_L13
+	SD  2,	MOTIF_disp
+	LI	0
+	LVA	2, STANDARD.TARGET_CODE_L1.EMITS.BIO.WRITE_L12.MOTIF_disp
+	LI	4
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
+	SD  2,	ERR_CODE_disp
+	BRA	L98
+L99:
+	LI	0
+	LVA	2, -ITEM_ofs
+	LD 2,	SIZE_BYTES_disp
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
+	SD  2,	ERR_CODE_disp
+L98:
+
+	LD 2,	ERR_CODE_disp
+	LD 2,	SIZE_BYTES_disp
+	CLT
+	BF	L101
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L100
+L101:
+L100:
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined END_OF_FILE_L13_
+PRO	END_OF_FILE_L13
+ hexa_show 'END_OF_FILE_L13 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 2
+ hexa_show 'var elab POS_BYTES ', $
+VAR POS_BYTES_disp, D
+
+ hexa_show ' disp ', POS_BYTES_disp
+ hexa_show 'var elab SIZ_BYTES ', $
+VAR SIZ_BYTES_disp, D
+
+ hexa_show ' disp ', SIZ_BYTES_disp
+
+begin:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L105
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L104
+L105:
+L104:
+
+	LA 2, -FILE_ofs
+	ULIB	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.MODE
+	LI	1
+	CEQ
+	BF	L107
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L106
+L107:
+L106:
+	LI	0
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITION_L6
+	SD  2,	POS_BYTES_disp
+	LI	0
+	LA 2, -FILE_ofs
+	LID	, 0, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,TAILLE_L7
+	SD  2,	SIZ_BYTES_disp
+	LD 2,	POS_BYTES_disp
+	LD 2,	SIZ_BYTES_disp
+	CGE
+	SQ  2,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+begin:
+end namespace 
  hexa_show 'var elab CURADDR ', $
 VAR CURADDR_disp, Q
 	LI	0
@@ -440,41 +1547,41 @@ VAR ASM_disp, Q
 
  hexa_show ' disp ', ASM_disp
 
-if defined FAULT_L14_
-PRO	FAULT_L14
- hexa_show 'FAULT_L14 ', $
+if defined FAULT_L110_
+PRO	FAULT_L110
+ hexa_show 'FAULT_L110 ', $
 PRMS
 	PRM MSG_ofs
 endPRMS
 ELB 2
 
 begin:
-VAR	ANON_77_15_L17_G_data, Q
-VAR	ANON_77_15_L17_G_info, Q
-VAR	ANON_77_40_L17_D_data, Q
-VAR	ANON_77_40_L17_D_info, Q
-VAR	ANON_77_15_L17_G_len,  Q
-VAR	ANON_77_40_L17_D_len,  Q
-VAR	ANON_77_15_L17_R_disp, Q
-VAR	ANON_77_15_L17_R__u,   Q
-namespace ANON_77_15_L17_R_info
+VAR	ANON_77_15_L113_G_data, Q
+VAR	ANON_77_15_L113_G_info, Q
+VAR	ANON_77_40_L113_D_data, Q
+VAR	ANON_77_40_L113_D_info, Q
+VAR	ANON_77_15_L113_G_len,  Q
+VAR	ANON_77_40_L113_D_len,  Q
+VAR	ANON_77_15_L113_R_disp, Q
+VAR	ANON_77_15_L113_R__u,   Q
+namespace ANON_77_15_L113_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_77_15_L17_G, "TARGET_CODE.EMITS : "
-	LCA	ANON_77_15_L17_G.data_ptr
-	SA  2, ANON_77_15_L17_G_data
+STR ANON_77_15_L113_G, "TARGET_CODE.EMITS : "
+	LCA	ANON_77_15_L113_G.data_ptr
+	SA  2, ANON_77_15_L113_G_data
 	LA  2,	-MSG_ofs
-	SA  2, ANON_77_40_L17_D_data
-	LVA 2, ANON_77_15_L17_R_info.SIZ__
-	SA  2, ANON_77_15_L17_R__u
-	LVA 2, ANON_77_15_L17_R_disp
-	LA  2, ANON_77_40_L17_D_data
-	LA  2, ANON_77_15_L17_G_data
+	SA  2, ANON_77_40_L113_D_data
+	LVA 2, ANON_77_15_L113_R_info.SIZ__
+	SA  2, ANON_77_15_L113_R__u
+	LVA 2, ANON_77_15_L113_R_disp
+	LA  2, ANON_77_40_L113_D_data
+	LA  2, ANON_77_15_L113_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L60
+	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
 	LCA	STANDARD.TARGET_CODE_L1.EMITS.EMIT_FAULT__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -485,9 +1592,9 @@ excep:
 endPRO
 end if
 
-if defined B_L18_
-PRO	B_L18
- hexa_show 'B_L18 ', $
+if defined B_L114_
+PRO	B_L114
+ hexa_show 'B_L114 ', $
 PRMS
 	PRM V_ofs
 endPRMS
@@ -498,13 +1605,13 @@ begin:
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	LI	32000000
 	CGT
-	BF	L22
-STR STR_L23, "tampon binaire plein (BIN_MAX)"
-	LCA	STR_L23.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L21
-L22:
-L21:
+	BF	L118
+STR STR_L119, "tampon binaire plein (BIN_MAX)"
+	LCA	STR_L119.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L117
+L118:
+L117:
 	LA	 1, STANDARD.TARGET_CODE_L1.EMITS.BIN_disp
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	DUP
@@ -529,6 +1636,14 @@ L21:
 	CEQ
 	BT	STANDARD.ne_raise_
 	MODI
+	DUP
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS._BYTE.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS._BYTE.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SD
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	LI	1
@@ -549,9 +1664,9 @@ excep:
 endPRO
 end if
 
-if defined W16_L24_
-PRO	W16_L24
- hexa_show 'W16_L24 ', $
+if defined W16_L120_
+PRO	W16_L120
+ hexa_show 'W16_L120 ', $
 PRMS
 	PRM V_ofs
 endPRMS
@@ -559,7 +1674,7 @@ ELB 2
 
 begin:
 	LD  2,	-V_ofs
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LD  2,	-V_ofs
 	LI	256
 	DUP
@@ -575,7 +1690,7 @@ begin:
 	LI	2147483647
 	CGT
 	BT	STANDARD.ne_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz
@@ -583,9 +1698,9 @@ excep:
 endPRO
 end if
 
-if defined D32_L27_
-PRO	D32_L27
- hexa_show 'D32_L27 ', $
+if defined D32_L123_
+PRO	D32_L123
+ hexa_show 'D32_L123 ', $
 PRMS
 	PRM V_ofs
 endPRMS
@@ -598,16 +1713,16 @@ VAR U_disp, D
  hexa_show ' disp ', U_disp
 
 begin:
-VAR	IL31_disp, D
+VAR	IL127_disp, D
 	LI	1
-	SD  2,	IL31_disp
-VAR	LMT_IL31_disp, D
+	SD  2,	IL127_disp
+VAR	LMT_IL127_disp, D
 	LI	4
-	SD  2,	LMT_IL31_disp
-	LD  2,	IL31_disp
-	LD  2,	LMT_IL31_disp
+	SD  2,	LMT_IL127_disp
+	LD  2,	IL127_disp
+	LD  2,	LMT_IL127_disp
 	CGT
-	BT	L30
+	BT	L126
 LOOP__1:
 	LD 2,	U_disp
 	LI	256
@@ -616,7 +1731,7 @@ LOOP__1:
 	CEQ
 	BT	STANDARD.ne_raise_
 	MODI
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LD 2,	U_disp
 	LD 2,	U_disp
 	LI	256
@@ -649,15 +1764,15 @@ LOOP__1:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  2,	U_disp
-	LD  2,	IL31_disp
-	LD  2,	LMT_IL31_disp
+	LD  2,	IL127_disp
+	LD  2,	LMT_IL127_disp
 	CEQ
-	BT	L30
-	LD  2,	IL31_disp
+	BT	L126
+	LD  2,	IL127_disp
 	INC
-	SD  2,	IL31_disp
+	SD  2,	IL127_disp
 	BRA	LOOP__1
-L30:
+L126:
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz
@@ -665,9 +1780,9 @@ excep:
 endPRO
 end if
 
-if defined Q64_L32_
-PRO	Q64_L32
- hexa_show 'Q64_L32 ', $
+if defined Q64_L128_
+PRO	Q64_L128
+ hexa_show 'Q64_L128 ', $
 PRMS
 	PRM V_ofs
 endPRMS
@@ -680,16 +1795,16 @@ VAR U_disp, Q
  hexa_show ' disp ', U_disp
 
 begin:
-VAR	IL36_disp, D
+VAR	IL132_disp, D
 	LI	1
-	SD  2,	IL36_disp
-VAR	LMT_IL36_disp, D
+	SD  2,	IL132_disp
+VAR	LMT_IL132_disp, D
 	LI	8
-	SD  2,	LMT_IL36_disp
-	LD  2,	IL36_disp
-	LD  2,	LMT_IL36_disp
+	SD  2,	LMT_IL132_disp
+	LD  2,	IL132_disp
+	LD  2,	LMT_IL132_disp
 	CGT
-	BT	L35
+	BT	L131
 LOOP__2:
 	LQ 2,	U_disp
 	LI	256
@@ -698,7 +1813,7 @@ LOOP__2:
 	CEQ
 	BT	STANDARD.ne_raise_
 	MODI
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LQ 2,	U_disp
 	LQ 2,	U_disp
 	LI	256
@@ -715,15 +1830,15 @@ LOOP__2:
 	BT	STANDARD.ne_raise_
 	DIV
 	SQ  2,	U_disp
-	LD  2,	IL36_disp
-	LD  2,	LMT_IL36_disp
+	LD  2,	IL132_disp
+	LD  2,	LMT_IL132_disp
 	CEQ
-	BT	L35
-	LD  2,	IL36_disp
+	BT	L131
+	LD  2,	IL132_disp
 	INC
-	SD  2,	IL36_disp
+	SD  2,	IL132_disp
 	BRA	LOOP__2
-L35:
+L131:
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz
@@ -731,9 +1846,9 @@ excep:
 endPRO
 end if
 
-if defined DOUBLE_BITS_L37_
-PRO	DOUBLE_BITS_L37
- hexa_show 'DOUBLE_BITS_L37 ', $
+if defined DOUBLE_BITS_L133_
+PRO	DOUBLE_BITS_L133
+ hexa_show 'DOUBLE_BITS_L133 ', $
 PRMS
 	PRM V_ofs
 	PRM result__ofs
@@ -773,31 +1888,31 @@ begin:
 	LQ 2,	A_disp
 	LIF	0.0
 	FCEQ
-	BF	L41
+	BF	L137
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L40
-L41:
-L40:
+	BRA	L136
+L137:
+L136:
 
 	LQ 2,	A_disp
 	LIF	0.0
 	FCLT
-	BF	L43
+	BF	L139
 	LI	1
 	SB  2,	SGN_disp
 	LQ 2,	A_disp
 	FNEG
 	SQ  2,	A_disp
-	BRA	L42
-L43:
-L42:
+	BRA	L138
+L139:
+L138:
 LOOP__3:
 	LQ 2,	A_disp
 	LIF	2.0
 	FCGE
-	BF	L44
+	BF	L140
 	LQ 2,	A_disp
 	LIF	2.0
 	FDIV
@@ -815,12 +1930,12 @@ LOOP__3:
 	BT	STANDARD.ne_raise_
 	SD  2,	EXP_disp
 	BRA	LOOP__3
-L44:
+L140:
 LOOP__4:
 	LQ 2,	A_disp
 	LIF	1.0
 	FCLT
-	BF	L45
+	BF	L141
 	LQ 2,	A_disp
 	LIF	2.0
 	FMUL
@@ -838,7 +1953,7 @@ LOOP__4:
 	BT	STANDARD.ne_raise_
 	SD  2,	EXP_disp
 	BRA	LOOP__4
-L45:
+L141:
 
 	LD 2,	EXP_disp
 	LI	1023
@@ -854,7 +1969,7 @@ L45:
 	LI	1
 	CLT
 	DUP
-	BT	L48
+	BT	L144
 	DROP
 	LD 2,	EXP_disp
 	LI	1023
@@ -869,28 +1984,28 @@ L45:
 	BT	STANDARD.ne_raise_
 	LI	2046
 	CGT
-L48:
-	BF	L47
-STR STR_L49, "flottant hors du corpus (denormal ou infini)"
-	LCA	STR_L49.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L46
-L47:
-L46:
+L144:
+	BF	L143
+STR STR_L145, "flottant hors du corpus (denormal ou infini)"
+	LCA	STR_L145.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L142
+L143:
+L142:
 	LQ 2,	A_disp
 	LIF	1.0
 	FSUB
 	SQ  2,	A_disp
-VAR	IL51_disp, D
+VAR	IL147_disp, D
 	LI	1
-	SD  2,	IL51_disp
-VAR	LMT_IL51_disp, D
+	SD  2,	IL147_disp
+VAR	LMT_IL147_disp, D
 	LI	52
-	SD  2,	LMT_IL51_disp
-	LD  2,	IL51_disp
-	LD  2,	LMT_IL51_disp
+	SD  2,	LMT_IL147_disp
+	LD  2,	IL147_disp
+	LD  2,	LMT_IL147_disp
 	CGT
-	BT	L50
+	BT	L146
 LOOP__5:
 	LQ 2,	A_disp
 	LIF	2.0
@@ -904,7 +2019,7 @@ LOOP__5:
 	LQ 2,	A_disp
 	LIF	1.0
 	FCGE
-	BF	L53
+	BF	L149
 	LQ 2,	M_disp
 	LI	1
 	ADD
@@ -913,18 +2028,18 @@ LOOP__5:
 	LIF	1.0
 	FSUB
 	SQ  2,	A_disp
-	BRA	L52
-L53:
-L52:
-	LD  2,	IL51_disp
-	LD  2,	LMT_IL51_disp
+	BRA	L148
+L149:
+L148:
+	LD  2,	IL147_disp
+	LD  2,	LMT_IL147_disp
 	CEQ
-	BT	L50
-	LD  2,	IL51_disp
+	BT	L146
+	LD  2,	IL147_disp
 	INC
-	SD  2,	IL51_disp
+	SD  2,	IL147_disp
 	BRA	LOOP__5
-L50:
+L146:
 	LQ 2,	M_disp
 	LD 2,	EXP_disp
 	LI	1023
@@ -946,7 +2061,7 @@ L50:
 	SQ  2,	R_disp
 
 	ULB 2,	SGN_disp
-	BF	L55
+	BF	L151
 	LQ 2,	R_disp
 	LI	2
 	LI	62
@@ -959,9 +2074,9 @@ L50:
 	SHL
 	SUB
 	SQ  2,	R_disp
-	BRA	L54
-L55:
-L54:
+	BRA	L150
+L151:
+L150:
 	LQ 2,	R_disp
 	SQ  2,	-result__ofs
 	BRA ret_lbl
@@ -972,9 +2087,9 @@ excep:
 endPRO
 end if
 
-if defined Q64F_L56_
-PRO	Q64F_L56
- hexa_show 'Q64F_L56 ', $
+if defined Q64F_L152_
+PRO	Q64F_L152
+ hexa_show 'Q64F_L152 ', $
 PRMS
 	PRM V_ofs
 endPRMS
@@ -983,8 +2098,8 @@ ELB 2
 begin:
 	LI	0
 	LQ  2,	-V_ofs
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DOUBLE_BITS_L37
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DOUBLE_BITS_L133
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz
@@ -992,9 +2107,9 @@ excep:
 endPRO
 end if
 
-if defined OPV_L59_
-PRO	OPV_L59
- hexa_show 'OPV_L59 ', $
+if defined OPV_L155_
+PRO	OPV_L155
+ hexa_show 'OPV_L155 ', $
 PRMS
 	PRM E_ofs
 	PRM I_ofs
@@ -1019,7 +2134,7 @@ begin:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L47
 	CGT
 	DUP
-	BT	L64
+	BT	L160
 	DROP
 	LI	0
 	LD  2,	-I_ofs
@@ -1043,13 +2158,13 @@ begin:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 0
 	CEQ
-L64:
-	BF	L63
+L160:
+	BF	L159
 	LQ  2,	-DEF_ofs
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L62
-L63:
+	BRA	L158
+L159:
 	LI	0
 	LD  2,	-I_ofs
 	DUP
@@ -1072,7 +2187,7 @@ L63:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 1
 	CEQ
-	BF	L65
+	BF	L161
 	LI	0
 	LD  2,	-I_ofs
 	DUP
@@ -1095,8 +2210,8 @@ L63:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L50
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L62
-L65:
+	BRA	L158
+L161:
 	LI	0
 	LD  2,	-I_ofs
 	DUP
@@ -1119,7 +2234,7 @@ L65:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 3
 	CEQ
-	BF	L66
+	BF	L162
 	LI	0
 	LI	0
 VAR	ANON_212_50_disp, Q
@@ -1174,8 +2289,8 @@ VAR	ANON_212_61__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,VALUE_OF_L19
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L62
-L66:
+	BRA	L158
+L162:
 	LI	0
 	LD  2,	-I_ofs
 	DUP
@@ -1198,7 +2313,7 @@ L66:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 4
 	CEQ
-	BF	L67
+	BF	L163
 	LI	0
 VAR	ANON_214_25_disp, Q
 VAR	ANON_214_25__u,    Q
@@ -1231,12 +2346,12 @@ VAR	ANON_214_25__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,EVAL_L5
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L62
-L67:
-L62:
-STR STR_L68, "operande de forme inattendue"
-	LCA	STR_L68.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
+	BRA	L158
+L163:
+L158:
+STR STR_L164, "operande de forme inattendue"
+	LCA	STR_L164.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
@@ -1247,9 +2362,9 @@ excep:
 endPRO
 end if
 
-if defined STRB_LEN_L69_
-PRO	STRB_LEN_L69
- hexa_show 'STRB_LEN_L69 ', $
+if defined STRB_LEN_L165_
+PRO	STRB_LEN_L165
+ hexa_show 'STRB_LEN_L165 ', $
 PRMS
 	PRM S_ofs
 	PRM result__ofs
@@ -1268,13 +2383,13 @@ begin:
 	LID	, 0, STANDARD.TARGET_CODE_L1.LEX._SLICE.F
 	CLT
 	OU
-	BF	L73
+	BF	L169
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L72
-L73:
-L72:
+	BRA	L168
+L169:
+L168:
 	LA 2, -S_ofs
 	LID	, 0, STANDARD.TARGET_CODE_L1.LEX._SLICE.L
 	LA 2, -S_ofs
@@ -1307,9 +2422,9 @@ excep:
 endPRO
 end if
 
-if defined DB_LEN_L74_
-PRO	DB_LEN_L74
- hexa_show 'DB_LEN_L74 ', $
+if defined DB_LEN_L170_
+PRO	DB_LEN_L170
+ hexa_show 'DB_LEN_L170 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
@@ -1337,17 +2452,17 @@ begin:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L47
 	LI	1
 	CLT
-	BF	L78
-STR STR_L79, "db sans contenu"
-	LCA	STR_L79.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L77
-L78:
-L77:
-VAR	IL81_disp, D
+	BF	L174
+STR STR_L175, "db sans contenu"
+	LCA	STR_L175.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L173
+L174:
+L173:
+VAR	IL177_disp, D
 	LI	1
-	SD  2,	IL81_disp
-VAR	LMT_IL81_disp, D
+	SD  2,	IL177_disp
+VAR	LMT_IL177_disp, D
 	LI	0
 	ULD  2,	-E_ofs
 	DUP
@@ -1359,15 +2474,15 @@ VAR	LMT_IL81_disp, D
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L47
-	SD  2,	LMT_IL81_disp
-	LD  2,	IL81_disp
-	LD  2,	LMT_IL81_disp
+	SD  2,	LMT_IL177_disp
+	LD  2,	IL177_disp
+	LD  2,	LMT_IL177_disp
 	CGT
-	BT	L80
+	BT	L176
 LOOP__6:
 
 	LI	0
-	LD  2,	IL81_disp
+	LD  2,	IL177_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -1388,7 +2503,7 @@ LOOP__6:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 5
 	CEQ
-	BF	L83
+	BF	L179
 	LQ 2,	N_disp
 	LI	0
 VAR	ANON_254_28_disp, Q
@@ -1400,7 +2515,7 @@ VAR	ANON_254_28__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  2, ANON_254_28__u
 	LVA 2, ANON_254_28_disp
 
-	LD  2,	IL81_disp
+	LD  2,	IL177_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -1419,13 +2534,13 @@ VAR	ANON_254_28__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L49
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,STRB_LEN_L69
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,STRB_LEN_L165
 	ADD
 	SQ  2,	N_disp
-	BRA	L82
-L83:
+	BRA	L178
+L179:
 	LI	0
-	LD  2,	IL81_disp
+	LD  2,	IL177_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -1446,10 +2561,10 @@ L83:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 1
 	CEQ
-	BF	L84
+	BF	L180
 
 	LI	0
-	LD  2,	IL81_disp
+	LD  2,	IL177_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -1471,10 +2586,10 @@ L83:
 	LI	0
 	CLT
 	DUP
-	BT	L87
+	BT	L183
 	DROP
 	LI	0
-	LD  2,	IL81_disp
+	LD  2,	IL177_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -1495,33 +2610,33 @@ L83:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L50
 	LI	255
 	CGT
-L87:
-	BF	L86
-STR STR_L88, "octet de db hors 0..255"
-	LCA	STR_L88.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L85
-L86:
-L85:
+L183:
+	BF	L182
+STR STR_L184, "octet de db hors 0..255"
+	LCA	STR_L184.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L181
+L182:
+L181:
 	LQ 2,	N_disp
 	LI	1
 	ADD
 	SQ  2,	N_disp
-	BRA	L82
-L84:
-STR STR_L89, "contenu de db inattendu (chaine ou octet)"
-	LCA	STR_L89.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-L82:
-	LD  2,	IL81_disp
-	LD  2,	LMT_IL81_disp
+	BRA	L178
+L180:
+STR STR_L185, "contenu de db inattendu (chaine ou octet)"
+	LCA	STR_L185.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+L178:
+	LD  2,	IL177_disp
+	LD  2,	LMT_IL177_disp
 	CEQ
-	BT	L80
-	LD  2,	IL81_disp
+	BT	L176
+	LD  2,	IL177_disp
 	INC
-	SD  2,	IL81_disp
+	SD  2,	IL177_disp
 	BRA	LOOP__6
-L80:
+L176:
 	LQ 2,	N_disp
 	SQ  2,	-result__ofs
 	BRA ret_lbl
@@ -1532,9 +2647,9 @@ excep:
 endPRO
 end if
 
-if defined ELAB_TARGET_L90_
-PRO	ELAB_TARGET_L90
- hexa_show 'ELAB_TARGET_L90 ', $
+if defined ELAB_TARGET_L186_
+PRO	ELAB_TARGET_L186
+ hexa_show 'ELAB_TARGET_L186 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
@@ -1661,7 +2776,7 @@ begin:
 	LI	2
 	CLT
 	DUP
-	BT	L96
+	BT	L192
 	DROP
 	LI	0
 	LI	1
@@ -1685,9 +2800,9 @@ begin:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 3
 	CNE
-L96:
+L192:
 	DUP
-	BT	L95
+	BT	L191
 	DROP
 	LI	0
 	LI	2
@@ -1711,63 +2826,63 @@ L96:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 3
 	CNE
-L95:
-	BF	L94
-STR STR_L97, "CALL/LSPA : prefixe, sous-nom attendus"
-	LCA	STR_L97.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L93
-L94:
-L93:
+L191:
+	BF	L190
+STR STR_L193, "CALL/LSPA : prefixe, sous-nom attendus"
+	LCA	STR_L193.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L189
+L190:
+L189:
 	LI	0
 	LI	0
-VAR	ANON_288_48_L98_G_data, Q
-VAR	ANON_288_48_L98_G_info, Q
-VAR	ANON_288_56_L98_D_data, Q
-VAR	ANON_288_56_L98_D_info, Q
-VAR	ANON_288_48_L98_G_len,  Q
-VAR	ANON_288_56_L98_D_len,  Q
-VAR	ANON_288_48_L98_R_disp, Q
-VAR	ANON_288_48_L98_R__u,   Q
-namespace ANON_288_48_L98_R_info
+VAR	ANON_288_48_L194_G_data, Q
+VAR	ANON_288_48_L194_G_info, Q
+VAR	ANON_288_56_L194_D_data, Q
+VAR	ANON_288_56_L194_D_info, Q
+VAR	ANON_288_48_L194_G_len,  Q
+VAR	ANON_288_56_L194_D_len,  Q
+VAR	ANON_288_48_L194_R_disp, Q
+VAR	ANON_288_48_L194_R__u,   Q
+namespace ANON_288_48_L194_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-VAR	ANON_288_48_L99_G_data, Q
-VAR	ANON_288_48_L99_G_info, Q
-VAR	ANON_288_52_L99_D_data, Q
-VAR	ANON_288_52_L99_D_info, Q
-VAR	ANON_288_48_L99_G_len,  Q
-VAR	ANON_288_52_L99_D_len,  Q
-VAR	ANON_288_48_L99_R_disp, Q
-VAR	ANON_288_48_L99_R__u,   Q
-namespace ANON_288_48_L99_R_info
+VAR	ANON_288_48_L195_G_data, Q
+VAR	ANON_288_48_L195_G_info, Q
+VAR	ANON_288_52_L195_D_data, Q
+VAR	ANON_288_52_L195_D_info, Q
+VAR	ANON_288_48_L195_G_len,  Q
+VAR	ANON_288_52_L195_D_len,  Q
+VAR	ANON_288_48_L195_R_disp, Q
+VAR	ANON_288_48_L195_R__u,   Q
+namespace ANON_288_48_L195_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
 	LVA 2,	P_disp
-	SA  2, ANON_288_48_L99_G_data
+	SA  2, ANON_288_48_L195_G_data
 	LVA 2,	S_disp
-	SA  2, ANON_288_52_L99_D_data
-	LVA 2, ANON_288_48_L99_R_info.SIZ__
-	SA  2, ANON_288_48_L99_R__u
-	LVA 2, ANON_288_48_L99_R_disp
-	LA  2, ANON_288_52_L99_D_data
-	LA  2, ANON_288_48_L99_G_data
+	SA  2, ANON_288_52_L195_D_data
+	LVA 2, ANON_288_48_L195_R_info.SIZ__
+	SA  2, ANON_288_48_L195_R__u
+	LVA 2, ANON_288_48_L195_R_disp
+	LA  2, ANON_288_52_L195_D_data
+	LA  2, ANON_288_48_L195_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  2, ANON_288_48_L98_G_data
-STR ANON_288_56_L98_D, ".elab"
-	LCA	ANON_288_56_L98_D.data_ptr
-	SA  2, ANON_288_56_L98_D_data
-	LVA 2, ANON_288_48_L98_R_info.SIZ__
-	SA  2, ANON_288_48_L98_R__u
-	LVA 2, ANON_288_48_L98_R_disp
-	LA  2, ANON_288_56_L98_D_data
-	LA  2, ANON_288_48_L98_G_data
+	SA  2, ANON_288_48_L194_G_data
+STR ANON_288_56_L194_D, ".elab"
+	LCA	ANON_288_56_L194_D.data_ptr
+	SA  2, ANON_288_56_L194_D_data
+	LVA 2, ANON_288_48_L194_R_info.SIZ__
+	SA  2, ANON_288_48_L194_R__u
+	LVA 2, ANON_288_48_L194_R_disp
+	LA  2, ANON_288_56_L194_D_data
+	LA  2, ANON_288_48_L194_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -1788,19 +2903,19 @@ excep:
 endPRO
 end if
 
-if defined EMIT_DB_L100_
-PRO	EMIT_DB_L100
- hexa_show 'EMIT_DB_L100 ', $
+if defined EMIT_DB_L196_
+PRO	EMIT_DB_L196
+ hexa_show 'EMIT_DB_L196 ', $
 PRMS
 	PRM E_ofs
 endPRMS
 ELB 2
 
 begin:
-VAR	KL104_disp, D
+VAR	KL200_disp, D
 	LI	1
-	SD  2,	KL104_disp
-VAR	LMT_KL104_disp, D
+	SD  2,	KL200_disp
+VAR	LMT_KL200_disp, D
 	LI	0
 	ULD  2,	-E_ofs
 	DUP
@@ -1812,15 +2927,15 @@ VAR	LMT_KL104_disp, D
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L47
-	SD  2,	LMT_KL104_disp
-	LD  2,	KL104_disp
-	LD  2,	LMT_KL104_disp
+	SD  2,	LMT_KL200_disp
+	LD  2,	KL200_disp
+	LD  2,	LMT_KL200_disp
 	CGT
-	BT	L103
+	BT	L199
 LOOP__7:
 
 	LI	0
-	LD  2,	KL104_disp
+	LD  2,	KL200_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -1841,7 +2956,7 @@ LOOP__7:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 5
 	CEQ
-	BF	L106
+	BF	L202
 namespace	BLOCK__8
 ELB 3
  hexa_show 'var elab T ', $
@@ -1869,7 +2984,7 @@ VAR	ANON_303_37__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  3, ANON_303_37__u
 	LVA 3, ANON_303_37_disp
 
-	LD  2,	KL104_disp
+	LD  2,	KL200_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -1898,51 +3013,51 @@ VAR	ANON_303_37__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
  hexa_show ' disp ', T_disp
 
 begin:
-VAR	IL110_disp, D
-	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L100.BLOCK__8.T__u, STANDARD._STRING.FST_1
-	SD  3,	IL110_disp
-VAR	LMT_IL110_disp, D
-	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L100.BLOCK__8.T__u, STANDARD._STRING.LST_1
-	SD  3,	LMT_IL110_disp
-	LD  3,	IL110_disp
-	LD  3,	LMT_IL110_disp
+VAR	IL206_disp, D
+	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L196.BLOCK__8.T__u, STANDARD._STRING.FST_1
+	SD  3,	IL206_disp
+VAR	LMT_IL206_disp, D
+	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L196.BLOCK__8.T__u, STANDARD._STRING.LST_1
+	SD  3,	LMT_IL206_disp
+	LD  3,	IL206_disp
+	LD  3,	LMT_IL206_disp
 	CGT
-	BT	L109
+	BT	L205
 LOOP__9:
-	LA	 3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L100.BLOCK__8.T_disp
-	LD 3,	IL110_disp
+	LA	 3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L196.BLOCK__8.T_disp
+	LD 3,	IL206_disp
 	DUP
-	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L100.BLOCK__8.T__u, STANDARD._STRING.FST_1
+	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L196.BLOCK__8.T__u, STANDARD._STRING.FST_1
 	CLT
 	BT	STANDARD.ce_raise_
 	DUP
-	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L100.BLOCK__8.T__u, STANDARD._STRING.LST_1
+	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L196.BLOCK__8.T__u, STANDARD._STRING.LST_1
 	CGT
 	BT	STANDARD.ce_raise_
-	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L100.BLOCK__8.T__u, STANDARD._STRING.FST_1
+	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L196.BLOCK__8.T__u, STANDARD._STRING.FST_1
 	SUB
-	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L100.BLOCK__8.T__u, STANDARD._STRING.COMP_SIZ
+	LID	3, STANDARD.TARGET_CODE_L1.EMITS.EMIT_DB_L196.BLOCK__8.T__u, STANDARD._STRING.COMP_SIZ
 	LI	3
 	SAR
 	MUL
 	ADD
 	ULB
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
-	LD  3,	IL110_disp
-	LD  3,	LMT_IL110_disp
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
+	LD  3,	IL206_disp
+	LD  3,	LMT_IL206_disp
 	CEQ
-	BT	L109
-	LD  3,	IL110_disp
+	BT	L205
+	LD  3,	IL206_disp
 	INC
-	SD  3,	IL110_disp
+	SD  3,	IL206_disp
 	BRA	LOOP__9
-L109:
+L205:
 	UNLINKR 3
 endPRO
-	BRA	L105
-L106:
+	BRA	L201
+L202:
 	LI	0
-	LD  2,	KL104_disp
+	LD  2,	KL200_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -1961,17 +3076,17 @@ L106:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L50
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
-L105:
-	LD  2,	KL104_disp
-	LD  2,	LMT_KL104_disp
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
+L201:
+	LD  2,	KL200_disp
+	LD  2,	LMT_KL200_disp
 	CEQ
-	BT	L103
-	LD  2,	KL104_disp
+	BT	L199
+	LD  2,	KL200_disp
 	INC
-	SD  2,	KL104_disp
+	SD  2,	KL200_disp
 	BRA	LOOP__7
-L103:
+L199:
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz
@@ -2035,7 +3150,7 @@ VAR TRAITS__dat, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.size
 
 
 
-; EXC_LBL	L115
+; EXC_LBL	L211
 end namespace
 include 'TARGET_CODE-EMITS-X86_64_TARGET.FINC'
 display 'including sub unit TARGET_CODE-EMITS-X86_64_TARGET.FINC', 10
@@ -2096,7 +3211,7 @@ VAR TRAITS__dat, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.size
 
 
 
-; EXC_LBL	L120
+; EXC_LBL	L216
 end namespace
 include 'TARGET_CODE-EMITS-ARM64_TARGET.FINC'
 display 'including sub unit TARGET_CODE-EMITS-ARM64_TARGET.FINC', 10
@@ -2157,14 +3272,14 @@ VAR TRAITS__dat, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.size
 
 
 
-; EXC_LBL	L125
+; EXC_LBL	L221
 end namespace
 include 'TARGET_CODE-EMITS-RISCV64_TARGET.FINC'
 display 'including sub unit TARGET_CODE-EMITS-RISCV64_TARGET.FINC', 10
 
-if defined TRAITS_L126_
-PRO	TRAITS_L126
- hexa_show 'TRAITS_L126 ', $
+if defined TRAITS_L222_
+PRO	TRAITS_L222
+ hexa_show 'TRAITS_L222 ', $
 PRMS
 	PRM result__ofs
 endPRMS
@@ -2175,18 +3290,18 @@ begin:
 	DUP
 	LI	0
 	CEQ
-	BT	L130
+	BT	L226
 	DUP
 	LI	1
 	CEQ
-	BT	L131
+	BT	L227
 	DUP
 	LI	2
 	CEQ
-	BT	L132
+	BT	L228
 	DROP
-	BRA	L129
-L130:
+	BRA	L225
+L226:
 	DROP
 	LA   2,	-result__ofs
 	LA  ,  0
@@ -2194,8 +3309,8 @@ L130:
 	LA 1, STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET.TRAITS_disp
 	BLKMOV
 	BRA ret_lbl
-	BRA	L129
-L131:
+	BRA	L225
+L227:
 	DROP
 	LA   2,	-result__ofs
 	LA  ,  0
@@ -2203,8 +3318,8 @@ L131:
 	LA 1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.TRAITS_disp
 	BLKMOV
 	BRA ret_lbl
-	BRA	L129
-L132:
+	BRA	L225
+L228:
 	DROP
 	LA   2,	-result__ofs
 	LA  ,  0
@@ -2212,8 +3327,8 @@ L132:
 	LA 1, STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET.TRAITS_disp
 	BLKMOV
 	BRA ret_lbl
-	BRA	L129
-L129:
+	BRA	L225
+L225:
 ret_lbl:
 	UNLINKR 2
 	RTD
@@ -2221,9 +3336,9 @@ excep:
 endPRO
 end if
 
-if defined PROLOGUE_L133_
-PRO	PROLOGUE_L133
- hexa_show 'PROLOGUE_L133 ', $
+if defined PROLOGUE_L229_
+PRO	PROLOGUE_L229
+ hexa_show 'PROLOGUE_L229 ', $
 ELB 2
 
 begin:
@@ -2231,30 +3346,30 @@ begin:
 	DUP
 	LI	0
 	CEQ
-	BT	L137
+	BT	L233
 	DUP
 	LI	1
 	CEQ
-	BT	L138
+	BT	L234
 	DUP
 	LI	2
 	CEQ
-	BT	L139
+	BT	L235
 	DROP
-	BRA	L136
-L137:
+	BRA	L232
+L233:
 	DROP
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET. ,PROLOGUE_L114
-	BRA	L136
-L138:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET. ,PROLOGUE_L210
+	BRA	L232
+L234:
 	DROP
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,PROLOGUE_L119
-	BRA	L136
-L139:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,PROLOGUE_L215
+	BRA	L232
+L235:
 	DROP
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET. ,PROLOGUE_L124
-	BRA	L136
-L136:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET. ,PROLOGUE_L220
+	BRA	L232
+L232:
 ret_lbl:
 	UNLINKR 2
 	RTD
@@ -2262,9 +3377,9 @@ excep:
 endPRO
 end if
 
-if defined SIZE_OF_L140_
-PRO	SIZE_OF_L140
- hexa_show 'SIZE_OF_L140 ', $
+if defined SIZE_OF_L236_
+PRO	SIZE_OF_L236
+ hexa_show 'SIZE_OF_L236 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
@@ -2329,57 +3444,57 @@ begin:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,KIND_OF_L43
 	LI	 0
 	CNE
-	BF	L144
+	BF	L240
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L143
-L144:
-L143:
+	BRA	L239
+L240:
+L239:
 
-VAR	ANON_431_9_L147_G_data, Q
-VAR	ANON_431_9_L147_G_info, Q
-VAR	ANON_431_9_L147_G_len,  Q
+VAR	ANON_431_9_L243_G_data, Q
+VAR	ANON_431_9_L243_G_info, Q
+VAR	ANON_431_9_L243_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_431_9_L147_G_data
+	SA  2, ANON_431_9_L243_G_data
 	LA  ,  8
-	SA  2, ANON_431_9_L147_G_info
-	LID 2, ANON_431_9_L147_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_431_9_L147_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_431_9_L243_G_info
+	LID 2, ANON_431_9_L243_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_431_9_L243_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_431_9_L147_G_len
-VAR	ANON_431_13_L147_D_data, Q
-VAR	ANON_431_13_L147_D_info, Q
-VAR	ANON_431_13_L147_D_len,  Q
-STR ANON_431_13_L147_D, "db"
-	LCA	ANON_431_13_L147_D.data_ptr
+	SA  2, ANON_431_9_L243_G_len
+VAR	ANON_431_13_L243_D_data, Q
+VAR	ANON_431_13_L243_D_info, Q
+VAR	ANON_431_13_L243_D_len,  Q
+STR ANON_431_13_L243_D, "db"
+	LCA	ANON_431_13_L243_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_431_13_L147_D_data
+	SA  2, ANON_431_13_L243_D_data
 	LA  ,  8
-	SA  2, ANON_431_13_L147_D_info
-	LID 2, ANON_431_13_L147_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_431_13_L147_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_431_13_L243_D_info
+	LID 2, ANON_431_13_L243_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_431_13_L243_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_431_13_L147_D_len
-	LA  2, ANON_431_9_L147_G_len
-	LA  2, ANON_431_13_L147_D_len
+	SA  2, ANON_431_13_L243_D_len
+	LA  2, ANON_431_9_L243_G_len
+	LA  2, ANON_431_13_L243_D_len
 	CEQ
 	DUP
-	BF	L148
+	BF	L244
 	DROP
-	LA  2, ANON_431_9_L147_G_data
-	LA  2, ANON_431_9_L147_G_len
-	LA  2, ANON_431_13_L147_D_data
+	LA  2, ANON_431_9_L243_G_data
+	LA  2, ANON_431_9_L243_G_len
+	LA  2, ANON_431_13_L243_D_data
 	BLKCMP
-L148:
-	BF	L146
+L244:
+	BF	L242
 	LI	0
 	ULD  2,	-E_ofs
 	DUP
@@ -2390,568 +3505,568 @@ L148:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DB_LEN_L74
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DB_LEN_L170
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L145
-L146:
-VAR	ANON_432_12_L151_G_data, Q
-VAR	ANON_432_12_L151_G_info, Q
-VAR	ANON_432_12_L151_G_len,  Q
+	BRA	L241
+L242:
+VAR	ANON_432_12_L247_G_data, Q
+VAR	ANON_432_12_L247_G_info, Q
+VAR	ANON_432_12_L247_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_432_12_L151_G_data
+	SA  2, ANON_432_12_L247_G_data
 	LA  ,  8
-	SA  2, ANON_432_12_L151_G_info
-	LID 2, ANON_432_12_L151_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_432_12_L151_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_432_12_L247_G_info
+	LID 2, ANON_432_12_L247_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_432_12_L247_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_432_12_L151_G_len
-VAR	ANON_432_16_L151_D_data, Q
-VAR	ANON_432_16_L151_D_info, Q
-VAR	ANON_432_16_L151_D_len,  Q
-STR ANON_432_16_L151_D, "rd"
-	LCA	ANON_432_16_L151_D.data_ptr
+	SA  2, ANON_432_12_L247_G_len
+VAR	ANON_432_16_L247_D_data, Q
+VAR	ANON_432_16_L247_D_info, Q
+VAR	ANON_432_16_L247_D_len,  Q
+STR ANON_432_16_L247_D, "rd"
+	LCA	ANON_432_16_L247_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_432_16_L151_D_data
+	SA  2, ANON_432_16_L247_D_data
 	LA  ,  8
-	SA  2, ANON_432_16_L151_D_info
-	LID 2, ANON_432_16_L151_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_432_16_L151_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_432_16_L247_D_info
+	LID 2, ANON_432_16_L247_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_432_16_L247_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_432_16_L151_D_len
-	LA  2, ANON_432_12_L151_G_len
-	LA  2, ANON_432_16_L151_D_len
+	SA  2, ANON_432_16_L247_D_len
+	LA  2, ANON_432_12_L247_G_len
+	LA  2, ANON_432_16_L247_D_len
 	CEQ
 	DUP
-	BF	L152
+	BF	L248
 	DROP
-	LA  2, ANON_432_12_L151_G_data
-	LA  2, ANON_432_12_L151_G_len
-	LA  2, ANON_432_16_L151_D_data
+	LA  2, ANON_432_12_L247_G_data
+	LA  2, ANON_432_12_L247_G_len
+	LA  2, ANON_432_16_L247_D_data
 	BLKCMP
-L152:
+L248:
 	DUP
-	BT	L150
+	BT	L246
 	DROP
-VAR	ANON_432_31_L153_G_data, Q
-VAR	ANON_432_31_L153_G_info, Q
-VAR	ANON_432_31_L153_G_len,  Q
+VAR	ANON_432_31_L249_G_data, Q
+VAR	ANON_432_31_L249_G_info, Q
+VAR	ANON_432_31_L249_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_432_31_L153_G_data
+	SA  2, ANON_432_31_L249_G_data
 	LA  ,  8
-	SA  2, ANON_432_31_L153_G_info
-	LID 2, ANON_432_31_L153_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_432_31_L153_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_432_31_L249_G_info
+	LID 2, ANON_432_31_L249_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_432_31_L249_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_432_31_L153_G_len
-VAR	ANON_432_35_L153_D_data, Q
-VAR	ANON_432_35_L153_D_info, Q
-VAR	ANON_432_35_L153_D_len,  Q
-STR ANON_432_35_L153_D, "rq"
-	LCA	ANON_432_35_L153_D.data_ptr
+	SA  2, ANON_432_31_L249_G_len
+VAR	ANON_432_35_L249_D_data, Q
+VAR	ANON_432_35_L249_D_info, Q
+VAR	ANON_432_35_L249_D_len,  Q
+STR ANON_432_35_L249_D, "rq"
+	LCA	ANON_432_35_L249_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_432_35_L153_D_data
+	SA  2, ANON_432_35_L249_D_data
 	LA  ,  8
-	SA  2, ANON_432_35_L153_D_info
-	LID 2, ANON_432_35_L153_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_432_35_L153_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_432_35_L249_D_info
+	LID 2, ANON_432_35_L249_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_432_35_L249_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_432_35_L153_D_len
-	LA  2, ANON_432_31_L153_G_len
-	LA  2, ANON_432_35_L153_D_len
+	SA  2, ANON_432_35_L249_D_len
+	LA  2, ANON_432_31_L249_G_len
+	LA  2, ANON_432_35_L249_D_len
 	CEQ
 	DUP
-	BF	L154
+	BF	L250
 	DROP
-	LA  2, ANON_432_31_L153_G_data
-	LA  2, ANON_432_31_L153_G_len
-	LA  2, ANON_432_35_L153_D_data
+	LA  2, ANON_432_31_L249_G_data
+	LA  2, ANON_432_31_L249_G_len
+	LA  2, ANON_432_35_L249_D_data
 	BLKCMP
-L154:
-L150:
-	BF	L149
+L250:
+L246:
+	BF	L245
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L145
-L149:
-VAR	ANON_433_12_L157_G_data, Q
-VAR	ANON_433_12_L157_G_info, Q
-VAR	ANON_433_12_L157_G_len,  Q
+	BRA	L241
+L245:
+VAR	ANON_433_12_L253_G_data, Q
+VAR	ANON_433_12_L253_G_info, Q
+VAR	ANON_433_12_L253_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_433_12_L157_G_data
+	SA  2, ANON_433_12_L253_G_data
 	LA  ,  8
-	SA  2, ANON_433_12_L157_G_info
-	LID 2, ANON_433_12_L157_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_433_12_L157_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_433_12_L253_G_info
+	LID 2, ANON_433_12_L253_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_433_12_L253_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_433_12_L157_G_len
-VAR	ANON_433_16_L157_D_data, Q
-VAR	ANON_433_16_L157_D_info, Q
-VAR	ANON_433_16_L157_D_len,  Q
-STR ANON_433_16_L157_D, "STR"
-	LCA	ANON_433_16_L157_D.data_ptr
+	SA  2, ANON_433_12_L253_G_len
+VAR	ANON_433_16_L253_D_data, Q
+VAR	ANON_433_16_L253_D_info, Q
+VAR	ANON_433_16_L253_D_len,  Q
+STR ANON_433_16_L253_D, "STR"
+	LCA	ANON_433_16_L253_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_433_16_L157_D_data
+	SA  2, ANON_433_16_L253_D_data
 	LA  ,  8
-	SA  2, ANON_433_16_L157_D_info
-	LID 2, ANON_433_16_L157_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_433_16_L157_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_433_16_L253_D_info
+	LID 2, ANON_433_16_L253_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_433_16_L253_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_433_16_L157_D_len
-	LA  2, ANON_433_12_L157_G_len
-	LA  2, ANON_433_16_L157_D_len
+	SA  2, ANON_433_16_L253_D_len
+	LA  2, ANON_433_12_L253_G_len
+	LA  2, ANON_433_16_L253_D_len
 	CEQ
 	DUP
-	BF	L158
+	BF	L254
 	DROP
-	LA  2, ANON_433_12_L157_G_data
-	LA  2, ANON_433_12_L157_G_len
-	LA  2, ANON_433_16_L157_D_data
+	LA  2, ANON_433_12_L253_G_data
+	LA  2, ANON_433_12_L253_G_len
+	LA  2, ANON_433_16_L253_D_data
 	BLKCMP
-L158:
+L254:
 	DUP
-	BT	L156
+	BT	L252
 	DROP
-VAR	ANON_433_32_L159_G_data, Q
-VAR	ANON_433_32_L159_G_info, Q
-VAR	ANON_433_32_L159_G_len,  Q
+VAR	ANON_433_32_L255_G_data, Q
+VAR	ANON_433_32_L255_G_info, Q
+VAR	ANON_433_32_L255_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_433_32_L159_G_data
+	SA  2, ANON_433_32_L255_G_data
 	LA  ,  8
-	SA  2, ANON_433_32_L159_G_info
-	LID 2, ANON_433_32_L159_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_433_32_L159_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_433_32_L255_G_info
+	LID 2, ANON_433_32_L255_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_433_32_L255_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_433_32_L159_G_len
-VAR	ANON_433_36_L159_D_data, Q
-VAR	ANON_433_36_L159_D_info, Q
-VAR	ANON_433_36_L159_D_len,  Q
-STR ANON_433_36_L159_D, "CST"
-	LCA	ANON_433_36_L159_D.data_ptr
+	SA  2, ANON_433_32_L255_G_len
+VAR	ANON_433_36_L255_D_data, Q
+VAR	ANON_433_36_L255_D_info, Q
+VAR	ANON_433_36_L255_D_len,  Q
+STR ANON_433_36_L255_D, "CST"
+	LCA	ANON_433_36_L255_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_433_36_L159_D_data
+	SA  2, ANON_433_36_L255_D_data
 	LA  ,  8
-	SA  2, ANON_433_36_L159_D_info
-	LID 2, ANON_433_36_L159_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_433_36_L159_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_433_36_L255_D_info
+	LID 2, ANON_433_36_L255_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_433_36_L255_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_433_36_L159_D_len
-	LA  2, ANON_433_32_L159_G_len
-	LA  2, ANON_433_36_L159_D_len
+	SA  2, ANON_433_36_L255_D_len
+	LA  2, ANON_433_32_L255_G_len
+	LA  2, ANON_433_36_L255_D_len
 	CEQ
 	DUP
-	BF	L160
+	BF	L256
 	DROP
-	LA  2, ANON_433_32_L159_G_data
-	LA  2, ANON_433_32_L159_G_len
-	LA  2, ANON_433_36_L159_D_data
+	LA  2, ANON_433_32_L255_G_data
+	LA  2, ANON_433_32_L255_G_len
+	LA  2, ANON_433_36_L255_D_data
 	BLKCMP
-L160:
-L156:
-	BF	L155
+L256:
+L252:
+	BF	L251
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L145
-L155:
-VAR	ANON_434_12_L164_G_data, Q
-VAR	ANON_434_12_L164_G_info, Q
-VAR	ANON_434_12_L164_G_len,  Q
+	BRA	L241
+L251:
+VAR	ANON_434_12_L260_G_data, Q
+VAR	ANON_434_12_L260_G_info, Q
+VAR	ANON_434_12_L260_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_434_12_L164_G_data
+	SA  2, ANON_434_12_L260_G_data
 	LA  ,  8
-	SA  2, ANON_434_12_L164_G_info
-	LID 2, ANON_434_12_L164_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_434_12_L164_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_434_12_L260_G_info
+	LID 2, ANON_434_12_L260_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_434_12_L260_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_434_12_L164_G_len
-VAR	ANON_434_16_L164_D_data, Q
-VAR	ANON_434_16_L164_D_info, Q
-VAR	ANON_434_16_L164_D_len,  Q
-STR ANON_434_16_L164_D, "USEINFO"
-	LCA	ANON_434_16_L164_D.data_ptr
+	SA  2, ANON_434_12_L260_G_len
+VAR	ANON_434_16_L260_D_data, Q
+VAR	ANON_434_16_L260_D_info, Q
+VAR	ANON_434_16_L260_D_len,  Q
+STR ANON_434_16_L260_D, "USEINFO"
+	LCA	ANON_434_16_L260_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_434_16_L164_D_data
+	SA  2, ANON_434_16_L260_D_data
 	LA  ,  8
-	SA  2, ANON_434_16_L164_D_info
-	LID 2, ANON_434_16_L164_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_434_16_L164_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_434_16_L260_D_info
+	LID 2, ANON_434_16_L260_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_434_16_L260_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_434_16_L164_D_len
-	LA  2, ANON_434_12_L164_G_len
-	LA  2, ANON_434_16_L164_D_len
+	SA  2, ANON_434_16_L260_D_len
+	LA  2, ANON_434_12_L260_G_len
+	LA  2, ANON_434_16_L260_D_len
 	CEQ
 	DUP
-	BF	L165
+	BF	L261
 	DROP
-	LA  2, ANON_434_12_L164_G_data
-	LA  2, ANON_434_12_L164_G_len
-	LA  2, ANON_434_16_L164_D_data
+	LA  2, ANON_434_12_L260_G_data
+	LA  2, ANON_434_12_L260_G_len
+	LA  2, ANON_434_16_L260_D_data
 	BLKCMP
-L165:
+L261:
 	DUP
-	BT	L163
+	BT	L259
 	DROP
-VAR	ANON_434_36_L166_G_data, Q
-VAR	ANON_434_36_L166_G_info, Q
-VAR	ANON_434_36_L166_G_len,  Q
+VAR	ANON_434_36_L262_G_data, Q
+VAR	ANON_434_36_L262_G_info, Q
+VAR	ANON_434_36_L262_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_434_36_L166_G_data
+	SA  2, ANON_434_36_L262_G_data
 	LA  ,  8
-	SA  2, ANON_434_36_L166_G_info
-	LID 2, ANON_434_36_L166_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_434_36_L166_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_434_36_L262_G_info
+	LID 2, ANON_434_36_L262_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_434_36_L262_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_434_36_L166_G_len
-VAR	ANON_434_40_L166_D_data, Q
-VAR	ANON_434_40_L166_D_info, Q
-VAR	ANON_434_40_L166_D_len,  Q
-STR ANON_434_40_L166_D, "STATOFS"
-	LCA	ANON_434_40_L166_D.data_ptr
+	SA  2, ANON_434_36_L262_G_len
+VAR	ANON_434_40_L262_D_data, Q
+VAR	ANON_434_40_L262_D_info, Q
+VAR	ANON_434_40_L262_D_len,  Q
+STR ANON_434_40_L262_D, "STATOFS"
+	LCA	ANON_434_40_L262_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_434_40_L166_D_data
+	SA  2, ANON_434_40_L262_D_data
 	LA  ,  8
-	SA  2, ANON_434_40_L166_D_info
-	LID 2, ANON_434_40_L166_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_434_40_L166_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_434_40_L262_D_info
+	LID 2, ANON_434_40_L262_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_434_40_L262_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_434_40_L166_D_len
-	LA  2, ANON_434_36_L166_G_len
-	LA  2, ANON_434_40_L166_D_len
+	SA  2, ANON_434_40_L262_D_len
+	LA  2, ANON_434_36_L262_G_len
+	LA  2, ANON_434_40_L262_D_len
 	CEQ
 	DUP
-	BF	L167
+	BF	L263
 	DROP
-	LA  2, ANON_434_36_L166_G_data
-	LA  2, ANON_434_36_L166_G_len
-	LA  2, ANON_434_40_L166_D_data
+	LA  2, ANON_434_36_L262_G_data
+	LA  2, ANON_434_36_L262_G_len
+	LA  2, ANON_434_40_L262_D_data
 	BLKCMP
-L167:
-L163:
+L263:
+L259:
 	DUP
-	BT	L162
+	BT	L258
 	DROP
-VAR	ANON_434_60_L168_G_data, Q
-VAR	ANON_434_60_L168_G_info, Q
-VAR	ANON_434_60_L168_G_len,  Q
+VAR	ANON_434_60_L264_G_data, Q
+VAR	ANON_434_60_L264_G_info, Q
+VAR	ANON_434_60_L264_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_434_60_L168_G_data
+	SA  2, ANON_434_60_L264_G_data
 	LA  ,  8
-	SA  2, ANON_434_60_L168_G_info
-	LID 2, ANON_434_60_L168_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_434_60_L168_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_434_60_L264_G_info
+	LID 2, ANON_434_60_L264_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_434_60_L264_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_434_60_L168_G_len
-VAR	ANON_434_64_L168_D_data, Q
-VAR	ANON_434_64_L168_D_info, Q
-VAR	ANON_434_64_L168_D_len,  Q
-STR ANON_434_64_L168_D, "VAR"
-	LCA	ANON_434_64_L168_D.data_ptr
+	SA  2, ANON_434_60_L264_G_len
+VAR	ANON_434_64_L264_D_data, Q
+VAR	ANON_434_64_L264_D_info, Q
+VAR	ANON_434_64_L264_D_len,  Q
+STR ANON_434_64_L264_D, "VAR"
+	LCA	ANON_434_64_L264_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_434_64_L168_D_data
+	SA  2, ANON_434_64_L264_D_data
 	LA  ,  8
-	SA  2, ANON_434_64_L168_D_info
-	LID 2, ANON_434_64_L168_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_434_64_L168_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_434_64_L264_D_info
+	LID 2, ANON_434_64_L264_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_434_64_L264_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_434_64_L168_D_len
-	LA  2, ANON_434_60_L168_G_len
-	LA  2, ANON_434_64_L168_D_len
+	SA  2, ANON_434_64_L264_D_len
+	LA  2, ANON_434_60_L264_G_len
+	LA  2, ANON_434_64_L264_D_len
 	CEQ
 	DUP
-	BF	L169
+	BF	L265
 	DROP
-	LA  2, ANON_434_60_L168_G_data
-	LA  2, ANON_434_60_L168_G_len
-	LA  2, ANON_434_64_L168_D_data
+	LA  2, ANON_434_60_L264_G_data
+	LA  2, ANON_434_60_L264_G_len
+	LA  2, ANON_434_64_L264_D_data
 	BLKCMP
-L169:
-L162:
-	BF	L161
+L265:
+L258:
+	BF	L257
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L145
-L161:
-VAR	ANON_435_12_L174_G_data, Q
-VAR	ANON_435_12_L174_G_info, Q
-VAR	ANON_435_12_L174_G_len,  Q
+	BRA	L241
+L257:
+VAR	ANON_435_12_L270_G_data, Q
+VAR	ANON_435_12_L270_G_info, Q
+VAR	ANON_435_12_L270_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_435_12_L174_G_data
+	SA  2, ANON_435_12_L270_G_data
 	LA  ,  8
-	SA  2, ANON_435_12_L174_G_info
-	LID 2, ANON_435_12_L174_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_435_12_L174_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_435_12_L270_G_info
+	LID 2, ANON_435_12_L270_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_435_12_L270_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_435_12_L174_G_len
-VAR	ANON_435_16_L174_D_data, Q
-VAR	ANON_435_16_L174_D_info, Q
-VAR	ANON_435_16_L174_D_len,  Q
-STR ANON_435_16_L174_D, "PRMS"
-	LCA	ANON_435_16_L174_D.data_ptr
+	SA  2, ANON_435_12_L270_G_len
+VAR	ANON_435_16_L270_D_data, Q
+VAR	ANON_435_16_L270_D_info, Q
+VAR	ANON_435_16_L270_D_len,  Q
+STR ANON_435_16_L270_D, "PRMS"
+	LCA	ANON_435_16_L270_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_435_16_L174_D_data
+	SA  2, ANON_435_16_L270_D_data
 	LA  ,  8
-	SA  2, ANON_435_16_L174_D_info
-	LID 2, ANON_435_16_L174_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_435_16_L174_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_435_16_L270_D_info
+	LID 2, ANON_435_16_L270_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_435_16_L270_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_435_16_L174_D_len
-	LA  2, ANON_435_12_L174_G_len
-	LA  2, ANON_435_16_L174_D_len
+	SA  2, ANON_435_16_L270_D_len
+	LA  2, ANON_435_12_L270_G_len
+	LA  2, ANON_435_16_L270_D_len
 	CEQ
 	DUP
-	BF	L175
+	BF	L271
 	DROP
-	LA  2, ANON_435_12_L174_G_data
-	LA  2, ANON_435_12_L174_G_len
-	LA  2, ANON_435_16_L174_D_data
+	LA  2, ANON_435_12_L270_G_data
+	LA  2, ANON_435_12_L270_G_len
+	LA  2, ANON_435_16_L270_D_data
 	BLKCMP
-L175:
+L271:
 	DUP
-	BT	L173
+	BT	L269
 	DROP
-VAR	ANON_435_33_L176_G_data, Q
-VAR	ANON_435_33_L176_G_info, Q
-VAR	ANON_435_33_L176_G_len,  Q
+VAR	ANON_435_33_L272_G_data, Q
+VAR	ANON_435_33_L272_G_info, Q
+VAR	ANON_435_33_L272_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_435_33_L176_G_data
+	SA  2, ANON_435_33_L272_G_data
 	LA  ,  8
-	SA  2, ANON_435_33_L176_G_info
-	LID 2, ANON_435_33_L176_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_435_33_L176_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_435_33_L272_G_info
+	LID 2, ANON_435_33_L272_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_435_33_L272_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_435_33_L176_G_len
-VAR	ANON_435_37_L176_D_data, Q
-VAR	ANON_435_37_L176_D_info, Q
-VAR	ANON_435_37_L176_D_len,  Q
-STR ANON_435_37_L176_D, "PRM"
-	LCA	ANON_435_37_L176_D.data_ptr
+	SA  2, ANON_435_33_L272_G_len
+VAR	ANON_435_37_L272_D_data, Q
+VAR	ANON_435_37_L272_D_info, Q
+VAR	ANON_435_37_L272_D_len,  Q
+STR ANON_435_37_L272_D, "PRM"
+	LCA	ANON_435_37_L272_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_435_37_L176_D_data
+	SA  2, ANON_435_37_L272_D_data
 	LA  ,  8
-	SA  2, ANON_435_37_L176_D_info
-	LID 2, ANON_435_37_L176_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_435_37_L176_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_435_37_L272_D_info
+	LID 2, ANON_435_37_L272_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_435_37_L272_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_435_37_L176_D_len
-	LA  2, ANON_435_33_L176_G_len
-	LA  2, ANON_435_37_L176_D_len
+	SA  2, ANON_435_37_L272_D_len
+	LA  2, ANON_435_33_L272_G_len
+	LA  2, ANON_435_37_L272_D_len
 	CEQ
 	DUP
-	BF	L177
+	BF	L273
 	DROP
-	LA  2, ANON_435_33_L176_G_data
-	LA  2, ANON_435_33_L176_G_len
-	LA  2, ANON_435_37_L176_D_data
+	LA  2, ANON_435_33_L272_G_data
+	LA  2, ANON_435_33_L272_G_len
+	LA  2, ANON_435_37_L272_D_data
 	BLKCMP
-L177:
-L173:
+L273:
+L269:
 	DUP
-	BT	L172
+	BT	L268
 	DROP
-VAR	ANON_435_53_L178_G_data, Q
-VAR	ANON_435_53_L178_G_info, Q
-VAR	ANON_435_53_L178_G_len,  Q
+VAR	ANON_435_53_L274_G_data, Q
+VAR	ANON_435_53_L274_G_info, Q
+VAR	ANON_435_53_L274_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_435_53_L178_G_data
+	SA  2, ANON_435_53_L274_G_data
 	LA  ,  8
-	SA  2, ANON_435_53_L178_G_info
-	LID 2, ANON_435_53_L178_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_435_53_L178_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_435_53_L274_G_info
+	LID 2, ANON_435_53_L274_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_435_53_L274_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_435_53_L178_G_len
-VAR	ANON_435_57_L178_D_data, Q
-VAR	ANON_435_57_L178_D_info, Q
-VAR	ANON_435_57_L178_D_len,  Q
-STR ANON_435_57_L178_D, "endPRMS"
-	LCA	ANON_435_57_L178_D.data_ptr
+	SA  2, ANON_435_53_L274_G_len
+VAR	ANON_435_57_L274_D_data, Q
+VAR	ANON_435_57_L274_D_info, Q
+VAR	ANON_435_57_L274_D_len,  Q
+STR ANON_435_57_L274_D, "endPRMS"
+	LCA	ANON_435_57_L274_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_435_57_L178_D_data
+	SA  2, ANON_435_57_L274_D_data
 	LA  ,  8
-	SA  2, ANON_435_57_L178_D_info
-	LID 2, ANON_435_57_L178_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_435_57_L178_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_435_57_L274_D_info
+	LID 2, ANON_435_57_L274_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_435_57_L274_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_435_57_L178_D_len
-	LA  2, ANON_435_53_L178_G_len
-	LA  2, ANON_435_57_L178_D_len
+	SA  2, ANON_435_57_L274_D_len
+	LA  2, ANON_435_53_L274_G_len
+	LA  2, ANON_435_57_L274_D_len
 	CEQ
 	DUP
-	BF	L179
+	BF	L275
 	DROP
-	LA  2, ANON_435_53_L178_G_data
-	LA  2, ANON_435_53_L178_G_len
-	LA  2, ANON_435_57_L178_D_data
+	LA  2, ANON_435_53_L274_G_data
+	LA  2, ANON_435_53_L274_G_len
+	LA  2, ANON_435_57_L274_D_data
 	BLKCMP
-L179:
-L172:
+L275:
+L268:
 	DUP
-	BT	L171
+	BT	L267
 	DROP
-VAR	ANON_435_77_L180_G_data, Q
-VAR	ANON_435_77_L180_G_info, Q
-VAR	ANON_435_77_L180_G_len,  Q
+VAR	ANON_435_77_L276_G_data, Q
+VAR	ANON_435_77_L276_G_info, Q
+VAR	ANON_435_77_L276_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_435_77_L180_G_data
+	SA  2, ANON_435_77_L276_G_data
 	LA  ,  8
-	SA  2, ANON_435_77_L180_G_info
-	LID 2, ANON_435_77_L180_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_435_77_L180_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_435_77_L276_G_info
+	LID 2, ANON_435_77_L276_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_435_77_L276_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_435_77_L180_G_len
-VAR	ANON_435_81_L180_D_data, Q
-VAR	ANON_435_81_L180_D_info, Q
-VAR	ANON_435_81_L180_D_len,  Q
-STR ANON_435_81_L180_D, "endPRO"
-	LCA	ANON_435_81_L180_D.data_ptr
+	SA  2, ANON_435_77_L276_G_len
+VAR	ANON_435_81_L276_D_data, Q
+VAR	ANON_435_81_L276_D_info, Q
+VAR	ANON_435_81_L276_D_len,  Q
+STR ANON_435_81_L276_D, "endPRO"
+	LCA	ANON_435_81_L276_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_435_81_L180_D_data
+	SA  2, ANON_435_81_L276_D_data
 	LA  ,  8
-	SA  2, ANON_435_81_L180_D_info
-	LID 2, ANON_435_81_L180_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_435_81_L180_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_435_81_L276_D_info
+	LID 2, ANON_435_81_L276_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_435_81_L276_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_435_81_L180_D_len
-	LA  2, ANON_435_77_L180_G_len
-	LA  2, ANON_435_81_L180_D_len
+	SA  2, ANON_435_81_L276_D_len
+	LA  2, ANON_435_77_L276_G_len
+	LA  2, ANON_435_81_L276_D_len
 	CEQ
 	DUP
-	BF	L181
+	BF	L277
 	DROP
-	LA  2, ANON_435_77_L180_G_data
-	LA  2, ANON_435_77_L180_G_len
-	LA  2, ANON_435_81_L180_D_data
+	LA  2, ANON_435_77_L276_G_data
+	LA  2, ANON_435_77_L276_G_len
+	LA  2, ANON_435_81_L276_D_data
 	BLKCMP
-L181:
-L171:
-	BF	L170
+L277:
+L267:
+	BF	L266
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L145
-L170:
-VAR	ANON_437_12_L183_G_data, Q
-VAR	ANON_437_12_L183_G_info, Q
-VAR	ANON_437_12_L183_G_len,  Q
+	BRA	L241
+L266:
+VAR	ANON_437_12_L279_G_data, Q
+VAR	ANON_437_12_L279_G_info, Q
+VAR	ANON_437_12_L279_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_437_12_L183_G_data
+	SA  2, ANON_437_12_L279_G_data
 	LA  ,  8
-	SA  2, ANON_437_12_L183_G_info
-	LID 2, ANON_437_12_L183_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_437_12_L183_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_437_12_L279_G_info
+	LID 2, ANON_437_12_L279_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_437_12_L279_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_437_12_L183_G_len
-VAR	ANON_437_16_L183_D_data, Q
-VAR	ANON_437_16_L183_D_info, Q
-VAR	ANON_437_16_L183_D_len,  Q
-STR ANON_437_16_L183_D, "END_BLOC_DEF"
-	LCA	ANON_437_16_L183_D.data_ptr
+	SA  2, ANON_437_12_L279_G_len
+VAR	ANON_437_16_L279_D_data, Q
+VAR	ANON_437_16_L279_D_info, Q
+VAR	ANON_437_16_L279_D_len,  Q
+STR ANON_437_16_L279_D, "END_BLOC_DEF"
+	LCA	ANON_437_16_L279_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_437_16_L183_D_data
+	SA  2, ANON_437_16_L279_D_data
 	LA  ,  8
-	SA  2, ANON_437_16_L183_D_info
-	LID 2, ANON_437_16_L183_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_437_16_L183_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_437_16_L279_D_info
+	LID 2, ANON_437_16_L279_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_437_16_L279_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_437_16_L183_D_len
-	LA  2, ANON_437_12_L183_G_len
-	LA  2, ANON_437_16_L183_D_len
+	SA  2, ANON_437_16_L279_D_len
+	LA  2, ANON_437_12_L279_G_len
+	LA  2, ANON_437_16_L279_D_len
 	CEQ
 	DUP
-	BF	L184
+	BF	L280
 	DROP
-	LA  2, ANON_437_12_L183_G_data
-	LA  2, ANON_437_12_L183_G_len
-	LA  2, ANON_437_16_L183_D_data
+	LA  2, ANON_437_12_L279_G_data
+	LA  2, ANON_437_12_L279_G_len
+	LA  2, ANON_437_16_L279_D_data
 	BLKCMP
-L184:
-	BF	L182
+L280:
+	BF	L278
 	LI	48
 	LI	8
 	LQ 1,	STANDARD.TARGET_CODE_L1.EMITS.CURADDR_disp
@@ -2973,41 +4088,25 @@ L184:
 	ADD
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L145
-L182:
-L145:
+	BRA	L241
+L278:
+L241:
 	ULB 1,	STANDARD.TARGET_CODE_L1.TARGET_CPU_disp
 	DUP
 	LI	0
 	CEQ
-	BT	L186
+	BT	L282
 	DUP
 	LI	1
 	CEQ
-	BT	L187
+	BT	L283
 	DUP
 	LI	2
 	CEQ
-	BT	L188
+	BT	L284
 	DROP
-	BRA	L185
-L186:
-	DROP
-	LI	0
-	ULD  2,	-E_ofs
-	DUP
-	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
-	CLT
-	BT	STANDARD.ce_raise_
-	DUP
-	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
-	CGT
-	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET. ,SIZE_OF_L112
-	SQ  2,	-result__ofs
-	BRA ret_lbl
-	BRA	L185
-L187:
+	BRA	L281
+L282:
 	DROP
 	LI	0
 	ULD  2,	-E_ofs
@@ -3019,11 +4118,11 @@ L187:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,SIZE_OF_L117
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET. ,SIZE_OF_L208
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L185
-L188:
+	BRA	L281
+L283:
 	DROP
 	LI	0
 	ULD  2,	-E_ofs
@@ -3035,11 +4134,27 @@ L188:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET. ,SIZE_OF_L122
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,SIZE_OF_L213
 	SQ  2,	-result__ofs
 	BRA ret_lbl
-	BRA	L185
-L185:
+	BRA	L281
+L284:
+	DROP
+	LI	0
+	ULD  2,	-E_ofs
+	DUP
+	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET. ,SIZE_OF_L218
+	SQ  2,	-result__ofs
+	BRA ret_lbl
+	BRA	L281
+L281:
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -3047,9 +4162,9 @@ excep:
 endPRO
 end if
 
-if defined ENCODE_L189_
-PRO	ENCODE_L189
- hexa_show 'ENCODE_L189 ', $
+if defined ENCODE_L285_
+PRO	ENCODE_L285
+ hexa_show 'ENCODE_L285 ', $
 PRMS
 	PRM E_ofs
 endPRMS
@@ -3100,49 +4215,49 @@ VAR	ANON_454_42__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 
 begin:
 
-VAR	ANON_457_9_L194_G_data, Q
-VAR	ANON_457_9_L194_G_info, Q
-VAR	ANON_457_9_L194_G_len,  Q
+VAR	ANON_457_9_L290_G_data, Q
+VAR	ANON_457_9_L290_G_info, Q
+VAR	ANON_457_9_L290_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_457_9_L194_G_data
+	SA  2, ANON_457_9_L290_G_data
 	LA  ,  8
-	SA  2, ANON_457_9_L194_G_info
-	LID 2, ANON_457_9_L194_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_457_9_L194_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_457_9_L290_G_info
+	LID 2, ANON_457_9_L290_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_457_9_L290_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_457_9_L194_G_len
-VAR	ANON_457_13_L194_D_data, Q
-VAR	ANON_457_13_L194_D_info, Q
-VAR	ANON_457_13_L194_D_len,  Q
-STR ANON_457_13_L194_D, "db"
-	LCA	ANON_457_13_L194_D.data_ptr
+	SA  2, ANON_457_9_L290_G_len
+VAR	ANON_457_13_L290_D_data, Q
+VAR	ANON_457_13_L290_D_info, Q
+VAR	ANON_457_13_L290_D_len,  Q
+STR ANON_457_13_L290_D, "db"
+	LCA	ANON_457_13_L290_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_457_13_L194_D_data
+	SA  2, ANON_457_13_L290_D_data
 	LA  ,  8
-	SA  2, ANON_457_13_L194_D_info
-	LID 2, ANON_457_13_L194_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_457_13_L194_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_457_13_L290_D_info
+	LID 2, ANON_457_13_L290_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_457_13_L290_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_457_13_L194_D_len
-	LA  2, ANON_457_9_L194_G_len
-	LA  2, ANON_457_13_L194_D_len
+	SA  2, ANON_457_13_L290_D_len
+	LA  2, ANON_457_9_L290_G_len
+	LA  2, ANON_457_13_L290_D_len
 	CEQ
 	DUP
-	BF	L195
+	BF	L291
 	DROP
-	LA  2, ANON_457_9_L194_G_data
-	LA  2, ANON_457_9_L194_G_len
-	LA  2, ANON_457_13_L194_D_data
+	LA  2, ANON_457_9_L290_G_data
+	LA  2, ANON_457_9_L290_G_len
+	LA  2, ANON_457_13_L290_D_data
 	BLKCMP
-L195:
-	BF	L193
+L291:
+	BF	L289
 	ULD  2,	-E_ofs
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
@@ -3152,565 +4267,565 @@ L195:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,EMIT_DB_L100
-	BRA	L192
-L193:
-VAR	ANON_460_12_L207_G_data, Q
-VAR	ANON_460_12_L207_G_info, Q
-VAR	ANON_460_12_L207_G_len,  Q
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,EMIT_DB_L196
+	BRA	L288
+L289:
+VAR	ANON_460_12_L303_G_data, Q
+VAR	ANON_460_12_L303_G_info, Q
+VAR	ANON_460_12_L303_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_460_12_L207_G_data
+	SA  2, ANON_460_12_L303_G_data
 	LA  ,  8
-	SA  2, ANON_460_12_L207_G_info
-	LID 2, ANON_460_12_L207_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_460_12_L207_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_460_12_L303_G_info
+	LID 2, ANON_460_12_L303_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_460_12_L303_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_460_12_L207_G_len
-VAR	ANON_460_16_L207_D_data, Q
-VAR	ANON_460_16_L207_D_info, Q
-VAR	ANON_460_16_L207_D_len,  Q
-STR ANON_460_16_L207_D, "rd"
-	LCA	ANON_460_16_L207_D.data_ptr
+	SA  2, ANON_460_12_L303_G_len
+VAR	ANON_460_16_L303_D_data, Q
+VAR	ANON_460_16_L303_D_info, Q
+VAR	ANON_460_16_L303_D_len,  Q
+STR ANON_460_16_L303_D, "rd"
+	LCA	ANON_460_16_L303_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_460_16_L207_D_data
+	SA  2, ANON_460_16_L303_D_data
 	LA  ,  8
-	SA  2, ANON_460_16_L207_D_info
-	LID 2, ANON_460_16_L207_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_460_16_L207_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_460_16_L303_D_info
+	LID 2, ANON_460_16_L303_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_460_16_L303_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_460_16_L207_D_len
-	LA  2, ANON_460_12_L207_G_len
-	LA  2, ANON_460_16_L207_D_len
+	SA  2, ANON_460_16_L303_D_len
+	LA  2, ANON_460_12_L303_G_len
+	LA  2, ANON_460_16_L303_D_len
 	CEQ
 	DUP
-	BF	L208
+	BF	L304
 	DROP
-	LA  2, ANON_460_12_L207_G_data
-	LA  2, ANON_460_12_L207_G_len
-	LA  2, ANON_460_16_L207_D_data
+	LA  2, ANON_460_12_L303_G_data
+	LA  2, ANON_460_12_L303_G_len
+	LA  2, ANON_460_16_L303_D_data
 	BLKCMP
-L208:
+L304:
 	DUP
-	BT	L206
+	BT	L302
 	DROP
-VAR	ANON_460_31_L209_G_data, Q
-VAR	ANON_460_31_L209_G_info, Q
-VAR	ANON_460_31_L209_G_len,  Q
+VAR	ANON_460_31_L305_G_data, Q
+VAR	ANON_460_31_L305_G_info, Q
+VAR	ANON_460_31_L305_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_460_31_L209_G_data
+	SA  2, ANON_460_31_L305_G_data
 	LA  ,  8
-	SA  2, ANON_460_31_L209_G_info
-	LID 2, ANON_460_31_L209_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_460_31_L209_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_460_31_L305_G_info
+	LID 2, ANON_460_31_L305_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_460_31_L305_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_460_31_L209_G_len
-VAR	ANON_460_35_L209_D_data, Q
-VAR	ANON_460_35_L209_D_info, Q
-VAR	ANON_460_35_L209_D_len,  Q
-STR ANON_460_35_L209_D, "rq"
-	LCA	ANON_460_35_L209_D.data_ptr
+	SA  2, ANON_460_31_L305_G_len
+VAR	ANON_460_35_L305_D_data, Q
+VAR	ANON_460_35_L305_D_info, Q
+VAR	ANON_460_35_L305_D_len,  Q
+STR ANON_460_35_L305_D, "rq"
+	LCA	ANON_460_35_L305_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_460_35_L209_D_data
+	SA  2, ANON_460_35_L305_D_data
 	LA  ,  8
-	SA  2, ANON_460_35_L209_D_info
-	LID 2, ANON_460_35_L209_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_460_35_L209_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_460_35_L305_D_info
+	LID 2, ANON_460_35_L305_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_460_35_L305_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_460_35_L209_D_len
-	LA  2, ANON_460_31_L209_G_len
-	LA  2, ANON_460_35_L209_D_len
+	SA  2, ANON_460_35_L305_D_len
+	LA  2, ANON_460_31_L305_G_len
+	LA  2, ANON_460_35_L305_D_len
 	CEQ
 	DUP
-	BF	L210
+	BF	L306
 	DROP
-	LA  2, ANON_460_31_L209_G_data
-	LA  2, ANON_460_31_L209_G_len
-	LA  2, ANON_460_35_L209_D_data
+	LA  2, ANON_460_31_L305_G_data
+	LA  2, ANON_460_31_L305_G_len
+	LA  2, ANON_460_35_L305_D_data
 	BLKCMP
-L210:
-L206:
+L306:
+L302:
 	DUP
-	BT	L205
+	BT	L301
 	DROP
-VAR	ANON_461_17_L211_G_data, Q
-VAR	ANON_461_17_L211_G_info, Q
-VAR	ANON_461_17_L211_G_len,  Q
+VAR	ANON_461_17_L307_G_data, Q
+VAR	ANON_461_17_L307_G_info, Q
+VAR	ANON_461_17_L307_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_461_17_L211_G_data
+	SA  2, ANON_461_17_L307_G_data
 	LA  ,  8
-	SA  2, ANON_461_17_L211_G_info
-	LID 2, ANON_461_17_L211_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_461_17_L211_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_461_17_L307_G_info
+	LID 2, ANON_461_17_L307_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_461_17_L307_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_461_17_L211_G_len
-VAR	ANON_461_21_L211_D_data, Q
-VAR	ANON_461_21_L211_D_info, Q
-VAR	ANON_461_21_L211_D_len,  Q
-STR ANON_461_21_L211_D, "STR"
-	LCA	ANON_461_21_L211_D.data_ptr
+	SA  2, ANON_461_17_L307_G_len
+VAR	ANON_461_21_L307_D_data, Q
+VAR	ANON_461_21_L307_D_info, Q
+VAR	ANON_461_21_L307_D_len,  Q
+STR ANON_461_21_L307_D, "STR"
+	LCA	ANON_461_21_L307_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_461_21_L211_D_data
+	SA  2, ANON_461_21_L307_D_data
 	LA  ,  8
-	SA  2, ANON_461_21_L211_D_info
-	LID 2, ANON_461_21_L211_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_461_21_L211_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_461_21_L307_D_info
+	LID 2, ANON_461_21_L307_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_461_21_L307_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_461_21_L211_D_len
-	LA  2, ANON_461_17_L211_G_len
-	LA  2, ANON_461_21_L211_D_len
+	SA  2, ANON_461_21_L307_D_len
+	LA  2, ANON_461_17_L307_G_len
+	LA  2, ANON_461_21_L307_D_len
 	CEQ
 	DUP
-	BF	L212
+	BF	L308
 	DROP
-	LA  2, ANON_461_17_L211_G_data
-	LA  2, ANON_461_17_L211_G_len
-	LA  2, ANON_461_21_L211_D_data
+	LA  2, ANON_461_17_L307_G_data
+	LA  2, ANON_461_17_L307_G_len
+	LA  2, ANON_461_21_L307_D_data
 	BLKCMP
-L212:
-L205:
+L308:
+L301:
 	DUP
-	BT	L204
+	BT	L300
 	DROP
-VAR	ANON_461_37_L213_G_data, Q
-VAR	ANON_461_37_L213_G_info, Q
-VAR	ANON_461_37_L213_G_len,  Q
+VAR	ANON_461_37_L309_G_data, Q
+VAR	ANON_461_37_L309_G_info, Q
+VAR	ANON_461_37_L309_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_461_37_L213_G_data
+	SA  2, ANON_461_37_L309_G_data
 	LA  ,  8
-	SA  2, ANON_461_37_L213_G_info
-	LID 2, ANON_461_37_L213_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_461_37_L213_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_461_37_L309_G_info
+	LID 2, ANON_461_37_L309_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_461_37_L309_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_461_37_L213_G_len
-VAR	ANON_461_41_L213_D_data, Q
-VAR	ANON_461_41_L213_D_info, Q
-VAR	ANON_461_41_L213_D_len,  Q
-STR ANON_461_41_L213_D, "CST"
-	LCA	ANON_461_41_L213_D.data_ptr
+	SA  2, ANON_461_37_L309_G_len
+VAR	ANON_461_41_L309_D_data, Q
+VAR	ANON_461_41_L309_D_info, Q
+VAR	ANON_461_41_L309_D_len,  Q
+STR ANON_461_41_L309_D, "CST"
+	LCA	ANON_461_41_L309_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_461_41_L213_D_data
+	SA  2, ANON_461_41_L309_D_data
 	LA  ,  8
-	SA  2, ANON_461_41_L213_D_info
-	LID 2, ANON_461_41_L213_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_461_41_L213_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_461_41_L309_D_info
+	LID 2, ANON_461_41_L309_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_461_41_L309_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_461_41_L213_D_len
-	LA  2, ANON_461_37_L213_G_len
-	LA  2, ANON_461_41_L213_D_len
+	SA  2, ANON_461_41_L309_D_len
+	LA  2, ANON_461_37_L309_G_len
+	LA  2, ANON_461_41_L309_D_len
 	CEQ
 	DUP
-	BF	L214
+	BF	L310
 	DROP
-	LA  2, ANON_461_37_L213_G_data
-	LA  2, ANON_461_37_L213_G_len
-	LA  2, ANON_461_41_L213_D_data
+	LA  2, ANON_461_37_L309_G_data
+	LA  2, ANON_461_37_L309_G_len
+	LA  2, ANON_461_41_L309_D_data
 	BLKCMP
-L214:
-L204:
+L310:
+L300:
 	DUP
-	BT	L203
+	BT	L299
 	DROP
-VAR	ANON_462_17_L215_G_data, Q
-VAR	ANON_462_17_L215_G_info, Q
-VAR	ANON_462_17_L215_G_len,  Q
+VAR	ANON_462_17_L311_G_data, Q
+VAR	ANON_462_17_L311_G_info, Q
+VAR	ANON_462_17_L311_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_462_17_L215_G_data
+	SA  2, ANON_462_17_L311_G_data
 	LA  ,  8
-	SA  2, ANON_462_17_L215_G_info
-	LID 2, ANON_462_17_L215_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_462_17_L215_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_462_17_L311_G_info
+	LID 2, ANON_462_17_L311_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_462_17_L311_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_462_17_L215_G_len
-VAR	ANON_462_21_L215_D_data, Q
-VAR	ANON_462_21_L215_D_info, Q
-VAR	ANON_462_21_L215_D_len,  Q
-STR ANON_462_21_L215_D, "USEINFO"
-	LCA	ANON_462_21_L215_D.data_ptr
+	SA  2, ANON_462_17_L311_G_len
+VAR	ANON_462_21_L311_D_data, Q
+VAR	ANON_462_21_L311_D_info, Q
+VAR	ANON_462_21_L311_D_len,  Q
+STR ANON_462_21_L311_D, "USEINFO"
+	LCA	ANON_462_21_L311_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_462_21_L215_D_data
+	SA  2, ANON_462_21_L311_D_data
 	LA  ,  8
-	SA  2, ANON_462_21_L215_D_info
-	LID 2, ANON_462_21_L215_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_462_21_L215_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_462_21_L311_D_info
+	LID 2, ANON_462_21_L311_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_462_21_L311_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_462_21_L215_D_len
-	LA  2, ANON_462_17_L215_G_len
-	LA  2, ANON_462_21_L215_D_len
+	SA  2, ANON_462_21_L311_D_len
+	LA  2, ANON_462_17_L311_G_len
+	LA  2, ANON_462_21_L311_D_len
 	CEQ
 	DUP
-	BF	L216
+	BF	L312
 	DROP
-	LA  2, ANON_462_17_L215_G_data
-	LA  2, ANON_462_17_L215_G_len
-	LA  2, ANON_462_21_L215_D_data
+	LA  2, ANON_462_17_L311_G_data
+	LA  2, ANON_462_17_L311_G_len
+	LA  2, ANON_462_21_L311_D_data
 	BLKCMP
-L216:
-L203:
+L312:
+L299:
 	DUP
-	BT	L202
+	BT	L298
 	DROP
-VAR	ANON_462_41_L217_G_data, Q
-VAR	ANON_462_41_L217_G_info, Q
-VAR	ANON_462_41_L217_G_len,  Q
+VAR	ANON_462_41_L313_G_data, Q
+VAR	ANON_462_41_L313_G_info, Q
+VAR	ANON_462_41_L313_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_462_41_L217_G_data
+	SA  2, ANON_462_41_L313_G_data
 	LA  ,  8
-	SA  2, ANON_462_41_L217_G_info
-	LID 2, ANON_462_41_L217_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_462_41_L217_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_462_41_L313_G_info
+	LID 2, ANON_462_41_L313_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_462_41_L313_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_462_41_L217_G_len
-VAR	ANON_462_45_L217_D_data, Q
-VAR	ANON_462_45_L217_D_info, Q
-VAR	ANON_462_45_L217_D_len,  Q
-STR ANON_462_45_L217_D, "STATOFS"
-	LCA	ANON_462_45_L217_D.data_ptr
+	SA  2, ANON_462_41_L313_G_len
+VAR	ANON_462_45_L313_D_data, Q
+VAR	ANON_462_45_L313_D_info, Q
+VAR	ANON_462_45_L313_D_len,  Q
+STR ANON_462_45_L313_D, "STATOFS"
+	LCA	ANON_462_45_L313_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_462_45_L217_D_data
+	SA  2, ANON_462_45_L313_D_data
 	LA  ,  8
-	SA  2, ANON_462_45_L217_D_info
-	LID 2, ANON_462_45_L217_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_462_45_L217_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_462_45_L313_D_info
+	LID 2, ANON_462_45_L313_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_462_45_L313_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_462_45_L217_D_len
-	LA  2, ANON_462_41_L217_G_len
-	LA  2, ANON_462_45_L217_D_len
+	SA  2, ANON_462_45_L313_D_len
+	LA  2, ANON_462_41_L313_G_len
+	LA  2, ANON_462_45_L313_D_len
 	CEQ
 	DUP
-	BF	L218
+	BF	L314
 	DROP
-	LA  2, ANON_462_41_L217_G_data
-	LA  2, ANON_462_41_L217_G_len
-	LA  2, ANON_462_45_L217_D_data
+	LA  2, ANON_462_41_L313_G_data
+	LA  2, ANON_462_41_L313_G_len
+	LA  2, ANON_462_45_L313_D_data
 	BLKCMP
-L218:
-L202:
+L314:
+L298:
 	DUP
-	BT	L201
+	BT	L297
 	DROP
-VAR	ANON_462_65_L219_G_data, Q
-VAR	ANON_462_65_L219_G_info, Q
-VAR	ANON_462_65_L219_G_len,  Q
+VAR	ANON_462_65_L315_G_data, Q
+VAR	ANON_462_65_L315_G_info, Q
+VAR	ANON_462_65_L315_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_462_65_L219_G_data
+	SA  2, ANON_462_65_L315_G_data
 	LA  ,  8
-	SA  2, ANON_462_65_L219_G_info
-	LID 2, ANON_462_65_L219_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_462_65_L219_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_462_65_L315_G_info
+	LID 2, ANON_462_65_L315_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_462_65_L315_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_462_65_L219_G_len
-VAR	ANON_462_69_L219_D_data, Q
-VAR	ANON_462_69_L219_D_info, Q
-VAR	ANON_462_69_L219_D_len,  Q
-STR ANON_462_69_L219_D, "VAR"
-	LCA	ANON_462_69_L219_D.data_ptr
+	SA  2, ANON_462_65_L315_G_len
+VAR	ANON_462_69_L315_D_data, Q
+VAR	ANON_462_69_L315_D_info, Q
+VAR	ANON_462_69_L315_D_len,  Q
+STR ANON_462_69_L315_D, "VAR"
+	LCA	ANON_462_69_L315_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_462_69_L219_D_data
+	SA  2, ANON_462_69_L315_D_data
 	LA  ,  8
-	SA  2, ANON_462_69_L219_D_info
-	LID 2, ANON_462_69_L219_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_462_69_L219_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_462_69_L315_D_info
+	LID 2, ANON_462_69_L315_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_462_69_L315_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_462_69_L219_D_len
-	LA  2, ANON_462_65_L219_G_len
-	LA  2, ANON_462_69_L219_D_len
+	SA  2, ANON_462_69_L315_D_len
+	LA  2, ANON_462_65_L315_G_len
+	LA  2, ANON_462_69_L315_D_len
 	CEQ
 	DUP
-	BF	L220
+	BF	L316
 	DROP
-	LA  2, ANON_462_65_L219_G_data
-	LA  2, ANON_462_65_L219_G_len
-	LA  2, ANON_462_69_L219_D_data
+	LA  2, ANON_462_65_L315_G_data
+	LA  2, ANON_462_65_L315_G_len
+	LA  2, ANON_462_69_L315_D_data
 	BLKCMP
-L220:
-L201:
+L316:
+L297:
 	DUP
-	BT	L200
+	BT	L296
 	DROP
-VAR	ANON_463_17_L221_G_data, Q
-VAR	ANON_463_17_L221_G_info, Q
-VAR	ANON_463_17_L221_G_len,  Q
+VAR	ANON_463_17_L317_G_data, Q
+VAR	ANON_463_17_L317_G_info, Q
+VAR	ANON_463_17_L317_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_463_17_L221_G_data
+	SA  2, ANON_463_17_L317_G_data
 	LA  ,  8
-	SA  2, ANON_463_17_L221_G_info
-	LID 2, ANON_463_17_L221_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_463_17_L221_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_463_17_L317_G_info
+	LID 2, ANON_463_17_L317_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_463_17_L317_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_463_17_L221_G_len
-VAR	ANON_463_21_L221_D_data, Q
-VAR	ANON_463_21_L221_D_info, Q
-VAR	ANON_463_21_L221_D_len,  Q
-STR ANON_463_21_L221_D, "PRMS"
-	LCA	ANON_463_21_L221_D.data_ptr
+	SA  2, ANON_463_17_L317_G_len
+VAR	ANON_463_21_L317_D_data, Q
+VAR	ANON_463_21_L317_D_info, Q
+VAR	ANON_463_21_L317_D_len,  Q
+STR ANON_463_21_L317_D, "PRMS"
+	LCA	ANON_463_21_L317_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_463_21_L221_D_data
+	SA  2, ANON_463_21_L317_D_data
 	LA  ,  8
-	SA  2, ANON_463_21_L221_D_info
-	LID 2, ANON_463_21_L221_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_463_21_L221_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_463_21_L317_D_info
+	LID 2, ANON_463_21_L317_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_463_21_L317_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_463_21_L221_D_len
-	LA  2, ANON_463_17_L221_G_len
-	LA  2, ANON_463_21_L221_D_len
+	SA  2, ANON_463_21_L317_D_len
+	LA  2, ANON_463_17_L317_G_len
+	LA  2, ANON_463_21_L317_D_len
 	CEQ
 	DUP
-	BF	L222
+	BF	L318
 	DROP
-	LA  2, ANON_463_17_L221_G_data
-	LA  2, ANON_463_17_L221_G_len
-	LA  2, ANON_463_21_L221_D_data
+	LA  2, ANON_463_17_L317_G_data
+	LA  2, ANON_463_17_L317_G_len
+	LA  2, ANON_463_21_L317_D_data
 	BLKCMP
-L222:
-L200:
+L318:
+L296:
 	DUP
-	BT	L199
+	BT	L295
 	DROP
-VAR	ANON_463_38_L223_G_data, Q
-VAR	ANON_463_38_L223_G_info, Q
-VAR	ANON_463_38_L223_G_len,  Q
+VAR	ANON_463_38_L319_G_data, Q
+VAR	ANON_463_38_L319_G_info, Q
+VAR	ANON_463_38_L319_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_463_38_L223_G_data
+	SA  2, ANON_463_38_L319_G_data
 	LA  ,  8
-	SA  2, ANON_463_38_L223_G_info
-	LID 2, ANON_463_38_L223_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_463_38_L223_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_463_38_L319_G_info
+	LID 2, ANON_463_38_L319_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_463_38_L319_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_463_38_L223_G_len
-VAR	ANON_463_42_L223_D_data, Q
-VAR	ANON_463_42_L223_D_info, Q
-VAR	ANON_463_42_L223_D_len,  Q
-STR ANON_463_42_L223_D, "PRM"
-	LCA	ANON_463_42_L223_D.data_ptr
+	SA  2, ANON_463_38_L319_G_len
+VAR	ANON_463_42_L319_D_data, Q
+VAR	ANON_463_42_L319_D_info, Q
+VAR	ANON_463_42_L319_D_len,  Q
+STR ANON_463_42_L319_D, "PRM"
+	LCA	ANON_463_42_L319_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_463_42_L223_D_data
+	SA  2, ANON_463_42_L319_D_data
 	LA  ,  8
-	SA  2, ANON_463_42_L223_D_info
-	LID 2, ANON_463_42_L223_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_463_42_L223_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_463_42_L319_D_info
+	LID 2, ANON_463_42_L319_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_463_42_L319_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_463_42_L223_D_len
-	LA  2, ANON_463_38_L223_G_len
-	LA  2, ANON_463_42_L223_D_len
+	SA  2, ANON_463_42_L319_D_len
+	LA  2, ANON_463_38_L319_G_len
+	LA  2, ANON_463_42_L319_D_len
 	CEQ
 	DUP
-	BF	L224
+	BF	L320
 	DROP
-	LA  2, ANON_463_38_L223_G_data
-	LA  2, ANON_463_38_L223_G_len
-	LA  2, ANON_463_42_L223_D_data
+	LA  2, ANON_463_38_L319_G_data
+	LA  2, ANON_463_38_L319_G_len
+	LA  2, ANON_463_42_L319_D_data
 	BLKCMP
-L224:
-L199:
+L320:
+L295:
 	DUP
-	BT	L198
+	BT	L294
 	DROP
-VAR	ANON_463_58_L225_G_data, Q
-VAR	ANON_463_58_L225_G_info, Q
-VAR	ANON_463_58_L225_G_len,  Q
+VAR	ANON_463_58_L321_G_data, Q
+VAR	ANON_463_58_L321_G_info, Q
+VAR	ANON_463_58_L321_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_463_58_L225_G_data
+	SA  2, ANON_463_58_L321_G_data
 	LA  ,  8
-	SA  2, ANON_463_58_L225_G_info
-	LID 2, ANON_463_58_L225_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_463_58_L225_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_463_58_L321_G_info
+	LID 2, ANON_463_58_L321_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_463_58_L321_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_463_58_L225_G_len
-VAR	ANON_463_62_L225_D_data, Q
-VAR	ANON_463_62_L225_D_info, Q
-VAR	ANON_463_62_L225_D_len,  Q
-STR ANON_463_62_L225_D, "endPRMS"
-	LCA	ANON_463_62_L225_D.data_ptr
+	SA  2, ANON_463_58_L321_G_len
+VAR	ANON_463_62_L321_D_data, Q
+VAR	ANON_463_62_L321_D_info, Q
+VAR	ANON_463_62_L321_D_len,  Q
+STR ANON_463_62_L321_D, "endPRMS"
+	LCA	ANON_463_62_L321_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_463_62_L225_D_data
+	SA  2, ANON_463_62_L321_D_data
 	LA  ,  8
-	SA  2, ANON_463_62_L225_D_info
-	LID 2, ANON_463_62_L225_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_463_62_L225_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_463_62_L321_D_info
+	LID 2, ANON_463_62_L321_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_463_62_L321_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_463_62_L225_D_len
-	LA  2, ANON_463_58_L225_G_len
-	LA  2, ANON_463_62_L225_D_len
+	SA  2, ANON_463_62_L321_D_len
+	LA  2, ANON_463_58_L321_G_len
+	LA  2, ANON_463_62_L321_D_len
 	CEQ
 	DUP
-	BF	L226
+	BF	L322
 	DROP
-	LA  2, ANON_463_58_L225_G_data
-	LA  2, ANON_463_58_L225_G_len
-	LA  2, ANON_463_62_L225_D_data
+	LA  2, ANON_463_58_L321_G_data
+	LA  2, ANON_463_58_L321_G_len
+	LA  2, ANON_463_62_L321_D_data
 	BLKCMP
-L226:
-L198:
+L322:
+L294:
 	DUP
-	BT	L197
+	BT	L293
 	DROP
-VAR	ANON_463_82_L227_G_data, Q
-VAR	ANON_463_82_L227_G_info, Q
-VAR	ANON_463_82_L227_G_len,  Q
+VAR	ANON_463_82_L323_G_data, Q
+VAR	ANON_463_82_L323_G_info, Q
+VAR	ANON_463_82_L323_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_463_82_L227_G_data
+	SA  2, ANON_463_82_L323_G_data
 	LA  ,  8
-	SA  2, ANON_463_82_L227_G_info
-	LID 2, ANON_463_82_L227_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_463_82_L227_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_463_82_L323_G_info
+	LID 2, ANON_463_82_L323_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_463_82_L323_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_463_82_L227_G_len
-VAR	ANON_463_86_L227_D_data, Q
-VAR	ANON_463_86_L227_D_info, Q
-VAR	ANON_463_86_L227_D_len,  Q
-STR ANON_463_86_L227_D, "endPRO"
-	LCA	ANON_463_86_L227_D.data_ptr
+	SA  2, ANON_463_82_L323_G_len
+VAR	ANON_463_86_L323_D_data, Q
+VAR	ANON_463_86_L323_D_info, Q
+VAR	ANON_463_86_L323_D_len,  Q
+STR ANON_463_86_L323_D, "endPRO"
+	LCA	ANON_463_86_L323_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_463_86_L227_D_data
+	SA  2, ANON_463_86_L323_D_data
 	LA  ,  8
-	SA  2, ANON_463_86_L227_D_info
-	LID 2, ANON_463_86_L227_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_463_86_L227_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_463_86_L323_D_info
+	LID 2, ANON_463_86_L323_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_463_86_L323_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_463_86_L227_D_len
-	LA  2, ANON_463_82_L227_G_len
-	LA  2, ANON_463_86_L227_D_len
+	SA  2, ANON_463_86_L323_D_len
+	LA  2, ANON_463_82_L323_G_len
+	LA  2, ANON_463_86_L323_D_len
 	CEQ
 	DUP
-	BF	L228
+	BF	L324
 	DROP
-	LA  2, ANON_463_82_L227_G_data
-	LA  2, ANON_463_82_L227_G_len
-	LA  2, ANON_463_86_L227_D_data
+	LA  2, ANON_463_82_L323_G_data
+	LA  2, ANON_463_82_L323_G_len
+	LA  2, ANON_463_86_L323_D_data
 	BLKCMP
-L228:
-L197:
-	BF	L196
-	BRA	L192
-L196:
-VAR	ANON_467_12_L230_G_data, Q
-VAR	ANON_467_12_L230_G_info, Q
-VAR	ANON_467_12_L230_G_len,  Q
+L324:
+L293:
+	BF	L292
+	BRA	L288
+L292:
+VAR	ANON_467_12_L326_G_data, Q
+VAR	ANON_467_12_L326_G_info, Q
+VAR	ANON_467_12_L326_G_len,  Q
 	LVA 2,	M_disp
 	DUP
 	LA  ,  0
-	SA  2, ANON_467_12_L230_G_data
+	SA  2, ANON_467_12_L326_G_data
 	LA  ,  8
-	SA  2, ANON_467_12_L230_G_info
-	LID 2, ANON_467_12_L230_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_467_12_L230_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_467_12_L326_G_info
+	LID 2, ANON_467_12_L326_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_467_12_L326_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_467_12_L230_G_len
-VAR	ANON_467_16_L230_D_data, Q
-VAR	ANON_467_16_L230_D_info, Q
-VAR	ANON_467_16_L230_D_len,  Q
-STR ANON_467_16_L230_D, "END_BLOC_DEF"
-	LCA	ANON_467_16_L230_D.data_ptr
+	SA  2, ANON_467_12_L326_G_len
+VAR	ANON_467_16_L326_D_data, Q
+VAR	ANON_467_16_L326_D_info, Q
+VAR	ANON_467_16_L326_D_len,  Q
+STR ANON_467_16_L326_D, "END_BLOC_DEF"
+	LCA	ANON_467_16_L326_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_467_16_L230_D_data
+	SA  2, ANON_467_16_L326_D_data
 	LA  ,  8
-	SA  2, ANON_467_16_L230_D_info
-	LID 2, ANON_467_16_L230_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_467_16_L230_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_467_16_L326_D_info
+	LID 2, ANON_467_16_L326_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_467_16_L326_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_467_16_L230_D_len
-	LA  2, ANON_467_12_L230_G_len
-	LA  2, ANON_467_16_L230_D_len
+	SA  2, ANON_467_16_L326_D_len
+	LA  2, ANON_467_12_L326_G_len
+	LA  2, ANON_467_16_L326_D_len
 	CEQ
 	DUP
-	BF	L231
+	BF	L327
 	DROP
-	LA  2, ANON_467_12_L230_G_data
-	LA  2, ANON_467_12_L230_G_len
-	LA  2, ANON_467_16_L230_D_data
+	LA  2, ANON_467_12_L326_G_data
+	LA  2, ANON_467_12_L326_G_len
+	LA  2, ANON_467_16_L326_D_data
 	BLKCMP
-L231:
-	BF	L229
+L327:
+	BF	L325
 namespace	BLOCK__10
 ELB 3
  hexa_show 'var elab D0 ', $
 VAR D0_disp, Q
 	LI	0
 	LI	0
-STR STR_L232, "IMAGES.data"
-	LCA	STR_L232.data_ptr
+STR STR_L328, "IMAGES.data"
+	LCA	STR_L328.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -3728,8 +4843,8 @@ STR STR_L232, "IMAGES.data"
 VAR D1_disp, Q
 	LI	0
 	LI	0
-STR STR_L233, "IMAGES.data_end"
-	LCA	STR_L233.data_ptr
+STR STR_L329, "IMAGES.data_end"
+	LCA	STR_L329.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -3757,19 +4872,19 @@ LOOP__11:
 	MODI
 	LI	0
 	CNE
-	BF	L236
+	BF	L332
 	LID	1, STANDARD.TARGET_CODE_L1.EMITS.TR_disp, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.PAD_BYTE
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	BRA	LOOP__11
-L236:
+L332:
 
 	LI	04194304
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	ADD
 	LI	0
 	LI	0
-STR STR_L239, "IMAGES.info"
-	LCA	STR_L239.data_ptr
+STR STR_L335, "IMAGES.info"
+	LCA	STR_L335.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -3781,27 +4896,27 @@ STR STR_L239, "IMAGES.info"
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,VALUE_OF_L19
 	CNE
-	BF	L238
-STR STR_L240, "END_BLOC_DEF : info emis ailleurs qu'a l'adresse posee a P2B"
-	LCA	STR_L240.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L237
-L238:
-L237:
+	BF	L334
+STR STR_L336, "END_BLOC_DEF : info emis ailleurs qu'a l'adresse posee a P2B"
+	LCA	STR_L336.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L333
+L334:
+L333:
 	LI	8
 	LQ 3,	D1_disp
 	LQ 3,	D0_disp
 	SUB
 	MUL
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	8
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	1
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LQ 3,	D1_disp
 	LQ 3,	D0_disp
 	SUB
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	0
 	LI	0
 	LI	1
@@ -3822,8 +4937,8 @@ L237:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,OPV_L59
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,OPV_L155
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	0
 	LI	0
 	LI	2
@@ -3844,8 +4959,8 @@ L237:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,OPV_L59
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,OPV_L155
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	0
 	LI	0
 	LI	3
@@ -3866,16 +4981,16 @@ L237:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,OPV_L59
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,OPV_L155
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LQ 3,	D0_disp
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LI	0
 	LI	0
-STR STR_L241, "IMAGES.info"
-	LCA	STR_L241.data_ptr
+STR STR_L337, "IMAGES.info"
+	LCA	STR_L337.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -3886,40 +5001,27 @@ STR STR_L241, "IMAGES.info"
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,VALUE_OF_L19
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	UNLINKR 3
 endPRO
-	BRA	L192
-L229:
+	BRA	L288
+L325:
 	ULB 1,	STANDARD.TARGET_CODE_L1.TARGET_CPU_disp
 	DUP
 	LI	0
 	CEQ
-	BT	L243
+	BT	L339
 	DUP
 	LI	1
 	CEQ
-	BT	L244
+	BT	L340
 	DUP
 	LI	2
 	CEQ
-	BT	L245
+	BT	L341
 	DROP
-	BRA	L242
-L243:
-	DROP
-	ULD  2,	-E_ofs
-	DUP
-	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
-	CLT
-	BT	STANDARD.ce_raise_
-	DUP
-	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
-	CGT
-	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET. ,ENCODE_L113
-	BRA	L242
-L244:
+	BRA	L338
+L339:
 	DROP
 	ULD  2,	-E_ofs
 	DUP
@@ -3930,9 +5032,9 @@ L244:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,ENCODE_L118
-	BRA	L242
-L245:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET. ,ENCODE_L209
+	BRA	L338
+L340:
 	DROP
 	ULD  2,	-E_ofs
 	DUP
@@ -3943,10 +5045,23 @@ L245:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET. ,ENCODE_L123
-	BRA	L242
-L242:
-L192:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,ENCODE_L214
+	BRA	L338
+L341:
+	DROP
+	ULD  2,	-E_ofs
+	DUP
+	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET. ,ENCODE_L219
+	BRA	L338
+L338:
+L288:
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz
@@ -3954,9 +5069,9 @@ excep:
 endPRO
 end if
 
-if defined DO_DEFERRED_L246_
-PRO	DO_DEFERRED_L246
- hexa_show 'DO_DEFERRED_L246 ', $
+if defined DO_DEFERRED_L342_
+PRO	DO_DEFERRED_L342
+ hexa_show 'DO_DEFERRED_L342 ', $
 PRMS
 	PRM PLACING_ofs
 	PRM FROM_ofs
@@ -3980,9 +5095,9 @@ VAR S0_disp, D
 
  hexa_show ' disp ', S0_disp
 
-if defined STR_CONTENT_LEN_L247_
-PRO	STR_CONTENT_LEN_L247
- hexa_show 'STR_CONTENT_LEN_L247 ', $
+if defined STR_CONTENT_LEN_L343_
+PRO	STR_CONTENT_LEN_L343
+ hexa_show 'STR_CONTENT_LEN_L343 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
@@ -4010,17 +5125,17 @@ begin:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L47
 	LI	2
 	CLT
-	BF	L251
-STR STR_L252, "STR sans contenu"
-	LCA	STR_L252.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L250
-L251:
-L250:
-VAR	IL254_disp, D
+	BF	L347
+STR STR_L348, "STR sans contenu"
+	LCA	STR_L348.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L346
+L347:
+L346:
+VAR	IL350_disp, D
 	LI	2
-	SD  3,	IL254_disp
-VAR	LMT_IL254_disp, D
+	SD  3,	IL350_disp
+VAR	LMT_IL350_disp, D
 	LI	0
 	ULD  3,	-E_ofs
 	DUP
@@ -4032,15 +5147,15 @@ VAR	LMT_IL254_disp, D
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L47
-	SD  3,	LMT_IL254_disp
-	LD  3,	IL254_disp
-	LD  3,	LMT_IL254_disp
+	SD  3,	LMT_IL350_disp
+	LD  3,	IL350_disp
+	LD  3,	LMT_IL350_disp
 	CGT
-	BT	L253
+	BT	L349
 LOOP__12:
 
 	LI	0
-	LD  3,	IL254_disp
+	LD  3,	IL350_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4061,7 +5176,7 @@ LOOP__12:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 5
 	CEQ
-	BF	L256
+	BF	L352
 	LQ 3,	N_disp
 	LI	0
 VAR	ANON_533_28_disp, Q
@@ -4073,7 +5188,7 @@ VAR	ANON_533_28__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  3, ANON_533_28__u
 	LVA 3, ANON_533_28_disp
 
-	LD  3,	IL254_disp
+	LD  3,	IL350_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4092,13 +5207,13 @@ VAR	ANON_533_28__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L49
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,STRB_LEN_L69
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,STRB_LEN_L165
 	ADD
 	SQ  3,	N_disp
-	BRA	L255
-L256:
+	BRA	L351
+L352:
 	LI	0
-	LD  3,	IL254_disp
+	LD  3,	IL350_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4119,10 +5234,10 @@ L256:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 1
 	CEQ
-	BF	L257
+	BF	L353
 
 	LI	0
-	LD  3,	IL254_disp
+	LD  3,	IL350_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4144,10 +5259,10 @@ L256:
 	LI	0
 	CLT
 	DUP
-	BT	L260
+	BT	L356
 	DROP
 	LI	0
-	LD  3,	IL254_disp
+	LD  3,	IL350_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4168,33 +5283,33 @@ L256:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L50
 	LI	255
 	CGT
-L260:
-	BF	L259
-STR STR_L261, "octet de STR hors 0..255"
-	LCA	STR_L261.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L258
-L259:
-L258:
+L356:
+	BF	L355
+STR STR_L357, "octet de STR hors 0..255"
+	LCA	STR_L357.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L354
+L355:
+L354:
 	LQ 3,	N_disp
 	LI	1
 	ADD
 	SQ  3,	N_disp
-	BRA	L255
-L257:
-STR STR_L262, "contenu de STR inattendu (chaine ou octet)"
-	LCA	STR_L262.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-L255:
-	LD  3,	IL254_disp
-	LD  3,	LMT_IL254_disp
+	BRA	L351
+L353:
+STR STR_L358, "contenu de STR inattendu (chaine ou octet)"
+	LCA	STR_L358.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+L351:
+	LD  3,	IL350_disp
+	LD  3,	LMT_IL350_disp
 	CEQ
-	BT	L253
-	LD  3,	IL254_disp
+	BT	L349
+	LD  3,	IL350_disp
 	INC
-	SD  3,	IL254_disp
+	SD  3,	IL350_disp
 	BRA	LOOP__12
-L253:
+L349:
 	LQ 3,	N_disp
 	SQ  3,	-result__ofs
 	BRA ret_lbl
@@ -4205,19 +5320,19 @@ excep:
 endPRO
 end if
 
-if defined EMIT_STR_CONTENT_L263_
-PRO	EMIT_STR_CONTENT_L263
- hexa_show 'EMIT_STR_CONTENT_L263 ', $
+if defined EMIT_STR_CONTENT_L359_
+PRO	EMIT_STR_CONTENT_L359
+ hexa_show 'EMIT_STR_CONTENT_L359 ', $
 PRMS
 	PRM E_ofs
 endPRMS
 ELB 3
 
 begin:
-VAR	KL267_disp, D
+VAR	KL363_disp, D
 	LI	2
-	SD  3,	KL267_disp
-VAR	LMT_KL267_disp, D
+	SD  3,	KL363_disp
+VAR	LMT_KL363_disp, D
 	LI	0
 	ULD  3,	-E_ofs
 	DUP
@@ -4229,15 +5344,15 @@ VAR	LMT_KL267_disp, D
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L47
-	SD  3,	LMT_KL267_disp
-	LD  3,	KL267_disp
-	LD  3,	LMT_KL267_disp
+	SD  3,	LMT_KL363_disp
+	LD  3,	KL363_disp
+	LD  3,	LMT_KL363_disp
 	CGT
-	BT	L266
+	BT	L362
 LOOP__13:
 
 	LI	0
-	LD  3,	KL267_disp
+	LD  3,	KL363_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4258,7 +5373,7 @@ LOOP__13:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 5
 	CEQ
-	BF	L269
+	BF	L365
 namespace	BLOCK__14
 ELB 4
  hexa_show 'var elab T ', $
@@ -4286,7 +5401,7 @@ VAR	ANON_555_36__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  4, ANON_555_36__u
 	LVA 4, ANON_555_36_disp
 
-	LD  3,	KL267_disp
+	LD  3,	KL363_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4315,7 +5430,7 @@ VAR	ANON_555_36__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
  hexa_show ' disp ', T_disp
  hexa_show 'var elab I ', $
 VAR I_disp, D
-	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.EMIT_STR_CONTENT_L263.BLOCK__14.T__u, STANDARD._STRING.FST_1
+	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.EMIT_STR_CONTENT_L359.BLOCK__14.T__u, STANDARD._STRING.FST_1
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4331,28 +5446,28 @@ VAR I_disp, D
 begin:
 LOOP__15:
 	LD 4,	I_disp
-	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.EMIT_STR_CONTENT_L263.BLOCK__14.T__u, STANDARD._STRING.LST_1
+	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.EMIT_STR_CONTENT_L359.BLOCK__14.T__u, STANDARD._STRING.LST_1
 	CLE
-	BF	L272
-	LA	 4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.EMIT_STR_CONTENT_L263.BLOCK__14.T_disp
+	BF	L368
+	LA	 4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.EMIT_STR_CONTENT_L359.BLOCK__14.T_disp
 	LD 4,	I_disp
 	DUP
-	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.EMIT_STR_CONTENT_L263.BLOCK__14.T__u, STANDARD._STRING.FST_1
+	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.EMIT_STR_CONTENT_L359.BLOCK__14.T__u, STANDARD._STRING.FST_1
 	CLT
 	BT	STANDARD.ce_raise_
 	DUP
-	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.EMIT_STR_CONTENT_L263.BLOCK__14.T__u, STANDARD._STRING.LST_1
+	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.EMIT_STR_CONTENT_L359.BLOCK__14.T__u, STANDARD._STRING.LST_1
 	CGT
 	BT	STANDARD.ce_raise_
-	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.EMIT_STR_CONTENT_L263.BLOCK__14.T__u, STANDARD._STRING.FST_1
+	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.EMIT_STR_CONTENT_L359.BLOCK__14.T__u, STANDARD._STRING.FST_1
 	SUB
-	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.EMIT_STR_CONTENT_L263.BLOCK__14.T__u, STANDARD._STRING.COMP_SIZ
+	LID	4, STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.EMIT_STR_CONTENT_L359.BLOCK__14.T__u, STANDARD._STRING.COMP_SIZ
 	LI	3
 	SAR
 	MUL
 	ADD
 	ULB
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LD 4,	I_disp
 	LI	1
 	ADD
@@ -4374,13 +5489,13 @@ LOOP__15:
 	BT	STANDARD.ce_raise_
 	SD  4,	I_disp
 	BRA	LOOP__15
-L272:
+L368:
 	UNLINKR 4
 endPRO
-	BRA	L268
-L269:
+	BRA	L364
+L365:
 	LI	0
-	LD  3,	KL267_disp
+	LD  3,	KL363_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4399,17 +5514,17 @@ L269:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L50
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
-L268:
-	LD  3,	KL267_disp
-	LD  3,	LMT_KL267_disp
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
+L364:
+	LD  3,	KL363_disp
+	LD  3,	LMT_KL363_disp
 	CEQ
-	BT	L266
-	LD  3,	KL267_disp
+	BT	L362
+	LD  3,	KL363_disp
 	INC
-	SD  3,	KL267_disp
+	SD  3,	KL363_disp
 	BRA	LOOP__13
-L266:
+L362:
 ret_lbl:
 	UNLINKR 3
 	RTD	prm_siz
@@ -4417,9 +5532,9 @@ excep:
 endPRO
 end if
 
-if defined ALIGNED8_L273_
-PRO	ALIGNED8_L273
- hexa_show 'ALIGNED8_L273 ', $
+if defined ALIGNED8_L369_
+PRO	ALIGNED8_L369
+ hexa_show 'ALIGNED8_L369 ', $
 PRMS
 	PRM P_ofs
 	PRM result__ofs
@@ -4437,13 +5552,13 @@ begin:
 	MODI
 	LI	0
 	CEQ
-	BF	L277
+	BF	L373
 	LQ  3,	-P_ofs
 	SQ  3,	-result__ofs
 	BRA ret_lbl
-	BRA	L276
-L277:
-L276:
+	BRA	L372
+L373:
+L372:
 	LQ  3,	-P_ofs
 	LI	8
 	ADD
@@ -4465,28 +5580,28 @@ endPRO
 end if
 
 begin:
-VAR	DIL281_disp, D
+VAR	DIL377_disp, D
 	LI	1
-	SD  2,	DIL281_disp
-VAR	LMT_DIL281_disp, D
+	SD  2,	DIL377_disp
+VAR	LMT_DIL377_disp, D
 	LI	0
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,DEFER_COUNT_L41
-	SD  2,	LMT_DIL281_disp
-	LD  2,	DIL281_disp
-	LD  2,	LMT_DIL281_disp
+	SD  2,	LMT_DIL377_disp
+	LD  2,	DIL377_disp
+	LD  2,	LMT_DIL377_disp
 	CGT
-	BT	L280
-	LD  2,	DIL281_disp
-	LD  2,	LMT_DIL281_disp
-	SD  2,	DIL281_disp
-	SD  2,	LMT_DIL281_disp
+	BT	L376
+	LD  2,	DIL377_disp
+	LD  2,	LMT_DIL377_disp
+	SD  2,	DIL377_disp
+	SD  2,	LMT_DIL377_disp
 LOOP__16:
 namespace	BLOCK__17
 ELB 3
  hexa_show 'var elab E ', $
 VAR E_disp, D
 	LI	0
-	LD  2,	DIL281_disp
+	LD  2,	DIL377_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -4647,15 +5762,15 @@ begin:
 	ULD  2,	-FROM_ofs
 	CLT
 	DUP
-	BT	L286
+	BT	L382
 	DROP
 	ULD 3,	E_disp
 	ULD  2,	-TO_ofs
 	CGT
-L286:
-	BF	L285
-	BRA	L284
-L285:
+L382:
+	BF	L381
+	BRA	L380
+L381:
 	LI	0
 	ULD 3,	E_disp
 	DUP
@@ -4669,58 +5784,58 @@ L285:
 	CALL	STANDARD.TARGET_CODE_L1.PASSES. ,ACTIVE_L53
 	LI	1
 	OUX
-	BF	L287
-	BRA	L284
-L287:
-VAR	ANON_603_8_L289_G_data, Q
-VAR	ANON_603_8_L289_G_info, Q
-VAR	ANON_603_8_L289_G_len,  Q
+	BF	L383
+	BRA	L380
+L383:
+VAR	ANON_603_8_L385_G_data, Q
+VAR	ANON_603_8_L385_G_info, Q
+VAR	ANON_603_8_L385_G_len,  Q
 	LVA 3,	M_disp
 	DUP
 	LA  ,  0
-	SA  3, ANON_603_8_L289_G_data
+	SA  3, ANON_603_8_L385_G_data
 	LA  ,  8
-	SA  3, ANON_603_8_L289_G_info
-	LID 3, ANON_603_8_L289_G_info, STANDARD._STRING.LST_1
-	LID 3, ANON_603_8_L289_G_info, STANDARD._STRING.FST_1
+	SA  3, ANON_603_8_L385_G_info
+	LID 3, ANON_603_8_L385_G_info, STANDARD._STRING.LST_1
+	LID 3, ANON_603_8_L385_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  3, ANON_603_8_L289_G_len
-VAR	ANON_603_12_L289_D_data, Q
-VAR	ANON_603_12_L289_D_info, Q
-VAR	ANON_603_12_L289_D_len,  Q
-STR ANON_603_12_L289_D, "STR"
-	LCA	ANON_603_12_L289_D.data_ptr
+	SA  3, ANON_603_8_L385_G_len
+VAR	ANON_603_12_L385_D_data, Q
+VAR	ANON_603_12_L385_D_info, Q
+VAR	ANON_603_12_L385_D_len,  Q
+STR ANON_603_12_L385_D, "STR"
+	LCA	ANON_603_12_L385_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  3, ANON_603_12_L289_D_data
+	SA  3, ANON_603_12_L385_D_data
 	LA  ,  8
-	SA  3, ANON_603_12_L289_D_info
-	LID 3, ANON_603_12_L289_D_info, STANDARD._STRING.LST_1
-	LID 3, ANON_603_12_L289_D_info, STANDARD._STRING.FST_1
+	SA  3, ANON_603_12_L385_D_info
+	LID 3, ANON_603_12_L385_D_info, STANDARD._STRING.LST_1
+	LID 3, ANON_603_12_L385_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  3, ANON_603_12_L289_D_len
-	LA  3, ANON_603_8_L289_G_len
-	LA  3, ANON_603_12_L289_D_len
+	SA  3, ANON_603_12_L385_D_len
+	LA  3, ANON_603_8_L385_G_len
+	LA  3, ANON_603_12_L385_D_len
 	CEQ
 	DUP
-	BF	L290
+	BF	L386
 	DROP
-	LA  3, ANON_603_8_L289_G_data
-	LA  3, ANON_603_8_L289_G_len
-	LA  3, ANON_603_12_L289_D_data
+	LA  3, ANON_603_8_L385_G_data
+	LA  3, ANON_603_8_L385_G_len
+	LA  3, ANON_603_12_L385_D_data
 	BLKCMP
-L290:
-	BF	L288
+L386:
+	BF	L384
 namespace	BLOCK__18
 ELB 4
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, Q
 	LI	0
-	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.E_disp
+	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.E_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -4729,7 +5844,7 @@ VAR LEN_disp, Q
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246. ,STR_CONTENT_LEN_L247
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342. ,STR_CONTENT_LEN_L343
 	SQ  4,	LEN_disp
 
  hexa_show ' disp ', LEN_disp
@@ -4737,7 +5852,7 @@ VAR LEN_disp, Q
 VAR P_disp, Q
 	LI	0
 	LIQ  2,	-CUR_ofs
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246. ,ALIGNED8_L273
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342. ,ALIGNED8_L369
 	SQ  4,	P_disp
 
  hexa_show ' disp ', P_disp
@@ -4745,33 +5860,33 @@ VAR P_disp, Q
 begin:
 
 	ULB  2,	-PLACING_ofs
-	BF	L294
+	BF	L390
 	LQ 4,	P_disp
 	LI	0
-VAR	ANON_611_44_L295_G_data, Q
-VAR	ANON_611_44_L295_G_info, Q
-VAR	ANON_611_51_L295_D_data, Q
-VAR	ANON_611_51_L295_D_info, Q
-VAR	ANON_611_44_L295_G_len,  Q
-VAR	ANON_611_51_L295_D_len,  Q
-VAR	ANON_611_44_L295_R_disp, Q
-VAR	ANON_611_44_L295_R__u,   Q
-namespace ANON_611_44_L295_R_info
+VAR	ANON_611_44_L391_G_data, Q
+VAR	ANON_611_44_L391_G_info, Q
+VAR	ANON_611_51_L391_D_data, Q
+VAR	ANON_611_51_L391_D_info, Q
+VAR	ANON_611_44_L391_G_len,  Q
+VAR	ANON_611_51_L391_D_len,  Q
+VAR	ANON_611_44_L391_R_disp, Q
+VAR	ANON_611_44_L391_R__u,   Q
+namespace ANON_611_44_L391_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.NAME_disp
-	SA  4, ANON_611_44_L295_G_data
-STR ANON_611_51_L295_D, ".data_ptr"
-	LCA	ANON_611_51_L295_D.data_ptr
-	SA  4, ANON_611_51_L295_D_data
-	LVA 4, ANON_611_44_L295_R_info.SIZ__
-	SA  4, ANON_611_44_L295_R__u
-	LVA 4, ANON_611_44_L295_R_disp
-	LA  4, ANON_611_51_L295_D_data
-	LA  4, ANON_611_44_L295_G_data
+	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.NAME_disp
+	SA  4, ANON_611_44_L391_G_data
+STR ANON_611_51_L391_D, ".data_ptr"
+	LCA	ANON_611_51_L391_D.data_ptr
+	SA  4, ANON_611_51_L391_D_data
+	LVA 4, ANON_611_44_L391_R_info.SIZ__
+	SA  4, ANON_611_44_L391_R__u
+	LVA 4, ANON_611_44_L391_R_disp
+	LA  4, ANON_611_51_L391_D_data
+	LA  4, ANON_611_44_L391_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -4787,30 +5902,30 @@ STR ANON_611_51_L295_D, ".data_ptr"
 	LI	8
 	ADD
 	LI	0
-VAR	ANON_612_44_L296_G_data, Q
-VAR	ANON_612_44_L296_G_info, Q
-VAR	ANON_612_51_L296_D_data, Q
-VAR	ANON_612_51_L296_D_info, Q
-VAR	ANON_612_44_L296_G_len,  Q
-VAR	ANON_612_51_L296_D_len,  Q
-VAR	ANON_612_44_L296_R_disp, Q
-VAR	ANON_612_44_L296_R__u,   Q
-namespace ANON_612_44_L296_R_info
+VAR	ANON_612_44_L392_G_data, Q
+VAR	ANON_612_44_L392_G_info, Q
+VAR	ANON_612_51_L392_D_data, Q
+VAR	ANON_612_51_L392_D_info, Q
+VAR	ANON_612_44_L392_G_len,  Q
+VAR	ANON_612_51_L392_D_len,  Q
+VAR	ANON_612_44_L392_R_disp, Q
+VAR	ANON_612_44_L392_R__u,   Q
+namespace ANON_612_44_L392_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.NAME_disp
-	SA  4, ANON_612_44_L296_G_data
-STR ANON_612_51_L296_D, ".info_ptr"
-	LCA	ANON_612_51_L296_D.data_ptr
-	SA  4, ANON_612_51_L296_D_data
-	LVA 4, ANON_612_44_L296_R_info.SIZ__
-	SA  4, ANON_612_44_L296_R__u
-	LVA 4, ANON_612_44_L296_R_disp
-	LA  4, ANON_612_51_L296_D_data
-	LA  4, ANON_612_44_L296_G_data
+	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.NAME_disp
+	SA  4, ANON_612_44_L392_G_data
+STR ANON_612_51_L392_D, ".info_ptr"
+	LCA	ANON_612_51_L392_D.data_ptr
+	SA  4, ANON_612_51_L392_D_data
+	LVA 4, ANON_612_44_L392_R_info.SIZ__
+	SA  4, ANON_612_44_L392_R__u
+	LVA 4, ANON_612_44_L392_R_disp
+	LA  4, ANON_612_51_L392_D_data
+	LA  4, ANON_612_44_L392_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -4826,30 +5941,30 @@ STR ANON_612_51_L296_D, ".info_ptr"
 	LI	16
 	ADD
 	LI	0
-VAR	ANON_613_44_L297_G_data, Q
-VAR	ANON_613_44_L297_G_info, Q
-VAR	ANON_613_51_L297_D_data, Q
-VAR	ANON_613_51_L297_D_info, Q
-VAR	ANON_613_44_L297_G_len,  Q
-VAR	ANON_613_51_L297_D_len,  Q
-VAR	ANON_613_44_L297_R_disp, Q
-VAR	ANON_613_44_L297_R__u,   Q
-namespace ANON_613_44_L297_R_info
+VAR	ANON_613_44_L393_G_data, Q
+VAR	ANON_613_44_L393_G_info, Q
+VAR	ANON_613_51_L393_D_data, Q
+VAR	ANON_613_51_L393_D_info, Q
+VAR	ANON_613_44_L393_G_len,  Q
+VAR	ANON_613_51_L393_D_len,  Q
+VAR	ANON_613_44_L393_R_disp, Q
+VAR	ANON_613_44_L393_R__u,   Q
+namespace ANON_613_44_L393_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.NAME_disp
-	SA  4, ANON_613_44_L297_G_data
-STR ANON_613_51_L297_D, ".info"
-	LCA	ANON_613_51_L297_D.data_ptr
-	SA  4, ANON_613_51_L297_D_data
-	LVA 4, ANON_613_44_L297_R_info.SIZ__
-	SA  4, ANON_613_44_L297_R__u
-	LVA 4, ANON_613_44_L297_R_disp
-	LA  4, ANON_613_51_L297_D_data
-	LA  4, ANON_613_44_L297_G_data
+	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.NAME_disp
+	SA  4, ANON_613_44_L393_G_data
+STR ANON_613_51_L393_D, ".info"
+	LCA	ANON_613_51_L393_D.data_ptr
+	SA  4, ANON_613_51_L393_D_data
+	LVA 4, ANON_613_44_L393_R_info.SIZ__
+	SA  4, ANON_613_44_L393_R__u
+	LVA 4, ANON_613_44_L393_R_disp
+	LA  4, ANON_613_51_L393_D_data
+	LA  4, ANON_613_44_L393_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -4865,30 +5980,30 @@ STR ANON_613_51_L297_D, ".info"
 	LI	32
 	ADD
 	LI	0
-VAR	ANON_614_44_L298_G_data, Q
-VAR	ANON_614_44_L298_G_info, Q
-VAR	ANON_614_51_L298_D_data, Q
-VAR	ANON_614_51_L298_D_info, Q
-VAR	ANON_614_44_L298_G_len,  Q
-VAR	ANON_614_51_L298_D_len,  Q
-VAR	ANON_614_44_L298_R_disp, Q
-VAR	ANON_614_44_L298_R__u,   Q
-namespace ANON_614_44_L298_R_info
+VAR	ANON_614_44_L394_G_data, Q
+VAR	ANON_614_44_L394_G_info, Q
+VAR	ANON_614_51_L394_D_data, Q
+VAR	ANON_614_51_L394_D_info, Q
+VAR	ANON_614_44_L394_G_len,  Q
+VAR	ANON_614_51_L394_D_len,  Q
+VAR	ANON_614_44_L394_R_disp, Q
+VAR	ANON_614_44_L394_R__u,   Q
+namespace ANON_614_44_L394_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.NAME_disp
-	SA  4, ANON_614_44_L298_G_data
-STR ANON_614_51_L298_D, ".data"
-	LCA	ANON_614_51_L298_D.data_ptr
-	SA  4, ANON_614_51_L298_D_data
-	LVA 4, ANON_614_44_L298_R_info.SIZ__
-	SA  4, ANON_614_44_L298_R__u
-	LVA 4, ANON_614_44_L298_R_disp
-	LA  4, ANON_614_51_L298_D_data
-	LA  4, ANON_614_44_L298_G_data
+	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.NAME_disp
+	SA  4, ANON_614_44_L394_G_data
+STR ANON_614_51_L394_D, ".data"
+	LCA	ANON_614_51_L394_D.data_ptr
+	SA  4, ANON_614_51_L394_D_data
+	LVA 4, ANON_614_44_L394_R_info.SIZ__
+	SA  4, ANON_614_44_L394_R__u
+	LVA 4, ANON_614_44_L394_R_disp
+	LA  4, ANON_614_51_L394_D_data
+	LA  4, ANON_614_44_L394_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -4900,46 +6015,46 @@ STR ANON_614_51_L298_D, ".data"
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_VALUE_L14
-	BRA	L293
-L294:
+	BRA	L389
+L390:
 LOOP__20:
 	LI	04194304
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	ADD
 	LQ 4,	P_disp
 	CLT
-	BF	L299
+	BF	L395
 	LID	1, STANDARD.TARGET_CODE_L1.EMITS.TR_disp, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.PAD_BYTE
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	BRA	LOOP__20
-L299:
+L395:
 
 	LI	0
 	LI	0
-VAR	ANON_620_46_L302_G_data, Q
-VAR	ANON_620_46_L302_G_info, Q
-VAR	ANON_620_53_L302_D_data, Q
-VAR	ANON_620_53_L302_D_info, Q
-VAR	ANON_620_46_L302_G_len,  Q
-VAR	ANON_620_53_L302_D_len,  Q
-VAR	ANON_620_46_L302_R_disp, Q
-VAR	ANON_620_46_L302_R__u,   Q
-namespace ANON_620_46_L302_R_info
+VAR	ANON_620_46_L398_G_data, Q
+VAR	ANON_620_46_L398_G_info, Q
+VAR	ANON_620_53_L398_D_data, Q
+VAR	ANON_620_53_L398_D_info, Q
+VAR	ANON_620_46_L398_G_len,  Q
+VAR	ANON_620_53_L398_D_len,  Q
+VAR	ANON_620_46_L398_R_disp, Q
+VAR	ANON_620_46_L398_R__u,   Q
+namespace ANON_620_46_L398_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.NAME_disp
-	SA  4, ANON_620_46_L302_G_data
-STR ANON_620_53_L302_D, ".data_ptr"
-	LCA	ANON_620_53_L302_D.data_ptr
-	SA  4, ANON_620_53_L302_D_data
-	LVA 4, ANON_620_46_L302_R_info.SIZ__
-	SA  4, ANON_620_46_L302_R__u
-	LVA 4, ANON_620_46_L302_R_disp
-	LA  4, ANON_620_53_L302_D_data
-	LA  4, ANON_620_46_L302_G_data
+	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.NAME_disp
+	SA  4, ANON_620_46_L398_G_data
+STR ANON_620_53_L398_D, ".data_ptr"
+	LCA	ANON_620_53_L398_D.data_ptr
+	SA  4, ANON_620_53_L398_D_data
+	LVA 4, ANON_620_46_L398_R_info.SIZ__
+	SA  4, ANON_620_46_L398_R__u
+	LVA 4, ANON_620_46_L398_R_disp
+	LA  4, ANON_620_53_L398_D_data
+	LA  4, ANON_620_46_L398_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -4955,55 +6070,55 @@ STR ANON_620_53_L302_D, ".data_ptr"
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	ADD
 	CNE
-	BF	L301
-VAR	ANON_623_10_L303_G_data, Q
-VAR	ANON_623_10_L303_G_info, Q
-VAR	ANON_623_49_L303_D_data, Q
-VAR	ANON_623_49_L303_D_info, Q
-VAR	ANON_623_10_L303_G_len,  Q
-VAR	ANON_623_49_L303_D_len,  Q
-VAR	ANON_623_10_L303_R_disp, Q
-VAR	ANON_623_10_L303_R__u,   Q
-namespace ANON_623_10_L303_R_info
+	BF	L397
+VAR	ANON_623_10_L399_G_data, Q
+VAR	ANON_623_10_L399_G_info, Q
+VAR	ANON_623_49_L399_D_data, Q
+VAR	ANON_623_49_L399_D_info, Q
+VAR	ANON_623_10_L399_G_len,  Q
+VAR	ANON_623_49_L399_D_len,  Q
+VAR	ANON_623_10_L399_R_disp, Q
+VAR	ANON_623_10_L399_R__u,   Q
+namespace ANON_623_10_L399_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_623_10_L303_G, "placement STR incoherent P2B/P3 : "
-	LCA	ANON_623_10_L303_G.data_ptr
-	SA  4, ANON_623_10_L303_G_data
-	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.NAME_disp
-	SA  4, ANON_623_49_L303_D_data
-	LVA 4, ANON_623_10_L303_R_info.SIZ__
-	SA  4, ANON_623_10_L303_R__u
-	LVA 4, ANON_623_10_L303_R_disp
-	LA  4, ANON_623_49_L303_D_data
-	LA  4, ANON_623_10_L303_G_data
+STR ANON_623_10_L399_G, "placement STR incoherent P2B/P3 : "
+	LCA	ANON_623_10_L399_G.data_ptr
+	SA  4, ANON_623_10_L399_G_data
+	LVA 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.NAME_disp
+	SA  4, ANON_623_49_L399_D_data
+	LVA 4, ANON_623_10_L399_R_info.SIZ__
+	SA  4, ANON_623_10_L399_R__u
+	LVA 4, ANON_623_10_L399_R_disp
+	LA  4, ANON_623_49_L399_D_data
+	LA  4, ANON_623_10_L399_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L300
-L301:
-L300:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L396
+L397:
+L396:
 	LQ 4,	P_disp
 	LI	32
 	ADD
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LQ 4,	P_disp
 	LI	16
 	ADD
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LI	8
 	LQ 4,	LEN_disp
 	MUL
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	8
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	1
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LQ 4,	LEN_disp
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
-	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.E_disp
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
+	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.E_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5012,8 +6127,8 @@ L300:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246. ,EMIT_STR_CONTENT_L263
-L293:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342. ,EMIT_STR_CONTENT_L359
+L389:
 	LQ 4,	P_disp
 	LI	32
 	ADD
@@ -5022,51 +6137,51 @@ L293:
 	SIQ  2,	-CUR_ofs
 	UNLINKR 4
 endPRO
-	BRA	L284
-L288:
-VAR	ANON_636_8_L305_G_data, Q
-VAR	ANON_636_8_L305_G_info, Q
-VAR	ANON_636_8_L305_G_len,  Q
+	BRA	L380
+L384:
+VAR	ANON_636_8_L401_G_data, Q
+VAR	ANON_636_8_L401_G_info, Q
+VAR	ANON_636_8_L401_G_len,  Q
 	LVA 3,	M_disp
 	DUP
 	LA  ,  0
-	SA  3, ANON_636_8_L305_G_data
+	SA  3, ANON_636_8_L401_G_data
 	LA  ,  8
-	SA  3, ANON_636_8_L305_G_info
-	LID 3, ANON_636_8_L305_G_info, STANDARD._STRING.LST_1
-	LID 3, ANON_636_8_L305_G_info, STANDARD._STRING.FST_1
+	SA  3, ANON_636_8_L401_G_info
+	LID 3, ANON_636_8_L401_G_info, STANDARD._STRING.LST_1
+	LID 3, ANON_636_8_L401_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  3, ANON_636_8_L305_G_len
-VAR	ANON_636_12_L305_D_data, Q
-VAR	ANON_636_12_L305_D_info, Q
-VAR	ANON_636_12_L305_D_len,  Q
-STR ANON_636_12_L305_D, "CST"
-	LCA	ANON_636_12_L305_D.data_ptr
+	SA  3, ANON_636_8_L401_G_len
+VAR	ANON_636_12_L401_D_data, Q
+VAR	ANON_636_12_L401_D_info, Q
+VAR	ANON_636_12_L401_D_len,  Q
+STR ANON_636_12_L401_D, "CST"
+	LCA	ANON_636_12_L401_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  3, ANON_636_12_L305_D_data
+	SA  3, ANON_636_12_L401_D_data
 	LA  ,  8
-	SA  3, ANON_636_12_L305_D_info
-	LID 3, ANON_636_12_L305_D_info, STANDARD._STRING.LST_1
-	LID 3, ANON_636_12_L305_D_info, STANDARD._STRING.FST_1
+	SA  3, ANON_636_12_L401_D_info
+	LID 3, ANON_636_12_L401_D_info, STANDARD._STRING.LST_1
+	LID 3, ANON_636_12_L401_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  3, ANON_636_12_L305_D_len
-	LA  3, ANON_636_8_L305_G_len
-	LA  3, ANON_636_12_L305_D_len
+	SA  3, ANON_636_12_L401_D_len
+	LA  3, ANON_636_8_L401_G_len
+	LA  3, ANON_636_12_L401_D_len
 	CEQ
 	DUP
-	BF	L306
+	BF	L402
 	DROP
-	LA  3, ANON_636_8_L305_G_data
-	LA  3, ANON_636_8_L305_G_len
-	LA  3, ANON_636_12_L305_D_data
+	LA  3, ANON_636_8_L401_G_data
+	LA  3, ANON_636_8_L401_G_len
+	LA  3, ANON_636_12_L401_D_data
 	BLKCMP
-L306:
-	BF	L304
+L402:
+	BF	L400
 namespace	BLOCK__19
 ELB 4
  hexa_show 'var elab C ', $
@@ -5103,7 +6218,7 @@ VAR	ANON_639_41__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	LD	0, STANDARD._NATURAL.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.E_disp
+	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.E_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5136,221 +6251,221 @@ VAR VAL_disp, Q
 
 begin:
 
-VAR	ANON_644_9_L311_G_data, Q
-VAR	ANON_644_9_L311_G_info, Q
-VAR	ANON_644_9_L311_G_len,  Q
+VAR	ANON_644_9_L407_G_data, Q
+VAR	ANON_644_9_L407_G_info, Q
+VAR	ANON_644_9_L407_G_len,  Q
 	LVA 4,	C_disp
 	DUP
 	LA  ,  0
-	SA  4, ANON_644_9_L311_G_data
+	SA  4, ANON_644_9_L407_G_data
 	LA  ,  8
-	SA  4, ANON_644_9_L311_G_info
-	LID 4, ANON_644_9_L311_G_info, STANDARD._STRING.LST_1
-	LID 4, ANON_644_9_L311_G_info, STANDARD._STRING.FST_1
+	SA  4, ANON_644_9_L407_G_info
+	LID 4, ANON_644_9_L407_G_info, STANDARD._STRING.LST_1
+	LID 4, ANON_644_9_L407_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  4, ANON_644_9_L311_G_len
-VAR	ANON_644_13_L311_D_data, Q
-VAR	ANON_644_13_L311_D_info, Q
-VAR	ANON_644_13_L311_D_len,  Q
-STR ANON_644_13_L311_D, "b"
-	LCA	ANON_644_13_L311_D.data_ptr
+	SA  4, ANON_644_9_L407_G_len
+VAR	ANON_644_13_L407_D_data, Q
+VAR	ANON_644_13_L407_D_info, Q
+VAR	ANON_644_13_L407_D_len,  Q
+STR ANON_644_13_L407_D, "b"
+	LCA	ANON_644_13_L407_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  4, ANON_644_13_L311_D_data
+	SA  4, ANON_644_13_L407_D_data
 	LA  ,  8
-	SA  4, ANON_644_13_L311_D_info
-	LID 4, ANON_644_13_L311_D_info, STANDARD._STRING.LST_1
-	LID 4, ANON_644_13_L311_D_info, STANDARD._STRING.FST_1
+	SA  4, ANON_644_13_L407_D_info
+	LID 4, ANON_644_13_L407_D_info, STANDARD._STRING.LST_1
+	LID 4, ANON_644_13_L407_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  4, ANON_644_13_L311_D_len
-	LA  4, ANON_644_9_L311_G_len
-	LA  4, ANON_644_13_L311_D_len
+	SA  4, ANON_644_13_L407_D_len
+	LA  4, ANON_644_9_L407_G_len
+	LA  4, ANON_644_13_L407_D_len
 	CEQ
 	DUP
-	BF	L312
+	BF	L408
 	DROP
-	LA  4, ANON_644_9_L311_G_data
-	LA  4, ANON_644_9_L311_G_len
-	LA  4, ANON_644_13_L311_D_data
+	LA  4, ANON_644_9_L407_G_data
+	LA  4, ANON_644_9_L407_G_len
+	LA  4, ANON_644_13_L407_D_data
 	BLKCMP
-L312:
-	BF	L310
+L408:
+	BF	L406
 	LI	1
 	SQ  4,	UNIT_disp
-	BRA	L309
-L310:
-VAR	ANON_647_12_L314_G_data, Q
-VAR	ANON_647_12_L314_G_info, Q
-VAR	ANON_647_12_L314_G_len,  Q
+	BRA	L405
+L406:
+VAR	ANON_647_12_L410_G_data, Q
+VAR	ANON_647_12_L410_G_info, Q
+VAR	ANON_647_12_L410_G_len,  Q
 	LVA 4,	C_disp
 	DUP
 	LA  ,  0
-	SA  4, ANON_647_12_L314_G_data
+	SA  4, ANON_647_12_L410_G_data
 	LA  ,  8
-	SA  4, ANON_647_12_L314_G_info
-	LID 4, ANON_647_12_L314_G_info, STANDARD._STRING.LST_1
-	LID 4, ANON_647_12_L314_G_info, STANDARD._STRING.FST_1
+	SA  4, ANON_647_12_L410_G_info
+	LID 4, ANON_647_12_L410_G_info, STANDARD._STRING.LST_1
+	LID 4, ANON_647_12_L410_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  4, ANON_647_12_L314_G_len
-VAR	ANON_647_16_L314_D_data, Q
-VAR	ANON_647_16_L314_D_info, Q
-VAR	ANON_647_16_L314_D_len,  Q
-STR ANON_647_16_L314_D, "w"
-	LCA	ANON_647_16_L314_D.data_ptr
+	SA  4, ANON_647_12_L410_G_len
+VAR	ANON_647_16_L410_D_data, Q
+VAR	ANON_647_16_L410_D_info, Q
+VAR	ANON_647_16_L410_D_len,  Q
+STR ANON_647_16_L410_D, "w"
+	LCA	ANON_647_16_L410_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  4, ANON_647_16_L314_D_data
+	SA  4, ANON_647_16_L410_D_data
 	LA  ,  8
-	SA  4, ANON_647_16_L314_D_info
-	LID 4, ANON_647_16_L314_D_info, STANDARD._STRING.LST_1
-	LID 4, ANON_647_16_L314_D_info, STANDARD._STRING.FST_1
+	SA  4, ANON_647_16_L410_D_info
+	LID 4, ANON_647_16_L410_D_info, STANDARD._STRING.LST_1
+	LID 4, ANON_647_16_L410_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  4, ANON_647_16_L314_D_len
-	LA  4, ANON_647_12_L314_G_len
-	LA  4, ANON_647_16_L314_D_len
+	SA  4, ANON_647_16_L410_D_len
+	LA  4, ANON_647_12_L410_G_len
+	LA  4, ANON_647_16_L410_D_len
 	CEQ
 	DUP
-	BF	L315
+	BF	L411
 	DROP
-	LA  4, ANON_647_12_L314_G_data
-	LA  4, ANON_647_12_L314_G_len
-	LA  4, ANON_647_16_L314_D_data
+	LA  4, ANON_647_12_L410_G_data
+	LA  4, ANON_647_12_L410_G_len
+	LA  4, ANON_647_16_L410_D_data
 	BLKCMP
-L315:
-	BF	L313
+L411:
+	BF	L409
 	LI	2
 	SQ  4,	UNIT_disp
-	BRA	L309
-L313:
-VAR	ANON_650_12_L317_G_data, Q
-VAR	ANON_650_12_L317_G_info, Q
-VAR	ANON_650_12_L317_G_len,  Q
+	BRA	L405
+L409:
+VAR	ANON_650_12_L413_G_data, Q
+VAR	ANON_650_12_L413_G_info, Q
+VAR	ANON_650_12_L413_G_len,  Q
 	LVA 4,	C_disp
 	DUP
 	LA  ,  0
-	SA  4, ANON_650_12_L317_G_data
+	SA  4, ANON_650_12_L413_G_data
 	LA  ,  8
-	SA  4, ANON_650_12_L317_G_info
-	LID 4, ANON_650_12_L317_G_info, STANDARD._STRING.LST_1
-	LID 4, ANON_650_12_L317_G_info, STANDARD._STRING.FST_1
+	SA  4, ANON_650_12_L413_G_info
+	LID 4, ANON_650_12_L413_G_info, STANDARD._STRING.LST_1
+	LID 4, ANON_650_12_L413_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  4, ANON_650_12_L317_G_len
-VAR	ANON_650_16_L317_D_data, Q
-VAR	ANON_650_16_L317_D_info, Q
-VAR	ANON_650_16_L317_D_len,  Q
-STR ANON_650_16_L317_D, "d"
-	LCA	ANON_650_16_L317_D.data_ptr
+	SA  4, ANON_650_12_L413_G_len
+VAR	ANON_650_16_L413_D_data, Q
+VAR	ANON_650_16_L413_D_info, Q
+VAR	ANON_650_16_L413_D_len,  Q
+STR ANON_650_16_L413_D, "d"
+	LCA	ANON_650_16_L413_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  4, ANON_650_16_L317_D_data
+	SA  4, ANON_650_16_L413_D_data
 	LA  ,  8
-	SA  4, ANON_650_16_L317_D_info
-	LID 4, ANON_650_16_L317_D_info, STANDARD._STRING.LST_1
-	LID 4, ANON_650_16_L317_D_info, STANDARD._STRING.FST_1
+	SA  4, ANON_650_16_L413_D_info
+	LID 4, ANON_650_16_L413_D_info, STANDARD._STRING.LST_1
+	LID 4, ANON_650_16_L413_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  4, ANON_650_16_L317_D_len
-	LA  4, ANON_650_12_L317_G_len
-	LA  4, ANON_650_16_L317_D_len
+	SA  4, ANON_650_16_L413_D_len
+	LA  4, ANON_650_12_L413_G_len
+	LA  4, ANON_650_16_L413_D_len
 	CEQ
 	DUP
-	BF	L318
+	BF	L414
 	DROP
-	LA  4, ANON_650_12_L317_G_data
-	LA  4, ANON_650_12_L317_G_len
-	LA  4, ANON_650_16_L317_D_data
+	LA  4, ANON_650_12_L413_G_data
+	LA  4, ANON_650_12_L413_G_len
+	LA  4, ANON_650_16_L413_D_data
 	BLKCMP
-L318:
-	BF	L316
+L414:
+	BF	L412
 	LI	4
 	SQ  4,	UNIT_disp
-	BRA	L309
-L316:
-VAR	ANON_653_12_L320_G_data, Q
-VAR	ANON_653_12_L320_G_info, Q
-VAR	ANON_653_12_L320_G_len,  Q
+	BRA	L405
+L412:
+VAR	ANON_653_12_L416_G_data, Q
+VAR	ANON_653_12_L416_G_info, Q
+VAR	ANON_653_12_L416_G_len,  Q
 	LVA 4,	C_disp
 	DUP
 	LA  ,  0
-	SA  4, ANON_653_12_L320_G_data
+	SA  4, ANON_653_12_L416_G_data
 	LA  ,  8
-	SA  4, ANON_653_12_L320_G_info
-	LID 4, ANON_653_12_L320_G_info, STANDARD._STRING.LST_1
-	LID 4, ANON_653_12_L320_G_info, STANDARD._STRING.FST_1
+	SA  4, ANON_653_12_L416_G_info
+	LID 4, ANON_653_12_L416_G_info, STANDARD._STRING.LST_1
+	LID 4, ANON_653_12_L416_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  4, ANON_653_12_L320_G_len
-VAR	ANON_653_16_L320_D_data, Q
-VAR	ANON_653_16_L320_D_info, Q
-VAR	ANON_653_16_L320_D_len,  Q
-STR ANON_653_16_L320_D, "q"
-	LCA	ANON_653_16_L320_D.data_ptr
+	SA  4, ANON_653_12_L416_G_len
+VAR	ANON_653_16_L416_D_data, Q
+VAR	ANON_653_16_L416_D_info, Q
+VAR	ANON_653_16_L416_D_len,  Q
+STR ANON_653_16_L416_D, "q"
+	LCA	ANON_653_16_L416_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  4, ANON_653_16_L320_D_data
+	SA  4, ANON_653_16_L416_D_data
 	LA  ,  8
-	SA  4, ANON_653_16_L320_D_info
-	LID 4, ANON_653_16_L320_D_info, STANDARD._STRING.LST_1
-	LID 4, ANON_653_16_L320_D_info, STANDARD._STRING.FST_1
+	SA  4, ANON_653_16_L416_D_info
+	LID 4, ANON_653_16_L416_D_info, STANDARD._STRING.LST_1
+	LID 4, ANON_653_16_L416_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  4, ANON_653_16_L320_D_len
-	LA  4, ANON_653_12_L320_G_len
-	LA  4, ANON_653_16_L320_D_len
+	SA  4, ANON_653_16_L416_D_len
+	LA  4, ANON_653_12_L416_G_len
+	LA  4, ANON_653_16_L416_D_len
 	CEQ
 	DUP
-	BF	L321
+	BF	L417
 	DROP
-	LA  4, ANON_653_12_L320_G_data
-	LA  4, ANON_653_12_L320_G_len
-	LA  4, ANON_653_16_L320_D_data
+	LA  4, ANON_653_12_L416_G_data
+	LA  4, ANON_653_12_L416_G_len
+	LA  4, ANON_653_16_L416_D_data
 	BLKCMP
-L321:
-	BF	L319
+L417:
+	BF	L415
 	LI	8
 	SQ  4,	UNIT_disp
-	BRA	L309
-L319:
-VAR	ANON_657_15_L322_G_data, Q
-VAR	ANON_657_15_L322_G_info, Q
-VAR	ANON_657_43_L322_D_data, Q
-VAR	ANON_657_43_L322_D_info, Q
-VAR	ANON_657_15_L322_G_len,  Q
-VAR	ANON_657_43_L322_D_len,  Q
-VAR	ANON_657_15_L322_R_disp, Q
-VAR	ANON_657_15_L322_R__u,   Q
-namespace ANON_657_15_L322_R_info
+	BRA	L405
+L415:
+VAR	ANON_657_15_L418_G_data, Q
+VAR	ANON_657_15_L418_G_info, Q
+VAR	ANON_657_43_L418_D_data, Q
+VAR	ANON_657_43_L418_D_info, Q
+VAR	ANON_657_15_L418_G_len,  Q
+VAR	ANON_657_43_L418_D_len,  Q
+VAR	ANON_657_15_L418_R_disp, Q
+VAR	ANON_657_15_L418_R__u,   Q
+namespace ANON_657_15_L418_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_657_15_L322_G, "CST : unite inconnue : "
-	LCA	ANON_657_15_L322_G.data_ptr
-	SA  4, ANON_657_15_L322_G_data
+STR ANON_657_15_L418_G, "CST : unite inconnue : "
+	LCA	ANON_657_15_L418_G.data_ptr
+	SA  4, ANON_657_15_L418_G_data
 	LVA 4,	C_disp
-	SA  4, ANON_657_43_L322_D_data
-	LVA 4, ANON_657_15_L322_R_info.SIZ__
-	SA  4, ANON_657_15_L322_R__u
-	LVA 4, ANON_657_15_L322_R_disp
-	LA  4, ANON_657_43_L322_D_data
-	LA  4, ANON_657_15_L322_G_data
+	SA  4, ANON_657_43_L418_D_data
+	LVA 4, ANON_657_15_L418_R_info.SIZ__
+	SA  4, ANON_657_15_L418_R__u
+	LVA 4, ANON_657_15_L418_R_disp
+	LA  4, ANON_657_43_L418_D_data
+	LA  4, ANON_657_15_L418_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-L309:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+L405:
 
 	LI	0
 	LI	3
@@ -5362,7 +6477,7 @@ L309:
 	LD	0, STANDARD._NATURAL.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.E_disp
+	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.E_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5374,13 +6489,13 @@ L309:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L48
 	LI	 1
 	CNE
-	BF	L324
-STR STR_L325, "CST : valeur litterale attendue (tranche TC-05)"
-	LCA	STR_L325.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L323
-L324:
-L323:
+	BF	L420
+STR STR_L421, "CST : valeur litterale attendue (tranche TC-05)"
+	LCA	STR_L421.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L419
+L420:
+L419:
 	LI	0
 	LI	3
 	DUP
@@ -5391,7 +6506,7 @@ L323:
 	LD	0, STANDARD._NATURAL.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.E_disp
+	ULD 3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.E_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5409,7 +6524,7 @@ L323:
 	LI	1
 	CGT
 	DUP
-	BF	L328
+	BF	L424
 	DROP
 	LQ 4,	P_disp
 	LQ 4,	UNIT_disp
@@ -5420,8 +6535,8 @@ L323:
 	MODI
 	LI	0
 	CNE
-L328:
-	BF	L327
+L424:
+	BF	L423
 	LQ 4,	P_disp
 	LQ 4,	UNIT_disp
 	ADD
@@ -5434,15 +6549,15 @@ L328:
 	MODI
 	SUB
 	SQ  4,	P_disp
-	BRA	L326
-L327:
-L326:
+	BRA	L422
+L423:
+L422:
 
 	ULB  2,	-PLACING_ofs
-	BF	L330
+	BF	L426
 	LQ 4,	P_disp
 	LI	0
-	LVA  3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L246.BLOCK__17.NAME_disp
+	LVA  3,	STANDARD.TARGET_CODE_L1.EMITS.DO_DEFERRED_L342.BLOCK__17.NAME_disp
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -5453,24 +6568,24 @@ L326:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_VALUE_L14
-	BRA	L329
-L330:
+	BRA	L425
+L426:
 LOOP__21:
 	LI	04194304
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	ADD
 	LQ 4,	P_disp
 	CLT
-	BF	L331
+	BF	L427
 	LID	1, STANDARD.TARGET_CODE_L1.EMITS.TR_disp, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.PAD_BYTE
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	BRA	LOOP__21
-L331:
+L427:
 
 	LQ 4,	UNIT_disp
 	LI	1
 	CEQ
-	BF	L333
+	BF	L429
 	LQ 4,	VAL_disp
 	LI	256
 	DUP
@@ -5478,13 +6593,13 @@ L331:
 	CEQ
 	BT	STANDARD.ne_raise_
 	MODI
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
-	BRA	L332
-L333:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
+	BRA	L428
+L429:
 	LQ 4,	UNIT_disp
 	LI	2
 	CEQ
-	BF	L334
+	BF	L430
 	LQ 4,	VAL_disp
 	LI	00065536
 	DUP
@@ -5492,13 +6607,13 @@ L333:
 	CEQ
 	BT	STANDARD.ne_raise_
 	MODI
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
-	BRA	L332
-L334:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
+	BRA	L428
+L430:
 	LQ 4,	UNIT_disp
 	LI	4
 	CEQ
-	BF	L335
+	BF	L431
 	LQ 4,	VAL_disp
 	LI	004294967296
 	DUP
@@ -5506,59 +6621,59 @@ L334:
 	CEQ
 	BT	STANDARD.ne_raise_
 	MODI
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
-	BRA	L332
-L335:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
+	BRA	L428
+L431:
 	LQ 4,	VAL_disp
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
-L332:
-L329:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
+L428:
+L425:
 	LQ 4,	P_disp
 	LQ 4,	UNIT_disp
 	ADD
 	SIQ  2,	-CUR_ofs
 	UNLINKR 4
 endPRO
-	BRA	L284
-L304:
-VAR	ANON_694_11_L336_G_data, Q
-VAR	ANON_694_11_L336_G_info, Q
-VAR	ANON_694_36_L336_D_data, Q
-VAR	ANON_694_36_L336_D_info, Q
-VAR	ANON_694_11_L336_G_len,  Q
-VAR	ANON_694_36_L336_D_len,  Q
-VAR	ANON_694_11_L336_R_disp, Q
-VAR	ANON_694_11_L336_R__u,   Q
-namespace ANON_694_11_L336_R_info
+	BRA	L380
+L400:
+VAR	ANON_694_11_L432_G_data, Q
+VAR	ANON_694_11_L432_G_info, Q
+VAR	ANON_694_36_L432_D_data, Q
+VAR	ANON_694_36_L432_D_info, Q
+VAR	ANON_694_11_L432_G_len,  Q
+VAR	ANON_694_36_L432_D_len,  Q
+VAR	ANON_694_11_L432_R_disp, Q
+VAR	ANON_694_11_L432_R__u,   Q
+namespace ANON_694_11_L432_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_694_11_L336_G, "differe inattendu : "
-	LCA	ANON_694_11_L336_G.data_ptr
-	SA  3, ANON_694_11_L336_G_data
+STR ANON_694_11_L432_G, "differe inattendu : "
+	LCA	ANON_694_11_L432_G.data_ptr
+	SA  3, ANON_694_11_L432_G_data
 	LVA 3,	M_disp
-	SA  3, ANON_694_36_L336_D_data
-	LVA 3, ANON_694_11_L336_R_info.SIZ__
-	SA  3, ANON_694_11_L336_R__u
-	LVA 3, ANON_694_11_L336_R_disp
-	LA  3, ANON_694_36_L336_D_data
-	LA  3, ANON_694_11_L336_G_data
+	SA  3, ANON_694_36_L432_D_data
+	LVA 3, ANON_694_11_L432_R_info.SIZ__
+	SA  3, ANON_694_11_L432_R__u
+	LVA 3, ANON_694_11_L432_R_disp
+	LA  3, ANON_694_36_L432_D_data
+	LA  3, ANON_694_11_L432_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-L284:
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+L380:
 	UNLINKR 3
 endPRO
-	LD  2,	DIL281_disp
-	LD  2,	LMT_DIL281_disp
+	LD  2,	DIL377_disp
+	LD  2,	LMT_DIL377_disp
 	CEQ
-	BT	L280
-	LD  2,	DIL281_disp
+	BT	L376
+	LD  2,	DIL377_disp
 	DEC
-	SD  2,	DIL281_disp
+	SD  2,	DIL377_disp
 	BRA	LOOP__16
-L280:
+L376:
 	ULD 2,	S0_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SCOPE_ID.FST
@@ -5576,105 +6691,105 @@ excep:
 endPRO
 end if
 
-if defined EMIT_ELF_HEADER_L337_
-PRO	EMIT_ELF_HEADER_L337
- hexa_show 'EMIT_ELF_HEADER_L337 ', $
+if defined EMIT_ELF_HEADER_L433_
+PRO	EMIT_ELF_HEADER_L433
+ hexa_show 'EMIT_ELF_HEADER_L433 ', $
 ELB 2
 
 begin:
 	LI	127
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LI	69
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LI	76
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LI	70
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LI	2
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LI	1
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LI	1
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
-VAR	IL341_disp, D
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
+VAR	IL437_disp, D
 	LI	1
-	SD  2,	IL341_disp
-VAR	LMT_IL341_disp, D
+	SD  2,	IL437_disp
+VAR	LMT_IL437_disp, D
 	LI	8
-	SD  2,	LMT_IL341_disp
-	LD  2,	IL341_disp
-	LD  2,	LMT_IL341_disp
+	SD  2,	LMT_IL437_disp
+	LD  2,	IL437_disp
+	LD  2,	LMT_IL437_disp
 	CGT
-	BT	L340
+	BT	L436
 LOOP__22:
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L18
-	LD  2,	IL341_disp
-	LD  2,	LMT_IL341_disp
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,B_L114
+	LD  2,	IL437_disp
+	LD  2,	LMT_IL437_disp
 	CEQ
-	BT	L340
-	LD  2,	IL341_disp
+	BT	L436
+	LD  2,	IL437_disp
 	INC
-	SD  2,	IL341_disp
+	SD  2,	IL437_disp
 	BRA	LOOP__22
-L340:
+L436:
 	LI	2
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
 	LID	1, STANDARD.TARGET_CODE_L1.EMITS.TR_disp, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.E_MACHINE
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
 	LI	1
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	04194424
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LI	64
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	64
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
 	LI	56
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
 	LI	1
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L24
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,W16_L120
 	LI	1
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	7
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L27
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,D32_L123
 	LI	120
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LI	04194424
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LI	0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LQ 1,	STANDARD.TARGET_CODE_L1.EMITS.ASM_disp
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LQ 1,	STANDARD.TARGET_CODE_L1.EMITS.ASM_disp
 	LIQ	1, STANDARD.TARGET_CODE_L1.EMITS.TR_disp, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.MEMSZ_RESERVE
 	ADD
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 	LI	4096
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L32
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,Q64_L128
 
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	LI	120
 	CNE
-	BF	L343
-STR STR_L344, "en-tete ELF : longueur inattendue"
-	LCA	STR_L344.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L342
-L343:
-L342:
+	BF	L439
+STR STR_L440, "en-tete ELF : longueur inattendue"
+	LCA	STR_L440.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L438
+L439:
+L438:
 ret_lbl:
 	UNLINKR 2
 	RTD
@@ -5723,27 +6838,27 @@ VAR	ANON_762_11__dat, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.size
 	SA  2, ANON_762_11__u
 	LVA 2, ANON_762_11_disp
 
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,TRAITS_L126
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,TRAITS_L222
 	LA
 	BLKMOV
 	LI	04194424
 	LID	1, STANDARD.TARGET_CODE_L1.EMITS.TR_disp, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.PROLOGUE_SIZE
 	ADD
 	SQ  2,	CUR_disp
-VAR	EL348_disp, D
+VAR	EL444_disp, D
 	ULD  2,	-FROM_ofs
-	SD  2,	EL348_disp
-VAR	LMT_EL348_disp, D
+	SD  2,	EL444_disp
+VAR	LMT_EL444_disp, D
 	ULD  2,	-TO_ofs
-	SD  2,	LMT_EL348_disp
-	ULD  2,	EL348_disp
-	ULD  2,	LMT_EL348_disp
+	SD  2,	LMT_EL444_disp
+	ULD  2,	EL444_disp
+	ULD  2,	LMT_EL444_disp
 	CGT
-	BT	L347
+	BT	L443
 LOOP__23:
 
 	LI	0
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5753,9 +6868,9 @@ LOOP__23:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.PASSES. ,ACTIVE_L53
-	BF	L350
+	BF	L446
 	LI	0
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5774,7 +6889,7 @@ LOOP__23:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,USE_SCOPE_L11
-	ULD 2,	EL348_disp
+	ULD 2,	EL444_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -5794,7 +6909,7 @@ LOOP__23:
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_EPOCH_L21
 
 	LI	0
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5806,7 +6921,7 @@ LOOP__23:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,KIND_OF_L43
 	LI	 1
 	CEQ
-	BF	L352
+	BF	L448
 	LQ 2,	CUR_disp
 	LI	0
 VAR	ANON_769_38_disp, Q
@@ -5829,7 +6944,7 @@ VAR	ANON_769_49__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  2, ANON_769_49__u
 	LVA 2, ANON_769_49_disp
 
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5850,10 +6965,10 @@ VAR	ANON_769_49__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_VALUE_L14
-	BRA	L351
-L352:
+	BRA	L447
+L448:
 	LI	0
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5865,11 +6980,11 @@ L352:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,KIND_OF_L43
 	LI	 0
 	CEQ
-	BF	L353
+	BF	L449
 
-VAR	ANON_772_6_L356_G_data, Q
-VAR	ANON_772_6_L356_G_info, Q
-VAR	ANON_772_6_L356_G_len,  Q
+VAR	ANON_772_6_L452_G_data, Q
+VAR	ANON_772_6_L452_G_info, Q
+VAR	ANON_772_6_L452_G_len,  Q
 VAR	ANON_772_6_disp, Q
 VAR	ANON_772_6__u,   Q
 namespace ANON_772_6_info
@@ -5890,7 +7005,7 @@ VAR	ANON_772_17__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  2, ANON_772_17__u
 	LVA 2, ANON_772_17_disp
 
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5903,47 +7018,47 @@ VAR	ANON_772_17__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	DUP
 	LA  ,  0
-	SA  2, ANON_772_6_L356_G_data
+	SA  2, ANON_772_6_L452_G_data
 	LA  ,  8
-	SA  2, ANON_772_6_L356_G_info
-	LID 2, ANON_772_6_L356_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_772_6_L356_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_772_6_L452_G_info
+	LID 2, ANON_772_6_L452_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_772_6_L452_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_772_6_L356_G_len
-VAR	ANON_772_38_L356_D_data, Q
-VAR	ANON_772_38_L356_D_info, Q
-VAR	ANON_772_38_L356_D_len,  Q
-STR ANON_772_38_L356_D, "ELB"
-	LCA	ANON_772_38_L356_D.data_ptr
+	SA  2, ANON_772_6_L452_G_len
+VAR	ANON_772_38_L452_D_data, Q
+VAR	ANON_772_38_L452_D_info, Q
+VAR	ANON_772_38_L452_D_len,  Q
+STR ANON_772_38_L452_D, "ELB"
+	LCA	ANON_772_38_L452_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_772_38_L356_D_data
+	SA  2, ANON_772_38_L452_D_data
 	LA  ,  8
-	SA  2, ANON_772_38_L356_D_info
-	LID 2, ANON_772_38_L356_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_772_38_L356_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_772_38_L452_D_info
+	LID 2, ANON_772_38_L452_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_772_38_L452_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_772_38_L356_D_len
-	LA  2, ANON_772_6_L356_G_len
-	LA  2, ANON_772_38_L356_D_len
+	SA  2, ANON_772_38_L452_D_len
+	LA  2, ANON_772_6_L452_G_len
+	LA  2, ANON_772_38_L452_D_len
 	CEQ
 	DUP
-	BF	L357
+	BF	L453
 	DROP
-	LA  2, ANON_772_6_L356_G_data
-	LA  2, ANON_772_6_L356_G_len
-	LA  2, ANON_772_38_L356_D_data
+	LA  2, ANON_772_6_L452_G_data
+	LA  2, ANON_772_6_L452_G_len
+	LA  2, ANON_772_38_L452_D_data
 	BLKCMP
-L357:
-	BF	L355
+L453:
+	BF	L451
 	LQ 2,	CUR_disp
 	LI	0
-STR STR_L358, "elab"
-	LCA	STR_L358.data_ptr
+STR STR_L454, "elab"
+	LCA	STR_L454.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -5954,11 +7069,11 @@ STR STR_L358, "elab"
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_VALUE_L14
-	BRA	L354
-L355:
-VAR	ANON_775_9_L360_G_data, Q
-VAR	ANON_775_9_L360_G_info, Q
-VAR	ANON_775_9_L360_G_len,  Q
+	BRA	L450
+L451:
+VAR	ANON_775_9_L456_G_data, Q
+VAR	ANON_775_9_L456_G_info, Q
+VAR	ANON_775_9_L456_G_len,  Q
 VAR	ANON_775_9_disp, Q
 VAR	ANON_775_9__u,   Q
 namespace ANON_775_9_info
@@ -5979,7 +7094,7 @@ VAR	ANON_775_20__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  2, ANON_775_20__u
 	LVA 2, ANON_775_20_disp
 
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -5992,47 +7107,47 @@ VAR	ANON_775_20__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	DUP
 	LA  ,  0
-	SA  2, ANON_775_9_L360_G_data
+	SA  2, ANON_775_9_L456_G_data
 	LA  ,  8
-	SA  2, ANON_775_9_L360_G_info
-	LID 2, ANON_775_9_L360_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_775_9_L360_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_775_9_L456_G_info
+	LID 2, ANON_775_9_L456_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_775_9_L456_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_775_9_L360_G_len
-VAR	ANON_775_41_L360_D_data, Q
-VAR	ANON_775_41_L360_D_info, Q
-VAR	ANON_775_41_L360_D_len,  Q
-STR ANON_775_41_L360_D, "endPRO"
-	LCA	ANON_775_41_L360_D.data_ptr
+	SA  2, ANON_775_9_L456_G_len
+VAR	ANON_775_41_L456_D_data, Q
+VAR	ANON_775_41_L456_D_info, Q
+VAR	ANON_775_41_L456_D_len,  Q
+STR ANON_775_41_L456_D, "endPRO"
+	LCA	ANON_775_41_L456_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_775_41_L360_D_data
+	SA  2, ANON_775_41_L456_D_data
 	LA  ,  8
-	SA  2, ANON_775_41_L360_D_info
-	LID 2, ANON_775_41_L360_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_775_41_L360_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_775_41_L456_D_info
+	LID 2, ANON_775_41_L456_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_775_41_L456_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_775_41_L360_D_len
-	LA  2, ANON_775_9_L360_G_len
-	LA  2, ANON_775_41_L360_D_len
+	SA  2, ANON_775_41_L456_D_len
+	LA  2, ANON_775_9_L456_G_len
+	LA  2, ANON_775_41_L456_D_len
 	CEQ
 	DUP
-	BF	L361
+	BF	L457
 	DROP
-	LA  2, ANON_775_9_L360_G_data
-	LA  2, ANON_775_9_L360_G_len
-	LA  2, ANON_775_41_L360_D_data
+	LA  2, ANON_775_9_L456_G_data
+	LA  2, ANON_775_9_L456_G_len
+	LA  2, ANON_775_41_L456_D_data
 	BLKCMP
-L361:
-	BF	L359
+L457:
+	BF	L455
 	LQ 2,	CUR_disp
 	LI	0
-STR STR_L362, "post"
-	LCA	STR_L362.data_ptr
+STR STR_L458, "post"
+	LCA	STR_L458.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6043,11 +7158,11 @@ STR STR_L362, "post"
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_VALUE_L14
-	BRA	L354
-L359:
-VAR	ANON_778_9_L364_G_data, Q
-VAR	ANON_778_9_L364_G_info, Q
-VAR	ANON_778_9_L364_G_len,  Q
+	BRA	L450
+L455:
+VAR	ANON_778_9_L460_G_data, Q
+VAR	ANON_778_9_L460_G_info, Q
+VAR	ANON_778_9_L460_G_len,  Q
 VAR	ANON_778_9_disp, Q
 VAR	ANON_778_9__u,   Q
 namespace ANON_778_9_info
@@ -6068,7 +7183,7 @@ VAR	ANON_778_20__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  2, ANON_778_20__u
 	LVA 2, ANON_778_20_disp
 
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6081,45 +7196,45 @@ VAR	ANON_778_20__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	DUP
 	LA  ,  0
-	SA  2, ANON_778_9_L364_G_data
+	SA  2, ANON_778_9_L460_G_data
 	LA  ,  8
-	SA  2, ANON_778_9_L364_G_info
-	LID 2, ANON_778_9_L364_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_778_9_L364_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_778_9_L460_G_info
+	LID 2, ANON_778_9_L460_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_778_9_L460_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_778_9_L364_G_len
-VAR	ANON_778_41_L364_D_data, Q
-VAR	ANON_778_41_L364_D_info, Q
-VAR	ANON_778_41_L364_D_len,  Q
-STR ANON_778_41_L364_D, "BEGIN_BLOC_DEF"
-	LCA	ANON_778_41_L364_D.data_ptr
+	SA  2, ANON_778_9_L460_G_len
+VAR	ANON_778_41_L460_D_data, Q
+VAR	ANON_778_41_L460_D_info, Q
+VAR	ANON_778_41_L460_D_len,  Q
+STR ANON_778_41_L460_D, "BEGIN_BLOC_DEF"
+	LCA	ANON_778_41_L460_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_778_41_L364_D_data
+	SA  2, ANON_778_41_L460_D_data
 	LA  ,  8
-	SA  2, ANON_778_41_L364_D_info
-	LID 2, ANON_778_41_L364_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_778_41_L364_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_778_41_L460_D_info
+	LID 2, ANON_778_41_L460_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_778_41_L460_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_778_41_L364_D_len
-	LA  2, ANON_778_9_L364_G_len
-	LA  2, ANON_778_41_L364_D_len
+	SA  2, ANON_778_41_L460_D_len
+	LA  2, ANON_778_9_L460_G_len
+	LA  2, ANON_778_41_L460_D_len
 	CEQ
 	DUP
-	BF	L365
+	BF	L461
 	DROP
-	LA  2, ANON_778_9_L364_G_data
-	LA  2, ANON_778_9_L364_G_len
-	LA  2, ANON_778_41_L364_D_data
+	LA  2, ANON_778_9_L460_G_data
+	LA  2, ANON_778_9_L460_G_len
+	LA  2, ANON_778_41_L460_D_data
 	BLKCMP
-L365:
-	BF	L363
-STR STR_L366, "IMAGES"
-	LCA	STR_L366.data_ptr
+L461:
+	BF	L459
+STR STR_L462, "IMAGES"
+	LCA	STR_L462.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,ENTER_SCOPE_L8
 	LQ 2,	CUR_disp
 	LID	1, STANDARD.TARGET_CODE_L1.EMITS.TR_disp, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.BRA_SIZE
@@ -6127,8 +7242,8 @@ STR STR_L366, "IMAGES"
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L367, "data"
-	LCA	STR_L367.data_ptr
+STR STR_L463, "data"
+	LCA	STR_L463.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6140,7 +7255,7 @@ STR STR_L367, "data"
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_VALUE_L14
 	LI	0
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6159,11 +7274,11 @@ STR STR_L367, "data"
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,USE_SCOPE_L11
-	BRA	L354
-L363:
-VAR	ANON_784_9_L369_G_data, Q
-VAR	ANON_784_9_L369_G_info, Q
-VAR	ANON_784_9_L369_G_len,  Q
+	BRA	L450
+L459:
+VAR	ANON_784_9_L465_G_data, Q
+VAR	ANON_784_9_L465_G_info, Q
+VAR	ANON_784_9_L465_G_len,  Q
 VAR	ANON_784_9_disp, Q
 VAR	ANON_784_9__u,   Q
 namespace ANON_784_9_info
@@ -6184,7 +7299,7 @@ VAR	ANON_784_20__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  2, ANON_784_20__u
 	LVA 2, ANON_784_20_disp
 
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6197,43 +7312,43 @@ VAR	ANON_784_20__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	DUP
 	LA  ,  0
-	SA  2, ANON_784_9_L369_G_data
+	SA  2, ANON_784_9_L465_G_data
 	LA  ,  8
-	SA  2, ANON_784_9_L369_G_info
-	LID 2, ANON_784_9_L369_G_info, STANDARD._STRING.LST_1
-	LID 2, ANON_784_9_L369_G_info, STANDARD._STRING.FST_1
+	SA  2, ANON_784_9_L465_G_info
+	LID 2, ANON_784_9_L465_G_info, STANDARD._STRING.LST_1
+	LID 2, ANON_784_9_L465_G_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_784_9_L369_G_len
-VAR	ANON_784_41_L369_D_data, Q
-VAR	ANON_784_41_L369_D_info, Q
-VAR	ANON_784_41_L369_D_len,  Q
-STR ANON_784_41_L369_D, "END_BLOC_DEF"
-	LCA	ANON_784_41_L369_D.data_ptr
+	SA  2, ANON_784_9_L465_G_len
+VAR	ANON_784_41_L465_D_data, Q
+VAR	ANON_784_41_L465_D_info, Q
+VAR	ANON_784_41_L465_D_len,  Q
+STR ANON_784_41_L465_D, "END_BLOC_DEF"
+	LCA	ANON_784_41_L465_D.data_ptr
 	DUP
 	LA  ,  0
-	SA  2, ANON_784_41_L369_D_data
+	SA  2, ANON_784_41_L465_D_data
 	LA  ,  8
-	SA  2, ANON_784_41_L369_D_info
-	LID 2, ANON_784_41_L369_D_info, STANDARD._STRING.LST_1
-	LID 2, ANON_784_41_L369_D_info, STANDARD._STRING.FST_1
+	SA  2, ANON_784_41_L465_D_info
+	LID 2, ANON_784_41_L465_D_info, STANDARD._STRING.LST_1
+	LID 2, ANON_784_41_L465_D_info, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
-	SA  2, ANON_784_41_L369_D_len
-	LA  2, ANON_784_9_L369_G_len
-	LA  2, ANON_784_41_L369_D_len
+	SA  2, ANON_784_41_L465_D_len
+	LA  2, ANON_784_9_L465_G_len
+	LA  2, ANON_784_41_L465_D_len
 	CEQ
 	DUP
-	BF	L370
+	BF	L466
 	DROP
-	LA  2, ANON_784_9_L369_G_data
-	LA  2, ANON_784_9_L369_G_len
-	LA  2, ANON_784_41_L369_D_data
+	LA  2, ANON_784_9_L465_G_data
+	LA  2, ANON_784_9_L465_G_len
+	LA  2, ANON_784_41_L465_D_data
 	BLKCMP
-L370:
-	BF	L368
+L466:
+	BF	L464
 namespace	BLOCK__24
 ELB 3
  hexa_show 'var elab PS ', $
@@ -6258,15 +7373,15 @@ begin:
 	BT	STANDARD.ne_raise_
 	MODI
 	SQ  3,	PS_disp
-STR STR_L373, "IMAGES"
-	LCA	STR_L373.data_ptr
+STR STR_L469, "IMAGES"
+	LCA	STR_L469.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,ENTER_SCOPE_L8
 	LQ 2,	STANDARD.TARGET_CODE_L1.EMITS.P2B_ADDRESSES_L57.CUR_disp
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L374, "data_end"
-	LCA	STR_L374.data_ptr
+STR STR_L470, "data_end"
+	LCA	STR_L470.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6283,8 +7398,8 @@ STR STR_L374, "data_end"
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L375, "info"
-	LCA	STR_L375.data_ptr
+STR STR_L471, "info"
+	LCA	STR_L471.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6303,8 +7418,8 @@ STR STR_L375, "info"
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L376, "data_ptr"
-	LCA	STR_L376.data_ptr
+STR STR_L472, "data_ptr"
+	LCA	STR_L472.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6323,8 +7438,8 @@ STR STR_L376, "data_ptr"
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L377, "info_ptr"
-	LCA	STR_L377.data_ptr
+STR STR_L473, "info_ptr"
+	LCA	STR_L473.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6343,8 +7458,8 @@ STR STR_L377, "info_ptr"
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L378, "skip"
-	LCA	STR_L378.data_ptr
+STR STR_L474, "skip"
+	LCA	STR_L474.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6356,7 +7471,7 @@ STR STR_L378, "skip"
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_VALUE_L14
 	LI	0
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6383,8 +7498,8 @@ STR STR_L378, "skip"
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L379, "SIZ"
-	LCA	STR_L379.data_ptr
+STR STR_L475, "SIZ"
+	LCA	STR_L475.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6403,8 +7518,8 @@ STR STR_L379, "SIZ"
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L380, "FST"
-	LCA	STR_L380.data_ptr
+STR STR_L476, "FST"
+	LCA	STR_L476.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6423,8 +7538,8 @@ STR STR_L380, "FST"
 	LI	0
 	LI	0
 	LI	 1
-STR STR_L381, "LST"
-	LCA	STR_L381.data_ptr
+STR STR_L477, "LST"
+	LCA	STR_L477.data_ptr
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,DECLARE_SYM_L13
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SYM_ID.FST
@@ -6437,14 +7552,14 @@ STR STR_L381, "LST"
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_VALUE_L14
 	UNLINKR 3
 endPRO
-	BRA	L354
-L368:
-L354:
+	BRA	L450
+L464:
+L450:
 	LQ 2,	CUR_disp
 	SQ  1,	STANDARD.TARGET_CODE_L1.EMITS.CURADDR_disp
 	LQ 2,	CUR_disp
 	LI	0
-	ULD  2,	EL348_disp
+	ULD  2,	EL444_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6453,31 +7568,31 @@ L354:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,SIZE_OF_L140
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,SIZE_OF_L236
 	ADD
 	SQ  2,	CUR_disp
-	BRA	L351
-L353:
-L351:
-	BRA	L349
-L350:
-L349:
-	ULD  2,	EL348_disp
-	ULD  2,	LMT_EL348_disp
+	BRA	L447
+L449:
+L447:
+	BRA	L445
+L446:
+L445:
+	ULD  2,	EL444_disp
+	ULD  2,	LMT_EL444_disp
 	CEQ
-	BT	L347
-	ULD  2,	EL348_disp
+	BT	L443
+	ULD  2,	EL444_disp
 	INC
-	SD  2,	EL348_disp
+	SD  2,	EL444_disp
 	BRA	LOOP__23
-L347:
+L443:
 	LVA  2,	STANDARD.TARGET_CODE_L1.EMITS.P2B_ADDRESSES_L57.CUR_disp
-VAR __CAL382, Q
-VAR __CPL382, Q
-	SA	2, __CAL382
-	LIQ	2, __CAL382, 0
-	SQ	2, __CPL382
-	LVA	2, __CPL382
+VAR __CAL478, Q
+VAR __CPL478, Q
+	SA	2, __CAL478
+	LIQ	2, __CAL478, 0
+	SQ	2, __CPL478
+	LVA	2, __CPL478
 	ULD  2,	-TO_ofs
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
@@ -6497,9 +7612,9 @@ VAR __CPL382, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	LI  1
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DO_DEFERRED_L246
-	LQ	2, __CPL382
-	SIQ	2, __CAL382, 0
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DO_DEFERRED_L342
+	LQ	2, __CPL478
+	SIQ	2, __CAL478, 0
 	LQ 2,	CUR_disp
 	LI	04194424
 	SUB
@@ -6513,13 +7628,13 @@ VAR __CPL382, Q
 	DEC
 	SHL
 	CGE
-	BF	L384
-STR STR_L385, "image au dela de 2**32 : forme canonique d'adresse invalide"
-	LCA	STR_L385.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L383
-L384:
-L383:
+	BF	L480
+STR STR_L481, "image au dela de 2**32 : forme canonique d'adresse invalide"
+	LCA	STR_L481.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L479
+L480:
+L479:
 	ULD 2,	S0_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SCOPE_ID.FST
@@ -6614,7 +7729,21 @@ VAR F__dat, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.size
 	CGT
 	BT	STANDARD.ne_raise_
 	SD
+	LIVA 2, F_disp, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.NAME_LEN
+	LI	0
+	DUP
+	LD	0, STANDARD._NATURAL.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD
 	LIVA 2, F_disp, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_OPENED
+	LI	0
+	SB
+	LIVA 2, F_disp, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.IS_TEMP
 	LI	0
 	SB
 	LIVA 2, F_disp, STANDARD.TARGET_CODE_L1.EMITS.BIO._FILE_TYPE.AT_END_OF_FILE
@@ -6636,25 +7765,25 @@ VAR	ANON_840_11__dat, STANDARD.TARGET_CODE_L1._TARGET_TRAITS.size
 	SA  2, ANON_840_11__u
 	LVA 2, ANON_840_11_disp
 
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,TRAITS_L126
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,TRAITS_L222
 	LA
 	BLKMOV
 	LI	0
 	SD  1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,EMIT_ELF_HEADER_L337
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,PROLOGUE_L133
-VAR	EL391_disp, D
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,EMIT_ELF_HEADER_L433
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,PROLOGUE_L229
+VAR	EL487_disp, D
 	ULD  2,	-FROM_ofs
-	SD  2,	EL391_disp
-VAR	LMT_EL391_disp, D
+	SD  2,	EL487_disp
+VAR	LMT_EL487_disp, D
 	ULD  2,	-TO_ofs
-	SD  2,	LMT_EL391_disp
-	ULD  2,	EL391_disp
-	ULD  2,	LMT_EL391_disp
+	SD  2,	LMT_EL487_disp
+	ULD  2,	EL487_disp
+	ULD  2,	LMT_EL487_disp
 	CGT
-	BT	L390
+	BT	L486
 LOOP__25:
-	ULD 2,	EL391_disp
+	ULD 2,	EL487_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -6674,7 +7803,7 @@ LOOP__25:
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,SET_EPOCH_L21
 
 	LI	0
-	ULD  2,	EL391_disp
+	ULD  2,	EL487_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6685,10 +7814,10 @@ LOOP__25:
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.PASSES. ,ACTIVE_L53
 	DUP
-	BF	L394
+	BF	L490
 	DROP
 	LI	0
-	ULD  2,	EL391_disp
+	ULD  2,	EL487_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6700,10 +7829,10 @@ LOOP__25:
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,KIND_OF_L43
 	LI	 0
 	CEQ
-L394:
-	BF	L393
+L490:
+	BF	L489
 	LI	0
-	ULD  2,	EL391_disp
+	ULD  2,	EL487_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6728,7 +7857,7 @@ L394:
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	ADD
 	SQ  1,	STANDARD.TARGET_CODE_L1.EMITS.CURADDR_disp
-	ULD  2,	EL391_disp
+	ULD  2,	EL487_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6737,7 +7866,7 @@ L394:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,ENCODE_L189
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,ENCODE_L285
 
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	LD 2,	T0_disp
@@ -6751,7 +7880,7 @@ L394:
 	CGT
 	BT	STANDARD.ne_raise_
 	LI	0
-	ULD  2,	EL391_disp
+	ULD  2,	EL487_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6760,26 +7889,26 @@ L394:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,SIZE_OF_L140
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,SIZE_OF_L236
 	CNE
-	BF	L396
-VAR	ANON_855_11_L397_G_data, Q
-VAR	ANON_855_11_L397_G_info, Q
-VAR	ANON_855_42_L397_D_data, Q
-VAR	ANON_855_42_L397_D_info, Q
-VAR	ANON_855_11_L397_G_len,  Q
-VAR	ANON_855_42_L397_D_len,  Q
-VAR	ANON_855_11_L397_R_disp, Q
-VAR	ANON_855_11_L397_R__u,   Q
-namespace ANON_855_11_L397_R_info
+	BF	L492
+VAR	ANON_855_11_L493_G_data, Q
+VAR	ANON_855_11_L493_G_info, Q
+VAR	ANON_855_42_L493_D_data, Q
+VAR	ANON_855_42_L493_D_info, Q
+VAR	ANON_855_11_L493_G_len,  Q
+VAR	ANON_855_42_L493_D_len,  Q
+VAR	ANON_855_11_L493_R_disp, Q
+VAR	ANON_855_11_L493_R__u,   Q
+namespace ANON_855_11_L493_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_855_11_L397_G, "taille emise /= SIZE_OF : "
-	LCA	ANON_855_11_L397_G.data_ptr
-	SA  2, ANON_855_11_L397_G_data
+STR ANON_855_11_L493_G, "taille emise /= SIZE_OF : "
+	LCA	ANON_855_11_L493_G.data_ptr
+	SA  2, ANON_855_11_L493_G_data
 VAR	ANON_855_42_disp, Q
 VAR	ANON_855_42__u,   Q
 namespace ANON_855_42_info
@@ -6800,7 +7929,7 @@ VAR	ANON_855_53__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA  2, ANON_855_53__u
 	LVA 2, ANON_855_53_disp
 
-	ULD  2,	EL391_disp
+	ULD  2,	EL487_disp
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
 	CLT
@@ -6811,29 +7940,29 @@ VAR	ANON_855_53__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TARGET_CODE_L1.IR. ,MNEMO_OF_L44
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
-	SA  2, ANON_855_42_L397_D_data
-	LVA 2, ANON_855_11_L397_R_info.SIZ__
-	SA  2, ANON_855_11_L397_R__u
-	LVA 2, ANON_855_11_L397_R_disp
-	LA  2, ANON_855_42_L397_D_data
-	LA  2, ANON_855_11_L397_G_data
+	SA  2, ANON_855_42_L493_D_data
+	LVA 2, ANON_855_11_L493_R_info.SIZ__
+	SA  2, ANON_855_11_L493_R__u
+	LVA 2, ANON_855_11_L493_R_disp
+	LA  2, ANON_855_42_L493_D_data
+	LA  2, ANON_855_11_L493_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L395
-L396:
-L395:
-	BRA	L392
-L393:
-L392:
-	ULD  2,	EL391_disp
-	ULD  2,	LMT_EL391_disp
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L491
+L492:
+L491:
+	BRA	L488
+L489:
+L488:
+	ULD  2,	EL487_disp
+	ULD  2,	LMT_EL487_disp
 	CEQ
-	BT	L390
-	ULD  2,	EL391_disp
+	BT	L486
+	ULD  2,	EL487_disp
 	INC
-	SD  2,	EL391_disp
+	SD  2,	EL487_disp
 	BRA	LOOP__25
-L390:
+L486:
 namespace	BLOCK__26
 ELB 3
  hexa_show 'var elab CUR ', $
@@ -6847,12 +7976,12 @@ VAR CUR_disp, Q
 
 begin:
 	LVA  3,	STANDARD.TARGET_CODE_L1.EMITS.P3_EMIT_L58.BLOCK__26.CUR_disp
-VAR __CAL400, Q
-VAR __CPL400, Q
-	SA	3, __CAL400
-	LIQ	3, __CAL400, 0
-	SQ	3, __CPL400
-	LVA	3, __CPL400
+VAR __CAL496, Q
+VAR __CPL496, Q
+	SA	3, __CAL496
+	LIQ	3, __CAL496, 0
+	SQ	3, __CPL496
+	LVA	3, __CPL496
 	ULD  2,	-TO_ofs
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.FST
@@ -6872,9 +8001,9 @@ VAR __CPL400, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	LI  0
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DO_DEFERRED_L246
-	LQ	3, __CPL400
-	SIQ	3, __CAL400, 0
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DO_DEFERRED_L342
+	LQ	3, __CPL496
+	SIQ	3, __CAL496, 0
 	UNLINKR 3
 endPRO
 
@@ -6883,23 +8012,23 @@ endPRO
 	SUB
 	LQ 1,	STANDARD.TARGET_CODE_L1.EMITS.ASM_disp
 	CNE
-	BF	L402
-STR STR_L403, "ASM_SIZE incoherent entre P2B et P3"
-	LCA	STR_L403.data_ptr
-	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L14
-	BRA	L401
-L402:
-L401:
-STR STR_L404, ""
-	LCA	STR_L404.data_ptr
+	BF	L498
+STR STR_L499, "ASM_SIZE incoherent entre P2B et P3"
+	LCA	STR_L499.data_ptr
+	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,FAULT_L110
+	BRA	L497
+L498:
+L497:
+STR STR_L500, ""
+	LCA	STR_L500.data_ptr
 	LA  2,	-BIN_NAME_ofs
 	LI	 1
 	LVA  2,	STANDARD.TARGET_CODE_L1.EMITS.P3_EMIT_L58.F_disp
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,CREATE_L1
-VAR	IL406_disp, D
+VAR	IL502_disp, D
 	LI	0
-	SD  2,	IL406_disp
-VAR	LMT_IL406_disp, D
+	SD  2,	IL502_disp
+VAR	LMT_IL502_disp, D
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp
 	LI	1
 	SUB
@@ -6911,14 +8040,14 @@ VAR	LMT_IL406_disp, D
 	LI	2147483647
 	CGT
 	BT	STANDARD.ne_raise_
-	SD  2,	LMT_IL406_disp
-	LD  2,	IL406_disp
-	LD  2,	LMT_IL406_disp
+	SD  2,	LMT_IL502_disp
+	LD  2,	IL502_disp
+	LD  2,	LMT_IL502_disp
 	CGT
-	BT	L405
+	BT	L501
 LOOP__27:
 	LA	 1, STANDARD.TARGET_CODE_L1.EMITS.BIN_disp
-	LD 2,	IL406_disp
+	LD 2,	IL502_disp
 	DUP
 	LID	1, STANDARD.TARGET_CODE_L1.EMITS.BIN__u, STANDARD.TARGET_CODE_L1.EMITS._BIN__type.FST_1
 	CLT
@@ -6937,15 +8066,15 @@ LOOP__27:
 	LD
 	LVA 2,	F_disp
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,WRITE_L12
-	LD  2,	IL406_disp
-	LD  2,	LMT_IL406_disp
+	LD  2,	IL502_disp
+	LD  2,	LMT_IL502_disp
 	CEQ
-	BT	L405
-	LD  2,	IL406_disp
+	BT	L501
+	LD  2,	IL502_disp
 	INC
-	SD  2,	IL406_disp
+	SD  2,	IL502_disp
 	BRA	LOOP__27
-L405:
+L501:
 	LVA  2,	STANDARD.TARGET_CODE_L1.EMITS.P3_EMIT_L58.F_disp
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.BIO. ,CLOSE_L3
 	ULD 2,	S0_disp

@@ -234,6 +234,36 @@ is
 
 
 				------------------
+			----------------
+  function		ATTRIBUT_RENOMME	( DEFN :TREE )		return TREE
+  is			----------------
+	--| Lot 67 : l'attribut que renomme DEFN, a travers une chaine de renames
+	--| (sous-programme formel remplace, 12.3.6) ; TREE_VOID sinon.
+    R	: TREE	:= DEFN;
+    UD	: TREE;
+    NOM	: TREE;
+  begin
+    loop
+      if  R.TY not in CLASS_SUBPROG_NAME  then
+        return TREE_VOID;
+      end if;
+      UD := D( SM_UNIT_DESC, R );
+      if  UD = TREE_VOID  or else  UD = TREE_NIL  or else  UD.TY /= DN_RENAMES_UNIT  then
+        return TREE_VOID;
+      end if;
+      NOM := D( AS_NAME, UD );
+      while  NOM.TY = DN_SELECTED  loop
+        NOM := D( AS_DESIGNATOR, NOM );
+      end loop;
+      if  NOM.TY = DN_ATTRIBUTE  then
+        return NOM;
+      end if;
+      R := D( SM_DEFN, NOM );
+    end loop;
+  end	ATTRIBUT_RENOMME;
+	----------------
+
+
   procedure			CODE_FUNCTION_CALL		( FUNCTION_CALL :TREE )
   is				------------------
     NAME		: TREE		:= D( AS_NAME,		FUNCTION_CALL );
@@ -244,6 +274,9 @@ is
     is
       DEFN		: TREE		:= D( SM_DEFN,		NAME );
     begin
+      if  DEFN.TY in CLASS_SUBPROG_NAME  and then  SUBPROGRAM_ORIGIN( DEFN ).TY = DN_BLTN_OPERATOR_ID  then	--| lot 64 : renommage d'un predefini (sous-programme
+        DEFN := SUBPROGRAM_ORIGIN( DEFN );								--| formel d'une instance) : l'operateur de l'origine
+      end if;
       if  DEFN.TY = DN_BLTN_OPERATOR_ID  or  DEFN.TY = DN_OPERATOR_ID  then
       declare
         OP_STR		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );
@@ -534,8 +567,6 @@ is
 	if  PRM1_TYPE /= TREE_VOID
 	  and then ( PRM1_TYPE.TY = DN_PRIVATE  or else  PRM1_TYPE.TY = DN_L_PRIVATE
 			or else  PRM1_TYPE.TY = DN_INCOMPLETE )
-	  and then ( not( CODI.IN_GENERIC_BODY )
-		or else  not( IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, PRM1_TYPE ) ) ) )
 	then
 	  if CODI.DEBUG then PUT_LINE( "; F1 AVANT " & NODE_NAME'IMAGE( PRM1_TYPE.TY ) & ' ' & OP_STR ); end if;
 	  PRM1_TYPE := FULL_TYPE_VIEW( PRM1_TYPE );							--| F1 (temoin RECEQ2 11/08) : regle unique de percage --
@@ -733,6 +764,16 @@ is
 	------------------------
 
   begin
+    if  NAME.TY = DN_USED_NAME_ID  then								--| lot 67 (12.3.6) : sous-programme formel dont
+      declare											--| l'actuel est un attribut fonction
+        ATTR	: TREE	:= ATTRIBUT_RENOMME( D( SM_DEFN, NAME ) );				--| (WEEKDAY'SUCC, cc3601a) : appel de l'attribut
+      begin
+        if  ATTR /= TREE_VOID  then
+	NAME := ATTR;
+        end if;
+      end;
+    end if;
+
     if  NAME.TY = DN_ATTRIBUTE  then									-- Appel de fonction sous forme d'attribut
 
       if  D( SM_EXP_TYPE, FUNCTION_CALL ).TY = DN_ARRAY  then						-- Le cas de 'IMAGE
@@ -750,17 +791,29 @@ is
       return;											-- On a fini pour ce cas
 
     elsif  NAME.TY = DN_USED_NAME_ID  then
-      PREPARE_FUNCTION_RESULT_PLACE( D( SM_DEFN, NAME ), FUNCTION_CALL );
-      INSTRUCTIONS.CODE_PROCEDURE_CALL( FUNCTION_CALL, NAME );
+      declare
+        ORIGINE	: TREE	:= SUBPROGRAM_ORIGIN( D( SM_DEFN, NAME ) );
+      begin
+        if  ORIGINE.TY = DN_BLTN_OPERATOR_ID  then							--| lot 64 : sous-programme formel dont l'actuel
+	CODE_DN_BLTN_OPERATOR_ID;								--| est un operateur predefini
+        elsif  ORIGINE.TY = DN_ENUMERATION_ID  or else  ORIGINE.TY = DN_CHARACTER_ID  then		--| ou un litteral (fonction sans parametre)
+	PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, ORIGINE ) ) );
+        else
+	PREPARE_FUNCTION_RESULT_PLACE( D( SM_DEFN, NAME ), FUNCTION_CALL );
+	INSTRUCTIONS.CODE_PROCEDURE_CALL( FUNCTION_CALL, NAME );
+        end if;
+      end;
 
     elsif  NAME.TY = DN_USED_OP  then
       declare
         OP_DEFN	: TREE	:= D( SM_DEFN, NAME );
       begin
-        if  OP_DEFN.TY = DN_OPERATOR_ID  then
+        if  OP_DEFN.TY = DN_OPERATOR_ID  or else  OP_DEFN.TY = DN_FUNCTION_ID  then			--| lot 64 : un "=" formel est copie en fonction
 	OP_DEFN := SUBPROGRAM_ORIGIN( OP_DEFN );						-- renames d'un predefini : viser l'origine (LRM 8.5)
         end if;
-        if  OP_DEFN.TY = DN_OPERATOR_ID  or else  OP_DEFN.TY = DN_FUNCTION_ID  then			--| FUNCTION "+" ( .. ) RENAMES G : l'origine
+        if  OP_DEFN.TY = DN_OPERATOR_ID  and then  ORIGINE_EGALITE( OP_DEFN ).TY = DN_BLTN_OPERATOR_ID  then	--| lot 64 : "/=" implicite d'un "=" formel dont
+	CODE_DN_BLTN_OPERATOR_ID;								--| l'actuel est predefini : "/=" predefini
+        elsif  OP_DEFN.TY = DN_OPERATOR_ID  or else  OP_DEFN.TY = DN_FUNCTION_ID  then			--| FUNCTION "+" ( .. ) RENAMES G : l'origine
 			--| OPDEF_TEST (8/08, bootstrap _standrd, spin INTEGER_POW sur le
 			--| 2**15 de SHORT_INTEGER) : un operateur DEFINI PAR L'UTILISATEUR
 			--| (DN_OPERATOR_ID a vrai corps -- "**" d'UARITH sur TREE) etait

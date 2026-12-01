@@ -469,6 +469,11 @@ is					-------
 
   begin
     if  ETATS( FILE.SLOT ).IS_OPENED = FALSE  then raise STATUS_ERROR; end if;
+    if  ( FILE.SLOT = DEFAULT_OUTPUT.SLOT  and then  MODE /= OUT_FILE )				-- lot 71 (AI-00048, ce3102h) : le mode
+      or else  ( FILE.SLOT = DEFAULT_INPUT.SLOT  and then  MODE /= IN_FILE )				-- d'un fichier par defaut ne change pas
+    then
+      raise MODE_ERROR;
+    end if;
     if  ETATS( FILE.SLOT ).MODE = OUT_FILE  then							-- comme CLOSE
       TERMINER_FICHIER( FILE );
     end if;
@@ -2399,7 +2404,7 @@ is					-------
 
       AFT_EFF		: FIELD		:= AFT + BOOLEAN'POS( AFT = 0 );		-- LRM 14.3.8 : un chiffre au moins apres le point
 
-      VAL		: NUM		:= ITEM;
+      VAL		: LONG_FLOAT	:= LONG_FLOAT( ITEM );					-- lot 69 : calculs hors du sous-type NUM
       IS_NEGATIVE	: BOOLEAN		:= ITEM < 0.0;
       E		: INTEGER		:= 0;
       DIGIT	: INTEGER;
@@ -2409,7 +2414,7 @@ is					-------
       DEBUT_ELEMENT( FILE );										-- LRM 14.3.5 : LAYOUT_ERROR, NEW_LINE
       -- Traiter le signe
       if  IS_NEGATIVE  then
-        VAL := -ITEM;
+        VAL := -VAL;
       end if;
 
       -- Calculer l'exposant : normaliser 1.0 <= VAL < 10.0
@@ -2429,7 +2434,7 @@ is					-------
       -- L'extraction ulterieure des chiffres est volontairement tronquee : floor(VAL), VAL >= 0.0,
       -- car la conversion Ada INTEGER(VAL) arrondit au plus proche (LRM 4.6(7)).
       declare
-        ROUNDING	: NUM	:= 0.5;
+        ROUNDING	: LONG_FLOAT	:= 0.5;
       begin
         for  I in  1 .. AFT_EFF  loop
 	ROUNDING := ROUNDING / 10.0;
@@ -2465,11 +2470,11 @@ is					-------
 
       -- Chiffre avant le point decimal
       DIGIT := INTEGER( VAL );
-      if  NUM( DIGIT ) > VAL  then DIGIT := DIGIT - 1; end if;			-- floor
+      if  LONG_FLOAT( DIGIT ) > VAL  then DIGIT := DIGIT - 1; end if;			-- floor
       if  DIGIT > 9  then DIGIT := 9; end if;				-- securite arrondi
       if  DIGIT < 0  then DIGIT := 0; end if;
       PUT( FILE, CHARACTER'VAL( CHARACTER'POS( '0' ) + DIGIT ) );
-      VAL := ( VAL - NUM( DIGIT ) ) * 10.0;
+      VAL := ( VAL - LONG_FLOAT( DIGIT ) ) * 10.0;
 
       -- Point decimal
       PUT( FILE, '.' );
@@ -2477,11 +2482,11 @@ is					-------
       -- Chiffres apres le point
       for  I in 1 .. AFT_EFF  loop
         DIGIT := INTEGER( VAL );
-        if  NUM( DIGIT ) > VAL  then DIGIT := DIGIT - 1; end if;		-- floor
+        if  LONG_FLOAT( DIGIT ) > VAL  then DIGIT := DIGIT - 1; end if;		-- floor
         if  DIGIT > 9  then DIGIT := 9; end if;
         if  DIGIT < 0  then DIGIT := 0; end if;
         PUT( FILE, CHARACTER'VAL( CHARACTER'POS( '0' ) + DIGIT ) );
-        VAL := ( VAL - NUM( DIGIT ) ) * 10.0;
+        VAL := ( VAL - LONG_FLOAT( DIGIT ) ) * 10.0;
       end loop;
 
       -- Partie exposant
@@ -2594,10 +2599,13 @@ is					-------
       --   MIN_SUB_E      = -1074
       ------------------------------------------------------------------
 
-      P             : constant INTEGER := NUM'MACHINE_MANTISSA;
-      MIN_NORMAL_E  : constant INTEGER := NUM'MACHINE_EMIN - 1;
-      MAX_NORMAL_E  : constant INTEGER := NUM'MACHINE_EMAX - 1;
-      MIN_SUB_E     : constant INTEGER := NUM'MACHINE_EMIN - P;
+      -- Lot 69 : arrondi au double, representation de tout type flottant (comme les
+      -- litteraux) ; NUM'MACHINE_MANTISSA, exact dans une instance copiee, vaut 24
+      -- pour un type de 6 chiffres au plus : l'image relue differerait du litteral.
+      P             : constant INTEGER := LONG_FLOAT'MACHINE_MANTISSA;
+      MIN_NORMAL_E  : constant INTEGER := LONG_FLOAT'MACHINE_EMIN - 1;
+      MAX_NORMAL_E  : constant INTEGER := LONG_FLOAT'MACHINE_EMAX - 1;
+      MIN_SUB_E     : constant INTEGER := LONG_FLOAT'MACHINE_EMIN - P;
 
       BIG_OVERFLOW : exception;
 
@@ -2659,7 +2667,7 @@ is					-------
 
       TWO_P           : LONG_INTEGER;
 
-      V               : NUM;
+      V               : LONG_FLOAT;						-- lot 69 : hors du sous-type NUM
 
       ------------------------------------------------------------------
       -- Valeur d'un chiffre etendu (LRM 2.4.2) ; 16 si C n'en est pas
@@ -3079,15 +3087,15 @@ is					-------
 
       function MAKE_FLOAT
         ( Q     : LONG_INTEGER;
-          SHIFT : INTEGER ) return NUM
+          SHIFT : INTEGER ) return LONG_FLOAT
       is
-        V : NUM;
+        V : LONG_FLOAT;
       begin
         if Q = 0 then
           return 0.0;
         end if;
 
-        V := NUM( Q );
+        V := LONG_FLOAT( Q );
 
         if SHIFT > 0 then
 
@@ -3620,9 +3628,9 @@ is					-------
       ----------------------------------------------------------------
 
       if NEG then
-        ITEM := -V;
+        ITEM := NUM( -V );
       else
-        ITEM := V;
+        ITEM := NUM( V );
       end if;
 
 
@@ -3648,11 +3656,12 @@ is					-------
 
     begin
       ANALYSER( FROM, LEX_REEL, DEBUT, FIN );							-- END_ERROR, DATA_ERROR (syntaxe)
-      CONVERTIR( FROM( DEBUT .. FIN ), V, L );							-- DATA_ERROR (base, chiffre)
-        if  L /= FIN  then raise DATA_ERROR; end if;
-      -- LRM 14.3.8 : DATA_ERROR si V est hors du sous-type NUM. NUM'FIRST et
-      -- NUM'LAST d'un formel reel ne sont pas compiles dans le corps generique
-      -- (ils rendent 0) : controle differe a la session des generiques.
+      begin
+        CONVERTIR( FROM( DEBUT .. FIN ), V, L );							-- DATA_ERROR (base, chiffre)
+      exception
+        when CONSTRAINT_ERROR =>  raise DATA_ERROR;							-- LRM 14.3.8 : hors du sous-type NUM
+      end;											-- (lot 69 : instance copiee, la conversion
+        if  L /= FIN  then raise DATA_ERROR; end if;						-- finale de CONVERTIR controle NUM)
       ITEM := V;
       LAST := FIN;
 
@@ -4191,9 +4200,9 @@ is					-------
     begin
       ANALYSER( FROM, LEX_REEL, DEBUT, FIN );							-- END_ERROR, DATA_ERROR (syntaxe)
       VAL := VALEUR_REELLE( FROM( DEBUT .. FIN ) );							-- DATA_ERROR (base, chiffre, valeur)
-      -- LRM 14.3.8 : DATA_ERROR si V est hors du sous-type NUM. NUM'FIRST et
-      -- NUM'LAST d'un formel reel ne sont pas compiles dans le corps generique
-      -- (ils rendent 0) : controle differe a la session des generiques.
+      if  VAL < LONG_FLOAT( NUM'FIRST )  or else  VAL > LONG_FLOAT( NUM'LAST )  then			-- LRM 14.3.8 : DATA_ERROR si la valeur est
+        raise DATA_ERROR;										-- hors du sous-type NUM (lot 70 : instance
+      end if;											-- copiee, NUM est le sous-type actuel)
       R := VAL - LONG_FLOAT( NUM( VAL ) );								-- la conversion tronque (LRM 4.6 l'admet) ;
 											-- valeur du litteral : multiple de SMALL
       ITEM := NUM( VAL + R );										-- le plus proche (VAL + R = X + 2R)
@@ -4461,6 +4470,39 @@ is					-------
 			--------------
   package body		ENUMERATION_IO
   is			--------------
+		-- Lot 69 (temps 2 des generiques) : les instances sont des copies du corps,
+		-- compilees comme du code ordinaire ; les images viennent de ENUM'IMAGE (plus
+		-- de table lue par le GFP de l'instance, en code machine).
+
+		----------
+    function	MINUSCULES	( IMG :STRING )		return STRING
+    is		----------
+      R		: STRING( 1 .. IMG'LENGTH )	:= IMG;
+    begin
+      if  R'LENGTH > 0  and then  R( 1 ) /= '''  then						-- LRM 14.3.9 : un litteral caractere
+        for  K in R'RANGE  loop									-- s'ecrit tel quel
+	if  R( K ) >= 'A'  and then  R( K ) <= 'Z'  then
+	  R( K ) := CHARACTER'VAL( CHARACTER'POS( R( K ) ) + 32 );
+	end if;
+        end loop;
+      end if;
+      return R;
+
+    end	MINUSCULES;
+	----------
+
+		-----
+    function	UPPER		( CH : CHARACTER )		return CHARACTER
+    is		-----
+    begin
+      if  CH >= 'a'  and then  CH <= 'z'  then
+        return  CHARACTER'VAL( CHARACTER'POS( CH ) - 32 );
+      else
+        return  CH;
+      end if;
+
+    end	UPPER;
+	-----
 
 			---
     procedure		PUT		( FILE  :in FILE_TYPE;
@@ -4469,69 +4511,23 @@ is					-------
 					  SET   :in TYPE_SET	:= DEFAULT_SETTING
 					)
     is			---
-
-		---------------
-      function	GET_ENUM_IMAGES			return STRING
-      is		---------------
-      begin
-        ASM_OP_2'( OPCODE => La,  LVL => 1, OFS => -40 );							-- empiler @GFP_disp
-        ASM_OP_3'( OPCODE => LIVa,  DISP => -8, OFS=> 16 );							-- deref __u_ofs → IMAGES
-        ASM_OP_2'( OPCODE => Sa,  LVL => 2, OFS => -8 );							-- stocker dans result_ofs
-
-      end GET_ENUM_IMAGES;
-	---------------
-
     begin
       DEBUT_ELEMENT( FILE );										-- LRM 14.3.5 : LAYOUT_ERROR, NEW_LINE
       if  ENUM'POS( ITEM ) < ENUM'POS( ENUM'FIRST )  or else  ENUM'POS( ITEM ) > ENUM'POS( ENUM'LAST )  then
         raise CONSTRAINT_ERROR;								-- LRM 6.4.1 : ITEM hors du sous-type ENUM (lot 29 ;
       end if;										-- controle que l'appel d'une instance omet)
       declare
-        IMAGES_STR		:constant STRING		:= GET_ENUM_IMAGES;
-        POS_VAL		: INTEGER			:= ENUM'POS( ITEM );
-        I			: POSITIVE		:= IMAGES_STR'FIRST;
-        REP		: INTEGER;
-        LEN		: INTEGER;
-        IMG_START		: POSITIVE;
-        PAD		: INTEGER;
+        IMG		:constant STRING	:= ENUM'IMAGE( ITEM );
       begin
-        -- Parcourir les triplets (REP, LEN, cars...) dans IMAGES_STR
-        while  I <= IMAGES_STR'LAST  loop
-	REP := CHARACTER'POS( IMAGES_STR( I ) );
-	LEN := CHARACTER'POS( IMAGES_STR( I + 1 ) );
-	if  REP = POS_VAL  then
-	  IMG_START := I + 2;
-	  -- Ecrire les caracteres de l'image
-	  for  J in 0 .. LEN - 1  loop
-	    if  SET = LOWER_CASE  and then  IMAGES_STR( IMG_START ) /= '''  then			-- LRM 14.3.9 : un litteral caractere
-	      declare										-- s'ecrit tel quel
-	        CH	: CHARACTER	:= IMAGES_STR( IMG_START + J );
-	      begin
-	        if  CH >= 'A'  and then  CH <= 'Z'  then
-		CH := CHARACTER'VAL( CHARACTER'POS( CH ) + 32 );
-	        end if;
-	        PUT( FILE, CH );
-	      end;
-	    else
-	      PUT( FILE, IMAGES_STR( IMG_START + J ) );
-	    end if;
-	  end loop;
-	  -- LRM 14.3.9(10) : cadrage a GAUCHE, blancs de QUEUE si
-	  -- WIDTH depasse l'image (deviation console corrigee).
-	  PAD := WIDTH - LEN;
-	  if  PAD > 0  then
-	    for  J in 1 .. PAD  loop
-	      PUT( FILE, ' ' );
-	    end loop;
-	  end if;
-	  FIN_ELEMENT( FILE );
-	  return;
-	end if;
-	I := I + 2 + LEN;
+        if  SET = LOWER_CASE  then
+	PUT( FILE, MINUSCULES( IMG ) );
+        else
+	PUT( FILE, IMG );
+        end if;
+        for  J in 1 .. WIDTH - IMG'LENGTH  loop							-- LRM 14.3.9(10) : cadrage a GAUCHE,
+	PUT( FILE, ' ' );									-- blancs de QUEUE
         end loop;
       end;
-
-
       FIN_ELEMENT( FILE );
 
     exception
@@ -4597,77 +4593,33 @@ is					-------
     is			---
 
       DEBUT, FIN		: INTEGER;
-      P			: INTEGER;
-      REP			: INTEGER;
-      LEN			: INTEGER;
-      IMG_START		: INTEGER;
       OK			: BOOLEAN;
-
-		---------------
-      function	GET_ENUM_IMAGES			return STRING
-      is		---------------
-      begin
-        ASM_OP_2'( OPCODE => La,   LVL => 1, OFS => -32 );							-- empiler @GFP_disp
-        ASM_OP_3'( OPCODE => LIVa, DISP => -8, OFS => 16 );							-- deref __u_ofs -> IMAGES
-        ASM_OP_2'( OPCODE => Sa,   LVL => 2, OFS => -8 );							-- stocker dans result_ofs
-
-      end GET_ENUM_IMAGES;
-	---------------
-
-		-----
-      function	UPPER		( CH : CHARACTER )		return CHARACTER
-      is		-----
-      begin
-        if  CH >= 'a'  and then  CH <= 'z'  then
-	return  CHARACTER'VAL( CHARACTER'POS( CH ) - 32 );
-        else
-	return  CH;
-        end if;
-
-      end UPPER;
-	-----
 
     begin
       ANALYSER( FROM, LEX_ENUM, DEBUT, FIN );							-- LRM 14.3.9 : END_ERROR, DATA_ERROR
-      declare
-        IMAGES_STR		: constant STRING	:= GET_ENUM_IMAGES;
-
-      begin
-        P := IMAGES_STR'FIRST;
-
-      -- IMAGES_STR contient des triplets :
-      --	 REP, LEN, caracteres_de_l_image
-        while  P <= IMAGES_STR'LAST  loop
-
-	REP := CHARACTER'POS( IMAGES_STR( P ) );
-	LEN := CHARACTER'POS( IMAGES_STR( P + 1 ) );
-	IMG_START := P + 2;
-
-	if  LEN = FIN - DEBUT + 1  then							-- le lexeme entier, pas un prefixe
+      for  V in ENUM'FIRST .. ENUM'LAST  loop							-- LRM 14.3.9(12) : hors du sous-type
+        declare											-- ENUM, DATA_ERROR comme une image
+	IMG	:constant STRING	:= ENUM'IMAGE( V );						-- inconnue
+	LEN	:constant INTEGER	:= IMG'LENGTH;
+        begin
+	if  LEN = FIN - DEBUT + 1  then								-- le lexeme entier, pas un prefixe
 	  OK := TRUE;
 	  for  J in 0 .. LEN - 1  loop
-	    if  FROM( DEBUT ) = '''  then							-- litteral caractere : exact
-	      if  FROM( DEBUT + J ) /= IMAGES_STR( IMG_START + J )  then OK := FALSE; end if;
-	    elsif  UPPER( FROM( DEBUT + J ) ) /= UPPER( IMAGES_STR( IMG_START + J ) )  then	-- identificateur : sans casse
+	    if  FROM( DEBUT ) = '''  then								-- litteral caractere : exact
+	      if  FROM( DEBUT + J ) /= IMG( IMG'FIRST + J )  then OK := FALSE; end if;
+	    elsif  UPPER( FROM( DEBUT + J ) ) /= UPPER( IMG( IMG'FIRST + J ) )  then		-- identificateur : sans casse
 	      OK := FALSE;
 	    end if;
 	  end loop;
-
 	  if  OK  then
-	    if  REP < ENUM'POS( ENUM'FIRST )  or else  REP > ENUM'POS( ENUM'LAST )  then
-	      raise DATA_ERROR;								-- LRM 14.3.9(12) : hors du sous-type ENUM (lot 29)
-	    end if;
-	    ITEM := ENUM'VAL( REP );
+	    ITEM := V;
 	    LAST := FIN;
 	    return;
 	  end if;
 	end if;
-
-	P := P + 2 + LEN;
-        end loop;
-
-        raise DATA_ERROR;								-- LRM 14.3.9(12) : image inconnue
-      end;
+        end;
+      end loop;
+      raise DATA_ERROR;										-- LRM 14.3.9(12) : image inconnue
 
     end	GET;
 	---
@@ -4679,79 +4631,24 @@ is					-------
 					  SET  :in TYPE_SET		:= DEFAULT_SETTING
 					)
     is			---
-
-		---------------
-      function	GET_ENUM_IMAGES			return STRING
-      is		---------------
-      begin
-        ASM_OP_2'( OPCODE => La,   LVL => 1, OFS => -32 );		-- empiler @GFP_disp
-        ASM_OP_3'( OPCODE => LIVa, DISP => -8, OFS => 16 );		-- deref __u_ofs -> IMAGES
-        ASM_OP_2'( OPCODE => Sa,   LVL => 2, OFS => -8 );		-- stocker dans result_ofs
-
-      end GET_ENUM_IMAGES;
-	---------------
-
     begin
       if  ENUM'POS( ITEM ) < ENUM'POS( ENUM'FIRST )  or else  ENUM'POS( ITEM ) > ENUM'POS( ENUM'LAST )  then
         raise CONSTRAINT_ERROR;								-- LRM 6.4.1 : ITEM hors du sous-type ENUM (lot 29)
       end if;
       declare
-        IMAGES_STR		: constant STRING		:= GET_ENUM_IMAGES;
-        POS_VAL		: INTEGER			:= ENUM'POS( ITEM );
-        I			: POSITIVE		:= IMAGES_STR'FIRST;
-        REP		: INTEGER;
-        LEN		: INTEGER;
-        IMG_START		: POSITIVE;
-        PAD		: INTEGER;
-        DST		: INTEGER;
-        CH		: CHARACTER;
+        IMG		:constant STRING	:= ENUM'IMAGE( ITEM );
       begin
-
-        -- Par defaut, remplir le champ avec des blancs.
-        for  K in TO'FIRST .. TO'LAST  loop
+        if  IMG'LENGTH > TO'LENGTH  then
+	raise LAYOUT_ERROR;								-- LRM 14.3.9(13)
+        end if;
+        for  K in TO'RANGE  loop									-- cadrage a gauche, blancs de queue
 	TO( K ) := ' ';
         end loop;
-
-        -- Parcourir les triplets (REP, LEN, caracteres...) dans IMAGES_STR.
-        while  I <= IMAGES_STR'LAST  loop
-
-	REP := CHARACTER'POS( IMAGES_STR( I ) );
-	LEN := CHARACTER'POS( IMAGES_STR( I + 1 ) );
-
-	if  REP = POS_VAL  then
-
-	  IMG_START := I + 2;
-
-	  if  LEN > TO'LENGTH  then
-	    raise LAYOUT_ERROR;							-- LRM 14.3.9(13)
-	  end if;
-
---	    PAD := TO'LENGTH - LEN;
---	    DST := TO'FIRST + PAD;
-	  DST := TO'FIRST;
-
-	  for  J in 0 .. LEN - 1  loop
-	    CH := IMAGES_STR( IMG_START + J );
-
-	    if  SET = LOWER_CASE  then
-	      if  CH >= 'A'  and then  CH <= 'Z'  then
-	        CH := CHARACTER'VAL( CHARACTER'POS( CH ) + 32 );
-	      end if;
-	    end if;
-
-	    TO( DST + J ) := CH;
-	  end loop;
-
-	  return;
-
-	end if;
-
-	I := I + 2 + LEN;
-        end loop;
-
-        -- Cas normalement impossible : ITEM doit toujours avoir une image.
-        raise PROGRAM_ERROR;
-
+        if  SET = LOWER_CASE  then
+	TO( TO'FIRST .. TO'FIRST + IMG'LENGTH - 1 ) := MINUSCULES( IMG );
+        else
+	TO( TO'FIRST .. TO'FIRST + IMG'LENGTH - 1 ) := IMG;
+        end if;
       end;
 
     end	PUT;

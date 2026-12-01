@@ -1,0 +1,48 @@
+WITH REPORT; USE REPORT;
+PROCEDURE SOUSTYP1 IS
+     -- LOT 66 : SUBTYPE S IS T SANS CONTRAINTE (SCALAIRE) -- LE NOEUD DE
+     -- SOUS-TYPE EST CELUI DE T ET GARDE LE NIVEAU DE T ; S'FIRST LIT LE
+     -- PATRON _S A SON NIVEAU.  CAS D'UNE INSTANCE COPIEE (SUB_T IS T).
+     TYPE FLT IS DIGITS 5 RANGE 0.0 .. 10.0;
+     TYPE INT IS RANGE -6 .. 6;
+     SUBTYPE NOINT IS INT RANGE INT (IDENT_INT (1)) .. INT (IDENT_INT (-1));
+     OBJ : FLT := 1.0;
+     GENERIC
+          TYPE T IS DIGITS <>;
+     PACKAGE P IS
+          SUBTYPE SUB_T IS T;
+          VAR : SUB_T;
+     END P;
+     GENERIC
+          TYPE I IS (<>);
+     PROCEDURE R;
+     PROCEDURE R IS
+          SUBTYPE SI IS I;
+     BEGIN
+          IF SI'FIRST /= SI'VAL (IDENT_INT (1)) OR SI'LAST /= SI'VAL (IDENT_INT (-1)) THEN
+               FAILED ("SI'FIRST, SI'LAST");
+          END IF;
+     END R;
+     PROCEDURE R1 IS NEW R (NOINT);
+     PROCEDURE R2 IS NEW R (NOINT);
+BEGIN
+     TEST ("SOUSTYP1", "SOUS-TYPE SANS CONTRAINTE D'UN SCALAIRE");
+     DECLARE
+          PACKAGE P1 IS NEW P (FLT);
+          USE P1;
+     BEGIN
+          VAR := SUB_T'(1.0);
+          OBJ := OBJ + VAR;
+          IF OBJ NOT IN SUB_T THEN FAILED ("SUB_T"); END IF;
+          BEGIN
+               VAR := SUB_T (IDENT_INT (11));
+               FAILED ("SUB_T NON CONTROLE");
+          EXCEPTION
+               WHEN CONSTRAINT_ERROR => NULL;
+          END;
+     END;
+     OBJ := 10.0;
+     R1;
+     R2;
+     RESULT;
+END SOUSTYP1;

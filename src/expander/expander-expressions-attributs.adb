@@ -149,19 +149,6 @@ is
     begin
       if T /= TREE_VOID and then T.TY = DN_FLOAT then
 
-        if  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) )  then
-	-- Type formel digits <> d'un corps generique PARTAGE : tout
-	-- actuel flottant est represente en double a l'execution
-	-- (conventions TLALOC -- FLOAT et LONG_FLOAT tous deux en
-	-- double ; CVTIF / FMUL 64 bits dans le corps).  Les
-	-- attributs MACHINE_* decrivent la representation machine :
-	-- famille 64 (53 / 1024 / -1021), meme regle "valeur
-	-- machine" que la branche 'DIGITS pour un formel non resolu.
-	-- Temoin : FLOAT_IO(LONG_FLOAT).GET -- P=24 arrondissait
-	-- 1.0E38 a 24 bits et refusait 1.0E308 (EMAX 128).
-	  return 64;
-        end if;
-
         if DI( CD_IMPL_SIZE, T ) <= 32 then
 	return 32;
         else
@@ -252,36 +239,26 @@ is
       EXP_TYPE	: TREE	:= D( SM_EXP_TYPE, ATTRIBUTE );
     begin
       if  VAL = TREE_VOID  then
-	-- Noeud PARTAGE de spec generique : sem ne peut pas plier par
-	-- instance. A l'instanciation, resoudre le formel vers l'ACTUEL
-	-- (table F-4a) et calculer statiquement. Valeurs VRAIES (RM
-	-- 14.3.8), a la difference du pliage sem-3 (3 en dur) -- deux
-	-- chemins, deux verites : CONSIGNE, argument pour corriger sem-3.
-        if  CODI.IN_GENERIC_INSTANTIATION  then
-
-	PUT_LINE( "; F4A GET  cle=" & PRINT_NAME( D( LX_SYMREP, PREFIX_NAME ) )
-		  & "  ty=" & NODE_NAME'IMAGE( D( LX_SYMREP, PREFIX_NAME ).TY ) );
-
+	-- Lot 69 : instance copiee (TEXT_IO.FIXED_IO, DEFAULT_FORE := NUM'FORE) :
+	-- le prefixe designe l'actuel, que sem n'a pas replie dans la copie.
 	declare
-	  ACTUAL  : TREE	:= CODI.GENERIC_ACTUAL_TYPE_OF( PRINT_NAME( D( LX_SYMREP, PREFIX_NAME ) ) );
+	  DEFN	: TREE	:= DEFN_OU_VIDE( PREFIX_NAME );
+	  SPEC	: TREE	:= TREE_VOID;
 	begin
-	  if  ACTUAL /= TREE_VOID  and then  ACTUAL.TY = DN_FIXED  then
-	    if	 CHN_ATTR( 1 ) = 'A'  and then  CHN_ATTR( 2 ) = 'F'  then	-- AFT
-	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_AFT( ACTUAL ) ) );
+	  if  DEFN.TY = DN_TYPE_ID  or else  DEFN.TY = DN_SUBTYPE_ID  then
+	    SPEC := D( SM_TYPE_SPEC, DEFN );
+	  end if;
+	  if  SPEC.TY = DN_FIXED  then
+	    if  CHN_ATTR( 1 ) = 'A'  then							-- AFT
+	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_AFT( SPEC ) ) );
 	      return;
-	    elsif  CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'O'  then	-- FORE
-	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_FORE( ACTUAL ) ) );
+	    elsif  CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'O'  then			-- FORE
+	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_FORE( SPEC ) ) );
 	      return;
 	    end if;
-	    -- DELTA/SMALL de formel en instanciation : pas encore vus en
-	    -- contexte reel -- l'ANOMALIE ci-dessous les revelera.
 	  end if;
 	end;
-        end if;
-        PUT_LINE( "; ANOMALIE CODE_ATTRIBUTE : " & CHN_ATTR & " non plie par sem"
-		& " ( instanciation = " & BOOLEAN'IMAGE( CODI.IN_GENERIC_INSTANTIATION )
-		& ", actuel trouve = " & BOOLEAN'IMAGE(
-		CODI.GENERIC_ACTUAL_TYPE_OF( PRINT_NAME( D( LX_SYMREP, PREFIX_NAME ) ) ) /= TREE_VOID ) & " )" );
+        PUT_LINE( "; ANOMALIE CODE_ATTRIBUTE : " & CHN_ATTR & " non plie par sem" );
         raise PROGRAM_ERROR;
       end if;
 
@@ -396,35 +373,12 @@ is
     end	CODE_FLOAT_LARGE;
 	----------------
 
-		---------------
-    function	FORMEL_FLOTTANT	return TREE
-    is		---------------						--| prefixe : formel DIGITS <> d'un corps generique
-      PREFIX_DEFN	: TREE	:= D( SM_DEFN, PREFIX_NAME );			--| PARTAGE (T ou T'BASE) -> sa specification
-      T		: TREE;
-    begin
-      if  not CODI.IN_GENERIC_BODY  or else  PREFIX_DEFN.TY not in CLASS_TYPE_NAME  then
-        return  TREE_VOID;
-      end if;
-      T := D( SM_TYPE_SPEC, PREFIX_DEFN );
-      if  T /= TREE_VOID  and then  T.TY = DN_FLOAT
-        and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) )
-      then
-        return  T;
-      end if;
-      return  TREE_VOID;
-    end	FORMEL_FLOTTANT;
-	---------------
-
 		------------------
     function	EST_FLOTTANT_MODELE	return BOOLEAN
     is		------------------						--| attributs du modele traitables : prefixe flottant
       T		: TREE	:= PREFIX_TYPE_SPEC;					--| non formel a precision connue, ou formel DIGITS <>
     begin
-      if  FORMEL_FLOTTANT /= TREE_VOID  then
-        return  TRUE;
-      end if;
       return  T /= TREE_VOID  and then  T.TY = DN_FLOAT
-	and then  not IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) )
 	and then  D( SM_ACCURACY, T ) /= TREE_VOID;
     end	EST_FLOTTANT_MODELE;
 	------------------
@@ -435,7 +389,6 @@ is
       T		: TREE	:= PREFIX_TYPE_SPEC;					--| l'attribut (LARGE, MANTISSA : LRM 3.5.10)
     begin
       return  T /= TREE_VOID  and then  T.TY = DN_FIXED
-	and then  not ( CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, T ) ) )
 	and then  D( SM_VALUE, ATTRIBUTE ) /= TREE_VOID;
     end	FIXE_PLIE;
 	---------
@@ -449,11 +402,9 @@ is
       --|   SAFE_EMAX (base), SAFE_SMALL = 2**(-SAFE_EMAX-1), SAFE_LARGE = 2**SAFE_EMAX - 2**(SAFE_EMAX - B de la base).
       --| QUOI : 'D' DIGITS, 'M' MANTISSA, 'E' EMAX, 'P' EPSILON, 'S' SMALL, 'L' LARGE,
       --|        'e' SAFE_EMAX, 's' SAFE_SMALL, 'l' SAFE_LARGE.
-      --| Type non formel : valeurs de la compilation (UTILS.MODELE_FLOTTANT) ; reels en litteraux de base 2,
-      --| convertis exactement par FLOAT_IO.GET (lot 7).
-      --| Formel DIGITS <> : entiers lus dans l'info de l'actuel (STANDARD._FLOAT_USE_INFO, par T__u),
-      --| reels construits par FEXP (2.0 ** N, N >= 0, exact pour une puissance de 2).
-      F		: TREE		:= FORMEL_FLOTTANT;
+      --| Valeurs de la compilation (UTILS.MODELE_FLOTTANT) ; reels en litteraux de base 2, convertis
+      --| exactement par FLOAT_IO.GET (lot 7).  Lot 70 : plus de formel DIGITS <> (corps partage), une
+      --| instance copiee voit l'actuel.
       T		: TREE		:= PREFIX_TYPE_SPEC;
 
 			-----
@@ -483,24 +434,6 @@ is
       end	PLUS_GRAND;
 	----------
 
-			-----
-      procedure		CHAMP		( NOM : STRING )					--| formel : entier NOM de l'info de l'actuel
-      is			-----
-        TYPE_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, F ) ) );
-      begin
-        PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-        PUT_LINE( tab & "LID , -" & TYPE_STR & "__u_ofs, STANDARD._FLOAT_USE_INFO." & NOM );
-      end	CHAMP;
-	-----
-
-			------
-      procedure		OP		( MNEMO : STRING )
-      is			------
-      begin
-        PUT_LINE( tab & MNEMO );
-      end	OP;
-	------
-
 			---
       procedure		LI		( N : INTEGER )
       is			---
@@ -510,55 +443,6 @@ is
 	---
 
     begin
-      if  F /= TREE_VOID  then
-			---------------
-			FORMEL_GENERIQUE:
-        declare
-	M	: constant STRING	:= "MANTISSA";
-	BM	: constant STRING	:= "BASE_MANTISSA";
-	MB	: constant BOOLEAN	:= PREFIX_HAS_BASE;
-        begin
-	case  QUOI  is
-	when 'D' =>
-	  if  MB  then  CHAMP( "BASE_DIGITS" );  else  CHAMP( "NB_DIGITS" );  end if;
-	when 'M' =>
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	when 'E' =>
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 4 );  OP( "MUL" );
-	when 'P' =>										-- 1.0 / 2.0 ** (B - 1)
-	  PUSH_FLOAT_LITERAL( "1.0" );  PUSH_FLOAT_LITERAL( "2.0" );
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 1 );  OP( "SUB" );  OP( "FEXP" );  OP( "FDIV" );
-	when 'S' =>										-- 1.0 / 2.0 ** (4 B + 1)
-	  PUSH_FLOAT_LITERAL( "1.0" );  PUSH_FLOAT_LITERAL( "2.0" );
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 4 );  OP( "MUL" );  LI( 1 );  OP( "ADD" );  OP( "FEXP" );  OP( "FDIV" );
-	when 'L' =>										-- 2.0 ** (4 B) - 2.0 ** (3 B)
-	  PUSH_FLOAT_LITERAL( "2.0" );
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 4 );  OP( "MUL" );  OP( "FEXP" );
-	  PUSH_FLOAT_LITERAL( "2.0" );
-	  if  MB  then  CHAMP( BM );  else  CHAMP( M );  end if;
-	  LI( 3 );  OP( "MUL" );  OP( "FEXP" );  OP( "FSUB" );
-	when 'e' =>
-	  CHAMP( "SAFE_EMAX" );
-	when 's' =>										-- 1.0 / 2.0 ** (SAFE_EMAX + 1)
-	  PUSH_FLOAT_LITERAL( "1.0" );  PUSH_FLOAT_LITERAL( "2.0" );
-	  CHAMP( "SAFE_EMAX" );  LI( 1 );  OP( "ADD" );  OP( "FEXP" );  OP( "FDIV" );
-	when 'l' =>										-- 2.0 ** SE - 2.0 ** (SE - B de la base)
-	  PUSH_FLOAT_LITERAL( "2.0" );  CHAMP( "SAFE_EMAX" );  OP( "FEXP" );
-	  PUSH_FLOAT_LITERAL( "2.0" );  CHAMP( "SAFE_EMAX" );  CHAMP( BM );  OP( "SUB" );
-	  OP( "FEXP" );  OP( "FSUB" );
-	when others =>
-	  PUT_LINE( "; ANOMALIE CODE_FLOAT_MODEL : " & QUOI );
-	  raise PROGRAM_ERROR;
-	end case;
-        end	FORMEL_GENERIQUE;
-		---------------
-        return;
-      end if;
-
 			--------------
 			TYPE_NON_FORMEL:
       declare
@@ -590,50 +474,6 @@ is
     procedure	CODE_ADDRESS
     is		------------
     begin
-      if  CODI.IN_GENERIC_BODY  and then  RAW_PREFIX.TY = DN_USED_OBJECT_ID  then
-				-----------------
-				OBJECT_IN_GENERIC:
-        declare
-	PREFIX_DEFN : TREE := D( SM_DEFN, RAW_PREFIX );
-        begin
-	if  PREFIX_DEFN.TY in CLASS_PARAM_NAME  then
-				----------------
-				PARAM_IN_GENERIC:
-	  declare
-	    PREFIX_LVL : INTEGER := DI( CD_LEVEL, PREFIX_DEFN );
-	    TYPE_SPEC  : TREE    := D( SM_OBJ_TYPE, PREFIX_DEFN );
-	    TYPE_NAME  : TREE    := D( XD_SOURCE_NAME, TYPE_SPEC );
-	    TYPE_STR   : constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	  begin
-
-	    if  IS_GENERIC_FORMAL_TYPE( TYPE_NAME )  then
-
-	      if  PREFIX_DEFN.TY = DN_IN_ID  then
-	        PUT_LINE( tab & "LVA" & tab & IMAGE( PREFIX_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
-	        PUT_LINE( tab & "LA " & LEVEL_NUM'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-	        PUT_LINE( tab & "LA" & tab & ", -" & TYPE_STR & "__inadr_ofs" );				-- Conversion pout IN
-
-	      elsif  PREFIX_DEFN.TY  in  CLASS_PARAM_IO_O  then
-	        PUT_LINE( tab & "LVA" & tab & IMAGE( PREFIX_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
-	        PUT_LINE( tab & "LA " & LEVEL_NUM'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-	        PUT_LINE( tab & "LA" & tab & ", -" & TYPE_STR & "__outadr_ofs" );				-- Conversion pour OUT ou IN_OUT
-
-	      else
-	        CODE_OBJECT_ADDRESS( RAW_PREFIX );
-	        return;
-
-	      end if;
-
-	      PUT_LINE( tab & "CALLI" );
-	      return;
-	    end if;
-	  end		PARAM_IN_GENERIC;
-			----------------
-	end if;
-        end	OBJECT_IN_GENERIC;
-		-----------------
-      end if;
-
       -- Cas général : ne pas utiliser PREFIX_NAME ici.
       -- Pour C3.Y'ADDRESS, RAW_PREFIX est encore le DN_SELECTED complet.
       CODE_OBJECT_ADDRESS( RAW_PREFIX );
@@ -682,21 +522,6 @@ is
         return;
       end if;
 
-      if  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then
-	declare
-	  TYPE_NAME	: TREE := D( XD_SOURCE_NAME, TYPE_SPEC );
-	  TYPE_STR	: constant STRING := PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	begin
-	  -- Convention provisoire :
-	  -- un type formel est considere contraint ssi sa taille n'est pas -1.
-	  -- Cela couvre correctement le cas vise pour DIRECT_IO : type private contraint.
-	  PUT_LINE( tab & "LA " & INTEGER'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );
-	  PUT_LINE( tab & "LID , -" & TYPE_STR & "__u_ofs" );
-	  PUT_LINE( tab & "LI" & tab & "-1" );
-	  PUT_LINE( tab & "CNE" );
-	end;
-
-      else
 	if  TYPE_SPEC.TY = DN_PRIVATE  or  TYPE_SPEC.TY = DN_L_PRIVATE  then
 	  TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
 	end if;
@@ -766,8 +591,7 @@ is
 	      PUT_LINE( tab & "OUX" );
 	    elsif  PREFIX_DEFN.TY = DN_COMPONENT_ID  then
 	      PUT_LINE( tab & "LI" & tab & "0" );						--| lot 32 : composant non contraint, defauts
-	    elsif  IS_FORMAL  and then  not CODI.IN_GENERIC_BODY
-	      and then  DECLARATIONS.A_PATRON_CONTRAINTE( TYPE_SPEC )
+	    elsif  IS_FORMAL  and then  DECLARATIONS.A_PATRON_CONTRAINTE( TYPE_SPEC )
 	    then
 	      --| lot 51 (LRM 3.7.4, 6.2) : valeur EXACTE de l'actuel, lue dans le patron
 	      --| du doublet recu : _CONTR (deplacement 4, apres SIZ__)
@@ -799,7 +623,6 @@ is
 	  TROU( "'CONSTRAINED type non traite", TYPE_SPEC );			--| vague 2 (cat. D) : LI 0 mentait, conserve
 	  PUT_LINE( tab & "LI" & tab & "0" );					--| apres TROU pour l'equilibre en RECENSEMENT
         end case;
-      end if;
 
     end	CODE_CONSTRAINED;
 	----------------
@@ -812,6 +635,11 @@ is
       TYPE_LVL	: INTEGER		:= DI( CD_LEVEL, TYPE_SPEC );
 
     begin
+      if  D( XD_SOURCE_NAME, TYPE_SPEC ) /= SUBTYPE_ID						--| lot 66 : SUBTYPE S IS T, patron _S au
+        and then  NIVEAU_SOUS_TYPE( SUBTYPE_ID ) >= 0						--| niveau de S (noeud de T)
+      then
+        TYPE_LVL := NIVEAU_SOUS_TYPE( SUBTYPE_ID );
+      end if;
       PUT( tab & OPER_LOAD_STR( TYPE_SPEC ) & tab & IMAGE( TYPE_LVL ) & ", " );
 
       if  TYPE_LVL /= INTEGER( CODI.CUR_LEVEL )  or else  D( XD_REGION, SUBTYPE_ID ).TY = DN_PACKAGE_ID  then
@@ -997,25 +825,6 @@ is
       elsif  PREFIX_NAME.TY = DN_USED_NAME_ID  then							-- UN NOM DE TYPE
         if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
 
-	if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then
-
-				------------------
-				GENERIC_FIRST_LAST:
-	  declare
-	    CHN_LID	:constant STRING
-			 := tab & "LID , -" & CHN_PREFIX & "__u_ofs, STANDARD._ENUM_USE_INFO";
-
-	  begin
-	    PUT_LINE( tab & "LA " & IMAGE( CODI.GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	    if  IS_LAST  then
-	      PUT_LINE( CHN_LID & ".LST" );
-	    else
-	      PUT_LINE( CHN_LID & ".FST" );
-	    end if;
-
-	  end	GENERIC_FIRST_LAST;
-		------------------
-	else
 				-----------------
 				NORMAL_FIRST_LAST:
 	  declare
@@ -1119,7 +928,6 @@ is
 
 	  end		NORMAL_FIRST_LAST;
 			-----------------
-	end if;
         end if;
       end if;
 
@@ -1413,7 +1221,7 @@ is
         TROU( "'SIZE prefixe non traite", PREFIX_DEFN );							--| vague 5 : TYPE_SPEC resterait indefini
       end if;
 
-      if  not IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  and then  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
+      if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
 			--| Lot 59 (LRM 13.7.2) : T'SIZE d'un type tableau NON contraint, ou T'BASE'SIZE
 			--| d'un type tableau : nombre de bits du plus grand objet possible -- produit
 			--| des longueurs des sous-types d'indice, s'ils sont statiques, par la taille
@@ -1477,11 +1285,6 @@ is
         TYPE_STR		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
 
       begin
-        if  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then							-- TYPE FORMEL GENERIQUE
-	PUT_LINE( tab & "LA " & INTEGER'IMAGE( CODI.GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	PUT_LINE( tab & "LID , -" & TYPE_STR & "__u_ofs" );
-
-        else
 	if  TYPE_SPEC.TY = DN_PRIVATE  or  TYPE_SPEC.TY = DN_L_PRIVATE  then
 	  TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
 	end if;
@@ -1491,7 +1294,6 @@ is
 	CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );				--| lot 62 : nom de la vue PLEINE --
 	PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TYPE_SPEC ) ) )		--| SUBTYPE C IS LP (prive) n'a pas de
 		& ".use__info" );								--| patron _C (c34006g, c34005s)
-        end if;
 
       end		TYPE_SIZE;
 		---------
@@ -1507,22 +1309,6 @@ is
       TYPE_SPEC		: TREE		:= D( SM_TYPE_SPEC, PREFIX_DEFN );
 
     begin
-      if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, TYPE_SPEC ) )  then		-- Passer par le use__info
-        declare
-	TYPE_NAME		: TREE		:= D( XD_SOURCE_NAME, TYPE_SPEC );
-	TYPE_STR		: constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-        begin
-	PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );			-- Adresse de frame generique
-	PUT_LINE( tab & "LIQ , -" & TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER " );			-- Charge l'entier NUMER
-	PUT_LINE( tab & "CVTIF" );
-
-	PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );			-- Adresse de frame generique
-	PUT_LINE( tab & "LIQ , -" & TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );			-- Charge l'entier DENOM
-	PUT_LINE( tab & "CVTIF" );
-	PUT_LINE( tab & "FDIV" );									-- / DENOM
-        end;
-
-      else
         declare
 	BASE_TYPE		: TREE		:= D( SM_BASE_TYPE, TYPE_SPEC );
 	BASE_TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, BASE_TYPE );
@@ -1534,9 +1320,16 @@ is
 	REAL_SMALL	: LONG_FLOAT	:= LONG_FLOAT( NUM_PART ) / LONG_FLOAT( DEN_PART );
 	package LF_IO	is new FLOAT_IO( LONG_FLOAT );
         begin
-	PUT( tab & "LIF" & tab ); LF_IO.PUT( REAL_SMALL ); NEW_LINE;
+	if  abs NUM_PART <= 2**31 - 1  and then  DEN_PART <= 2**31 - 1  then			--| lot 64 : rationnel exact (2**-24 n'a pas
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( NUM_PART ) );				--| d'image decimale exacte a 15 chiffres) ;
+	  PUT_LINE( tab & "CVTIF" );								--| le quotient flottant est l'arrondi du
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( DEN_PART ) );				--| rationnel, comme un litteral
+	  PUT_LINE( tab & "CVTIF" );
+	  PUT_LINE( tab & "FDIV" );
+	else
+	  PUT( tab & "LIF" & tab ); LF_IO.PUT( REAL_SMALL ); NEW_LINE;
+	end if;
         end;
-      end if;
 
     end	CODE_SMALL;
 	----------
@@ -1652,25 +1445,12 @@ is
         TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
       end if;
 
-      if  PREFIX_HAS_BASE  and then  not IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )		--| lot 61 : T'BASE'WIDTH porte sur le
+      if  PREFIX_HAS_BASE										--| lot 61 : T'BASE'WIDTH porte sur le
         and then  D( SM_BASE_TYPE, TYPE_SPEC ) /= TREE_VOID				--| type de base (c34001d)
       then
         TYPE_SPEC := D( SM_BASE_TYPE, TYPE_SPEC );
       end if;
 
-      if  IS_GENERIC_FORMAL_TYPE( PREFIX_DEFN )  then
-	declare
-	  TYPE_NAME	: TREE := D( XD_SOURCE_NAME, TYPE_SPEC );
-	  TYPE_STR	: constant STRING := PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	begin
-	  if  CODI.DEBUG  then  PUT_LINE( "; WIDTH POUR FORMAL TYPE" );  end if;
-	  PUT_LINE( tab & "LI" & tab & '0' );								-- lieu resultat sur pile
-	  PUT_LINE( tab & "LA " & INTEGER'IMAGE( CODI.GFP_LEVEL ) & ',' & tab & "-GFP_ofs" );			-- Adresse de frame generique
-	  PUT_LINE( tab & "LID , -" & TYPE_STR & "__u_ofs" );						-- Charge le SIZ en bits
-	  PUT_LINE( tab & "CALL" & tab & "STANDARD. ,WIDTH_L3" );						-- Calculer le nombre de chiffres plus signe
-	end;
-
-      else
         case TYPE_SPEC.TY is
         when DN_INTEGER =>
 	declare
@@ -1756,7 +1536,6 @@ is
 	  TROU( "CODE_WIDTH type non traite", TYPE_SPEC );						--| vague 2 (cat. D) : LI 0 mentait, conserve
 	  PUT_LINE( tab & "LI" & tab & "0" );								--| apres TROU pour l'equilibre en RECENSEMENT
         end case;
-      end if;
 
     end	CODE_WIDTH;
 	----------
@@ -1928,8 +1707,6 @@ is
 
     when  'D' =>
       if  CHN_ATTR( 2 ) = 'E'  then CODE_FOLDED_ATTRIBUTE;				-- DELTA
-      elsif  FORMEL_FLOTTANT /= TREE_VOID  then				-- DIGITS d'un formel DIGITS <> (et 'BASE)
-        CODE_FLOAT_MODEL( 'D' );						-- : celui de l'actuel, par T__u
       else								-- DIGITS
         if  PREFIX_HAS_BASE  then
 	CODE_FLOAT_DIGITS;

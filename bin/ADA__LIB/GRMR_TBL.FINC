@@ -10,6 +10,18 @@ if ~ definite SEQUENTIAL_IO
 include 'SEQUENTIAL_IO.FINC'
 display 'including trans withed unit SEQUENTIAL_IO.FINC', 10
 end if
+if ~ definite SYSTEM
+include 'SYSTEM.FINC'
+display 'including trans withed unit SYSTEM.FINC', 10
+end if
+if ~ definite APPELS_SYSTEME
+include 'APPELS_SYSTEME.FINC'
+display 'including trans withed unit APPELS_SYSTEME.FINC', 10
+end if
+if ~ definite SEQUENTIAL_IO
+include 'SEQUENTIAL_IO.FINC'
+display 'including trans withed unit SEQUENTIAL_IO.FINC', 10
+end if
 GRMR_TBL = 'GRMR_TBL'
 namespace GRMR_TBL
 
@@ -247,43 +259,6 @@ VAR GRMR__dat, STANDARD.GRMR_TBL._GRMR_TBL_RECORD.size
  hexa_show ' disp ', GRMR_disp
 GRMR_TBL_IO = 'GRMR_TBL_IO'
 namespace GRMR_TBL_IO
-elab_spec:
-BRA post_LD_ELEMENT_TYPE
-LD_ELEMENT_TYPE.elab:
-	LI 0
-	RTD 0
-post_LD_ELEMENT_TYPE:
-BRA post_ST_ELEMENT_TYPE
-ST_ELEMENT_TYPE.elab:
-	DROP
-	RTD 0
-post_ST_ELEMENT_TYPE:
-BRA post_INADR_ELEMENT_TYPE
-INADR_ELEMENT_TYPE.elab:
-	LIA
-	RTD 0
-post_INADR_ELEMENT_TYPE:
-BRA post_OUTADR_ELEMENT_TYPE
-OUTADR_ELEMENT_TYPE.elab:
-	LIA
-	RTD 0
-post_OUTADR_ELEMENT_TYPE:
-VAR ELEMENT_TYPE__outadr_ofs, Q
-	LCA OUTADR_ELEMENT_TYPE.elab
-	SA	 0, ELEMENT_TYPE__outadr_ofs
-VAR ELEMENT_TYPE__inadr_ofs, Q
-	LCA INADR_ELEMENT_TYPE.elab
-	SA	 0, ELEMENT_TYPE__inadr_ofs
-VAR ELEMENT_TYPE__st_ofs, Q
-	LCA ST_ELEMENT_TYPE.elab
-	SA	 0, ELEMENT_TYPE__st_ofs
-VAR ELEMENT_TYPE__ld_ofs, Q
-	LCA LD_ELEMENT_TYPE.elab
-	SA	 0, ELEMENT_TYPE__ld_ofs
-VAR ELEMENT_TYPE__u_ofs, Q
-	LA	 0, STANDARD.GRMR_TBL._GRMR_TBL_RECORD.use__info
-	SA	 0, ELEMENT_TYPE__u_ofs
-VAR GFP_disp, Q
 
  hexa_show ' spec ', $
 _FILE_MODE = '_FILE_MODE'
@@ -298,244 +273,18 @@ END_BLOC_DEF 8, 0, 1
 	SA	0, use__info
 end namespace
 
-if defined CREATE_L1_
-PRO	CREATE_L1
- hexa_show 'CREATE_L1 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-	PRM NAME_ofs
-	PRM FORM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FORM_ofs
-	LA 	 1, -NAME_ofs
-	LB	 1, -MODE_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,CREATE_L1
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined OPEN_L2_
-PRO	OPEN_L2
- hexa_show 'OPEN_L2 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-	PRM NAME_ofs
-	PRM FORM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FORM_ofs
-	LA 	 1, -NAME_ofs
-	LB	 1, -MODE_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,OPEN_L2
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined CLOSE_L3_
-PRO	CLOSE_L3
- hexa_show 'CLOSE_L3 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,CLOSE_L3
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined DELETE_L4_
-PRO	DELETE_L4
- hexa_show 'DELETE_L4 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,DELETE_L4
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined RESET_L5_
-PRO	RESET_L5
- hexa_show 'RESET_L5 ', $
-PRMS
-	PRM FILE_ofs
-	PRM MODE_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LB	 1, -MODE_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,RESET_L5
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined RESET_L6_
-PRO	RESET_L6
- hexa_show 'RESET_L6 ', $
-PRMS
-	PRM FILE_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,RESET_L6
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined MODE_L7_
-PRO	MODE_L7
- hexa_show 'MODE_L7 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LI	0
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,MODE_L7
-	SB	 1, -result__ofs
-	UNLINKR	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined NAME_L8_
-PRO	NAME_L8
- hexa_show 'NAME_L8 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LA 	 1, -result__ofs
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,NAME_L8
-	UNLINK	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined FORM_L9_
-PRO	FORM_L9
- hexa_show 'FORM_L9 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LA 	 1, -result__ofs
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,FORM_L9
-	UNLINK	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined IS_OPEN_L10_
-PRO	IS_OPEN_L10
- hexa_show 'IS_OPEN_L10 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LI	0
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,IS_OPEN_L10
-	SB	 1, -result__ofs
-	UNLINKR	 1
-	RTD	prm_siz-8
-endPRO
-end if
 
-if defined READ_L11_
-PRO	READ_L11
- hexa_show 'READ_L11 ', $
-PRMS
-	PRM FILE_ofs
-	PRM ITEM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -ITEM_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,READ_L11
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined WRITE_L12_
-PRO	WRITE_L12
- hexa_show 'WRITE_L12 ', $
-PRMS
-	PRM FILE_ofs
-	PRM ITEM_ofs
-endPRMS
-ELB 1
-begin:
-	LVA	 0, GFP_disp
-	LA 	 1, -ITEM_ofs
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,WRITE_L12
-	UNLINKR	 1
-	RTD	prm_siz
-endPRO
-end if
 
-if defined END_OF_FILE_L13_
-PRO	END_OF_FILE_L13
- hexa_show 'END_OF_FILE_L13 ', $
-PRMS
-	PRM FILE_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-begin:
-	LI	0
-	LVA	 0, GFP_disp
-	LA 	 1, -FILE_ofs
-	CALL	STANDARD.SEQUENTIAL_IO. ,END_OF_FILE_L13
-	SB	 1, -result__ofs
-	UNLINKR	 1
-	RTD	prm_siz-8
-endPRO
-end if
 _FILE_NAME_BUFFER = '_FILE_NAME_BUFFER'
 namespace _FILE_NAME_BUFFER
 VAR use__info, Q
@@ -576,8 +325,9 @@ VAR SIZ__, D
 	SA	0, use__info
 USEINFO 0, ID, 	LA 0, STANDARD._INTEGER.use__info
 USEINFO 0, NAME, 	LA 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_NAME_BUFFER.use__info
-USEINFO 0, NAME_LEN, 	LA 0, STANDARD._POSITIVE.use__info
+USEINFO 0, NAME_LEN, 	LA 0, STANDARD._NATURAL.use__info
 USEINFO 0, IS_OPENED, 	LA 0, STANDARD._BOOLEAN.use__info
+USEINFO 0, IS_TEMP, 	LA 0, STANDARD._BOOLEAN.use__info
 USEINFO 0, MODE, 	LA 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_MODE.use__info
 USEINFO 0, AT_END_OF_FILE, 	LA 0, STANDARD._BOOLEAN.use__info
 virtual at 0
@@ -585,6 +335,7 @@ STATOFS ID, 4, 4
 STATOFS NAME, 256, 1
 STATOFS NAME_LEN, 4, 4
 STATOFS IS_OPENED, 1, 1
+STATOFS IS_TEMP, 1, 1
 STATOFS MODE, 1, 1
 STATOFS AT_END_OF_FILE, 1, 1
 size = $
@@ -592,7 +343,1352 @@ end virtual
 	LI	 size*8
 	SD	0, SIZ__
 end namespace
-
 end namespace
-; EXC_LBL	L14
+GRMR_TBL_IO = 'GRMR_TBL_IO'
+namespace GRMR_TBL_IO
+
+_PAIRE = '_PAIRE'
+namespace _PAIRE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR _COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	LI	170624
+	SD	0, _COMP_SIZ
+	LD	0, _COMP_SIZ
+	LI	1
+	SD	0, _FST_1
+	LI	2
+	SD	0, _LST_1
+	LD	0, _LST_1
+	LD	0, _FST_1
+	SUB
+	INC
+	CLAMP0
+	MUL
+	SD	0, SIZ__
+  virtual at 4
+COMP_SIZ = $
+	rd 1 
+FST_1 = $
+	rd 1 
+LST_1 = $
+	rd 1 
+  end virtual
+end namespace
+
+if defined EST_SIMPLE_L14_
+PRO	EST_SIMPLE_L14
+ hexa_show 'EST_SIMPLE_L14 ', $
+PRMS
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LID	 0, STANDARD.GRMR_TBL._GRMR_TBL_RECORD.use__info
+	LI	32
+	CEQ
+	DUP
+	BF	L17
+	DROP
+	LID	 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._PAIRE.use__info
+	LI	2
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	LI	64
+	CEQ
+L17:
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD
+excep:
+endPRO
+end if
+
+if defined OCTETS_L18_
+PRO	OCTETS_L18
+ hexa_show 'OCTETS_L18 ', $
+PRMS
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab PAS ', $
+VAR PAS_disp, D
+	LID	 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._PAIRE.use__info
+	LI	2
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	PAS_disp
+
+ hexa_show ' disp ', PAS_disp
+
+begin:
+
+	LI	0
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,EST_SIMPLE_L14
+	BF	L22
+	LI	4
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	L21
+L22:
+	LD 1,	PAS_disp
+	LI	64
+	CLE
+	BF	L23
+	LD 1,	PAS_disp
+	LI	 8
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	L21
+L23:
+	LID	 0, STANDARD.GRMR_TBL._GRMR_TBL_RECORD.use__info
+	LI	 8
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	1
+	SUB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LI	 8
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+L21:
+ret_lbl:
+	UNLINKR 1
+	RTD
+excep:
+endPRO
+end if
+
+if defined INSTALLER_L24_
+PRO	INSTALLER_L24
+ hexa_show 'INSTALLER_L24 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ID_ofs
+	PRM NAME_ofs
+	PRM MODE_ofs
+	PRM TEMP_ofs
+endPRMS
+ELB 1
+
+begin:
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	LD  1,	-ID_ofs
+	SD
+VAR __AFVL27, Q
+VAR __AFWL27, Q
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_61_5
+VAR ANON_61_5_disp, Q
+VAR ANON_61_5__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_61_5_disp
+	LVA	1, SIZ__
+	SA	1, ANON_61_5__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_61_5_disp
+end namespace
+	DUP
+	LA	-1, 0
+	SA	1, __AFVL27
+	LA	-1, 8
+	SA	1, __AFWL27
+VAR __CTSL28, Q
+VAR __CTIL28, Q
+	LA  1,	-NAME_ofs
+	DUP
+	LA	-1, 0
+	SA	1, __CTSL28
+	LA	-1, 8
+	SA	1, __CTIL28
+	LA  1, __CTIL28
+	LD	, 12
+	LA  1, __CTIL28
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	LA  1, __AFWL27
+	LD	, 12
+	LA  1, __AFWL27
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	ET
+	BT	__CTVL28
+	LA  1, __CTIL28
+	LD	, 12
+	LA  1, __CTIL28
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LA  1, __AFWL27
+	LD	, 12
+	LA  1, __AFWL27
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	CNE
+	BT	STANDARD.ce_raise_
+__CTVL28:
+	LA	1, __AFVL27
+	LA	1, __AFWL27
+	LD	, 0
+	LI	3
+	SAR
+	LA	1, __CTSL28
+	BLKMOV
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME_LEN
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	DUP
+	LD	0, STANDARD._NATURAL.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_TEMP
+	ULB  1,	-TEMP_ofs
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.MODE
+	ULB  1,	-MODE_ofs
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.AT_END_OF_FILE
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined CREATE_L1_
+PRO	CREATE_L1
+ hexa_show 'CREATE_L1 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+	PRM NAME_ofs
+	PRM FORM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_OR_ID ', $
+VAR ERR_OR_ID_disp, D
+
+ hexa_show ' disp ', ERR_OR_ID_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	BF	L32
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L31
+L32:
+L31:
+
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	BF	L34
+namespace	BLOCK__1
+ELB 2
+ hexa_show 'var elab NOM ', $
+VAR NOM_disp, Q
+VAR NOM__u, Q
+	LA 0, STANDARD._STRING.use__info
+	SA	2, NOM__u
+VAR	ANON_88_33_disp, Q
+VAR	ANON_88_33__u,   Q
+namespace ANON_88_33_info
+  VAR SIZ__, D
+  VAR _COMP_SIZ, D
+  VAR _FST_1, D
+  VAR _LST_1, D
+end namespace
+	LVA 2, ANON_88_33_info.SIZ__
+	SA  2, ANON_88_33__u
+	LVA 2, ANON_88_33_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,NOM_TEMPORAIRE_L10
+	DUP
+	LA
+	SA	2, NOM_disp
+	LA , 8
+	SA	2, NOM__u
+
+ hexa_show ' disp ', NOM_disp
+
+begin:
+	LI	0
+	LVA  2,	STANDARD.GRMR_TBL.GRMR_TBL_IO.CREATE_L1.BLOCK__1.NOM_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
+	SD  1,	STANDARD.GRMR_TBL.GRMR_TBL_IO.CREATE_L1.ERR_OR_ID_disp
+
+	LD 1,	STANDARD.GRMR_TBL.GRMR_TBL_IO.CREATE_L1.ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L38
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L37
+L38:
+L37:
+	LI  1
+	ULB  1,	-MODE_ofs
+	LVA  2,	STANDARD.GRMR_TBL.GRMR_TBL_IO.CREATE_L1.BLOCK__1.NOM_disp
+	LD 1,	STANDARD.GRMR_TBL.GRMR_TBL_IO.CREATE_L1.ERR_OR_ID_disp
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,INSTALLER_L24
+	UNLINKR 2
+endPRO
+	BRA ret_lbl
+	BRA	L33
+L34:
+L33:
+
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	256
+	CGT
+	BF	L40
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L39
+L40:
+L39:
+	LI	0
+	LA  1,	-NAME_ofs
+	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
+	SD  1,	ERR_OR_ID_disp
+
+	LD 1,	ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L42
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L41
+L42:
+L41:
+	LI  0
+	ULB  1,	-MODE_ofs
+	LA  1,	-NAME_ofs
+	LD 1,	ERR_OR_ID_disp
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,INSTALLER_L24
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined OPEN_L2_
+PRO	OPEN_L2
+ hexa_show 'OPEN_L2 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+	PRM NAME_ofs
+	PRM FORM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_OR_ID ', $
+VAR ERR_OR_ID_disp, D
+
+ hexa_show ' disp ', ERR_OR_ID_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	BF	L46
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L45
+L46:
+L45:
+
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	0
+	CEQ
+	DUP
+	BT	L49
+	DROP
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 12
+	LVA	1, -NAME_ofs
+	LIA	, , 8
+	LD	, 8
+	SUB
+	INC
+	CLAMP0
+	LI	256
+	CGT
+L49:
+	BF	L48
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L47
+L48:
+L47:
+	LI	0
+	LA  1,	-NAME_ofs
+	CALL	STANDARD.APPELS_SYSTEME. ,OUVRIR_L2
+	SD  1,	ERR_OR_ID_disp
+
+	LD 1,	ERR_OR_ID_disp
+	LI	0
+	CLT
+	BF	L51
+	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L50
+L51:
+L50:
+	LI  0
+	ULB  1,	-MODE_ofs
+	LA  1,	-NAME_ofs
+	LD 1,	ERR_OR_ID_disp
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,INSTALLER_L24
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined CLOSE_L3_
+PRO	CLOSE_L3
+ hexa_show 'CLOSE_L3 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L55
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L54
+L55:
+L54:
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
+	SD  1,	ERR_CODE_disp
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_TEMP
+	BF	L57
+	LI	0
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_136_44
+VAR ANON_136_44_disp, Q
+VAR ANON_136_44__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_136_44_disp
+	LVA	1, SIZ__
+	SA	1, ANON_136_44__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME_LEN
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_136_44_disp
+end namespace
+	CALL	STANDARD.APPELS_SYSTEME. ,DETRUIRE_L4
+	SD  1,	ERR_CODE_disp
+	BRA	L56
+L57:
+L56:
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	LI	1
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	0
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_TEMP
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined DELETE_L4_
+PRO	DELETE_L4
+ hexa_show 'DELETE_L4 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+ hexa_show 'var elab TEMP ', $
+VAR TEMP_disp, B
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_TEMP
+	SB  1,	TEMP_disp
+
+ hexa_show ' disp ', TEMP_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L61
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L60
+L61:
+L60:
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,CLOSE_L3
+
+	ULB 1,	TEMP_disp
+	LI	1
+	OUX
+	BF	L63
+	LI	0
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_157_44
+VAR ANON_157_44_disp, Q
+VAR ANON_157_44__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_157_44_disp
+	LVA	1, SIZ__
+	SA	1, ANON_157_44__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME_LEN
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_157_44_disp
+end namespace
+	CALL	STANDARD.APPELS_SYSTEME. ,DETRUIRE_L4
+	SD  1,	ERR_CODE_disp
+	BRA	L62
+L63:
+L62:
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined RESET_L5_
+PRO	RESET_L5
+ hexa_show 'RESET_L5 ', $
+PRMS
+	PRM FILE_ofs
+	PRM MODE_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L67
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L66
+L67:
+L66:
+
+	ULB  1,	-MODE_ofs
+	LI	1
+	CEQ
+	BF	L69
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
+	SD  1,	ERR_CODE_disp
+	LI	0
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_174_41
+VAR ANON_174_41_disp, Q
+VAR ANON_174_41__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_174_41_disp
+	LVA	1, SIZ__
+	SA	1, ANON_174_41__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME_LEN
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_174_41_disp
+end namespace
+	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
+	SD  1,	ERR_CODE_disp
+
+	LD 1,	ERR_CODE_disp
+	LI	0
+	CLT
+	BF	L71
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	0
+	SB
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L70
+L71:
+L70:
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	LD 1,	ERR_CODE_disp
+	SD
+	BRA	L68
+L69:
+	LI	0
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITIONNER_L5
+	SD  1,	ERR_CODE_disp
+L68:
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.MODE
+	ULB  1,	-MODE_ofs
+	SB
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.AT_END_OF_FILE
+	LI	0
+	SB
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined RESET_L6_
+PRO	RESET_L6
+ hexa_show 'RESET_L6 ', $
+PRMS
+	PRM FILE_ofs
+endPRMS
+ELB 1
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L75
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L74
+L75:
+L74:
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.MODE
+	LA  1,	-FILE_ofs
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,RESET_L5
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined MODE_L7_
+PRO	MODE_L7
+ hexa_show 'MODE_L7 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L79
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L78
+L79:
+L78:
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.MODE
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined NAME_L8_
+PRO	NAME_L8
+ hexa_show 'NAME_L8 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L83
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L82
+L83:
+L82:
+	LA 1, -FILE_ofs
+	LIVA 	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME
+	LI	1
+	LD	 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_NAME_BUFFER._FST_1
+	SUB
+	LI	1
+	MUL
+	ADD
+namespace ANON_217_12
+VAR ANON_217_12_disp, Q
+VAR ANON_217_12__u, Q
+VAR SIZ__, D
+VAR COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	SA	1, ANON_217_12_disp
+	LVA	1, SIZ__
+	SA	1, ANON_217_12__u
+	LI	8
+	SD	1, COMP_SIZ
+	LI	1
+	SD	1, _FST_1
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.NAME_LEN
+	SD	1, _LST_1
+	LD	1, _LST_1
+	LD	1, _FST_1
+	SUB
+	INC
+	CLAMP0
+	LI	8
+	MUL
+	SD	1, SIZ__
+	LVA	1, ANON_217_12_disp
+end namespace
+VAR	RET_INFO_L84, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   1, RET_INFO_L84
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   1, RET_INFO_L84
+	BLKMOV
+	BRA ret_lbl
+ret_lbl:
+	UNLINK 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined FORM_L9_
+PRO	FORM_L9
+ hexa_show 'FORM_L9 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L88
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L87
+L88:
+L87:
+STR RET_STR_L89, ""
+	LCA	RET_STR_L89.data_ptr
+VAR	RET_INFO_L90, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   1, RET_INFO_L90
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   1, RET_INFO_L90
+	BLKMOV
+	BRA ret_lbl
+ret_lbl:
+	UNLINK 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined IS_OPEN_L10_
+PRO	IS_OPEN_L10
+ hexa_show 'IS_OPEN_L10 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined READ_L11_
+PRO	READ_L11
+ hexa_show 'READ_L11 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ITEM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab BYTES_READ ', $
+VAR BYTES_READ_disp, D
+
+ hexa_show ' disp ', BYTES_READ_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,OCTETS_L18
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L96
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L95
+L96:
+L95:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.MODE
+	LI	1
+	CEQ
+	BF	L98
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L97
+L98:
+L97:
+
+	LI	0
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,EST_SIMPLE_L14
+	BF	L100
+	LI	0
+	LVA	1, STANDARD.GRMR_TBL.GRMR_TBL_IO.READ_L11.MOTIF_disp
+	LI	4
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
+	SD  1,	BYTES_READ_disp
+
+	LD 1,	BYTES_READ_disp
+	LI	4
+	CEQ
+	BF	L102
+	LI	0
+	LD 1,	MOTIF_disp
+	CALL	STANDARD.APPELS_SYSTEME. ,DE_SIMPLE_L14
+	LA	1, -ITEM_ofs
+	LA	, 0
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_DOUBLE_L12
+	BRA	L101
+L102:
+L101:
+	BRA	L99
+L100:
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	LD 1,	SIZE_BYTES_disp
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
+	SD  1,	BYTES_READ_disp
+L99:
+
+	LD 1,	BYTES_READ_disp
+	LD 1,	SIZE_BYTES_disp
+	CLT
+	BF	L104
+	LCA	STANDARD.IO_EXCEPTIONS.END_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L103
+L104:
+L103:
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined WRITE_L12_
+PRO	WRITE_L12
+ hexa_show 'WRITE_L12 ', $
+PRMS
+	PRM FILE_ofs
+	PRM ITEM_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERR_CODE ', $
+VAR ERR_CODE_disp, D
+
+ hexa_show ' disp ', ERR_CODE_disp
+ hexa_show 'var elab SIZE_BYTES ', $
+VAR SIZE_BYTES_disp, D
+	LI	0
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,OCTETS_L18
+	SD  1,	SIZE_BYTES_disp
+
+ hexa_show ' disp ', SIZE_BYTES_disp
+ hexa_show 'var elab MOTIF ', $
+VAR MOTIF_disp, D
+
+ hexa_show ' disp ', MOTIF_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L108
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L107
+L108:
+L107:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.MODE
+	LI	0
+	CEQ
+	BF	L110
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L109
+L110:
+L109:
+
+	LI	0
+	CALL	STANDARD.GRMR_TBL.GRMR_TBL_IO. ,EST_SIMPLE_L14
+	BF	L112
+	LI	0
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_DOUBLE_L11
+	CALL	STANDARD.APPELS_SYSTEME. ,EN_SIMPLE_L13
+	SD  1,	MOTIF_disp
+	LI	0
+	LVA	1, STANDARD.GRMR_TBL.GRMR_TBL_IO.WRITE_L12.MOTIF_disp
+	LI	4
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
+	SD  1,	ERR_CODE_disp
+	BRA	L111
+L112:
+	LI	0
+	LA	1, -ITEM_ofs
+	LA	, 0
+	LD 1,	SIZE_BYTES_disp
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
+	SD  1,	ERR_CODE_disp
+L111:
+
+	LD 1,	ERR_CODE_disp
+	LD 1,	SIZE_BYTES_disp
+	CLT
+	BF	L114
+	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L113
+L114:
+L113:
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+if defined END_OF_FILE_L13_
+PRO	END_OF_FILE_L13
+ hexa_show 'END_OF_FILE_L13 ', $
+PRMS
+	PRM FILE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab POS_BYTES ', $
+VAR POS_BYTES_disp, D
+
+ hexa_show ' disp ', POS_BYTES_disp
+ hexa_show 'var elab SIZ_BYTES ', $
+VAR SIZ_BYTES_disp, D
+
+ hexa_show ' disp ', SIZ_BYTES_disp
+
+begin:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
+	LI	1
+	OUX
+	BF	L118
+	LCA	STANDARD.IO_EXCEPTIONS.STATUS_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L117
+L118:
+L117:
+
+	LA 1, -FILE_ofs
+	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.MODE
+	LI	1
+	CEQ
+	BF	L120
+	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
+	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+	BRA	STANDARD.exc_raise_
+	BRA	L119
+L120:
+L119:
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,POSITION_L6
+	SD  1,	POS_BYTES_disp
+	LI	0
+	LA 1, -FILE_ofs
+	LID	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.ID
+	CALL	STANDARD.APPELS_SYSTEME. ,TAILLE_L7
+	SD  1,	SIZ_BYTES_disp
+	LD 1,	POS_BYTES_disp
+	LD 1,	SIZ_BYTES_disp
+	CGE
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+begin:
+end namespace 
+; EXC_LBL	L123
 end namespace

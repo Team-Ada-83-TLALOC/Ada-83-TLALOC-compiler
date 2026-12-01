@@ -86,6 +86,19 @@ VAR DENOM, Q
 	LI	536870912
 	SQ	0, DENOM
 end namespace
+	LQ	0, _DAY_DURATION.FST
+	LQ	0, _DAY_DURATION.LST
+	CGT
+	BT	L1
+	LQ	0, _DAY_DURATION.FST
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	LQ	0, _DAY_DURATION.LST
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+L1:
 
 
 
@@ -155,9 +168,9 @@ VAR NS_PER_SEC_disp, Q
 
  hexa_show ' disp ', NS_PER_SEC_disp
 
-if defined DAYS_FROM_CIVIL_L1_
-PRO	DAYS_FROM_CIVIL_L1
- hexa_show 'DAYS_FROM_CIVIL_L1 ', $
+if defined DAYS_FROM_CIVIL_L2_
+PRO	DAYS_FROM_CIVIL_L2
+ hexa_show 'DAYS_FROM_CIVIL_L2 ', $
 PRMS
 	PRM Y_IN_ofs
 	PRM M_IN_ofs
@@ -195,7 +208,7 @@ begin:
 	LQ  1,	-M_IN_ofs
 	LI	2
 	CLE
-	BF	L5
+	BF	L6
 	LQ  1,	-Y_IN_ofs
 	LI	1
 	SUB
@@ -204,20 +217,20 @@ begin:
 	LI	9
 	ADD
 	SQ  1,	M_ADJ_disp
-	BRA	L4
-L5:
+	BRA	L5
+L6:
 	LQ  1,	-Y_IN_ofs
 	SQ  1,	Y_disp
 	LQ  1,	-M_IN_ofs
 	LI	3
 	SUB
 	SQ  1,	M_ADJ_disp
-L4:
+L5:
 
 	LQ 1,	Y_disp
 	LI	0
 	CGE
-	BF	L7
+	BF	L8
 	LQ 1,	Y_disp
 	LI	400
 	DUP
@@ -226,8 +239,8 @@ L4:
 	BT	STANDARD.ne_raise_
 	DIV
 	SQ  1,	ERA_disp
-	BRA	L6
-L7:
+	BRA	L7
+L8:
 	LQ 1,	Y_disp
 	LI	399
 	SUB
@@ -238,7 +251,7 @@ L7:
 	BT	STANDARD.ne_raise_
 	DIV
 	SQ  1,	ERA_disp
-L6:
+L7:
 	LQ 1,	Y_disp
 	LQ 1,	ERA_disp
 	LI	400
@@ -297,9 +310,9 @@ excep:
 endPRO
 end if
 
-if defined CIVIL_FROM_DAYS_L8_
-PRO	CIVIL_FROM_DAYS_L8
- hexa_show 'CIVIL_FROM_DAYS_L8 ', $
+if defined CIVIL_FROM_DAYS_L9_
+PRO	CIVIL_FROM_DAYS_L9
+ hexa_show 'CIVIL_FROM_DAYS_L9 ', $
 PRMS
 	PRM DAYS_ofs
 	PRM Y_ofs
@@ -349,16 +362,16 @@ begin:
 	LQ  1,	-DAYS_ofs
 	LI	0
 	CGE
-	BF	L12
+	BF	L13
 	LQ  1,	-DAYS_ofs
 	SQ  1,	TMP_disp
-	BRA	L11
-L12:
+	BRA	L12
+L13:
 	LQ  1,	-DAYS_ofs
 	LI	00146096
 	SUB
 	SQ  1,	TMP_disp
-L11:
+L12:
 	LQ 1,	TMP_disp
 	LI	00146097
 	DUP
@@ -465,13 +478,13 @@ L11:
 	LQ 1,	MP_disp
 	LI	10
 	CLT
-	BF	L14
+	BF	L15
 	LQ 1,	MP_disp
 	LI	3
 	ADD
 	SQ  1,	M_OUT_disp
-	BRA	L13
-L14:
+	BRA	L14
+L15:
 	LQ 1,	MP_disp
 	LI	9
 	SUB
@@ -480,7 +493,7 @@ L14:
 	LI	1
 	ADD
 	SQ  1,	Y_OUT_disp
-L13:
+L14:
 	LQ 1,	Y_OUT_disp
 	SIQ  1,	-Y_ofs
 	LQ 1,	M_OUT_disp
@@ -494,9 +507,9 @@ excep:
 endPRO
 end if
 
-if defined CLOCK_L1_
-PRO	CLOCK_L1
- hexa_show 'CLOCK_L1 ', $
+if defined CLOCK_L2_
+PRO	CLOCK_L2
+ hexa_show 'CLOCK_L2 ', $
 PRMS
 	PRM result__ofs
 endPRMS
@@ -520,10 +533,10 @@ end namespace
  hexa_show 'var elab LTV ', $
 VAR LTV_disp, Q
 VAR LTV__u, Q
-VAR LTV__dat, STANDARD.CALENDAR.CLOCK_L1._LINUX_TIMEVAL.size
+VAR LTV__dat, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.size
 	LVA	1, LTV__dat
 	SA	1, LTV_disp
-	LVA	1, STANDARD.CALENDAR.CLOCK_L1._LINUX_TIMEVAL.SIZ__
+	LVA	1, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.SIZ__
 	SA	1, LTV__u
 
  hexa_show ' disp ', LTV_disp
@@ -536,9 +549,9 @@ VAR NANOSEC_PART_disp, Q
 
  hexa_show ' disp ', NANOSEC_PART_disp
 
-if defined GETTIME_SYSCALL_L15_
-PRO	GETTIME_SYSCALL_L15
- hexa_show 'GETTIME_SYSCALL_L15 ', $
+if defined GETTIME_SYSCALL_L16_
+PRO	GETTIME_SYSCALL_L16
+ hexa_show 'GETTIME_SYSCALL_L16 ', $
 PRMS
 	PRM TV_ofs
 endPRMS
@@ -555,9 +568,9 @@ endPRO
 end if
 
 begin:
-	LVA  1,	STANDARD.CALENDAR.CLOCK_L1.LTV_disp
-	CALL	STANDARD.CALENDAR.CLOCK_L1. ,GETTIME_SYSCALL_L15
-	LIQ	1, STANDARD.CALENDAR.CLOCK_L1.LTV_disp, STANDARD.CALENDAR.CLOCK_L1._LINUX_TIMEVAL.NANOSEC
+	LVA  1,	STANDARD.CALENDAR.CLOCK_L2.LTV_disp
+	CALL	STANDARD.CALENDAR.CLOCK_L2. ,GETTIME_SYSCALL_L16
+	LIQ	1, STANDARD.CALENDAR.CLOCK_L2.LTV_disp, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.NANOSEC
 	CVTIF
 	LIF	1.0E-9
 	FMUL
@@ -565,15 +578,47 @@ begin:
 	CVTIF
 	FMUL
 	CVTFIR
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SQ  1,	NANOSEC_PART_disp
-	LIQ	1, STANDARD.CALENDAR.CLOCK_L1.LTV_disp, STANDARD.CALENDAR.CLOCK_L1._LINUX_TIMEVAL.SEC
+	LIQ	1, STANDARD.CALENDAR.CLOCK_L2.LTV_disp, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.SEC
 	LQ 0,	STANDARD.CALENDAR.EPOCH_DIFF_S_disp
 	ADD
 	LI	000536870912
 	LI	 1
 	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LQ 1,	NANOSEC_PART_disp
 	ADD
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SQ  1,	T_disp
 	LQ 1,	T_disp
 	SQ  1,	-result__ofs
@@ -585,9 +630,9 @@ excep:
 endPRO
 end if
 
-if defined WHOLE_SECONDS_L20_
-PRO	WHOLE_SECONDS_L20
- hexa_show 'WHOLE_SECONDS_L20 ', $
+if defined WHOLE_SECONDS_L21_
+PRO	WHOLE_SECONDS_L21
+ hexa_show 'WHOLE_SECONDS_L21 ', $
 PRMS
 	PRM DATE_ofs
 	PRM result__ofs
@@ -596,6 +641,22 @@ ELB 1
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 	LA  1,	-DATE_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SQ  1,	D_disp
 
  hexa_show ' disp ', D_disp
@@ -605,12 +666,12 @@ begin:
 	LQ 1,	D_disp
 	LI	0
 	CEQ
-	BF	L24
+	BF	L25
 	LI	0
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-	BRA	L23
-L24:
+	BRA	L24
+L25:
 	LQ 1,	D_disp
 	LI	268435456
 	SUB
@@ -619,7 +680,7 @@ L24:
 	CVTXI
 	SQ  1,	-result__ofs
 	BRA ret_lbl
-L23:
+L24:
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
@@ -627,9 +688,9 @@ excep:
 endPRO
 end if
 
-if defined YEAR_L2_
-PRO	YEAR_L2
- hexa_show 'YEAR_L2 ', $
+if defined YEAR_L3_
+PRO	YEAR_L3
+ hexa_show 'YEAR_L3 ', $
 PRMS
 	PRM DATE_ofs
 	PRM result__ofs
@@ -639,7 +700,7 @@ ELB 1
 VAR SECONDS_TOTAL_disp, Q
 	LI	0
 	LA  1,	-DATE_ofs
-	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L20
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
 	SQ  1,	SECONDS_TOTAL_disp
 
  hexa_show ' disp ', SECONDS_TOTAL_disp
@@ -669,37 +730,37 @@ VAR D_disp, Q
  hexa_show ' disp ', D_disp
 
 begin:
-	LVA  1,	STANDARD.CALENDAR.YEAR_L2.D_disp
-VAR __CAL27, Q
-VAR __CPL27, Q
-	SA	1, __CAL27
-	LIQ	1, __CAL27, 0
-	SQ	1, __CPL27
-	LVA	1, __CPL27
-	LVA  1,	STANDARD.CALENDAR.YEAR_L2.M_disp
+	LVA  1,	STANDARD.CALENDAR.YEAR_L3.D_disp
 VAR __CAL28, Q
 VAR __CPL28, Q
 	SA	1, __CAL28
 	LIQ	1, __CAL28, 0
 	SQ	1, __CPL28
 	LVA	1, __CPL28
-	LVA  1,	STANDARD.CALENDAR.YEAR_L2.Y_disp
+	LVA  1,	STANDARD.CALENDAR.YEAR_L3.M_disp
 VAR __CAL29, Q
 VAR __CPL29, Q
 	SA	1, __CAL29
 	LIQ	1, __CAL29, 0
 	SQ	1, __CPL29
 	LVA	1, __CPL29
+	LVA  1,	STANDARD.CALENDAR.YEAR_L3.Y_disp
+VAR __CAL30, Q
+VAR __CPL30, Q
+	SA	1, __CAL30
+	LIQ	1, __CAL30, 0
+	SQ	1, __CPL30
+	LVA	1, __CPL30
 	LQ 1,	DAYS_FROM_1900_disp
 	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
 	ADD
-	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L8
-	LQ	1, __CPL27
-	SIQ	1, __CAL27, 0
+	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L9
 	LQ	1, __CPL28
 	SIQ	1, __CAL28, 0
 	LQ	1, __CPL29
 	SIQ	1, __CAL29, 0
+	LQ	1, __CPL30
+	SIQ	1, __CAL30, 0
 	LQ 1,	Y_disp
 	DUP
 	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.FST
@@ -726,9 +787,9 @@ excep:
 endPRO
 end if
 
-if defined MONTH_L3_
-PRO	MONTH_L3
- hexa_show 'MONTH_L3 ', $
+if defined MONTH_L4_
+PRO	MONTH_L4
+ hexa_show 'MONTH_L4 ', $
 PRMS
 	PRM DATE_ofs
 	PRM result__ofs
@@ -738,7 +799,7 @@ ELB 1
 VAR SECONDS_TOTAL_disp, Q
 	LI	0
 	LA  1,	-DATE_ofs
-	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L20
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
 	SQ  1,	SECONDS_TOTAL_disp
 
  hexa_show ' disp ', SECONDS_TOTAL_disp
@@ -768,37 +829,37 @@ VAR D_disp, Q
  hexa_show ' disp ', D_disp
 
 begin:
-	LVA  1,	STANDARD.CALENDAR.MONTH_L3.D_disp
-VAR __CAL32, Q
-VAR __CPL32, Q
-	SA	1, __CAL32
-	LIQ	1, __CAL32, 0
-	SQ	1, __CPL32
-	LVA	1, __CPL32
-	LVA  1,	STANDARD.CALENDAR.MONTH_L3.M_disp
+	LVA  1,	STANDARD.CALENDAR.MONTH_L4.D_disp
 VAR __CAL33, Q
 VAR __CPL33, Q
 	SA	1, __CAL33
 	LIQ	1, __CAL33, 0
 	SQ	1, __CPL33
 	LVA	1, __CPL33
-	LVA  1,	STANDARD.CALENDAR.MONTH_L3.Y_disp
+	LVA  1,	STANDARD.CALENDAR.MONTH_L4.M_disp
 VAR __CAL34, Q
 VAR __CPL34, Q
 	SA	1, __CAL34
 	LIQ	1, __CAL34, 0
 	SQ	1, __CPL34
 	LVA	1, __CPL34
+	LVA  1,	STANDARD.CALENDAR.MONTH_L4.Y_disp
+VAR __CAL35, Q
+VAR __CPL35, Q
+	SA	1, __CAL35
+	LIQ	1, __CAL35, 0
+	SQ	1, __CPL35
+	LVA	1, __CPL35
 	LQ 1,	DAYS_FROM_1900_disp
 	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
 	ADD
-	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L8
-	LQ	1, __CPL32
-	SIQ	1, __CAL32, 0
+	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L9
 	LQ	1, __CPL33
 	SIQ	1, __CAL33, 0
 	LQ	1, __CPL34
 	SIQ	1, __CAL34, 0
+	LQ	1, __CPL35
+	SIQ	1, __CAL35, 0
 	LQ 1,	M_disp
 	DUP
 	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.FST
@@ -825,9 +886,9 @@ excep:
 endPRO
 end if
 
-if defined DAY_L4_
-PRO	DAY_L4
- hexa_show 'DAY_L4 ', $
+if defined DAY_L5_
+PRO	DAY_L5
+ hexa_show 'DAY_L5 ', $
 PRMS
 	PRM DATE_ofs
 	PRM result__ofs
@@ -837,7 +898,7 @@ ELB 1
 VAR SECONDS_TOTAL_disp, Q
 	LI	0
 	LA  1,	-DATE_ofs
-	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L20
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
 	SQ  1,	SECONDS_TOTAL_disp
 
  hexa_show ' disp ', SECONDS_TOTAL_disp
@@ -867,37 +928,37 @@ VAR D_disp, Q
  hexa_show ' disp ', D_disp
 
 begin:
-	LVA  1,	STANDARD.CALENDAR.DAY_L4.D_disp
-VAR __CAL37, Q
-VAR __CPL37, Q
-	SA	1, __CAL37
-	LIQ	1, __CAL37, 0
-	SQ	1, __CPL37
-	LVA	1, __CPL37
-	LVA  1,	STANDARD.CALENDAR.DAY_L4.M_disp
+	LVA  1,	STANDARD.CALENDAR.DAY_L5.D_disp
 VAR __CAL38, Q
 VAR __CPL38, Q
 	SA	1, __CAL38
 	LIQ	1, __CAL38, 0
 	SQ	1, __CPL38
 	LVA	1, __CPL38
-	LVA  1,	STANDARD.CALENDAR.DAY_L4.Y_disp
+	LVA  1,	STANDARD.CALENDAR.DAY_L5.M_disp
 VAR __CAL39, Q
 VAR __CPL39, Q
 	SA	1, __CAL39
 	LIQ	1, __CAL39, 0
 	SQ	1, __CPL39
 	LVA	1, __CPL39
+	LVA  1,	STANDARD.CALENDAR.DAY_L5.Y_disp
+VAR __CAL40, Q
+VAR __CPL40, Q
+	SA	1, __CAL40
+	LIQ	1, __CAL40, 0
+	SQ	1, __CPL40
+	LVA	1, __CPL40
 	LQ 1,	DAYS_FROM_1900_disp
 	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
 	ADD
-	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L8
-	LQ	1, __CPL37
-	SIQ	1, __CAL37, 0
+	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L9
 	LQ	1, __CPL38
 	SIQ	1, __CAL38, 0
 	LQ	1, __CPL39
 	SIQ	1, __CAL39, 0
+	LQ	1, __CPL40
+	SIQ	1, __CAL40, 0
 	LQ 1,	D_disp
 	DUP
 	LD	0, STANDARD.CALENDAR._DAY_NUMBER.FST
@@ -924,9 +985,9 @@ excep:
 endPRO
 end if
 
-if defined SECONDS_L5_
-PRO	SECONDS_L5
- hexa_show 'SECONDS_L5 ', $
+if defined SECONDS_L6_
+PRO	SECONDS_L6
+ hexa_show 'SECONDS_L6 ', $
 PRMS
 	PRM DATE_ofs
 	PRM result__ofs
@@ -936,7 +997,7 @@ ELB 1
 VAR SECONDS_TOTAL_disp, Q
 	LI	0
 	LA  1,	-DATE_ofs
-	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L20
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
 	SQ  1,	SECONDS_TOTAL_disp
 
  hexa_show ' disp ', SECONDS_TOTAL_disp
@@ -955,11 +1016,35 @@ VAR SEC_OF_DAY_disp, Q
  hexa_show 'var elab FRAC_PART ', $
 VAR FRAC_PART_disp, Q
 	LA  1,	-DATE_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LQ 1,	SECONDS_TOTAL_disp
 	LI	000536870912
 	LI	 1
 	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SUB
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SQ  1,	FRAC_PART_disp
 
  hexa_show ' disp ', FRAC_PART_disp
@@ -969,8 +1054,32 @@ begin:
 	LI	000536870912
 	LI	 1
 	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LQ 1,	FRAC_PART_disp
 	ADD
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 ret_lbl:
@@ -980,9 +1089,9 @@ excep:
 endPRO
 end if
 
-if defined SPLIT_L6_
-PRO	SPLIT_L6
- hexa_show 'SPLIT_L6 ', $
+if defined SPLIT_L7_
+PRO	SPLIT_L7
+ hexa_show 'SPLIT_L7 ', $
 PRMS
 	PRM DATE_ofs
 	PRM YEAR_ofs
@@ -995,7 +1104,7 @@ ELB 1
 VAR SEC_TOTAL_disp, Q
 	LI	0
 	LA  1,	-DATE_ofs
-	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L20
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
 	SQ  1,	SEC_TOTAL_disp
 
  hexa_show ' disp ', SEC_TOTAL_disp
@@ -1026,11 +1135,35 @@ VAR SEC_OF_DAY_disp, Q
  hexa_show 'var elab FRAC_PART ', $
 VAR FRAC_PART_disp, Q
 	LA  1,	-DATE_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LQ 1,	SEC_TOTAL_disp
 	LI	000536870912
 	LI	 1
 	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SUB
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SQ  1,	FRAC_PART_disp
 
  hexa_show ' disp ', FRAC_PART_disp
@@ -1048,37 +1181,37 @@ VAR D_disp, Q
  hexa_show ' disp ', D_disp
 
 begin:
-	LVA  1,	STANDARD.CALENDAR.SPLIT_L6.D_disp
-VAR __CAL44, Q
-VAR __CPL44, Q
-	SA	1, __CAL44
-	LIQ	1, __CAL44, 0
-	SQ	1, __CPL44
-	LVA	1, __CPL44
-	LVA  1,	STANDARD.CALENDAR.SPLIT_L6.M_disp
+	LVA  1,	STANDARD.CALENDAR.SPLIT_L7.D_disp
 VAR __CAL45, Q
 VAR __CPL45, Q
 	SA	1, __CAL45
 	LIQ	1, __CAL45, 0
 	SQ	1, __CPL45
 	LVA	1, __CPL45
-	LVA  1,	STANDARD.CALENDAR.SPLIT_L6.Y_disp
+	LVA  1,	STANDARD.CALENDAR.SPLIT_L7.M_disp
 VAR __CAL46, Q
 VAR __CPL46, Q
 	SA	1, __CAL46
 	LIQ	1, __CAL46, 0
 	SQ	1, __CPL46
 	LVA	1, __CPL46
+	LVA  1,	STANDARD.CALENDAR.SPLIT_L7.Y_disp
+VAR __CAL47, Q
+VAR __CPL47, Q
+	SA	1, __CAL47
+	LIQ	1, __CAL47, 0
+	SQ	1, __CPL47
+	LVA	1, __CPL47
 	LQ 1,	DAYS_FROM_1900_disp
 	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
 	ADD
-	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L8
-	LQ	1, __CPL44
-	SIQ	1, __CAL44, 0
+	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L9
 	LQ	1, __CPL45
 	SIQ	1, __CAL45, 0
 	LQ	1, __CPL46
 	SIQ	1, __CAL46, 0
+	LQ	1, __CPL47
+	SIQ	1, __CAL47, 0
 	LQ 1,	Y_disp
 	DUP
 	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.FST
@@ -1137,8 +1270,32 @@ VAR __CPL46, Q
 	LI	000536870912
 	LI	 1
 	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LQ 1,	FRAC_PART_disp
 	ADD
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	SIQ  1,	-SECONDS_ofs
 ret_lbl:
 	UNLINKR 1
@@ -1147,9 +1304,9 @@ excep:
 endPRO
 end if
 
-if defined TIME_OF_L7_
-PRO	TIME_OF_L7
- hexa_show 'TIME_OF_L7 ', $
+if defined TIME_OF_L8_
+PRO	TIME_OF_L8
+ hexa_show 'TIME_OF_L8 ', $
 PRMS
 	PRM YEAR_ofs
 	PRM MONTH_ofs
@@ -1164,7 +1321,7 @@ VAR DAYS_FROM_HINNANT_disp, Q
 	LD  1,	-DAY_ofs
 	LD  1,	-MONTH_ofs
 	LD  1,	-YEAR_ofs
-	CALL	STANDARD.CALENDAR. ,DAYS_FROM_CIVIL_L1
+	CALL	STANDARD.CALENDAR. ,DAYS_FROM_CIVIL_L2
 	SQ  1,	DAYS_FROM_HINNANT_disp
 
  hexa_show ' disp ', DAYS_FROM_HINNANT_disp
@@ -1180,36 +1337,21 @@ VAR DAYS_FROM_1900_LOCAL_disp, Q
 begin:
 	LI	0
 	LQ  1,	-SECONDS_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LQ 1,	DAYS_FROM_1900_LOCAL_disp
 	LQ 0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
 	MUL
 	LI	000536870912
 	LI	 1
 	CVTIX
-	CALL	STANDARD.CALENDAR. ,_PLUS__L8
-	SQ  1,	-result__ofs
-	BRA ret_lbl
-ret_lbl:
-	UNLINKR 1
-	RTD	prm_siz-8
-excep:
-endPRO
-end if
-
-if defined _PLUS__L8_
-PRO	_PLUS__L8
- hexa_show '_PLUS__L8 ', $
-PRMS
-	PRM LEFT_ofs
-	PRM RIGHT_ofs
-	PRM result__ofs
-endPRMS
-ELB 1
-
-begin:
-	LA  1,	-LEFT_ofs
-	LQ  1,	-RIGHT_ofs
-	ADD
+	CALL	STANDARD.CALENDAR. ,_PLUS__L9
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 ret_lbl:
@@ -1230,8 +1372,16 @@ endPRMS
 ELB 1
 
 begin:
-	LQ  1,	-LEFT_ofs
-	LA  1,	-RIGHT_ofs
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ  1,	-RIGHT_ofs
 	ADD
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -1242,9 +1392,9 @@ excep:
 endPRO
 end if
 
-if defined _MINUS__L10_
-PRO	_MINUS__L10
- hexa_show '_MINUS__L10 ', $
+if defined _PLUS__L10_
+PRO	_PLUS__L10
+ hexa_show '_PLUS__L10 ', $
 PRMS
 	PRM LEFT_ofs
 	PRM RIGHT_ofs
@@ -1253,9 +1403,17 @@ endPRMS
 ELB 1
 
 begin:
-	LA  1,	-LEFT_ofs
-	LQ  1,	-RIGHT_ofs
-	SUB
+	LQ  1,	-LEFT_ofs
+	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	ADD
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 ret_lbl:
@@ -1277,7 +1435,15 @@ ELB 1
 
 begin:
 	LA  1,	-LEFT_ofs
-	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ  1,	-RIGHT_ofs
 	SUB
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -1288,9 +1454,9 @@ excep:
 endPRO
 end if
 
-if defined _LT__L12_
-PRO	_LT__L12
- hexa_show '_LT__L12 ', $
+if defined _MINUS__L12_
+PRO	_MINUS__L12
+ hexa_show '_MINUS__L12 ', $
 PRMS
 	PRM LEFT_ofs
 	PRM RIGHT_ofs
@@ -1300,7 +1466,70 @@ ELB 1
 
 begin:
 	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SUB
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined _LT__L13_
+PRO	_LT__L13
+ hexa_show '_LT__L13 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+
+begin:
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	CLT
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -1311,9 +1540,9 @@ excep:
 endPRO
 end if
 
-if defined _LE__L13_
-PRO	_LE__L13
- hexa_show '_LE__L13 ', $
+if defined _LE__L14_
+PRO	_LE__L14
+ hexa_show '_LE__L14 ', $
 PRMS
 	PRM LEFT_ofs
 	PRM RIGHT_ofs
@@ -1323,7 +1552,23 @@ ELB 1
 
 begin:
 	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	CLE
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -1334,9 +1579,9 @@ excep:
 endPRO
 end if
 
-if defined _GT__L14_
-PRO	_GT__L14
- hexa_show '_GT__L14 ', $
+if defined _GT__L15_
+PRO	_GT__L15
+ hexa_show '_GT__L15 ', $
 PRMS
 	PRM LEFT_ofs
 	PRM RIGHT_ofs
@@ -1346,7 +1591,23 @@ ELB 1
 
 begin:
 	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	CGT
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -1357,9 +1618,9 @@ excep:
 endPRO
 end if
 
-if defined _GE__L15_
-PRO	_GE__L15
- hexa_show '_GE__L15 ', $
+if defined _GE__L16_
+PRO	_GE__L16
+ hexa_show '_GE__L16 ', $
 PRMS
 	PRM LEFT_ofs
 	PRM RIGHT_ofs
@@ -1369,7 +1630,23 @@ ELB 1
 
 begin:
 	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
 	CGE
 	SQ  1,	-result__ofs
 	BRA ret_lbl

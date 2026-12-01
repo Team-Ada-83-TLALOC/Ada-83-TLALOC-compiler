@@ -1902,9 +1902,17 @@ is					---------
     NODE_HASH_SIZE		: constant	:= 131;
     type NODE_ARRAY_TYPE	is array( 0 .. INTEGER( NODE_HASH_SIZE - 1 ) ) of TREE;
     type NODE_HASH_TYPE	is record
-			  LIMIT	: NATURAL		:= 32000;
+			  LIMIT	: NATURAL		:= 1_000_000;
 			  A	: NODE_ARRAY_TYPE	:= (others => TREE_VOID);
+			  COPIE_CORPS	: BOOLEAN		:= FALSE;				--| COPIE D'UN CORPS GENERIQUE EN COURS
+			  AST_DEB	: INTEGER		:= 0;					--| NOEUDS DU CORPS FABRIQUES PAR L'ANALYSE SYNTAXIQUE
+			  AST_FIN	: INTEGER		:= 0;
+			  SEM_DEB	: INTEGER		:= 0;					--| NOEUDS FABRIQUES PENDANT L'ANALYSE SEMANTIQUE DU CORPS
+			  SEM_FIN	: INTEGER		:= 0;
 			end record;
+
+    PAGE_LIB_FIN		: INTEGER		:= 0;						--| DERNIERE PAGE AU DEBUT DE SEM_PHASE (PAGES SYNTAXIQUES, PUIS WITHEES)
+    PAGE_SEM_ZERO		: INTEGER		:= 0;						--| PREMIERE PAGE DU LIEU D'INSERTION 1 EN SEM_PHASE
 
     procedure INSERT_NODE_HASH	( NODE_HASH :in out NODE_HASH_TYPE; NEW_NODE :TREE;
 				  OLD_NODE :TREE );
@@ -1913,6 +1921,15 @@ is					---------
 				  H_IN :H_TYPE );
     procedure SUBSTITUTE		( NODE :in out TREE; NODE_HASH :in out NODE_HASH_TYPE;
 				  H_IN :H_TYPE );
+    procedure NOTER_CORPS_GENERIQUE	( GENERIC_ID :TREE; CORPS :TREE; SEM_DEB :INTEGER );
+    procedure COPIER_CORPS_GENERIQUE	( UNIT_ID :TREE; GENERIC_ID :TREE;
+				  NODE_HASH :in out NODE_HASH_TYPE; H_IN :H_TYPE );
+    procedure FORMELS_TYPES_A_L_ACTUEL	( DECL_S :TREE; NODE_HASH :in out NODE_HASH_TYPE );
+    function  GENERIQUE_LOCAL		( GENERIC_ID :TREE ) return BOOLEAN;
+    procedure NOTER_CORPS_CHARGES;									--| LOT 68 : CORPS GENERIQUES CHARGES PAR LIB_PHASE
+    function  CORPS_CONNU		( GENERIC_ID :TREE ) return BOOLEAN;
+    function  GENERIQUE_DE_BIBLIOTHEQUE	( GENERIC_ID :TREE ) return BOOLEAN;
+    procedure SIGNALER_CORPS_ABSENTS;									--| LOT 70 : PLUS DE MODELE PARTAGE (LRM 10.3)
 
   --|------------------------------------------------------------------------------------------------
   end GEN_SUBS;
@@ -2511,6 +2528,12 @@ begin
       else
         SEM_GLOB.INITIALIZE_GLOBAL_DATA;
         INITIALIZE_PRAGMA_ATTRIBUTE_DEFS;
+        GEN_SUBS.PAGE_LIB_FIN  := INTEGER( LAST_BLOCK );
+        GEN_SUBS.PAGE_SEM_ZERO := MARQUE_ALLOCATION / 129;
+        if  GEN_SUBS.PAGE_SEM_ZERO = 0  then								--| LIEU D'INSERTION 1 REINITIALISE : PREMIERE PAGE NEUVE
+	GEN_SUBS.PAGE_SEM_ZERO := GEN_SUBS.PAGE_LIB_FIN + 1;
+        end if;
+        GEN_SUBS.NOTER_CORPS_CHARGES;									--| LOT 68 : GENERIQUES DE BIBLIOTHEQUE
 
         while  not IS_EMPTY( COMPLTN_UNIT_LIST )  loop
 	POP( COMPLTN_UNIT_LIST, COMPILATION_UNIT );
@@ -2521,6 +2544,7 @@ begin
 	  CANCEL_TRANS_WITHS( COMPILATION_UNIT );
 	end if;
         end loop;
+        GEN_SUBS.SIGNALER_CORPS_ABSENTS;									--| LOT 70 : INSTANCE SANS CORPS A COPIER
       end if;
     end;
   end if;

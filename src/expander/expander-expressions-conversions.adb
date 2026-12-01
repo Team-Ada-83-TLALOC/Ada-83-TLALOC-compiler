@@ -305,7 +305,29 @@ is
     and then  ( ( STATIC_VAL.PT = HI  and then  STATIC_VAL.NOTY = DN_NUM_VAL )
 	      or else  STATIC_VAL.TY = DN_NUM_VAL )
     then
-      if  STATIC_VAL.PT = HI  then
+      if  FULL_TYPE_VIEW( TARGET_TYPE ).TY = DN_FIXED  then					--| lot 67 : FIX (3), entier statique vers un fixe :
+        declare										--| representant exact trunc( v . Ds / Ns ) (LRM 4.6)
+	use ENTIERS_EXACTS;
+	SMALL	: TREE		:= D( CD_IMPL_SMALL, FULL_TYPE_VIEW( TARGET_TYPE ) );
+	V	: ENTIER_EXACT;
+	REP	: ENTIER_EXACT;
+        begin
+	if  STATIC_VAL.PT = HI  then
+	  V := EXACT( LONG_INTEGER( DI( SM_VALUE, CONVERSION ) ) );
+	else
+	  V := LIRE( PRINT_NUM( STATIC_VAL ) );
+	end if;
+	REP := QUOTIENT( PRODUIT( V, LIRE( PRINT_NUM( D( XD_DENOM, SMALL ) ) ) ),
+		       LIRE( PRINT_NUM( D( XD_NUMER, SMALL ) ) ) );
+	if  TIENT_64( REP )  then
+	  PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( REP ) );
+	else
+	  PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );					--| hors du type de base
+	  PUT_LINE( tab & "LI" & tab & "0" );
+	end if;
+        end;
+
+      elsif  STATIC_VAL.PT = HI  then
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_VALUE, CONVERSION ) ) );
       else
         PUT_LINE( tab & "LI" & tab & PRINT_NUM( STATIC_VAL ) );
@@ -314,6 +336,10 @@ is
       if  TARGET_TYPE.TY = DN_FLOAT  then
         PUT_LINE( tab & "CVTIF" );
       end if;
+
+    elsif  VALEUR_FIXE_STATIQUE( CONVERSION, TARGET_TYPE ) /= TREE_VOID  then					--| lot 67 : conversion pliee par le frontal
+      CODE_STATIC_FIXED_VALUE( VALEUR_FIXE_STATIQUE( CONVERSION, TARGET_TYPE ),					--| (FIX (3), valeur reelle 3) : representant exact
+			 FULL_TYPE_VIEW( TARGET_TYPE ) );
 
     elsif  VALEUR_FIXE_STATIQUE( SRC_EXP, TARGET_TYPE ) /= TREE_VOID  then					--| lot 42 : operande reel statique vers un
       CODE_STATIC_FIXED_VALUE( VALEUR_FIXE_STATIQUE( SRC_EXP, TARGET_TYPE ),					--| fixe : valeur exacte du frontal (LRM 4.9),
@@ -354,14 +380,8 @@ is
 
       CODE_EXP( SRC_EXP );
 
-      if  not( CODI.IN_GENERIC_BODY )
-        or else (
-		SRC_TYPE.TY not in DN_UNIVERSAL_INTEGER .. DN_UNIVERSAL_REAL
-		and then  not( IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, SRC_TYPE ) ) ) )
-      then											-- Laisser les PRIVATE
-        TARGET_TYPE := FULL_TYPE_VIEW( TARGET_TYPE );							--| C1-bis (temoin CONV_DER1 30/07) : regle unique de percage --
-        SRC_TYPE    := FULL_TYPE_VIEW( SRC_TYPE );							--| suit SM_DERIVED ; couvre DN_L_PRIVATE (avant : DN_PRIVATE, un pas)
-      end if;
+      TARGET_TYPE := FULL_TYPE_VIEW( TARGET_TYPE );							--| C1-bis (temoin CONV_DER1 30/07) : regle unique de percage --
+      SRC_TYPE    := FULL_TYPE_VIEW( SRC_TYPE );							--| suit SM_DERIVED ; couvre DN_L_PRIVATE (avant : DN_PRIVATE, un pas)
 
       if  CODI.DEBUG  then  PUT_LINE( "; CODE CONVERSION SOURCE " & NODE_NAME'IMAGE( SRC_TYPE.TY )
 				& " TARGET " & NODE_NAME'IMAGE( TARGET_TYPE.TY ) );
@@ -382,20 +402,6 @@ is
 				------------
 				FIXED_TO_INT:
 	    begin
-	      if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, SRC_TYPE ) )  then	-- Passer par le use__info
-	        declare
-		TYPE_NAME		: TREE := D( XD_SOURCE_NAME, SRC_TYPE );
-		TYPE_STR		:constant STRING := PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-
-	        begin										-- L'entier MANTISSA est empilé
-		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );		-- Charge l'entier NUMER
-		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );		-- Charge l'entier DENOM
-		PUT_LINE( tab & "CVTXI" );								-- / DENOM
-	        end;
-
-	      else
 	        declare
 		SMALL_VAL : TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
 		NUMER	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
@@ -405,7 +411,6 @@ is
 		PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( DENOM ) );
 		PUT_LINE( tab & "CVTXI" );
 	        end;
-	      end if;
 
 	    end		FIXED_TO_INT;
 			------------
@@ -424,26 +429,6 @@ is
 				--------------
 				FIXED_TO_FLOAT:
 	      begin
-	        if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, SRC_TYPE ) )  then	-- Passer par le use__info
-					-------------------------
-					FIXED_TO_FLOAT_IN_GENERIC:
-		declare
-		  TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, SRC_TYPE );
-		  SRC_TYPE_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-		begin
-		  PUT_LINE( tab & "CVTIF" );								-- La mantisse fixed est deja au sommet de la pile.
-		  PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		  PUT_LINE( tab & "LIQ , -" & SRC_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );		-- Charge l'entier NUMER
-		  PUT_LINE( tab & "CVTIF" );
-		  PUT_LINE( tab & "FMUL" );
-		  PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		  PUT_LINE( tab & "LIQ , -" & SRC_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );		-- Charge l'entier DENOM
-		  PUT_LINE( tab & "CVTIF" );
-		  PUT_LINE( tab & "FDIV" );
-
-		end	FIXED_TO_FLOAT_IN_GENERIC;
-			-------------------------
-	        else
 					-------------------------
 					FIXED_TO_FLOAT_USUAL:
 		declare
@@ -468,7 +453,6 @@ is
 		  end if;
 		end	FIXED_TO_FLOAT_USUAL;
 			--------------------
-	        end if;
 	      end FIXED_TO_FLOAT;
 		--------------
 
@@ -493,67 +477,8 @@ is
 	  TARGET_SMALL	: TREE	:= D( CD_IMPL_SMALL, TARGET_TYPE );
 
 	begin
-	  if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, TARGET_TYPE ) )  then	-- Passer par le use__info
-
-	      if  SRC_TYPE.TY = DN_FLOAT  or  SRC_TYPE.TY = DN_UNIVERSAL_REAL  then
-
-					-------------------------
-					FLOAT_TO_FIXED_IN_GENERIC:
-	        declare
-		TYPE_NAME		: TREE		:= D( XD_SOURCE_NAME, TARGET_TYPE );
-		TARGET_TYPE_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	        begin
-		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );	-- Charge l'entier DENOM
-		PUT_LINE( tab & "CVTIF" );
-		PUT_LINE( tab & "FMUL" );								-- MANTISSA * DENOM
-		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );	-- Charge l'entier NUMER
-		PUT_LINE( tab & "CVTIF" );
-		PUT_LINE( tab & "FDIV" );								-- / NUMER
-		PUT_LINE( tab & "CVTFIR" );
-
-	        end	FLOAT_TO_FIXED_IN_GENERIC;
-			-------------------------
-
-	      elsif  SRC_TYPE.TY = DN_INTEGER  or  SRC_TYPE.TY = DN_UNIVERSAL_INTEGER  then
-				---------------------------
-				INTEGER_TO_FIXED_IN_GENERIC:
-	        declare
-		TYPE_NAME		: TREE		:= D( XD_SOURCE_NAME, TARGET_TYPE );
-		TARGET_TYPE_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
-	        begin
-		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.DENOM" );	-- Charge l'entier DENOM
-		PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );		-- Adresse de frame generique
-		PUT_LINE( tab & "LIQ , -" & TARGET_TYPE_STR & "__u_ofs, STANDARD._FIXED_USE_INFO.NUMER" );	-- Charge l'entier NUMER
-		PUT_LINE( tab & "CVTIX" );
-
-	        end	INTEGER_TO_FIXED_IN_GENERIC;
-			---------------------------
-
-	      elsif  SRC_TYPE.TY = DN_FIXED  then
-				-------------------------
-				FIXED_TO_FIXED_IN_GENERIC:
-	        declare
-		SOURCE_SMALL	: TREE	:= D( CD_IMPL_SMALL, SRC_TYPE );
-	        begin
-		if PRINT_NUM( D( XD_NUMER, SOURCE_SMALL ) ) = PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) )		-- Comparaisons de chaînes à revoir
-		   and then PRINT_NUM( D( XD_DENOM, SOURCE_SMALL ) ) = PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) )
-		then
-		  null;										-- INTENTIONNEL : meme representation, conversion identite
-
-		else
-		  TROU( "fixed vers fixed a smalls differents (valeur laissee NON convertie)" );		--| vague 5 : pilier F-D
-		end if;
-
-	        end	FIXED_TO_FIXED_IN_GENERIC;
-			-------------------------
-	      end if;
-
-	  else
-	    if  SRC_TYPE.TY = DN_INTEGER  then								-- INTEGER deja empile
-	      PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );				-- DENOM
+	    if  SRC_TYPE.TY = DN_INTEGER  or  SRC_TYPE.TY = DN_UNIVERSAL_INTEGER  then			-- INTEGER deja empile (lot 67 : FIX (3),
+	      PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );				-- litteral universel ; il restait non converti)
 	      PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );				-- NUMER
 	      PUT_LINE( tab & "CVTIX" );
 
@@ -591,7 +516,6 @@ is
 			    PRODUIT( FIXES.TERME_SMALL( SS, FALSE ), FIXES.TERME_SMALL( TARGET_SMALL, TRUE ) ) );		-- identite si rationnels reduits egaux
 	      end;
 	    end if;
-	  end if;
 												-- A COMPLETER pour FIXED vers FIXED
 	end	FIXED_TARGET;
 		------------

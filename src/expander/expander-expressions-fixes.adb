@@ -29,15 +29,12 @@ is
   is			--------------------
 	--| Lot 42 : valeur statique reelle (rationnel exact du frontal, LRM 4.9) de EXP, a
 	--| materialiser dans le fixe FIXED_TYPE par CODE_STATIC_FIXED_VALUE. TREE_VOID si
-	--| FIXED_TYPE n'est pas un fixe, s'il est formel generique (small inconnu), si le
+	--| FIXED_TYPE n'est pas un fixe, si le
 	--| noeud ne porte pas SM_VALUE (classes de GET_STATIC_VALUE du frontal) ou si la
 	--| valeur n'est pas un reel.
     VAL		: TREE;
   begin
     if  FIXED_TYPE = TREE_VOID  or else  FULL_TYPE_VIEW( FIXED_TYPE ).TY /= DN_FIXED  then
-      return TREE_VOID;
-    end if;
-    if  CODI.IN_GENERIC_BODY  and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, FULL_TYPE_VIEW( FIXED_TYPE ) ) )  then
       return TREE_VOID;
     end if;
     if  EXP.TY not in CLASS_USED_OBJECT  and then  EXP.TY not in CLASS_NAME_VAL
@@ -220,13 +217,6 @@ is
     end	EMIT_ZERO_CHECK;
 
   begin
-    if  CODI.IN_GENERIC_BODY
-    and then  IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, TARGET_TYPE ) )
-    then
-      PUT_LINE( "; ANOMALIE F-D : T(X*Y) sur formel generique -- F-4/Q2" );
-      raise PROGRAM_ERROR;						-- bruyant, jamais silencieux
-    end if;
-
     POP( PRM_S, PRM_1 );
     POP( PRM_S, PRM_2 );
     INT_1 := INTEGER_OPERAND( PRM_1 );

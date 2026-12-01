@@ -12,16 +12,17 @@ is					-----
 
   INT_LABEL	: LABEL_TYPE	:= 1;
   FS		: FILE_TYPE;
-
-
-			-- GENERIC ACTUALS MANAGEMENT
-
-  MAX_FORMAL_NAME_LEN	: constant	:= 32;
-
-  GA_NAME		: array( 1 .. MAX_GENERIC_FORMALS ) of STRING( 1 .. MAX_FORMAL_NAME_LEN );
-  GA_LEN		: array( 1 .. MAX_GENERIC_FORMALS ) of NATURAL;
-  GA_ACTUAL	: array( 1 .. MAX_GENERIC_FORMALS ) of TREE;
-  GA_COUNT	: NATURAL := 0;
+  MAX_CORPS_NOTES	: constant	:= 256;									--| lot 65 : cf. NOTER_CORPS_GENERIQUE
+  CORPS_GENERIQUES_NOTES	: array( 1 .. MAX_CORPS_NOTES ) of TREE;
+  NB_CORPS_NOTES		: NATURAL	:= 0;
+  MAX_ANONYMES		: constant	:= 4096;									--| lot 66 : cf. NOTER_SOUS_TYPE_ANONYME
+  ANONYMES_SPEC		: array( 1 .. MAX_ANONYMES ) of TREE;
+  ANONYMES_OBJET		: array( 1 .. MAX_ANONYMES ) of TREE;
+  NB_ANONYMES		: NATURAL	:= 0;
+  MAX_PARTAGES		: constant	:= 1024;									--| lot 66 : cf. NOTER_NIVEAU_SOUS_TYPE
+  PARTAGES_ID		: array( 1 .. MAX_PARTAGES ) of TREE;
+  PARTAGES_NIVEAU		: array( 1 .. MAX_PARTAGES ) of INTEGER;
+  NB_PARTAGES		: NATURAL	:= 0;
 
 
 			--^^^^--
@@ -715,42 +716,6 @@ is					-----
   is			------------
 
   begin
-    if  CODI.IN_GENERIC_BODY
-        and then  DEFN.TY in CLASS_PARAM_NAME
-        and then  EXPRESSIONS.IS_GENERIC_FORMAL_OBJECT( DEFN )  then
-      declare
-        DEFN_STR		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );
-        OBJ_TYPE		: TREE		:= D( SM_OBJ_TYPE, DEFN );
-        HAS_GENERIC_TYPE	: BOOLEAN
-			:= EXPRESSIONS.IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, OBJ_TYPE ) );
-      begin
-
-        if  HAS_GENERIC_TYPE  then
-	PUT_LINE( tab & "LA " & IMAGE( CODI.GENERIC_BASE_LEVEL + 1 ) & "," & tab & "-GFP_ofs" );
-	PUT_LINE( tab & "LVA ," & tab & "-" & DEFN_STR & "_ofs" );
-
-	PUT_LINE( tab & "LA" & LEVEL_NUM'IMAGE( CODI.GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	PUT_LINE( tab & "LA ," & tab & '-'
-			& PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, D( SM_OBJ_TYPE, DEFN ) ) ) )
-			& "__ld_ofs" );
-	PUT_LINE( tab & "CALLI" );
-
-        else
-	OBJ_TYPE := FULL_TYPE_VIEW( OBJ_TYPE );								--| vue pleine (prive derive hors paquetage : SM_DERIVED)
-
-	PUT_LINE( tab & "LA " & IMAGE( CODI.GENERIC_BASE_LEVEL + 1 ) & "," & tab & "-GFP_ofs" );
-
-	if  OBJ_TYPE.TY in CLASS_SCALAR  or else  EST_ACCES( OBJ_TYPE )  then
-	  PUT_LINE( tab & OPER_LOAD_STR( OBJ_TYPE ) & " ," & tab & "-" & DEFN_STR & "_ofs" );
-
-	else
-	  PUT_LINE( tab & "LVA ," & tab & "-" & DEFN_STR & "_ofs" );
-	end if;
-        end if;
-        return;
-      end;
-    end if;
-
     if  DEFN.TY in CLASS_PARAM_NAME  then								-- in_id in_out_id out_id
       if  (DEFN.TY = DN_IN_ID) and (D( SM_OBJ_TYPE, DEFN ).TY in CLASS_SCALAR
 			or else EST_ACCES( D( SM_OBJ_TYPE, DEFN ) ))	then
@@ -808,7 +773,9 @@ is					-----
 	    REGIONS_PATH( DEFN );
 	    PUT_LINE( OBJ_STR & "_disp, 0" );
 	  else
-	    PUT_LINE( tab & "LVA" & tab & IMAGE( OBJ_LEVEL ) & ", " & OBJ_STR & "_disp" );
+	    PUT( tab & "LVA" & tab & IMAGE( OBJ_LEVEL ) & ", " );					--| lot 67 : chemin (renames d'un formel in out
+	    REGIONS_PATH( DEFN );									--| composite, dans <instance>__A : cc1111a)
+	    PUT_LINE( OBJ_STR & "_disp" );
 	  end if;
 
 	  return;
@@ -995,7 +962,8 @@ is					-----
 
   begin
     loop
-      declare
+      exit when  RESULT.TY not in CLASS_SUBPROG_NAME;							--| lot 64 : predefini ou litteral renomme (actuel
+      declare											--| d'un sous-programme formel) : pas de SM_UNIT_DESC
         UD	: TREE	:= D( SM_UNIT_DESC, RESULT );
       begin
         exit when  UD = TREE_VOID  or else  UD = TREE_NIL
@@ -1012,6 +980,7 @@ is					-----
 	  while  NAME.TY = DN_SELECTED  loop
 	    NAME := D( AS_DESIGNATOR, NAME );
 	  end loop;
+	  exit when  NAME.TY = DN_ATTRIBUTE;							--| lot 67 : actuel attribut (ATTRIBUT_RENOMME)
 	  RESULT := D( SM_DEFN, NAME );
 	end;
         end if;
@@ -1041,54 +1010,6 @@ end	SUBPROGRAM_ORIGIN;
 
   end	ORIGINE_EGALITE;
 	---------------
-
-
-			--^^^^^^^^^^^^^^^^^^^^^^^--
-  procedure		  SET_GENERIC_ACTUAL_TYPE	( FORMAL_NAME : STRING; ACTUAL_SPEC :TREE )
-  is			---------------------------
-  begin
-    if  CODI.DEBUG  then
-      PUT_LINE( "; F4A SET  cle=" & FORMAL_NAME & "  actuel=" & NODE_NAME'IMAGE( ACTUAL_SPEC.TY ) );
-    end if;
-
-    if  GA_COUNT = MAX_GENERIC_FORMALS  or else  FORMAL_NAME'LENGTH > MAX_FORMAL_NAME_LEN  then
-      PUT_LINE( "; ANOMALIE SET_GENERIC_ACTUAL_TYPE : table pleine ou nom trop long" );
-      raise PROGRAM_ERROR;
-    end if;
-    GA_COUNT := GA_COUNT + 1;
-    GA_NAME( GA_COUNT )( 1 .. FORMAL_NAME'LENGTH ) := FORMAL_NAME;
-    GA_LEN(  GA_COUNT ) := FORMAL_NAME'LENGTH;
-    GA_ACTUAL( GA_COUNT ) := ACTUAL_SPEC;
-
-  end	SET_GENERIC_ACTUAL_TYPE;
-	-----------------------
-
-
-			--^^^^^^^^^^^^^^^^^^^^^^--
-  function		  GENERIC_ACTUAL_TYPE_OF	( FORMAL_NAME : STRING ) return TREE
-  is			--------------------------
-  begin
-
-   for  I  in  1 .. GA_COUNT  loop
-      if  GA_LEN( I ) = FORMAL_NAME'LENGTH
-      and then  GA_NAME( I )( 1 .. GA_LEN( I ) ) = FORMAL_NAME
-      then
-        return GA_ACTUAL( I );
-      end if;
-    end loop;    return TREE_VOID;
-
-  end	GENERIC_ACTUAL_TYPE_OF;
-	----------------------
-
-
-			--^^^^^^^^^^^^^^^^^^^^^^^^^^--
-  procedure		  CLEAR_GENERIC_ACTUAL_TYPES
-  is			------------------------------
-  begin
-    GA_COUNT := 0;
-
-  end	CLEAR_GENERIC_ACTUAL_TYPES;
-	--------------------------
 
 
 			--^^^--
@@ -1237,6 +1158,9 @@ end	SUBPROGRAM_ORIGIN;
 
       if  REGION.TY = DN_PROCEDURE_ID  or  REGION.TY = DN_FUNCTION_ID  or  REGION.TY = DN_OPERATOR_ID  then
         PUT( '_' & LABEL_STR( LABEL_TYPE( DI( CD_LABEL, REGION ) ) ) );
+        if  EST_DECLARATION_D_INSTANCE( ID, REGION )  then
+	PUT( "__A" );									--| lot 64 : namespace frere du PRO de l'instance
+        end if;
 
       elsif  REGION.TY = DN_GENERIC_ID  and then
 		( D( SM_SPEC, REGION ).TY = DN_PROCEDURE_SPEC  or  D( SM_SPEC, REGION ).TY = DN_FUNCTION_SPEC )
@@ -1256,6 +1180,207 @@ end	SUBPROGRAM_ORIGIN;
 
   end	  REGIONS_PATH;
 	--============--
+
+
+			---------------------
+  procedure		NOTER_CORPS_GENERIQUE	( GENERIC_ID :TREE )
+  is			---------------------
+		--| Lot 65 (LRM 3.9) : le corps d'un generique local n'est pas code (lot 64), mais son point
+		--| d'elaboration compte : une instanciation de la meme partie declarative qui le precede leve
+		--| PROGRAM_ERROR.  Liste des generiques dont le corps a ete atteint.
+  begin
+    if  NB_CORPS_NOTES < MAX_CORPS_NOTES  then
+      NB_CORPS_NOTES := NB_CORPS_NOTES + 1;
+      CORPS_GENERIQUES_NOTES( NB_CORPS_NOTES ) := GENERIC_ID;
+    end if;
+
+  end	NOTER_CORPS_GENERIQUE;
+	---------------------
+
+
+			--------------------
+  function		CORPS_GENERIQUE_NOTE	( GENERIC_ID :TREE )	return BOOLEAN
+  is			--------------------
+  begin
+    for  K in 1 .. NB_CORPS_NOTES  loop
+      if  CORPS_GENERIQUES_NOTES( K ) = GENERIC_ID  then
+        return TRUE;
+      end if;
+    end loop;
+    return NB_CORPS_NOTES = MAX_CORPS_NOTES;							--| table pleine : ne pas lever a tort
+
+  end	CORPS_GENERIQUE_NOTE;
+	--------------------
+
+
+			-----------------------
+  procedure		NOTER_SOUS_TYPE_ANONYME	( TYPE_SPEC, OBJET :TREE )
+  is			-----------------------
+		--| Lot 66 (LRM 3.3.1, 3.3.2) : X : T RANGE A .. B -- la contrainte anonyme
+		--| est evaluee a l'elaboration de X, ses bornes rangees dans _X__sta
+		--| (DECLARATIONS.CODE_VC_NAME).  Le controle de gamme y retrouve le
+		--| sous-type par son noeud.  Table pleine : pas de note, pas de controle.
+		--| Noeud deja note (A, B : T RANGE ..) : la note passe au dernier objet.
+  begin
+    for  K in 1 .. NB_ANONYMES  loop
+      if  ANONYMES_SPEC( K ) = TYPE_SPEC  then
+        ANONYMES_OBJET( K ) := OBJET;
+        return;
+      end if;
+    end loop;
+    if  NB_ANONYMES < MAX_ANONYMES  then
+      NB_ANONYMES := NB_ANONYMES + 1;
+      ANONYMES_SPEC( NB_ANONYMES ) := TYPE_SPEC;
+      ANONYMES_OBJET( NB_ANONYMES ) := OBJET;
+    end if;
+
+  end	NOTER_SOUS_TYPE_ANONYME;
+	-----------------------
+
+
+			--------------------------
+  function		OBJET_DU_SOUS_TYPE_ANONYME	( TYPE_SPEC :TREE )	return TREE
+  is			--------------------------
+  begin
+    for  K in 1 .. NB_ANONYMES  loop
+      if  ANONYMES_SPEC( K ) = TYPE_SPEC  then
+        return ANONYMES_OBJET( K );
+      end if;
+    end loop;
+    return TREE_VOID;
+
+  end	OBJET_DU_SOUS_TYPE_ANONYME;
+	--------------------------
+
+
+			----------------------
+  procedure		NOTER_NIVEAU_SOUS_TYPE	( SUBTYPE_ID :TREE; NIVEAU :INTEGER )
+  is			----------------------
+		--| Lot 66 : SUBTYPE S IS T (scalaire, sans contrainte) -- S'FIRST lit le
+		--| patron _S, elabore au niveau de la declaration de S, alors que le noeud
+		--| de sous-type est celui de T et garde le niveau de T.  subtype_id n'a pas
+		--| d'attribut CD_LEVEL : le niveau de S est note ici.
+  begin
+    if  NB_PARTAGES < MAX_PARTAGES  then
+      NB_PARTAGES := NB_PARTAGES + 1;
+      PARTAGES_ID( NB_PARTAGES ) := SUBTYPE_ID;
+      PARTAGES_NIVEAU( NB_PARTAGES ) := NIVEAU;
+    end if;
+
+  end	NOTER_NIVEAU_SOUS_TYPE;
+	----------------------
+
+
+			----------------
+  function		NIVEAU_SOUS_TYPE	( SUBTYPE_ID :TREE )	return INTEGER
+  is			----------------
+  begin
+    for  K in 1 .. NB_PARTAGES  loop
+      if  PARTAGES_ID( K ) = SUBTYPE_ID  then
+        return PARTAGES_NIVEAU( K );
+      end if;
+    end loop;
+    return -1;
+
+  end	NIVEAU_SOUS_TYPE;
+	----------------
+
+
+			-------------------
+  function		EST_GENERIQUE_LOCAL	( GENERIC_ID :TREE )	return BOOLEAN
+  is			-------------------
+		--| Lot 64 : un generique declare dans un corps (sous-programme, tache,
+		--| bloc ; au travers de paquetages) n'est instanciable que dans la
+		--| compilation qui l'analyse : toutes ses instances y ont leur corps
+		--| copie par le frontal (lot 63), son corps partage n'a pas a etre code.
+		--| Un generique de paquetage de bibliotheque garde son corps partage
+		--| (instanciations depuis d'autres unites).
+    REGION	: TREE	:= D( XD_REGION, GENERIC_ID );
+  begin
+    while  REGION /= TREE_VOID  and then  REGION /= TREE_NIL  loop
+      case  REGION.TY  is
+      when  DN_PROCEDURE_ID | DN_FUNCTION_ID | DN_OPERATOR_ID | DN_TASK_BODY_ID | DN_BLOCK_LOOP_ID =>
+        return TRUE;
+      when  DN_PACKAGE_ID =>
+        REGION := D( XD_REGION, REGION );
+      when  others =>
+        return FALSE;										--| generique englobant : corps partage (inchange)
+      end case;
+    end loop;
+    return FALSE;
+
+  end	EST_GENERIQUE_LOCAL;
+	-------------------
+
+
+
+			-----------------------------
+  function		EST_GENERIQUE_DE_BIBLIOTHEQUE	( GENERIC_ID :TREE )	return BOOLEAN
+  is			-----------------------------
+		--| Lot 68 (temps 2 des generiques) : une unite generique de bibliotheque, hors
+		--| runtime (SEQUENTIAL_IO, DIRECT_IO, UNCHECKED_*), est instanciee par copie de son
+		--| corps : dans la compilation qui l'analyse, ou chargee de son .BDY par LIB_PHASE
+		--| (frontal, GEN_SUBS.NOTER_CORPS_CHARGES).  Son corps partage n'a pas a etre code.
+		--| Un generique declare dans un paquetage de bibliotheque garde son corps partage.
+		--| Lot 69 : aussi un generique declare dans un paquetage de bibliotheque (TEXT_IO.INTEGER_IO),
+		--| et SEQUENTIAL_IO, DIRECT_IO ; restent au modele partage TEXT_IO.ENUMERATION_IO (code
+		--| machine sur le GFP, lot 70) et UNCHECKED_*.
+    REGION	: constant TREE	:= D( XD_REGION, GENERIC_ID );
+    NOM		: constant STRING	:= PRINT_NAME( D( LX_SYMREP, GENERIC_ID ) );
+
+    function	EST_STANDARD	( R :TREE ) return BOOLEAN is
+    begin
+      return  R.TY = DN_PACKAGE_ID  and then  PRINT_NAME( D( LX_SYMREP, R ) ) = "STANDARD";
+    end	EST_STANDARD;
+
+  begin
+    return  ( EST_STANDARD( REGION )
+	or else  ( REGION.TY = DN_PACKAGE_ID  and then  EST_STANDARD( D( XD_REGION, REGION ) ) ) )
+      and then  NOM /= "UNCHECKED_CONVERSION"	and then  NOM /= "UNCHECKED_DEALLOCATION";
+
+  end	EST_GENERIQUE_DE_BIBLIOTHEQUE;
+	-----------------------------
+
+
+			--^^^^^^^^^^^^^^^^^^^^^^^^^^--
+  function		  EST_DECLARATION_D_INSTANCE	( ID :TREE; REGION :TREE )	return BOOLEAN
+  is			------------------------------
+		--| Lot 64 : ID est-il declare par SM_DECL_S de l'instance copiee REGION (formels -> actuels) ?
+		--| Ces declarations sont elaborees au point d'instanciation, dans le cadre englobant, sous le
+		--| namespace <instance>_L<n>__A : pas dans <instance>_L<n>, namespace du PRO de l'instance, ou
+		--| fasmg resoudrait la VARzone du VAR sur celle du PRO (definie par son ELB).
+    UNIT_DESC	: TREE;
+    DECLS		: SEQ_TYPE;
+    DECL		: TREE;
+    NOMS		: SEQ_TYPE;
+    NOM		: TREE;
+  begin
+    if  D( XD_BODY, REGION ).TY /= DN_SUBPROGRAM_BODY  then
+      return FALSE;
+    end if;
+    UNIT_DESC := D( SM_UNIT_DESC, REGION );
+    if  UNIT_DESC.TY /= DN_INSTANTIATION  then
+      return FALSE;
+    end if;
+    DECLS := LIST( D( SM_DECL_S, UNIT_DESC ) );
+    while  not IS_EMPTY( DECLS )  loop
+      POP( DECLS, DECL );
+      if  DECL.TY = DN_CONSTANT_DECL  or else  DECL.TY = DN_VARIABLE_DECL  then
+        NOMS := LIST( D( AS_SOURCE_NAME_S, DECL ) );
+        while  not IS_EMPTY( NOMS )  loop
+	POP( NOMS, NOM );
+	if  NOM = ID  then
+	  return TRUE;
+	end if;
+        end loop;
+      elsif  D( AS_SOURCE_NAME, DECL ) = ID  then
+        return TRUE;
+      end if;
+    end loop;
+    return FALSE;
+
+  end	  EST_DECLARATION_D_INSTANCE;
+	--------------------------
 
 
 			--^^^^^^^^^^^^^^^^--

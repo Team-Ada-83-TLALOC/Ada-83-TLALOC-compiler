@@ -24,6 +24,7 @@ is
     procedure CODE_SUBTYPE_DECL		( SUBTYPE_DECL :TREE );
     procedure PROCESS_CONSTRAINED_ARRAY_TYPE_SPEC ( TYPE_SPEC :TREE; CONSTRAINT :TREE := TREE_VOID );
     procedure STATIC_BOUND_VALUE		( BOUND :TREE;  VAL :out INTEGER;  OK :out BOOLEAN );
+    procedure CODE_COMPATIBILITE_INTERVALLE	( TYPE_SPEC, MARQUE :TREE;  NOM :STRING );			--| lot 66 (LRM 3.3.2)
 
   ---	-----------
   end	TYPES_DECLS;
@@ -147,7 +148,7 @@ is
       PARAM		: TREE;
     begin
       CODI.NO_SUBP_PARAMS := IS_EMPTY( PARAM_SEQ );
-      if  CODI.NO_SUBP_PARAMS  and  not FOR_FUNCTION  and  not CODI.IN_GENERIC_BODY  then
+      if  CODI.NO_SUBP_PARAMS  and  not FOR_FUNCTION  then
         return;
       end if;
 
@@ -163,9 +164,6 @@ is
       end loop;
 
       if  CODI.OUTPUT_CODE  then
-        if  CODI.IN_GENERIC_BODY  then
-	PUT_LINE( tab & "PRM GFP_ofs" );
-        end if;
         if  FOR_FUNCTION  then
 	PUT( tab & "PRM result__ofs" );
 	if  CODI.DEBUG  then  PUT( tab50 & "; resultat de fonction" ); end if;
@@ -346,9 +344,7 @@ is
   begin
     while  not IS_EMPTY( SRC_NAME_SEQ )  loop
       POP( SRC_NAME_SEQ, SRC_NAME );
-      if  not CODI.IN_GENERIC_BODY  or else  ( CODI.CUR_LEVEL /= CODI.GENERIC_BASE_LEVEL )  then
-        CODE_VC_NAME( SRC_NAME, OBJECT_DECL );
-      end if;
+      CODE_VC_NAME( SRC_NAME, OBJECT_DECL );
     end loop;
 
   end	CODE_OBJECT_DECL;
@@ -487,25 +483,13 @@ is
       procedure	COMPILE_VC_NAME_FIXED	( VC_NAME :TREE )
       is		---------------------
 
-        OPER_TYPE		: CHARACTER;
+        OPER_TYPE		: CHARACTER	:= OPER_SIZ_CHAR( TYPE_SPEC );
         INIT_EXP		: TREE		:= D( SM_INIT_EXP, VC_NAME );
-        IS_GENERIC_FORMAL	: BOOLEAN		:= FALSE;
         VAR_NAME		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, VC_NAME ) );
       begin
         if  VC_ADDRESS /= TREE_VOID  then								-- Clause adressage presente
 	PUT_LINE( "; COMPILE_VC_NAME_FIXED ADDRESS CLAUSE non geree" );
 	raise  PROGRAM_ERROR;
-        end if;
-
-        if  not CODI.IN_GENERIC_BODY  then
-	OPER_TYPE := OPER_SIZ_CHAR( TYPE_SPEC );
-
-        elsif  EXPRESSIONS.IS_GENERIC_FORMAL_TYPE( D( XD_SOURCE_NAME, TYPE_SPEC ) ) then
-	IS_GENERIC_FORMAL := TRUE;
-	OPER_TYPE := 'Q';										-- Place maximale, on ne sait pas quelle taille actuelle sera prise
-
-        else
-	OPER_TYPE := OPER_SIZ_CHAR( TYPE_SPEC );
         end if;
 
 <<NORMALE>>
@@ -515,20 +499,9 @@ is
 	DI( CD_LEVEL,     VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
 
         if  INIT_EXP /= TREE_VOID  then
-	if  IS_GENERIC_FORMAL  then
-	  PUT_LINE( tab & "LVA " & IMAGE( CUR_LEVEL ) & ", " & VAR_NAME & "_disp" );
-	end if;
-
 	EXPRESSIONS.CODE_EXP( INIT_EXP );
-
-	if  not IS_GENERIC_FORMAL  then
-	  CODI.STORE( VC_NAME );
-
-	else											-- Acceder a variable de type instancie
-	  PUT_LINE( tab & "LA " & IMAGE( GENERIC_BASE_LEVEL+1 ) & ',' & tab & "-GFP_ofs" );
-	  PUT_LINE( tab & "LA , -" & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TYPE_SPEC ) ) )  & "__st_ofs" );
-	  PUT_LINE( tab & "CALLI" );
-	end if;
+	EXPRESSIONS.CODE_RANGE_CHECK( TYPE_SPEC );						-- E-D1 : gamme du sous-type de l'objet
+	CODI.STORE( VC_NAME );
         end if;
 
       end COMPILE_VC_NAME_FIXED;
@@ -555,6 +528,7 @@ is
 
         if  INIT_EXP /= TREE_VOID  then
 	EXPRESSIONS.CODE_EXP( INIT_EXP );
+	EXPRESSIONS.CODE_RANGE_CHECK( TYPE_SPEC );							-- E-D1 : gamme du sous-type de l'objet
 	CODI.STORE( VC_NAME );
         end if;
 
@@ -1695,12 +1669,90 @@ is
 	------------------
 
 
+		--------------------------
+      procedure	ELABORER_SOUS_TYPE_ANONYME
+      is		--------------------------
+	-- Lot 66 (LRM 3.3.1, 3.3.2) : X : T RANGE A .. B.  La contrainte anonyme est
+	-- evaluee a l'elaboration de l'objet ; ses bornes sont rangees dans _X__sta,
+	-- ou le controle de gamme les lit (CONTROLES.CODE_RANGE_CHECK).  Meme critere
+	-- d'anonymat que l'elision du controle (piege n 80), et contrainte ecrite.
+	-- Pas dans un corps generique partage.  A, B : T RANGE .. : noeud partage,
+	-- contrainte evaluee pour chaque objet (LRM 3.2, c32001a) ; la note
+	-- designe le dernier objet elabore.
+        BASE	: TREE;
+        SOURCE	: TREE;
+        RNG	: TREE;
+        NOM	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "__sta";
+        LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+        SIZE_CHAR	: CHARACTER;
+      begin
+        if  not CODI.CHECKS_ENABLED  then
+	return;
+        end if;
+        if  TYPE_SPEC.TY /= DN_INTEGER  and  TYPE_SPEC.TY /= DN_ENUMERATION
+	and  TYPE_SPEC.TY /= DN_FLOAT  and  TYPE_SPEC.TY /= DN_FIXED
+        then
+	return;
+        end if;
+        BASE   := D( SM_BASE_TYPE, TYPE_SPEC );
+        SOURCE := D( XD_SOURCE_NAME, TYPE_SPEC );
+        RNG    := D( SM_RANGE, TYPE_SPEC );
+        if  BASE = TREE_VOID  or else  BASE = TREE_NIL  or else  BASE = TYPE_SPEC  then
+	return;
+        end if;
+        if  SOURCE /= D( XD_SOURCE_NAME, BASE )
+	or else  ( SOURCE.TY in CLASS_TYPE_NAME  and then  D( SM_TYPE_SPEC, SOURCE ) = TYPE_SPEC )
+        then
+	return;											--| sous-type nomme
+        end if;
+        if  OBJECT_DECL = TREE_VOID									--| contrainte ECRITE dans la declaration :
+	or else  D( AS_TYPE_DEF, OBJECT_DECL ).TY /= DN_SUBTYPE_INDICATION				--| un noeud partage (premier sous-type d'un
+	or else  D( AS_CONSTRAINT, D( AS_TYPE_DEF, OBJECT_DECL ) ).TY /= DN_RANGE			--| derive, TIME de CALENDAR) a le meme
+        then											--| XD_SOURCE_NAME que sa base
+	return;
+        end if;
+        if  RNG = TREE_VOID  or else  RNG = TREE_NIL  or else  RNG.TY /= DN_RANGE  then
+	return;
+        end if;
+
+        SIZE_CHAR := OPER_SIZ_CHAR( TYPE_SPEC );
+        PUT_LINE( NOM & " = '" & NOM & "'" );
+        PUT_LINE( "namespace " & NOM );
+        PUT_LINE( "VAR FST, " & SIZE_CHAR );
+        PUT_LINE( "VAR LST, " & SIZE_CHAR );
+        EXPRESSIONS.CODE_EXP( D( AS_EXP1, RNG ) );
+        PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", FST" );
+        EXPRESSIONS.CODE_EXP( D( AS_EXP2, RNG ) );
+        PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", LST" );
+        PUT_LINE( "end namespace" );
+        NOTER_SOUS_TYPE_ANONYME( TYPE_SPEC, VC_NAME );
+
+        declare										--| compatibilite avec la marque (LRM 3.3.2)
+	MARQUE	: TREE	:= D( AS_NAME, D( AS_TYPE_DEF, OBJECT_DECL ) );
+        begin
+	if  MARQUE.TY = DN_SELECTED  then
+	  MARQUE := D( AS_DESIGNATOR, MARQUE );
+	end if;
+	if  ( MARQUE.TY = DN_USED_NAME_ID  or else  MARQUE.TY = DN_USED_OBJECT_ID )
+	  and then  D( SM_DEFN, MARQUE ).TY in CLASS_TYPE_NAME
+	then
+	  TYPES_DECLS.CODE_COMPATIBILITE_INTERVALLE( TYPE_SPEC,
+			FULL_TYPE_VIEW( D( SM_TYPE_SPEC, D( SM_DEFN, MARQUE ) ) ), NOM );
+	end if;
+        end;
+
+      end ELABORER_SOUS_TYPE_ANONYME;
+	--------------------------
+
+
     begin
       TYPE_SPEC := CODI.FULL_TYPE_VIEW( TYPE_SPEC );
 
       if  CODI.GENERATE_BINARY_MAP  then
         PUT_LINE( " hexa_show 'var elab " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & " ', $" );
       end if;
+
+      ELABORER_SOUS_TYPE_ANONYME;
 
       case TYPE_SPEC.TY is
       when DN_ENUMERATION		=> TYPE_SYMREP := D( XD_SOURCE_NAME, TYPE_SPEC );
@@ -1797,7 +1849,18 @@ is
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "_disp" );
 
 	  -- Pour les composites non-tranches, on garde le doublet TLALOC habituel.
-	    if  IS_COMPOSITE  then
+	    if  SRC_TYPE.TY = DN_ARRAY								--| lot 67 (LRM 8.5, 12.1.1) : renommage
+	      and then  NAME.TY = DN_USED_OBJECT_ID						--| d'un tableau a type marque non contraint
+	      and then  ( D( SM_DEFN, NAME ).TY = DN_VARIABLE_ID					--| (formel in out STRING) : l'info est celle
+		        or else  D( SM_DEFN, NAME ).TY = DN_CONSTANT_ID )				--| de l'objet renomme, ses bornes
+	    then
+	      PUT_LINE( "VAR " & SRC_STR & "__u, Q" );
+	      PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, D( SM_DEFN, NAME ) ) ) & ", " );
+	      CODI.REGIONS_PATH( D( SM_DEFN, NAME ) );
+	      PUT_LINE( PRINT_NAME( D( LX_SYMREP, D( SM_DEFN, NAME ) ) ) & "__u" );
+	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "__u" );
+
+	    elsif  IS_COMPOSITE  then
 	      declare
 	        TYPE_NAME		: TREE		:= D( XD_SOURCE_NAME, SRC_TYPE );
 	        TYPE_NAME_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
@@ -2080,322 +2143,559 @@ is
 	---------------------
 
 
-			--------------------
-  procedure		CODE_GENERIC_ACTUALS	( UNIT_KIND :TREE; ACTUALS_PREFIX :STRING := "";
-						  ACTUALS_LEVEL :LEVEL_NUM := CODI.CUR_LEVEL )
-  is			--------------------
-
-    GNAME_SEQ	: SEQ_TYPE	:= LIST( D( AS_GENERAL_ASSOC_S, UNIT_KIND ) );
-    FORMAL_SEQ	: SEQ_TYPE;
-    ACTUAL	: TREE;
-    FORMAL	: TREE;
+			------------------------------
+  procedure		CODE_CONTROLES_D_INSTANCIATION	( UNIT_KIND :TREE; UNIT_ID :TREE )
+  is			------------------------------
+		--| Lot 65 (LRM 12.3.4, 12.3.5) : a l'instanciation, les sous-types d'indice et de composant
+		--| d'un type tableau formel, le sous-type designe d'un type d'acces formel, doivent avoir les
+		--| memes contraintes que ceux de l'actuel, sinon CONSTRAINT_ERROR.  Formels et declarations de
+		--| SM_DECL_S vont dans le meme ordre (une declaration par identificateur formel).
+    MODELE	: TREE		:= D( AS_NAME, UNIT_KIND );
+    FORMELS	: SEQ_TYPE;
+    DECLS		: SEQ_TYPE	:= LIST( D( SM_DECL_S, UNIT_KIND ) );
+    FORMEL	: TREE;
+    DECL		: TREE;
+    MAX_PAIRES	:constant	:= 64;
+    PAIRES	: array( 1 .. MAX_PAIRES ) of TREE;						--| (type formel, sous-type actuel) deja vus :
+    ACTUELS	: array( 1 .. MAX_PAIRES ) of TREE;						--| un formel peut nommer un formel precedent
+    NB_PAIRES	: NATURAL	:= 0;									--| (ARRAY (T RANGE <>) OF ...)
 
 		-----------
-    function	GENERIC_DEF	return TREE
+    function	VU_D_ICI		( T :TREE )	return TREE
     is		-----------
-      GEN_NAME	: TREE	:= D( AS_NAME, UNIT_KIND );
     begin
-      while  GEN_NAME.TY = DN_SELECTED  loop
-        GEN_NAME := D( AS_DESIGNATOR, GEN_NAME );
+      for  K in 1 .. NB_PAIRES  loop
+        if  PAIRES( K ) = T  then
+	return ACTUELS( K );
+        end if;
       end loop;
-      return  D( SM_DEFN, GEN_NAME );
-
-    end	GENERIC_DEF;
+      return T;
+    end	VU_D_ICI;
 	-----------
 
 		----------------
-    function	ACTUAL_NAME_DEFN	( A :TREE )	return TREE
+    procedure	MEMES_CONTRAINTES	( SF, SA :TREE )
     is		----------------
-      N	: TREE	:= A;
+      F		: TREE	:= CODI.FULL_TYPE_VIEW( SF );
+      A		: TREE	:= CODI.FULL_TYPE_VIEW( SA );
+      LF, LA	: SEQ_TYPE;
+      XF, XA	: TREE;
     begin
-      while  N.TY = DN_SELECTED  loop
-        N := D( AS_DESIGNATOR, N );
-      end loop;
-
-      return  D( SM_DEFN, N );
-
-    end	ACTUAL_NAME_DEFN;
+      if  VU_D_ICI( SF ).TY = DN_CONSTRAINED_ACCESS  and then  SA.TY = DN_CONSTRAINED_ACCESS  then	--| lot 67 : acces a acces contraint
+        if  VU_D_ICI( SF ) /= SA  then								--| (FULL_TYPE_VIEW rendrait l'acces de
+	MEMES_CONTRAINTES( D( SM_DESIG_TYPE, VU_D_ICI( SF ) ), D( SM_DESIG_TYPE, SA ) );		--| base : cc3504c, cc3504g)
+        end if;
+        return;
+      end if;
+      if  F.TY = DN_INDEX  then F := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, F ) ); end if;
+      if  A.TY = DN_INDEX  then A := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, A ) ); end if;
+      F := CODI.FULL_TYPE_VIEW( VU_D_ICI( F ) );
+      if  F = A  then
+        return;
+      end if;
+      if  F.TY in CLASS_SCALAR  and then  A.TY in CLASS_SCALAR
+        and then  D( SM_RANGE, F ) /= TREE_VOID  and then  D( SM_RANGE, A ) /= TREE_VOID
+      then
+        for  DERNIERE in BOOLEAN  loop
+	CODE_BORNE_SOUS_TYPE( F, DERNIERE );
+	CODE_BORNE_SOUS_TYPE( A, DERNIERE );
+	if  F.TY = DN_FLOAT  then PUT_LINE( tab & "FCNE" ); else PUT_LINE( tab & "CNE" ); end if;
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end loop;
+      elsif  F.TY = DN_CONSTRAINED_ARRAY  and then  A.TY = DN_CONSTRAINED_ARRAY  then
+        LF := LIST( D( SM_INDEX_SUBTYPE_S, F ) );
+        LA := LIST( D( SM_INDEX_SUBTYPE_S, A ) );
+        while  not IS_EMPTY( LF )  and then  not IS_EMPTY( LA )  loop
+	POP( LF, XF ); POP( LA, XA );
+	MEMES_CONTRAINTES( XF, XA );
+        end loop;
+      elsif  F.TY = DN_CONSTRAINED_RECORD  and then  A.TY = DN_CONSTRAINED_RECORD  then		--| lot 67 : contraintes de discriminants
+        LF := LIST( D( SM_NORMALIZED_DSCRMT_S, F ) );						--| (valeurs, dans l'ordre normalise ;
+        LA := LIST( D( SM_NORMALIZED_DSCRMT_S, A ) );						--| cc3504b, cc3504f)
+        while  not IS_EMPTY( LF )  and then  not IS_EMPTY( LA )  loop
+	POP( LF, XF ); POP( LA, XA );
+	EXPRESSIONS.CODE_EXP( XF );
+	EXPRESSIONS.CODE_EXP( XA );
+	PUT_LINE( tab & "CNE" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end loop;
+      end if;
+    end	MEMES_CONTRAINTES;
 	----------------
 
-  begin
-    FORMAL_SEQ := LIST( D( SM_GENERIC_PARAM_S, GENERIC_DEF ) );
-
-    while  not IS_EMPTY( GNAME_SEQ )  loop
-      POP( GNAME_SEQ, ACTUAL );
-      POP( FORMAL_SEQ, FORMAL );
-
-      if  ACTUAL.TY = DN_ASSOC  then
-        ACTUAL := D( AS_EXP, ACTUAL );
-      end if;
-
-      declare
-        DEFN		: TREE;
-        LVL_STR		:constant STRING	:= LEVEL_NUM'IMAGE( ACTUALS_LEVEL );
-
-      begin
-        if  FORMAL.TY = DN_IN  or else  FORMAL.TY = DN_IN_OUT  or else  FORMAL.TY = DN_OUT  then
-
-				---------------------
-				ACTUAL_GENERIC_OBJECT:
-	declare
-	  NAME_SEQ	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, FORMAL ) );
-	  ACTUAL_TYPE	: TREE		:= D( SM_EXP_TYPE, ACTUAL );
-	  FORMAL_NAME	: TREE;
-		------------------------
-	procedure CODE_ACTUAL_OBJECT_VALUE	( ACTUAL :TREE; FORMAL_TYPE :TREE )
-	is	------------------------
-	   ANON	:constant STRING	:= "STR_" & NEW_LABEL;
-	begin
-	  if  FORMAL_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( FORMAL_TYPE )  then
-	      -- '&' caractère, entier, enum, variable scalaire, etc.
-	    EXPRESSIONS.CODE_EXP( ACTUAL );
-
-	  else
-	      -- composite : il faut laisser @doublet sur pile
-	    if ACTUAL.TY = DN_STRING_LITERAL then
-	      EXPRESSIONS.CODE_STRING_LITERAL( ACTUAL, ANON );
-	      PUT_LINE( tab & "LCA" & tab & ANON & ".data_ptr" );
-
-	    elsif  ACTUAL.TY = DN_INDEXED  or else  ACTUAL.TY = DN_SELECTED
-	    or else  ACTUAL.TY = DN_ALL   or else  ACTUAL.TY = DN_SLICE
-	    then
-			--| Vague 2 (n 112, dette AUDITS "contrat de
-			--| CODE_ACTUAL_OBJECT_VALUE") : l'appelant enchaine DUP /
-			--| La ,0 / La ,8 -- contrat @doublet strict.  Une reference
-			--| de composant laisse @data nue (la tranche : @data, LEN),
-			--| les deux La liraient des donnees comme des pointeurs.
-			--| Refus bruyant ; remede le jour du temoin : doublet anonyme.
-	      CODI.TROU( "actuel generique composite reference de composant (contrat @doublet)", ACTUAL );
-
-	    else
-	      EXPRESSIONS.CODE_EXP( ACTUAL );
-	    end if;
-	  end if;
-	end	CODE_ACTUAL_OBJECT_VALUE;
-		------------------------
-
-	begin
-	  while  ACTUAL_TYPE.TY = DN_PRIVATE  or else  ACTUAL_TYPE.TY = DN_L_PRIVATE  loop
-	    ACTUAL_TYPE := D( SM_TYPE_SPEC, ACTUAL_TYPE );
-	  end loop;
-
-	  while  not IS_EMPTY( NAME_SEQ )  loop
-	    POP( NAME_SEQ, FORMAL_NAME );
-
-	    declare
-	      FORMAL_STR	:constant STRING	:= ACTUALS_PREFIX & PRINT_NAME( D( LX_SYMREP, FORMAL_NAME ) );
-
-	    begin
-	      if  ACTUAL_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( ACTUAL_TYPE )  then
-	        PUT_LINE( "VAR " & FORMAL_STR & "_disp, Q" );
-
-	        CODE_ACTUAL_OBJECT_VALUE( ACTUAL, ACTUAL_TYPE );
-
-	        PUT_LINE( tab & "S" & OPER_SIZ_CHAR( ACTUAL_TYPE ) & " " & LVL_STR & ", " & FORMAL_STR & "_disp" );
-
-	      else
-	        PUT_LINE( "VAR " & FORMAL_STR & "_disp, Q" );
-	        PUT_LINE( "VAR " & FORMAL_STR & "__u, Q" );
-
-	        CODE_ACTUAL_OBJECT_VALUE( ACTUAL, ACTUAL_TYPE );
-	        PUT_LINE( tab & "DUP" );
-	        PUT_LINE( tab & "LA  ,  0" );
-	        PUT_LINE( tab & "SA " & LVL_STR & ", " & FORMAL_STR & "_disp" );
-	        PUT_LINE( tab & "LA  ,  8" );
-	        PUT_LINE( tab & "SA " & LVL_STR & ", " & FORMAL_STR & "__u" );
-	      end if;
-	    end;
-	  end loop;
-	end		ACTUAL_GENERIC_OBJECT;
-			---------------------
-
-
-        elsif  FORMAL.TY = DN_TYPE_DECL  or  FORMAL.TY = DN_SUBTYPE_DECL  then
-	DEFN := D( SM_DEFN, ACTUAL );
-
-				-------------------
-				ACTUAL_GENERIC_TYPE:
-	declare
-	  DEFN_TYPE_SPEC	: TREE		:= D( SM_TYPE_SPEC, DEFN );
-	  DEFN_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );
-	  FORMAL_ID	: TREE		:= D( AS_SOURCE_NAME, FORMAL );
-	  FORMAL_STR	:constant STRING	:= ACTUALS_PREFIX & PRINT_NAME( D( LX_SYMREP, FORMAL_ID ) );
-	begin
-	  CODI.SET_GENERIC_ACTUAL_TYPE( PRINT_NAME( D( LX_SYMREP, FORMAL_ID ) ), DEFN_TYPE_SPEC );		-- F-4a
-
-	  if  DEFN_TYPE_SPEC.TY  in  CLASS_SCALAR  then
-	        -- Micro-procedures LD et ST pour le type actuel (contournees par BRA)
-	    declare
-	      SIZ_CHAR	: CHARACTER	:= OPER_SIZ_CHAR( DEFN_TYPE_SPEC );
-	    begin
-		-- LD : pile = [adresse] → pile = [valeur]
-	      PUT_LINE(	"BRA post_LD_" & FORMAL_STR );
-	      PUT_LINE(	"LD_" & FORMAL_STR & ".elab:" );
-	      PUT_LINE(	tab & OPER_LOAD_STR( DEFN_TYPE_SPEC ) & " -1, 0" );
-	      PUT_LINE(	tab & "RTD 0" );
-	      PUT_LINE(	"post_LD_" & FORMAL_STR & ":" );
-
-		-- ST : pile = [@param_out, valeur] → pile = []
-	      PUT_LINE(	"BRA post_ST_" & FORMAL_STR );
-	      PUT_LINE(	"ST_" & FORMAL_STR & ".elab:" );
-	      PUT_LINE(	tab & "S" & SIZ_CHAR & " -1, 0" );
-	      PUT_LINE(	tab & "RTD 0" );
-	      PUT_LINE(	"post_ST_" & FORMAL_STR & ":" );
-		-- ADR : pile = [@param_out, valeur] → pile = []
-
-	      PUT_LINE(	"BRA post_INADR_" & FORMAL_STR );
-	      PUT_LINE(	"INADR_" & FORMAL_STR & ".elab:" );
-	      PUT_LINE(	tab & "RTD 0" );								-- Rien a faire pour un scalaire
-	      PUT_LINE(	"post_INADR_" & FORMAL_STR & ":" );
-
-	      PUT_LINE(	"BRA post_OUTADR_" & FORMAL_STR );
-	      PUT_LINE(	"OUTADR_" & FORMAL_STR & ".elab:" );
-	      PUT_LINE(	tab & "LA" );								-- Pointer Data
-	      PUT_LINE(	tab & "RTD 0" );								-- Rien a faire pour un scalaire
-	      PUT_LINE(	"post_OUTADR_" & FORMAL_STR & ":" );
-	    end;
-
-	        -- VAR en ordre INVERSE des PRM du modele :
-	        -- PRM: __u(8) __ld(16) __st(24)  → VAR: __st(-24) __ld(-16) __u(-8)
-
-	    PUT_LINE( "VAR " & FORMAL_STR & "__outadr_ofs, Q" );
-	    PUT_LINE( tab & "LCA OUTADR_" &	FORMAL_STR & ".elab" );
-	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__outadr_ofs" );
-
-	    PUT_LINE( "VAR " & FORMAL_STR & "__inadr_ofs, Q" );
-	    PUT_LINE( tab & "LCA INADR_" & FORMAL_STR &	".elab" );
-	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__inadr_ofs"	);
-
-	    PUT_LINE( "VAR " & FORMAL_STR & "__st_ofs, Q" );
-	    PUT_LINE( tab & "LCA ST_" & FORMAL_STR & ".elab" );
-	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__st_ofs" );
-
-	    PUT_LINE( "VAR " & FORMAL_STR & "__ld_ofs, Q" );
-	    PUT_LINE( tab & "LCA LD_" & FORMAL_STR & ".elab" );
-	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__ld_ofs" );
-
-	  elsif  DEFN_TYPE_SPEC.TY  in  CLASS_UNCONSTRAINED						-- COMPOSITE ARRAY OU RECORD GENERIQUES
-	     or  DEFN_TYPE_SPEC.TY  in  CLASS_CONSTRAINED  then
-					-- A REVOIR
-
-	    begin
-		-- LD : pile = [adresse] → pile = [valeur]
-	      PUT_LINE(	"BRA post_LD_" & FORMAL_STR );
-	      PUT_LINE(	"LD_" & FORMAL_STR & ".elab:" );
-	      PUT_LINE(	tab & "LI 0" );				-- A REVOIR
-	      PUT_LINE(	tab & "RTD 0" );
-	      PUT_LINE(	"post_LD_" & FORMAL_STR & ":" );
-
-		-- ST : pile = [@param_out, valeur] → pile = []
-	      PUT_LINE(	"BRA post_ST_" & FORMAL_STR );
-	      PUT_LINE(	"ST_" & FORMAL_STR & ".elab:" );
-	      PUT_LINE(	tab & "DROP" );				-- A REVOIR
-	      PUT_LINE(	tab & "RTD 0" );
-	      PUT_LINE(	"post_ST_" & FORMAL_STR & ":" );
-
-	      PUT_LINE(	"BRA post_INADR_" & FORMAL_STR );
-	      PUT_LINE(	"INADR_" & FORMAL_STR	& ".elab:" );
-	      PUT_LINE(	tab & "LIA" );								-- Indirection
-	      PUT_LINE(	tab & "RTD 0" );
-	      PUT_LINE(	"post_INADR_" & FORMAL_STR & ":" );
-
-	      PUT_LINE(	"BRA post_OUTADR_" & FORMAL_STR	);
-	      PUT_LINE(	"OUTADR_" & FORMAL_STR & ".elab:" );
-	      PUT_LINE(	tab & "LIA" );								-- Indirection
-	      PUT_LINE(	tab & "RTD 0" );
-	      PUT_LINE(	"post_OUTADR_" & FORMAL_STR & ":" );
-	    end;
-
-	    PUT_LINE( "VAR " & FORMAL_STR & "__outadr_ofs, Q" );
-	    PUT_LINE( tab & "LCA OUTADR_" &	FORMAL_STR & ".elab" );
-	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__outadr_ofs" );
-
-	    PUT_LINE( "VAR " & FORMAL_STR & "__inadr_ofs, Q" );
-	    PUT_LINE( tab & "LCA INADR_" & FORMAL_STR &	".elab" );
-	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__inadr_ofs"	);
-
-	    PUT_LINE( "VAR " & FORMAL_STR & "__st_ofs, Q" );
-	    PUT_LINE( tab & "LCA ST_" & FORMAL_STR & ".elab" );
-	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__st_ofs" );
-
-	    PUT_LINE( "VAR " & FORMAL_STR & "__ld_ofs, Q" );
-	    PUT_LINE( tab & "LCA LD_" & FORMAL_STR & ".elab" );
-	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__ld_ofs" );
-
-	  else
-	    CODI.TROU( "ACTUAL_GENERIC_TYPE actuel generique de type : sorte non geree", DEFN_TYPE_SPEC );		--| vague 5 : __ld_ofs absent, appels indirects faux
-	  end if;
-
-	  PUT_LINE( "VAR " & FORMAL_STR & "__u_ofs, Q"	);
-	  PUT( tab & "LA" & tab & INTEGER'IMAGE( DI( CD_LEVEL, D( SM_TYPE_SPEC, DEFN ) ) ) & ", " );
-	  CODI.REGIONS_PATH( DEFN	);
-	  PUT_LINE( '_' & DEFN_STR & ".use__info"	);
-	  PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & FORMAL_STR & "__u_ofs" );
-
-	end	ACTUAL_GENERIC_TYPE;
-		-------------------
-
-        elsif  FORMAL.TY = DN_SUBPROG_ENTRY_DECL  then
-
-
-				-----------------
-				ACTUAL_SUBPROGRAM:
-	declare
-	  FORMAL_ID	: TREE		:= D( AS_SOURCE_NAME, FORMAL );
-	  FORMAL_STR	: constant STRING	:= PRINT_NAME( D( LX_SYMREP, FORMAL_ID ) );
-	  FORMAL_SPEC	: TREE		:= D( AS_HEADER, FORMAL );
-	  BRIDGE_STR	:constant STRING	:= FORMAL_STR & "__bridge_" & NEW_LABEL;
-	  ACTUAL_SUBP	: TREE		:= ACTUAL;
-	  ACTUAL_DEFN	: TREE		:= ACTUAL_NAME_DEFN( ACTUAL );
-
-	begin
-	  if  ACTUAL_SUBP.TY = DN_ASSOC  then
-	    ACTUAL_SUBP := D( AS_EXP, ACTUAL_SUBP );
-	  end if;
-
-	  if  ACTUAL_DEFN.TY = DN_ENTRY_ID  then
-	    PUT_LINE( "VAR " & LETTERED_SUBNAME( FORMAL_STR )  & "__call_ofs, Q" );
-
-	  elsif  ACTUAL_DEFN.TY = DN_BLTN_OPERATOR_ID  then
-	    PUT_LINE( "VAR " & LETTERED_SUBNAME( FORMAL_STR )  & "__call_ofs, Q" );
-
-	  elsif  ACTUAL_DEFN.TY = DN_ENUMERATION_ID  or  ACTUAL_DEFN.TY = DN_CHARACTER_ID  then
-	    PUT_LINE( "VAR " & FORMAL_STR & "_disp, Q" );
-	    PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, ACTUAL_DEFN ) ) );
-	    PUT_LINE( tab & "SB " & LVL_STR & ", " & FORMAL_STR & "_disp" );
-
-	  else
-
-	    declare
-	      ACTUAL_STR	:constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, ACTUAL_DEFN ) ) )
-					   & "_L" & IMAGE( DI( CD_LABEL, ACTUAL_DEFN ) );
-	      SUBNAME_STR	:constant string	:= LETTERED_SUBNAME( FORMAL_STR );
-	    begin
-	      PUT_LINE( "VAR " & SUBNAME_STR & "__call_ofs, Q" );
-	      PUT( tab & "LSPA" & tab );
-	      CODI.REGIONS_PATH( ACTUAL_DEFN );
-	      PUT_LINE( " ," & ACTUAL_STR );
-	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SUBNAME_STR & "__call_ofs" );
-
-	    end;
-	  end if;
-	end	ACTUAL_SUBPROGRAM;
 		-----------------
-
-        else
-	CODI.TROU( "actuel generique : sorte de formel non couverte", FORMAL );				--| vague 4, HORS LISTE : dispatch muet
+    procedure	CONTROLER_FORMEL	( SF, SA :TREE )
+    is		-----------------
+      F		: TREE	:= SF;
+      A		: TREE	:= CODI.FULL_TYPE_VIEW( SA );
+      BF, BA	: TREE;
+      LF, LA	: SEQ_TYPE;
+      XF, XA	: TREE;
+    begin
+      if  F.TY = DN_CONSTRAINED_ARRAY  or else  F.TY = DN_ARRAY  then
+        if  A.TY /= DN_CONSTRAINED_ARRAY  and then  A.TY /= DN_ARRAY  then
+	return;
         end if;
-      end;
+        if  F.TY = DN_CONSTRAINED_ARRAY  then
+	MEMES_CONTRAINTES( F, A );							--| contrainte d'indice du formel contraint
+	BF := D( SM_BASE_TYPE, F );
+        else
+	BF := F;
+        end if;
+        BA := A;
+        if  BA.TY = DN_CONSTRAINED_ARRAY  then BA := D( SM_BASE_TYPE, BA ); end if;
+        if  F.TY = DN_ARRAY  then								--| sous-types d'indice du formel non contraint
+	LF := LIST( D( SM_INDEX_S, BF ) );
+	LA := LIST( D( SM_INDEX_S, BA ) );
+	while  not IS_EMPTY( LF )  and then  not IS_EMPTY( LA )  loop
+	  POP( LF, XF ); POP( LA, XA );
+	  MEMES_CONTRAINTES( XF, XA );
+	end loop;
+        end if;
+        MEMES_CONTRAINTES( D( SM_COMP_TYPE, BF ), D( SM_COMP_TYPE, BA ) );		--| sous-type des composants
+
+      elsif  F.TY = DN_ACCESS  or else  F.TY = DN_CONSTRAINED_ACCESS  then
+        if  A.TY = DN_ACCESS  or else  A.TY = DN_CONSTRAINED_ACCESS  then
+	MEMES_CONTRAINTES( D( SM_DESIG_TYPE, F ), D( SM_DESIG_TYPE, A ) );		--| sous-type designe
+        end if;
+
+      elsif  ( F.TY = DN_PRIVATE  or else  F.TY = DN_L_PRIVATE )					--| lot 67 (LRM 12.3.2) : sous-types des
+        and then  A.TY = DN_RECORD									--| discriminants du formel prive et de
+      then												--| l'actuel, un a un (cc3208a/b/c)
+        declare
+	DF	: SEQ_TYPE	:= LIST( D( SM_DISCRIMINANT_S, F ) );
+	DA	: SEQ_TYPE	:= LIST( D( SM_DISCRIMINANT_S, A ) );
+	IDF	: SEQ_TYPE	:= DF;
+	IDA	: SEQ_TYPE	:= DA;
+	EF, EA	: BOOLEAN	:= FALSE;
+	XDF, XDA	: TREE;
+
+	procedure SUIVANT ( DECLS, IDS :in out SEQ_TYPE; EN_COURS :in out BOOLEAN; ID :out TREE ) is
+	  DECL	: TREE;
+	begin
+	  ID := TREE_VOID;
+	  loop
+	    if  EN_COURS  and then  not IS_EMPTY( IDS )  then
+	      POP( IDS, ID );
+	      return;
+	    end if;
+	    exit when  IS_EMPTY( DECLS );
+	    POP( DECLS, DECL );
+	    IDS := LIST( D( AS_SOURCE_NAME_S, DECL ) );
+	    EN_COURS := TRUE;
+	  end loop;
+	end SUIVANT;
+
+        begin
+	loop
+	  SUIVANT( DF, IDF, EF, XDF );
+	  SUIVANT( DA, IDA, EA, XDA );
+	  exit when  XDF = TREE_VOID  or else  XDA = TREE_VOID;
+	  MEMES_CONTRAINTES( D( SM_OBJ_TYPE, XDF ), D( SM_OBJ_TYPE, XDA ) );
+	end loop;
+        end;
+      end if;
+    end	CONTROLER_FORMEL;
+	-----------------
+
+		-----------------------
+    function	REGION_D_ELABORATION	( ID :TREE )	return TREE
+    is		-----------------------
+      R		: TREE	:= D( XD_REGION, ID );						--| premiere region non paquetage : les declarations
+    begin											--| d'un paquetage s'elaborent avec celles de son
+      while  R /= TREE_VOID  and then  R.TY = DN_PACKAGE_ID  loop					--| englobant, dans l'ordre du texte
+        R := D( XD_REGION, R );
+      end loop;
+      return R;
+    end	REGION_D_ELABORATION;
+	-----------------------
+
+  begin
+    while  MODELE.TY = DN_SELECTED  loop
+      MODELE := D( AS_DESIGNATOR, MODELE );
+    end loop;
+    if  D( SM_BODY, D( SM_DEFN, MODELE ) ) /= TREE_VOID						--| LRM 3.9 : corps du generique pas encore
+      and then  not CODI.CORPS_GENERIQUE_NOTE( D( SM_DEFN, MODELE ) )					--| elabore, dans la meme partie declarative
+      and then  REGION_D_ELABORATION( D( SM_DEFN, MODELE ) ) = REGION_D_ELABORATION( UNIT_ID )		--| (ailleurs : instance dans un corps appele
+      and then  REGION_D_ELABORATION( UNIT_ID ) /= TREE_VOID						--| plus tard, controle dynamique non fait ;
+    then											--| bibliotheque : ordre d'elaboration des unites)
+      PUT_LINE( tab & "LCA" & tab & "STANDARD.PROGRAM_ERROR__exc.data_ptr" );
+      PUT_LINE( tab & "SA" & tab & "0, STANDARD.EXCEPTIONS_CURRENT_disp" );
+      PUT_LINE( tab & "BRA" & tab & "STANDARD.exc_raise_" );
+    end if;
+    FORMELS := LIST( D( SM_GENERIC_PARAM_S, D( SM_DEFN, MODELE ) ) );
+    while  not IS_EMPTY( FORMELS )  and then  not IS_EMPTY( DECLS )  loop
+      POP( FORMELS, FORMEL );
+      if  FORMEL.TY = DN_TYPE_DECL  then
+        POP( DECLS, DECL );
+        if  DECL.TY = DN_SUBTYPE_DECL  then
+	CONTROLER_FORMEL( D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, FORMEL ) ),
+			  D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, DECL ) ) );
+	if  NB_PAIRES < MAX_PAIRES  then
+	  NB_PAIRES := NB_PAIRES + 1;
+	  PAIRES( NB_PAIRES )  := D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, FORMEL ) );
+	  ACTUELS( NB_PAIRES ) := D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, DECL ) );
+	end if;
+        end if;
+      elsif  FORMEL.TY = DN_IN  or else  FORMEL.TY = DN_IN_OUT  or else  FORMEL.TY = DN_OUT  then
+        declare
+	NOMS	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, FORMEL ) );
+	NOM	: TREE;
+        begin
+	while  not IS_EMPTY( NOMS )  and then  not IS_EMPTY( DECLS )  loop
+	  POP( NOMS, NOM );
+	  POP( DECLS, DECL );
+	end loop;
+        end;
+      elsif  FORMEL.TY = DN_SUBPROG_ENTRY_DECL  then
+        POP( DECLS, DECL );
+      end if;
     end loop;
 
-    PUT( "VAR GFP_disp, Q" );
-    if  CODI.DEBUG  then
-      PUT( tab50 & "; Lieu du Generic Frame Pointer " );
-    end if;
-    NEW_LINE;
+  end	CODE_CONTROLES_D_INSTANCIATION;
+	------------------------------
 
-  end	CODE_GENERIC_ACTUALS;
+
+			----------------------------
+  procedure		CODE_DECLARATIONS_D_INSTANCE	( DECL_S :TREE )
+  is			----------------------------
+		--| SM_DECL_S d'une instance copiee (formels -> actuels).  SUBTYPE T IS ACTUEL : sans
+		--| contrainte, T designe le sous-type actuel lui-meme (noeud partage ; le frontal fait
+		--| d'ailleurs designer l'actuel par le formel dans la copie) : rien a elaborer, et les CD_*
+		--| de l'actuel ne doivent pas etre ecrases.
+    DECLS	: SEQ_TYPE	:= LIST( DECL_S );
+    DECL	: TREE;
+  begin
+    while  not IS_EMPTY( DECLS )  loop
+      POP( DECLS, DECL );
+      if  DECL.TY = DN_SUBTYPE_DECL
+        and then  D( XD_SOURCE_NAME, D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, DECL ) ) ) /= D( AS_SOURCE_NAME, DECL )
+        and then  D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, DECL ) ).TY not in CLASS_SCALAR			--| lot 67 : scalaire compile (patron _T des
+      then												--| defauts T'FIRST, cc1220a) : le CD_LEVEL de
+											--| l'actuel est rendu (lot 66, PARTAGE)
+        null;
+      else
+        CODE_DECL( DECL );
+      end if;
+    end loop;
+
+  end	CODE_DECLARATIONS_D_INSTANCE;
+	----------------------------
+
+
+			--------------------
+  procedure		CODE_INSTANCE_COPIEE	( SUBPROG_ENTRY_DECL :TREE )
+  is			--------------------
+		--| Lot 64 (LRM 12.3) : l'instance d'un sous-programme generique dont le
+		--| frontal a copie le corps (XD_BODY de l'instance, lot 63) est un
+		--| sous-programme ordinaire.  Les declarations qui relient formels et
+		--| actuels (SM_DECL_S : sous-types, constantes des objets in, renommages)
+		--| sont elaborees ICI, au point d'instanciation et au niveau courant
+		--| (12.3 : l'actuel d'un objet in est evalue a l'instanciation), dans le
+		--| namespace <instance>_L<n>__A, frere de celui du PRO : REGIONS_PATH les
+		--| nomme ainsi (EST_DECLARATION_D_INSTANCE) ; dans <instance>_L<n>, fasmg
+		--| prendrait pour leurs VAR la VARzone du PRO de l'instance.
+    SOURCE_NAME	: TREE		:= D( AS_SOURCE_NAME, SUBPROG_ENTRY_DECL );
+    LBL		: LABEL_TYPE	:= NEW_LABEL;
+    INSTANCE	:constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, SOURCE_NAME ) ) )
+					   & '_' & LABEL_STR( LBL );
+  begin
+    DI( CD_LABEL, SOURCE_NAME, INTEGER( LBL ) );
+    DI( CD_LEVEL, SOURCE_NAME, INTEGER( CODI.CUR_LEVEL ) + 1 );						--| niveau d'execution du corps (cf. CODE_SUBPROGRAM_BODY)
+    DB( CD_COMPILED, SOURCE_NAME, TRUE );
+
+    CODE_CONTROLES_D_INSTANCIATION( D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ), SOURCE_NAME );
+    PUT( "namespace " & INSTANCE & "__A" );								--| cf. CODI.EST_DECLARATION_D_INSTANCE
+    if  CODI.DEBUG  then PUT( tab50 & ";---------- instance copiee : formels et actuels" ); end if;
+    NEW_LINE;
+    CODE_DECLARATIONS_D_INSTANCE( D( SM_DECL_S, D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ) ) );
+    PUT_LINE( "end namespace" );
+
+    STRUCTURES.CODE_SUBPROGRAM_BODY( D( XD_BODY, SOURCE_NAME ) );
+
+  end	CODE_INSTANCE_COPIEE;
 	--------------------
+
+
+			-----------------------
+  procedure		CODE_INSTANCE_INTRINSEQUE	( SUBPROG_ENTRY_DECL :TREE )
+  is			-----------------------
+		--| Lot 70 (temps 2c) : plus de modele partage, toute instance d'un generique est une copie
+		--| de son corps (CODE_INSTANCE_COPIEE), sauf UNCHECKED_CONVERSION et UNCHECKED_DEALLOCATION
+		--| (LRM 13.10), dont le corps est fabrique ici : un sous-programme ordinaire, de la
+		--| specification de l'instance (SM_SPEC : formels remplaces par les actuels).
+		--| UNCHECKED_CONVERSION : copie des octets de S dans le resultat (taille de la cible).
+		--| UNCHECKED_DEALLOCATION : X := null (LRM 13.10.1 ; la place n'est pas rendue).
+    SOURCE_NAME		: TREE		:= D( AS_SOURCE_NAME, SUBPROG_ENTRY_DECL );
+    UNIT_KIND		: TREE		:= D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL );
+    MODELE		: TREE		:= D( AS_NAME, UNIT_KIND );
+    HEADER		: TREE		:= D( SM_SPEC, SOURCE_NAME );
+  begin
+    while  MODELE.TY = DN_SELECTED  loop
+      MODELE := D( AS_DESIGNATOR, MODELE );
+    end loop;
+    MODELE := D( SM_DEFN, MODELE );
+    if  MODELE.TY /= DN_GENERIC_ID
+      or else  ( PRINT_NAME( D( LX_SYMREP, MODELE ) ) /= "UNCHECKED_CONVERSION"
+	       and  PRINT_NAME( D( LX_SYMREP, MODELE ) ) /= "UNCHECKED_DEALLOCATION" )
+    then
+      CODI.TROU( "CODE_SUBPROG_ENTRY_DECL : instance sans corps copie", UNIT_KIND );			--| refusee par le frontal (LRM 10.3)
+      return;
+    end if;
+
+    INC_LEVEL;
+    declare
+      LBL		: LABEL_TYPE	:= NEW_LABEL;
+    begin
+      if  CODI.IN_SPEC_UNIT  or else  not DB( CD_COMPILED, SOURCE_NAME )
+      then  DI( CD_LABEL, SOURCE_NAME, INTEGER( LBL ) );
+      end if;
+      DI( CD_LEVEL, SOURCE_NAME, INTEGER( CODI.CUR_LEVEL ) );
+      DB( CD_COMPILED, SOURCE_NAME, TRUE );
+    end;
+
+    declare
+      SUB_NAME		:constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, SOURCE_NAME ) ) );
+      LBL		: LABEL_TYPE	:= LABEL_TYPE( DI( CD_LABEL, SOURCE_NAME ) );
+      LABELED_SUB_STR	:constant STRING	:= SUB_NAME & '_' & LABEL_STR( LBL );
+
+			----------------------------------
+      procedure	CODE_UNCHECKED_CONVERSION_INSTANCE
+      is		----------------------------------
+        ACTUALS	: SEQ_TYPE	:= LIST( D( AS_GENERAL_ASSOC_S, UNIT_KIND ) );
+        SRC_ACT	: TREE;
+        DST_ACT	: TREE;
+        SRC_TYPE	: TREE;
+        DST_TYPE	: TREE;
+
+        function	ACTUAL_EXP	( A :TREE )	return TREE
+        is
+        begin
+	if  A.TY = DN_ASSOC  then
+	  return D( AS_EXP, A );
+	else
+	  return A;
+	end if;
+        end	ACTUAL_EXP;
+
+			--------------------
+        procedure	EMIT_TYPE_SIZE_BYTES	( T :TREE )
+        is		--------------------
+	TT	: TREE	:= CODI.FULL_TYPE_VIEW( T );
+        begin
+	if  TT.TY = DN_RECORD  then
+	  declare
+	    TN	: TREE		:= D( XD_SOURCE_NAME, TT );
+	    TS	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, TN ) );
+	  begin
+	    PUT( tab & "LI" & tab );
+	    REGIONS_PATH( TN );
+	    PUT_LINE( TS & ".size" );
+	  end;
+
+	elsif  TT.TY = DN_CONSTRAINED_ARRAY  or else  TT.TY = DN_ARRAY  then
+	  declare
+	    TN	: TREE		:= D( XD_SOURCE_NAME, TT );
+	    TS	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, TN ) );
+	  begin
+	    PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, TT ) ) & ", " );
+	    REGIONS_PATH( TN );
+	    PUT_LINE( TS & ".SIZ__" );
+	    PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+	    PUT_LINE( tab & "DIV" );
+	  end;
+
+	elsif  TT.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( TT )  then
+	  PUT_LINE( tab & "LI" & tab & IMAGE( CODI.TYPE_SIZE( TT ) ) );
+
+	else
+	  PUT_LINE( "; UNCHECKED_CONVERSION : taille cible non geree " & NODE_NAME'IMAGE( TT.TY ) );
+	  raise PROGRAM_ERROR;
+	end if;
+
+        end	EMIT_TYPE_SIZE_BYTES;
+		--------------------
+
+        function	IS_COMPOSITE	( T :TREE )	return BOOLEAN
+        is
+	TT	: TREE	:= CODI.FULL_TYPE_VIEW( T );
+        begin
+	return  TT.TY = DN_RECORD  or else  TT.TY = DN_CONSTRAINED_RECORD
+	  or else  TT.TY = DN_ARRAY  or else  TT.TY = DN_CONSTRAINED_ARRAY;
+        end	IS_COMPOSITE;
+
+			-------------
+        function	CODES_PROPRES	( T :TREE )	return BOOLEAN
+        is		-------------
+		--| Lot 70 : enumeration a clause de representation (un code differe de la position)
+	LITS	: SEQ_TYPE;
+	LIT	: TREE;
+        begin
+	if  T.TY /= DN_ENUMERATION  then
+	  return FALSE;
+	end if;
+	LITS := LIST( D( SM_LITERAL_S, D( SM_BASE_TYPE, T ) ) );
+	while  not IS_EMPTY( LITS )  loop
+	  POP( LITS, LIT );
+	  if  DI( SM_REP, LIT ) /= DI( SM_POS, LIT )  then
+	    return TRUE;
+	  end if;
+	end loop;
+	return FALSE;
+        end	CODES_PROPRES;
+	-------------
+
+			--------
+        procedure	TRADUIRE	( T :TREE; CELLULE :STRING; VERS_CODE :BOOLEAN )
+        is		--------
+		--| Lot 70 (limite connue du lot 60, note conception_representation_enumeration.md) :
+		--| un enumere porte sa POSITION a l'execution ; la conversion non controlee est la
+		--| frontiere ou le CODE de la clause (LRM 13.3) devient observable.  La cellule
+		--| (parametre S, ou resultat) passe de la position au code, ou du code a la position.
+	LITS	: SEQ_TYPE	:= LIST( D( SM_LITERAL_S, D( SM_BASE_TYPE, T ) ) );
+	LIT	: TREE;
+	FIN	:constant STRING	:= LABEL_STR( NEW_LABEL );
+	DE, VERS	: INTEGER;
+        begin
+	PUT_LINE( tab & 'L' & OPER_SIZ_CHAR( T ) & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & CELLULE );
+	while  not IS_EMPTY( LITS )  loop
+	  POP( LITS, LIT );
+	  if  VERS_CODE  then
+	    DE := DI( SM_POS, LIT );  VERS := DI( SM_REP, LIT );
+	  else
+	    DE := DI( SM_REP, LIT );  VERS := DI( SM_POS, LIT );
+	  end if;
+	  if  DE /= VERS  then
+	    declare
+	      SUIVANT	:constant STRING	:= LABEL_STR( NEW_LABEL );
+	    begin
+	      PUT_LINE( tab & "DUP" );
+	      PUT_LINE( tab & "LI" & tab & IMAGE( DE ) );
+	      PUT_LINE( tab & "CEQ" );
+	      PUT_LINE( tab & "BF" & tab & SUIVANT );
+	      PUT_LINE( tab & "DROP" );
+	      PUT_LINE( tab & "LI" & tab & IMAGE( VERS ) );
+	      PUT_LINE( tab & "BRA" & tab & FIN );
+	      PUT_LINE( SUIVANT & ':' );
+	    end;
+	  end if;
+	end loop;
+	PUT_LINE( FIN & ':' );
+	if  VERS_CODE  then
+	  PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & CELLULE );		-- code : la cellule entiere (8 octets)
+	else
+	  PUT_LINE( tab & 'S' & OPER_SIZ_CHAR( T ) & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & CELLULE );
+	end if;
+        end	TRADUIRE;
+	--------
+
+      begin
+        POP( ACTUALS, SRC_ACT );
+        POP( ACTUALS, DST_ACT );
+        SRC_TYPE := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, D( SM_DEFN, ACTUAL_EXP( SRC_ACT ) ) ) );
+        DST_TYPE := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, D( SM_DEFN, ACTUAL_EXP( DST_ACT ) ) ) );
+        if  CODES_PROPRES( SRC_TYPE )  then								--| lot 70 : position -> code
+	TRADUIRE( SRC_TYPE, "S_ofs", VERS_CODE => TRUE );
+        end if;
+
+        if  IS_COMPOSITE( SRC_TYPE )  and then  IS_COMPOSITE( DST_TYPE )  then
+	PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );			-- @DST = result__ofs.data_ptr
+	PUT_LINE( tab & "LA" );
+	EMIT_TYPE_SIZE_BYTES( DST_TYPE );								-- LEN = taille de la cible en octets
+	PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -S_ofs" );				-- @SRC = S.data_ptr
+	PUT_LINE( tab & "LA" );
+	PUT_LINE( tab & "BLKMOV" );
+
+        elsif  IS_COMPOSITE( SRC_TYPE )
+	and then  ( DST_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( DST_TYPE ) )
+        then
+	PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -S_ofs" );				-- source composite : adresse du doublet
+	PUT_LINE( tab & "LA" );
+	PUT_LINE( tab & OPER_LOAD_STR( DST_TYPE ) );						-- octets bruts a la taille de la cible
+	PUT_LINE( tab & "S" & OPER_SIZ_CHAR( DST_TYPE ) & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );
+
+        elsif  ( SRC_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( SRC_TYPE ) )			--| lot 70 : source scalaire (copie d'un formel
+	and then  IS_COMPOSITE( DST_TYPE )								--| prive : ENUM_CHECK, LENGTH_CHECK de l'ACVC)
+        then
+	PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );			-- @DST = result__ofs.data_ptr
+	PUT_LINE( tab & "LA" );
+	EMIT_TYPE_SIZE_BYTES( DST_TYPE );
+	PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -S_ofs" );				-- @SRC = la cellule du parametre
+	PUT_LINE( tab & "BLKMOV" );
+
+        elsif  ( SRC_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( SRC_TYPE ) )			--| lot 70 : scalaire vers scalaire
+	and then  ( DST_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( DST_TYPE ) )
+        then
+	PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -S_ofs" );
+	PUT_LINE( tab & OPER_LOAD_STR( DST_TYPE ) );
+	PUT_LINE( tab & "S" & OPER_SIZ_CHAR( DST_TYPE ) & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );
+
+        else
+	PUT_LINE( "; UNCHECKED_CONVERSION : cas non encore gere "
+		& NODE_NAME'IMAGE( SRC_TYPE.TY ) & " -> " & NODE_NAME'IMAGE( DST_TYPE.TY ) );
+	raise PROGRAM_ERROR;
+        end if;
+        if  CODES_PROPRES( DST_TYPE )  then								--| lot 70 : code -> position
+	TRADUIRE( DST_TYPE, "result__ofs", VERS_CODE => FALSE );
+        end if;
+
+      end	CODE_UNCHECKED_CONVERSION_INSTANCE;
+	----------------------------------
+
+			--------------------------------------
+      procedure	CODE_UNCHECKED_DEALLOCATION_INSTANCE
+      is		--------------------------------------
+        PARAMS	: SEQ_TYPE	:= LIST( D( AS_PARAM_S, HEADER ) );
+        NOMS	: SEQ_TYPE;
+        SECTION	: TREE;
+        PARAM	: TREE;
+      begin
+        POP( PARAMS, SECTION );
+        NOMS := LIST( D( AS_SOURCE_NAME_S, SECTION ) );
+        POP( NOMS, PARAM );
+        PUT_LINE( tab & "LI" & tab & '0' );								-- X := null
+        PUT_LINE( tab & "SI" & OPER_SIZ_CHAR( D( SM_OBJ_TYPE, PARAM ) ) & tab & IMAGE( CODI.CUR_LEVEL )
+		& ", -" & PRINT_NAME( D( LX_SYMREP, PARAM ) ) & "_ofs" );				-- in out : la cellule porte l'adresse
+      end	CODE_UNCHECKED_DEALLOCATION_INSTANCE;
+	--------------------------------------
+
+    begin
+      PUT_LINE( "if defined " & LABELED_SUB_STR & '_' );
+      PUT( "PRO" & tab & LABELED_SUB_STR );
+      if  CODI.DEBUG  then PUT( tab50 & ";---------- PRO " & SUB_NAME ); end if;
+      NEW_LINE;
+      if  CODI.GENERATE_BINARY_MAP  then
+        PUT_LINE( " hexa_show '" & SUB_NAME & '_' & LABEL_STR( LBL ) & " ', $" );
+      end if;
+
+      CODE_HEADER( HEADER );
+
+      PUT_LINE( "ELB" & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );
+      PUT_LINE( "begin:" );
+
+      if  PRINT_NAME( D( LX_SYMREP, MODELE ) ) = "UNCHECKED_CONVERSION"  then
+        CODE_UNCHECKED_CONVERSION_INSTANCE;
+      else
+        CODE_UNCHECKED_DEALLOCATION_INSTANCE;
+      end if;
+
+      PUT_LINE( tab & CODI.EXIT_UNLINK_MNEMONIC( HEADER ) & tab & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );		--| chantier co-pile (n 163) : meme regle que ret_lbl
+      if  CODI.NO_SUBP_PARAMS  then
+        PUT_LINE( tab & "RTD" );
+      elsif  SOURCE_NAME.TY = DN_FUNCTION_ID  or  SOURCE_NAME.TY = DN_OPERATOR_ID  then			--| symetrie avec l'epilogue des corps reels
+        PUT_LINE( tab & "RTD" & tab & "prm_siz-8" );
+      else
+        PUT_LINE( tab & "RTD" & tab & "prm_siz" );
+      end if;
+      PUT( "endPRO" );
+      if  CODI.DEBUG  then PUT( tab50 & ";---------- end PRO " & SUB_NAME); end if;
+      NEW_LINE;
+      PUT_LINE( "end if" );
+    end;
+    DEC_LEVEL;
+
+  end	CODE_INSTANCE_INTRINSEQUE;
+	-----------------------
 
 
 			--=======================--
@@ -2405,14 +2705,11 @@ is
     SOURCE_NAME			: TREE	:= D( AS_SOURCE_NAME, SUBPROG_ENTRY_DECL );
 
     SAVE_NO_SUB_PARAM		: BOOLEAN := CODI.NO_SUBP_PARAMS;
-    SAVE_IN_GENERIC_INSTANTIATION	: BOOLEAN := CODI.IN_GENERIC_INSTANTIATION;
-    SAVE_INSTANTIATION_MODEL_NAME	: TREE	:= CODI.INSTANTIATION_MODEL_NAME;
     SAVE_OUTPUT_CODE		: BOOLEAN := CODI.OUTPUT_CODE;
     IS_AN_INSTANTIATION		: BOOLEAN := D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ).TY = DN_INSTANTIATION;
 
   begin
-    if  CODI.DEBUG  then PUT( tab50 & "; sub program entry decl (in instantiation "
-	& BOOLEAN'IMAGE( CODI.IN_GENERIC_INSTANTIATION ) & " )" ); end if;
+    if  CODI.DEBUG  then PUT( tab50 & "; sub program entry decl" ); end if;
     NEW_LINE;
 
     if  not (SOURCE_NAME.TY in CLASS_SUBPROG_NAME)  then
@@ -2422,452 +2719,41 @@ is
       if  CODI.IN_SPEC_UNIT
       then DB( CD_COMPILED, SOURCE_NAME, TRUE );
       else
-        if  not IN_GENERIC_INSTANTIATION  and then  DB( CD_COMPILED, SOURCE_NAME )  then
+        if  DB( CD_COMPILED, SOURCE_NAME )  then
 	return;
         end if;
       end if;
     end if;
 
-    if  IS_AN_INSTANTIATION  then	         -- ce decl EST une instanciation (a8)
-      CODI.IN_GENERIC_INSTANTIATION := TRUE;
-      CODI.CLEAR_GENERIC_ACTUAL_TYPES;									-- F-4a : table de l'instanciation courante
-
-      CODI.INSTANTIATION_MODEL_NAME := D( AS_NAME, D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ) );
-      while  CODI.INSTANTIATION_MODEL_NAME.TY = DN_SELECTED  loop	-- cas TEXT_IO.xxx
-        CODI.INSTANTIATION_MODEL_NAME := D( AS_DESIGNATOR, CODI.INSTANTIATION_MODEL_NAME );
-      end loop;
+    if  IS_AN_INSTANTIATION  then									--| lot 70 : plus de modele partage
+      if  D( XD_BODY, SOURCE_NAME ).TY = DN_SUBPROGRAM_BODY  then					--| corps copie par le frontal (lot 63)
+        CODE_INSTANCE_COPIEE( SUBPROG_ENTRY_DECL );
+      else
+        CODE_INSTANCE_INTRINSEQUE( SUBPROG_ENTRY_DECL );						--| UNCHECKED_CONVERSION, UNCHECKED_DEALLOCATION
+        CODI.NO_SUBP_PARAMS := SAVE_NO_SUB_PARAM;							--| CODE_HEADER de l'instance l'a pose
+        CODI.OUTPUT_CODE := SAVE_OUTPUT_CODE;
+      end if;
+      return;
     end if;
-    -- sinon : sous-programme d'une instance de package →
-    -- INSTANTIATION_MODEL_NAME reste celui posé par CODE_PACKAGE_DECL (le modèle du package)
 
     INC_LEVEL;
     declare
-      HEADER	: TREE;
       LBL		: LABEL_TYPE	:= NEW_LABEL;
     begin
-
       if  CODI.IN_SPEC_UNIT  or else  not DB( CD_COMPILED, SOURCE_NAME )
       then  DI( CD_LABEL, SOURCE_NAME, INTEGER( LBL ) );
       end if;
-
       DI( CD_LEVEL, SOURCE_NAME, INTEGER( CODI.CUR_LEVEL ) );
       DB( CD_COMPILED, SOURCE_NAME, TRUE );
 
-      if  not CODI.IN_GENERIC_INSTANTIATION  then CODI.OUTPUT_CODE := FALSE; end if;				-- ne pas coder les parametres (le body fera ca)
-
-      if  CODI.IN_GENERIC_INSTANTIATION  then
-        HEADER := D( SM_SPEC, SOURCE_NAME );
-				-------------------------------
-				INSTANTIATION_SUBPROG_GENERIQUE:
-        declare
-	SOURCE_NAME	: TREE		:= D( AS_SOURCE_NAME, SUBPROG_ENTRY_DECL );
-	SUB_NAME		:constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, SOURCE_NAME ) ) );
-	LBL		: LABEL_TYPE	:= LABEL_TYPE( DI( CD_LABEL, SOURCE_NAME ) );
-	LABELED_SUB_STR	:constant STRING	:= SUB_NAME & '_' & LABEL_STR( LBL );
-
-        begin
-	PUT_LINE( "if defined " & LABELED_SUB_STR & '_' );
-
-	if  IS_AN_INSTANTIATION  then
-	  CODE_GENERIC_ACTUALS( D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ), LABELED_SUB_STR, CODI.CUR_LEVEL-1 );
-	end if;
-
-	PUT( "PRO" & tab & LABELED_SUB_STR );
-	if  CODI.DEBUG  then PUT( tab50 & ";---------- PRO " & SUB_NAME ); end if;
-	NEW_LINE;
-	if  CODI.GENERATE_BINARY_MAP  then
-	  PUT_LINE( " hexa_show '" & SUB_NAME & '_' & LABEL_STR( LBL ) & " ', $" );
-	end if;
-
-	CODE_HEADER( HEADER );
-
-	PUT_LINE( "ELB" & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );
-	PUT_LINE( "begin:" );
-
-	declare
-	  MODEL_DEFN		: TREE		:= D( SM_DEFN, CODI.INSTANTIATION_MODEL_NAME );
-	  MODEL_SPEC		: TREE		:= D( SM_SPEC, MODEL_DEFN );
-	  IS_UNCHECKED_CONVERSION	: constant BOOLEAN
-					:= MODEL_DEFN.TY = DN_GENERIC_ID
-			   and then  PRINT_NAME( D( LX_SYMREP, MODEL_DEFN ) ) = "UNCHECKED_CONVERSION";
-	begin
-
-	  if  not IS_UNCHECKED_CONVERSION  then								-- protocole d'appel du modele : slot resultat + GFP + arguments
-	    if  SOURCE_NAME.TY = DN_FUNCTION_ID  or  SOURCE_NAME.TY = DN_OPERATOR_ID  then
-	      declare
-	        WRAP_RESULT_TYPE	: TREE		:= D( SM_TYPE_SPEC, D( SM_DEFN, D( AS_NAME, HEADER ) ) );
-	      begin
-	        if  WRAP_RESULT_TYPE.TY = DN_ARRAY  then							--| C7 (oracle INSTF1) : resultat NON CONTRAINT --
-	          PUT( tab & "LA " & tab & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );		--| RELAYER le slot recu au modele : son CODE_RETURN
-	          if  CODI.DEBUG  then PUT( tab50 & "; lieu result = relais du slot recu (doublet)" ); end if;	--| ecrit data_ptr+descripteur CHEZ l'appelant
-	          NEW_LINE;
-	        else
-	          PUT( tab & "LI" & tab & '0' );							-- lieu result
-	          if  CODI.DEBUG  then PUT( tab50 & "; lieu result" ); end if;
-	          NEW_LINE;
-	        end if;
-	      end;
-	    end if;
-
-	    PUT_LINE(	tab & "LVA" & tab & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL - 1 ) & ", GFP_disp" );
-	  end if;
-
-	declare
-	  PRM_SECTIONS_S	: SEQ_TYPE	:= LIST( D( AS_PARAM_S, D( SM_SPEC, SOURCE_NAME ) ) );
-
-			----------------------------
-	  procedure	INVERSE_RECURSE_PRM_SECTIONS  ( REMAIN_SECTIONS :in out SEQ_TYPE )
-	  is		----------------------------
-
-	    PRM_SECTION		: TREE;
-	  begin
-	    if  IS_EMPTY( REMAIN_SECTIONS )  then return; end if;
-	    POP( REMAIN_SECTIONS, PRM_SECTION );
-	    INVERSE_RECURSE_PRM_SECTIONS( REMAIN_SECTIONS );
-
-	    declare
-	      NAME_S	: SEQ_TYPE	:= LIST( D( AS_SOURCE_NAME_S, PRM_SECTION ) );
-
-			---------------------
-	      procedure	INVERSE_RECURSE_NAMES	( NAMES :in out SEQ_TYPE )
-	      is		---------------------
-	        NAME	: TREE;
-
-	      begin
-	        if  IS_EMPTY( NAMES )  then return; end if;
-	        POP( NAMES, NAME );
-	        INVERSE_RECURSE_NAMES( NAMES );
-
-	        if  (NAME.TY = DN_IN_ID) and (D( SM_OBJ_TYPE, NAME ).TY in CLASS_SCALAR)  then
-		-- in scalaire : passer par copie (valeur)
-		PUT_LINE( tab & 'L' & OPER_SIZ_CHAR( D( SM_OBJ_TYPE, NAME ) ) & tab & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL )
-			& ", -" & PRINT_NAME( D( LX_SYMREP, NAME ) ) & "_ofs" );
-
-	        else
-		-- in composite (record, array) ou out / in_out : propager l'adresse
-		PUT_LINE( tab & "LA " & tab & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL )
-			& ", -" & PRINT_NAME( D( LX_SYMREP, NAME ) ) & "_ofs" );
-	        end if;
-	      end INVERSE_RECURSE_NAMES;
-		---------------------
-
-	    begin
-	      INVERSE_RECURSE_NAMES( NAME_S );
-	    end;
-
-	  end	INVERSE_RECURSE_PRM_SECTIONS;
-		----------------------------
-
-	begin
-	  if  not IS_UNCHECKED_CONVERSION  then
-	    INVERSE_RECURSE_PRM_SECTIONS( PRM_SECTIONS_S );
-	  end if;
-	end;
-
-	  if  MODEL_DEFN.TY = DN_GENERIC_ID
-	      and then  PRINT_NAME( D( LX_SYMREP, MODEL_DEFN ) ) = "UNCHECKED_CONVERSION"
-	  then
-
-	    declare
-			----------------------------------
-	      procedure	CODE_UNCHECKED_CONVERSION_INSTANCE	( SUBPROG_ENTRY_DECL :TREE; SOURCE_NAME :TREE )
-	      is
-	  UNIT_KIND : TREE := D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL );
-
-	  ACTUALS	  : SEQ_TYPE := LIST( D( AS_GENERAL_ASSOC_S, UNIT_KIND ) );
-	  SRC_ACT	  : TREE;
-	  DST_ACT	  : TREE;
-
-	  SRC_DEFN  : TREE;
-	  DST_DEFN  : TREE;
-
-	  SRC_TYPE  : TREE;
-	  DST_TYPE  : TREE;
-
-	  function ACTUAL_EXP ( A : TREE ) return TREE is
-	  begin
-	    if A.TY = DN_ASSOC then
-	      return D( AS_EXP, A );
-	    else
-	      return A;
-	    end if;
-	  end ACTUAL_EXP;
-
-			--------------------
-	  procedure	EMIT_TYPE_SIZE_BYTES	( T : TREE )
-	  is		--------------------
-	    TT : TREE := CODI.FULL_TYPE_VIEW( T );
-	  begin
-	    if TT.TY = DN_RECORD then
-	      declare
-	        TN : TREE := D( XD_SOURCE_NAME, TT );
-	        TS : constant STRING := '_' & PRINT_NAME( D( LX_SYMREP, TN ) );
-	      begin
-	        PUT( tab & "LI" & tab );
-	        REGIONS_PATH( TN );
-	        PUT_LINE( TS & ".size" );
-	      end;
-
-	    elsif TT.TY = DN_CONSTRAINED_ARRAY or else TT.TY = DN_ARRAY then
-	      declare
-	        TN : TREE := D( XD_SOURCE_NAME, TT );
-	        TS : constant STRING := '_' & PRINT_NAME( D( LX_SYMREP, TN ) );
-	      begin
-	        PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, TT ) ) & ", " );
-	        REGIONS_PATH( TN );
-	        PUT_LINE( TS & ".SIZ__" );
-
-	        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
-	        PUT_LINE( tab & "DIV" );
-	      end;
-
-	    elsif TT.TY in CLASS_SCALAR or else CODI.EST_ACCES( TT ) then
-	      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.TYPE_SIZE( TT ) ) );
-
-	    else
-	      PUT_LINE( "; UNCHECKED_CONVERSION : taille cible non geree "
-		    & NODE_NAME'IMAGE( TT.TY ) );
-	      raise PROGRAM_ERROR;
-	    end if;
-
-	  end	EMIT_TYPE_SIZE_BYTES;
-		--------------------
-
-
-	function IS_COMPOSITE ( T : TREE ) return BOOLEAN is
-	  TT : TREE := CODI.FULL_TYPE_VIEW( T );
-	begin
-	  return TT.TY = DN_RECORD
-	      or else TT.TY = DN_CONSTRAINED_RECORD
-	      or else TT.TY = DN_ARRAY
-	      or else TT.TY = DN_CONSTRAINED_ARRAY;
-	end IS_COMPOSITE;
-
-	begin
-	  POP( ACTUALS, SRC_ACT );
-	  POP( ACTUALS, DST_ACT );
-
-	  SRC_ACT := ACTUAL_EXP( SRC_ACT );
-	  DST_ACT := ACTUAL_EXP( DST_ACT );
-
-	  SRC_DEFN := D( SM_DEFN, SRC_ACT );
-	  DST_DEFN := D( SM_DEFN, DST_ACT );
-
-	  SRC_TYPE := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, SRC_DEFN ) );
-	  DST_TYPE := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, DST_DEFN ) );
-
-  -- Version minimale robuste pour composite -> composite.
-	  if  (SRC_TYPE.TY = DN_ARRAY or else SRC_TYPE.TY = DN_CONSTRAINED_ARRAY
-	       or else SRC_TYPE.TY = DN_RECORD)
-	  and (DST_TYPE.TY = DN_ARRAY or else DST_TYPE.TY = DN_CONSTRAINED_ARRAY
-	       or else DST_TYPE.TY = DN_RECORD)
-	  then
-	    -- @DST = result__ofs.data_ptr
-	    PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );
-	    PUT_LINE( tab & "LA" );
-
-    -- LEN = taille du type cible en octets
-	    EMIT_TYPE_SIZE_BYTES( DST_TYPE );
-
-    -- @SRC = S.data_ptr
-	    PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -S_ofs" );
-	    PUT_LINE( tab & "LA" );
-
-	    PUT_LINE( tab & "BLKMOV" );
-
-	elsif  IS_COMPOSITE( SRC_TYPE )
-	and then (DST_TYPE.TY in CLASS_SCALAR or else CODI.EST_ACCES( DST_TYPE ))
-	then
-  -- Source composite passée par adresse de doublet.
-  -- result__ofs est un résultat scalaire.
-	  PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -S_ofs" );
-	  PUT_LINE( tab & "LA" );
-  -- Lire les octets bruts avec la taille du type cible.
-	  PUT_LINE( tab & OPER_LOAD_STR( DST_TYPE ) );
-  -- Stocker dans le slot résultat.
-	  PUT_LINE( tab & "S" & OPER_SIZ_CHAR( DST_TYPE ) & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );
-
-	  else
-	    PUT_LINE( "; UNCHECKED_CONVERSION : cas non encore gere "
-		  & NODE_NAME'IMAGE( SRC_TYPE.TY ) & " -> " & NODE_NAME'IMAGE( DST_TYPE.TY ) );
-	    raise PROGRAM_ERROR;
-	  end if;
-	      end CODE_UNCHECKED_CONVERSION_INSTANCE;
-		----------------------------------
-
-	    begin
-	      CODE_UNCHECKED_CONVERSION_INSTANCE( SUBPROG_ENTRY_DECL => SUBPROG_ENTRY_DECL,
-					SOURCE_NAME        => SOURCE_NAME
-				);
-	    end;
-
-	  elsif  MODEL_DEFN.TY = DN_GENERIC_ID  and then  MODEL_SPEC.TY in CLASS_SUBP_ENTRY_HEADER  then
-				-----------------------
-				DIRECT_SUBPROG_INSTANCE:						-- procedure NP is new P (...);
-	    declare
-	      MODEL_BDY	: TREE		:= D( XD_BODY, MODEL_DEFN );
-	      MODEL_NAME	:constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, MODEL_DEFN ) ) );
-	      MODEL_LBL	: LABEL_TYPE	:= LABEL_TYPE( DI( CD_LABEL, D( AS_SOURCE_NAME, MODEL_BDY ) ) );
-
-	    begin
-	      PUT( tab & "CALL" & tab );
-	      REGIONS_PATH( MODEL_DEFN );
-	      PUT_LINE( " ," & MODEL_NAME & '_' & LABEL_STR( MODEL_LBL ) );
-
-	    end	DIRECT_SUBPROG_INSTANCE;
-		-----------------------
-	  else
-	    PUT( tab & "CALL" & tab );
-	    REGIONS_PATH( D( SM_DEFN, CODI.INSTANTIATION_MODEL_NAME ) );
-	    PUT( PRINT_NAME( D( LX_SYMREP, CODI.INSTANTIATION_MODEL_NAME ) ) & ". ," );
-			----------------------------------------
-			SUBPROG_IN_GENERIC_PACKAGE_INSTANTIATION:
-	    declare
-	      MODEL_DECL	: TREE;
-
-	    begin
-	      while  not( IS_EMPTY( CODI.GENERIC_MODEL_DECL_SEQ ) )  loop
-	        POP( CODI.GENERIC_MODEL_DECL_SEQ, MODEL_DECL );
-	        if  MODEL_DECL.TY = DN_SUBPROG_ENTRY_DECL  then
-		declare
-		  NAME	: TREE	:= D( AS_SOURCE_NAME, MODEL_DECL );
-		  LBL	: INTEGER := DI( CD_LABEL, NAME );
-		begin
-		  PUT_LINE( PRINT_NAME( D( LX_SYMREP, NAME ) ) & "_L" & IMAGE( LBL ) );
-		  exit;
-		end;
-	        end if;
-	      end loop;
-	    end	SUBPROG_IN_GENERIC_PACKAGE_INSTANTIATION;
-		----------------------------------------
-	  end if;
-	end;
-
-	if  SOURCE_NAME.TY = DN_FUNCTION_ID  or  SOURCE_NAME.TY = DN_OPERATOR_ID  then
-
-	  if  D( SM_UNIT_DESC, SOURCE_NAME ).TY /= DN_INSTANTIATION  then
-	    declare
-	      USED_OBJECT_ID	: TREE		:= D( AS_NAME, HEADER );
-	      RESULT_TYPE_ID	: TREE		:= D( SM_DEFN, USED_OBJECT_ID );
-	      RESULT_TYPE_SPEC	: TREE		:= D( SM_TYPE_SPEC, RESULT_TYPE_ID );
-	      RESULT_SIZE_CHAR	: CHARACTER;
-	    begin
-	      if  RESULT_TYPE_SPEC.TY = DN_ARRAY  then
-			--| INTENTIONNEL (C7, oracle INSTF1, 01/08) : resultat NON CONTRAINT.
-			--| Le prologue du wrapper RELAIE le slot recu ( La lvl,-result__ofs
-			--| au lieu de LI 0 ) ; le CODE_RETURN du modele ecrit data_ptr et
-			--| descripteur A TRAVERS ce slot, directement chez l'appelant, et
-			--| RTD prm_siz-8 le lui laisse. Rien a rapatrier ici -- symetrique
-			--| du rameau DN_INSTANTIATION ci-dessous (reclassement n 4).
-	        null;
-
-	      elsif  RESULT_TYPE_SPEC.TY  in  CLASS_UNCONSTRAINED  then
-	        CODI.TROU( "INSTANTIATION_SUBPROG_GENERIQUE : resultat non contraint NON tableau", RESULT_TYPE_SPEC );	--| discrimine C7 : record/access jamais observes (doctrine n 122)
-
-	      else
-	        RESULT_SIZE_CHAR := OPER_SIZ_CHAR( RESULT_TYPE_SPEC );
-	        if	RESULT_SIZE_CHAR /= 'v'  then
-		PUT( tab & 'S' & RESULT_SIZE_CHAR
-		& tab & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs"  );
-		if  CODI.DEBUG  then PUT( tab50	& "; retour resultat" ); end if;
-		NEW_LINE;
-
-	        else
-		CODI.TROU( "INSTANTIATION_SUBPROG_GENERIQUE : resultat par ref a faire", RESULT_TYPE_SPEC );	--| vague 5
-	        end if;
-	      end if;
-	    end;
-	  else
-			--| INTENTIONNEL (reclassement n 4, recensement idl.adb 28/07,
-			--| FINC TO_CHN_L187 a l'appui) : fonction d'INSTANCIATION.
-			--| Son corps est SYNTHETISE par l'expander (unchecked_conversion:
-			--| BLKMOV a travers le slot resultat -- La lvl,-result__ofs ; La ;
-			--| BLKMOV) ou PARTAGE (modele generique) : le resultat est
-			--| materialise PAR le corps via le protocole du slot, et
-			--| RTD prm_siz-8 le laisse a l'appelant.  L'epilogue-magasin ne
-			--| concerne que les corps compiles depuis l'Ada (CODE_RETURN).
-			--| Rien a rapatrier ici -- l'ex-"A VOIR" est elucide.
-			--| AMENDEMENT C7 (01/08, oracle INSTF1) : la moitie PARTAGE de ce
-			--| fossile ne tenait que si le prologue RELAIE le slot -- le LI 0
-			--| d'origine donnait un slot nul au modele (segfault a son
-			--| CODE_RETURN). Relais pose au prologue pour DN_ARRAY.
-			--| AMENDEMENT (lot 15, temoin GEN1) : pour un resultat SCALAIRE
-			--| ou d'ACCES d'un modele PARTAGE, le prologue pose LI 0 : le
-			--| modele ecrit dans CE slot, laisse au sommet par son RTD
-			--| prm_siz-8 -- il faut le rapatrier dans le result__ofs du
-			--| wrapper, sinon la fonction instanciee rend 0.  Modele SANS
-			--| parametre declare : son RTD est nu (NO_SUBP_PARAMS) et laisse
-			--| aussi GFP au sommet -- DROP d'abord.  On ne touche pas a cet
-			--| epilogue : CODE_RETURN d'un resultat TABLEAU ecrit a -8, soit
-			--| dans le slot GFP, et compte sur ce RTD nu (ENUMERATION_IO).
-	    declare
-	      MODELE		: TREE		:= D( SM_DEFN, CODI.INSTANTIATION_MODEL_NAME );
-	      RES_TYPE		: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, D( SM_DEFN, D( AS_NAME, HEADER ) ) ) );
-	    begin
-	      if  not ( MODELE.TY = DN_GENERIC_ID
-		    and then  PRINT_NAME( D( LX_SYMREP, MODELE ) ) = "UNCHECKED_CONVERSION" )
-	        and then  ( RES_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( RES_TYPE ) )
-	      then
-	        if  IS_EMPTY( LIST( D( AS_PARAM_S, D( SM_SPEC, SOURCE_NAME ) ) ) )  then		--| modele SANS parametre declare : son
-		PUT_LINE( tab & "DROP" );							--| RTD nu laisse GFP au-dessus du resultat
-	        end if;
-	        PUT( tab & 'S' & OPER_SIZ_CHAR( RES_TYPE ) & tab & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );
-	        if  CODI.DEBUG  then PUT( tab50 & "; retour resultat du modele partage" ); end if;
-	        NEW_LINE;
-	      end if;
-	    end;
-	  end if;
-	end if;
-
-	PUT_LINE( tab & CODI.EXIT_UNLINK_MNEMONIC( HEADER ) & tab & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );		--| chantier co-pile (n 163) : meme regle que ret_lbl
-
-	if  CODI.NO_SUBP_PARAMS  then
-	  PUT_LINE( tab & "RTD" );
-	else
-	  if  SOURCE_NAME.TY = DN_FUNCTION_ID  or  SOURCE_NAME.TY = DN_OPERATOR_ID  then			--| symetrie avec l'epilogue des corps reels (un operateur est une fonction)
-	    PUT_LINE( tab & "RTD" & tab & "prm_siz-8" );
-	  else
-	    PUT_LINE( tab & "RTD" & tab & "prm_siz" );
-	  end if;
-	end if;
-	PUT( "endPRO" );
-	if  CODI.DEBUG  then PUT( tab50 & ";---------- end PRO " & SUB_NAME); end if;
-	NEW_LINE;
-	PUT_LINE( "end if" );
-
-        end		INSTANTIATION_SUBPROG_GENERIQUE;
-			-------------------------------
-
-      else
-        HEADER := D( AS_HEADER, SUBPROG_ENTRY_DECL );
-
-				---------------------
-				SOUS_PROGRAMME_NORMAL:
-        begin
-        if  CODI.IN_GENERIC_INSTANTIATION  then
-	if  CODI.DEBUG  then PUT( tab50 & "; subprog in generic");  end if;
-	NEW_LINE;
-
-        else
-	declare
-	  SAVE_NO_SUB_PARAM : BOOLEAN		:= CODI.NO_SUBP_PARAMS;
-	begin
-	  CODI.OUTPUT_CODE := FALSE;						-- ne pas coder les parametres (le body fera ca)
-	  CODE_HEADER( HEADER );
-	  CODI.OUTPUT_CODE := TRUE;
-	  CODI.NO_SUBP_PARAMS := SAVE_NO_SUB_PARAM;
-	end;
-        end if;
-        end		SOUS_PROGRAMME_NORMAL;
-			---------------------
-      end if;
-
+      CODI.OUTPUT_CODE := FALSE;									-- ne pas coder les parametres (le corps le fera)
+      CODE_HEADER( D( AS_HEADER, SUBPROG_ENTRY_DECL ) );
+      CODI.OUTPUT_CODE := TRUE;
+      CODI.NO_SUBP_PARAMS := SAVE_NO_SUB_PARAM;
     end;
     DEC_LEVEL;
 
     CODI.NO_SUBP_PARAMS := SAVE_NO_SUB_PARAM;
-    CODI.IN_GENERIC_INSTANTIATION := SAVE_IN_GENERIC_INSTANTIATION;
-    CODI.INSTANTIATION_MODEL_NAME := SAVE_INSTANTIATION_MODEL_NAME;
     CODI.OUTPUT_CODE := SAVE_OUTPUT_CODE;
 
    end	  CODE_SUBPROG_ENTRY_DECL;
@@ -2883,11 +2769,32 @@ is
     PACK_NAME		:constant STRING		:= PRINT_NAME( D( LX_SYMREP, PACK_ID ) );
     UNIT_KIND		: TREE			:= D( AS_UNIT_KIND, PACKAGE_DECL );
     SAVE_NO_SUB_PARAM	: BOOLEAN			:= CODI.NO_SUBP_PARAMS;
-    SAVE_MODEL_SEQ		: SEQ_TYPE		:= CODI.GENERIC_MODEL_DECL_SEQ;
     CAS_NORMAL		: BOOLEAN			:= PACK_NAME /= "STANDARD" and PACK_NAME /= "_STANDRD";
-    SAVE_IN_GENERIC_INSTANTIATION	: BOOLEAN := CODI.IN_GENERIC_INSTANTIATION;
-    SAVE_INSTANTIATION_MODEL_NAME	: TREE	:= CODI.INSTANTIATION_MODEL_NAME;
     SAVE_OUTPUT_CODE		: BOOLEAN := CODI.OUTPUT_CODE;
+
+		---------------
+    function	INSTANCE_COPIEE	return BOOLEAN
+    is		---------------
+		--| Lot 65 : instance d'un generique LOCAL (frontal : copie de la specification ou un type
+		--| formel designe l'actuel, copie du corps), hors corps generique partage.  Lot 68 : aussi
+		--| d'une unite generique de bibliotheque (hors runtime), ou d'un generique dont le frontal a
+		--| copie le corps (analyse dans la compilation).  Lot 70 : plus de modele partage.
+      MODELE	: TREE;
+    begin
+      if  UNIT_KIND.TY /= DN_INSTANTIATION  then
+        return FALSE;
+      end if;
+      MODELE := D( AS_NAME, UNIT_KIND );
+      while  MODELE.TY = DN_SELECTED  loop
+        MODELE := D( AS_DESIGNATOR, MODELE );
+      end loop;
+      MODELE := D( SM_DEFN, MODELE );
+      return  MODELE.TY = DN_GENERIC_ID
+        and then  ( CODI.EST_GENERIQUE_LOCAL( MODELE )
+		or else  CODI.EST_GENERIQUE_DE_BIBLIOTHEQUE( MODELE )					--| lot 68 : .BDY copie, ou pas de corps
+		or else  D( XD_BODY, PACK_ID ).TY = DN_PACKAGE_BODY );					--| lot 68 : corps copie par le frontal
+    end	INSTANCE_COPIEE;
+	---------------
 
   begin
     if  UNIT_KIND.TY = DN_RENAMES_UNIT  then
@@ -2902,40 +2809,21 @@ is
     end if;
 
 
+    if  INSTANCE_COPIEE  then
+      CODE_CONTROLES_D_INSTANCIATION( UNIT_KIND, PACK_ID );
+    end if;
     if  CAS_NORMAL  then
       PUT_LINE( PACK_NAME & " = '" & PACK_NAME & "'" );
       PUT( "namespace " & PACK_NAME );
     end if;
-    if  UNIT_KIND.TY = DN_INSTANTIATION
-    then
-      if  CODI.DEBUG  then PUT( tab50 & ";---------- GENERIC PACKAGE INSTANTIATION" ); end if;
+    if  INSTANCE_COPIEE  then										--| lot 65 : paquetage ordinaire (LRM 12.3)
+      if  CODI.DEBUG  then PUT( tab50 & ";---------- instance copiee de paquetage generique" ); end if;
       NEW_LINE;
+      CODE_DECLARATIONS_D_INSTANCE( D( SM_DECL_S, UNIT_KIND ) );
+      CODE_PACKAGE_SPEC( D( SM_SPEC, PACK_ID ) );
 
-      CODI.IN_GENERIC_INSTANTIATION := TRUE;
-      CODI.CLEAR_GENERIC_ACTUAL_TYPES;									-- F-4a : table de l'instanciation courante
-
-      CODI.INSTANTIATION_MODEL_NAME := D( AS_NAME, UNIT_KIND );
-      while  CODI.INSTANTIATION_MODEL_NAME.TY = DN_SELECTED  loop
-        CODI.INSTANTIATION_MODEL_NAME := D( AS_DESIGNATOR, CODI.INSTANTIATION_MODEL_NAME );
-      end loop;
-
-      CODI.GENERIC_MODEL_DECL_SEQ := LIST( D( AS_DECL_S1, D( SM_SPEC, D( SM_DEFN, CODI.INSTANTIATION_MODEL_NAME ) ) ) );
-
-      PUT( "elab_spec:" );
-      if  CODI.DEBUG  then PUT_LINE( tab50 & ";    SPEC ELAB" ); end if;
-      NEW_LINE;
-
-      CODE_GENERIC_ACTUALS( UNIT_KIND );
-
-      CODE_PACKAGE_SPEC( D( SM_SPEC, D( AS_SOURCE_NAME, PACKAGE_DECL ) ) );
-
-      if  CODI.DEBUG  then
-        PUT( tab50 & ";---------- end generic package instantiation " & PACK_NAME );
-      end if;
-
-      NEW_LINE;
-      CODI.GENERIC_MODEL_DECL_SEQ := SAVE_MODEL_SEQ;
-      CODI.IN_GENERIC_INSTANTIATION := FALSE;
+    elsif  UNIT_KIND.TY = DN_INSTANTIATION  then
+      CODI.TROU( "CODE_PACKAGE_DECL : instance sans copie de la specification", UNIT_KIND );		--| lot 70 : plus de modele partage
 
     else
       if  CAS_NORMAL and CODI.DEBUG  then PUT( tab50 & ";---------- PACKAGE DECLARATION" ); end if;
@@ -2956,9 +2844,11 @@ is
     DB( CD_COMPILED, PACK_ID, TRUE );
     if  CODI.DEBUG  then  NEW_LINE; end if;
 
+    if  INSTANCE_COPIEE  and then  D( XD_BODY, PACK_ID ).TY = DN_PACKAGE_BODY  then			--| lot 65 : corps de l'instance elabore
+      STRUCTURES.CODE_PACKAGE_BODY( D( XD_BODY, PACK_ID ) );						--| aussitot apres sa specification (12.3)
+    end if;
+
     CODI.NO_SUBP_PARAMS := SAVE_NO_SUB_PARAM;
-    CODI.IN_GENERIC_INSTANTIATION := SAVE_IN_GENERIC_INSTANTIATION;
-    CODI.INSTANTIATION_MODEL_NAME := SAVE_INSTANTIATION_MODEL_NAME;
     CODI.OUTPUT_CODE := SAVE_OUTPUT_CODE;
 
   end	  CODE_PACKAGE_DECL;
