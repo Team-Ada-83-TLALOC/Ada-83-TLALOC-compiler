@@ -12,6 +12,9 @@ is					-----
 
   INT_LABEL	: LABEL_TYPE	:= 1;
   FS		: FILE_TYPE;
+  FA		: FILE_TYPE;										--| lot 73 : fichier annexe (OUVRIR_ANNEXE)
+  NOM_UNITE	: STRING( 1 .. 512 );									--| lot 73 : nom du FINC sans .FINC
+  NOM_UNITE_LEN	: NATURAL		:= 0;
   MAX_CORPS_NOTES	: constant	:= 256;									--| lot 65 : cf. NOTER_CORPS_GENERIQUE
   CORPS_GENERIQUES_NOTES	: array( 1 .. MAX_CORPS_NOTES ) of TREE;
   NB_CORPS_NOTES		: NATURAL	:= 0;
@@ -77,6 +80,8 @@ is					-----
 
   begin
     CREATE ( FS, OUT_FILE, FILE_NAME( FILE_NAME'FIRST .. FILE_NAME'LAST-4 ) & ".FINC" );				-- FASM INCLUDE
+    NOM_UNITE_LEN := FILE_NAME'LENGTH - 4;
+    NOM_UNITE( 1 .. NOM_UNITE_LEN ) := FILE_NAME( FILE_NAME'FIRST .. FILE_NAME'LAST-4 );
     SET_OUTPUT ( FS );										-- CODAGE SUR SORTIE STANDARD
     INT_LABEL := 1;
 
@@ -101,6 +106,28 @@ is					-----
 
   end	CLOSE_OUTPUT_FILE;
 	-----------------
+
+
+			--^^^^^^^^^^^^^--
+  procedure		  OUVRIR_ANNEXE		( SUFFIXE :STRING )
+  is			-----------------
+		--| Lot 73 : fichier annexe de l'unite en cours, <unite><SUFFIXE>, a cote de son
+		--| FINC ; la sortie y est dirigee jusqu'a FERMER_ANNEXE.
+  begin
+    CREATE( FA, OUT_FILE, NOM_UNITE( 1 .. NOM_UNITE_LEN ) & SUFFIXE );
+    SET_OUTPUT( FA );
+  end	OUVRIR_ANNEXE;
+	-------------
+
+
+			--^^^^^^^^^^^^^--
+  procedure		  FERMER_ANNEXE
+  is			-----------------
+  begin
+    SET_OUTPUT( FS );
+    CLOSE( FA );
+  end	FERMER_ANNEXE;
+	-------------
 
 
   package INT_IO	is new INTEGER_IO ( INTEGER ); use INT_IO;
@@ -355,6 +382,21 @@ is					-----
     return FULL_TYPE_VIEW( D( SM_DESIG_TYPE, A ) );
   end	TABLEAU_DESIGNE;
 	---------------
+
+
+		--^^^^^^^^^^^^--
+  function	  EST_INDIRECT		( DEFN : TREE )	return BOOLEAN
+  is		--------------
+		--| Lot 72 (LRM 8.5, 13.5) : objet designe par une CELLULE-ADRESSE --
+		--| son _disp porte l'adresse de la donnee, lue par LIx, ecrite par
+		--| SIx.  Renommant d'objet, ou objet a clause d'adresse (SM_ADDRESS,
+		--| ecrit dans la bibliotheque : vrai aussi depuis une autre unite).
+		--| Pour un composite, le _disp est de toute facon le data_ptr.
+  begin
+    return  DEFN.TY in CLASS_VC_NAME
+	and then  ( DB( SM_RENAMES_OBJ, DEFN )  or else  D( SM_ADDRESS, DEFN ) /= TREE_VOID );
+  end	EST_INDIRECT;
+	------------
 
 
 			--^^^^^^^^^^^^^^^^^^^^--
@@ -760,7 +802,7 @@ is					-----
       begin
         OBJ_TYPE := FULL_TYPE_VIEW( OBJ_TYPE );								--| vue pleine (prive derive hors paquetage : SM_DERIVED)
 
-        if DEFN.TY in CLASS_VC_NAME  and then  DB( SM_RENAMES_OBJ, DEFN )  then
+        if  EST_INDIRECT( DEFN )  then								--| lot 72 : renommant ou clause d'adresse
 				---------------
 				MANAGE_RENAMING:
 	declare
@@ -842,6 +884,11 @@ is					-----
     if  DEST_DEFN.TY = DN_OUT_ID  or  DEST_DEFN.TY = DN_IN_OUT_ID  then
       PUT_LINE( tab & "SI" & SIZ_CHAR & ' ' & INTEGER'IMAGE( STORE_LEVEL )
 	& ',' & tab & '-' & DEST_DEFN_STR & "_ofs" );
+
+    elsif  EST_INDIRECT( DEST_DEFN )  then								--| lot 72 : la cellule porte l'ADRESSE
+      PUT( tab & "SI" & SIZ_CHAR & ' ' & INTEGER'IMAGE( STORE_LEVEL ) & ',' & tab );		--| de la donnee (clause d'adresse,
+      REGIONS_PATH( DEST_DEFN );										--| renommant) : ecriture a travers
+      PUT_LINE( DEST_DEFN_STR & "_disp, 0" );
 
     else
       PUT( tab & "S" & SIZ_CHAR & ' ' & INTEGER'IMAGE( STORE_LEVEL ) & ',' & tab );

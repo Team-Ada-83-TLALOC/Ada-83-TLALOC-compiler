@@ -16,6 +16,7 @@ is
   use CODI;
 
   procedure CODE_TRANS_WITH_INCLUDES ( COMPILATION_UNIT :TREE );
+  procedure INCLURE_ANNEXES_DES_SOUCHES ( UNIT_BODY :TREE );							--| lot 73
 
 			--^^^^^^^^^^^^^^^^^^^^^--
   procedure		  CODE_COMPILATION_UNIT	( COMPILATION_UNIT :TREE )
@@ -27,10 +28,20 @@ is
     CODI.ENCLOSING_BODY := TREE_VOID;
     THE_COMPILATION_UNIT := COMPILATION_UNIT;
 
-    CODE_WITH_CONTEXT( D( AS_CONTEXT_ELEM_S, COMPILATION_UNIT ),
-			EMIT_INCLUDES => UNIT_ALL_DECL.TY /= DN_SUBUNIT );
-    if  UNIT_ALL_DECL.TY /= DN_SUBUNIT  then
+    if  UNIT_ALL_DECL.TY = DN_SUBUNIT  then
+			--| Lot 73 : le FINC d'une sous-unite est inclus DANS le corps de son parent
+			--| (namespace imbrique) : les inclusions de ses with n'y ont pas leur place.
+			--| Elles vont dans l'annexe <unite>.WFINC, que l'unite parente inclut a son
+			--| niveau bibliotheque (INCLURE_ANNEXES_DES_SOUCHES), avec celles des souches
+			--| de la sous-unite elle-meme.
+      CODI.OUVRIR_ANNEXE( ".WFINC" );
+      CODE_WITH_CONTEXT( D( AS_CONTEXT_ELEM_S, COMPILATION_UNIT ), EMIT_INCLUDES => TRUE );
+      INCLURE_ANNEXES_DES_SOUCHES( D( AS_SUBUNIT_BODY, UNIT_ALL_DECL ) );
+      CODI.FERMER_ANNEXE;
+    else
+      CODE_WITH_CONTEXT( D( AS_CONTEXT_ELEM_S, COMPILATION_UNIT ), EMIT_INCLUDES => TRUE );
       CODE_TRANS_WITH_INCLUDES( COMPILATION_UNIT );
+      INCLURE_ANNEXES_DES_SOUCHES( UNIT_ALL_DECL );
     end if;
 
     case  UNIT_ALL_DECL.TY  is
@@ -118,13 +129,14 @@ is
     is
     begin
       if  EMIT_INCLUDES
-        and then  D( SM_FIRST, D( AS_SOURCE_NAME, D( AS_ALL_DECL, THE_COMPILATION_UNIT ) ) ) /= DEFN	--| lot 68 : corps qui withe sa
+        and then  ( D( AS_ALL_DECL, THE_COMPILATION_UNIT ).TY = DN_SUBUNIT					--| lot 73 : annexe d'une sous-unite
+	        or else  D( SM_FIRST, D( AS_SOURCE_NAME, D( AS_ALL_DECL, THE_COMPILATION_UNIT ) ) ) /= DEFN )	--| lot 68 : corps qui withe sa
       then											--| propre specification (ca1106a)
         declare
 	UNIT_NAME :constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );
         begin
 	PUT_LINE( "if ~ definite " & PRINT_NAME( D( LX_SYMREP, DEFN ) ) );
-	PUT_LINE( "include '" & UNIT_NAME & ".FINC'" );
+	PUT_LINE( "include '" & NOM_DE_FICHIER( UNIT_NAME ) & ".FINC'" );					--| lot 76 : nom de fichier reduit
 	if  CODI.GENERATE_BINARY_MAP  then
 	  PUT_LINE( "display 'including withed unit " & UNIT_NAME & ".FINC'" & ", 10"  );
 	end if;
@@ -178,6 +190,47 @@ is
 	-----------------
 
 
+			---------------------------
+  procedure		INCLURE_ANNEXES_DES_SOUCHES	( UNIT_BODY :TREE )
+  is			---------------------------
+		--| Lot 73 (LRM 10.2) : pour chaque souche ( is separate ) de la partie declarative
+		--| de l'unite, inclure l'annexe <unite>-<souche>.WFINC ecrite a la compilation de
+		--| la sous-unite : ses with sont inclus au niveau bibliotheque, AVANT
+		--| l'elaboration de l'unite (un corps de paquetage separe s'elabore avec elle).
+    BODY_PART	: TREE;
+    ITEM_SEQ	: SEQ_TYPE;
+    ITEM		: TREE;
+    UNIT_FILE_NAME	:constant STRING	:= PRINT_NAME( D( XD_LIB_NAME, THE_COMPILATION_UNIT ) );
+    PREFIXE		:constant STRING	:= UNIT_FILE_NAME( UNIT_FILE_NAME'FIRST .. UNIT_FILE_NAME'LAST-4 );
+  begin
+    if  UNIT_BODY.TY /= DN_SUBPROGRAM_BODY  and then  UNIT_BODY.TY /= DN_PACKAGE_BODY  then
+      return;
+    end if;
+    BODY_PART := D( AS_BODY, UNIT_BODY );
+    if  BODY_PART.TY /= DN_BLOCK_BODY  then
+      return;
+    end if;
+    ITEM_SEQ := LIST( D( AS_ITEM_S, BODY_PART ) );
+    while  not IS_EMPTY( ITEM_SEQ )  loop
+      POP( ITEM_SEQ, ITEM );
+      if  ( ITEM.TY = DN_SUBPROGRAM_BODY  or else  ITEM.TY = DN_PACKAGE_BODY )
+        and then  D( AS_BODY, ITEM ).TY = DN_STUB
+      then
+        declare
+	NOM	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_SOURCE_NAME, ITEM ) ) );
+        begin
+	if  ITEM.TY = DN_SUBPROGRAM_BODY  then
+	  PUT_LINE( "include '" & NOM_DE_FICHIER( PREFIXE & '-' & LETTERED_SUBNAME( NOM ) ) & ".WFINC'" );	--| lot 76
+	else
+	  PUT_LINE( "include '" & NOM_DE_FICHIER( PREFIXE & '-' & NOM ) & ".WFINC'" );
+	end if;
+        end;
+      end if;
+    end loop;
+  end	INCLURE_ANNEXES_DES_SOUCHES;
+	---------------------------
+
+
 			------------------------
   procedure		CODE_TRANS_WITH_INCLUDES	( COMPILATION_UNIT :TREE )
   is			------------------------
@@ -216,7 +269,7 @@ is
 	  and then  TW_UNIT /= OWN_SPEC
         then
 	  PUT_LINE( "if ~ definite " & UNIT_NAME );
-	  PUT_LINE( "include '" & UNIT_NAME & ".FINC'" );
+	  PUT_LINE( "include '" & NOM_DE_FICHIER( UNIT_NAME ) & ".FINC'" );				--| lot 76 : nom de fichier reduit
 	  if  CODI.GENERATE_BINARY_MAP  then
 	    PUT_LINE( "display 'including trans withed unit " & UNIT_NAME & ".FINC'" & ", 10" );
 	  end if;
@@ -294,8 +347,8 @@ is
     if  SUB_BODY.TY = DN_STUB  then
       declare
         UNIT_FILE_NAME	:constant STRING	:= PRINT_NAME( D( XD_LIB_NAME, THE_COMPILATION_UNIT ) );
-        FULL_NAME		:constant STRING	:= UNIT_FILE_NAME( UNIT_FILE_NAME'FIRST .. UNIT_FILE_NAME'LAST-4 )
-						& '-' & SUB_NAME & ".FINC";
+        FULL_NAME		:constant STRING	:= NOM_DE_FICHIER( UNIT_FILE_NAME( UNIT_FILE_NAME'FIRST .. UNIT_FILE_NAME'LAST-4 )
+						& '-' & SUB_NAME ) & ".FINC";					--| lot 76
       begin
         PUT_LINE( "include '" & FULL_NAME & ''' );
         if  CODI.GENERATE_BINARY_MAP  then
@@ -379,8 +432,8 @@ is
     if  PACK_BODY.TY = DN_STUB  then
       declare
 	UNIT_FILE_NAME	:constant STRING	:= PRINT_NAME( D( XD_LIB_NAME, THE_COMPILATION_UNIT ) );
-	FULL_UNIT_NAME	:constant STRING	:= UNIT_FILE_NAME( UNIT_FILE_NAME'FIRST .. UNIT_FILE_NAME'LAST-4 )
-						& '-' & PACK_NAME & ".FINC";
+	FULL_UNIT_NAME	:constant STRING	:= NOM_DE_FICHIER( UNIT_FILE_NAME( UNIT_FILE_NAME'FIRST .. UNIT_FILE_NAME'LAST-4 )
+						& '-' & PACK_NAME ) & ".FINC";					--| lot 76
       begin
 	PUT_LINE( "include '" & FULL_UNIT_NAME & ''' );
 	if  CODI.GENERATE_BINARY_MAP  then

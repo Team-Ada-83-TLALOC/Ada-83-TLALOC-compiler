@@ -139,31 +139,31 @@ end namespace
 
  hexa_show 'var elab EPOCH_DIFF_S ', $
 VAR EPOCH_DIFF_S_disp, Q
-	LI	002208988800
+	LI	2208988800
 	SQ  0,	STANDARD.CALENDAR.EPOCH_DIFF_S_disp
 
  hexa_show ' disp ', EPOCH_DIFF_S_disp
  hexa_show 'var elab SCALE ', $
 VAR SCALE_disp, Q
-	LI	000536870912
+	LI	536870912
 	SQ  0,	STANDARD.CALENDAR.SCALE_disp
 
  hexa_show ' disp ', SCALE_disp
  hexa_show 'var elab DAYS_1900 ', $
 VAR DAYS_1900_disp, Q
-	LI	00693901
+	LI	693901
 	SQ  0,	STANDARD.CALENDAR.DAYS_1900_disp
 
  hexa_show ' disp ', DAYS_1900_disp
  hexa_show 'var elab SECONDS_PER_DAY ', $
 VAR SECONDS_PER_DAY_disp, Q
-	LI	00086400
+	LI	86400
 	SQ  0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
 
  hexa_show ' disp ', SECONDS_PER_DAY_disp
  hexa_show 'var elab NS_PER_SEC ', $
 VAR NS_PER_SEC_disp, Q
-	LI	001000000000
+	LI	1000000000
 	SQ  0,	STANDARD.CALENDAR.NS_PER_SEC_disp
 
  hexa_show ' disp ', NS_PER_SEC_disp
@@ -297,7 +297,7 @@ L7:
 	ADD
 	SQ  1,	DOE_disp
 	LQ 1,	ERA_disp
-	LI	00146097
+	LI	146097
 	MUL
 	LQ 1,	DOE_disp
 	ADD
@@ -368,12 +368,12 @@ begin:
 	BRA	L12
 L13:
 	LQ  1,	-DAYS_ofs
-	LI	00146096
+	LI	146096
 	SUB
 	SQ  1,	TMP_disp
 L12:
 	LQ 1,	TMP_disp
-	LI	00146097
+	LI	146097
 	DUP
 	LI	0
 	CEQ
@@ -382,7 +382,7 @@ L12:
 	SQ  1,	ERA_disp
 	LQ  1,	-DAYS_ofs
 	LQ 1,	ERA_disp
-	LI	00146097
+	LI	146097
 	MUL
 	SUB
 	SQ  1,	DOE_disp
@@ -396,7 +396,7 @@ L12:
 	DIV
 	SUB
 	LQ 1,	DOE_disp
-	LI	00036524
+	LI	36524
 	DUP
 	LI	0
 	CEQ
@@ -404,7 +404,7 @@ L12:
 	DIV
 	ADD
 	LQ 1,	DOE_disp
-	LI	00146096
+	LI	146096
 	DUP
 	LI	0
 	CEQ

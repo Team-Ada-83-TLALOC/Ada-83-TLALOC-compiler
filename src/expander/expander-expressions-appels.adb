@@ -563,6 +563,54 @@ is
 	if  PRM1_TYPE = TREE_VOID  or else  PRM1_TYPE.TY = DN_VOID  then					-- litteral/agregat : regarder l'autre operande
 	  PRM1_TYPE := D( SM_EXP_TYPE, PRM_2 );
 	end if;
+	if  ( PRM1_TYPE = TREE_VOID  or else  PRM1_TYPE.TY = DN_VOID )
+	  and then  PRM_1.TY = DN_STRING_LITERAL  and then  PRM_2.TY = DN_STRING_LITERAL
+	then
+			--| Lot 73 : deux litteraux chaine ( "ABC" = "ABC", ce2203a ) -- le
+			--| frontal ne leur donne pas de type ; la comparaison, sur des valeurs
+			--| connues, est faite a la compilation (ordre des positions des
+			--| caracteres, LRM 4.5.2).  Avant : comparaison de deux ADRESSES.
+	  declare
+		----------
+	    function	TEXTE	( LIT :TREE )	return STRING
+	    is		----------
+	      CHN	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, LIT ) );
+	      RES	: STRING( 1 .. CHN'LENGTH );
+	      N	: NATURAL		:= 0;
+	      K	: POSITIVE	:= CHN'FIRST + 1;
+	    begin
+	      while  K <= CHN'LAST - 1  loop
+	        N := N + 1;
+	        RES( N ) := CHN( K );
+	        if  CHN( K ) = '"'  then  K := K + 1;  end if;					--| guillemet double
+	        K := K + 1;
+	      end loop;
+	      return  RES( 1 .. N );
+	    end	TEXTE;
+		-----
+	  begin
+	   declare
+	    G		:constant STRING	:= TEXTE( PRM_1 );
+	    DR		:constant STRING	:= TEXTE( PRM_2 );
+	    VRAI		: BOOLEAN;
+	   begin
+	    if     OP_STR = """="""   then  VRAI := G = DR;
+	    elsif  OP_STR = """/="""  then  VRAI := G /= DR;
+	    elsif  OP_STR = """<"""   then  VRAI := G < DR;
+	    elsif  OP_STR = """<="""  then  VRAI := G <= DR;
+	    elsif  OP_STR = """>"""   then  VRAI := G > DR;
+	    elsif  OP_STR = """>="""  then  VRAI := G >= DR;
+	    else
+	      TROU( "COMPOSITE_OPERATORS : operateur sur deux litteraux chaine", PRM_1 );
+	      VRAI := FALSE;
+	    end if;
+	    if  VRAI  then  PUT_LINE( tab & "LI" & tab & "1" );
+	    else  PUT_LINE( tab & "LI" & tab & "0" );
+	    end if;
+	   end;
+	  end;
+	  return;
+	end if;
 ----
 	if  PRM1_TYPE /= TREE_VOID
 	  and then ( PRM1_TYPE.TY = DN_PRIVATE  or else  PRM1_TYPE.TY = DN_L_PRIVATE

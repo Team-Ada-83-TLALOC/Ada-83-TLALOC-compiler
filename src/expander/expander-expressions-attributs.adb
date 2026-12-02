@@ -632,9 +632,29 @@ is
     procedure	CODE_SCALAR_SUBTYPE_FIRST_LAST	( SUBTYPE_ID :TREE; TYPE_SPEC  :TREE; IS_LAST :BOOLEAN )
     is		------------------------------
       SUBTYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, SUBTYPE_ID ) );
-      TYPE_LVL	: INTEGER		:= DI( CD_LEVEL, TYPE_SPEC );
+      NIV		: TREE		:= D( CD_LEVEL, TYPE_SPEC );
+      TYPE_LVL	: INTEGER;
 
     begin
+      if  not ( ( NIV.PT = HI  and then  NIV.NOTY = DN_NUM_VAL )					--| lot 73 : type sans patron (base d'un
+	      or else  ( NIV.PT = P  and then  NIV.TY = DN_NUM_VAL ) )				--| predefini : DURATION'BASE, FLOAT'BASE) --
+        and then  D( SM_RANGE, TYPE_SPEC ) /= TREE_VOID						--| bornes statiques du frontal (LRM 3.5)
+        and then  D( SM_RANGE, TYPE_SPEC ).TY = DN_RANGE
+      then
+        declare
+	BORNE	: TREE;
+        begin
+	if  IS_LAST  then  BORNE := D( AS_EXP2, D( SM_RANGE, TYPE_SPEC ) );
+	else  BORNE := D( AS_EXP1, D( SM_RANGE, TYPE_SPEC ) );
+	end if;
+	if  D( SM_VALUE, BORNE ) /= TREE_VOID  then
+	  FIXES.CODE_VALEUR_STATIQUE( D( SM_VALUE, BORNE ), TYPE_SPEC );
+	  return;
+	end if;
+        end;
+      end if;
+      TYPE_LVL := DI( CD_LEVEL, TYPE_SPEC );
+
       if  D( XD_SOURCE_NAME, TYPE_SPEC ) /= SUBTYPE_ID						--| lot 66 : SUBTYPE S IS T, patron _S au
         and then  NIVEAU_SOUS_TYPE( SUBTYPE_ID ) >= 0						--| niveau de S (noeud de T)
       then
@@ -1681,6 +1701,13 @@ is
       and then  CHN_ATTR = "CONSTRAINED"
     then											--| lot 33 : A (I)'CONSTRAINED
       CODE_CONSTRAINED;
+      return;
+    end if;
+
+    if  ( PREFIX_NAME.TY = DN_INDEXED  or else  PREFIX_NAME.TY = DN_SLICE )
+      and then  CHN_ATTR = "ADDRESS"
+    then											--| lot 72 : A (I)'ADDRESS, A (L .. H)'ADDRESS
+      CODE_ADDRESS;										--| (LRM 13.7.2 : adresse de tout objet)
       return;
     end if;
 

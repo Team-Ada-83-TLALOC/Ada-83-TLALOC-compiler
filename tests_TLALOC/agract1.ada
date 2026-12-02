@@ -1,0 +1,69 @@
+WITH REPORT; USE REPORT;
+PROCEDURE AGRACT1 IS
+     -- LOT 74 : AGREGAT EN PARAMETRE EFFECTIF D'UN FORMEL TABLEAU CONTRAINT
+     -- OU RECORD -- SON ESPACE DE DONNEES ETAIT RESERVE PAR << VAR __dat,
+     -- T.SIZ__ >>, DEPLACEMENT DE LA CELLULE SIZ__ DANS LE CADRE ET NON
+     -- TAILLE : LE DERNIER COMPOSANT REVENAIT FAUX (CD5003C, CD5003F) ET LES
+     -- DONNEES VOISINES DU CADRE ETAIENT ECRASEES.
+     TYPE REC IS
+          RECORD
+               A, B, C, D, E, F, G, H, I, J : INTEGER;
+          END RECORD;
+     TYPE TAB IS ARRAY (1 .. 10) OF INTEGER;
+     TYPE GRAND IS ARRAY (1 .. 100) OF INTEGER;
+     R : REC;
+     X : TAB;
+     S : INTEGER := 0;
+     TEMOIN : INTEGER := 12345;
+
+     FUNCTION ID (Q : REC) RETURN REC IS
+     BEGIN
+          RETURN Q;
+     END ID;
+
+     FUNCTION SOMME (Q : GRAND) RETURN INTEGER IS
+     BEGIN
+          RETURN Q (1) + Q (100);
+     END SOMME;
+
+     PACKAGE P IS
+          Y : TAB := (OTHERS => 0);
+     END P;
+
+     PACKAGE BODY P IS
+          FUNCTION IDENT (Q : TAB) RETURN TAB IS
+          BEGIN
+               RETURN Q;
+          END IDENT;
+     BEGIN
+          Y := IDENT (TAB'(OTHERS => 3));
+     END P;
+
+BEGIN
+     TEST ("AGRACT1", "AGREGAT EN PARAMETRE EFFECTIF : ESPACE DE " &
+                      "DONNEES (LOT 74)");
+
+     IF P.Y /= (1 .. 10 => 3) THEN
+          FAILED ("TABLEAU RENDU PAR UNE FONCTION D'UN CORPS DE " &
+                  "PAQUETAGE LOCAL :" & INTEGER'IMAGE (P.Y (10)));
+     END IF;
+
+     R := ID ((1, 2, 3, 4, 5, 6, 7, 8, 9, 10));
+     IF R /= (1, 2, 3, 4, 5, 6, 7, 8, 9, 10) THEN
+          FAILED ("RECORD RENDU");
+     END IF;
+
+     X := (1, 2, 3, 4, 5, 6, 7, 8, 9, IDENT_INT (10));
+     IF X (10) /= 10 THEN
+          FAILED ("TABLEAU");
+     END IF;
+
+     FOR K IN 1 .. 10_000 LOOP
+          S := S + SOMME ((OTHERS => K MOD 7));
+     END LOOP;
+     IF S /= 59_996 OR ELSE TEMOIN /= 12345 THEN
+          FAILED ("BOUCLE :" & INTEGER'IMAGE (S));
+     END IF;
+
+     RESULT;
+END AGRACT1;

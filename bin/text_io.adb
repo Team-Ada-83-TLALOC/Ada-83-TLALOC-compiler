@@ -300,11 +300,14 @@ is					-------
       ETATS( FILE.SLOT ).IS_TEMP := TRUE;
       return;
     end if;
+    if  NAME'LENGTH > FILE_NAME_BUFFER'LENGTH  then raise NAME_ERROR; end if;			-- lot 76 : comme SEQUENTIAL_IO
     ERR_OR_ID := CREATE_SYSTEM_CALL( NAME );
     if  ERR_OR_ID >= 0  then
       RESET_BUFFER( ERR_OR_ID );
       INSTALLER( FILE, ERR_OR_ID, NAME, MODE );
-    else
+    elsif  ERR_OR_ID = -2  or else  ERR_OR_ID = -20  or else  ERR_OR_ID = -36  then			--| lot 73 : ENOENT, ENOTDIR, ENAMETOOLONG --
+      raise NAME_ERROR;									--| le nom n'identifie pas de fichier externe
+    else											--| (LRM 14.2.1(3)) ; repertoire inexistant
       raise USE_ERROR;									-- LRM 14.2.1(6) creation impossible
     end if;
 
@@ -336,6 +339,7 @@ is					-------
   begin
     if  ETATS( FILE.SLOT ).IS_OPENED  then raise STATUS_ERROR; end if;					-- LRM 14.2.1(4)
     FLUSH_TOUT;
+    if  NAME'LENGTH > FILE_NAME_BUFFER'LENGTH  then raise NAME_ERROR; end if;			-- lot 76 : comme SEQUENTIAL_IO
     ERR_OR_ID := OPEN_SYSTEM_CALL( NAME );
     if  ERR_OR_ID >= 0  then
       RESET_BUFFER( ERR_OR_ID );

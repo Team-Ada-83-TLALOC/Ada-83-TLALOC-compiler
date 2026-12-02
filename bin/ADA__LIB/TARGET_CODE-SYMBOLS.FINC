@@ -262,7 +262,7 @@ VAR LAST_SYM_disp, D
  hexa_show ' disp ', LAST_SYM_disp
  hexa_show 'var elab HASH_MOD ', $
 VAR HASH_MOD_disp, D
-	LI	00065536
+	LI	65536
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT

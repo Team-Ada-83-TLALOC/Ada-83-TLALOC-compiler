@@ -897,9 +897,9 @@ VAR __MBSL23, Q
 	ULB 1,	CHR_disp
 	SQ  1, __MBSL23
 	LQ  1, __MBSL23
-	LI	 9
+	LI	9
 	CGE
-	LI	 13
+	LI	13
 	LQ  1, __MBSL23
 	CGE
 	ET
@@ -1299,9 +1299,7 @@ L36:
 	MUL
 	ADD
 	ULB
-	LI	97
-	LI	65
-	SUB
+	LI	32
 	SUB
 	SB
 	LI	1
@@ -1530,9 +1528,7 @@ L88:
 L89:
 	DROP
 	ULB 1,	CHR_disp
-	LI	97
-	LI	65
-	SUB
+	LI	32
 	SUB
 	SB  1,	CHR_disp
 	BRA	L86
@@ -3056,9 +3052,7 @@ L201:
 L187:
 	DROP
 	ULB 1,	CHR_disp
-	LI	97
-	LI	65
-	SUB
+	LI	32
 	SUB
 	SB  1,	CHR_disp
 	BRA	L183
@@ -3732,9 +3726,7 @@ L251:
 L238:
 	DROP
 	ULB 1,	CHR_disp
-	LI	97
-	LI	65
-	SUB
+	LI	32
 	SUB
 	SB  1,	CHR_disp
 	BRA	L232

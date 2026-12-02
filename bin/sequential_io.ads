@@ -53,7 +53,7 @@ is					-------------
 
 private
 
-  subtype FILE_NAME_BUFFER	is STRING( 1 .. 256 );
+  subtype FILE_NAME_BUFFER	is STRING( 1 .. 1024 );						-- lot 76 : chemin + nom de 255 octets
 
   type FILE_TYPE		is record
 			  ID		: INTEGER		:= -1;

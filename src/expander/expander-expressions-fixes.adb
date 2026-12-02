@@ -315,5 +315,204 @@ is
 
 
 	-----
+
+			------------------------
+  procedure		CODE_VALEUR_FLOTTANTE	( VALUE :TREE )
+  is			------------------------
+	--| Lot 73 (LRM 4.9, 4.10) : valeur statique reelle (rationnel exact N/D du
+	--| frontal) dans un flottant : double IEEE le plus proche (arrondi au pair),
+	--| calcule EXACTEMENT par ENTIERS_EXACTS, emis en litteral de base 2
+	--| ( LIF 2#1.bbb#E+e ), converti exactement par FLOAT_IO.GET (lot 7).
+	--| On cherche s tel que q = N.2**s / D tienne dans 2**52 .. 2**53 - 1 ;
+	--| la valeur est alors (q / 2**52) . 2**(52 - s).
+    use ENTIERS_EXACTS;
+    N		: ENTIER_EXACT	:= LIRE( PRINT_NUM( D( XD_NUMER, VALUE ) ) );
+    DN		: ENTIER_EXACT	:= LIRE( PRINT_NUM( D( XD_DENOM, VALUE ) ) );
+    NEGATIVE	: BOOLEAN		:= N.NEGATIF;
+    DEUX_52	: constant LONG_INTEGER	:= 4_503_599_627_370_496;
+    S		: INTEGER;
+    NUM, DEN	: ENTIER_EXACT;
+    Q, R2	: ENTIER_EXACT;
+    QV		: LONG_INTEGER	:= 0;
+
+		----------
+    function	PUISSANCE_2	( K :NATURAL )	return ENTIER_EXACT
+    is		----------
+      P		: ENTIER_EXACT	:= EXACT( 1 );
+      RESTE_K	: NATURAL		:= K;
+    begin
+      while  RESTE_K >= 30  loop
+        P := PRODUIT( P, EXACT( 2 ** 30 ) );
+        RESTE_K := RESTE_K - 30;
+      end loop;
+      return  PRODUIT( P, EXACT( 2 ** RESTE_K ) );
+    end	PUISSANCE_2;
+	----------
+
+		-------
+    procedure	FRACTION
+    is		-------
+    begin
+      if  S >= 0  then
+        NUM := PRODUIT( N, PUISSANCE_2( S ) );
+        DEN := DN;
+      else
+        NUM := N;
+        DEN := PRODUIT( DN, PUISSANCE_2( -S ) );
+      end if;
+      Q := QUOTIENT( NUM, DEN );
+    end	FRACTION;
+	--------
+
+		-----
+    function	EXPO	( E :INTEGER )	return STRING
+    is		-----
+    begin
+      if  E < 0  then  return  "-" & IMAGE( -E );
+      else  return  "+" & IMAGE( E );
+      end if;
+    end	EXPO;
+	-----
+
+  begin
+    if  EST_NUL( N )  then
+      PUT_LINE( tab & "LIF" & tab & "0.0" );
+      return;
+    end if;
+    if  NEGATIVE  then  N := OPPOSE( N );  end if;
+    if  DN.NEGATIF  then  DN := OPPOSE( DN );  NEGATIVE := not NEGATIVE;  end if;
+
+    S := 52 + ( IMAGE_EXACTE( DN )'LENGTH - IMAGE_EXACTE( N )'LENGTH ) * 3322 / 1000;
+    for  ESSAI  in 1 .. 64  loop
+      FRACTION;
+      if  not TIENT_64( Q )  then
+        S := S - 8;
+      else
+        QV := VALEUR_64( Q );
+        if  QV >= 2 * DEUX_52  then
+	S := S - 1;
+        elsif  QV = 0  then
+	S := S + 8;
+        elsif  QV < DEUX_52  then
+	S := S + 1;
+        else
+	exit;
+        end if;
+      end if;
+    end loop;
+
+    R2 := PRODUIT( RESTE( NUM, DEN ), EXACT( 2 ) );						--| arrondi au plus proche, au pair
+    if  VALEUR_64( QUOTIENT( R2, DEN ) ) >= 1  then
+      if  not EGAL( R2, DEN )  or else  QV mod 2 = 1  then
+        QV := QV + 1;
+      end if;
+    end if;
+    if  QV = 2 * DEUX_52  then
+      QV := DEUX_52;
+      S := S - 1;
+    end if;
+
+    if  52 - S > 1023  or else  52 - S < -1022  then
+      TROU( "CODE_VALEUR_FLOTTANTE : hors des doubles normalises" );
+    end if;
+
+    declare
+      BITS	: STRING( 1 .. 52 );
+      M	: LONG_INTEGER	:= QV - DEUX_52;
+      DERNIER	: NATURAL		:= 1;
+    begin
+      for  K  in reverse BITS'RANGE  loop
+        BITS( K ) := CHARACTER'VAL( CHARACTER'POS( '0' ) + INTEGER( M mod 2 ) );
+        M := M / 2;
+      end loop;
+      for  K  in BITS'RANGE  loop
+        if  BITS( K ) = '1'  then  DERNIER := K;  end if;
+      end loop;
+      PUT_LINE( tab & "LIF" & tab & "2#1." & BITS( 1 .. DERNIER ) & "#E" & EXPO( 52 - S ) );
+    end;
+    if  NEGATIVE  then
+      PUT_LINE( tab & "FNEG" );
+    end if;
+
+  exception
+    when TROP_GRAND =>
+      TROU( "CODE_VALEUR_FLOTTANTE : valeur statique de plus de 160 chiffres" );
+
+  end	CODE_VALEUR_FLOTTANTE;
+	------------------------
+
+
+			--------------------
+  procedure		CODE_VALEUR_STATIQUE	( VALUE, CIBLE :TREE )
+  is			--------------------
+	--| Lot 73 (LRM 4.9, 4.10) : point d'emission unique d'une valeur statique (SM_VALUE)
+	--| dans le type CIBLE -- litteral, nombre nomme, constante statique :
+	--|   . CIBLE fixe, valeur reelle : representation exacte (lot 42) ;
+	--|   . valeur reelle sinon : double le plus proche (CODE_VALEUR_FLOTTANTE) ;
+	--|   . valeur entiere : LI si elle tient dans 64 bits, sinon CONSTRAINT_ERROR
+	--|     (hors du type de base, LRM 4.10, 11.1 ; NUMERIC_ERROR admis aussi).
+    use ENTIERS_EXACTS;
+    T		: TREE		:= CIBLE;
+    E		: ENTIER_EXACT;
+
+		------------
+    function	DANS_LA_BASE	( V :LONG_INTEGER )	return BOOLEAN
+    is		------------
+		--| Cible entiere : V dans l'intervalle (statique) du type de BASE, sinon
+		--| la conversion implicite leve CONSTRAINT_ERROR (2_147_483_648 in INTEGER).
+      BASE	: TREE;
+      R		: TREE;
+      B1, B2	: ENTIER_EXACT;
+    begin
+      if  T = TREE_VOID  or else  T.TY /= DN_INTEGER  then
+        return  TRUE;
+      end if;
+      BASE := D( SM_BASE_TYPE, T );
+      if  BASE = TREE_VOID  or else  BASE = TREE_NIL  then
+        BASE := T;
+      end if;
+      R := D( SM_RANGE, BASE );
+      if  R = TREE_VOID  or else  R.TY /= DN_RANGE
+        or else  D( SM_VALUE, D( AS_EXP1, R ) ) = TREE_VOID  or else  D( SM_VALUE, D( AS_EXP2, R ) ) = TREE_VOID
+      then
+        return  TRUE;
+      end if;
+      B1 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP1, R ) ) ) );
+      B2 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP2, R ) ) ) );
+      if  not TIENT_64( B1 )  or else  not TIENT_64( B2 )  then
+        return  TRUE;
+      end if;
+      return  V >= VALEUR_64( B1 )  and then  V <= VALEUR_64( B2 );
+    end	DANS_LA_BASE;
+	------------
+
+  begin
+    if  T /= TREE_VOID  then
+      T := FULL_TYPE_VIEW( T );
+    end if;
+    if  VALUE.PT /= HI  and then  VALUE.TY = DN_REAL_VAL  then
+      if  T /= TREE_VOID  and then  T.TY = DN_FIXED  then
+        CODE_STATIC_FIXED_VALUE( VALUE, T );
+      else
+        CODE_VALEUR_FLOTTANTE( VALUE );
+      end if;
+      return;
+    end if;
+
+    E := LIRE( PRINT_NUM( VALUE ) );
+    if  TIENT_64( E )  and then  DANS_LA_BASE( VALEUR_64( E ) )  then
+      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( E ) );
+    else
+      PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );					--| hors du type de base
+      PUT_LINE( tab & "LI" & tab & "0" );
+    end if;
+
+  exception
+    when TROP_GRAND =>
+      TROU( "CODE_VALEUR_STATIQUE : valeur statique de plus de 160 chiffres" );
+
+  end	CODE_VALEUR_STATIQUE;
+	--------------------
+
 end	FIXES;
 	-----

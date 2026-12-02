@@ -1,0 +1,4 @@
+if ~ definite SEQUENTIAL_IO
+include 'SEQUENTIAL_IO.FINC'
+display 'including withed unit SEQUENTIAL_IO.FINC', 10
+end if

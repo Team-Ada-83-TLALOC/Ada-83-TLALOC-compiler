@@ -712,7 +712,7 @@ separate ( EXPANDER )
       if  ACT.TY = DN_USED_OBJECT_ID  then
         DEFN := D( SM_DEFN, ACT );
         if  DEFN.TY = DN_VARIABLE_ID  then
-	return  not DB( SM_RENAMES_OBJ, DEFN );
+	return  not CODI.EST_INDIRECT( DEFN );								--| lot 72 : ni renommant, ni clause d'adresse
         end if;
         return  DEFN.TY = DN_OUT_ID  or else  DEFN.TY = DN_IN_OUT_ID;
       end if;
@@ -965,7 +965,15 @@ separate ( EXPANDER )
 	    if FRM_PRM_ID.TY = DN_IN_ID then
 	      LOAD_MEM( DEFN );
 	    else
-	      if  D( SM_OBJ_TYPE, DEFN ).TY in CLASS_SCALAR  then
+	      if  CODI.EST_INDIRECT( DEFN )
+	        and then  ( CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DEFN ) ).TY in CLASS_SCALAR
+			or else  CODI.EST_ACCES( CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DEFN ) ) ) )
+	      then										--| lot 72 : la cellule porte l'adresse
+	        PUT( tab & "LA" & ' ' & INTEGER'IMAGE( DI( CD_LEVEL, DEFN ) ) & ',' & tab );	--| de l'objet (clause d'adresse,
+	        REGIONS_PATH( DEFN );								--| renommant) : @actuel = son contenu
+	        PUT_LINE( DEFN_STR & "_disp" );
+
+	      elsif  D( SM_OBJ_TYPE, DEFN ).TY in CLASS_SCALAR  then
 	        PUT( tab & "LVA" & ' ' & INTEGER'IMAGE( DI( CD_LEVEL, DEFN ) ) & ',' & tab );
 	        REGIONS_PATH( DEFN );
 	        PUT_LINE( DEFN_STR & "_disp" );
@@ -1106,11 +1114,35 @@ separate ( EXPANDER )
 	  else
 	  PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "_disp, q" );
 	  PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "__u, q" );
-	  PUT( tab & "VAR " & ANONYMOUS_STR & "__dat, " );
-	  CODI.REGIONS_PATH( TYPE_NAME );
-	  PUT_LINE( TYPE_NAME_STR & ".SIZ__" );
-
-	  PUT_LINE( tab & "LVA " & IMAGE( CODI.CUR_LEVEL ) & ", " & ANONYMOUS_STR & "__dat" );
+			--| Lot 74 : espace des donnees de l'agregat.  Avant : << VAR __dat,
+			--| T.SIZ__ >> -- or SIZ__ est une CELLULE du patron : le symbole
+			--| vaut son DEPLACEMENT dans le cadre, pas la taille ; la reserve,
+			--| arbitraire, debordait sur le cadre (dernier composant faux au
+			--| retour d'une fonction, cd5003c/f).  Record (statique) : la
+			--| constante size de sa base ; tableau : CO_VAR de SIZ__ / 8 octets,
+			--| comme COVAR_ALLOCATE pour une variable.
+	  if  CODI.FULL_TYPE_VIEW( TYPE_SPEC ).TY = DN_RECORD
+	    or else  CODI.FULL_TYPE_VIEW( TYPE_SPEC ).TY = DN_CONSTRAINED_RECORD
+	  then
+	    declare
+	      R_BASE	: TREE	:= CODI.FULL_TYPE_VIEW( TYPE_SPEC );
+	    begin
+	      if  R_BASE.TY = DN_CONSTRAINED_RECORD  then
+	        R_BASE := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, R_BASE ) );
+	      end if;
+	      PUT( tab & "VAR " & ANONYMOUS_STR & "__dat, " );
+	      CODI.REGIONS_PATH( D( XD_SOURCE_NAME, R_BASE ) );
+	      PUT_LINE( TYPE_INFO_STR( R_BASE ) & ".size" );
+	      PUT_LINE( tab & "LVA " & IMAGE( CODI.CUR_LEVEL ) & ", " & ANONYMOUS_STR & "__dat" );
+	    end;
+	  else
+	    PUT( tab & "LD " & IMAGE( DI( CD_LEVEL, TYPE_SPEC ) ) & ", " );
+	    CODI.REGIONS_PATH( TYPE_NAME );
+	    PUT_LINE( TYPE_NAME_STR & ".SIZ__" );
+	    PUT_LINE( tab & "LI" & tab & '8' );
+	    PUT_LINE( tab & "DIV" );
+	    PUT_LINE( tab & "CO_VAR" );
+	  end if;
 	  PUT_LINE( tab & "SA " & IMAGE( CODI.CUR_LEVEL ) & ", " & ANONYMOUS_STR & "_disp" );
 
 	  PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, TYPE_SPEC ) ) & ", " );
@@ -1118,7 +1150,7 @@ separate ( EXPANDER )
 	  PUT_LINE( TYPE_NAME_STR & ".use__info" );
 	  PUT_LINE( tab & "SA " & IMAGE( CODI.CUR_LEVEL ) & ", " & ANONYMOUS_STR & "__u" );
 
-	  PUT_LINE( tab & "LVA " & IMAGE( CODI.CUR_LEVEL ) & ", " & ANONYMOUS_STR & "__dat" );
+	  PUT_LINE( tab & "LA " & IMAGE( CODI.CUR_LEVEL ) & ", " & ANONYMOUS_STR & "_disp" );		--| lot 74 : @donnees (data_ptr)
 	  EXPRESSIONS.CODE_AGGREGATE( ACT_PRM, TYPE_SPEC );
 	  PUT_LINE( tab & "LVA " & IMAGE( CODI.CUR_LEVEL ) & ", " & ANONYMOUS_STR & "_disp" );
 	  end if;
@@ -2520,7 +2552,7 @@ separate ( EXPANDER )
 				-- SM_DERIVED : temoin CONV_DER1 30/07, DS := DSET(S), derive d'un prive)
 	NAME_TYPE := CODI.FULL_TYPE_VIEW( NAME_TYPE );
 
-	if  DEFN.TY in CLASS_VC_NAME  and then  DB( SM_RENAMES_OBJ, DEFN )  then
+	if  CODI.EST_INDIRECT( DEFN )  then								--| lot 72 : renommant ou clause d'adresse
 				--------------
 				MANAGE_RENAMES:
 	  declare

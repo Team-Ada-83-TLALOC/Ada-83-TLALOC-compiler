@@ -410,7 +410,7 @@ begin
 
   if  UNIT_NAME'LENGTH > 0  then
     PUT( "Assembling [" & UNIT_NAME & ']' );
-    LEX.RUN_P0( UNIT_NAME & FAS_EXT );
+    LEX.RUN_P0( IDL.NOM_DE_FICHIER( UNIT_NAME ) & FAS_EXT );						--| lot 76 : nom de fichier reduit
     PUT( '.' );
 
     PASSES.P1_REACH;
@@ -422,7 +422,7 @@ begin
     EMITS.P2B_ADDRESSES( 1, IR.ELT_ID( IR.ELT_COUNT ) );
     PUT( '.' );
 
-    EMITS.P3_EMIT( 1, IR.ELT_ID( IR.ELT_COUNT ), IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) & UNIT_NAME & EXE_EXT );
+    EMITS.P3_EMIT( 1, IR.ELT_ID( IR.ELT_COUNT ), IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) & IDL.NOM_DE_FICHIER( UNIT_NAME ) & EXE_EXT );
     NEW_LINE;
 
     if  GENERATE_BINARY_MAP  then										--| CODE /MAP : valeur, classe et chemin de

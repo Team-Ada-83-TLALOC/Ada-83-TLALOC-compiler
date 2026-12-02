@@ -229,7 +229,7 @@ if debug_lib then put_line( "make_file_sym avec pri=" & PRI
 ); end if;
 
     if  SEC = ".DCL"  or else  SEC = ".BDY"  or else  SEC = ".SUB"  then					--| UNITES DE COMPILATION SPEC / CORPS
-      return STORE_SYM( PRI & SEC );									--| STOCKER LE NOM.EXT ET RETOURNER LE SYMBOLE
+      return STORE_SYM( NOM_DE_FICHIER( PRI ) & SEC );							--| STOCKER LE NOM.EXT ET RETOURNER LE SYMBOLE (LOT 76 : NOM REDUIT)
     else												--| SOUS UNITE SEPAREE D'UNE UNITE DE LIBRAIRIE
       SECSYM := STORE_SYM( SEC );									--| STOCKER LE NOM DE CORPS SEPARE
       EXTEN := ".SUB";
@@ -320,10 +320,10 @@ if debug_lib then put_line( "make_file_sym avec pri=" & PRI
 	    ELT_DESIGNANT	: constant TREE	:= D( AS_DESIGNATOR, SELECTOR );
 	    CHN_DESIGNANT	: constant TREE	:= D( LX_SYMREP,	 ELT_DESIGNANT );
 	  begin
-	    return SECTION_NOM_SEGMENTE( HAUT_SELECTEUR ) & PRINT_NAME( CHN_DESIGNANT ) & "-";
+	    return NOM_DE_FICHIER( SECTION_NOM_SEGMENTE( HAUT_SELECTEUR ) & PRINT_NAME( CHN_DESIGNANT ) ) & "-";	--| LOT 76 : BASE DE PROCHE EN PROCHE
 	  end;
 	else
-	  return PRINT_NAME( D( LX_SYMREP, SELECTOR ) ) & "-";
+	  return NOM_DE_FICHIER( PRINT_NAME( D( LX_SYMREP, SELECTOR ) ) ) & "-";
 	end if;
         end;
 
@@ -683,10 +683,11 @@ if debug_lib then put_line( "make_file_sym avec pri=" & PRI
 
       declare
         ANCESTOR_NAME	: constant STRING	:= PRINT_NAME( ANCESTOR_SYM );
+        ANCESTOR_BASE	: constant STRING	:= NOM_DE_FICHIER( ANCESTOR_NAME );				--| LOT 76 : BASE REDUITE
         ANC_UNIT		: TREE		:= LOAD_UNIT ( ANCESTOR_NAME, ".DCL" );				--| CHARGER LA SPEC DE L UNITE DU SEPARATE
       begin
-        FILE_CHN( 1 .. ANCESTOR_NAME'LENGTH ) := ANCESTOR_NAME;
-        FILE_CHN_L := ANCESTOR_NAME'LENGTH;
+        FILE_CHN( 1 .. ANCESTOR_BASE'LENGTH ) := ANCESTOR_BASE;
+        FILE_CHN_L := ANCESTOR_BASE'LENGTH;
 
 if debug_lib then put_line( "INCLUDE_PARENT simple nom terme charge " & ANCESTOR_NAME ); end if;
 
@@ -725,10 +726,10 @@ if debug_lib then put_line( "INCLUDE_PARENT simple nom terme charge " & ANCESTOR
 
 MAJ_FILE_CHN:
         declare
-	I_CAR_LIBRE	: NATURAL := FILE_CHN_L + 1;
+	BASE		:constant STRING	:= NOM_DE_FICHIER( FILE_CHN( 1 .. FILE_CHN_L ) & '-' & CUR_PARENT );	--| LOT 76 : BASE DE PROCHE EN PROCHE
         begin
-	FILE_CHN_L := FILE_CHN_L + CUR_PARENT'LENGTH + 1;							--| NOUVELLE LONGUEUR AVEC LE NOM PARENT ET UN TIRET
-	FILE_CHN( I_CAR_LIBRE .. FILE_CHN_L ) := '-' & CUR_PARENT;						--| COMPLETER LA CHAINE POUR LE NOM DE FICHIER
+	FILE_CHN_L := BASE'LENGTH;										--| NOUVELLE LONGUEUR AVEC LE NOM PARENT ET UN TIRET
+	FILE_CHN( 1 .. FILE_CHN_L ) := BASE;									--| COMPLETER LA CHAINE POUR LE NOM DE FICHIER
         end MAJ_FILE_CHN;
 
         D( AS_NAME, PARENT_NAME_OUT_USED, GRAND_PARENT_NAME_OUT_USED );					--| REPORTER LE USED_NAME_ID

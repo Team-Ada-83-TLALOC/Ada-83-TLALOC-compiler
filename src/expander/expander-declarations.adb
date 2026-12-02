@@ -387,49 +387,26 @@ is
 
     VC_ADDRESS		: TREE			:= D( SM_ADDRESS, VC_NAME );				-- adresse eventuelle
 
-			--------------
-    function		OVERLAY_TARGET		return TREE
-    is			--------------
-			--| C8 (oracle ADDR_OV1) : cible d'un overlay STATIQUE PAR NOM --
-			--| << for X use at Y'ADDRESS >>, Y objet autonome (ni renames)
-			--| ou PARAMETRE in.  La contrainte de NIVEAU appartient aux
-			--| USAGERS : equation/LVA exigent le meme frame ; la voie
-			--| parametre adresse FP(niveau cible) explicitement (univ_ops :
-			--| VDP declare dans un BLOC, INC_LEVEL au-dessus de V).
-			--| La resolution est alors DELEGUEE A
-			--| FASMG par equation de symbole ( X_disp = Y_disp ) : meme
-			--| cellule de frame, zero code -- et le seul schema qui couvre
-			--| aussi les SCALAIRES (acces par VALEUR directe dans le slot,
-			--| aucune indirection a detourner).  TREE_VOID sinon.
-	  PREFIX	: TREE;
-	  TARGET	: TREE;
+			---------------
+    procedure		CELLULE_ADRESSE
+    is			---------------
+			--| Lot 72 (LRM 13.5) : un objet a clause d'adresse est designe
+			--| par une CELLULE-ADRESSE.  La cellule _disp recoit la valeur de
+			--| l'expression d'adresse, evaluee a la declaration de l'objet ;
+			--| aucune donnee n'est allouee.  Scalaire ou acces : lu et ecrit
+			--| a travers la cellule (CODI.EST_INDIRECT, comme un renommant).
+			--| Tableau ou record : la cellule est le data_ptr.  << for X use
+			--| at Y'ADDRESS >> n'est qu'un cas particulier d'expression.
+      VC_STR		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, VC_NAME ) );
     begin
-      if  VC_ADDRESS = TREE_VOID  or else  VC_ADDRESS.TY /= DN_ATTRIBUTE  then
-        return  TREE_VOID;
-      end if;
-      if  PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, VC_ADDRESS ) ) ) /= "ADDRESS"  then
-        return  TREE_VOID;
-      end if;
-      PREFIX := D( AS_NAME, VC_ADDRESS );
-      if  PREFIX.TY /= DN_USED_OBJECT_ID  then
-        return  TREE_VOID;
-      end if;
-
-      TARGET := D( SM_DEFN, PREFIX );
-      if  TARGET.TY in CLASS_VC_NAME  then
-        if  DB( SM_RENAMES_OBJ, TARGET )  then								-- le _disp d'un renames porte une ADRESSE
-	return TREE_VOID;
-        end if;
-      elsif  TARGET.TY = DN_IN_ID  or else  TARGET.TY = DN_IN_OUT_ID  then					-- C8 (univ_ops) : cible = PARAMETRE in --
-        null;											--| slot = VALEUR (scalaire) ou @doublet (composite, n 91/94)
-      else
-        return TREE_VOID;
-      end if;
-
-      return  TARGET;
-
-    end	OVERLAY_TARGET;
-	--------------
+      PUT( "VAR " & VC_STR & "_disp, Q" );
+      if  CODI.DEBUG  then PUT( tab50 & "; clause d'adresse : cellule-adresse" ); end if;
+      NEW_LINE;
+      DI( CD_LEVEL, VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
+      EXPRESSIONS.CODE_EXP( VC_ADDRESS );
+      PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & VC_STR & "_disp" );
+    end	CELLULE_ADRESSE;
+	---------------
 
 
   begin
@@ -444,30 +421,14 @@ is
         INIT_EXP		: TREE		:= D( SM_INIT_EXP, VC_NAME );
 
       begin
-        if  VC_ADDRESS /= TREE_VOID  then								-- C8 : clause d'adresse = OVERLAY (LRM 13.5)
-	declare
-	  TGT	: TREE	:= OVERLAY_TARGET;
-	begin
-	  if  TGT = TREE_VOID  or else  INIT_EXP /= TREE_VOID
-		or else  TGT.TY  not in  CLASS_VC_NAME							-- parametre : pas de symbole _disp, pas d'equation
-		or else  DI( CD_LEVEL, TGT ) /= INTEGER( CODI.CUR_LEVEL )					-- equation : meme frame requis (ex-garde du helper)
-		or else  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, TGT ) ).TY  not in  CLASS_SCALAR			-- slot cible = VALEUR : l'equation exige la meme sorte des deux cotes
-	  then
-	    CODI.TROU( "COMPILE_VC_NAME_INTEGER overlay 'ADDRESS non statique-par-nom (ou avec init)", VC_NAME );	--| discrimine (n 122) : absolue/dynamique, renames, autre niveau ; retombee : objet DISTINCT, FINC SUSPECT
-	  else
-	    PUT( PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp = " & PRINT_NAME( D( LX_SYMREP, TGT ) ) & "_disp" );
-	    if  CODI.DEBUG  then PUT( tab50 & "; variable entiere OVERLAY : equation fasmg, meme slot" ); end if;
-	    NEW_LINE;
-	    DI( CD_LEVEL, VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
-	    return;
-	  end if;
-	end;
+        if  VC_ADDRESS /= TREE_VOID  then								-- lot 72 : clause d'adresse (LRM 13.5)
+	CELLULE_ADRESSE;									--| valeur initiale ecrite A TRAVERS
+        else											--| la cellule (CODI.STORE)
+	PUT( "VAR " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp, " & OPER_TYPE );
+	if  CODI.DEBUG  then PUT( tab50 & "; variable entiere" ); end if;
+	NEW_LINE;
+	DI( CD_LEVEL,     VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
         end if;
-
-        PUT( "VAR " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp, " & OPER_TYPE );
-        if  CODI.DEBUG  then PUT( tab50 & "; variable entiere" ); end if;
-        NEW_LINE;
-        DI( CD_LEVEL,     VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
 
 	if  INIT_EXP /= TREE_VOID  then
 	  EXPRESSIONS.CODE_EXP( INIT_EXP );
@@ -487,16 +448,14 @@ is
         INIT_EXP		: TREE		:= D( SM_INIT_EXP, VC_NAME );
         VAR_NAME		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, VC_NAME ) );
       begin
-        if  VC_ADDRESS /= TREE_VOID  then								-- Clause adressage presente
-	PUT_LINE( "; COMPILE_VC_NAME_FIXED ADDRESS CLAUSE non geree" );
-	raise  PROGRAM_ERROR;
-        end if;
-
-<<NORMALE>>
-       PUT( "VAR "  & VAR_NAME & "_disp, " & OPER_TYPE );
-       if  CODI.DEBUG  then PUT( tab50  & "; variable fixed" ); end	if;
+        if  VC_ADDRESS /= TREE_VOID  then								-- lot 72 : clause d'adresse (LRM 13.5)
+	CELLULE_ADRESSE;
+        else
+	PUT( "VAR "  & VAR_NAME & "_disp, " & OPER_TYPE );
+	if  CODI.DEBUG  then PUT( tab50  & "; variable fixed" ); end	if;
 	NEW_LINE;
 	DI( CD_LEVEL,     VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
+        end if;
 
         if  INIT_EXP /= TREE_VOID  then
 	EXPRESSIONS.CODE_EXP( INIT_EXP );
@@ -516,15 +475,14 @@ is
         INIT_EXP		: TREE		:= D( SM_INIT_EXP, VC_NAME );
 
       begin
-        if  VC_ADDRESS /= TREE_VOID  then								-- Clause adressage présente
-	PUT_LINE( "; COMPILE_VC_NAME_FLOAT ADDRESS CLAUSE non geree" );
-	raise  PROGRAM_ERROR;
+        if  VC_ADDRESS /= TREE_VOID  then								-- lot 72 : clause d'adresse (LRM 13.5)
+	CELLULE_ADRESSE;
+        else
+	PUT( "VAR " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp, " & OPER_TYPE );
+	if  CODI.DEBUG  then PUT( tab50 & "; variable flottante" ); end if;
+	NEW_LINE;
+	DI( CD_LEVEL, VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
         end if;
-
-        PUT( "VAR " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp, " & OPER_TYPE );
-        if  CODI.DEBUG  then PUT( tab50 & "; variable flottante" ); end if;
-        NEW_LINE;
-        DI( CD_LEVEL, VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
 
         if  INIT_EXP /= TREE_VOID  then
 	EXPRESSIONS.CODE_EXP( INIT_EXP );
@@ -550,11 +508,15 @@ is
 	INIT_EXP		: TREE		:= D( SM_INIT_EXP, VC_NAME );
 
         begin
-	PUT( "VAR " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp, " & OPER_TYPE );
-	if  CODI.DEBUG  then PUT( tab50 & "; variable bool char enum" ); end if;
-	NEW_LINE;
+	if  VC_ADDRESS /= TREE_VOID  then								-- lot 72 : clause d'adresse (LRM 13.5)
+	  CELLULE_ADRESSE;
+	else
+	  PUT( "VAR " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp, " & OPER_TYPE );
+	  if  CODI.DEBUG  then PUT( tab50 & "; variable bool char enum" ); end if;
+	  NEW_LINE;
 
-	DI( CD_LEVEL,     VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
+	  DI( CD_LEVEL,     VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
+	end if;
 	DB( CD_COMPILED,  VC_NAME, TRUE );
 
 	if  INIT_EXP /= TREE_VOID  then
@@ -567,11 +529,6 @@ is
 		-------------------------
 
       begin
-        if  VC_ADDRESS /= TREE_VOID  then								-- Clause adressage présente
-	PUT_LINE( "; COMPILE_VC_NAME_ENUMERATION ADDRESS CLAUSE non geree" );
-	raise  PROGRAM_ERROR;
-        end if;
-
         if  NAME = "BOOLEAN"
         then  COMPILE_VC_NAME_BOOL_CHAR( VC_NAME );
 
@@ -594,15 +551,14 @@ is
         VAR_STR		: constant STRING := PRINT_NAME( D( LX_SYMREP, VAR_ID ) );
 
       begin
-        if  VC_ADDRESS /= TREE_VOID  then								-- Clause adressage présente
-	PUT_LINE( "; COMPILE_ACCESS_VAR ADDRESS CLAUSE non geree" );
-	raise  PROGRAM_ERROR;
-        end if;
-
         DI( CD_LEVEL,     VAR_ID, INTEGER( LVL ) );
         DB( CD_COMPILED,  VAR_ID, TRUE );
 
-        PUT_LINE( "VAR " & VAR_STR & "_disp, Q" );
+        if  VC_ADDRESS /= TREE_VOID  then								-- lot 72 : clause d'adresse (LRM 13.5)
+	CELLULE_ADRESSE;
+        else
+	PUT_LINE( "VAR " & VAR_STR & "_disp, Q" );
+        end if;
 
         declare
 		INIT_EXP		: TREE	:= D( SM_INIT_EXP, VAR_ID );
@@ -614,7 +570,11 @@ is
 		  EXPRESSIONS.CODE_RANGE_CHECK( D( SM_OBJ_TYPE, VAR_ID ) );				-- sous-type d'acces contraint (3.8)
 		end if;
 
-		PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VAR_STR & "_disp" );
+		if  VC_ADDRESS /= TREE_VOID  then
+		  CODI.STORE( VAR_ID );								--| lot 72 : a travers la cellule
+		else
+		  PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VAR_STR & "_disp" );
+		end if;
         end;
 
       end COMPILE_ACCESS_VAR;
@@ -634,11 +594,7 @@ is
         LVL_STR		:constant STRING		:= IMAGE( CODI.CUR_LEVEL );
         ANONYMOUS_SUBTYPE	: BOOLEAN			:= FALSE;
         USE_LOCAL_TYPE_INFO	: BOOLEAN			:= FALSE;
-        OVERLAY_TGT		: TREE			:= OVERLAY_TARGET;					-- C8 : overlay statique-par-nom (equation fasmg / LVA)
-        OVERLAY_TGT_TYPE	: TREE			:= TREE_VOID;					-- vue complete du type de la cible (posee en tete de corps)
-        OVERLAY_EQUATE	: BOOLEAN			:= FALSE;						-- cible COMPOSITE : equation, cellule data_ptr PARTAGEE
-        OVERLAY_LVA		: BOOLEAN			:= FALSE;						-- cible SCALAIRE  : data_ptr := @slot de la cible (print_nod)
-        DO_OVERLAY		: BOOLEAN			:= FALSE;
+        PAR_ADRESSE		: BOOLEAN			:= VC_ADDRESS /= TREE_VOID;				-- lot 72 : clause d'adresse, cellule-adresse = data_ptr
 
 			--------------------
         procedure		PUT_TYPE_INFO_PREFIX
@@ -964,18 +920,6 @@ is
 	------------------------------
 
       begin
-        if  OVERLAY_TGT /= TREE_VOID  then								-- C8 : la SORTE de la cible choisit le mecanisme
-	OVERLAY_TGT_TYPE := CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, OVERLAY_TGT ) );
-	OVERLAY_EQUATE   := OVERLAY_TGT.TY in CLASS_VC_NAME						-- parametre : pas de symbole _disp (TROU, cf. grille v2.2)
-		     and then  DI( CD_LEVEL, OVERLAY_TGT ) = INTEGER( CODI.CUR_LEVEL )			-- equation/LVA : meme frame requis (ex-garde du helper)
-		     and then  ( OVERLAY_TGT_TYPE.TY = DN_ARRAY   or else  OVERLAY_TGT_TYPE.TY = DN_CONSTRAINED_ARRAY
-		     or else  OVERLAY_TGT_TYPE.TY = DN_RECORD  or else  OVERLAY_TGT_TYPE.TY = DN_CONSTRAINED_RECORD );
-	OVERLAY_LVA      := OVERLAY_TGT.TY in CLASS_VC_NAME
-		     and then  DI( CD_LEVEL, OVERLAY_TGT ) = INTEGER( CODI.CUR_LEVEL )
-		     and then  OVERLAY_TGT_TYPE.TY in CLASS_SCALAR;
-	DO_OVERLAY       := OVERLAY_EQUATE  or else  OVERLAY_LVA;
-        end if;
-
         declare
 	SOURCE_CONSTRAINT		: TREE		:= TREE_VOID;
         begin
@@ -1004,22 +948,9 @@ is
 
         TYPE_LEVEL := DI( CD_LEVEL, TYPE_SPEC );
 
-        if  OVERLAY_EQUATE  then
-	PUT( VC_STR & "_disp = " & PRINT_NAME( D( LX_SYMREP, OVERLAY_TGT ) ) & "_disp" );		-- C8 : OVERLAY, equation fasmg -- meme cellule data_ptr
-	if  CODI.DEBUG  then PUT( tab50 & "; variable array OVERLAY : data_ptr partage (pas d'allocation)" ); end if;
-	NEW_LINE;
-        elsif  OVERLAY_LVA  then									-- C8 : cible SCALAIRE (print_nod, endianite) --
-	PUT( "VAR " & VC_STR & "_disp, Q" );								--| le slot scalaire contient sa VALEUR : pas d'equation --
-	if  CODI.DEBUG  then PUT( tab50 & "; variable array OVERLAY sur scalaire" ); end if;		--| le data_ptr de l'overlay = ADRESSE du slot cible
-	NEW_LINE;
-	PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & PRINT_NAME( D( LX_SYMREP, OVERLAY_TGT ) ) & "_disp" );
-	PUT( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "_disp" );
-	if  CODI.DEBUG  then PUT( tab50 & "; array data ptr at _disp (OVERLAY, pas d'allocation)" ); end if;
-	NEW_LINE;
+        if  PAR_ADRESSE  then										-- lot 72 : clause d'adresse (LRM 13.5) --
+	CELLULE_ADRESSE;									--| data_ptr := adresse donnee, pas d'allocation
         else
-	if  VC_ADDRESS /= TREE_VOID  then
-	  CODI.TROU( "COMPILE_ARRAY_VAR overlay 'ADDRESS hors motif (non statique-par-nom, ou cible ni composite ni scalaire)", VC_NAME );	--| discrimine (n 122) ; retombee : objet DISTINCT, FINC SUSPECT
-	end if;
 	PUT( "VAR " & VC_STR & "_disp, Q" );
 	if  CODI.DEBUG  then PUT( tab50 & "; variable array : pointeur aux data" ); end if;
 	NEW_LINE;
@@ -1043,18 +974,22 @@ is
         declare
 	INIT_EXP		: TREE		:= D( SM_INIT_EXP, VC_NAME );
         begin
-	if  DO_OVERLAY  then									-- C8 : OVERLAY -- les data sont celles de la cible
+	if  PAR_ADRESSE  then									-- lot 72 : les donnees sont a l'adresse donnee --
+			--| ni allocation, ni partage des donnees d'un litteral : la valeur
+			--| initiale s'ecrit A TRAVERS le data_ptr (LRM 13.5 : l'elaboration
+			--| ecrit l'emplacement vise ; print_nod, detection d'endianite).
 	  if  INIT_EXP = TREE_VOID  then
-	    null;										--| ni allocation ni init ; __u (vue cible) pose ci-dessus
-	  elsif  INIT_EXP.TY = DN_AGGREGATE  and then  TYPE_SPEC.TY /= DN_ARRAY  then
-			--| print_nod (detection d'endianite) : init A TRAVERS l'overlay --
-			--| PAS d'allocation ; l'agregat s'ecrit dans la memoire de la
-			--| CIBLE via [_disp].  LRM 13.5 : l'elaboration de l'objet ECRIT
-			--| l'emplacement vise -- c'est le but meme de l'idiome.
+	    null;
+	  elsif  TYPE_SPEC.TY = DN_ARRAY  then
+	    CODI.TROU( "COMPILE_ARRAY_VAR clause d'adresse : objet non contraint", INIT_EXP );
+	  elsif  INIT_EXP.TY = DN_AGGREGATE  then
 	    PUT_LINE( tab &  "LA" & tab & LVL_STR & ", " & VC_STR & "_disp" );
 	    EXPRESSIONS.CODE_AGGREGATE( INIT_EXP, TYPE_SPEC );
+	  elsif  INIT_EXP.TY = DN_QUALIFIED  and then  D( AS_EXP, INIT_EXP ).TY = DN_AGGREGATE  then
+	    PUT_LINE( tab &  "LA" & tab & LVL_STR & ", " & VC_STR & "_disp" );
+	    EXPRESSIONS.CODE_AGGREGATE( D( AS_EXP, INIT_EXP ), TYPE_SPEC );
 	  else
-	    CODI.TROU( "COMPILE_ARRAY_VAR overlay : forme d'initialisation non observee", INIT_EXP );	--| n 122 ; un litteral chaine RE-POINTERAIT _disp sur la CONSTANTE -- jamais ici
+	    EXPRESSIONS.CODE_COPIE_TABLEAU( INIT_EXP, TYPE_SPEC, VC_STR & "_disp", VC_STR & "__u" );	--| longueurs controlees (lot 30)
 	  end if;
 	elsif  INIT_EXP /= TREE_VOID  then
 
@@ -1393,35 +1328,15 @@ is
 											--| contrainte par sa valeur (LRM 3.7.2).
 
         declare
-	OVERLAY_TGT	: TREE		:= OVERLAY_TARGET;						-- C8 : overlay statique-par-nom (equation fasmg)
-	DO_OVERLAY	: BOOLEAN		:= OVERLAY_TGT /= TREE_VOID
-		and then  INIT_EXP = TREE_VOID
-		and then  TYPE_SPEC.TY = DN_RECORD
-		and then  IS_EMPTY( LIST( D( SM_DISCRIMINANT_S, TYPE_SPEC ) ) )
-		and then  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, OVERLAY_TGT ) ).TY  not in  CLASS_SCALAR		-- slot cible = data_ptr requis :
-		and then  not CODI.EST_ACCES( CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, OVERLAY_TGT ) ) );			-- l'equation exige la meme sorte
+	PAR_ADRESSE	: BOOLEAN		:= VC_ADDRESS /= TREE_VOID;					-- lot 72 : clause d'adresse (LRM 13.5)
         begin
-	if  VC_ADDRESS /= TREE_VOID  and then  not DO_OVERLAY  then
-	  CODI.TROU( "COMPILE_RECORD_VAR overlay 'ADDRESS non statique-par-nom (ou init/discriminants)", VC_NAME );	--| discrimine (n 122) : l'elaboration ecraserait la cible ; retombee : objet DISTINCT, FINC SUSPECT
+	if  PAR_ADRESSE  and then  CODI.EST_RECORD_DYNAMIQUE( TYPE_SPEC )  then
+	  CODI.TROU( "COMPILE_RECORD_VAR clause d'adresse : record dynamique (option B)", VC_NAME );
 	end if;
 
-	if  DO_OVERLAY  then
-	  if  OVERLAY_TGT.TY = DN_IN_ID  or else  OVERLAY_TGT.TY = DN_IN_OUT_ID  then				-- C8 : cible = PARAMETRE composite (univ_ops) --
-	    PUT( "VAR " & VC_STR & "_disp, Q" );							--| son slot porte l'@doublet de l'ACTUEL (n 91/94) :
-	    if  CODI.DEBUG  then  PUT( tab50 & "; variable record OVERLAY sur parametre" ); end if;		--| data_ptr := [[-ofs]+0] -- pas d'equation possible
-	    NEW_LINE;
-	    PUT_LINE( tab & "LA  " & IMAGE( DI( CD_LEVEL, OVERLAY_TGT ) ) & ", -"
-			& PRINT_NAME( D( LX_SYMREP, OVERLAY_TGT ) ) & "_ofs" );				-- niveau de la CIBLE (VDP peut etre dans un bloc)
-	    PUT_LINE( tab & "LA  ,  0" );
-	    PUT( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "_disp" );
-	    if  CODI.DEBUG  then  PUT( tab50 & "; record data ptr at _disp (OVERLAY, data de l'actuel)" ); end if;
-	    NEW_LINE;
-	  else
-	    PUT( VC_STR & "_disp = " & PRINT_NAME( D( LX_SYMREP, OVERLAY_TGT ) ) & "_disp" );			-- C8 : OVERLAY, equation fasmg -- meme cellule data_ptr, pas de __dat
-	    if  CODI.DEBUG  then  PUT( tab50 & "; variable record OVERLAY : data_ptr partage" ); end if;
-	    NEW_LINE;
-	  end if;
-	  PUT( "VAR " & VC_STR & "__u, Q" );								-- Ptr to rec
+	if  PAR_ADRESSE  then										--| cellule-adresse = data_ptr, pas de __dat ;
+	  CELLULE_ADRESSE;									--| valeurs initiales ou implicites ecrites
+	  PUT( "VAR " & VC_STR & "__u, Q" );								--| A TRAVERS (agregat, BLKMOV, discriminants)
 	  if  CODI.DEBUG  then  PUT( tab50 & "; variable record : pointeur aux useinfo" ); end if;
 	  NEW_LINE;
 
@@ -1949,10 +1864,9 @@ is
         OBJ_DEFN	: TREE	:= D( SM_DEFN, D( AS_NAME, NAMED_REP ) );
       begin
         if  OBJ_DEFN.TY in CLASS_VC_NAME  and then  D( SM_ADDRESS, OBJ_DEFN ) /= TREE_VOID  then
-			--| INTENTIONNEL (C8, oracle ADDR_OV1, 01/08) : clause d'adresse
-			--| d'OBJET entierement traitee a la DECLARATION via SM_ADDRESS --
-			--| equation de symbole fasmg ( X_disp = Y_disp ), scalaires ET
-			--| composites ; hors statique-par-nom le TROU est leve LA-BAS.
+			--| INTENTIONNEL : clause d'adresse d'OBJET entierement traitee a
+			--| la DECLARATION via SM_ADDRESS (lot 72 : cellule-adresse,
+			--| CELLULE_ADRESSE de CODE_VC_NAME, toutes sortes d'objets).
 			--| Rien a emettre au site de la clause.
           null;
         else

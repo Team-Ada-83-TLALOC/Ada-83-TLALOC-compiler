@@ -12,7 +12,7 @@ is					------
   MAX_DIGITS		:constant		:= 15;							-- Pour virgule flottante
   MAX_MANTISSA		:constant		:= 63;							-- Pour virgule fixe
   FINE_DELTA		:constant		:= 2.0**(-63);
-  TICK			:constant		:= 1.0**(-6);
+  TICK			:constant		:= 2.0**(-29);							--| lot 72 : granularite de CALENDAR.CLOCK (TIME est un DURATION)
 
   subtype PRIORITY		is INTEGER range 0 .. 10;
 

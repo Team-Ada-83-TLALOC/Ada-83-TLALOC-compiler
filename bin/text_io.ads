@@ -302,7 +302,7 @@ is					-------
 
 private
 
-  subtype FILE_NAME_BUFFER	is STRING( 1 .. 256 );
+  subtype FILE_NAME_BUFFER	is STRING( 1 .. 1024 );						-- lot 76 : chemin + nom de 255 octets
 
   type FILE_TYPE		is record						-- LRM 14.2.1 : toutes les copies d'un FILE_TYPE
 			  SLOT		: INTEGER		:= -1;	-- (CURRENT_OUTPUT...) designent le meme fichier ;

@@ -133,22 +133,8 @@ fi
 ./$AdaC ../src/ada_comp/tlaloc.ads
 ./$AdaC ../src/ada_comp/tlaloc.adb
 
-#./$AdaC ../src/ada_comp/ada_comp.adb B	ne pas faire cela ADA_COMP.fas a des ajouts manuels
-#	Rappel de ces ajouts :
-#	Sa	0, EXCEPTIONS_TOP_CTX_disp
-# if ~ definite DIRECT_IO
-# include 'DIRECT_IO.FINC'
-# end if
-# if ~ definite GRMR_TBL
-# include 'GRMR_TBL.FINC'
-# end if
-# if ~ definite GRMR_OPS
-# include 'GRMR_OPS.FINC'
-# end if
-# if ~ definite LEX
-# include 'LEX.FINC'
-# end if
-# include 'ADA_COMP.FINC'
+# lot 75 : TLALOC.X86_64LFAS est produit par BIND, sans ajout manuel.
+# Les with des sous-unites arrivent par leurs annexes .WFINC (lot 73).
 
 
 finC=$(date +%s)
@@ -166,6 +152,15 @@ debutA=$(date +%s)
 
 if [ "${1:-}" = "T1" ]
 then
+  # ceci pour la pile de gnat
+  ulimit -s 1048576
+  echo "          --------------------"
+  echo "          Bind TLALOC with T1"
+  echo "          --------------------"
+  rm -f ./ADA__LIB/TLALOC.X86_64LFAS
+  ./T1 BIND TLALOC
+  [ -f ./ADA__LIB/TLALOC.X86_64LFAS ] || exit 1
+
   rm -f T2f.exe
   echo "          ----------------------"
   echo "          Assemble T2 with fasmg"
@@ -181,17 +176,20 @@ then
   echo "          ----------------------------"
   echo "          Assemble T2 with TARGET_CODE"
   echo "          ----------------------------"
-# PROBLEME A VOIR :
-#  ./TLALOC BIND TLALOC # Piege ici avec le fas modifié manuellement pour les withs non inclus recopie du .fas reference de bin/ADA__LIB
-  # ceci pour la pile de gnat
   rm -f T2.exe
-  ulimit -s 1048576
   ./T1 CODE /TARGET_CPU=X86_64 TLALOC
   cd ./ADA__LIB
   chmod u+x ./TLALOC.x86exe
   mv ./TLALOC.x86exe ../T2.exe
 
 else
+
+  echo "          --------------------"
+  echo "          Bind TLALOC with T2"
+  echo "          --------------------"
+  rm -f ./ADA__LIB/TLALOC.X86_64LFAS
+  ./T2 BIND TLALOC
+  [ -f ./ADA__LIB/TLALOC.X86_64LFAS ] || exit 1
 
   echo "          ----------------------"
   echo "          Assemble T3 with fasmg"
@@ -206,8 +204,6 @@ else
   echo "          ----------------------------"
   echo "          Assemble T3 with TARGET_CODE"
   echo "          ----------------------------"
-# PROBLEME A VOIR :
-#  ./TLALOC BIND TLALOC # Piege ici avec le fas modifié manuellement pour les withs non inclus recopie du .fas reference de bin/ADA__LIB
   ./T2 CODE /TARGET_CPU=X86_64 TLALOC
   cd ./ADA__LIB
   chmod u+x ./TLALOC.x86exe

@@ -1,0 +1,5 @@
+if ~ definite TEXT_IO
+include 'TEXT_IO.FINC'
+display 'including withed unit TEXT_IO.FINC', 10
+end if
+include 'EXPANDER-EXPRESSIONS-COMPOSITES-CODE_RECORD_EQUALITY.WFINC'

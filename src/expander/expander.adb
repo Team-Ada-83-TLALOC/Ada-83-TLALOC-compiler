@@ -132,6 +132,8 @@ is
 
     procedure OPEN_OUTPUT_FILE	( FILE_NAME :STRING );
     procedure CLOSE_OUTPUT_FILE;
+    procedure OUVRIR_ANNEXE		( SUFFIXE :STRING );							--| lot 73 : <unite>.WFINC (with des sous-unites)
+    procedure FERMER_ANNEXE;
 
 
     function  OPER_SIZ_CHAR		( DEFN :TREE )			return CHARACTER;
@@ -152,6 +154,7 @@ is
     function  FULL_TYPE_VIEW		( T : TREE )			return TREE;
     function  MODELE_FLOTTANT		( T : TREE; QUOI : CHARACTER )	return INTEGER;			--| LRM 3.5.7/3.5.8 : 'D' DIGITS 'B' MANTISSA 'S' SAFE_EMAX 'd' 'b' de la base
     function  EST_ACCES		( T : TREE )			return BOOLEAN;			--| DN_ACCESS ou DN_CONSTRAINED_ACCESS (3.8)
+    function  EST_INDIRECT		( DEFN : TREE )			return BOOLEAN;			--| lot 72 : objet renommant ou a clause d'adresse (_disp porte l'ADRESSE)
     function  EST_ACCES_TABLEAU_NC	( ACC_TYPE : TREE )			return BOOLEAN;			--| Q1b : designe de base = tableau NON contraint
     function  TABLEAU_DESIGNE		( ACC_TYPE : TREE )			return TREE;			--| Q1b : ce DN_ARRAY de base
     function  TAILLE_INFO_TABLEAU	( ARR : TREE )			return NATURAL;			--| Q1b : 4 + 12 n octets (bloc info a n dimensions)
@@ -726,7 +729,7 @@ FIND_DOT_IF_ANY_AND_UPCASE:
         F		: FILE_TYPE;
         NOM_FAS	: STRING renames UPPER_NAME( UPPER_NAME'FIRST .. LAST_NAME_CHAR );
         PATH_NAME	:constant STRING	:= IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH )
-					& NOM_FAS & '.' & CPU_NAME & OS_NAME( OS_NAME'FIRST ) & "FAS";
+					& NOM_DE_FICHIER( NOM_FAS ) & '.' & CPU_NAME & OS_NAME( OS_NAME'FIRST ) & "FAS";	-- lot 76
       begin
         OPEN( F, IN_FILE, PATH_NAME );
         CLOSE( F );
@@ -766,7 +769,7 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	PUT_LINE( tab & "LVA" & tab & "0, EXC_CTX0__dat" );
 	PUT_LINE( tab & "SA" & tab & "0, EXCEPTIONS_TOP_CTX_disp" );					-- (PREV_CTX de la sentinelle : jamais lu)
 
-	PUT_LINE( "include '" & NOM_FAS & ".FINC'" );
+	PUT_LINE( "include '" & NOM_DE_FICHIER( NOM_FAS ) & ".FINC'" );					-- lot 76 : nom de fichier reduit
 	PUT_LINE( tab & "CALL" & tab & "STANDARD., " & NOM_FAS & "_L1" );
 	PUT_LINE( tab & "SYS_EXIT" );
 

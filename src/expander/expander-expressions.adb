@@ -69,6 +69,7 @@ is
     procedure CODE_FIXED_MUL_DIV_CONVERSION ( CONVERSION : TREE );
     procedure EMIT_FIXED_RESCALE	( MULT, DIV : ENTIERS_EXACTS.ENTIER_EXACT );
     function  TERME_SMALL		( SMALL :TREE;  NUMERATEUR :BOOLEAN )	return ENTIERS_EXACTS.ENTIER_EXACT;
+    procedure CODE_VALEUR_STATIQUE	( VALUE, CIBLE :TREE );						--| lot 73 : valeur statique dans le type CIBLE
 
   end	FIXES;
 	-----
@@ -759,7 +760,9 @@ is
       if  VALEUR_FIXE_STATIQUE( USED_OBJECT_ID, D( SM_EXP_TYPE, USED_OBJECT_ID ) ) /= TREE_VOID  then	--| lot 42 : nombre nomme reel en contexte
         CODE_STATIC_FIXED_VALUE( VALEUR_FIXE_STATIQUE( USED_OBJECT_ID, D( SM_EXP_TYPE, USED_OBJECT_ID ) ),	--| fixe (SM_EXP_TYPE = type du contexte,
 			   FULL_TYPE_VIEW( D( SM_EXP_TYPE, USED_OBJECT_ID ) ) );			--| pose par RESOLVE_EXP comme pour un
-      else											--| litteral)
+      elsif  D( SM_VALUE, USED_OBJECT_ID ) /= TREE_VOID  then						--| lot 73 : valeur statique du nombre
+        FIXES.CODE_VALEUR_STATIQUE( D( SM_VALUE, USED_OBJECT_ID ), D( SM_EXP_TYPE, USED_OBJECT_ID ) );	--| nomme (LRM 3.2.2), pas le code de son
+      else											--| expression (- 2**63, reels universels)
 	CODE_EXP( D( SM_INIT_EXP, DEFN ) );
       end if;
 
@@ -1332,7 +1335,23 @@ is
 		----------
 
       begin
-        if  DESIGNATOR_DEFN.TY = DN_VARIABLE_ID  then
+        if  DESIGNATOR_DEFN.TY = DN_VARIABLE_ID
+	and then  CODI.EST_INDIRECT( DESIGNATOR_DEFN )
+	and then  ( DESIG_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( DESIG_TYPE ) )
+        then
+			--| Lot 72 : P.V, V scalaire ou acces designe par une cellule-adresse
+			--| (clause d'adresse, renommant) : la cellule porte l'adresse de V.
+	if  IS_SOURCE  then
+	  PUT( tab & OPER_LOADI_STR( DESIG_TYPE ) & tab & IMAGE( DI( CD_LEVEL, DESIGNATOR_DEFN ) ) & ", " );
+	  REGIONS_PATH( DESIGNATOR_DEFN );
+	  PUT_LINE( DESIGNATOR_STR & "_disp, 0" );
+	else
+	  PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, DESIGNATOR_DEFN ) ) & ", " );
+	  REGIONS_PATH( DESIGNATOR_DEFN );
+	  PUT_LINE( DESIGNATOR_STR & "_disp" );
+	end if;
+
+        elsif  DESIGNATOR_DEFN.TY = DN_VARIABLE_ID  then
 
 	if  ( DESIG_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( DESIG_TYPE ) )
 		and then  not IS_SOURCE
@@ -1421,6 +1440,27 @@ is
 	    REGIONS_PATH( DESIGNATOR_DEFN );
 	    PUT_LINE( DESIGNATOR_STR );
 
+	  elsif  CODI.EST_INDIRECT( D( SM_DEFN, NAME ) )
+	    and then  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, D( SM_DEFN, NAME ) ) ) )
+	  then
+			--| Lot 72 : PTR.C, PTR acces designe par une cellule-adresse (clause
+			--| d'adresse, renommant) : la cellule porte l'adresse de PTR --
+			--| empiler cette adresse, l'indirection [@+0] rend PTR (comme un
+			--| formel in d'acces ci-dessus).
+	    PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, D( SM_DEFN, NAME ) ) ) & ", " );
+	    REGIONS_PATH( D( SM_DEFN, NAME ) );
+	    PUT_LINE( PRINT_NAME( D( LX_SYMREP, NAME ) ) & "_disp" );
+	    if  ( DESIG_TYPE.TY in CLASS_SCALAR
+			  or else CODI.EST_ACCES( DESIG_TYPE ) )
+			  and  IS_SOURCE  then
+	      PUT( tab & OPER_LOADI_STR( DESIG_TYPE ) );
+	    else
+	      PUT( tab & "LIVA " );
+	    end	if;
+	    PUT( tab & ", 0, " );
+	    REGIONS_PATH( DESIGNATOR_DEFN );
+	    PUT_LINE( DESIGNATOR_STR );
+
 	  else
 	    if	( DESIG_TYPE.TY in CLASS_SCALAR
 			  or else CODI.EST_ACCES( DESIG_TYPE ) )
@@ -1479,7 +1519,8 @@ is
 	  elsif  FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ).TY in CLASS_SCALAR
 	  or else  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ) )
 	  then
-	    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( SM_VALUE, DESIGNATOR ) ) );
+	    FIXES.CODE_VALEUR_STATIQUE( D( SM_VALUE, DESIGNATOR ),						--| lot 73 : P.C statique reelle
+				    FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ) );		--| ou hors 64 bits
 	  else
 			--| Piege n 1xx (temoin EMITS.TRAITS, 26/08) : PKG.CST d'un type
 			--| COMPOSITE (record constant a agregat) n'a pas de SM_VALUE
@@ -1506,7 +1547,7 @@ is
 	  PUT_LINE( "; CODE_SELECTED : adresse d'un nombre nomme / litteral d'enumeration" );
 	  raise PROGRAM_ERROR;
 	end if;
-	PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( SM_VALUE, DESIGNATOR ) )	);
+	FIXES.CODE_VALEUR_STATIQUE( D( SM_VALUE, DESIGNATOR ), D( SM_EXP_TYPE, DESIGNATOR ) );		--| lot 73 : SYSTEM.TICK, SYSTEM.MIN_INT
 
         elsif  DESIGNATOR_DEFN.TY = DN_FUNCTION_ID  or else  DESIGNATOR_DEFN.TY = DN_OPERATOR_ID
 	then
@@ -1667,7 +1708,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 
       begin
       -- Cas d’un alias déjà construit : son _disp contient l’adresse réelle.
-        if  DEFN.TY in CLASS_VC_NAME  and then  DB( SM_RENAMES_OBJ, DEFN )
+        if  EST_INDIRECT( DEFN )									--| lot 72 : renommant ou clause d'adresse
         then
 	PUT( tab & "LA" & tab & IMAGE( DEFN_LVL ) & ", " );
 	REGIONS_PATH( DEFN );
@@ -1813,7 +1854,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
       PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_VALUE, NUMERIC_LITERAL ) ) );
 
     elsif  VAL.TY = DN_NUM_VAL  then									-- Valeur entiere longue INTEGER
-      PUT_LINE( tab & "LI" & tab & PRINT_NUM( VAL ) );
+      FIXES.CODE_VALEUR_STATIQUE( VAL, NUM_LIT_TYPE );							--| lot 73 : hors 64 bits -> CONSTRAINT_ERROR
 
     elsif  VAL.TY = DN_REAL_VAL  then									-- Valeur decimale FLOAT ou FIXED
 				------------------------
@@ -1906,8 +1947,8 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
   begin
     VC_TYPE := FULL_TYPE_VIEW( VC_TYPE );									--| regle unique de percage (suit SM_DERIVED) -- temoin CONV_DER1
 
-    if  DB( SM_RENAMES_OBJ, VC_ID )  then
-      if  VC_TYPE.TY in CLASS_SCALAR  then
+    if  EST_INDIRECT( VC_ID )  then									--| lot 72 : renommant ou clause d'adresse
+      if  VC_TYPE.TY in CLASS_SCALAR  or else  EST_ACCES( VC_TYPE )  then				--| un acces est une cellule, comme LOAD_MEM
         PUT( tab & OPER_LOADI_STR( VC_TYPE ) & tab & IMAGE( VC_LEVEL ) & ", " );
         REGIONS_PATH( VC_ID );
         PUT_LINE( VC_STR & "_disp, 0" );

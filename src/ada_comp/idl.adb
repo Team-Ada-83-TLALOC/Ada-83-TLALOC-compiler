@@ -698,6 +698,34 @@ is					---
 	--------------
 
 
+		--------------
+  function	NOM_DE_FICHIER		( NOM :STRING )		return STRING
+  is		--------------
+		--| LOT 76 : UN NOM DE FICHIER LINUX NE DEPASSE PAS 255 OCTETS.  UN NOM (D'UNITE, OU CHEMIN
+		--| P-S1-S2 D'UNE SOUS-UNITE) DE PLUS DE 240 CARACTERES EST REDUIT A SES 234 PREMIERS, UN '~'
+		--| (ABSENT DES IDENTIFICATEURS) ET 5 CHIFFRES DE BASE 32 D'UN HACHAGE DU NOM ENTIER : 240
+		--| CARACTERES, PLUS L'EXTENSION (11 AU PLUS : .X86_64LFAS).  IDEMPOTENTE.  PRODUITS SOUS 2**31 :
+		--| MEME RESULTAT AVEC GNAT ET TLALOC
+    CHIFFRES		:constant STRING( 1 .. 32 )	:= "0123456789ABCDEFGHIJKLMNOPQRSTUV";
+    H			: INTEGER			:= 0;
+    SUFFIXE		: STRING( 1 .. 5 );
+  begin
+    if  NOM'LENGTH <= 240  then
+      return NOM;
+    end if;
+    for  I in NOM'RANGE  loop
+      H := ( H * 33 + CHARACTER'POS( NOM( I ) ) ) mod 33_554_393;
+    end loop;
+    for  I in reverse SUFFIXE'RANGE  loop
+      SUFFIXE( I ) := CHIFFRES( H mod 32 + 1 );
+      H := H / 32;
+    end loop;
+    return NOM( NOM'FIRST .. NOM'FIRST + 233 ) & '~' & SUFFIXE;
+
+  end	NOM_DE_FICHIER;
+	--------------
+
+
 			--^^^^^^^^^^^^^--
   function		ANONYMOUS_NAME_AT	( T :TREE; CUSTOM_PREFIX :STRING := "" )	return STRING
   is			-----------------

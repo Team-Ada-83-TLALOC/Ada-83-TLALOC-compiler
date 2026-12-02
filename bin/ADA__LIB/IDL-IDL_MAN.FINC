@@ -2774,7 +2774,7 @@ L175:
 	LD  2, ANON_320_26_aga._LST_1
 	CGT
 	BT  L176
-	LI	 0
+	LI	0
 	SIB  2, ANON_320_26_aga._PTR_1, 0
 	LA  2, ANON_320_26_aga._PTR_1
 	LD  2, ANON_320_26_aga._STR_1
@@ -3433,7 +3433,7 @@ L190:
 	LD  1, ANON_348_24_aga._LST_1
 	CGT
 	BT  L191
-	LI	 0
+	LI	0
 	SIB  1, ANON_348_24_aga._PTR_1, 0
 	LA  1, ANON_348_24_aga._PTR_1
 	LD  1, ANON_348_24_aga._STR_1
@@ -5909,12 +5909,12 @@ end namespace
 	LVA 1, ANON_605_10_disp
 	VAR ANON_605_23_disp, q
 	VAR ANON_605_23__u, q
-	VAR ANON_605_23__dat, STANDARD.IDL._TREE.SIZ__
+	VAR ANON_605_23__dat, STANDARD.IDL._TREE.size
 	LVA 1, ANON_605_23__dat
 	SA 1, ANON_605_23_disp
 	LA 0, STANDARD.IDL._TREE.use__info
 	SA 1, ANON_605_23__u
-	LVA 1, ANON_605_23__dat
+	LA 1, ANON_605_23_disp
 	DUP
 	LI	0
 	LI	0
