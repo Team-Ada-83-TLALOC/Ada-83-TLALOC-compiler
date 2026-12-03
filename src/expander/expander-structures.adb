@@ -83,6 +83,9 @@ is
         SUB_BODY		: TREE	:= D( AS_SUBUNIT_BODY, UNIT_ALL_DECL );
         FIRST_DECL_ID	: TREE	:= D( SM_FIRST, D( AS_SOURCE_NAME, SUB_BODY ) );
       begin
+        if  FIRST_DECL_ID.TY = DN_GENERIC_ID  then							--| lot 77 : sous-unite corps d'un generique :
+	return;										--| jamais codee, comme tout corps generique ;
+        end if;										--| les instances en sont des copies (cd5003i)
         if  SUB_BODY.TY = DN_SUBPROGRAM_BODY  then
 	CODI.CUR_LEVEL := DI( CD_LEVEL, FIRST_DECL_ID ) - 1;					-- l'INC_LEVEL du corps retablira CD_LEVEL ; -1 sur une valeur non posee (0) => CONSTRAINT_ERROR : bruyant
 
@@ -257,7 +260,8 @@ is
     while  not IS_EMPTY( TW_SEQ )  loop
       POP( TW_SEQ, TW );
 
-      declare
+      if  D( AS_ALL_DECL, D( TW_COMP_UNIT, TW ) ).TY /= DN_SUBUNIT  then				--| lot 77 : sous-unite corps d'un generique,
+      declare										--| chargee pour etre copiee : rien a inclure
         TW_UNIT		: TREE	:= D( TW_COMP_UNIT, TW );
         DEFN		: TREE	:= D( AS_SOURCE_NAME, D( AS_ALL_DECL, TW_UNIT ) );
         UNIT_NAME	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, DEFN ) );
@@ -276,6 +280,7 @@ is
 	  PUT_LINE( "end if" );
         end if;
       end;
+      end if;
     end loop;
 
   end	CODE_TRANS_WITH_INCLUDES;

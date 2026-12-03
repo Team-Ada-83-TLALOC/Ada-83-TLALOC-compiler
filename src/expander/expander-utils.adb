@@ -832,7 +832,10 @@ is					-----
 
 	begin
 	  PUT( tab & OPER_LOAD_STR( OBJ_TYPE ) & ' ' & IMAGE( DEFN_LVL ) & ',' & tab );
-	  if  DEFN_LVL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEFN ).TY = DN_PACKAGE_ID  then
+	  if  DEFN_LVL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEFN ).TY = DN_PACKAGE_ID
+	    or else  ( ( D( XD_REGION, DEFN ).TY = DN_PROCEDURE_ID  or else  D( XD_REGION, DEFN ).TY = DN_FUNCTION_ID )
+		     and then  EST_DECLARATION_D_INSTANCE( DEFN, D( XD_REGION, DEFN ) ) )		--| lot 77 : formel copie dans <instance>__A,
+	  then										--| lu par un defaut a l'appel (c83025c)
 	    REGIONS_PATH( DEFN );
 	  end if;
 	  PUT_LINE( PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_disp" );
@@ -843,7 +846,10 @@ is					-----
 	  DEFN_LVL	: INTEGER		:= DI( CD_LEVEL, DEFN );
 	begin
 	  PUT( tab & "LVA " & IMAGE( DEFN_LVL ) & ',' & tab );
-	  if  DEFN_LVL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEFN ).TY = DN_PACKAGE_ID  then
+	  if  DEFN_LVL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEFN ).TY = DN_PACKAGE_ID
+	    or else  ( ( D( XD_REGION, DEFN ).TY = DN_PROCEDURE_ID  or else  D( XD_REGION, DEFN ).TY = DN_FUNCTION_ID )
+		     and then  EST_DECLARATION_D_INSTANCE( DEFN, D( XD_REGION, DEFN ) ) )		--| lot 77 : formel copie dans <instance>__A,
+	  then										--| lu par un defaut a l'appel (c83025c)
 	    REGIONS_PATH( DEFN );
 	  end if;
 	  PUT_LINE( PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_disp" );

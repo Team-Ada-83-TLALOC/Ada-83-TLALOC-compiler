@@ -2814,7 +2814,7 @@ ELB 2
 VAR LAST_NAME_CHAR_disp, D
 	LVA	1, -NOM_TEXTE_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	DUP
 	LD	0, STANDARD._POSITIVE.FST
 	CLT
@@ -3322,7 +3322,7 @@ end namespace
 	LIA	, , 0
 	LVA	1, -OS_NAME_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	DUP
 	LVA	1, -OS_NAME_ofs
 	LIA	, 0,  8
@@ -3597,7 +3597,7 @@ end namespace
 	LIA	, , 0
 	LVA	1, -OS_NAME_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	DUP
 	LVA	1, -OS_NAME_ofs
 	LIA	, 0,  8

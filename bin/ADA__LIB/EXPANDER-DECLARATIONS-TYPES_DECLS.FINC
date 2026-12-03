@@ -2362,7 +2362,7 @@ begin:
 	LIA	, , 0
 	LVA	4, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	DUP
 	LVA	4, -S_ofs
 	LIA	, 0,  8
@@ -2395,7 +2395,7 @@ L100:
 	LIA	, , 0
 	LVA	4, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	LI	1
 	ADD
 	DUP
@@ -2427,7 +2427,7 @@ VAR _LST_1, D
 	SD	4, COMP_SIZ
 	LVA	4, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	LI	1
 	ADD
 	DUP
@@ -2441,7 +2441,7 @@ VAR _LST_1, D
 	SD	4, _FST_1
 	LVA	4, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	SD	4, _LST_1
 	LD	4, _LST_1
 	LD	4, _FST_1

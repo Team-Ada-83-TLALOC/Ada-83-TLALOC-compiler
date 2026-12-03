@@ -395,6 +395,13 @@ is
 
 	  TYPE_STR	:constant STRING	:= TYPE_INFO_STR( RES_TYPE );
 
+	  procedure  CHAMP_TYPE  ( ANON, CHAMP :STRING )  is				--| lot 77 : champ de l'info de l'operande, au
+	  begin									--| deplacement du type nomme par son chemin
+	    PUT( tab & "LID " & LVL & ", " & ANON & "_info, " );				--| complet (P."&" ( X, Y ) hors du paquetage
+	    REGIONS_PATH( D( XD_SOURCE_NAME, RES_TYPE ) );				--| du type : c41325a)
+	    PUT_LINE( TYPE_STR & CHAMP );
+	  end  CHAMP_TYPE;
+
 	begin
 	  if  CODI.DEBUG  then PUT_LINE( "; CODE & concat " & TYPE_STR ); end if;
 
@@ -463,8 +470,8 @@ is
 	  PUT_LINE( tab & "SA  " & LVL & ", " & ANON_G & "_info" );
 
 	  -- LEN_G = (LST_1 - FST_1 + 1) * COMP_BYTES
-	  PUT_LINE( tab & "LID " & LVL & ", " & ANON_G & "_info, " & TYPE_STR & ".LST_1" );
-	  PUT_LINE( tab & "LID " & LVL & ", " & ANON_G & "_info, " & TYPE_STR & ".FST_1" );
+	  CHAMP_TYPE( ANON_G, ".LST_1" );
+	  CHAMP_TYPE( ANON_G, ".FST_1" );
 	  PUT_LINE( tab & "SUB" );
 	  PUT_LINE( tab & "INC" );
 	  PUT_LINE( tab & "CLAMP0" );
@@ -482,8 +489,8 @@ is
 	  PUT_LINE( tab & "LA  ,  8" );
 	  PUT_LINE( tab & "SA  " & LVL & ", " & ANON_D & "_info" );
 
-	  PUT_LINE( tab & "LID " & LVL & ", " & ANON_D & "_info, " & TYPE_STR & ".LST_1" );
-	  PUT_LINE( tab & "LID " & LVL & ", " & ANON_D & "_info, " & TYPE_STR & ".FST_1" );
+	  CHAMP_TYPE( ANON_D, ".LST_1" );
+	  CHAMP_TYPE( ANON_D, ".FST_1" );
 	  PUT_LINE( tab & "SUB" );
 	  PUT_LINE( tab & "INC" );
 	  PUT_LINE( tab & "CLAMP0" );
@@ -812,6 +819,9 @@ is
 	------------------------
 
   begin
+    if  NAME.TY = DN_SELECTED  and then  D( AS_DESIGNATOR, NAME ).TY = DN_USED_OP  then			--| lot 77 : P.">"( X, Y ) (operateur par nom
+      NAME := D( AS_DESIGNATOR, NAME );								--| developpe) : le prefixe ne designe qu'une
+    end if;										--| unite, rien a evaluer (c41324a, c83051a)
     if  NAME.TY = DN_USED_NAME_ID  then								--| lot 67 (12.3.6) : sous-programme formel dont
       declare											--| l'actuel est un attribut fonction
         ATTR	: TREE	:= ATTRIBUT_RENOMME( D( SM_DEFN, NAME ) );				--| (WEEKDAY'SUCC, cc3601a) : appel de l'attribut

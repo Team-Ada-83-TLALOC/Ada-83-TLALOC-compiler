@@ -745,7 +745,7 @@ L15:
 	LIA	, , 0
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	DUP
 	LVA	1, -S_ofs
 	LIA	, 0,  8

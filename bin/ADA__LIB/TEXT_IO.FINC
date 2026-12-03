@@ -7878,7 +7878,7 @@ VAR __CPL396, B
 	LIA	, , 0
 	LVA	1, -TAMPON_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	LD 1,	L_disp
 	ADD
 	DUP
@@ -8055,7 +8055,7 @@ VAR __CPL406, B
 	LIA	, , 0
 	LVA	1, -TAMPON_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	LD 1,	L_disp
 	ADD
 	DUP
@@ -8178,7 +8178,7 @@ VAR A__dat, STANDARD.TEXT_IO._AUTOMATE_LEXEME.size
 VAR P_disp, D
 	LVA	1, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	P_disp
 
  hexa_show ' disp ', P_disp
@@ -8196,7 +8196,7 @@ LOOP__12:
 	LD 1,	P_disp
 	LVA	1, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L417
@@ -8283,7 +8283,7 @@ L416:
 	LD 1,	P_disp
 	LVA	1, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CGT
 	BF	L420
 	LCA	STANDARD.IO_EXCEPTIONS.END_ERROR__exc.data_ptr
@@ -8298,7 +8298,7 @@ LOOP__13:
 	LD 1,	K_disp
 	LVA	1, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L421
 	LVA  1,	STANDARD.TEXT_IO.ANALYSER_L412.OK_disp
@@ -8417,7 +8417,7 @@ VAR	IL430_disp, D
 VAR	LMT_IL430_disp, D
 	LVA	1, -CHAMP_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	SD  1,	LMT_IL430_disp
 	LD  1,	IL430_disp
 	LD  1,	LMT_IL430_disp
@@ -8648,7 +8648,7 @@ VAR LIM_disp, Q
 VAR I_disp, D
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
@@ -8778,7 +8778,7 @@ LOOP__15:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L451
@@ -8961,7 +8961,7 @@ L450:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L460
@@ -9261,7 +9261,7 @@ L458:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L474
 	LD 1,	I_disp
@@ -9363,7 +9363,7 @@ LOOP__17:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L479
 
@@ -9544,7 +9544,7 @@ ELB 1
 VAR I_disp, D
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
@@ -9714,7 +9714,7 @@ LOOP__24:
 	LD 2,	J_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L501
@@ -9899,7 +9899,7 @@ L500:
 	LD 2,	J_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L509
@@ -10011,7 +10011,7 @@ LOOP__20:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L514
 	LVA	1, -S_ofs
@@ -10321,7 +10321,7 @@ L527:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L530
 	LD 1,	I_disp
@@ -10432,7 +10432,7 @@ LOOP__21:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L534
 
@@ -16095,12 +16095,12 @@ begin:
 VAR	IL847_disp, D
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	IL847_disp
 VAR	LMT_IL847_disp, D
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	SD  1,	LMT_IL847_disp
 	LD  1,	IL847_disp
 	LD  1,	LMT_IL847_disp
@@ -16272,12 +16272,12 @@ L855:
 VAR	IL860_disp, D
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	IL860_disp
 VAR	LMT_IL860_disp, D
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	SD  1,	LMT_IL860_disp
 	LD  1,	IL860_disp
 	LD  1,	LMT_IL860_disp
@@ -16444,7 +16444,7 @@ VAR CH_disp, B
 VAR POS_disp, D
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -16559,7 +16559,7 @@ L867:
 L870:
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	LI	1
 	SUB
 	DUP
@@ -16575,7 +16575,7 @@ LOOP__38:
 	LD 1,	POS_disp
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CGT
 	BT	L871
 

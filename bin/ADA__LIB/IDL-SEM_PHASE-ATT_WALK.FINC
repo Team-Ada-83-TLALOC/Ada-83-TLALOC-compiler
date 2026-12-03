@@ -1953,7 +1953,7 @@ begin:
 	LIA	, , 0
 	LVA	3, -A_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	DUP
 	LVA	3, -A_ofs
 	LIA	, 0,  8

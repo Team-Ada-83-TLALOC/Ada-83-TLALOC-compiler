@@ -3901,7 +3901,7 @@ ELB 2
 VAR FIRST_disp, D
 	LVA	2, -DOTTED_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  2,	FIRST_disp
 
  hexa_show ' disp ', FIRST_disp
@@ -3932,7 +3932,7 @@ LOOP__6:
 	LD 2,	DOT_disp
 	LVA	2, -DOTTED_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L133
@@ -4303,7 +4303,7 @@ L136:
 	LD 2,	DOT_disp
 	LVA	2, -DOTTED_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CGT
 	BT	L131
 	LD 2,	DOT_disp

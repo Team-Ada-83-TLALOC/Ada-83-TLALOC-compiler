@@ -1412,7 +1412,7 @@ ELB 1
 VAR I_disp, D
 	LVA	1, -IMAGES_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	DUP
 	LD	0, STANDARD._POSITIVE.FST
 	CLT
@@ -1438,7 +1438,7 @@ LOOP__4:
 	LD 1,	I_disp
 	LVA	1, -IMAGES_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L39
 	LVA	1, -IMAGES_ofs
@@ -1762,7 +1762,7 @@ ELB 1
 VAR I_disp, D
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
@@ -1790,7 +1790,7 @@ LOOP__6:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L49
@@ -1844,7 +1844,7 @@ L48:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L52
@@ -1962,7 +1962,7 @@ LOOP__7:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L55
@@ -2157,7 +2157,7 @@ LOOP__8:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L62
@@ -2217,7 +2217,7 @@ L61:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 L65:
 	BF	L64
@@ -2656,7 +2656,7 @@ ELB 1
 VAR F_disp, D
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	F_disp
 
  hexa_show ' disp ', F_disp
@@ -2664,7 +2664,7 @@ VAR F_disp, D
 VAR L_disp, D
 	LVA	1, -S_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	SD  1,	L_disp
 
  hexa_show ' disp ', L_disp
@@ -2672,7 +2672,7 @@ VAR L_disp, D
 VAR I_disp, D
 	LVA	1, -IMAGES_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
@@ -2817,7 +2817,7 @@ LOOP__12:
 	LD 1,	I_disp
 	LVA	1, -IMAGES_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L88
 	LVA	1, -IMAGES_ofs
@@ -3139,7 +3139,7 @@ ELB 1
 VAR I_disp, D
 	LVA	1, -IMAGES_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
@@ -3163,7 +3163,7 @@ LOOP__14:
 	LD 1,	I_disp
 	LVA	1, -IMAGES_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L101
 	LVA	1, -IMAGES_ofs

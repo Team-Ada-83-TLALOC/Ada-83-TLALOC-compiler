@@ -1004,6 +1004,44 @@ TRAITE_ELEMENT_DE_CONTEXTE:
     end	GENERIQUE_MENTIONNE;
 	-------------------
 
+			-------------------
+    procedure		CHARGER_SOUS_UNITES	( NOM :STRING; CORPS :TREE )
+    is
+--|	LOT 77 : CORPS D'UN GENERIQUE DECLARE DANS UN PAQUETAGE DE BIBLIOTHEQUE, ECRIT EN SOUS-UNITE (IS SEPARATE) : LA
+--|	COPIE EST CELLE DU CORPS PROPRE DE LA SOUS-UNITE, CHARGEE DE SON .SUB COMME LE .BDY DU PAQUETAGE ; ELLE ENTRE
+--|	AUSSI DANS LA FERMETURE DES WITH (GEN_SUBS.NOTER_CORPS_CHARGES).  SANS .SUB : PAS DE CORPS, REFUS (LRM 10.3)
+      ALL_DECL	: TREE		:= D( AS_ALL_DECL, CORPS );
+      RESTE	: SEQ_TYPE;
+      ITEM	: TREE;
+      SOUS	: TREE;
+    begin
+      if  ALL_DECL.TY /= DN_PACKAGE_BODY  or else  D( AS_BODY, ALL_DECL ).TY /= DN_BLOCK_BODY  then
+        return;
+      end if;
+      RESTE := LIST( D( AS_ITEM_S, D( AS_BODY, ALL_DECL ) ) );
+      while  not IS_EMPTY( RESTE )  loop
+        POP( RESTE, ITEM );
+        if  ( ITEM.TY = DN_SUBPROGRAM_BODY  or else  ITEM.TY = DN_PACKAGE_BODY )
+          and then  D( AS_BODY, ITEM ).TY = DN_STUB
+          and then  D( SM_FIRST, D( AS_SOURCE_NAME, ITEM ) ).TY = DN_GENERIC_ID
+        then
+	  begin
+	    SOUS := LOAD_UNIT( NOM_DE_FICHIER( NOM ) & '-' & PRINT_NAME( D( LX_SYMREP, D( AS_SOURCE_NAME, ITEM ) ) ), ".SUB" );
+	  exception
+	    when NAME_ERROR =>									--| SOUS-UNITE PERIMEE
+	      SOUS := TREE_VOID;
+	  end;
+	  if  SOUS /= TREE_VOID  and then  EST_DANS( SOUS, LOADED_UNIT_LIST )
+	    and then  not EST_DANS( SOUS, CORPS_GENERIQUES_CHARGES )
+	  then
+	    CORPS_GENERIQUES_CHARGES := APPEND( CORPS_GENERIQUES_CHARGES, SOUS );
+	    INTEGRER_EN_FERMETURE_DES_WITH( SOUS );
+	  end if;
+        end if;
+      end loop;
+    end	CHARGER_SOUS_UNITES;
+	-------------------
+
 			-------------
     procedure		CHARGER_CORPS	( GENERIC_DECL :TREE )						--| OU PAQUETAGE (LOT 69)
     is
@@ -1037,6 +1075,7 @@ TRAITE_ELEMENT_DE_CONTEXTE:
         CORPS_GENERIQUES_CHARGES := APPEND( CORPS_GENERIQUES_CHARGES, CORPS );
       end if;
       INTEGRER_EN_FERMETURE_DES_WITH( CORPS );
+      CHARGER_SOUS_UNITES( NOM, CORPS );								--| LOT 77
 
     end	CHARGER_CORPS;
 	-------------

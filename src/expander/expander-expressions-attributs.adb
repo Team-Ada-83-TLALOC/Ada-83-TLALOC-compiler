@@ -726,7 +726,7 @@ is
 
         if  PREFIX_DEFN.TY = DN_COMPONENT_ID  then
 	declare
-	  PARENT_TYPE_SPEC	: TREE	:= D( SM_TYPE_SPEC, D( XD_REGION, PREFIX_DEFN ) );
+	  PARENT_TYPE_SPEC	: TREE	:= FULL_TYPE_VIEW( D( SM_TYPE_SPEC, D( XD_REGION, PREFIX_DEFN ) ) );	--| LOT 77 : RECORD D'UN TYPE PRIVE
 	begin
 	  PREFIX_LVL := DI( CD_LEVEL, PARENT_TYPE_SPEC );
 	end;
@@ -831,7 +831,9 @@ is
 	  end if;
 	  PUT_LINE( tab & "LVA" & tab & IMAGE( ARRAY_LVL ) & ", -" & CHN_PREFIX & "_ofs" );
 	  PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	  PUT( tab & "LD" & tab & ", " & TYPE_STR );
+	  PUT( tab & "LD" & tab & ", " );
+	  REGIONS_PATH( D( XD_SOURCE_NAME, PREFIX_TYPE ) );					--| lot 77 : chemin complet (copie d'un generique
+	  PUT( TYPE_STR );								--| declare dans une instance, hors de l'espace du type)
 	  if  IS_LAST  then
 	    PUT( ".LST_"  );
 	  else

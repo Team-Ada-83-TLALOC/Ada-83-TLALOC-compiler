@@ -10,7 +10,7 @@ ELB 2
 VAR MAXCOL_disp, D
 	LVA	2, -TXT_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	SD  2,	MAXCOL_disp
 
  hexa_show ' disp ', MAXCOL_disp
@@ -18,7 +18,7 @@ VAR MAXCOL_disp, D
 VAR COL_disp, D
 	LVA	2, -TXT_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  2,	COL_disp
 
  hexa_show ' disp ', COL_disp
@@ -28,7 +28,7 @@ VAR CHR_disp, B
 	LIA	, , 0
 	LVA	2, -TXT_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	DUP
 	LVA	2, -TXT_ofs
 	LIA	, 0,  8

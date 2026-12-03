@@ -77,11 +77,12 @@ separate ( EXPANDER.EXPRESSIONS )
       return;
     end if;
 
-    if  NAME.TY = DN_FUNCTION_CALL							--| lot 59 : F (X) (I), F rendant un acces
+    if  ( NAME.TY = DN_FUNCTION_CALL  or else  NAME.TY = DN_SELECTED )			--| lot 59 : F (X) (I), F rendant un acces
       and then  DESIGNE_CONTRAINT_1D							--| a tableau CONTRAINT a une dimension
     then										--| (c41103a) : dereference implicite,
 											--| valeur d'acces = @donnees, bornes
-											--| du designe (regle C2)
+											--| du designe (regle C2) ; lot 77 : aussi
+											--| P.ACC (I), nom developpe (c83051a)
       declare
         ARR	: TREE		:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, NAME ) );
         IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, ARR ) );

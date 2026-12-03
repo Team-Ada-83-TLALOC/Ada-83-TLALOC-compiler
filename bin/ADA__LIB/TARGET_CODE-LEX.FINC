@@ -1172,7 +1172,7 @@ STR BIG_OVERFLOW__exc, "BIG_OVERFLOW"
 VAR POS_disp, D
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  2,	POS_disp
 
  hexa_show ' disp ', POS_disp
@@ -4326,7 +4326,7 @@ LOOP__66:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L254
@@ -4413,7 +4413,7 @@ L253:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L257
 
@@ -4517,7 +4517,7 @@ LOOP__67:
 	LD 2,	SCAN_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L261
 	LVA	2, -FROM_ofs
@@ -4622,7 +4622,7 @@ L270:
 	LD 2,	SCAN_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLT
 L269:
 	DUP
@@ -4699,7 +4699,7 @@ L261:
 	LD 2,	SCAN_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 L275:
 	DUP
@@ -4909,7 +4909,7 @@ LOOP__69:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L282
 	LVA	2, -FROM_ofs
@@ -5074,7 +5074,7 @@ L284:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	CGT
 L300:
 	DUP
@@ -5128,7 +5128,7 @@ L299:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLT
 L298:
 	DUP
@@ -5250,7 +5250,7 @@ L304:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CGT
 	DUP
 	BT	L310
@@ -5321,7 +5321,7 @@ L306:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	DUP
 	BF	L313
@@ -5416,7 +5416,7 @@ L313:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L316
 
@@ -5538,7 +5538,7 @@ LOOP__70:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L320
 	LVA	2, -FROM_ofs
@@ -5584,7 +5584,7 @@ L325:
 	LD 2,	POS_disp
 	LVA	2, -FROM_ofs
 	LIA	, , 8
-	LD	, _STRING.LST_1
+	LD	, STANDARD._STRING.LST_1
 	CLT
 L324:
 	DUP
@@ -7475,7 +7475,7 @@ L447:
 	SD  2,	PAD_disp
 	LVA	2, -TO_ofs
 	LIA	, , 8
-	LD	, _STRING.FST_1
+	LD	, STANDARD._STRING.FST_1
 	SD  2,	POS_disp
 VAR	KL450_disp, D
 	LI	1
