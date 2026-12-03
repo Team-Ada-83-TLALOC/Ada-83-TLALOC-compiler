@@ -125,8 +125,8 @@ is
 				---------------------------
 				ANTICIPATE_INCOMPLETE_LEVEL:
       declare
-        FULL_TYPE_SPEC	: TREE	:= D( XD_FULL_TYPE_SPEC, TYPE_SPEC );
-      begin
+        FULL_TYPE_SPEC	: TREE	:= CODI.VUE_COMPLETE( D( XD_FULL_TYPE_SPEC, TYPE_SPEC ) );		--| lot 81 : completion par un type
+      begin												--| derive d'un incomplet (c38102a)
         if  not (FULL_TYPE_SPEC.TY = DN_VOID)  and then  not DB( CD_COMPILED, FULL_TYPE_SPEC )  then
 	DI( CD_LEVEL, FULL_TYPE_SPEC, CODI.CUR_LEVEL );
         end if;
@@ -235,9 +235,9 @@ is
         PUT_LINE( "VAR LST, D" );								--| d'ENUMERATION_SUBTYPE
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, BASE ) ) );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
-        EXPRESSIONS.CODE_EXP( D( AS_EXP1, RNG ) );
+        EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", FST" );
-        EXPRESSIONS.CODE_EXP( D( AS_EXP2, RNG ) );
+        EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", LST" );
         PUT_LINE( "VAR IMAGES__d, Q" );
         PUT_LINE( "VAR IMAGES__i, Q" );
@@ -774,10 +774,8 @@ is
     BASE_TYPE		: TREE			:= D( SM_BASE_TYPE, TYPE_SPEC );
     COMP_TYPE		: TREE			:= D( SM_COMP_TYPE, BASE_TYPE );
   begin
-    if  COMP_TYPE.TY = DN_PRIVATE  or  COMP_TYPE.TY = DN_L_PRIVATE  then
-      COMP_TYPE := D( SM_TYPE_SPEC, COMP_TYPE );
-    end if;
-
+    COMP_TYPE := CODI.VUE_COMPLETE( COMP_TYPE );							--| lot 81 : aussi composant d'un type
+												--| d'abord incomplet (c38005a)
     declare
       COMP_SIZE_TREE	: TREE			:= TREE_VOID;
       IS_STATIC		: BOOLEAN			:= COMP_SIZE_TREE /= TREE_VOID;
@@ -867,7 +865,10 @@ is
 
         elsif  TS.TY = DN_RECORD  or else  TS.TY = DN_CONSTRAINED_RECORD  then
           if  TS.TY = DN_CONSTRAINED_RECORD  then
-            TS := D( SM_BASE_TYPE, TS );
+            TS := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, TS ) );					--| lot 78 : sous-type contraint d'un type
+          end if;										--| prive (cc3407d)
+          if  TS.TY /= DN_RECORD  then
+            return  0;
           end if;
           if  CODI.EST_RECORD_DYNAMIQUE( TS )  then						--| lot 27 : pas de taille statique
             return  0;										--| (CD_IMPL_SIZE non pose)
@@ -976,7 +977,8 @@ is
 
     begin
       POP( IDX_TYPE_LIST, IDX_TYPE );
-      if  HAS_RANGES  then
+      IDX_TYPE := CODI.VUE_COMPLETE( IDX_TYPE );						--| lot 81 : indice d'un type d'abord
+      if  HAS_RANGES  then										--| incomplet (ARRAY (X2) OF X3, c38102a)
         POP( RANGE_LIST, SRC_RANGE );
       end if;
       DIM_NBR := DIM_NBR + 1;
@@ -1079,7 +1081,7 @@ is
 
       elsif  IDX_TYPE.TY = DN_INTEGER  then
         declare
-	IDX_RANGE		: TREE		:= D( SM_RANGE, IDX_TYPE );
+	IDX_RANGE		: TREE		:= D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
 	RANGE_FIRST	: TREE		:= D( AS_EXP1, IDX_RANGE );
 	RANGE_LAST	: TREE		:= D( AS_EXP2, IDX_RANGE );
         begin
@@ -1094,9 +1096,9 @@ is
 	EXPRESSIONS.CODE_EXP( RANGE_LAST );
 	PUT_LINE( tab & "SD" & tab & LVL_STR & ", _LST_" & DIM_NBR_STR );
 
-	if  IS_STATIC  then
-	  ARRAY_STATIC_SIZE := ( DI( SM_VALUE, RANGE_LAST ) + 1 - DI( SM_VALUE, RANGE_FIRST ) ) * ARRAY_STATIC_SIZE;
-	end if;
+	if  IS_STATIC  then									--| lot 80 : intervalle NUL (3 .. 1,
+	  MULTIPLY_STATIC_DIMENSION( DI( SM_VALUE, RANGE_FIRST ), DI( SM_VALUE, RANGE_LAST ) );	--| c41104a) : longueur 0, et non
+	end if;											--| negative (CONSTRAINT_ERROR)
         end;
 
       elsif  IDX_TYPE.TY = DN_ENUMERATION  then
@@ -1108,7 +1110,7 @@ is
 	-- rend leur SM_POS, coherent avec le LI SM_POS emis au runtime (lot 60)
 	-- pour les litteraux d'enumeration.
         declare
-	IDX_RANGE		: TREE		:= D( SM_RANGE, IDX_TYPE );
+	IDX_RANGE		: TREE		:= D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
 	RANGE_FIRST	: TREE		:= D( AS_EXP1, IDX_RANGE );
 	RANGE_LAST	: TREE		:= D( AS_EXP2, IDX_RANGE );
 	V_FST		: INTEGER;
@@ -1136,7 +1138,7 @@ is
 	PUT_LINE( tab & "SD" & tab & LVL_STR & ", _LST_" & DIM_NBR_STR );
 
 	if  IS_STATIC  then
-	  ARRAY_STATIC_SIZE := ( V_LST + 1 - V_FST ) * ARRAY_STATIC_SIZE;
+	  MULTIPLY_STATIC_DIMENSION( V_FST, V_LST );							--| lot 80 : intervalle nul
 	end if;
         end;
 
@@ -1827,8 +1829,8 @@ is
 	    DISCRIMINANT_TYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, DISCRIMINANT_TYPE_NAME ) );
 	  begin
 	    PUT( "USEINFO " & LVL_STR & ", " & DISCRIMINANT_STR & ", " );
-	    PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, DISCRIMINANT_TYPE_SPEC ) ) & ", " );
-	    REGIONS_PATH( D( XD_SOURCE_NAME, DISCRIMINANT_TYPE_SPEC ) );
+	    PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, CODI.VUE_COMPLETE( DISCRIMINANT_TYPE_SPEC ) ) ) & ", " );	--| lot 81 : discriminant
+	    REGIONS_PATH( D( XD_SOURCE_NAME, DISCRIMINANT_TYPE_SPEC ) );						--| de type prive (c74306a)
 	    PUT_LINE( DISCRIMINANT_TYPE_STR & ".use__info" );
 	  end;
 	end loop;
@@ -1930,10 +1932,18 @@ is
 		end;
 
 	        else
-		PUT( "USEINFO " & LVL_STR & ", " & COMP_ID_STR & ", " );
-		PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, FULL_TYPE_VIEW( COMP_TYPE ) ) ) & ", " );	--| ACR (F) : niveau de la base
-		REGIONS_PATH( COMP_TYPE_NAME );
-		PUT_LINE( COMP_TYPE_STR & ".use__info" );
+		declare
+		  NIVEAU	: TREE	:= FULL_TYPE_VIEW( COMP_TYPE );					--| ACR (F) : niveau de la base
+		begin
+		  if  D( CD_LEVEL, NIVEAU ).PT = P  and then  D( CD_LEVEL, NIVEAU ).TY = DN_VIRGIN	--| lot 80 : sous-type ANONYME jamais
+		  then										--| compile (C : E RANGE E2 .. E3,
+		    NIVEAU := FULL_TYPE_VIEW( D( SM_TYPE_SPEC, COMP_TYPE_NAME ) );			--| c37008a) : niveau du type nomme,
+		  end if;										--| dont le patron est designe
+		  PUT( "USEINFO " & LVL_STR & ", " & COMP_ID_STR & ", " );
+		  PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, NIVEAU ) ) & ", " );
+		  REGIONS_PATH( COMP_TYPE_NAME );
+		  PUT_LINE( COMP_TYPE_STR & ".use__info" );
+		end;
 	        end if;
 
 	        if  STATIC_TYPE_SIZE_BITS( COMP_TYPE ) = 0  and then  not CODI.EST_COMPOSANT_DYNAMIQUE( COMP_ID )
@@ -2065,7 +2075,7 @@ is
 	    K := K + 1;
 	    if  CODI.BORNE_ELABOREE( COMP_ID, IS_LAST, K )  then
 	      PUT_LINE( "VAR " & CODI.NOM_BORNE_ELABOREE( COMP_ID, IS_LAST, K ) & ", D" );
-	      EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST );
+	      EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST );
 	      PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & CODI.NOM_BORNE_ELABOREE( COMP_ID, IS_LAST, K ) );
 	    end if;
 	  end loop;
@@ -2870,8 +2880,6 @@ begin
       declare
         SIZE_CHAR		: CHARACTER	:= OPER_SIZ_CHAR( TYPE_SPEC );
         INT_RANGE		: TREE		:= D( SM_RANGE, TYPE_SPEC );
-        EXP_FST		: TREE		:= D( AS_EXP1, INT_RANGE );
-        EXP_LST		: TREE		:= D( AS_EXP2, INT_RANGE );
         LVL_STR		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
         BASE_TYPE		: TREE		:= D( SM_BASE_TYPE, TYPE_SPEC );
         BASETYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP,
@@ -2891,10 +2899,10 @@ begin
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, TYPE_SPEC ) ) );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
 
-        EXPRESSIONS.CODE_EXP( EXP_FST );
+        EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( INT_RANGE, IS_LAST => FALSE );		--| lot 80 : aussi X'RANGE
         PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", FST" );
 
-        EXPRESSIONS.CODE_EXP( EXP_LST );
+        EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( INT_RANGE, IS_LAST => TRUE );
         PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", LST" );
 
         PUT_LINE( "VAR PARENT__u, Q" );
@@ -2914,8 +2922,6 @@ begin
       declare
         SIZE_CHAR		: CHARACTER	:= OPER_SIZ_CHAR( TYPE_SPEC );
         ENUM_RANGE		: TREE		:= D( SM_RANGE, TYPE_SPEC );
-        EXP_FST		: TREE		:= D( AS_EXP1, ENUM_RANGE );
-        EXP_LST		: TREE		:= D( AS_EXP2, ENUM_RANGE );
         LVL_STR		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
         BASE_TYPE		: TREE		:= D( SM_BASE_TYPE, TYPE_SPEC );
         BASETYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP,
@@ -2945,10 +2951,10 @@ begin
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, TYPE_SPEC ) ) );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille patron
 
-        EXPRESSIONS.CODE_EXP( EXP_FST );
+        EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( ENUM_RANGE, IS_LAST => FALSE );		--| lot 80 : aussi X'RANGE
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", FST" );
 
-        EXPRESSIONS.CODE_EXP( EXP_LST );
+        EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( ENUM_RANGE, IS_LAST => TRUE );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", LST" );
 
         PUT_LINE( "VAR IMAGES__d, Q" );								-- @16 : doublet des images

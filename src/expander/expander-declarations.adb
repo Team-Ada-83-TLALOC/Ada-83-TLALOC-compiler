@@ -826,7 +826,7 @@ is
 	if  IDX.TY = DN_INDEX  then
 	  return D( SM_RANGE, D( SM_TYPE_SPEC, IDX ) );
 	else
-	  return D( SM_RANGE, IDX );
+	  return D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) );
 	end if;
         end	FIRST_INDEX_RANGE;
 		-----------------
@@ -867,7 +867,7 @@ is
 	declare
 	  RNG	: TREE	:= FIRST_INDEX_RANGE;
 	begin
-	  EXPRESSIONS.CODE_EXP( D( AS_EXP1, RNG ) );			-- INDEX'FIRST
+	  EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );			-- INDEX'FIRST
 	  PUT_LINE( tab & "DUP" );
 	  PUT_LINE( tab & "SD  " & LVL_STR & ", " & INFO_STR & "._FST_1" );
 	  EMIT_LI( INTEGER( NB_ELEMENTS ) - 1 );
@@ -1635,9 +1635,9 @@ is
         PUT_LINE( "namespace " & NOM );
         PUT_LINE( "VAR FST, " & SIZE_CHAR );
         PUT_LINE( "VAR LST, " & SIZE_CHAR );
-        EXPRESSIONS.CODE_EXP( D( AS_EXP1, RNG ) );
+        EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
         PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", FST" );
-        EXPRESSIONS.CODE_EXP( D( AS_EXP2, RNG ) );
+        EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );
         PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", LST" );
         PUT_LINE( "end namespace" );
         NOTER_SOUS_TYPE_ANONYME( TYPE_SPEC, VC_NAME );
@@ -1729,9 +1729,7 @@ is
 	NAME := D( AS_NAME, RENAMES_OBJ_DECL );
         end if;
 
-        while  SRC_TYPE.TY = DN_PRIVATE  or else  SRC_TYPE.TY = DN_L_PRIVATE  loop
-	SRC_TYPE := D( SM_TYPE_SPEC, SRC_TYPE );
-        end loop;
+        SRC_TYPE := CODI.VUE_COMPLETE( SRC_TYPE );
 
       -- Le renommage est représenté par un pointeur vers les données réelles.
 
@@ -1764,8 +1762,8 @@ is
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "_disp" );
 
 	  -- Pour les composites non-tranches, on garde le doublet TLALOC habituel.
-	    if  SRC_TYPE.TY = DN_ARRAY								--| lot 67 (LRM 8.5, 12.1.1) : renommage
-	      and then  NAME.TY = DN_USED_OBJECT_ID						--| d'un tableau a type marque non contraint
+	    if  ( SRC_TYPE.TY = DN_ARRAY  or else  SRC_TYPE.TY = DN_CONSTRAINED_ARRAY )		--| lot 67 (LRM 8.5, 12.1.1) : renommage
+	      and then  NAME.TY = DN_USED_OBJECT_ID						--| d'un tableau (lot 78 : contraint aussi)
 	      and then  ( D( SM_DEFN, NAME ).TY = DN_VARIABLE_ID					--| (formel in out STRING) : l'info est celle
 		        or else  D( SM_DEFN, NAME ).TY = DN_CONSTANT_ID )				--| de l'objet renomme, ses bornes
 	    then
@@ -2271,26 +2269,76 @@ is
 
 
 			----------------------------
-  procedure		CODE_DECLARATIONS_D_INSTANCE	( DECL_S :TREE )
+  procedure		CODE_DECLARATIONS_D_INSTANCE	( UNIT_KIND :TREE )
   is			----------------------------
 		--| SM_DECL_S d'une instance copiee (formels -> actuels).  SUBTYPE T IS ACTUEL : sans
 		--| contrainte, T designe le sous-type actuel lui-meme (noeud partage ; le frontal fait
 		--| d'ailleurs designer l'actuel par le formel dans la copie) : rien a elaborer, et les CD_*
 		--| de l'actuel ne doivent pas etre ecrases.
-    DECLS	: SEQ_TYPE	:= LIST( DECL_S );
+		--| Lot 78 (LRM 12.3) : les actuels explicites sont evalues d'abord, puis les defauts des
+		--| formels objets, dans l'ordre des formels (cc3123b) : deux passes.
+    DECLS	: SEQ_TYPE;
     DECL	: TREE;
+
+		----------
+    function	EST_DEFAUT	( CHERCHEE :TREE )	return BOOLEAN
+    is		----------
+    -- Formels et declarations vont dans le meme ordre (CODE_CONTROLES_D_INSTANCIATION).  Une
+    -- constante prise au defaut a pour expression celle du defaut du formel (meme position source).
+      MODELE	: TREE		:= D( AS_NAME, UNIT_KIND );
+      FORMELS	: SEQ_TYPE;
+      RESTE	: SEQ_TYPE	:= LIST( D( SM_DECL_S, UNIT_KIND ) );
+      FORMEL	: TREE;
+      NOMS	: SEQ_TYPE;
+      NOM	: TREE;
+      X	: TREE;
+    begin
+      while  MODELE.TY = DN_SELECTED  loop
+        MODELE := D( AS_DESIGNATOR, MODELE );
+      end loop;
+      FORMELS := LIST( D( SM_GENERIC_PARAM_S, D( SM_DEFN, MODELE ) ) );
+      while  not IS_EMPTY( FORMELS )  and then  not IS_EMPTY( RESTE )  loop
+        POP( FORMELS, FORMEL );
+        if  FORMEL.TY = DN_IN  or else  FORMEL.TY = DN_IN_OUT  or else  FORMEL.TY = DN_OUT  then
+	  NOMS := LIST( D( AS_SOURCE_NAME_S, FORMEL ) );
+	  while  not IS_EMPTY( NOMS )  and then  not IS_EMPTY( RESTE )  loop
+	    POP( NOMS, NOM );
+	    POP( RESTE, X );
+	    if  X = CHERCHEE  then
+	      return  FORMEL.TY = DN_IN  and then  X.TY = DN_CONSTANT_DECL
+		and then  D( SM_INIT_EXP, NOM ) /= TREE_VOID  and then  D( SM_INIT_EXP, NOM ).TY in CLASS_EXP
+		and then  D( AS_EXP, X ) /= TREE_VOID  and then  D( AS_EXP, X ).TY in CLASS_EXP
+		and then  D( LX_SRCPOS, D( AS_EXP, X ) ) = D( LX_SRCPOS, D( SM_INIT_EXP, NOM ) );
+	    end if;
+	  end loop;
+        elsif  FORMEL.TY = DN_TYPE_DECL  or else  FORMEL.TY = DN_SUBPROG_ENTRY_DECL  then
+	  POP( RESTE, X );
+	  if  X = CHERCHEE  then
+	    return  FALSE;
+	  end if;
+        end if;
+      end loop;
+      return  FALSE;
+    end	EST_DEFAUT;
+		----------
+
   begin
-    while  not IS_EMPTY( DECLS )  loop
-      POP( DECLS, DECL );
-      if  DECL.TY = DN_SUBTYPE_DECL
-        and then  D( XD_SOURCE_NAME, D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, DECL ) ) ) /= D( AS_SOURCE_NAME, DECL )
-        and then  D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, DECL ) ).TY not in CLASS_SCALAR			--| lot 67 : scalaire compile (patron _T des
-      then												--| defauts T'FIRST, cc1220a) : le CD_LEVEL de
+    for  PASSE_DES_DEFAUTS in BOOLEAN  loop
+      DECLS := LIST( D( SM_DECL_S, UNIT_KIND ) );
+      while  not IS_EMPTY( DECLS )  loop
+        POP( DECLS, DECL );
+        if  EST_DEFAUT( DECL ) /= PASSE_DES_DEFAUTS  then
+	  null;
+        elsif  DECL.TY = DN_SUBTYPE_DECL
+	  and then  D( XD_SOURCE_NAME, D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, DECL ) ) ) /= D( AS_SOURCE_NAME, DECL )
+	  and then  D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, DECL ) ).TY not in CLASS_SCALAR			--| lot 67 : scalaire compile (patron _T des
+        then											--| defauts T'FIRST, cc1220a) : le CD_LEVEL de
 											--| l'actuel est rendu (lot 66, PARTAGE)
-        null;
-      else
-        CODE_DECL( DECL );
-      end if;
+	  null;
+        else
+	  CODE_DECL( DECL );
+        end if;
+      end loop;
     end loop;
 
   end	CODE_DECLARATIONS_D_INSTANCE;
@@ -2322,7 +2370,7 @@ is
     PUT( "namespace " & INSTANCE & "__A" );								--| cf. CODI.EST_DECLARATION_D_INSTANCE
     if  CODI.DEBUG  then PUT( tab50 & ";---------- instance copiee : formels et actuels" ); end if;
     NEW_LINE;
-    CODE_DECLARATIONS_D_INSTANCE( D( SM_DECL_S, D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ) ) );
+    CODE_DECLARATIONS_D_INSTANCE( D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ) );
     PUT_LINE( "end namespace" );
 
     STRUCTURES.CODE_SUBPROGRAM_BODY( D( XD_BODY, SOURCE_NAME ) );
@@ -2733,7 +2781,7 @@ is
     if  INSTANCE_COPIEE  then										--| lot 65 : paquetage ordinaire (LRM 12.3)
       if  CODI.DEBUG  then PUT( tab50 & ";---------- instance copiee de paquetage generique" ); end if;
       NEW_LINE;
-      CODE_DECLARATIONS_D_INSTANCE( D( SM_DECL_S, UNIT_KIND ) );
+      CODE_DECLARATIONS_D_INSTANCE( UNIT_KIND );
       CODE_PACKAGE_SPEC( D( SM_SPEC, PACK_ID ) );
 
     elsif  UNIT_KIND.TY = DN_INSTANTIATION  then
@@ -3140,7 +3188,7 @@ is
 	REGIONS_PATH( D( XD_SOURCE_NAME, R ) );
 	PUT_LINE( TYPE_INFO_STR( R ) & "." & CODI.NOM_BORNE_ELABOREE( COMP_ID, IS_LAST, K ) );
       else
-	EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST );
+	EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST );
       end if;
     end	BORNE_DISCR_OU_TYPE;
 	-------------------

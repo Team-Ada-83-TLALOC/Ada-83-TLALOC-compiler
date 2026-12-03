@@ -404,12 +404,12 @@ is
 		PUT_LINE( tab & "LI" & tab & "1" );
 		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._FST_1" );
 	        else
-		CODE_EXP( D( AS_EXP1, RNG ) );
+		CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
 		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._FST_1" );
-		CODE_EXP( D( AS_EXP2, RNG ) );
+		CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );
 		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._LST_1" );
-		CODE_EXP( D( AS_EXP2, RNG ) );						-- SIZ = longueur x COMP_SIZ
-		CODE_EXP( D( AS_EXP1, RNG ) );
+		CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );						-- SIZ = longueur x COMP_SIZ
+		CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
 		PUT_LINE( tab & "SUB" );  PUT_LINE( tab & "INC" );  PUT_LINE( tab & "CLAMP0" );
 		PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
 		PUT_LINE( tab & "MUL" );
@@ -429,9 +429,10 @@ is
 
 
 			------------------
-	  procedure	CODE_ARRAY_OPERAND ( E : TREE; ANON : STRING; CONTEXT_TYPE :TREE;
+	  procedure	CODE_ARRAY_OPERAND ( E_BRUT : TREE; ANON : STRING; CONTEXT_TYPE :TREE;
 				     CONTRAINTE_APPLICABLE :BOOLEAN := FALSE )
 	  is		------------------
+	    E	: constant TREE	:= CODI.AGREGAT_NU( E_BRUT );					--| lot 80 : ((agregat)) = agregat
 	    LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 
 		-------------------
@@ -461,7 +462,7 @@ is
 	        return  TRUE;
 	      end if;
 	      declare										--| lot 55 : une dimension, bornes non
-	        RNG	: TREE	:= D( SM_RANGE, IDX );						--| re-emissibles (-3, variable : c43204e)
+	        RNG	: TREE	:= D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) );						--| re-emissibles (-3, variable : c43204e)
 		function  RE_EMISSIBLE	( B :TREE )	return BOOLEAN	is
 		begin
 		  return  B /= TREE_VOID
@@ -478,7 +479,15 @@ is
 		------------------
 
 	  begin
-	    if  PREFIXE_ACCES_TABLEAU( E, IMPLICITE => FALSE ) /= TREE_VOID  then
+	    if  E.TY = DN_SELECTED									--| lot 78 : P.S, objet S d'un paquetage par nom
+	      and then  ( D( SM_DEFN, D( AS_DESIGNATOR, E ) ).TY = DN_VARIABLE_ID				--| developpe : le prefixe ne designe qu'une
+		      or else  D( SM_DEFN, D( AS_DESIGNATOR, E ) ).TY = DN_CONSTANT_ID )			--| unite ; operande comme S seul (@doublet)
+	      and then  D( SM_EXP_TYPE, E ) /= TREE_VOID							--| (cc1307a) ; tableau seulement
+	      and then  FULL_TYPE_VIEW( D( SM_EXP_TYPE, E ) ).TY not in CLASS_SCALAR
+	    then
+	      CODE_ARRAY_OPERAND( D( AS_DESIGNATOR, E ), ANON, CONTEXT_TYPE, CONTRAINTE_APPLICABLE );
+
+	    elsif  PREFIXE_ACCES_TABLEAU( E, IMPLICITE => FALSE ) /= TREE_VOID  then
 	    -- Q1b : X.all, X acces a tableau non contraint -> doublet ( @donnees,
 	    -- @donnees - H ) : l'en-tete EST un bloc info ordinaire.
 	      declare
@@ -594,7 +603,7 @@ is
 	        end if;
 
 	        declare
-		IDX_RANGE : TREE	:= D( SM_RANGE, IDX_TYPE );
+		IDX_RANGE : TREE	:= D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
 	        begin
 		if  IDX_RANGE /= TREE_VOID  then
 		  RANGE_FIRST := D( AS_EXP1, IDX_RANGE );

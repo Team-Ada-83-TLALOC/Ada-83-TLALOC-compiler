@@ -522,10 +522,8 @@ is
         return;
       end if;
 
-	if  TYPE_SPEC.TY = DN_PRIVATE  or  TYPE_SPEC.TY = DN_L_PRIVATE  then
-	  TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-	end if;
-
+	TYPE_SPEC := FULL_TYPE_VIEW( TYPE_SPEC );							--| lot 81 : aussi derive d'un prive
+												--| hors paquetage (c34009a, c74207b)
         case TYPE_SPEC.TY is
         when DN_ARRAY =>
 	  PUT_LINE( tab & "LI" & tab & "0" );
@@ -614,7 +612,7 @@ is
 
         when DN_CONSTRAINED_ARRAY
 	   | DN_INTEGER
-	   | DN_FLOAT
+	   | DN_FLOAT  | DN_FIXED
 	   | DN_ENUMERATION
 	   | DN_ACCESS | DN_CONSTRAINED_ACCESS =>
 	  PUT_LINE( tab & "LI" & tab & "1" );
@@ -737,21 +735,13 @@ is
         declare
 	PREFIX_TYPE : TREE := D( SM_EXP_TYPE, PREFIX_NAME );
         begin
-	while  PREFIX_TYPE.TY = DN_PRIVATE  or else  PREFIX_TYPE.TY = DN_L_PRIVATE  loop
-	  PREFIX_TYPE := D( SM_TYPE_SPEC, PREFIX_TYPE );
-	end loop;
+	PREFIX_TYPE := CODI.VUE_COMPLETE( PREFIX_TYPE );
 
           if  CODI.EST_ACCES( PREFIX_TYPE )  then
 	  declare
 	    DESIG_TYPE	: TREE	:= D( SM_DESIG_TYPE, PREFIX_TYPE );
 	  begin
-	    while  DESIG_TYPE.TY = DN_PRIVATE  or else  DESIG_TYPE.TY = DN_L_PRIVATE  loop
-	      DESIG_TYPE := D( SM_TYPE_SPEC, DESIG_TYPE );
-	    end loop;
-
-	    if  DESIG_TYPE.TY = DN_INCOMPLETE  then
-	      DESIG_TYPE := D( XD_FULL_TYPE_SPEC, DESIG_TYPE );
-	    end if;
+	    DESIG_TYPE := CODI.VUE_COMPLETE( DESIG_TYPE );
 
 	    if  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY or else DESIG_TYPE.TY = DN_ARRAY  then
 	      declare
@@ -881,7 +871,7 @@ is
 
 	    else
 	      declare
-	        PREFIX_TS	: TREE	:= D( SM_TYPE_SPEC, PREFIX_DEFN );
+	        PREFIX_TS	: TREE	:= CODI.VUE_COMPLETE( D( SM_TYPE_SPEC, PREFIX_DEFN ) );		--| lot 81 : T'FIRST, T prive (c83031c)
 	        TYPE_RANGE  : TREE;
 	        DIM		: INTEGER	:= 1;
 	      begin
@@ -908,7 +898,7 @@ is
 		    POP( IDX_S, IDX_TYPE );
 		  end loop;
 		  DIM := NUM_DIM;
-		  TYPE_RANGE := D( SM_RANGE, IDX_TYPE );
+		  TYPE_RANGE := D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
 		end;
 	        else
 		TYPE_RANGE := D( SM_RANGE, PREFIX_TS ); -- scalaires : comportement d'origine
@@ -1097,7 +1087,7 @@ is
 	    for K in 1 .. NUM_DIM  loop
 	      POP( IDX_S, IDX_TYPE );
 	    end loop;
-	    RNG	:= D( SM_RANGE, IDX_TYPE );
+	    RNG	:= D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
 	    if  RNG.TY /= DN_RANGE
 	      or else  not VALEUR_ENTIERE( D( AS_EXP1, RNG ) )
 	      or else  not VALEUR_ENTIERE( D( AS_EXP2, RNG ) )
@@ -1127,21 +1117,13 @@ is
       declare
         PTYPE : TREE := D( SM_EXP_TYPE, PREFIX_NAME );
       begin
-        while  PTYPE.TY = DN_PRIVATE or else PTYPE.TY = DN_L_PRIVATE  loop
-	PTYPE := D( SM_TYPE_SPEC, PTYPE );
-        end loop;
+        PTYPE := CODI.VUE_COMPLETE( PTYPE );
 
         if  CODI.EST_ACCES( PTYPE )  then
 	declare
 	  DESIG_TYPE : TREE := D( SM_DESIG_TYPE, PTYPE );
 	begin
-	  while  DESIG_TYPE.TY = DN_PRIVATE or else DESIG_TYPE.TY = DN_L_PRIVATE  loop
-	    DESIG_TYPE := D( SM_TYPE_SPEC, DESIG_TYPE );
-	  end loop;
-
-	  if  DESIG_TYPE.TY = DN_INCOMPLETE  then
-	    DESIG_TYPE := D( XD_FULL_TYPE_SPEC, DESIG_TYPE );
-	  end if;
+	  DESIG_TYPE := CODI.VUE_COMPLETE( DESIG_TYPE );
 
 	  if  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY  or else  DESIG_TYPE.TY = DN_ARRAY  then
 	    declare
@@ -1230,10 +1212,19 @@ is
 		---------
     procedure	CODE_SIZE
     is		---------
-      PREFIX_DEFN		: TREE	:= D( SM_DEFN, PREFIX_NAME );
+      PREFIX_DEFN		: TREE	:= DEFN_OU_VIDE( PREFIX_NAME );
       TYPE_SPEC		: TREE;
     begin
-      if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
+      if  PREFIX_NAME.TY = DN_INDEXED  then							--| lot 80 : A (I)'SIZE, taille du sous-type
+        TYPE_SPEC := D( SM_EXP_TYPE, PREFIX_NAME );						--| du composant (comme un objet de ce type) ;
+        if  D( CD_LEVEL, FULL_TYPE_VIEW( TYPE_SPEC ) ).PT = P					--| sous-type composant ANONYME sans patron
+          and then  D( CD_LEVEL, FULL_TYPE_VIEW( TYPE_SPEC ) ).TY = DN_VIRGIN			--| (STRING (3 .. 5)) : sa taille statique,
+        then											--| celle d'un composant (COMP_SIZE_BITS)
+          PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE_BITS( TYPE_SPEC ) ) );
+          return;
+        end if;
+
+      elsif  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
         TYPE_SPEC := D( SM_TYPE_SPEC, PREFIX_DEFN );
 
       elsif  PREFIX_DEFN.TY in CLASS_OBJECT_NAME  then
@@ -1277,7 +1268,7 @@ is
 	    if  IDX.TY = DN_INDEX  then
 	      RNG := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX ) ) );
 	    else
-	      RNG := D( SM_RANGE, IDX );
+	      RNG := D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) );
 	    end if;
 	    if  RNG = TREE_VOID  or else  RNG.TY /= DN_RANGE
 	      or else  not ENTIER( D( AS_EXP1, RNG ) )  or else  not ENTIER( D( AS_EXP2, RNG ) )
@@ -1307,10 +1298,8 @@ is
         TYPE_STR		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
 
       begin
-	if  TYPE_SPEC.TY = DN_PRIVATE  or  TYPE_SPEC.TY = DN_L_PRIVATE  then
-	  TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-	end if;
-
+	TYPE_SPEC := FULL_TYPE_VIEW( TYPE_SPEC );							--| lot 81 : prive, incomplet, derive d'un prive
+												--| hors paquetage (c34009a, cd1009v)
 	PUT( tab & "LID" & tab );
 	PUT( INTEGER'IMAGE( DI( CD_LEVEL, TYPE_SPEC ) ) & ", " );
 	CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );				--| lot 62 : nom de la vue PLEINE --
@@ -1328,13 +1317,13 @@ is
     procedure	CODE_SMALL
     is		----------
       PREFIX_DEFN		: TREE		:= DEFN_OU_VIDE( PREFIX_NAME );
-      TYPE_SPEC		: TREE		:= D( SM_TYPE_SPEC, PREFIX_DEFN );
-
+      TYPE_SPEC		: TREE		:= FULL_TYPE_VIEW( D( SM_TYPE_SPEC, PREFIX_DEFN ) );	--| lot 81 : T'SMALL, T d'abord
+												--| incomplet ou prive (c38102e)
     begin
         declare
 	BASE_TYPE		: TREE		:= D( SM_BASE_TYPE, TYPE_SPEC );
 	BASE_TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, BASE_TYPE );
-	BASE_SPEC		: TREE		:= D( SM_TYPE_SPEC, BASE_TYPE_NAME );
+	BASE_SPEC		: TREE		:= FULL_TYPE_VIEW( D( SM_TYPE_SPEC, BASE_TYPE_NAME ) );
 	SMALL_VAL		: TREE		:= D( CD_IMPL_SMALL, BASE_SPEC );
 
 	NUM_PART		: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
@@ -1693,8 +1682,73 @@ is
     end	CODE_FUNCTION_PREFIX_ATTRIBUTE;
 	------------------------------
 
+		---------------------------
+    procedure	CODE_PREFIXE_TABLEAU_EVALUE
+    is		---------------------------
+	--| Lot 80 (dette D10, volet indexe / tranche) : A (I)'FIRST, A (I)'LAST, A (I)'LENGTH, S (L .. H)'LENGTH --
+	--| prefixe de type tableau qui n'est ni un objet nomme ni un appel (tableau de tableaux, tranche).  Le
+	--| prefixe est EVALUE (RM83 4.1.4) comme un operande : CODE_ARRAY_OPERAND laisse le doublet { donnees,
+	--| info } ; les bornes sont lues dans l'info, a la disposition d'un descripteur (DESC_FST, DESC_LST),
+	--| comme pour F (X)'RANGE (CODE_RANGE_ATTRIBUTE_BOUND).
+      ARR	: TREE		:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, PREFIX_NAME ) );
+      ANON	:constant STRING	:= "__PTE" & NEW_LABEL;
+      LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      DIM_EXP	: TREE		:= D( AS_EXP, ATTRIBUTE );
+      DIM_K	: INTEGER		:= 1;
+      NDIM	: NATURAL		:= 0;
+      IDX_S	: SEQ_TYPE;
+      IDX	: TREE;
+
+      procedure	CHAMP	( OFS :NATURAL )
+      is
+      begin
+        PUT_LINE( tab & "LID " & LVL_STR & ", " & ANON & "_inf," & INTEGER'IMAGE( OFS ) );
+      end	CHAMP;
+    begin
+      if  ARR.TY /= DN_ARRAY  and then  ARR.TY /= DN_CONSTRAINED_ARRAY  then
+        PUT_LINE( "; CODE_ATTRIBUTE : prefixe indexe/tranche non tableau, attribut " & CHN_ATTR );
+        raise PROGRAM_ERROR;
+      end if;
+
+      IDX_S := LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, ARR ) ) ) );
+      while  not IS_EMPTY( IDX_S )  loop
+        POP( IDX_S, IDX );
+        NDIM := NDIM + 1;
+      end loop;
+      if  DIM_EXP /= TREE_VOID  then
+        DIM_K := DI( SM_VALUE, DIM_EXP );
+      end if;
+
+      CODE_ARRAY_OPERAND( PREFIX_NAME, ANON, ARR );						-- @doublet du prefixe evalue
+      PUT_LINE( tab & "LA" & tab & "-1, 8" );							-- @info
+      PUT_LINE( "VAR" & tab & ANON & "_inf, Q" );
+      PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_inf" );
+
+      if	   CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'I'  then				-- FIRST
+        CHAMP( CODI.DESC_FST( DIM_K, NDIM ) );
+
+      elsif  CHN_ATTR( 1 ) = 'L'  and then  CHN_ATTR( 2 ) = 'A'  then				-- LAST
+        CHAMP( CODI.DESC_LST( DIM_K, NDIM ) );
+
+      elsif  CHN_ATTR( 1 ) = 'L'  and then  CHN_ATTR( 2 ) = 'E'  then				-- LENGTH
+        CHAMP( CODI.DESC_LST( DIM_K, NDIM ) );
+        CHAMP( CODI.DESC_FST( DIM_K, NDIM ) );
+        PUT_LINE( tab & "SUB" );
+        PUT_LINE( tab & "INC" );
+        PUT_LINE( tab & "CLAMP0" );
+
+      else
+        PUT_LINE( "; CODE_ATTRIBUTE : prefixe indexe/tranche, attribut " & CHN_ATTR & " non gere (D10)" );
+        raise PROGRAM_ERROR;
+      end if;
+
+    end	CODE_PREFIXE_TABLEAU_EVALUE;
+	---------------------------
+
   begin
-    if  PREFIX_NAME.TY = DN_FUNCTION_CALL  then
+    if  PREFIX_NAME.TY = DN_FUNCTION_CALL
+      and then  PREFIXE_ACCES_TABLEAU( PREFIX_NAME ) = TREE_VOID					--| lot 81 : F (X)'FIRST, F rendant un acces
+    then												--| a un tableau (Q1b, c34007d) : chemin general
       CODE_FUNCTION_PREFIX_ATTRIBUTE;
       return;
     end if;
@@ -1713,9 +1767,16 @@ is
       return;
     end if;
 
-    if  PREFIX_NAME.TY = DN_INDEXED  or else  PREFIX_NAME.TY = DN_SLICE  then
-      PUT_LINE( "; CODE_ATTRIBUTE : prefixe indexe/tranche non gere (D10)" );
-      raise PROGRAM_ERROR;
+    if  PREFIX_NAME.TY = DN_INDEXED  and then  CHN_ATTR = "SIZE"  then				--| lot 80 : A (I)'SIZE ; le prefixe
+      CODE_EXP( PREFIX_NAME );									--| est evalue (RM83 4.1.4 : index,
+      PUT_LINE( tab & "DROP" );									--| controle ; c41403a)
+      CODE_SIZE;
+      return;
+    end if;
+
+    if  PREFIX_NAME.TY = DN_INDEXED  or else  PREFIX_NAME.TY = DN_SLICE  then			--| lot 80 : A (I)'FIRST, S (L .. H)'LENGTH...
+      CODE_PREFIXE_TABLEAU_EVALUE;
+      return;
     end if;
     case  CHN_ATTR( 1 )  is
 

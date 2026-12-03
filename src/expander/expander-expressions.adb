@@ -114,7 +114,7 @@ is
 			----------
   is
 
-    procedure CODE_ARRAY_OPERAND	( E : TREE; ANON : STRING; CONTEXT_TYPE :TREE;
+    procedure CODE_ARRAY_OPERAND	( E_BRUT : TREE; ANON : STRING; CONTEXT_TYPE :TREE;
 					  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );
     procedure CODE_COMPOSITE_OPERATOR	( OP_STR :STRING; PRM_1, PRM_2 :TREE; CONTEXT_TYPE :TREE );
     procedure CODE_RECORD_EQUALITY	( OP_STR :STRING; PRM_1, PRM_2 :TREE; CONTEXT_TYPE :TREE;
@@ -866,9 +866,7 @@ is
   begin
     CODE_OBJECT_ADDRESS( ADA_ALL );
 
-    while  DESIG_TYPE.TY = DN_PRIVATE  or else  DESIG_TYPE.TY = DN_L_PRIVATE  loop
-      DESIG_TYPE := D( SM_TYPE_SPEC, DESIG_TYPE );
-    end loop;
+    DESIG_TYPE := CODI.VUE_COMPLETE( DESIG_TYPE );
 
     if  DESIG_TYPE.TY in CLASS_SCALAR  or else CODI.EST_ACCES( DESIG_TYPE )  then
       PUT_LINE( tab & OPER_LOAD_STR( DESIG_TYPE ) );
@@ -980,21 +978,21 @@ is
         VIDE	:constant STRING	:= LABEL_STR( NEW_LABEL );
       begin
         if  CODI.CHECKS_ENABLED  then							-- LRM 4.1.2 : tranche NON vide
-	CODE_EXP( D( AS_EXP2, DISCRETE_RANGE ) );						-- dans les bornes du prefixe
-	CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );
+	CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => TRUE );						-- dans les bornes du prefixe
+	CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
 	PUT_LINE( tab & "CLT" );
 	PUT_LINE( tab & "BT" & tab & VIDE );
-	CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );
+	CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
 	CHAMP_EN_TETE( INF, ARR, "FST_1" );
 	PUT_LINE( tab & "CLT" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-	CODE_EXP( D( AS_EXP2, DISCRETE_RANGE ) );
+	CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => TRUE );
 	CHAMP_EN_TETE( INF, ARR, "LST_1" );
 	PUT_LINE( tab & "CGT" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
 	PUT_LINE( VIDE & ':' );
         end if;
-        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );
+        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
         CHAMP_EN_TETE( INF, ARR, "FST_1" );
         PUT_LINE( tab & "SUB" );
         PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
@@ -1012,7 +1010,7 @@ is
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & DESC );
         CODI.DESC_VERS_DONNEES( D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ) );			-- @data du composant
-        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );						-- FIRST(tranche)
+        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );						-- FIRST(tranche)
         PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
         PUT_LINE( tab & "SUB" );
         PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
@@ -1038,9 +1036,9 @@ is
 	  PUT_LINE( tab & "CEQ" );
 	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
         end if;
-        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );								-- FIRST(tranche)
+        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );								-- FIRST(tranche)
         POP( IDX_S, IDX );
-        CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );				-- FIRST(prefixe)
+        CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => FALSE );				-- FIRST(prefixe)
         PUT_LINE( tab & "SUB" );
         PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
         PUT_LINE( tab & "MUL" );
@@ -1069,7 +1067,7 @@ is
 	    IS_ANON	: BOOLEAN	:= D( SM_TYPE_SPEC, PFX_NAME ) /= PFX_TYPE;
 	    TYPE_LVL	: INTEGER	:= DI( CD_LEVEL, PFX_TYPE );
 	  begin
-	    CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );				-- FIRST(tranche)
+	    CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );				-- FIRST(tranche)
 
 	    PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );		-- FIRST(prefixe)
 	    if  IS_ANON  then
@@ -1130,7 +1128,7 @@ is
 
         -- Offset de la borne inférieure de la slice :
         -- @data + (FIRST(slice) - FIRST(prefix)) * component_size
-        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );
+        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
 
         if  DEFN.TY in CLASS_PARAM_NAME  then
 	-- Paramètre composite : use_info_ptr est à l'offset 8 du doublet.
@@ -1179,7 +1177,7 @@ is
       begin
         CODE_OBJECT_ADDRESS( NAME );									-- @data du prefixe (la regle)
 
-        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );								-- borne basse de la tranche
+        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );								-- borne basse de la tranche
 
         POP( PREFIX_IDX_S, PREFIX_IDX_TYPE );								-- 1ere dimension du prefixe
         CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, PREFIX_IDX_TYPE ),						-- FST du prefixe, par la regle C2
@@ -1205,7 +1203,7 @@ is
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & PFX );
         PUT_LINE( tab & "LA" & tab & "-1, 0" );								-- @donnees du prefixe
-        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );								-- FIRST(tranche)
+        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );								-- FIRST(tranche)
         PUT_LINE( tab & "LA" & tab & LVL & ", " & PFX );
         PUT_LINE( tab & "LA" & tab & "-1, 8" );								-- @info du prefixe
         PUT_LINE( tab & "LD" & tab & ", 8" );								-- FIRST(prefixe)
@@ -1221,8 +1219,8 @@ is
     end if;
 
     if  IS_DESTINATION  then										-- Taille pour un BLKMOV
-      CODE_EXP( D( AS_EXP2, DISCRETE_RANGE ) );
-      CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );
+      CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => TRUE );
+      CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
       PUT_LINE( tab & "SUB" );
       PUT_LINE( tab & "INC" );
       PUT_LINE( tab & "CLAMP0" );
@@ -1250,9 +1248,9 @@ is
         PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL )  & ", " & ANON_NAME & "__u" );
         PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE ) );							-- En bits
         PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", COMP_SIZ" );
-        CODE_EXP( D( AS_EXP1, DISCRETE_RANGE ) );
+        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
         PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", _FST_1" );
-        CODE_EXP( D( AS_EXP2, DISCRETE_RANGE ) );
+        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => TRUE );
         PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", _LST_1" );
 
         PUT_LINE( tab & "LD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", _LST_1" );
@@ -1558,11 +1556,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
   declare
     OBJ_TYPE : TREE := D( SM_OBJ_TYPE, DESIGNATOR_DEFN );
   begin
-    while  OBJ_TYPE.TY = DN_PRIVATE
-      or else OBJ_TYPE.TY = DN_L_PRIVATE
-    loop
-      OBJ_TYPE := D( SM_TYPE_SPEC, OBJ_TYPE );
-    end loop;
+    OBJ_TYPE := CODI.VUE_COMPLETE( OBJ_TYPE );
 
     if  IS_SOURCE  then
       LOAD_MEM( DESIGNATOR_DEFN );
@@ -1627,7 +1621,13 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
       end loop;
 
       if  NAME.TY = DN_SELECTED  then
-        RECURSE_SELECTED( NAME ) ;
+        if  not IS_SOURCE
+	and then  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) ) )
+        then											--| lot 79 : X.H.C en contexte adresse, H d'acces :
+	CODE_SELECTED( NAME );									--| la VALEUR de H, @donnees de l'objet designe
+        else											--| (dereference implicite, 4.1.3) ; RECURSE en
+	RECURSE_SELECTED( NAME ) ;								--| laissait l'@ du slot H (X.H.A (I) : accsel1)
+        end if;
         PROCESS_DESIGNATOR;
 
       elsif  NAME.TY = DN_INDEXED  then

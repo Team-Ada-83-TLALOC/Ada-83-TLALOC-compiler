@@ -49,6 +49,23 @@ is
 			end record;
   INSTANCES			: ACCES_INSTANCE	:= null;
 
+  type GREFFE;
+  type ACCES_GREFFE		is access GREFFE;
+  type GREFFE			is record										--| LOT 78 : CORPS PROPRE DE LA SOUS-UNITE D'UNE SOUCHE
+			  PREMIER	: TREE;								--| DANS UN CORPS GENERIQUE (SM_FIRST DE SON NOM)
+			  CORPS	: TREE;
+			  SUIVANTE	: ACCES_GREFFE;
+			end record;
+  GREFFES			: ACCES_GREFFE	:= null;
+
+  type SOUCHE_GENERIQUE;
+  type ACCES_SOUCHE		is access SOUCHE_GENERIQUE;
+  type SOUCHE_GENERIQUE		is record										--| LOT 78 : GENERIQUE DONT LE CORPS EST UNE SOUCHE
+			  GENERIQUE	: TREE;								--| DE LA COMPILATION : IL A UN CORPS (EXIGE_UN_CORPS)
+			  SUIVANTE	: ACCES_SOUCHE;
+			end record;
+  SOUCHES			: ACCES_SOUCHE	:= null;
+
   CONTROLE_COPIES		: constant BOOLEAN	:= FALSE;						--| MISE AU POINT : CONTROLE ET COMPTE CHAQUE COPIE
 
 
@@ -144,6 +161,82 @@ is
 
   end	TRADUIRE;
 	--------
+
+
+
+			-------
+	function		GREFFON			( ITEM :TREE ) return TREE
+  is
+--|	LOT 78 : CORPS PROPRE DE LA SOUS-UNITE D'UNE SOUCHE (SOUS-PROGRAMME, PAQUETAGE) D'UN CORPS GENERIQUE, OU TREE_VOID.
+--|	LE NOM DU CORPS DE LA SOUS-UNITE A POUR SM_FIRST LE PREMIER NOM DE L'UNITE, OU LE NOM DE LA SOUCHE
+    NOM		: TREE;
+    G		: ACCES_GREFFE	:= GREFFES;
+  begin
+    if ( ITEM.TY /= DN_SUBPROGRAM_BODY and then ITEM.TY /= DN_PACKAGE_BODY )
+      or else D( AS_BODY, ITEM ).TY /= DN_STUB
+    then
+      return TREE_VOID;
+    end if;
+    NOM := D( AS_SOURCE_NAME, ITEM );
+    while G /= null loop
+      if G.PREMIER = NOM  or else  G.PREMIER = D( SM_FIRST, NOM ) then
+	return G.CORPS;
+      end if;
+      G := G.SUIVANTE;
+    end loop;
+    return TREE_VOID;
+
+  end	GREFFON;
+	-------
+
+
+
+			-------
+	procedure		GREFFER			( NODE :in out TREE; NODE_HASH :in out NODE_HASH_TYPE; H :H_TYPE )
+  is
+--|	LOT 78 : COPIE D'UNE SOUCHE DONT LA SOUS-UNITE EST CONNUE (GREFFON) : LA SOUCHE EST COPIEE (NOM, EN-TETE), PUIS
+--|	SON CORPS DN_STUB EST REMPLACE PAR LA COPIE DU BLOC DE LA SOUS-UNITE.  LE NOM ET LES PARAMETRES DE LA SOUS-UNITE
+--|	ONT POUR IMAGES CEUX DE LA COPIE DE LA SOUCHE : L'EXPANSEUR CODE UN CORPS ORDINAIRE, DECLARE PAR LA SOUCHE
+    SOUCHE		: constant TREE	:= NODE;
+    G		: constant TREE	:= GREFFON( NODE );
+    BLOC		: TREE		:= D( AS_BODY, G );
+    PG, PS		: SEQ_TYPE;
+    DG, DS		: TREE;
+    IG, IS1		: SEQ_TYPE;
+    XG, XS		: TREE;
+
+    procedure	ASSOCIER	( VIEUX, NOEUD_SOUCHE :TREE )
+    is
+      IMAGE	: TREE	:= NOEUD_SOUCHE;
+    begin
+      SEARCH_NODE_HASH( NODE_HASH, IMAGE );
+      INSERT_NODE_HASH( NODE_HASH, IMAGE, VIEUX );
+    end	ASSOCIER;
+
+  begin
+    REPLACE_NODE( NODE, NODE_HASH );
+    SUBSTITUTE_ATTRIBUTES( NODE, NODE_HASH, H );
+    ASSOCIER( D( AS_SOURCE_NAME, G ), D( AS_SOURCE_NAME, SOUCHE ) );
+    if SOUCHE.TY = DN_SUBPROGRAM_BODY then
+      PG := LIST( D( AS_PARAM_S, D( AS_HEADER, G ) ) );
+      PS := LIST( D( AS_PARAM_S, D( AS_HEADER, SOUCHE ) ) );
+      while not IS_EMPTY( PG ) and then not IS_EMPTY( PS ) loop
+	POP( PG, DG );
+	POP( PS, DS );
+	IG := LIST( D( AS_SOURCE_NAME_S, DG ) );
+	IS1 := LIST( D( AS_SOURCE_NAME_S, DS ) );
+	while not IS_EMPTY( IG ) and then not IS_EMPTY( IS1 ) loop
+	  POP( IG, XG );
+	  POP( IS1, XS );
+	  ASSOCIER( XG, XS );
+	end loop;
+      end loop;
+    end if;
+    SUBSTITUTE( BLOC, NODE_HASH, H );
+    D( AS_BODY, NODE, BLOC );
+
+  end	GREFFER;
+	-------
 
 
 
@@ -281,7 +374,7 @@ is
     end if;
     while AUTRE /= null loop									--| LOT 77 : COPIES DIFFEREES D'INSTANCIATIONS MODELES
       if K >= AUTRE.DEB and then K <= AUTRE.FIN then
-	return INTEGER( NODE.PG ) = PAGE_SEM_ZERO  or else  INTEGER( NODE.PG ) > PAGE_LIB_FIN;
+	return not AUTRE.SEM  or else  INTEGER( NODE.PG ) = PAGE_SEM_ZERO  or else  INTEGER( NODE.PG ) > PAGE_LIB_FIN;
       end if;
       AUTRE := AUTRE.SUIVANT;
     end loop;
@@ -389,6 +482,10 @@ is
 	  return;
 	end if;
         end;
+      end if;
+      if GREFFON( NODE ) /= TREE_VOID then								--| LOT 78 : SOUCHE D'UN CORPS GENERIQUE : LA COPIE
+	GREFFER( NODE, NODE_HASH, H );								--| PORTE LE BLOC DE SA SOUS-UNITE, PROPRE LUI
+	return;										--| AUSSI AU CORPS (INTERVALLES AUTRES)
       end if;
       REPLACE_NODE( NODE, NODE_HASH );									--| COPIE INSCRITE AVANT LES ATTRIBUTS (CYCLES, REFERENCES AVANT)
       SUBSTITUTE_ATTRIBUTES( NODE, NODE_HASH, H );
@@ -624,6 +721,42 @@ is
     NOUVEAU	: TREE;
     ACTUEL	: TREE;
     MAILLON	: TREE;
+
+    procedure	DISCRIMINANTS_A_L_ACTUEL	( FORMEL, ACTUEL :TREE )
+    is
+--|	LOT 78 : LES DISCRIMINANTS D'UN TYPE FORMEL PRIVE DESIGNENT CEUX DE L'ACTUEL, PAR POSITION (LRM 12.3.2 ; cc1204a)
+      FS	: constant TREE	:= D( SM_TYPE_SPEC, FORMEL );
+      AS1	: constant TREE	:= REQ_UTIL.GET_BASE_STRUCT( D( SM_TYPE_SPEC, ACTUEL ) );
+      LF, LA	: SEQ_TYPE;
+      DF, DA	: TREE;
+      IF1, IA	: SEQ_TYPE;
+      XF, XA	: TREE;
+    begin
+      if FS.TY not in CLASS_PRIVATE_SPEC
+        or else ( AS1.TY /= DN_RECORD and then AS1.TY not in CLASS_PRIVATE_SPEC )
+      then
+        return;
+      end if;
+      LF := LIST( D( SM_DISCRIMINANT_S, FS ) );
+      LA := LIST( D( SM_DISCRIMINANT_S, AS1 ) );
+      while not IS_EMPTY( LF ) and then not IS_EMPTY( LA ) loop
+        POP( LF, DF );
+        POP( LA, DA );
+        IF1 := LIST( D( AS_SOURCE_NAME_S, DF ) );
+        IA  := LIST( D( AS_SOURCE_NAME_S, DA ) );
+        while not IS_EMPTY( IF1 ) loop
+	  POP( IF1, XF );
+	  if IS_EMPTY( IA ) then								--| DECLARATION SUIVANTE DE L'ACTUEL
+	    exit when IS_EMPTY( LA );
+	    POP( LA, DA );
+	    IA := LIST( D( AS_SOURCE_NAME_S, DA ) );
+	  end if;
+	  POP( IA, XA );
+	  INSERT_NODE_HASH( NODE_HASH, XA, XF );
+        end loop;
+      end loop;
+    end	DISCRIMINANTS_A_L_ACTUEL;
+
   begin
     while not IS_EMPTY( DECLS ) loop
       POP( DECLS, DECL );
@@ -642,6 +775,11 @@ is
 	      INSERT_NODE_HASH( NODE_HASH, ACTUEL, D( XD_PRIMARY, MAILLON ) );
 	      INSERT_NODE_HASH( NODE_HASH, D( SM_TYPE_SPEC, NOUVEAU ),					--| LE TYPE DU FORMEL : LE SOUS-TYPE ACTUEL,
 			    REQ_UTIL.GET_BASE_STRUCT( D( SM_TYPE_SPEC, D( XD_PRIMARY, MAILLON ) ) ) );	--| CONTRAINTES COMPRISES (LRM 12.3.2)
+	      if D( XD_PRIMARY, MAILLON ).TY = DN_TYPE_ID or else D( XD_PRIMARY, MAILLON ).TY = DN_PRIVATE_TYPE_ID
+		or else D( XD_PRIMARY, MAILLON ).TY = DN_L_PRIVATE_TYPE_ID
+	      then
+		DISCRIMINANTS_A_L_ACTUEL( D( XD_PRIMARY, MAILLON ), ACTUEL );			--| LOT 78
+	      end if;
 	    end if;
 	    MAILLON := D( XD_SHORT, MAILLON );
 	  end loop;
@@ -862,7 +1000,7 @@ is
 	HASH.SEM_FIN := AUTRE.SEM_FIN;
 	HASH.AUTRES  := AUTRE.AUTRES;
 	if EST_PROPRE( HASH, ATT.UNIT_ID ) then
-	  AUTRE.AUTRES := new INTERVALLE'( DEB, MARQUE_ALLOCATION - 1, AUTRE.AUTRES );
+	  AUTRE.AUTRES := new INTERVALLE'( DEB, MARQUE_ALLOCATION - 1, TRUE, AUTRE.AUTRES );
 	end if;
       end if;
       AUTRE := AUTRE.SUIVANTE;
@@ -873,12 +1011,106 @@ is
 
 
 
+			------------------
+	function		SOUCHES_MANQUANTES	( CORPS :TREE ) return BOOLEAN
+  is
+--|	LOT 78 : LE CORPS GENERIQUE (OU UNE SOUS-UNITE GREFFEE) A-T-IL UNE SOUCHE DONT LA SOUS-UNITE N'EST PAS ENCORE
+--|	CONNUE ?  LES SOUCHES NE SONT QUE DANS LA PARTIE DECLARATIVE EXTERNE ; CELLES D'UN GENERIQUE ONT LEUR FICHE
+    BLOC		: TREE;
+    RESTE		: SEQ_TYPE;
+    ITEM		: TREE;
+  begin
+    if CORPS.TY /= DN_SUBPROGRAM_BODY and then CORPS.TY /= DN_PACKAGE_BODY then
+      return FALSE;
+    end if;
+    BLOC := D( AS_BODY, CORPS );
+    if BLOC.TY /= DN_BLOCK_BODY then
+      return FALSE;
+    end if;
+    RESTE := LIST( D( AS_ITEM_S, BLOC ) );
+    while not IS_EMPTY( RESTE ) loop
+      POP( RESTE, ITEM );
+      if ( ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY )
+	and then D( AS_BODY, ITEM ).TY = DN_STUB
+	and then D( SM_FIRST, D( AS_SOURCE_NAME, ITEM ) ).TY /= DN_GENERIC_ID
+      then
+	if GREFFON( ITEM ) = TREE_VOID or else SOUCHES_MANQUANTES( GREFFON( ITEM ) ) then
+	  return TRUE;
+	end if;
+      end if;
+    end loop;
+    return FALSE;
+
+  end	SOUCHES_MANQUANTES;
+	------------------
+
+
+
+			------------------
+	procedure		AJOUTER_AUX_FICHES	( PREMIER :TREE; DEB, FIN :INTEGER; SEM :BOOLEAN; TROUVE :out BOOLEAN )
+  is
+--|	LOT 78 : LES NOEUDS DEB .. FIN (D'UNE SOUS-UNITE) SONT PROPRES AUX CORPS DES GENERIQUES QUI ENGLOBENT LA
+--|	DECLARATION PREMIER (REGIONS DE PROCHE EN PROCHE).  TROUVE : AU MOINS UNE FICHE
+    R		: TREE		:= D( XD_REGION, PREMIER );
+    G		: TREE;
+    F		: ACCES_FICHE;
+  begin
+    TROUVE := FALSE;
+    while R /= TREE_VOID and then R.TY in CLASS_DEF_NAME loop
+      G := R;
+      if ( G.TY = DN_PROCEDURE_ID or else G.TY = DN_FUNCTION_ID or else G.TY = DN_PACKAGE_ID )
+	and then D( SM_FIRST, G ).TY = DN_GENERIC_ID
+      then
+	G := D( SM_FIRST, G );
+      end if;
+      if G.TY = DN_GENERIC_ID then
+	F := FICHES;
+	while F /= null loop
+	  if F.GENERIQUE = G then
+	    F.AUTRES := new INTERVALLE'( DEB, FIN, SEM, F.AUTRES );
+	    TROUVE := TRUE;
+	  end if;
+	  F := F.SUIVANTE;
+	end loop;
+      end if;
+      R := D( XD_REGION, R );
+    end loop;
+
+  end	AJOUTER_AUX_FICHES;
+	------------------
+
+
+
+	procedure		TRAITER_ATTENTES	( FICHE :ACCES_FICHE );						--| LOT 78
+
+
+
+			--==================--
+	function		CHARGEE_POUR_COPIE	( UNITE :TREE ) return BOOLEAN
+  is
+--|	LOT 78 : SOUS-UNITE CHARGEE PAR LIB_PHASE (CHARGER_SOUS_UNITES) SEULEMENT POUR ETRE COPIEE OU GREFFEE : NI
+--|	VISIBILITE NI DEFS A LUI FAIRE (FIX_WITH_CLAUSES, CANCEL_TRANS_WITHS)
+    RESTE		: SEQ_TYPE	:= CORPS_GENERIQUES_CHARGES;
+    U		: TREE;
+  begin
+    if D( AS_ALL_DECL, UNITE ).TY /= DN_SUBUNIT then
+      return FALSE;
+    end if;
+    while not IS_EMPTY( RESTE ) loop
+      POP( RESTE, U );
+      if U = UNITE then
+	return TRUE;
+      end if;
+    end loop;
+    return FALSE;
+
+  end	CHARGEE_POUR_COPIE;
+	--==================--
+
 			--=================--
 	procedure		NOTER_CORPS_GENERIQUE	( GENERIC_ID :TREE; CORPS :TREE; SEM_DEB :INTEGER )
   is
     FICHE		: ACCES_FICHE	:= new FICHE_CORPS;
-    PREC		: ACCES_ATTENTE	:= null;
-    COUR		: ACCES_ATTENTE	:= ATTENTES;
   begin
     FICHE.GENERIQUE := GENERIC_ID;
     FICHE.AST_DEB   := CLE( D( AS_SOURCE_NAME, CORPS ) );							--| PREMIER NOEUD SYNTAXIQUE DU CORPS
@@ -887,7 +1119,24 @@ is
     FICHE.SEM_FIN   := MARQUE_ALLOCATION - 1;
     FICHE.SUIVANTE  := FICHES;
     FICHES := FICHE;
+    if not SOUCHES_MANQUANTES( CORPS ) then								--| LOT 78 : SOUS-UNITES A VENIR : ATTENDRE
+      TRAITER_ATTENTES( FICHE );
+    end if;
 
+  end	NOTER_CORPS_GENERIQUE;
+	--=================--
+
+
+
+			----------------
+	procedure		TRAITER_ATTENTES	( FICHE :ACCES_FICHE )
+  is
+--|	INSTANCIATIONS QUI ATTENDAIENT LE CORPS DE FICHE.GENERIQUE (LOT 78 : TIRE DE NOTER_CORPS_GENERIQUE, AUSSI APPELE
+--|	QUAND LA DERNIERE SOUS-UNITE DU CORPS ARRIVE)
+    GENERIC_ID	: constant TREE	:= FICHE.GENERIQUE;
+    PREC		: ACCES_ATTENTE	:= null;
+    COUR		: ACCES_ATTENTE	:= ATTENTES;
+  begin
     while COUR /= null loop											--| INSTANCIATIONS QUI ATTENDAIENT CE CORPS
       if COUR.GENERIQUE = GENERIC_ID then
         if not DANS_UN_CORPS_GENERIQUE( COUR.UNIT_ID ) then
@@ -907,8 +1156,51 @@ is
     end loop;
     VERSER_NOUVELLES;										--| LOT 77
 
-  end	NOTER_CORPS_GENERIQUE;
-	--=================--
+  end	TRAITER_ATTENTES;
+	----------------
+
+
+
+			--================--
+	procedure		NOTER_SOUS_UNITE	( CORPS :TREE; SEM_DEB :INTEGER )
+  is
+--|	LOT 78 : SOUS-UNITE (CORPS PROPRE) COMPILEE APRES LE CORPS GENERIQUE QUI EN PORTE LA SOUCHE, DANS LA MEME
+--|	COMPILATION : SES NOEUDS (SYNTAXIQUES, PUIS SEMANTIQUES) DEVIENNENT PROPRES AUX CORPS GENERIQUES ENGLOBANTS, ET
+--|	ELLE EST GREFFEE A LA PLACE DE SA SOUCHE DANS LEURS COPIES.  LES INSTANCIATIONS QUI ATTENDAIENT UN CORPS DEVENU
+--|	COMPLET SONT COPIEES (ca3011a)
+    PREMIER		: constant TREE	:= D( SM_FIRST, D( AS_SOURCE_NAME, CORPS ) );
+    TROUVE		: BOOLEAN;
+    F		: ACCES_FICHE;
+  begin
+    if PREMIER.TY = DN_GENERIC_ID then								--| LOT 77 : CORPS DU GENERIQUE LUI-MEME
+      return;
+    end if;
+    AJOUTER_AUX_FICHES( PREMIER, CLE( D( AS_SOURCE_NAME, CORPS ) ), CLE( CORPS ), FALSE, TROUVE );
+    if TROUVE then
+      AJOUTER_AUX_FICHES( PREMIER, SEM_DEB, MARQUE_ALLOCATION - 1, TRUE, TROUVE );
+      GREFFES := new GREFFE'( PREMIER, CORPS, GREFFES );
+      F := FICHES;
+      while F /= null loop
+	if not SOUCHES_MANQUANTES( D( SM_BODY, F.GENERIQUE ) ) then
+	  TRAITER_ATTENTES( F );
+	end if;
+	F := F.SUIVANTE;
+      end loop;
+    end if;
+
+  end	NOTER_SOUS_UNITE;
+	--================--
+
+
+
+			--======================--
+	procedure		NOTER_SOUCHE_GENERIQUE	( GENERIC_ID :TREE )
+  is
+  begin
+    SOUCHES := new SOUCHE_GENERIQUE'( GENERIC_ID, SOUCHES );						--| LOT 78
+
+  end	NOTER_SOUCHE_GENERIQUE;
+	--======================--
 
 
 
@@ -1097,7 +1389,20 @@ is
         then
 	  NOTER_UN_CORPS( UNITE, ITEM, INTEGER( UNITE.PG ) * 129,
 			  ( INTEGER( UNITE.PG ) + DI( XD_NBR_PAGES, UNITE ) ) * 129 - 1 );
-        end if;
+	elsif ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY then			--| LOT 78 : SOUS-UNITE D'UN CORPS GENERIQUE,
+	  declare										--| GREFFEE A LA PLACE DE SA SOUCHE
+	    PREMIER	: constant TREE	:= D( SM_FIRST, D( AS_SOURCE_NAME, ITEM ) );
+	    DEB	: constant INTEGER	:= INTEGER( UNITE.PG ) * 129;
+	    FIN	: constant INTEGER	:= ( INTEGER( UNITE.PG ) + DI( XD_NBR_PAGES, UNITE ) ) * 129 - 1;
+	    TROUVE	: BOOLEAN;
+	  begin
+	    AJOUTER_AUX_FICHES( PREMIER, DEB, FIN, FALSE, TROUVE );
+	    if TROUVE then
+	      REMETTRE_A_ZERO_LE_CODAGE( UNITE, DEB, FIN );
+	      GREFFES := new GREFFE'( PREMIER, ITEM, GREFFES );
+	    end if;
+	  end;
+	end if;
       elsif CORPS.TY = DN_PACKAGE_BODY and then D( AS_BODY, CORPS ).TY = DN_BLOCK_BODY then
         ITEMS := LIST( D( AS_ITEM_S, D( AS_BODY, CORPS ) ) );
         while not IS_EMPTY( ITEMS ) loop
@@ -1175,7 +1480,9 @@ is
     CHERCHER_FICHE( GENERIC_ID, FICHE, PARENT );							--| LOT 77 : AUSSI LA COPIE D'UN GENERIQUE
     NODE_HASH.PARENT := PARENT;									--| DECLARE DANS UNE INSTANCE
 
-    if FICHE /= null then											--| CORPS DEJA ANALYSE : COPIE IMMEDIATE
+    if FICHE /= null											--| CORPS DEJA ANALYSE : COPIE IMMEDIATE
+      and then not SOUCHES_MANQUANTES( D( SM_BODY, FICHE.GENERIQUE ) )					--| LOT 78 : ET COMPLET
+    then
       FAIRE_COPIE( UNIT_ID, FICHE, NODE_HASH, H_IN );
     else													--| CORPS A VENIR (OU HORS COMPILATION) : ATTENTE
       ATT := new ATTENTE;
@@ -1199,6 +1506,7 @@ is
 --|	LOT 70 : UN SOUS-PROGRAMME GENERIQUE A TOUJOURS UN CORPS ; UN PAQUETAGE GENERIQUE EN DEMANDE UN S'IL DECLARE UN
 --|	SOUS-PROGRAMME (NI RENOMME NI INSTANCE), UNE TACHE, UN GENERIQUE, OU UN PAQUETAGE QUI EN DEMANDE UN (LRM 7.1)
     SPEC		: constant TREE	:= D( SM_SPEC, GENERIC_ID );
+    SOUCHE		: ACCES_SOUCHE	:= SOUCHES;
 
     function	DECLS_EXIGENT	( DECL_S :TREE ) return BOOLEAN
     is
@@ -1237,6 +1545,12 @@ is
     if SPEC.TY /= DN_PACKAGE_SPEC then
       return TRUE;
     end if;
+    while SOUCHE /= null loop									--| LOT 78 : CORPS FACULTATIF MAIS DECLARE
+      if SOUCHE.GENERIQUE = GENERIC_ID then							--| (IS SEPARATE) : IL FAUT L'ATTENDRE
+	return TRUE;										--| (ca2009c)
+      end if;
+      SOUCHE := SOUCHE.SUIVANTE;
+    end loop;
     return DECLS_EXIGENT( D( AS_DECL_S1, SPEC ) ) or else DECLS_EXIGENT( D( AS_DECL_S2, SPEC ) );
 
   end	EXIGE_UN_CORPS;

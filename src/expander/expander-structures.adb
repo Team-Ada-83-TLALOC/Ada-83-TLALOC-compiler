@@ -83,9 +83,19 @@ is
         SUB_BODY		: TREE	:= D( AS_SUBUNIT_BODY, UNIT_ALL_DECL );
         FIRST_DECL_ID	: TREE	:= D( SM_FIRST, D( AS_SOURCE_NAME, SUB_BODY ) );
       begin
-        if  FIRST_DECL_ID.TY = DN_GENERIC_ID  then							--| lot 77 : sous-unite corps d'un generique :
-	return;										--| jamais codee, comme tout corps generique ;
-        end if;										--| les instances en sont des copies (cd5003i)
+        declare										--| lot 77 : sous-unite corps d'un generique :
+	R	: TREE	:= FIRST_DECL_ID;						--| jamais codee, comme tout corps generique ;
+        begin										--| les instances en sont des copies (cd5003i).
+	while  R /= TREE_VOID  and then  R.TY in CLASS_DEF_NAME  loop				--| lot 78 : ni une sous-unite contenue dans
+	  if  R.TY = DN_GENERIC_ID								--| un corps generique : elle y est greffee
+	    or else  ( ( R.TY = DN_PROCEDURE_ID  or else  R.TY = DN_FUNCTION_ID  or else  R.TY = DN_PACKAGE_ID )
+		       and then  D( SM_FIRST, R ).TY = DN_GENERIC_ID )				--| (ca3011a)
+	  then
+	    return;
+	  end if;
+	  R := D( XD_REGION, R );
+	end loop;
+        end;
         if  SUB_BODY.TY = DN_SUBPROGRAM_BODY  then
 	CODI.CUR_LEVEL := DI( CD_LEVEL, FIRST_DECL_ID ) - 1;					-- l'INC_LEVEL du corps retablira CD_LEVEL ; -1 sur une valeur non posee (0) => CONSTRAINT_ERROR : bruyant
 

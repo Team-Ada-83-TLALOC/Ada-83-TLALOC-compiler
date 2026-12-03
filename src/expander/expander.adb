@@ -152,6 +152,9 @@ is
     function  TYPE_SIZE		( TYPE_SPEC :TREE )			return NATURAL;
     function  TYPE_INFO_STR		( TYPE_SPEC :TREE )			return STRING;
     function  FULL_TYPE_VIEW		( T : TREE )			return TREE;
+    function  VUE_COMPLETE		( T : TREE )			return TREE;			--| lot 79 : prive (SM_TYPE_SPEC) et incomplet (XD_FULL_TYPE_SPEC)
+    function  AGREGAT_NU		( E : TREE )			return TREE;			--| lot 80 : ((agregat)) -> agregat ; toute autre expression inchangee
+    function  VALEUR_OU_VIDE		( E : TREE )			return TREE;			--| lot 81 : SM_VALUE si le noeud le porte, sinon TREE_VOID
     function  MODELE_FLOTTANT		( T : TREE; QUOI : CHARACTER )	return INTEGER;			--| LRM 3.5.7/3.5.8 : 'D' DIGITS 'B' MANTISSA 'S' SAFE_EMAX 'd' 'b' de la base
     function  EST_ACCES		( T : TREE )			return BOOLEAN;			--| DN_ACCESS ou DN_CONSTRAINED_ACCESS (3.8)
     function  EST_INDIRECT		( DEFN : TREE )			return BOOLEAN;			--| lot 72 : objet renommant ou a clause d'adresse (_disp porte l'ADRESSE)

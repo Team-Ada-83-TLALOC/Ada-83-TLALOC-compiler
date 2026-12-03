@@ -116,7 +116,8 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 
       NB_DIMS := NB_DIMS + 1;
 
-      if  RNG.TY = DN_RANGE_ATTRIBUTE  then							--| X'RANGE : l'attribut lui-meme ;
+      if  RNG.TY = DN_RANGE_ATTRIBUTE  or else  RNG.TY = DN_DISCRETE_SUBTYPE  then			--| X'RANGE (lot 80 : ou sous-type discret) :
+										--| l'intervalle lui-meme ;
         DIM_TBL( NB_DIMS ).FST_EXP := RNG;							--| CODE_BOUND le lit par
         DIM_TBL( NB_DIMS ).LST_EXP := RNG;							--| CODE_DISCRETE_RANGE_BOUND
         return;
@@ -144,9 +145,10 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       -- aggregates such as 1 .. LENGTH(...).
       if  INDEX_NODE.TY = DN_INDEX  then
         IDX_TYPE := D( SM_TYPE_SPEC, INDEX_NODE );
-        RNG      := D( SM_RANGE, IDX_TYPE );
+        RNG      := D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );						--| lot 81 : aussi indice d'un type
+												--| d'abord incomplet
       else
-        RNG      := D( SM_RANGE, INDEX_NODE );
+        RNG      := D( SM_RANGE, CODI.VUE_COMPLETE( INDEX_NODE ) );
       end if;
 
       ADD_DIMENSION_RANGE( RNG );
@@ -453,7 +455,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	PUT_LINE( tab & "SD  " & LVL_STR & ", " & FST_NAME( I ) );
 	PUT_LINE( tab & "LD  " & LVL_STR & ", " & INFO_LOC & "._LST_" & IMAGE( I ) );
 	PUT_LINE( tab & "SD  " & LVL_STR & ", " & LST_NAME( I ) );
-        elsif  DIM_TBL( I ).FST_EXP.TY = DN_RANGE_ATTRIBUTE
+        elsif  ( DIM_TBL( I ).FST_EXP.TY = DN_RANGE_ATTRIBUTE  or else  DIM_TBL( I ).FST_EXP.TY = DN_DISCRETE_SUBTYPE )
 	and then  not ( I <= NB_MULTI  and then  DESC_LOC'LENGTH > 0  and then  DST_SLICE_RANGE = TREE_VOID )
         then
 	CODE_DISCRETE_RANGE_BOUND( DIM_TBL( I ).FST_EXP, IS_LAST => FALSE );
@@ -536,8 +538,8 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
     procedure		EMIT_AGG_AT_DEPTH	( AGG :TREE; DEPTH :NATURAL );
 			-----------------
 
-			-------------
-    procedure		EMIT_ONE_COMP	( COMP :TREE; DEPTH :NATURAL )
+			----------------
+    procedure		EMIT_ONE_COMP_NU	( COMP :TREE; DEPTH :NATURAL )
     is			-------------
 
 		----------------------
@@ -724,6 +726,17 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       EMIT_ADVANCE_PTR( DEPTH );
       EMIT_INC_EMIS( DEPTH );
 
+    end	EMIT_ONE_COMP_NU;
+	----------------
+
+			-------------
+    procedure		EMIT_ONE_COMP	( COMP :TREE; DEPTH :NATURAL )
+    is			-------------
+	--| Lot 80 : composant ((sous-agregat)) entre parentheses (c43004b, c74302b) : le sous-agregat
+	--| lui-meme, ecrit en place comme un sous-agregat nu ; par CODE_EXP, il n'avait ni type de
+	--| contexte ni destination.  Les autres composants parentheses sont inchanges.
+    begin
+      EMIT_ONE_COMP_NU( CODI.AGREGAT_NU( COMP ), DEPTH );
     end	EMIT_ONE_COMP;
 	-------------
 
@@ -738,7 +751,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       if  IDX_TYPE.TY = DN_INDEX  then
         IDX_TYPE := D( SM_TYPE_SPEC, IDX_TYPE );
       end if;
-      IDX_RANGE := D( SM_RANGE, IDX_TYPE );
+      IDX_RANGE := D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
       if  IDX_RANGE.TY = DN_RANGE  then
         if  IS_LAST  then  B := D( AS_EXP2, IDX_RANGE );  else  B := D( AS_EXP1, IDX_RANGE );  end if;
         if  B.TY = DN_ENUMERATION_ID  or else  B.TY = DN_CHARACTER_ID  then
@@ -1327,7 +1340,12 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 			--| Dimension 1 seule (tranches 1-dim, RM83 4.1.2) ; dims aplaties
 			--| suivantes inchangees.  Bornes de tranche re-evaluees ici (2e fois
 			--| apres CODE_SLICE) : pures dans le corpus.
-    if  DST_SLICE_RANGE /= TREE_VOID  then
+    if  DST_SLICE_RANGE /= TREE_VOID
+      and then  ( DST_SLICE_RANGE.TY = DN_RANGE_ATTRIBUTE  or else  DST_SLICE_RANGE.TY = DN_DISCRETE_SUBTYPE )
+    then											--| lot 80 : tranche A (X'RANGE) ou A (S) :
+      DIM_TBL( 1 ).FST_EXP := DST_SLICE_RANGE;							--| l'intervalle lui-meme, lu par
+      DIM_TBL( 1 ).LST_EXP := DST_SLICE_RANGE;							--| CODE_DISCRETE_RANGE_BOUND
+    elsif  DST_SLICE_RANGE /= TREE_VOID  then
       DIM_TBL( 1 ).FST_EXP := D( AS_EXP1, DST_SLICE_RANGE );
       DIM_TBL( 1 ).LST_EXP := D( AS_EXP2, DST_SLICE_RANGE );
       if  DIM_TBL( 1 ).FST_EXP = TREE_VOID  or else  DIM_TBL( 1 ).LST_EXP = TREE_VOID  then

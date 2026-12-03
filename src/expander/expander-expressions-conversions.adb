@@ -354,6 +354,7 @@ is
 	-- ne se teste PAS (sentinelle VOID/NIL incertaine -- lecon F-3).
       if  FULL_TYPE_VIEW( TARGET_TYPE ).TY = DN_FIXED
       and then  SRC_EXP.TY = DN_FUNCTION_CALL
+      and then  D( AS_NAME, SRC_EXP ).TY in CLASS_DESIGNATOR				--| lot 81 : pas T'SUCC (X) (c34002a)
       and then  D( SM_DEFN, D( AS_NAME, SRC_EXP ) ).TY = DN_BLTN_OPERATOR_ID	-- pas un "*" utilisateur
       then
         declare
@@ -613,7 +614,7 @@ is
     else
       if  SRC_EXP.TY = DN_AGGREGATE  then
         declare
-	AGG_TYPE : TREE := D( SM_EXP_TYPE, QUALIFIED );
+	AGG_TYPE : TREE := CODI.VUE_COMPLETE( D( SM_EXP_TYPE, QUALIFIED ) );				--| lot 80 : T'(...), T prive (c47002d)
         begin
 	if  AGG_TYPE.TY = DN_ARRAY
 	  and then  ( AGREGATS.NB_DIMENSIONS_DE( AGG_TYPE ) > 1  or else  not UN_SEUL_INTERVALLE( SRC_EXP ) )		--| lot 35 (dette D6) : bornes de
@@ -662,16 +663,16 @@ is
 	    PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
 
 	    -- ---- Calculer et stocker FST_1 ----
-	    CODE_EXP( D( AS_EXP1, RNG ) );	         -- 1 (statique mais on le génère)
+	    CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );	         -- 1 (statique mais on le génère)
 	    PUT_LINE( tab & "SD  " & LVL_STR & ", " & ANON & "_info._FST_1" );
 
 	    -- ---- Calculer et stocker LST_1 = COMPL ----
-	    CODE_EXP( D( AS_EXP2, RNG ) );	         -- COMPL (dynamique)
+	    CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );	         -- COMPL (dynamique)
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "SD  " & LVL_STR & ", " & ANON & "_info._LST_1" );
 
 	    -- ---- COUNT = LST_1 - FST_1 + 1 (LST encore en pile) ----
-	    CODE_EXP( D( AS_EXP1, RNG ) );	         -- FST_1
+	    CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );	         -- FST_1
 	    PUT_LINE( tab & "SUB" );
 	    PUT_LINE( tab & "INC" );
 	    PUT_LINE( tab & "CLAMP0" );
@@ -933,11 +934,11 @@ is
       POP( IDX_S, IDX );
       K := K + 1;
       BORNE( "FST_" & IMAGE( K ) );
-      CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+      CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => FALSE );
       PUT_LINE( tab & "CEQ" );
       PUT_LINE( tab & "ET" );
       BORNE( "LST_" & IMAGE( K ) );
-      CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => TRUE );
+      CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => TRUE );
       PUT_LINE( tab & "CEQ" );
       PUT_LINE( tab & "ET" );
     end loop;
@@ -954,7 +955,7 @@ is
 	-- Piege n 80 sans objet : la marque est un NOM, jamais un sous-type anonyme.
     EXP	: TREE	:= D( AS_EXP,  TYPE_MEMBERSHIP );
     OP	: TREE	:= D( AS_MEMBERSHIP_OP, TYPE_MEMBERSHIP );
-    TS	: TREE	:= D( SM_TYPE_SPEC, D( SM_DEFN, D( AS_NAME, TYPE_MEMBERSHIP ) ) );
+    TS	: TREE	:= D( SM_TYPE_SPEC, D( SM_DEFN, CODI.LAST_OF_SELECTED( D( AS_NAME, TYPE_MEMBERSHIP ) ) ) );	--| lot 81 : X IN P.T (cd7202a)
 
   begin
     if  TS.TY = DN_PRIVATE  or else  TS.TY = DN_L_PRIVATE  or else  TS.TY = DN_INCOMPLETE  then

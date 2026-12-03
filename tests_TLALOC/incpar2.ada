@@ -1,0 +1,34 @@
+WITH REPORT; USE REPORT;
+PROCEDURE INCPAR2 IS
+     TYPE CELL;
+     TYPE ACC IS ACCESS CELL;
+     TYPE CELL IS RECORD
+          V : INTEGER := 0;
+          N : ACC;
+     END RECORD;
+     P, Q : ACC;
+     PROCEDURE MET (X : IN OUT CELL; K : INTEGER) IS
+     BEGIN
+          X.V := K;
+     END MET;
+     FUNCTION COPIE (X : CELL) RETURN CELL IS
+     BEGIN
+          RETURN X;
+     END COPIE;
+BEGIN
+     TEST ("INCPAR2", "OBJET DESIGNE D'UN TYPE D'ABORD INCOMPLET");
+     P := NEW CELL'(3, NULL);
+     P.N := NEW CELL;
+     MET (P.N.ALL, 8);
+     Q := NEW CELL;
+     Q.ALL := P.ALL;
+     IF Q.N.V /= 8 OR Q.V /= 3 THEN FAILED ("Q.ALL := P.ALL"); END IF;
+     IF Q.ALL /= P.ALL THEN FAILED ("Q.ALL /= P.ALL"); END IF;
+     Q.ALL := (IDENT_INT (4), NULL);
+     IF Q.V /= 4 OR Q.N /= NULL THEN FAILED ("Q.ALL := (4, NULL)"); END IF;
+     Q.ALL := COPIE (P.N.ALL);
+     IF Q.V /= 8 THEN FAILED ("COPIE"); END IF;
+     MET (Q.ALL, 9);
+     IF Q.V /= 9 THEN FAILED ("MET (Q.ALL)"); END IF;
+     RESULT;
+END INCPAR2;

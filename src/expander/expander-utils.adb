@@ -290,6 +290,74 @@ is					-----
 	--------------
 
 
+			--^^^^^^^^^^^^^--
+  function		  VUE_COMPLETE		( T : TREE )	return TREE
+  is			----------------
+	--| Lot 79 : la vue complete d'une vue PARTIELLE -- prive ou prive limite (SM_TYPE_SPEC), type
+	--| d'abord incomplet (XD_FULL_TYPE_SPEC : X.ALL, P.C, parametre ou resultat du type, nomme avant
+	--| sa declaration complete).  Remplace les boucles « tant que prive » de l'expanseur, qui
+	--| laissaient passer DN_INCOMPLETE (pas de doublet, STORE_VAL illicite, lieu-resultat absent).
+	--| S'arrete comme elles sur TREE_VOID (prive derive hors paquetage, incomplet jamais complete) ;
+	--| ne suit ni SM_DERIVED ni le sous-type d'acces contraint (FULL_TYPE_VIEW le fait).
+    R : TREE := T;
+  begin
+    loop
+      if  R.TY = DN_PRIVATE  or else  R.TY = DN_L_PRIVATE  then
+        R := D( SM_TYPE_SPEC, R );
+      elsif  R.TY = DN_INCOMPLETE  then
+        R := D( XD_FULL_TYPE_SPEC, R );
+      else
+        return R;
+      end if;
+    end loop;
+
+  end	VUE_COMPLETE;
+	------------
+
+
+			--^^^^^^^^^^^--
+  function		  AGREGAT_NU		( E : TREE )	return TREE
+  is			--------------
+	--| Lot 80 : un agregat entre parentheses (X := ((1, 2, 3)), RETURN ((E3, V)), composant
+	--| ((5, 10, 15)) d'un agregat) est l'agregat lui-meme (LRM 4.4 : la valeur de l'expression
+	--| parenthesee est celle de l'expression) ; il doit etre code comme un agregat nu, avec son
+	--| type de contexte et sa destination.  Toute autre expression est rendue inchangee.
+    R : TREE := E;
+  begin
+    while  R /= TREE_VOID  and then  R.TY = DN_PARENTHESIZED  loop
+      R := D( AS_EXP, R );
+    end loop;
+    if  R /= TREE_VOID  and then  R.TY = DN_AGGREGATE  then
+      return R;
+    end if;
+    return E;
+
+  end	AGREGAT_NU;
+	----------
+
+
+			--^^^^^^^^^^^^^^^--
+  function		  VALEUR_OU_VIDE		( E : TREE )	return TREE
+  is			------------------
+	--| Lot 81 : SM_VALUE (valeur statique) n'existe que sur certains noeuds d'expression (diana_NODES :
+	--| used_char, used_object_id, attribute, selected, function_call, short_circuit, numeric_literal,
+	--| null_access, range_membership, type_membership, conversion, qualified, parenthesized).  Pour un
+	--| autre noeud (indexed, slice, all, agregat, litteral chaine, allocateur...), D leverait
+	--| PROGRAM_ERROR : TREE_VOID, la valeur n'est pas statique.
+  begin
+    case  E.TY  is
+    when  DN_USED_CHAR | DN_USED_OBJECT_ID | DN_ATTRIBUTE | DN_SELECTED | DN_FUNCTION_CALL
+	| DN_SHORT_CIRCUIT | DN_NUMERIC_LITERAL | DN_NULL_ACCESS | DN_RANGE_MEMBERSHIP
+	| DN_TYPE_MEMBERSHIP | DN_CONVERSION | DN_QUALIFIED | DN_PARENTHESIZED =>
+      return  D( SM_VALUE, E );
+    when  others =>
+      return  TREE_VOID;
+    end case;
+
+  end	VALEUR_OU_VIDE;
+	--------------
+
+
 			--^^^^^^^^^^^^^^^--
   function		  MODELE_FLOTTANT		( T : TREE; QUOI : CHARACTER )	return INTEGER
   is			-------------------
@@ -1629,7 +1697,7 @@ end	SUBPROGRAM_ORIGIN;
     for  J  in  1 .. K  loop									--| lot 55 : dimension K
       POP( IDX_S, IDX );
     end loop;
-    RNG := D( SM_RANGE, IDX );
+    RNG := D( SM_RANGE, VUE_COMPLETE( IDX ) );
     if  RNG = TREE_VOID  or else  RNG.TY /= DN_RANGE  then
       return  FALSE;
     end if;
@@ -1786,7 +1854,7 @@ end	SUBPROGRAM_ORIGIN;
     while  not IS_EMPTY( IDX_S )  loop
       POP( IDX_S, IDX );
       if  ( IDX.TY = DN_INTEGER  or else  IDX.TY = DN_ENUMERATION )
-      and then  CONTIENT_DISCRIMINANT( D( SM_RANGE, IDX ) )
+      and then  CONTIENT_DISCRIMINANT( D( SM_RANGE, VUE_COMPLETE( IDX ) ) )
       then
         return  TRUE;
       end if;

@@ -538,9 +538,7 @@ is
     NORM_SEQ		: SEQ_TYPE		:= LIST( D( SM_NORMALIZED_COMP_S, AGGREGATE ) );
 
   begin
-    while  EFFECTIVE_TYPE.TY = DN_PRIVATE  or else  EFFECTIVE_TYPE.TY = DN_L_PRIVATE  loop
-      EFFECTIVE_TYPE := D( SM_TYPE_SPEC, EFFECTIVE_TYPE );
-    end loop;
+    EFFECTIVE_TYPE := CODI.VUE_COMPLETE( EFFECTIVE_TYPE );
 
     if  EFFECTIVE_TYPE.TY = DN_CONSTRAINED_RECORD  then
       EFFECTIVE_TYPE := D( SM_BASE_TYPE, EFFECTIVE_TYPE );
@@ -586,7 +584,7 @@ is
 	REC_VAR		:constant STRING	:= "__RECAGG" & NEW_LABEL;					--| @record de destination (si EST_DYN)
 
 			------------------
-	procedure		EMIT_ONE_COMPONENT  ( COMP_ID : TREE; COMP_EXP : TREE )
+	procedure		EMIT_ONE_COMPONENT_NU  ( COMP_ID : TREE; COMP_EXP : TREE )
 	is		------------------
 	  COMP_TYPE	: TREE		:= D( SM_OBJ_TYPE, COMP_ID );
 	  COMP_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, COMP_ID ) );
@@ -739,9 +737,7 @@ is
 	    return;
 	  end if;
 
-	  while  COMP_TYPE.TY = DN_PRIVATE  or else  COMP_TYPE.TY = DN_L_PRIVATE  loop
-	    COMP_TYPE := D( SM_TYPE_SPEC, COMP_TYPE );
-	  end loop;
+	  COMP_TYPE := CODI.VUE_COMPLETE( COMP_TYPE );
 
 	  if  COMP_TYPE.TY = DN_CONSTRAINED_RECORD  then
 	    COMP_TYPE := D( SM_BASE_TYPE, COMP_TYPE );
@@ -787,6 +783,16 @@ is
 	    PUT_LINE( tab & "S" & CODI.OPER_SIZ_CHAR( COMP_TYPE ) );					--| (discriminant compris)
 	  end if;
 
+	end	EMIT_ONE_COMPONENT_NU;
+		---------------------
+
+			------------------
+	procedure		EMIT_ONE_COMPONENT  ( COMP_ID : TREE; COMP_EXP : TREE )
+	is		------------------
+		--| Lot 80 : composant ((sous-agregat)) entre parentheses (c43004b) : le sous-agregat
+		--| lui-meme, comme un composant agregat nu (type de contexte, destination).
+	begin
+	  EMIT_ONE_COMPONENT_NU( COMP_ID, CODI.AGREGAT_NU( COMP_EXP ) );
 	end	EMIT_ONE_COMPONENT;
 		------------------
 
@@ -942,7 +948,7 @@ is
 		POP( NORM_SEQ, COMP_EXP );
 
 		declare
-		  SV	: TREE	:= D( SM_VALUE, COMP_EXP );
+		  SV	: TREE	:= CODI.VALEUR_OU_VIDE( COMP_EXP );					--| lot 81 : discriminant A (I) (c32001c)
 		begin
 		  if  ( ( SV.PT  = HI  and then  SV.NOTY = DN_NUM_VAL )
 	         or else ( SV.PT /= HI  and then  SV.TY	= DN_NUM_VAL ) )
@@ -1009,9 +1015,7 @@ is
 	  FIELD_TYPE	: TREE		:= D( SM_OBJ_TYPE, FIELD_ID );
 	  FIELD_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, FIELD_ID ) );
 	begin
-	  while  FIELD_TYPE.TY = DN_PRIVATE  or else  FIELD_TYPE.TY = DN_L_PRIVATE  loop
-	    FIELD_TYPE := D( SM_TYPE_SPEC, FIELD_TYPE );
-	  end loop;
+	  FIELD_TYPE := CODI.VUE_COMPLETE( FIELD_TYPE );
 
 	  if  FIELD_TYPE.TY = DN_CONSTRAINED_RECORD  then
 	    FIELD_TYPE := D( SM_BASE_TYPE, FIELD_TYPE );
@@ -1127,10 +1131,7 @@ SCAN_IDS:
 		  declare
 		    EFFECTIVE_COMP_TYPE	: TREE	:= COMP_TYPE;
 		  begin
-		    while  EFFECTIVE_COMP_TYPE.TY = DN_L_PRIVATE
-			or  EFFECTIVE_COMP_TYPE.TY = DN_PRIVATE  loop
-		      EFFECTIVE_COMP_TYPE := D( SM_TYPE_SPEC, EFFECTIVE_COMP_TYPE );
-		    end loop;
+		    EFFECTIVE_COMP_TYPE := CODI.VUE_COMPLETE( EFFECTIVE_COMP_TYPE );
 
 		    if  EFFECTIVE_COMP_TYPE.TY = DN_RECORD  then
 		  -- Composante record : BLKMOV depuis les donnees de la source vers l'offset dans le parent
@@ -1214,9 +1215,9 @@ SCAN_IDS:
       DR : TREE := D( SM_DISCRETE_RANGE, AGG );
     begin
       if DR /= TREE_VOID then
-        CODE_EXP( D( AS_EXP1, DR ) );
+        CODE_DISCRETE_RANGE_BOUND( DR, IS_LAST => FALSE );
         PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "._FST_1" );
-        CODE_EXP( D( AS_EXP2, DR ) );
+        CODE_DISCRETE_RANGE_BOUND( DR, IS_LAST => TRUE );
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "._LST_1" );
       else

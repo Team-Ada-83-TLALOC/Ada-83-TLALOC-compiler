@@ -137,9 +137,7 @@ is
         -- Resoudre le type de retour jusqu'au TYPE_SPEC effectif
         if  RET_NAME /= TREE_VOID  then
 	RET_TS := D( SM_TYPE_SPEC, D( SM_DEFN, CODI.LAST_OF_SELECTED( RET_NAME ) ) );
-	while  RET_TS.TY = DN_L_PRIVATE  or  RET_TS.TY = DN_PRIVATE  loop
-	  RET_TS := D( SM_TYPE_SPEC, RET_TS );
-	end loop;
+	RET_TS := CODI.VUE_COMPLETE( RET_TS );
 
 	if  RET_TS.TY = DN_CONSTRAINED_RECORD  then						-- pilier 3.7 : vue contrainte -> base
 	  RET_TS := D( SM_BASE_TYPE, RET_TS );							-- (meme taille : layout additif ;

@@ -652,9 +652,7 @@ separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 	  F_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, COMP_ID ) );
 	  F_TYPE  : TREE		:= D( SM_OBJ_TYPE, COMP_ID );
 	begin
-	  while  F_TYPE.TY = DN_PRIVATE  or else  F_TYPE.TY = DN_L_PRIVATE  loop
-	    F_TYPE := D( SM_TYPE_SPEC, F_TYPE );
-	  end loop;
+	  F_TYPE := CODI.VUE_COMPLETE( F_TYPE );
 
 	  if  F_TYPE.TY = DN_CONSTRAINED_RECORD  then
 	    F_TYPE := D( SM_BASE_TYPE, F_TYPE );

@@ -712,7 +712,8 @@ separate ( EXPANDER )
       if  ACT.TY = DN_USED_OBJECT_ID  then
         DEFN := D( SM_DEFN, ACT );
         if  DEFN.TY = DN_VARIABLE_ID  then
-	return  not CODI.EST_INDIRECT( DEFN );								--| lot 72 : ni renommant, ni clause d'adresse
+	return  TRUE;										--| lot 78 : renommant et clause d'adresse aussi
+											--| (l'adresse empilee est celle de l'objet)
         end if;
         return  DEFN.TY = DN_OUT_ID  or else  DEFN.TY = DN_IN_OUT_ID;
       end if;
@@ -836,9 +837,7 @@ separate ( EXPANDER )
 	declare
 	  ACT_TYPE	: TREE	:= D( SM_EXP_TYPE, ACT_PRM );
 	begin
-	  while  ACT_TYPE.TY = DN_PRIVATE  or else  ACT_TYPE.TY = DN_L_PRIVATE  loop
-	    ACT_TYPE := D( SM_TYPE_SPEC, ACT_TYPE );
-	  end loop;
+	  ACT_TYPE := CODI.VUE_COMPLETE( ACT_TYPE );							--| lot 79 : aussi type d'abord incomplet
 
 	  while  ACT_TYPE.TY = DN_CONSTRAINED_RECORD							--| lot 31 : remede annonce ci-dessous --
 	    and then  CODI.EST_RECORD_DYNAMIQUE( ACT_TYPE )						--| use__info de la BASE dans le doublet
@@ -935,9 +934,9 @@ separate ( EXPANDER )
 	begin
 	  if  DEFN.TY = DN_CONSTANT_ID  then
 
-	    while  EXP_TYPE.TY = DN_PRIVATE  or else  EXP_TYPE.TY = DN_L_PRIVATE  loop				-- n 81 ter : vue privee -> vue complete
-	      EXP_TYPE := D( SM_TYPE_SPEC, EXP_TYPE );							-- (TREE_VOID et autres constantes differees
-	    end loop;										-- en actuel), reflexe maison avant dispatch.
+	    EXP_TYPE := CODI.VUE_COMPLETE( EXP_TYPE );							-- n 81 ter : vue privee -> vue complete
+											-- (TREE_VOID et autres constantes differees
+											-- en actuel), reflexe maison avant dispatch.
 
 	    if  EXP_TYPE.TY = DN_ENUMERATION  and then  D( SM_VALUE, ACT_PRM ) /= TREE_VOID  then
 	      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( DI( SM_VALUE, ACT_PRM ) ) );
@@ -1086,6 +1085,13 @@ separate ( EXPANDER )
 	  then												--| point 2 : agregat qualifie par un
 	    EXPRESSIONS.CODE_ARRAY_OPERAND( ACT_PRM, ANONYMOUS_STR,					--| sous-type contraint : contrainte
 				      CODI.FULL_TYPE_VIEW( TYPE_SPEC ),				--| applicable (others, LRM 4.3.2)
+				      CONTRAINTE_APPLICABLE => TRUE );
+	  elsif  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY = DN_CONSTRAINED_ARRAY		--| lot 80 : formel CONTRAINT, agregat
+	    and then  CODI.FULL_TYPE_VIEW( TYPE_SPEC ).TY = DN_ARRAY					--| type par la base ANONYME du type
+	    and then  D( SM_TYPE_SPEC, TYPE_NAME ) /= TYPE_SPEC						--| tableau contraint (jamais compilee :
+	  then												--| c61008a, c74302b) : contrainte du
+	    EXPRESSIONS.CODE_ARRAY_OPERAND( ACT_PRM, ANONYMOUS_STR,					--| formel applicable (LRM 4.3.2)
+				      CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ),
 				      CONTRAINTE_APPLICABLE => TRUE );
 	  elsif  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY = DN_ARRAY  then			--| formel tableau NON contraint : bornes
 	    EXPRESSIONS.CODE_ARRAY_OPERAND( ACT_PRM, ANONYMOUS_STR,					--| de l'agregat (choix, ou S'FIRST en
@@ -1372,6 +1378,7 @@ separate ( EXPANDER )
       BLOCK_BODY		: TREE		:= D( AS_BODY, CODI.ENCLOSING_BODY );
       ENCLOSING_LEVEL	: INTEGER		:= DI( CD_LEVEL, BLOCK_BODY );
     begin
+      EXP := CODI.AGREGAT_NU( EXP );									--| lot 80 : RETURN ((agregat)) (c74302b)
       if  EXP /= TREE_VOID  then
 			---------------------
 			STORE_FUNCTION_RESULT:
@@ -2198,7 +2205,7 @@ separate ( EXPANDER )
   is				-----------
 
     DST_NAME	: TREE	:= D( AS_NAME, ASSIGN );							-- DESTINATION DONT ON VEUT L ADRESSE POUR Y METTRE LA SOURCE
-    SRC_EXP	: TREE	:= D( AS_EXP, ASSIGN );							-- EXPRESSION SOURCE A AFFECTER
+    SRC_EXP	: TREE	:= CODI.AGREGAT_NU( D( AS_EXP, ASSIGN ) );					-- EXPRESSION SOURCE A AFFECTER (lot 80 : ((agregat)))
     BASE_DST_NAME	: TREE	:= DST_NAME;								-- Pour le cas DN_SELECTED eventuel
 
   begin
@@ -2209,9 +2216,7 @@ separate ( EXPANDER )
       is		---------
         TYPE_SPEC	: TREE	:= VAL_TYPE_SPEC;
       begin
-        if  TYPE_SPEC.TY = DN_L_PRIVATE  or  TYPE_SPEC.TY = DN_PRIVATE  then
-	TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-        end if;
+        TYPE_SPEC := CODI.VUE_COMPLETE( TYPE_SPEC );							--| lot 79 : aussi type d'abord incomplet
 
         case  TYPE_SPEC.TY  is
         when  DN_ACCESS | DN_CONSTRAINED_ACCESS =>
@@ -2245,9 +2250,7 @@ separate ( EXPANDER )
         declare
 	DST_TYPE : TREE := D( SM_EXP_TYPE, DST_NAME );
         begin
-	while  DST_TYPE.TY = DN_PRIVATE  or else DST_TYPE.TY = DN_L_PRIVATE  loop
-	  DST_TYPE := D( SM_TYPE_SPEC, DST_TYPE );
-	end loop;
+	DST_TYPE := CODI.VUE_COMPLETE( DST_TYPE );							--| lot 79 : aussi type d'abord incomplet
 
 	if  DST_TYPE.TY = DN_CONSTRAINED_RECORD  then							-- pilier 3.7 : vue contrainte -> base
 	  DST_TYPE := D( SM_BASE_TYPE, DST_TYPE );
@@ -2447,9 +2450,7 @@ separate ( EXPANDER )
 	INDEXED_TYPE	: TREE	:= D( SM_EXP_TYPE, DST_NAME );
 
         begin
-	while  INDEXED_TYPE.TY = DN_PRIVATE  or else  INDEXED_TYPE.TY = DN_L_PRIVATE  loop
-	  INDEXED_TYPE := D( SM_TYPE_SPEC, INDEXED_TYPE );
-	end loop;
+	INDEXED_TYPE := CODI.VUE_COMPLETE( INDEXED_TYPE );
 
 	if  INDEXED_TYPE.TY = DN_CONSTRAINED_RECORD  then							-- pilier 3.7 : vue contrainte -> base
 	  INDEXED_TYPE := D( SM_BASE_TYPE, INDEXED_TYPE );

@@ -129,7 +129,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      if  IDX_TYPE.TY = DN_INDEX  then							-- idiome ADD_INDEX_DIMENSION
 	        IDX_TYPE := D( SM_TYPE_SPEC, IDX_TYPE );
 	      end if;
-	      IDX_RANGE := D( SM_RANGE, IDX_TYPE );
+	      IDX_RANGE := D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
 
 	      if  IDX_RANGE.TY = DN_RANGE  then
 	        FST := D( AS_EXP1, IDX_RANGE );
@@ -243,7 +243,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	        if  IDX_TYPE.TY = DN_INDEX  then
 		IDX_TYPE := D( SM_TYPE_SPEC, IDX_TYPE );
 	        end if;
-	        IDX_RANGE := D( SM_RANGE, IDX_TYPE );
+	        IDX_RANGE := D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
 	        if  IDX_RANGE.TY = DN_RANGE  then
 		FST := D( AS_EXP1, IDX_RANGE );
 		if  FST.TY = DN_ENUMERATION_ID  or else  FST.TY = DN_CHARACTER_ID  then
@@ -401,7 +401,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 		    if  IDX_TYPE.TY = DN_INDEX  then
 		      IDX_TYPE := D( SM_TYPE_SPEC, IDX_TYPE );
 		    end if;
-		    IDX_RANGE := D( SM_RANGE, IDX_TYPE );
+		    IDX_RANGE := D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
 		    PUT_LINE( tab & "LD  " & LVL & ", " & LST_V );
 		    if  IDX_RANGE.TY = DN_RANGE
 		      and then  ( D( AS_EXP2, IDX_RANGE ).TY = DN_ENUMERATION_ID

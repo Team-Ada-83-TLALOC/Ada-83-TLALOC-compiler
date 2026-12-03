@@ -4,6 +4,8 @@
 # il est recontruit à partir de diana.tbl qui doit être dans le répertoire de l'exécutable
 rm ./diana.bin
 
+printf 'P ./ADA__LIB/\nT 1\n' > ./ADA__LIB/ADA__LIB.CTL
+
 if [ "${1:-}" = "T1" ]
 then
   AdaC="T1 COMPILE "

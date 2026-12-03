@@ -196,9 +196,7 @@ is
         declare
 	PREFIX_TYPE	: TREE	:= D( SM_EXP_TYPE, RAW_PREFIX );
         begin
-	while  PREFIX_TYPE.TY = DN_PRIVATE  or else  PREFIX_TYPE.TY = DN_L_PRIVATE  loop
-	  PREFIX_TYPE := D( SM_TYPE_SPEC, PREFIX_TYPE );
-	end loop;
+	PREFIX_TYPE := CODI.VUE_COMPLETE( PREFIX_TYPE );
 
 	if  PREFIX_TYPE.TY = DN_CONSTRAINED_ARRAY  or else  PREFIX_TYPE.TY = DN_ARRAY  then
 	  declare
@@ -254,13 +252,7 @@ is
 	  declare
 	    DESIG_TYPE : TREE := D( SM_DESIG_TYPE, PREFIX_TYPE );
 	  begin
-	    while  DESIG_TYPE.TY = DN_PRIVATE or else DESIG_TYPE.TY = DN_L_PRIVATE  loop
-	      DESIG_TYPE := D( SM_TYPE_SPEC, DESIG_TYPE );
-	    end loop;
-
-	    if  DESIG_TYPE.TY = DN_INCOMPLETE  then
-	      DESIG_TYPE := D( XD_FULL_TYPE_SPEC, DESIG_TYPE );
-	    end if;
+	    DESIG_TYPE := CODI.VUE_COMPLETE( DESIG_TYPE );
 
 	    if  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY
 	      or else DESIG_TYPE.TY = DN_ARRAY
@@ -287,9 +279,7 @@ is
 	  end;
 	end if;
 
-	while  PREFIX_TYPE.TY = DN_PRIVATE  or else  PREFIX_TYPE.TY = DN_L_PRIVATE  loop
-	  PREFIX_TYPE := D( SM_TYPE_SPEC, PREFIX_TYPE );
-	end loop;
+	PREFIX_TYPE := CODI.VUE_COMPLETE( PREFIX_TYPE );
 
 	declare
 	  TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, PREFIX_TYPE );
@@ -330,9 +320,7 @@ is
       begin
         if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
 	TYPE_SPEC := D( SM_TYPE_SPEC, PREFIX_DEFN );
-	while  TYPE_SPEC.TY = DN_PRIVATE  or else  TYPE_SPEC.TY = DN_L_PRIVATE  loop
-	  TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-	end loop;
+	TYPE_SPEC := CODI.VUE_COMPLETE( TYPE_SPEC );
 
 	if  TYPE_SPEC.TY in CLASS_SCALAR  then
 	  CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, TYPE_SPEC ), IS_LAST );
@@ -405,11 +393,7 @@ is
 	  TYPE_DEFN : TREE := D( SM_DEFN, TYPE_NAME );
 	  TYPE_SPEC : TREE := D( SM_TYPE_SPEC, TYPE_DEFN );
 	begin
-	  while  TYPE_SPEC.TY = DN_PRIVATE
-	    or else TYPE_SPEC.TY = DN_L_PRIVATE
-	  loop
-	    TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
-	  end loop;
+	  TYPE_SPEC := CODI.VUE_COMPLETE( TYPE_SPEC );
 
 	  CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, TYPE_SPEC ), IS_LAST );
 	end;
@@ -642,11 +626,11 @@ is
 	POP( IDX_S, IDX );
 	K := K + 1;
 	BORNE( "FST_" & IMAGE( K ) );
-	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => FALSE );
 	PUT_LINE( tab & "CNE" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
 	BORNE( "LST_" & IMAGE( K ) );
-	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => TRUE );
+	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => TRUE );
 	PUT_LINE( tab & "CNE" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
         end loop;

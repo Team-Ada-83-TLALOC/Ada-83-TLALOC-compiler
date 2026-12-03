@@ -586,33 +586,7 @@ VAR _LST_1, D
 	LVA	2, ANON_104_7_disp
 end namespace
 	SA  2, ANON_104_7_L45_G_data
-VAR	ANON_105_9_L45_D_disp, Q
-VAR	ANON_105_9_L45_D__u,   Q
-namespace ANON_105_9_L45_D_info
-  VAR SIZ__, D
-  VAR _COMP_SIZ, D
-  VAR _FST_1, D
-  VAR _LST_1, D
-end namespace
-	LA 0, STANDARD.IDL.DEFAULT_LIB_PATH_disp
-	SA  2, ANON_105_9_L45_D_disp
-	LI	1
-	SD  2, ANON_105_9_L45_D_info._FST_1
-	LI	9
-	SD  2, ANON_105_9_L45_D_info._LST_1
-	LI	8
-	SD  2, ANON_105_9_L45_D_info._COMP_SIZ
-	LD  2, ANON_105_9_L45_D_info._LST_1
-	LD  2, ANON_105_9_L45_D_info._FST_1
-	SUB
-	INC
-	CLAMP0
-	LI	8
-	MUL
-	SD  2, ANON_105_9_L45_D_info.SIZ__
-	LVA 2, ANON_105_9_L45_D_info.SIZ__
-	SA  2, ANON_105_9_L45_D__u
-	LVA 2, ANON_105_9_L45_D_disp
+	LVA 0,	STANDARD.IDL.DEFAULT_LIB_PATH_disp
 	SA  2, ANON_105_9_L45_D_data
 	LVA 2, ANON_104_7_L45_R_info.SIZ__
 	SA  2, ANON_104_7_L45_R__u

@@ -538,38 +538,36 @@ is
 	  POP ( TRANS_WITH_LIST, TRANS_WITH);
 	  SUBUNIT := D ( AS_ALL_DECL, COMPLTN_UNIT );
 	  WITH_UNIT := D ( TW_COMP_UNIT, TRANS_WITH );
-	  ALL_DECL := D ( AS_ALL_DECL, WITH_UNIT );
-	  REGION_DEF := STANDARD_DEF;
-	  if ALL_DECL.TY = DN_SUBUNIT then
-	     ALL_DECL := D ( AS_SUBUNIT_BODY, ALL_DECL );
-	     REGION_DEF := GET_DEF_FOR_ID ( D ( XD_REGION,D ( AS_SOURCE_NAME, ALL_DECL ) ) );
-	  elsif ALL_DECL.TY = DN_PACKAGE_DECL or ALL_DECL.TY = DN_SUBPROGRAM_BODY then
+	  if  not GEN_SUBS.CHARGEE_POUR_COPIE ( WITH_UNIT )  then				--| LOT 78 : SOUS-UNITE CHARGEE POUR LA COPIE
+	    ALL_DECL := D ( AS_ALL_DECL, WITH_UNIT );
+	    REGION_DEF := STANDARD_DEF;
+	    if ALL_DECL.TY = DN_SUBUNIT then
+	       ALL_DECL := D ( AS_SUBUNIT_BODY, ALL_DECL );
+	       REGION_DEF := GET_DEF_FOR_ID ( D ( XD_REGION,D ( AS_SOURCE_NAME, ALL_DECL ) ) );
+	    elsif ALL_DECL.TY = DN_PACKAGE_DECL or ALL_DECL.TY = DN_SUBPROGRAM_BODY then
 			  -- SUPPRESS USE CLAUSES IN WITHED PACKAGES
-	     if SUBUNIT.TY = DN_PACKAGE_BODY then
-	        if D ( AS_SOURCE_NAME, ALL_DECL) /= D ( SM_FIRST, D ( AS_SOURCE_NAME, SUBUNIT ) ) then
-		 SUBUNIT := TREE_VOID;
-	        end if;
-	     elsif SUBUNIT.TY = DN_SUBUNIT then
-	        if ALL_DECL.TY = DN_SUBPROGRAM_BODY then
-		 if not IS_ANCESTOR ( D ( SM_FIRST, D ( AS_SOURCE_NAME, ALL_DECL ) ), SUBUNIT ) then
-		    SUBUNIT := TREE_VOID;
-		 end if;
-	        else
-		 if not IS_ANCESTOR ( D ( AS_SOURCE_NAME, ALL_DECL ), SUBUNIT ) then
-		    SUBUNIT := TREE_VOID;
-		 end if;
-	        end if;
-	     else
-	        SUBUNIT := TREE_VOID;
-	     end if;
-	  end if;
-	  FIX_WITH_ONE_DECL ( ALL_DECL, REGION_DEF, IN_SPEC_IN => TRUE, SUBUNIT_IN => SUBUNIT );
+	       if SUBUNIT.TY = DN_PACKAGE_BODY then
+	          if D ( AS_SOURCE_NAME, ALL_DECL) /= D ( SM_FIRST, D ( AS_SOURCE_NAME, SUBUNIT ) ) then
+		   SUBUNIT := TREE_VOID;
+	          end if;
+	       elsif SUBUNIT.TY = DN_SUBUNIT then
+	          if ALL_DECL.TY = DN_SUBPROGRAM_BODY then
+		   if not IS_ANCESTOR ( D ( SM_FIRST, D ( AS_SOURCE_NAME, ALL_DECL ) ), SUBUNIT ) then
+		      SUBUNIT := TREE_VOID;
+		   end if;
+	          else
+		   if not IS_ANCESTOR ( D ( AS_SOURCE_NAME, ALL_DECL ), SUBUNIT ) then
+		      SUBUNIT := TREE_VOID;
+		   end if;
+	          end if;
+	       else
+	          SUBUNIT := TREE_VOID;
+	       end if;
+	    end if;
+	    FIX_WITH_ONE_DECL ( ALL_DECL, REGION_DEF, IN_SPEC_IN => TRUE, SUBUNIT_IN => SUBUNIT );
 		    -- CLEAR PARENT, SO THAT UNIT IS NOT WITH'ED
-	  if  D ( AS_ALL_DECL, WITH_UNIT ).TY /= DN_SUBUNIT					--| LOT 77 : PAS POUR LA SOUS-UNITE CORPS D'UN
-	    or else  D ( SM_FIRST, D ( AS_SOURCE_NAME, ALL_DECL ) ).TY /= DN_GENERIC_ID		--| GENERIQUE, CHARGEE POUR ETRE COPIEE : LE
-	  then										--| GENERIQUE RESTE DANS SON PAQUETAGE
 	    D ( XD_REGION_DEF, GET_DEF_FOR_ID ( D ( SM_FIRST, D ( AS_SOURCE_NAME, ALL_DECL ) ) ), TREE_VOID );
-	  end if;
+	  end if;										--| (LOT 77 : SON GENERIQUE RESTE VISIBLE)
     end loop;
 
   end	FIX_WITH_CLAUSES;

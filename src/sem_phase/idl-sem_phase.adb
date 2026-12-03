@@ -1904,7 +1904,8 @@ is					---------
     type INTERVALLE;
     type ACCES_INTERVALLE	is access INTERVALLE;
     type INTERVALLE	is record							--| LOT 77 : AUTRES NOEUDS PROPRES A UN CORPS GENERIQUE
-			  DEB, FIN	: INTEGER;					--| (COPIE DIFFEREE D'UNE INSTANCIATION MODELE)
+			  DEB, FIN	: INTEGER;					--| (COPIE DIFFEREE D'UNE INSTANCIATION MODELE ;
+			  SEM		: BOOLEAN;					--| LOT 78 : SOUS-UNITE GREFFEE)  SEM : CLES DE PAGES SEMANTIQUES
 			  SUIVANT	: ACCES_INTERVALLE;
 			end record;
     type CELLULE_HASH;
@@ -1943,6 +1944,9 @@ is					---------
     function  CORPS_CONNU		( GENERIC_ID :TREE ) return BOOLEAN;
     function  GENERIQUE_DE_BIBLIOTHEQUE	( GENERIC_ID :TREE ) return BOOLEAN;
     procedure SIGNALER_CORPS_ABSENTS;									--| LOT 70 : PLUS DE MODELE PARTAGE (LRM 10.3)
+    procedure NOTER_SOUCHE_GENERIQUE	( GENERIC_ID :TREE );						--| LOT 78 : CORPS GENERIQUE EN SOUCHE
+    procedure NOTER_SOUS_UNITE	( CORPS :TREE; SEM_DEB :INTEGER );					--| LOT 78 : SOUS-UNITE D'UN CORPS GENERIQUE
+    function  CHARGEE_POUR_COPIE	( UNITE :TREE ) return BOOLEAN;					--| LOT 78 : SOUS-UNITE .SUB D'UN CORPS GENERIQUE
 
   --|------------------------------------------------------------------------------------------------
   end GEN_SUBS;
@@ -2468,7 +2472,12 @@ is					---------
 
       if  ALL_DECL.TY = DN_SUBUNIT  then
         ENTER_ANCESTOR_REGION( D( AS_NAME, ALL_DECL ), H );
-        WALK_ITEM( D( AS_SUBUNIT_BODY, ALL_DECL ), H );
+        declare
+	MARQUE	: constant INTEGER	:= MARQUE_ALLOCATION;
+        begin
+	WALK_ITEM( D( AS_SUBUNIT_BODY, ALL_DECL ), H );
+	GEN_SUBS.NOTER_SOUS_UNITE( D( AS_SUBUNIT_BODY, ALL_DECL ), MARQUE );			--| LOT 78 : SOUS-UNITE D'UN CORPS GENERIQUE
+        end;
       else
         WALK_ITEM( ALL_DECL, H);
       end if;
@@ -2505,7 +2514,7 @@ is					---------
         if UNIT_ID.TY in CLASS_UNIT_NAME and then D( SM_FIRST, UNIT_ID ) = UNIT_ID then
 	DEF_UTIL.REMOVE_DEF_FROM_ENVIRONMENT( GET_DEF_FOR_ID( UNIT_ID ) );
         end if;
-      else
+      elsif  not GEN_SUBS.CHARGEE_POUR_COPIE( D( TW_COMP_UNIT, TRANS_WITH ) )  then		--| LOT 78 : PAS DE DEF (FIX_WITH)
         UNIT_ID := D( SM_FIRST, D( AS_SOURCE_NAME, D( AS_SUBUNIT_BODY, ALL_DECL ) ) );
         REMOVE_DEF_FROM_ENVIRONMENT( GET_DEF_FOR_ID( UNIT_ID ) );
       end if;

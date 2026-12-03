@@ -103,15 +103,15 @@ separate ( EXPANDER.EXPRESSIONS )
         CODE_EXP( EXP );
         if  CODI.CHECKS_ENABLED  then							-- LRM 4.1.1
 	PUT_LINE( tab & "DUP" );
-	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => FALSE );
 	PUT_LINE( tab & "CLT" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
 	PUT_LINE( tab & "DUP" );
-	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => TRUE );
+	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => TRUE );
 	PUT_LINE( tab & "CGT" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
         end if;
-        CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, IDX ), IS_LAST => FALSE );
+        CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => FALSE );
         PUT_LINE( tab & "SUB" );
         PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS / CODI.STORAGE_UNIT ) );
         PUT_LINE( tab & "MUL" );
@@ -167,21 +167,13 @@ separate ( EXPANDER.EXPRESSIONS )
       declare
         ACCESS_TYPE		: TREE	:= D( SM_EXP_TYPE, NAME );
       begin
-        while ACCESS_TYPE.TY = DN_PRIVATE or else ACCESS_TYPE.TY = DN_L_PRIVATE loop
-	ACCESS_TYPE := D( SM_TYPE_SPEC, ACCESS_TYPE );
-        end loop;
+        ACCESS_TYPE := CODI.VUE_COMPLETE( ACCESS_TYPE );
 
         if  CODI.EST_ACCES( ACCESS_TYPE )  then
 	declare
 	  DESIG_TYPE	: TREE	:= D( SM_DESIG_TYPE, ACCESS_TYPE );
 	begin
-	  while  DESIG_TYPE.TY = DN_PRIVATE or else DESIG_TYPE.TY = DN_L_PRIVATE  loop
-	    DESIG_TYPE := D( SM_TYPE_SPEC, DESIG_TYPE );
-	  end loop;
-
-	  if  DESIG_TYPE.TY = DN_INCOMPLETE  then
-	    DESIG_TYPE := D( XD_FULL_TYPE_SPEC, DESIG_TYPE );
-	  end if;
+	  DESIG_TYPE := CODI.VUE_COMPLETE( DESIG_TYPE );
 
         -- Ici DESIG_TYPE doit être T1, donc DN_CONSTRAINED_ARRAY
 	  declare
@@ -728,8 +720,8 @@ separate ( EXPANDER.EXPRESSIONS )
 
     declare
       ARRAY_DEFN		: TREE			:= D( SM_DEFN, NAME );
-      EXP_TYPE		: TREE			:= D( SM_EXP_TYPE, NAME );
-      EXP_TYPE_NAME		: TREE			:= D( XD_SOURCE_NAME, EXP_TYPE );
+      EXP_TYPE		: TREE			:= CODI.VUE_COMPLETE( D( SM_EXP_TYPE, NAME ) );	--| lot 81 : prive dont la vue
+      EXP_TYPE_NAME		: TREE			:= D( XD_SOURCE_NAME, EXP_TYPE );			--| complete est un tableau (cd5011s)
       ARRAY_NAME		:constant STRING		:= PRINT_NAME( D( LX_SYMREP, NAME ) );
       TYPE_NAME_STR		:constant STRING		:= TYPE_INFO_STR( EXP_TYPE );
       ARRAY_LVL		: INTEGER			:= 0;
