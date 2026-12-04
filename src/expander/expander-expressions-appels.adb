@@ -393,6 +393,31 @@ is
 
 	  TYPE_STR	:constant STRING	:= TYPE_INFO_STR( RES_TYPE );
 
+	  function  GAUCHE_EN_UN  return BOOLEAN  is						--| lot 88 : borne inferieure du resultat
+	    IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, RES_TYPE ) ) ) );	--| sans correction : indice d'origine
+	    IDX	: TREE;										--| statiquement 1, operande gauche
+	    RNG	: TREE;										--| litteral chaine non vide ou
+	    V	: TREE;										--| composant isole (S'FIRST)
+	  begin
+	    if  IS_EMPTY( IDX_S )  then  return  FALSE;  end if;
+	    POP( IDX_S, IDX );
+	    RNG := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX ) ) );
+	    if  RNG = TREE_VOID  or else  RNG.TY /= DN_RANGE  then  return  FALSE;  end if;
+	    V := D( SM_VALUE, D( AS_EXP1, RNG ) );
+	    if  V = TREE_VOID  or else  V.PT /= HI  or else  V.NOTY /= DN_NUM_VAL
+	      or else  DI( SM_VALUE, D( AS_EXP1, RNG ) ) /= 1
+	    then
+	      return  FALSE;
+	    end if;
+	    if  PRM_1.TY = DN_STRING_LITERAL  then
+	      return  PRINT_NAME( D( LX_SYMREP, PRM_1 ) )'LENGTH > 2;
+	    end if;
+	    return  PRM_1.TY = DN_USED_CHAR
+	      or else  ( D( SM_EXP_TYPE, PRM_1 ) /= TREE_VOID
+		       and then  FULL_TYPE_VIEW( D( SM_EXP_TYPE, PRM_1 ) ).TY not in CLASS_UNCONSTRAINED_COMPOSITE
+		       and then  FULL_TYPE_VIEW( D( SM_EXP_TYPE, PRM_1 ) ).TY /= DN_CONSTRAINED_ARRAY );
+	  end  GAUCHE_EN_UN;
+
 	  procedure  CHAMP_TYPE  ( ANON, CHAMP :STRING )  is				--| lot 77 : champ de l'info de l'operande, au
 	  begin									--| deplacement du type nomme par son chemin
 	    PUT( tab & "LID " & LVL & ", " & ANON & "_info, " );				--| complet (P."&" ( X, Y ) hors du paquetage
@@ -554,6 +579,84 @@ is
 
 	  -- ---- Laisser @doublet_r sur la pile ----
 	  PUT_LINE( tab & "LVA " & LVL & ", " & ANON_R & "_disp" );
+	  end if;
+
+	  if  COMP_BITS /= CODI.STORAGE_UNIT  and then  not GAUCHE_EN_UN  then		--| lot 88 (LRM 4.5.3) : bornes du resultat
+	    declare											--| L'FIRST .. ; R si L est nul.  Le
+												--| developpement en ligne pose 1 .. N :
+												--| corrige ici (le hors-ligne, octets,
+												--| les pose lui-meme : CONCAT_STRING)
+	      NUL	:constant STRING	:= NEW_LABEL;
+	      FIN	:constant STRING	:= NEW_LABEL;
+	    begin
+	      CHAMP_TYPE( ANON_G, ".LST_1" );
+	      CHAMP_TYPE( ANON_G, ".FST_1" );
+	      PUT_LINE( tab & "CLT" );
+	      PUT_LINE( tab & "BT  " & NUL );
+	      CHAMP_TYPE( ANON_G, ".FST_1" );								-- L non nul : L'FIRST ..
+	      PUT_LINE( tab & "DUP" );
+	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON_R & "_info._FST_1" );
+	      PUT_LINE( tab & "LD  " & LVL & ", " & ANON_R & "_info._LST_1" );
+	      PUT_LINE( tab & "ADD" );
+	      PUT_LINE( tab & "DEC" );
+	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON_R & "_info._LST_1" );
+	      PUT_LINE( tab & "BRA " & FIN );
+	      PUT_LINE( NUL & ':' );									-- L nul : les bornes de R
+	      CHAMP_TYPE( ANON_D, ".FST_1" );								-- (lot 89 : R nul compris, c45343a)
+	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON_R & "_info._FST_1" );
+	      CHAMP_TYPE( ANON_D, ".LST_1" );
+	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON_R & "_info._LST_1" );
+	      PUT_LINE( FIN & ':' );
+	    end;
+	  end if;
+
+	  if  CODI.CHECKS_ENABLED  then								--| lot 89 (LRM 4.5.3) : borne superieure
+	    declare											--| du resultat dans le sous-type d'indice
+	      IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, RES_TYPE ) ) ) );	--| (c45345a/c/d) ; omis si ce sous-type
+	      IDX	: TREE;										--| finit a la borne de sa base (STRING)
+	      S_RNG	: TREE;
+	      B_RNG	: TREE;
+	      OMIS	: BOOLEAN		:= FALSE;
+
+	      function  MEME_VALEUR ( E1, E2 :TREE )  return BOOLEAN  is				-- valeurs statiques egales (petites
+		V1, V2	: TREE;									-- ou longues : INTEGER'LAST)
+	      begin
+	        if  E1 = TREE_VOID  or else  E2 = TREE_VOID  then  return  FALSE;  end if;
+	        V1 := CODI.VALEUR_OU_VIDE( E1 );
+	        V2 := CODI.VALEUR_OU_VIDE( E2 );
+	        if  V1 = TREE_VOID  or else  V2 = TREE_VOID  then  return  FALSE;  end if;
+	        if  V1.PT = HI  and then  V1.NOTY = DN_NUM_VAL  and then  V2.PT = HI  and then  V2.NOTY = DN_NUM_VAL  then
+		return  DI( SM_VALUE, E1 ) = DI( SM_VALUE, E2 );
+	        elsif  V1.PT /= HI  and then  V1.TY = DN_NUM_VAL  and then  V2.PT /= HI  and then  V2.TY = DN_NUM_VAL  then
+		return  PRINT_NUM( V1 ) = PRINT_NUM( V2 );
+	        end if;
+	        return  FALSE;
+	      end  MEME_VALEUR;
+
+	    begin
+	      if  not IS_EMPTY( IDX_S )  then
+	        POP( IDX_S, IDX );
+	        S_RNG := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX ) ) );
+	        B_RNG := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX ) ) ) ) );
+	        if  S_RNG /= TREE_VOID  and then  S_RNG.TY = DN_RANGE
+		and then  B_RNG /= TREE_VOID  and then  B_RNG.TY = DN_RANGE
+		and then  MEME_VALEUR( D( AS_EXP2, S_RNG ), D( AS_EXP2, B_RNG ) )
+	        then
+		OMIS := TRUE;
+	        end if;
+	        if  FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX ) ) = FULL_TYPE_VIEW( D( SM_BASE_TYPE,
+				FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX ) ) ) )
+	        then
+		OMIS := TRUE;										-- indice = sa base
+	        end if;
+	        if  not OMIS  then
+		PUT_LINE( tab & "LD  " & LVL & ", " & ANON_R & "_info._LST_1" );
+		DECLARATIONS.CODE_BORNE_SOUS_TYPE( IDX, IS_LAST => TRUE );
+		PUT_LINE( tab & "CGT" );
+		PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	        end if;
+	      end if;
+	    end;
 	  end if;
 
 	end		CONCATENATION_OPERATOR;

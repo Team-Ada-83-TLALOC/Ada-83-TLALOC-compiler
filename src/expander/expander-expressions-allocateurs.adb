@@ -21,6 +21,70 @@ is
 
 
 
+			----------------
+  procedure		CONTROLE_DESIGNE	( ALLOUE :TREE; NOM_LOCAL :STRING; ACCES :TREE )
+  is			----------------
+	--| Lot 84 (LRM 4.8) : l'objet alloue doit satisfaire le sous-type designe du type d'acces.
+	--| Tableau contraint : memes bornes, dimension par dimension (LRM 3.6.1), lues dans les deux
+	--| patrons.  ALLOUE : sous-type de l'objet ; NOM_LOCAL : son patron local (NEW T (c), lot 82),
+	--| sinon "".  Sans patron d'un cote ou de l'autre : rien (comme avant).
+    CIBLE		: TREE		:= FULL_TYPE_VIEW( D( SM_DESIG_TYPE, FULL_TYPE_VIEW( ACCES ) ) );
+    K		: NATURAL		:= 0;
+    IDX_S		: SEQ_TYPE;
+    IDX		: TREE;
+
+    function	A_PATRON	( S :TREE )	return BOOLEAN
+    is
+    begin
+      if  S.TY /= DN_CONSTRAINED_ARRAY
+        or else  ( D( CD_LEVEL, S ).PT = P  and then  D( CD_LEVEL, S ).TY = DN_VIRGIN )
+      then
+        return  FALSE;
+      end if;
+      return  SUFFIXE_PORTEUR( S )'LENGTH > 0
+	or else  ( D( XD_SOURCE_NAME, S ).TY in CLASS_TYPE_NAME
+		 and then  FULL_TYPE_VIEW( D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, S ) ) ) = S );
+    end	A_PATRON;
+
+    procedure	BORNE	( S :TREE; NOM :STRING; IS_LAST :BOOLEAN )
+    is
+    begin
+      if  NOM'LENGTH > 0  then
+        PUT( tab & "LD" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & NOM );
+      else
+        PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, S ) ) & ", " );
+        REGIONS_PATH( D( XD_SOURCE_NAME, S ) );
+        PUT( TYPE_INFO_STR( S ) );
+      end if;
+      if  IS_LAST  then  PUT( "._LST_" );  else  PUT( "._FST_" );  end if;
+      PUT_LINE( IMAGE( K ) );
+    end	BORNE;
+
+  begin
+    if  not CODI.CHECKS_ENABLED  or else  CIBLE = ALLOUE  or else  not A_PATRON( CIBLE )
+      or else  ALLOUE.TY /= DN_CONSTRAINED_ARRAY
+      or else  ( NOM_LOCAL'LENGTH = 0  and then  not A_PATRON( ALLOUE ) )
+    then
+      return;
+    end if;
+    IDX_S := LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, CIBLE ) ) ) );
+    while  not IS_EMPTY( IDX_S )  loop
+      POP( IDX_S, IDX );
+      K := K + 1;
+      BORNE( ALLOUE, NOM_LOCAL, IS_LAST => FALSE );
+      BORNE( CIBLE, "", IS_LAST => FALSE );
+      PUT_LINE( tab & "CNE" );
+      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      BORNE( ALLOUE, NOM_LOCAL, IS_LAST => TRUE );
+      BORNE( CIBLE, "", IS_LAST => TRUE );
+      PUT_LINE( tab & "CNE" );
+      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+    end loop;
+  end	CONTROLE_DESIGNE;
+	----------------
+
+
+
 			----------------------
   procedure		COMPATIBILITE_INDICES	( ARR :TREE; K :NATURAL; INFO :STRING; FST, LST :STRING := "" )
   is			----------------------
@@ -346,6 +410,7 @@ is
     DESIG_STR	:constant STRING	:= TYPE_INFO_STR( DESIG_TYPE );
 
   begin
+    CONTROLE_QUALIFICATION_AGREGAT( QUALIFIED );							--| lot 89 : NEW T'(L .. R => X) (LRM 4.7)
     if  EST_ACCES_TABLEAU_NC( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) )  then				--| Q1b : en-tete de bornes
       ALLOUER_EN_TETE_COPIE( QUALIFIED, TABLEAU_DESIGNE( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) ) );
       return;
@@ -358,6 +423,8 @@ is
       ALLOUER_CONTRAINT_COPIE( QUALIFIED, TABLEAU_DESIGNE( D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) ) );	--| contraint : bornes de X controlees (4.8)
       return;
     end if;
+
+    CONTROLE_DESIGNE( DESIG_TYPE, "", D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR ) );				--| lot 84 : NEW T'(X), T contraint
 
     if  CODI.EST_RECORD_DYNAMIQUE( DESIG_TYPE )  then
 			--| Option B : new R'( agregat ) -> objet neuf sur le TAS (discriminants
@@ -490,6 +557,12 @@ is
       return;
     end if;
 
+    CONTROLE_DESIGNE( DESIG_TYPE, "", D( SM_EXP_TYPE, SUBTYPE_ALLOCATOR ) );				--| lot 84 : NEW T, T contraint nomme
+    if  D( SM_DESIG_TYPE, SUBTYPE_ALLOCATOR ).TY = DN_CONSTRAINED_ACCESS  then			--| lot 88 : NEW ACC (E) -- contrainte du
+      DECLARATIONS.CONTROLER_COMPATIBILITE( D( SM_DESIG_TYPE, SUBTYPE_ALLOCATOR ),			--| designe acces (LRM 4.8, c37211e)
+					  ANONYME_SEUL => TRUE );
+    end if;
+
     if  CODI.EST_RECORD_DYNAMIQUE( DESIG_TYPE )  then
 			--| Option B : new R ( D ) -> objet neuf sur le TAS ; new R (type a
 			--| defauts) -> discriminants par defaut (liste vide), puis valeurs
@@ -572,6 +645,24 @@ is
 	  end;
 	end if;
         end if;
+      end;
+
+    elsif  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY
+      and then  D( CD_LEVEL, DESIG_TYPE ).PT = P  and then  D( CD_LEVEL, DESIG_TYPE ).TY = DN_VIRGIN
+    then
+		--| Lot 82 (conception_lot82.md) : NEW T (c), sous-type ANONYME de l'allocateur, sans
+		--| patron : elabore ici, a l'evaluation de l'allocateur (LRM 4.8), dans un patron local ;
+		--| la taille de l'objet est la sienne (c38201a, c48009h).
+      declare
+        NOM	:constant STRING	:= "__ALC" & NEW_LABEL;
+      begin
+        DECLARATIONS.ELABORER_PATRON( NOM, DESIG_TYPE );
+        CONTROLE_DESIGNE( DESIG_TYPE, NOM, D( SM_EXP_TYPE, SUBTYPE_ALLOCATOR ) );			--| lot 84 : NEW T (c)
+        PUT_LINE( tab & "LD" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & NOM & ".SIZ__" );
+        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+        PUT_LINE( tab & "DIV" );
+        PUT_LINE( tab & "HEAP_ALLOC" );
+        D( CD_LEVEL, DESIG_TYPE, TREE_VIRGIN );							--| a refaire a chaque codage du noeud
       end;
 
     else

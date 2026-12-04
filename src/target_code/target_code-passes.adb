@@ -190,6 +190,27 @@ is					------
     S0			: constant SYMBOLS.SCOPE_ID	:= SYMBOLS.CURRENT_SCOPE;
     FRAME0		: BOOLEAN			:= FALSE;						--| "VARzone::" vu : frame de niveau 0 ouvert
     REOPENED		: BOOLEAN			:= FALSE;						--| "virtual VARzone" en cours (X = $)
+    DIFFEREES		: array ( 1 .. 4096 ) of IR.ELT_ID;							--| lot 86 : "X = A.B.C" dont la cible est
+    NB_DIFF		: NATURAL			:= 0;							--| definie plus loin (sous-type d'un prive
+													--| avant sa vue complete), resolus en fin de P2
+
+		-------
+    function	EST_NOM	( T :STRING )	return BOOLEAN						--| lot 86 : nom pointe nu (alias)
+    is		-------
+    begin
+      if  T'LENGTH = 0  or else  T( T'FIRST ) in '0' .. '9'  then
+        return  FALSE;
+      end if;
+      for  I in T'RANGE  loop
+        if  not ( T( I ) in 'A' .. 'Z'  or else  T( I ) in 'a' .. 'z'  or else  T( I ) in '0' .. '9'
+		or else  T( I ) = '_'  or else  T( I ) = '.' )
+        then
+	return  FALSE;
+        end if;
+      end loop;
+      return  TRUE;
+    end	EST_NOM;
+	-------
 
 		----------
     procedure	PUSH_FRAME	( S :SYMBOLS.SCOPE_ID )
@@ -367,12 +388,69 @@ is					------
 		 & LEX.IMAGE( IR.MNEMO_OF( E ) ) );
 	end if;
 
+      elsif EST_NOM( R( R'FIRST .. RL ) )
+        and then  SYMBOLS."="( SYMBOLS.TRY_RESOLVE( R( R'FIRST .. RL ) ), SYMBOLS.NO_SYM )
+      then								--| lot 86 : alias en avant, differe en fin
+	if NB_DIFF = DIFFEREES'LAST					--| de P2 (fasmg le resout par ses passes)
+	then
+	  FAULT( "trop d'affectations differees" );
+	end if;
+	NB_DIFF := NB_DIFF + 1;
+	DIFFEREES( NB_DIFF ) := E;
+
       else
 	SYMBOLS.DECLARE_SYM( LEX.IMAGE( IR.MNEMO_OF( E ) ),
 			     SYMBOLS.PLAIN_VALUE,
 			     LEX.EVAL( IR.OP_TXT( E, 1 ) ) );
       end if;
     end DO_ASSIGN;
+
+
+		---------------
+    procedure	RESOUDRE_DIFFEREES	( FINAL :BOOLEAN )				--| lot 86 : point fixe sur les alias en avant
+    is		---------------							--| (un alias peut viser un autre alias) ;
+      PROGRES	: BOOLEAN	:= TRUE;							--| tente avant chaque element (la cible
+      I		: NATURAL;									--| vient d'etre definie : un VAR peut en
+      E		: IR.ELT_ID;									--| lire la taille), puis en fin de P2
+    begin
+      if  FINAL  then
+        SYMBOLS.SET_EPOCH( NATURAL'LAST );
+      end if;
+      while  NB_DIFF > 0  and then  PROGRES  loop
+        PROGRES := FALSE;
+        I := 1;
+        while  I <= NB_DIFF  loop
+	E := DIFFEREES( I );
+	SYMBOLS.USE_SCOPE( IR.SCOPE_OF( E ) );
+	declare
+	  R		: constant STRING := LEX.IMAGE( IR.OP_TXT( E, 1 ) );
+	  RL		: NATURAL	:= R'LAST;
+	begin
+	  while RL >= R'FIRST  and then  ( R( RL ) = ' '  or  R( RL ) = ASCII.HT )  loop
+	    RL := RL - 1;
+	  end loop;
+	  if  not SYMBOLS."="( SYMBOLS.TRY_RESOLVE( R( R'FIRST .. RL ) ), SYMBOLS.NO_SYM )  then
+	    SYMBOLS.DECLARE_SYM( LEX.IMAGE( IR.MNEMO_OF( E ) ),
+			         SYMBOLS.PLAIN_VALUE,
+			         LEX.EVAL( IR.OP_TXT( E, 1 ) ) );
+	    DIFFEREES( I ) := DIFFEREES( NB_DIFF );
+	    NB_DIFF := NB_DIFF - 1;
+	    PROGRES := TRUE;
+	  else
+	    I := I + 1;
+	  end if;
+	end;
+        end loop;
+      end loop;
+      if  NB_DIFF > 0  and then  FINAL  then							--| refus bruyant, comme avant
+        E := DIFFEREES( 1 );
+        SYMBOLS.USE_SCOPE( IR.SCOPE_OF( E ) );
+        SYMBOLS.DECLARE_SYM( LEX.IMAGE( IR.MNEMO_OF( E ) ),
+			     SYMBOLS.PLAIN_VALUE,
+			     LEX.EVAL( IR.OP_TXT( E, 1 ) ) );
+      end if;
+    end	RESOUDRE_DIFFEREES;
+	---------------
 
 
   begin
@@ -386,6 +464,10 @@ is					------
 	SYMBOLS.SET_EPOCH( NATURAL( E ) );								--| epoque du texte (TC-24)
 	if ACTIVE( EI )
 	then
+	  if NB_DIFF > 0
+	  then
+	    RESOUDRE_DIFFEREES( FINAL => FALSE );
+	  end if;
 	  SYMBOLS.USE_SCOPE( IR.SCOPE_OF( EI ) );
 
 	  if IR.KIND_OF( EI ) = IR.AREA_DEF
@@ -581,6 +663,7 @@ is					------
     then
       FAULT( "virtual sans end virtual en fin d'IR" );
     end if;
+    RESOUDRE_DIFFEREES( FINAL => TRUE );
     SYMBOLS.USE_SCOPE( S0 );
     SYMBOLS.SET_EPOCH( NATURAL'LAST );								--| hors boucle : tout redevient visible (TC-24)
 

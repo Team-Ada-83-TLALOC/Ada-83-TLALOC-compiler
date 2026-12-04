@@ -84,11 +84,53 @@ is
     is			----------								--| ni sous-type anonyme (piege n 80), ni base
     begin
       if  S = D( SM_BASE_TYPE, S )  then  return  FALSE;  end if;
+      if  D( CD_LEVEL, S ).PT = P  and then  D( CD_LEVEL, S ).TY = DN_VIRGIN  then  return  FALSE;  end if;	--| lot 83
       return  not ( D( XD_SOURCE_NAME, S ) = D( XD_SOURCE_NAME, D( SM_BASE_TYPE, S ) )
 		and then  ( D( XD_SOURCE_NAME, S ).TY not in CLASS_TYPE_NAME
 			  or else  D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, S ) ) /= S ) );
     end	A_SON_INFO;
 	----------
+
+			--------------
+    function		MEME_PRECISION	( S, T :TREE )	return BOOLEAN				--| lot 83 : DIGITS (flottants) ou DELTA
+    is			--------------								--| (fixes) egaux
+      use ENTIERS_EXACTS;
+      ACC_S	: TREE	:= D( SM_ACCURACY, S );
+      ACC_T	: TREE	:= D( SM_ACCURACY, T );
+    begin
+      if  S.TY = DN_FLOAT  then
+        return  MODELE_FLOTTANT( S, 'D' ) = MODELE_FLOTTANT( T, 'D' );
+      end if;
+      if  ACC_S = ACC_T  then  return  TRUE;  end if;
+      if  ACC_S = TREE_VOID  or else  ACC_T = TREE_VOID  then  return  FALSE;  end if;
+      return  EGAL( PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, ACC_S ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, ACC_T ) ) ) ),
+		  PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, ACC_T ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, ACC_S ) ) ) ) );
+    end	MEME_PRECISION;
+	--------------
+
+			-----------------
+    function		MEME_BORNE_REELLE	( E1, E2 :TREE )	return BOOLEAN				--| lot 83 : bornes reelles statiques egales
+    is			-----------------
+      use ENTIERS_EXACTS;
+      V1, V2	: TREE;
+    begin
+      if  E1 = TREE_VOID  or else  E2 = TREE_VOID
+        or else  E1.TY not in CLASS_EXP  or else  E2.TY not in CLASS_EXP
+        or else  E1.TY = DN_USED_NAME_ID  or else  E2.TY = DN_USED_NAME_ID
+        or else  E1.TY = DN_USED_OP  or else  E2.TY = DN_USED_OP
+      then
+        return  FALSE;
+      end if;
+      V1 := D( SM_VALUE, E1 );  V2 := D( SM_VALUE, E2 );
+      if  V1 = TREE_VOID  or else  V2 = TREE_VOID  or else  V1.PT = HI  or else  V2.PT = HI
+        or else  V1.TY /= DN_REAL_VAL  or else  V2.TY /= DN_REAL_VAL
+      then
+        return  FALSE;
+      end if;
+      return  EGAL( PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, V1 ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, V2 ) ) ) ),
+		  PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, V2 ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, V1 ) ) ) ) );
+    end	MEME_BORNE_REELLE;
+	-----------------
 
 			-------------------
     procedure		CONTROLE_COMPOSANTS	( CS0, CT0 :TREE )
@@ -117,6 +159,26 @@ is
 	return;
         end if;
         if  A_SON_INFO( CS )  and then  A_SON_INFO( CT )  then						--| contraintes dynamiques : bornes elaborees
+	CHARGER_BORNE( CS, IS_LAST => FALSE );  CHARGER_BORNE( CT, IS_LAST => FALSE );
+	PUT_LINE( tab & "CNE" );  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	CHARGER_BORNE( CS, IS_LAST => TRUE );   CHARGER_BORNE( CT, IS_LAST => TRUE );
+	PUT_LINE( tab & "CNE" );  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	return;
+        end if;
+      end if;
+
+      if  ( CS.TY = DN_FLOAT  or else  CS.TY = DN_FIXED )  and then  CS.TY = CT.TY  then		--| lot 83 : LRM 4.6, reels : meme DIGITS ou
+        if  not MEME_PRECISION( CS, CT )  then								--| meme DELTA (statiques, LRM 3.5.7, 3.5.9),
+	PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );						--| puis meme intervalle
+	return;
+        end if;
+        if  D( SM_RANGE, CS ) = D( SM_RANGE, CT )
+	or else  ( MEME_BORNE_REELLE( D( AS_EXP1, D( SM_RANGE, CS ) ), D( AS_EXP1, D( SM_RANGE, CT ) ) )
+		 and then  MEME_BORNE_REELLE( D( AS_EXP2, D( SM_RANGE, CS ) ), D( AS_EXP2, D( SM_RANGE, CT ) ) ) )
+        then
+	return;
+        end if;
+        if  A_SON_INFO( CS )  and then  A_SON_INFO( CT )  then
 	CHARGER_BORNE( CS, IS_LAST => FALSE );  CHARGER_BORNE( CT, IS_LAST => FALSE );
 	PUT_LINE( tab & "CNE" );  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
 	CHARGER_BORNE( CS, IS_LAST => TRUE );   CHARGER_BORNE( CT, IS_LAST => TRUE );
@@ -242,12 +304,31 @@ is
       SRC_BASE := FULL_TYPE_VIEW( D( SM_BASE_TYPE, SRC_BASE ) );
     end if;
 
+    if  ( SRC_EXP.TY = DN_SELECTED  or else  SRC_EXP.TY = DN_INDEXED )					--| lot 83 : composant tableau (R.C, A (I)) :
+      and then  not DOUBLET_GARANTI									--| CODE_EXP a laisse @donnees ; doublet
+      and then  INFO_COMPOSANT_DISPONIBLE( SRC_EXP )							--| { donnees, info du composant } dans le
+    then													--| cadre (motif des actuels selectes)
+      declare
+        ANON	:constant STRING	:= "__CVC" & NEW_LABEL;
+      begin
+        PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
+        PUT_LINE( "VAR" & tab & ANON & "__u, Q" );
+        PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_disp" );
+        CODE_INFO_COMPOSANT( SRC_EXP, ANON );
+        PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "__u" );
+        PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON & "_disp" );
+      end;
+    end if;
+
     if  TGT.TY = DN_CONSTRAINED_ARRAY  then
       CIBLE_CONTRAINTE;
       return;
     end if;
 
-    if  SRC_EXP.TY /= DN_USED_OBJECT_ID  and then  SRC_EXP.TY /= DN_FUNCTION_CALL  then
+    if  SRC_EXP.TY /= DN_USED_OBJECT_ID  and then  SRC_EXP.TY /= DN_FUNCTION_CALL
+      and then  not ( ( SRC_EXP.TY = DN_SELECTED  or else  SRC_EXP.TY = DN_INDEXED )			--| lot 83 : doublet fabrique ci-dessus
+		  and then  INFO_COMPOSANT_DISPONIBLE( SRC_EXP ) )
+    then
       TROU( "CODE_CONVERSION vers tableau non contraint : forme d'operande", SRC_EXP );				--| @doublet non garanti
     end if;
 
@@ -527,7 +608,7 @@ is
 			--| conversion entre type DERIVE et parent, LRM 4.6 -- MEME
 			--| representation, identite sur l'@doublet deja empile par
 			--| CODE_EXP.  CODE_RANGE_CHECK aval : no-op (garde scalaire).
-	null;											--| INTENTIONNEL (cf. ci-dessus)
+	CODE_RECORD_CONSTRAINT_CHECK( D( SM_EXP_TYPE, CONVERSION ) );				--| lot 86 : cible contrainte (LRM 4.6)
 
         when DN_CONSTRAINED_ARRAY =>
 			--| Lot 23 : cible CONTRAINTE (LRM 4.6) -- controles des composants et des
@@ -545,7 +626,9 @@ is
 			--| LRM 4.6(13) : conversion entre types d'acces de MEME designe
 			--| (derivation), identite sur la valeur.  La contrainte d'un
 			--| sous-type d'acces cible est controlee par CODE_RANGE_CHECK aval.
-	null;
+	if  D( SM_EXP_TYPE, CONVERSION ).TY = DN_CONSTRAINED_ACCESS  then				--| lot 89 : sur le type BRUT (TARGET_TYPE,
+	  CODE_RANGE_CHECK( D( SM_EXP_TYPE, CONVERSION ) );						--| vue complete, est la base ; c46054a)
+	end if;
 
         when others =>
 	TROU( "CODE_CONVERSION cible non faite", TARGET_TYPE );						--| vague 5 : l'exemple du briefing, valeur laissee
@@ -612,6 +695,7 @@ is
       CODE_RANGE_CHECK( D( SM_EXP_TYPE, QUALIFIED ) );							-- E-D5 : gamme du sous-type qualifie (4.7)
 
     else
+      CONTROLE_QUALIFICATION_AGREGAT( QUALIFIED );							--| lot 89 (LRM 4.7)
       if  SRC_EXP.TY = DN_AGGREGATE  then
         declare
 	AGG_TYPE : TREE := CODI.VUE_COMPLETE( D( SM_EXP_TYPE, QUALIFIED ) );				--| lot 80 : T'(...), T prive (c47002d)
@@ -799,6 +883,11 @@ is
       else
         CODE_EXP( SRC_EXP );
         CODE_RANGE_CHECK( D( SM_EXP_TYPE, QUALIFIED ) );							-- E-D5 : gamme du sous-type qualifie (4.7)
+        if  CODI.VUE_COMPLETE( D( SM_EXP_TYPE, SRC_EXP ) ).TY = DN_RECORD					--| lot 86 : T'(X), T record contraint
+	or else  CODI.VUE_COMPLETE( D( SM_EXP_TYPE, SRC_EXP ) ).TY = DN_CONSTRAINED_RECORD
+        then
+	CODE_RECORD_CONSTRAINT_CHECK( D( SM_EXP_TYPE, QUALIFIED ) );
+        end if;
       end if;
 
     end if;

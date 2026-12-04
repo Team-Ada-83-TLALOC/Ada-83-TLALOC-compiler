@@ -100,20 +100,65 @@ end namespace
 	BT	STANDARD.ce_raise_
 L1:
 
+VAR CLOCK_L2__elab, D
+	LI	0
+	SD	0, CLOCK_L2__elab
 
+VAR YEAR_L3__elab, D
+	LI	0
+	SD	0, YEAR_L3__elab
 
+VAR MONTH_L4__elab, D
+	LI	0
+	SD	0, MONTH_L4__elab
 
+VAR DAY_L5__elab, D
+	LI	0
+	SD	0, DAY_L5__elab
 
+VAR SECONDS_L6__elab, D
+	LI	0
+	SD	0, SECONDS_L6__elab
 
+VAR SPLIT_L7__elab, D
+	LI	0
+	SD	0, SPLIT_L7__elab
 
+VAR TIME_OF_L8__elab, D
+	LI	0
+	SD	0, TIME_OF_L8__elab
 
+VAR _PLUS__L9__elab, D
+	LI	0
+	SD	0, _PLUS__L9__elab
 
+VAR _PLUS__L10__elab, D
+	LI	0
+	SD	0, _PLUS__L10__elab
 
+VAR _MINUS__L11__elab, D
+	LI	0
+	SD	0, _MINUS__L11__elab
 
+VAR _MINUS__L12__elab, D
+	LI	0
+	SD	0, _MINUS__L12__elab
 
+VAR _LT__L13__elab, D
+	LI	0
+	SD	0, _LT__L13__elab
 
+VAR _LE__L14__elab, D
+	LI	0
+	SD	0, _LE__L14__elab
 
+VAR _GT__L15__elab, D
+	LI	0
+	SD	0, _GT__L15__elab
 
+VAR _GE__L16__elab, D
+	LI	0
+	SD	0, _GE__L16__elab
 STR TIME_ERROR__exc, "TIME_ERROR"
 _TIME = '_TIME'
 namespace _TIME
@@ -303,6 +348,7 @@ L7:
 	ADD
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
@@ -506,6 +552,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.CLOCK_L2__elab
 
 if defined CLOCK_L2_
 PRO	CLOCK_L2
@@ -514,6 +562,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR.CLOCK_L2__elab
+	BF	STANDARD.pe_raise_
 _LINUX_TIMEVAL = '_LINUX_TIMEVAL'
 namespace _LINUX_TIMEVAL
 VAR use__info, Q
@@ -623,6 +673,7 @@ begin:
 	LQ 1,	T_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD
@@ -681,12 +732,15 @@ L25:
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 L24:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.YEAR_L3__elab
 
 if defined YEAR_L3_
 PRO	YEAR_L3
@@ -696,6 +750,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR.YEAR_L3__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab SECONDS_TOTAL ', $
 VAR SECONDS_TOTAL_disp, Q
 	LI	0
@@ -780,12 +836,15 @@ VAR __CPL30, Q
 	BT	STANDARD.ce_raise_
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.MONTH_L4__elab
 
 if defined MONTH_L4_
 PRO	MONTH_L4
@@ -795,6 +854,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR.MONTH_L4__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab SECONDS_TOTAL ', $
 VAR SECONDS_TOTAL_disp, Q
 	LI	0
@@ -879,12 +940,15 @@ VAR __CPL35, Q
 	BT	STANDARD.ce_raise_
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.DAY_L5__elab
 
 if defined DAY_L5_
 PRO	DAY_L5
@@ -894,6 +958,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR.DAY_L5__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab SECONDS_TOTAL ', $
 VAR SECONDS_TOTAL_disp, Q
 	LI	0
@@ -978,12 +1044,15 @@ VAR __CPL40, Q
 	BT	STANDARD.ce_raise_
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.SECONDS_L6__elab
 
 if defined SECONDS_L6_
 PRO	SECONDS_L6
@@ -993,6 +1062,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR.SECONDS_L6__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab SECONDS_TOTAL ', $
 VAR SECONDS_TOTAL_disp, Q
 	LI	0
@@ -1082,12 +1153,15 @@ begin:
 	BT	STANDARD.ce_raise_
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.SPLIT_L7__elab
 
 if defined SPLIT_L7_
 PRO	SPLIT_L7
@@ -1100,6 +1174,8 @@ PRMS
 	PRM SECONDS_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR.SPLIT_L7__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab SEC_TOTAL ', $
 VAR SEC_TOTAL_disp, Q
 	LI	0
@@ -1303,6 +1379,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.TIME_OF_L8__elab
 
 if defined TIME_OF_L8_
 PRO	TIME_OF_L8
@@ -1315,6 +1393,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR.TIME_OF_L8__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab DAYS_FROM_HINNANT ', $
 VAR DAYS_FROM_HINNANT_disp, Q
 	LI	0
@@ -1354,12 +1434,15 @@ begin:
 	CALL	STANDARD.CALENDAR. ,_PLUS__L9
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._PLUS__L9__elab
 
 if defined _PLUS__L9_
 PRO	_PLUS__L9
@@ -1370,6 +1453,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR._PLUS__L9__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA  1,	-LEFT_ofs
@@ -1385,12 +1470,15 @@ begin:
 	ADD
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._PLUS__L10__elab
 
 if defined _PLUS__L10_
 PRO	_PLUS__L10
@@ -1401,6 +1489,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR._PLUS__L10__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LQ  1,	-LEFT_ofs
@@ -1416,12 +1506,15 @@ begin:
 	ADD
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._MINUS__L11__elab
 
 if defined _MINUS__L11_
 PRO	_MINUS__L11
@@ -1432,6 +1525,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR._MINUS__L11__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA  1,	-LEFT_ofs
@@ -1447,12 +1542,15 @@ begin:
 	SUB
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._MINUS__L12__elab
 
 if defined _MINUS__L12_
 PRO	_MINUS__L12
@@ -1463,6 +1561,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR._MINUS__L12__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA  1,	-LEFT_ofs
@@ -1494,12 +1594,15 @@ begin:
 	BT	STANDARD.ce_raise_
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._LT__L13__elab
 
 if defined _LT__L13_
 PRO	_LT__L13
@@ -1510,6 +1613,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR._LT__L13__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA  1,	-LEFT_ofs
@@ -1533,12 +1638,15 @@ begin:
 	CLT
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._LE__L14__elab
 
 if defined _LE__L14_
 PRO	_LE__L14
@@ -1549,6 +1657,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR._LE__L14__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA  1,	-LEFT_ofs
@@ -1572,12 +1682,15 @@ begin:
 	CLE
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._GT__L15__elab
 
 if defined _GT__L15_
 PRO	_GT__L15
@@ -1588,6 +1701,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR._GT__L15__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA  1,	-LEFT_ofs
@@ -1611,12 +1726,15 @@ begin:
 	CGT
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._GE__L16__elab
 
 if defined _GE__L16_
 PRO	_GE__L16
@@ -1627,6 +1745,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CALENDAR._GE__L16__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA  1,	-LEFT_ofs
@@ -1650,6 +1770,7 @@ begin:
 	CGE
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8

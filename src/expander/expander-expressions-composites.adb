@@ -185,7 +185,7 @@ is
 
 
 			-------------------
-	  procedure	CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING )
+	  procedure	CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE )
 	  is		-------------------
 	--| LRM 3.2.1, 5.2.1 : valeur affectee a un objet tableau (valeur initiale ou affectation),
 	--| convertie implicitement au sous-type de l'objet (4.6) : longueurs egales dimension par
@@ -260,6 +260,35 @@ is
 	      PUT_LINE( SAUT & ":" );
 	    end if;
 
+	    if  RECOUVREMENT  then									--| lot 88 (LRM 5.2.1) : source et cible
+	      declare											--| peuvent se recouvrir (tranches d'un
+		TMP	:constant STRING	:= "__CTT" & N;						--| meme objet) : @DST > @SRC -- copie par
+		AVANT	:constant STRING	:= "__CTF" & N;						--| un temporaire de la co-pile (BLKMOV
+												--| copie en montant, c52102a)
+	      begin
+		PUT_LINE( "VAR " & TMP & ", Q" );
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & DST_D );
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & SRC_D );
+		PUT_LINE( tab & "CGT" );
+		PUT_LINE( tab & "BF" & tab & AVANT );
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & DST_I );
+		PUT_LINE( tab & "LD" & tab & ", 0" );
+		PUT_LINE( tab & "LI" & tab & "3" );
+		PUT_LINE( tab & "SAR" );
+		PUT_LINE( tab & "CO_VAR" );
+		PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP );
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );					-- @T
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & DST_I );
+		PUT_LINE( tab & "LD" & tab & ", 0" );
+		PUT_LINE( tab & "LI" & tab & "3" );
+		PUT_LINE( tab & "SAR" );
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & SRC_D );
+		PUT_LINE( tab & "BLKMOV" );								-- T := SRC
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
+		PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_D );					-- la source devient T
+		PUT_LINE( AVANT & ':' );
+	      end;
+	    end if;
 	    PUT_LINE( tab & "LA" & tab & LVL & ", " & DST_D );						-- @DST
 	    PUT_LINE( tab & "LA" & tab & LVL & ", " & DST_I );
 	    PUT_LINE( tab & "LD" & tab & ", 0" );							-- LEN : SIZ (destination) / 8
@@ -315,6 +344,11 @@ is
 	      and then  ( TYPE_NAME.TY = DN_TYPE_ID  or else  TYPE_NAME.TY = DN_SUBTYPE_ID )
 	      and then  FULL_TYPE_VIEW( D( SM_TYPE_SPEC, TYPE_NAME ) ) = T
 	    then
+	      return  PATRON_NOMME;
+
+	    elsif  SUFFIXE_PORTEUR( T )'LENGTH > 0							--| lot 82 : sous-type composant anonyme
+	      and then  not ( D( CD_LEVEL, T ).PT = P  and then  D( CD_LEVEL, T ).TY = DN_VIRGIN )	--| porte (_T__comp, _A__desig) : son
+	    then											--| patron, elabore une fois avec le type
 	      return  PATRON_NOMME;
 
 	    elsif  E.TY = DN_SELECTED  and then  D( SM_DEFN, D( AS_DESIGNATOR, E ) ).TY = DN_COMPONENT_ID  then
@@ -373,7 +407,7 @@ is
 	    when  PATRON_NOMME  =>
 	      PUT( tab & "LA  " & IMAGE( DI( CD_LEVEL, T ) ) & ", " );
 	      REGIONS_PATH( D( XD_SOURCE_NAME, T ) );
-	      PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, T ) ) ) & ".use__info" );
+	      PUT_LINE( TYPE_INFO_STR( T ) & ".use__info" );						--| lot 82 : regle unique
 
 	    when  BLOC_COMPOSANT  =>
 	      PUT( tab & "LA  " & IMAGE( DI( CD_LEVEL, T ) ) & ", " );
@@ -502,8 +536,7 @@ is
 	      end;
 
 	    elsif  E.TY = DN_STRING_LITERAL  then
-	      CODE_STRING_LITERAL( E, ANON );
-	      PUT_LINE( tab & "LCA" & tab & ANON & ".data_ptr" );
+	      CODE_DOUBLET_LITTERAL( E, ANON, TYPE_CTX => CONTEXT_TYPE );					--| lot 88 : bornes S'FIRST .. (LRM 4.2)
 
 	    elsif E.TY = DN_SLICE then
 	    -- CODE_EXP(slice) laisse : @data_slice, len_slice.
@@ -512,7 +545,8 @@ is
 	    elsif E.TY = DN_AGGREGATE then
 	      AGREGATS.CODE_ARRAY_AGGREGATE_OPERAND( E, ANON, CONTEXT_TYPE, CONTRAINTE_APPLICABLE );
 
-	    elsif  D( SM_EXP_TYPE, E ) /= TREE_VOID  and then  D( SM_EXP_TYPE, E ).TY in CLASS_SCALAR then
+	    elsif  D( SM_EXP_TYPE, E ) /= TREE_VOID
+	      and then  FULL_TYPE_VIEW( D( SM_EXP_TYPE, E ) ).TY in CLASS_SCALAR  then			--| lot 89 : vue complete (prive, c45347c)
 	    -- OPERANDE COMPOSANT (4.5.3) : composant & tableau, tableau & composant,
 	    -- composant & composant.  Normalisation : tableau temporaire d'UN element
 	    -- sur la co-pile, presente comme tout autre operande par son @doublet.
@@ -554,6 +588,50 @@ is
 	        PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "__u" );
 
 	        PUT_LINE( tab & "LVA " & LVL & ", " & ANON & "_disp" );		-- @doublet, comme les autres branches
+	      end;
+
+	    elsif  D( SM_EXP_TYPE, E ) /= TREE_VOID  and then  CONTEXT_TYPE /= TREE_VOID			--| lot 89 (LRM 4.5.3) : COMPOSANT non
+	      and then  FULL_TYPE_VIEW( D( SM_BASE_TYPE, FULL_TYPE_VIEW( D( SM_EXP_TYPE, E ) ) ) )		--| scalaire d'un "&" (record, acces,
+		      = FULL_TYPE_VIEW( D( SM_BASE_TYPE, FULL_TYPE_VIEW( D( SM_COMP_TYPE,			--| tableau) : tableau d'un element sur
+				D( SM_BASE_TYPE, FULL_TYPE_VIEW( CONTEXT_TYPE ) ) ) ) ) )		--| la co-pile, valeur copiee
+	      and then  not CODI.EST_RECORD_DYNAMIQUE( FULL_TYPE_VIEW( D( SM_EXP_TYPE, E ) ) )		--| (c45347a/b/c/d)
+	    then
+	      declare
+	        COMP_TYPE	: TREE	:= FULL_TYPE_VIEW( D( SM_COMP_TYPE, D( SM_BASE_TYPE, CONTEXT_TYPE ) ) );
+	        COMP_BITS	: INTEGER := COMP_SIZE_BITS( COMP_TYPE );
+	        COMP_BYTES  : INTEGER := COMP_BITS / CODI.STORAGE_UNIT;
+	      begin
+	        PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
+	        PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	        PUT_LINE( "namespace " & ANON & "_info" );
+	        PUT_LINE( "  VAR SIZ__, D" );
+	        PUT_LINE( "  VAR _COMP_SIZ, D" );
+	        PUT_LINE( "  VAR _FST_1, D" );
+	        PUT_LINE( "  VAR _LST_1, D" );
+	        PUT_LINE( "end namespace" );
+	        PUT_LINE( tab & "LI"  & tab & IMAGE( COMP_BYTES ) );
+	        PUT_LINE( tab & "CO_VAR" );								-- @data (1 composant)
+	        PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "_disp" );
+	        if  CODI.EST_ACCES( COMP_TYPE )  then
+		CODE_EXP( E );
+		PUT_LINE( tab & "SI" & OPER_SIZ_CHAR( COMP_TYPE ) & "  " & LVL & ", " & ANON & "_disp, 0" );
+	        else
+		PUT_LINE( tab & "LA  " & LVL & ", " & ANON & "_disp" );					-- @DST
+		PUT_LINE( tab & "LI"  & tab & IMAGE( COMP_BYTES ) );					-- LEN
+		CODE_COMPOSITE_DATA_ADDRESS( E );							-- @SRC
+		PUT_LINE( tab & "BLKMOV" );
+	        end if;
+	        PUT_LINE( tab & "LI"  & tab & "1" );
+	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._FST_1" );
+	        PUT_LINE( tab & "LI"  & tab & "1" );
+	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._LST_1" );
+	        PUT_LINE( tab & "LI"  & tab & IMAGE( COMP_BITS ) );
+	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );
+	        PUT_LINE( tab & "LI"  & tab & IMAGE( COMP_BITS ) );
+	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
+	        PUT_LINE( tab & "LVA " & LVL & ", " & ANON & "_info.SIZ__" );
+	        PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "__u" );
+	        PUT_LINE( tab & "LVA " & LVL & ", " & ANON & "_disp" );
 	      end;
 
 	    elsif  CODI.EST_SELECTION_DYNAMIQUE( E )  then						-- option B : bornes dans l'objet

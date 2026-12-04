@@ -15,16 +15,21 @@ BEGIN
                TYPE QT IS NEW T;
                FUNCTION F RETURN QT;
                TYPE QR IS RECORD C : QT := F; END RECORD;
-               V : QT := F;
+               V : QT;                                   -- LOT 85 : F PAS ENCORE ELABORE (LRM 3.9)
           END Q;
           USE Q;
-          Y : QR;
           PACKAGE BODY Q IS
                FUNCTION F RETURN QT IS BEGIN RETURN QT (IDENT_INT (2)); END F;
+          BEGIN
+               V := F;
           END Q;
      BEGIN
-          IF V /= 2 THEN FAILED ("V"); END IF;
-          IF Y.C /= 2 THEN FAILED ("Y.C =" & QT'IMAGE (Y.C)); END IF;
+          DECLARE
+               Y : QR;                                   -- APRES L'ELABORATION DU CORPS DE Q
+          BEGIN
+               IF V /= 2 THEN FAILED ("V"); END IF;
+               IF Y.C /= 2 THEN FAILED ("Y.C =" & QT'IMAGE (Y.C)); END IF;
+          END;
      END;
      RESULT;
 END HOM2;

@@ -273,18 +273,57 @@ END_BLOC_DEF 8, 0, 1
 	SA	0, use__info
 end namespace
 
+VAR CREATE_L1__elab, D
+	LI	0
+	SD	0, CREATE_L1__elab
 
+VAR OPEN_L2__elab, D
+	LI	0
+	SD	0, OPEN_L2__elab
 
+VAR CLOSE_L3__elab, D
+	LI	0
+	SD	0, CLOSE_L3__elab
 
+VAR DELETE_L4__elab, D
+	LI	0
+	SD	0, DELETE_L4__elab
 
+VAR RESET_L5__elab, D
+	LI	0
+	SD	0, RESET_L5__elab
 
+VAR RESET_L6__elab, D
+	LI	0
+	SD	0, RESET_L6__elab
 
+VAR MODE_L7__elab, D
+	LI	0
+	SD	0, MODE_L7__elab
 
+VAR NAME_L8__elab, D
+	LI	0
+	SD	0, NAME_L8__elab
 
+VAR FORM_L9__elab, D
+	LI	0
+	SD	0, FORM_L9__elab
 
+VAR IS_OPEN_L10__elab, D
+	LI	0
+	SD	0, IS_OPEN_L10__elab
 
+VAR READ_L11__elab, D
+	LI	0
+	SD	0, READ_L11__elab
 
+VAR WRITE_L12__elab, D
+	LI	0
+	SD	0, WRITE_L12__elab
 
+VAR END_OF_FILE_L13__elab, D
+	LI	0
+	SD	0, END_OF_FILE_L13__elab
 _FILE_NAME_BUFFER = '_FILE_NAME_BUFFER'
 namespace _FILE_NAME_BUFFER
 VAR use__info, Q
@@ -407,6 +446,7 @@ begin:
 L17:
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD
@@ -513,6 +553,7 @@ L23:
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 L21:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD
@@ -680,6 +721,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.CREATE_L1__elab
 
 if defined CREATE_L1_
 PRO	CREATE_L1
@@ -691,6 +734,8 @@ PRMS
 	PRM FORM_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.CREATE_L1__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab ERR_OR_ID ', $
 VAR ERR_OR_ID_disp, D
 
@@ -821,6 +866,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.OPEN_L2__elab
 
 if defined OPEN_L2_
 PRO	OPEN_L2
@@ -832,6 +879,8 @@ PRMS
 	PRM FORM_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.OPEN_L2__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab ERR_OR_ID ', $
 VAR ERR_OR_ID_disp, D
 
@@ -909,6 +958,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.CLOSE_L3__elab
 
 if defined CLOSE_L3_
 PRO	CLOSE_L3
@@ -917,6 +968,8 @@ PRMS
 	PRM FILE_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.CLOSE_L3__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
@@ -1012,6 +1065,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.DELETE_L4__elab
 
 if defined DELETE_L4_
 PRO	DELETE_L4
@@ -1020,6 +1075,8 @@ PRMS
 	PRM FILE_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.DELETE_L4__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
@@ -1099,6 +1156,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.RESET_L5__elab
 
 if defined RESET_L5_
 PRO	RESET_L5
@@ -1108,6 +1167,8 @@ PRMS
 	PRM MODE_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.RESET_L5__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
@@ -1216,6 +1277,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.RESET_L6__elab
 
 if defined RESET_L6_
 PRO	RESET_L6
@@ -1224,6 +1287,8 @@ PRMS
 	PRM FILE_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.RESET_L6__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -1248,6 +1313,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.MODE_L7__elab
 
 if defined MODE_L7_
 PRO	MODE_L7
@@ -1257,6 +1324,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.MODE_L7__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -1275,12 +1344,15 @@ L78:
 	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.MODE
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.NAME_L8__elab
 
 if defined NAME_L8_
 PRO	NAME_L8
@@ -1290,6 +1362,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.NAME_L8__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -1353,12 +1427,15 @@ VAR	RET_INFO_L84, Q
 	LA   1, RET_INFO_L84
 	BLKMOV
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINK 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.FORM_L9__elab
 
 if defined FORM_L9_
 PRO	FORM_L9
@@ -1368,6 +1445,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.FORM_L9__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -1398,12 +1477,15 @@ VAR	RET_INFO_L90, Q
 	LA   1, RET_INFO_L90
 	BLKMOV
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINK 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.IS_OPEN_L10__elab
 
 if defined IS_OPEN_L10_
 PRO	IS_OPEN_L10
@@ -1413,18 +1495,23 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.IS_OPEN_L10__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE.IS_OPENED
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.READ_L11__elab
 
 if defined READ_L11_
 PRO	READ_L11
@@ -1434,6 +1521,8 @@ PRMS
 	PRM ITEM_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.READ_L11__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab BYTES_READ ', $
 VAR BYTES_READ_disp, D
 
@@ -1528,6 +1617,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.WRITE_L12__elab
 
 if defined WRITE_L12_
 PRO	WRITE_L12
@@ -1537,6 +1628,8 @@ PRMS
 	PRM ITEM_ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.WRITE_L12__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
@@ -1624,6 +1717,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.END_OF_FILE_L13__elab
 
 if defined END_OF_FILE_L13_
 PRO	END_OF_FILE_L13
@@ -1633,6 +1728,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.END_OF_FILE_L13__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab POS_BYTES ', $
 VAR POS_BYTES_disp, D
 
@@ -1682,6 +1779,7 @@ L119:
 	CGE
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8

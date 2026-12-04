@@ -34,6 +34,10 @@ ne_raise_:
 	LCA	NUMERIC_ERROR__exc.data_ptr
 	SA	0, EXCEPTIONS_CURRENT_disp
 	BRA	exc_raise_
+pe_raise_:
+	LCA	PROGRAM_ERROR__exc.data_ptr
+	SA	0, EXCEPTIONS_CURRENT_disp
+	BRA	exc_raise_
  virtual VARzone
    loc_siz = $
   end virtual

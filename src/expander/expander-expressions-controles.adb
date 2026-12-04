@@ -164,6 +164,27 @@ is
         return;
       end if;
 
+      if  RAW_PREFIX.TY = DN_FUNCTION_CALL								--| lot 82 : F'RANGE, F rendant un acces a
+        and then  CODI.EST_ACCES( CODI.VUE_COMPLETE( D( SM_EXP_TYPE, RAW_PREFIX ) ) )			--| un tableau CONTRAINT (c38201a) : appel
+        and then  CODI.VUE_COMPLETE( D( SM_DESIG_TYPE, CODI.VUE_COMPLETE( D( SM_EXP_TYPE, RAW_PREFIX ) ) ) ).TY	--| evalue puis jete, bornes du patron
+		= DN_CONSTRAINED_ARRAY									--| du designe
+      then
+        declare
+	DESIG	: TREE	:= CODI.VUE_COMPLETE( D( SM_DESIG_TYPE, CODI.VUE_COMPLETE( D( SM_EXP_TYPE, RAW_PREFIX ) ) ) );
+        begin
+	CODE_EXP( RAW_PREFIX );
+	PUT_LINE( tab & "DROP" );
+	PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG ) ) & ", " );
+	REGIONS_PATH( D( XD_SOURCE_NAME, DESIG ) );
+	if  IS_LAST  then
+	  PUT_LINE( TYPE_INFO_STR( DESIG ) & "._LST_" & IMAGE( NUM_DIM ) );
+	else
+	  PUT_LINE( TYPE_INFO_STR( DESIG ) & "._FST_" & IMAGE( NUM_DIM ) );
+	end if;
+        end;
+        return;
+      end if;
+
       if  RAW_PREFIX.TY = DN_FUNCTION_CALL								--| lot 59 : F (X)'RANGE (c34005a...) :
         and then  ( FULL_TYPE_VIEW( D( SM_EXP_TYPE, RAW_PREFIX ) ).TY = DN_ARRAY				--| bornes lues dans l'info du doublet
 		  or else  FULL_TYPE_VIEW( D( SM_EXP_TYPE, RAW_PREFIX ) ).TY = DN_CONSTRAINED_ARRAY )		--| de la valeur rendue (disposition
@@ -576,6 +597,67 @@ is
 	------------------------
 
 
+			----------------------------
+  procedure		CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE )
+  is			----------------------------
+	--| Lot 86 (LRM 3.7.2, 4.6, 4.7, 3.2.1) : la valeur record dont l'@doublet est au SOMMET de
+	--| pile (il y RESTE) doit satisfaire le sous-type record contraint TYPE_SPEC : ses
+	--| discriminants egalent ceux de la contrainte (valeurs elaborees du proprietaire),
+	--| sinon CONSTRAINT_ERROR.  Meme motif que CODE_ACCESS_CONSTRAINT_CHECK, sans le cas null.
+    C		: TREE		:= TYPE_SPEC;
+    BASE_REC	: TREE;
+  begin
+    if  not CODI.CHECKS_ENABLED  or else  C = TREE_VOID  then
+      return;
+    end if;
+    if  C.TY /= DN_CONSTRAINED_RECORD  then
+      C := FULL_TYPE_VIEW( C );
+    end if;
+    if  C.TY /= DN_CONSTRAINED_RECORD  then
+      return;
+    end if;
+    BASE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, C ) );
+    while  BASE_REC.TY = DN_CONSTRAINED_RECORD  loop
+      BASE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, BASE_REC ) );
+    end loop;
+    if  BASE_REC.TY /= DN_RECORD  or else  REPRESENTED_ITEMS.HAS_RECORD_REP( BASE_REC )  then
+      return;
+    end if;
+
+    declare
+      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      OBJ	:constant STRING	:= "__RCC" & NEW_LABEL;
+      EXP_S	: SEQ_TYPE	:= LIST( D( SM_NORMALIZED_DSCRMT_S, C ) );
+      EXP	: TREE;
+      DECL_S	: SEQ_TYPE	:= LIST( D( SM_DISCRIMINANT_S, BASE_REC ) );
+      DECL	: TREE;
+      ID_S	: SEQ_TYPE;
+      ID	: TREE;
+    begin
+      PUT_LINE( "VAR " & OBJ & ", Q" );
+      PUT_LINE( tab & "DUP" );
+      if  not DONNEES  then
+        PUT_LINE( tab & "LA" );									-- @doublet -> @donnees
+      end if;
+      PUT_LINE( tab & "SA" & tab & LVL & ", " & OBJ );
+      while  not IS_EMPTY( DECL_S )  loop
+        POP( DECL_S, DECL );
+        ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
+        while  not IS_EMPTY( ID_S )  and then  not IS_EMPTY( EXP_S )  loop
+	POP( ID_S, ID );
+	POP( EXP_S, EXP );
+	PUT( tab & OPER_LOADI_STR( D( SM_OBJ_TYPE, ID ) ) & tab & LVL & ", " & OBJ & ", " );
+	REGIONS_PATH( ID );  PUT_LINE( PRINT_NAME( D( LX_SYMREP, ID ) ) );
+	CODE_VALEUR_DISCRIMINANT( C, TREE_VOID, ID, EXP );
+	PUT_LINE( tab & "CNE" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end loop;
+      end loop;
+    end;
+  end	CODE_RECORD_CONSTRAINT_CHECK;
+	----------------------------
+
+
 			-----------------------------
   procedure		CODE_ACCESS_CONSTRAINT_CHECK	( TYPE_SPEC :TREE )
   is			-----------------------------
@@ -734,12 +816,55 @@ is
     -- controle du. Seul le sous-type vraiment anonyme est elide.
     ANONYME := OBJET_DU_SOUS_TYPE_ANONYME( TYPE_SPEC );
 
+    if  SUFFIXE_PORTEUR( TYPE_SPEC )'LENGTH > 0							--| lot 83 : composant scalaire porte
+      and then  D( CD_LEVEL, TYPE_SPEC ).PT = P  and then  D( CD_LEVEL, TYPE_SPEC ).TY = DN_VIRGIN	--| (_T__comp) mais patron non elabore
+    then												--| (porteur formel generique...) :
+      return;											--| elision, comme avant le lot 83
+    end if;
+
     if  ANONYME = TREE_VOID
       and then  D( XD_SOURCE_NAME, TYPE_SPEC )
 	      = D( XD_SOURCE_NAME, D( SM_BASE_TYPE, TYPE_SPEC ) )
       and then  ( D( XD_SOURCE_NAME, TYPE_SPEC ).TY not in CLASS_TYPE_NAME
 		or else  D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, TYPE_SPEC ) ) /= TYPE_SPEC )
     then
+      declare											--| lot 89 : sous-type anonyme sans patron
+        RNG	: TREE	:= D( SM_RANGE, TYPE_SPEC );						--| (composant de record C : T RANGE 1 .. 10)
+        B_LO, B_HI	: INTEGER;									--| a bornes STATIQUES : controle en ligne
+        OK_L, OK_H	: BOOLEAN	:= FALSE;							--| (c62009a)
+
+        procedure  BORNE ( E :TREE;  V :out INTEGER;  OK :out BOOLEAN )  is
+	SV	: TREE;
+        begin
+	V := 0;  OK := FALSE;
+	if  E = TREE_VOID  then  return;  end if;
+	if  E.TY = DN_ENUMERATION_ID  or else  E.TY = DN_CHARACTER_ID  then
+	  V := DI( SM_POS, E );  OK := TRUE;  return;
+	end if;
+	SV := CODI.VALEUR_OU_VIDE( E );
+	if  SV /= TREE_VOID  and then  SV.PT = HI  and then  SV.NOTY = DN_NUM_VAL  then
+	  V := DI( SM_VALUE, E );  OK := TRUE;
+	end if;
+        end  BORNE;
+
+      begin
+        if  ( TYPE_SPEC.TY = DN_INTEGER  or else  TYPE_SPEC.TY = DN_ENUMERATION )
+	and then  RNG /= TREE_VOID  and then  RNG.TY = DN_RANGE
+        then
+	BORNE( D( AS_EXP1, RNG ), B_LO, OK_L );
+	BORNE( D( AS_EXP2, RNG ), B_HI, OK_H );
+	if  OK_L  and then  OK_H  then
+	  PUT_LINE( tab & "DUP" );
+	  PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( B_LO ) );
+	  PUT_LINE( tab & "CLT" );
+	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	  PUT_LINE( tab & "DUP" );
+	  PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( B_HI ) );
+	  PUT_LINE( tab & "CGT" );
+	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	end if;
+        end if;
+      end;
       return;
     end if;
 

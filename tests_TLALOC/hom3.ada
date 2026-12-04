@@ -16,11 +16,13 @@ BEGIN
                X : QT := +0;
                FUNCTION G (X : QT) RETURN QT;
                FUNCTION "+" (Y : QT) RETURN QT RENAMES G;
-               V : QT := +0;
+               V : QT;                                   -- LOT 85 : G PAS ENCORE ELABORE (LRM 3.9)
           END Q;
           USE Q;
           PACKAGE BODY Q IS
                FUNCTION G (X : QT) RETURN QT IS BEGIN RETURN X - QT (IDENT_INT (-2)); END G;
+          BEGIN
+               V := +0;
           END Q;
      BEGIN
           IF X /= 1 THEN FAILED ("X =" & QT'IMAGE (X)); END IF;

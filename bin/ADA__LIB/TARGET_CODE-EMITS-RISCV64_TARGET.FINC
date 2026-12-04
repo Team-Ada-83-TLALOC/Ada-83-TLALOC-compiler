@@ -106,6 +106,7 @@ L9:
 	LQ 2,	L_disp
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -142,6 +143,7 @@ begin:
 	MODI
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -170,6 +172,7 @@ begin:
 	MUL
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -220,6 +223,7 @@ begin:
 	ADD
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -413,6 +417,7 @@ L38:
 	LQ 2,	N_disp
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1005,6 +1010,7 @@ L100:
 	ADD
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1247,6 +1253,7 @@ L131:
 	LI	4
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1651,6 +1658,7 @@ L189:
 	ADD
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1783,6 +1791,7 @@ L205:
 	LQ 2,	N_disp
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1982,6 +1991,7 @@ L234:
 	ADD
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -2193,6 +2203,7 @@ L249:
 	LQ 2,	N_disp
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -2354,6 +2365,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET.SIZE_OF_L218__elab
 
 if defined SIZE_OF_L218_
 PRO	SIZE_OF_L218
@@ -2363,6 +2376,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET.SIZE_OF_L218__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 VAR M__u, Q
@@ -8823,12 +8838,15 @@ STR ANON_806_14_L630_G, "hors table riscv64 : "
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 L261:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET.ENCODE_L219__elab
 
 if defined ENCODE_L219_
 PRO	ENCODE_L219
@@ -8837,6 +8855,8 @@ PRMS
 	PRM E_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET.ENCODE_L219__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 VAR M__u, Q
@@ -17896,11 +17916,15 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET.PROLOGUE_L220__elab
 
 if defined PROLOGUE_L220_
 PRO	PROLOGUE_L220
  hexa_show 'PROLOGUE_L220 ', $
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.RISCV64_TARGET.PROLOGUE_L220__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab T0 ', $
 VAR T0_disp, D
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp

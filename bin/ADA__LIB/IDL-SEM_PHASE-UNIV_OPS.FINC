@@ -904,12 +904,15 @@ L15:
 	BRA ret_lbl
 L14:
 L7:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.U_INT_L4__elab
 
 if defined U_INT_L4_
 PRO	U_INT_L4
@@ -919,6 +922,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.U_INT_L4__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 namespace	CAS_RETOUR_ELEMENT_HI_SHORT_CODE
@@ -1577,7 +1582,7 @@ VAR	ANON_113_19__dat, STANDARD.IDL._TREE.size
 	CGT
 	BT	STANDARD.ce_raise_
 	LI  2
-	CALL	STANDARD.IDL.IDL_MAN. ,MAKE_L151
+	CALL	STANDARD.IDL.IDL_MAN. ,MAKE_L163
 	LA
 	BLKMOV
 
@@ -1615,7 +1620,7 @@ VAR	ANON_118_24__dat, STANDARD.IDL._TREE.size
 	ULB	0, STANDARD.IDL._ATTR_NBR.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L141
+	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L153
 	LA
 	BLKMOV
 
@@ -1667,7 +1672,7 @@ L40:
 	ULB	0, STANDARD.IDL._ATTR_NBR.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L140
+	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L152
 	UNLINKR 4
 endPRO
 namespace	COPIE_PAIRES_UDIGITS
@@ -1795,7 +1800,7 @@ VAR	ANON_133_32_dbl_L47__u,   q
 	ULB	0, STANDARD.IDL._ATTR_NBR.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L140
+	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L152
 	ULB  4,	IL46_disp
 	ULB  4,	LMT_IL46_disp
 	CEQ
@@ -1900,7 +1905,7 @@ VAR	ANON_137_31__dat, STANDARD.IDL._TREE.size
 	ULB	0, STANDARD.IDL._ATTR_NBR.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L140
+	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L152
 	BRA	L48
 L49:
 L48:
@@ -1916,12 +1921,15 @@ endPRO
 	BRA ret_lbl
 	UNLINKR 3
 endPRO
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.U_REAL_L5__elab
 
 if defined U_REAL_L5_
 PRO	U_REAL_L5
@@ -1932,6 +1940,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.U_REAL_L5__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab R ', $
 VAR R_disp, Q
 VAR R__u, Q
@@ -1994,12 +2004,15 @@ VAR	ANON_151_19__dat, STANDARD.IDL._TREE.size
 	LA
 	BLKMOV
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.U_REAL_L6__elab
 
 if defined U_REAL_L6_
 PRO	U_REAL_L6
@@ -2010,6 +2023,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.U_REAL_L6__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab N_SPREAD ', $
 VAR N_SPREAD_disp, Q
 VAR N_SPREAD__u, Q
@@ -2196,12 +2211,15 @@ VAR	ANON_172_26__dat, STANDARD.IDL._TREE.size
 	LA
 	BLKMOV
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.SPREAD_L7__elab
 
 if defined SPREAD_L7_
 PRO	SPREAD_L7
@@ -2211,6 +2229,8 @@ PRMS
 	PRM V_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.SPREAD_L7__elab
+	BF	STANDARD.pe_raise_
 STR BAD_NSIZ__exc, "BAD_NSIZ"
 STR CANNOT_SPREAD__exc, "CANNOT_SPREAD"
 STR BAD_SIGN__exc, "BAD_SIGN"
@@ -2384,7 +2404,7 @@ VAR	ANON_202_25__dat, STANDARD.IDL._TREE.size
 	ULB	0, STANDARD.IDL._ATTR_NBR.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L141
+	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L153
 	LA
 	BLKMOV
 
@@ -2583,7 +2603,7 @@ VAR	ANON_211_41__dat, STANDARD.IDL._TREE.size
 	ULB	0, STANDARD.IDL._ATTR_NBR.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L141
+	CALL	STANDARD.IDL.IDL_MAN. ,DABS_L153
 	CALL	STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.SPREAD_L7.PREPARE_VECTOR_FROM_BLOCK. ,CAST_UDIGIT_PAIR_L73
 	LA
 	BLKMOV
@@ -2783,6 +2803,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.SPREAD_L8__elab
 
 if defined SPREAD_L8_
 PRO	SPREAD_L8
@@ -2792,6 +2814,8 @@ PRMS
 	PRM V_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.SPREAD_L8__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab VAL_POS ', $
 VAR VAL_POS_disp, D
 	LD  2,	-I_ofs
@@ -3056,6 +3080,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.NORMALIZE_L9__elab
 
 if defined NORMALIZE_L9_
 PRO	NORMALIZE_L9
@@ -3064,6 +3090,8 @@ PRMS
 	PRM V_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.NORMALIZE_L9__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -3141,6 +3169,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_ADD_L10__elab
 
 if defined V_ADD_L10_
 PRO	V_ADD_L10
@@ -3150,6 +3180,8 @@ PRMS
 	PRM R_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_ADD_L10__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab ALEN ', $
 VAR ALEN_disp, D
 	LA 2, -A_ofs
@@ -3652,6 +3684,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_SUB_L11__elab
 
 if defined V_SUB_L11_
 PRO	V_SUB_L11
@@ -3661,6 +3695,8 @@ PRMS
 	PRM R_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_SUB_L11__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab TEMP ', $
 VAR TEMP_disp, W
 
@@ -4052,6 +4088,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_MUL_L12__elab
 
 if defined V_MUL_L12_
 PRO	V_MUL_L12
@@ -4062,6 +4100,8 @@ PRMS
 	PRM R_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_MUL_L12__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab H ', $
 VAR H_disp, W
 
@@ -4728,6 +4768,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_SCALE_L13__elab
 
 if defined V_SCALE_L13_
 PRO	V_SCALE_L13
@@ -4737,6 +4779,8 @@ PRMS
 	PRM R_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_SCALE_L13__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab H ', $
 VAR H_disp, W
 
@@ -5015,6 +5059,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_DIV_L14__elab
 
 if defined V_DIV_L14_
 PRO	V_DIV_L14
@@ -5025,6 +5071,8 @@ PRMS
 	PRM Q_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_DIV_L14__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab A_TRIAL ', $
 VAR A_TRIAL_disp, W
 	LA 2, -A_ofs
@@ -5788,6 +5836,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_REM_L15__elab
 
 if defined V_REM_L15_
 PRO	V_REM_L15
@@ -5797,6 +5847,8 @@ PRMS
 	PRM R_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_REM_L15__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab INUTILE ', $
 VAR INUTILE_disp, Q
 VAR INUTILE__u, Q
@@ -5819,6 +5871,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_GCD_L16__elab
 
 if defined V_GCD_L16_
 PRO	V_GCD_L16
@@ -5829,6 +5883,8 @@ PRMS
 	PRM R_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_GCD_L16__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab S ', $
 VAR S_disp, Q
 VAR S__u, Q
@@ -5941,6 +5997,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_LOWEST_TERMS_L17__elab
 
 if defined V_LOWEST_TERMS_L17_
 PRO	V_LOWEST_TERMS_L17
@@ -5950,6 +6008,8 @@ PRMS
 	PRM B_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_LOWEST_TERMS_L17__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab GCD ', $
 VAR GCD_disp, Q
 VAR GCD__u, Q
@@ -6194,6 +6254,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_EQUAL_L18__elab
 
 if defined V_EQUAL_L18_
 PRO	V_EQUAL_L18
@@ -6204,6 +6266,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_EQUAL_L18__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -6334,12 +6398,15 @@ L214:
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 L211:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_LESS_L19__elab
 
 if defined V_LESS_L19_
 PRO	V_LESS_L19
@@ -6350,6 +6417,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.UNIV_OPS.V_LESS_L19__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -6482,6 +6551,7 @@ L219:
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8

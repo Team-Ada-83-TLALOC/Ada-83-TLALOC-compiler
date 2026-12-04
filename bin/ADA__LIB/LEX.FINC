@@ -322,8 +322,17 @@ VAR LEX_DEBUG_disp, B
 
  hexa_show ' disp ', LEX_DEBUG_disp
 
+VAR LEX_SCAN_L1__elab, D
+	LI	0
+	SD	0, LEX_SCAN_L1__elab
 
+VAR TOKEN_STRING_L2__elab, D
+	LI	0
+	SD	0, TOKEN_STRING_L2__elab
 
+VAR LEX_IMAGE_L3__elab, D
+	LI	0
+	SD	0, LEX_IMAGE_L3__elab
 
  hexa_show 'var elab CHAR_CONTEXT ', $
 VAR CHAR_CONTEXT_disp, B
@@ -534,6 +543,10 @@ L4:
 	SD  0, ANON_21_61_aga._IX_1
 	BRA L1
 L2:
+	LD  0, ANON_21_61_aga._EMIS_1
+	LD  0, ANON_21_61_aga._LEN_1
+	CNE
+	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', HASH_TABLE_disp
 
@@ -742,6 +755,7 @@ L8:
 	LD 1,	I_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
@@ -781,6 +795,7 @@ begin:
 	ULB
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
@@ -5682,11 +5697,15 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.LEX.LEX_SCAN_L1__elab
 
 if defined LEX_SCAN_L1_
 PRO	LEX_SCAN_L1
  hexa_show 'LEX_SCAN_L1 ', $
 ELB 1
+	LD	0, STANDARD.LEX.LEX_SCAN_L1__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab TOK_TYP ', $
 VAR TOK_TYP_disp, B
 
@@ -5818,6 +5837,19 @@ L380:
 	BRA	L378
 L379:
 	LI	0
+	LD 1,	TOK_LEN_disp
+	LI	1
+	CLT
+	BT	L381
+	LI	1
+	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	LD 1,	TOK_LEN_disp
+	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+L381:
 	LA 0, STANDARD.LEX.TEXT_disp
 	LI	1
 	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.FST_1
@@ -5858,22 +5890,22 @@ L378:
 	ULB 0,	STANDARD.LEX.LTYPE_disp
 	LI	90
 	CEQ
-	BF	L382
+	BF	L383
 
 	ULB 1,	TOK_TYP_disp
 	LI	1
 	CEQ
-	BF	L384
+	BF	L385
 	LI	0
 	SB  0,	STANDARD.LEX.CHAR_CONTEXT_disp
-	BRA	L383
-L384:
+	BRA	L384
+L385:
 	LI	0
 	SB  0,	STANDARD.LEX.LTYPE_disp
+L384:
+	BRA	L382
 L383:
-	BRA	L381
 L382:
-L381:
 L373:
 L371:
 	ULB 0,	STANDARD.LEX.LTYPE_disp
@@ -5882,7 +5914,7 @@ L371:
 	SB  0,	STANDARD.LEX.ATTRIBUTE_CONTEXT_disp
 
 	ULB 0,	STANDARD.LEX.LEX_DEBUG_disp
-	BF	L386
+	BF	L387
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -5893,26 +5925,12 @@ L371:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TEXT_IO. ,NEW_LINE_L27
-VAR	ANON_649_43_L387_G_data, Q
-VAR	ANON_649_43_L387_G_info, Q
-VAR	ANON_649_80_L387_D_data, Q
-VAR	ANON_649_80_L387_D_info, Q
-VAR	ANON_649_43_L387_G_len,  Q
-VAR	ANON_649_80_L387_D_len,  Q
-VAR	ANON_649_43_L387_R_disp, Q
-VAR	ANON_649_43_L387_R__u,   Q
-namespace ANON_649_43_L387_R_info
-  VAR SIZ__, D
-  VAR _COMP_SIZ, D
-  VAR _FST_1, D
-  VAR _LST_1, D
-end namespace
 VAR	ANON_649_43_L388_G_data, Q
 VAR	ANON_649_43_L388_G_info, Q
-VAR	ANON_649_57_L388_D_data, Q
-VAR	ANON_649_57_L388_D_info, Q
+VAR	ANON_649_80_L388_D_data, Q
+VAR	ANON_649_80_L388_D_info, Q
 VAR	ANON_649_43_L388_G_len,  Q
-VAR	ANON_649_57_L388_D_len,  Q
+VAR	ANON_649_80_L388_D_len,  Q
 VAR	ANON_649_43_L388_R_disp, Q
 VAR	ANON_649_43_L388_R__u,   Q
 namespace ANON_649_43_L388_R_info
@@ -5921,9 +5939,36 @@ namespace ANON_649_43_L388_R_info
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_649_43_L388_G, "LEX_SCAN{"
-	LCA	ANON_649_43_L388_G.data_ptr
-	SA  1, ANON_649_43_L388_G_data
+VAR	ANON_649_43_L389_G_data, Q
+VAR	ANON_649_43_L389_G_info, Q
+VAR	ANON_649_57_L389_D_data, Q
+VAR	ANON_649_57_L389_D_info, Q
+VAR	ANON_649_43_L389_G_len,  Q
+VAR	ANON_649_57_L389_D_len,  Q
+VAR	ANON_649_43_L389_R_disp, Q
+VAR	ANON_649_43_L389_R__u,   Q
+namespace ANON_649_43_L389_R_info
+  VAR SIZ__, D
+  VAR _COMP_SIZ, D
+  VAR _FST_1, D
+  VAR _LST_1, D
+end namespace
+STR ANON_649_43_L389_G, "LEX_SCAN{"
+	LCA	ANON_649_43_L389_G.data_ptr
+	SA  1, ANON_649_43_L389_G_data
+	LD 1,	TOK_LEN_disp
+	LI	1
+	CLT
+	BT	L390
+	LI	1
+	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	LD 1,	TOK_LEN_disp
+	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+L390:
 	LA 0, STANDARD.LEX.TEXT_disp
 	LI	1
 	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.FST_1
@@ -5957,17 +6002,17 @@ VAR _LST_1, D
 	SD	1, SIZ__
 	LVA	1, ANON_649_57_disp
 end namespace
-	SA  1, ANON_649_57_L388_D_data
-	LVA 1, ANON_649_43_L388_R_info.SIZ__
-	SA  1, ANON_649_43_L388_R__u
-	LVA 1, ANON_649_43_L388_R_disp
-	LA  1, ANON_649_57_L388_D_data
-	LA  1, ANON_649_43_L388_G_data
+	SA  1, ANON_649_57_L389_D_data
+	LVA 1, ANON_649_43_L389_R_info.SIZ__
+	SA  1, ANON_649_43_L389_R__u
+	LVA 1, ANON_649_43_L389_R_disp
+	LA  1, ANON_649_57_L389_D_data
+	LA  1, ANON_649_43_L389_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
-	SA  1, ANON_649_43_L387_G_data
-VAR	ANON_649_80_L387_D_disp, Q
-VAR	ANON_649_80_L387_D__u,   Q
-namespace ANON_649_80_L387_D_info
+	SA  1, ANON_649_43_L388_G_data
+VAR	ANON_649_80_L388_D_disp, Q
+VAR	ANON_649_80_L388_D__u,   Q
+namespace ANON_649_80_L388_D_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
@@ -5976,36 +6021,38 @@ end namespace
 	LI	125
 	LI	1
 	CO_VAR
-	SA  1, ANON_649_80_L387_D_disp
-	SIB  1, ANON_649_80_L387_D_disp, 0
+	SA  1, ANON_649_80_L388_D_disp
+	SIB  1, ANON_649_80_L388_D_disp, 0
 	LI	1
-	SD  1, ANON_649_80_L387_D_info._FST_1
+	SD  1, ANON_649_80_L388_D_info._FST_1
 	LI	1
-	SD  1, ANON_649_80_L387_D_info._LST_1
+	SD  1, ANON_649_80_L388_D_info._LST_1
 	LI	8
-	SD  1, ANON_649_80_L387_D_info._COMP_SIZ
+	SD  1, ANON_649_80_L388_D_info._COMP_SIZ
 	LI	8
-	SD  1, ANON_649_80_L387_D_info.SIZ__
-	LVA 1, ANON_649_80_L387_D_info.SIZ__
-	SA  1, ANON_649_80_L387_D__u
-	LVA 1, ANON_649_80_L387_D_disp
-	SA  1, ANON_649_80_L387_D_data
-	LVA 1, ANON_649_43_L387_R_info.SIZ__
-	SA  1, ANON_649_43_L387_R__u
-	LVA 1, ANON_649_43_L387_R_disp
-	LA  1, ANON_649_80_L387_D_data
-	LA  1, ANON_649_43_L387_G_data
+	SD  1, ANON_649_80_L388_D_info.SIZ__
+	LVA 1, ANON_649_80_L388_D_info.SIZ__
+	SA  1, ANON_649_80_L388_D__u
+	LVA 1, ANON_649_80_L388_D_disp
+	SA  1, ANON_649_80_L388_D_data
+	LVA 1, ANON_649_43_L388_R_info.SIZ__
+	SA  1, ANON_649_43_L388_R__u
+	LVA 1, ANON_649_43_L388_R_disp
+	LA  1, ANON_649_80_L388_D_data
+	LA  1, ANON_649_43_L388_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
 	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
-	BRA	L385
+	BRA	L386
+L387:
 L386:
-L385:
 ret_lbl:
 	UNLINKR 1
 	RTD
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.LEX.TOKEN_STRING_L2__elab
 
 if defined TOKEN_STRING_L2_
 PRO	TOKEN_STRING_L2
@@ -6014,8 +6061,23 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.LEX.TOKEN_STRING_L2__elab
+	BF	STANDARD.pe_raise_
 
 begin:
+	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
+	LI	1
+	CLT
+	BT	L393
+	LI	1
+	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
+	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+L393:
 	LA 0, STANDARD.LEX.TEXT_disp
 	LI	1
 	LID 0, STANDARD.LEX.TEXT__u, STANDARD._STRING.FST_1
@@ -6049,26 +6111,29 @@ VAR _LST_1, D
 	SD	1, SIZ__
 	LVA	1, ANON_659_10_disp
 end namespace
-VAR	RET_INFO_L391, Q
+VAR	RET_INFO_L394, Q
 	DUP
 	LA  ,  0
 	SIQ   1, -result__ofs,  0
 	DUP
 	LA  ,  8
-	SA   1, RET_INFO_L391
+	SA   1, RET_INFO_L394
 	DROP
 	LA   1, -result__ofs
 	LA  ,  8
 	LI	16
-	LA   1, RET_INFO_L391
+	LA   1, RET_INFO_L394
 	BLKMOV
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINK 1
 	RTD
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.LEX.LEX_IMAGE_L3__elab
 
 if defined LEX_IMAGE_L3_
 PRO	LEX_IMAGE_L3
@@ -6078,54 +6143,56 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.LEX.LEX_IMAGE_L3__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	ULB  1,	-LT_ofs
 	DUP
 	LI	64
 	CGE
-	BF	L403
+	BF	L406
 	DUP
 	LI	89
 	CGT
-	BF	L395
-L403:
+	BF	L398
+L406:
 	DUP
 	LI	1
 	CGE
-	BF	L404
+	BF	L407
 	DUP
 	LI	63
 	CGT
-	BF	L396
-L404:
+	BF	L399
+L407:
 	DUP
 	LI	90
 	CEQ
-	BT	L397
+	BT	L400
 	DUP
 	LI	91
 	CEQ
-	BT	L398
+	BT	L401
 	DUP
 	LI	92
 	CEQ
-	BT	L399
+	BT	L402
 	DUP
 	LI	93
 	CEQ
-	BT	L400
+	BT	L403
 	DUP
 	LI	94
 	CEQ
-	BT	L401
+	BT	L404
 	DUP
 	LI	0
 	CEQ
-	BT	L402
+	BT	L405
 	DROP
-	BRA	L394
-L395:
+	BRA	L397
+L398:
 	DROP
 namespace	BLOCK__5
 ELB 2
@@ -6171,18 +6238,18 @@ VAR OP_TEXT__u, Q
 	DIV
 	CO_VAR
 	SA	2, OP_TEXT_disp
-VAR __CTSL405, Q
-VAR __CTIL405, Q
-STR CTA_L405, "& ' ( ) * + , - . / : ; < = > | =>..**:=/=>=<=<<>><>"
-	LCA	CTA_L405.data_ptr
+VAR __CTSL408, Q
+VAR __CTIL408, Q
+STR CTA_L408, "& ' ( ) * + , - . / : ; < = > | =>..**:=/=>=<=<<>><>"
+	LCA	CTA_L408.data_ptr
 	DUP
 	LA	-1, 0
-	SA	2, __CTSL405
+	SA	2, __CTSL408
 	LA	-1, 8
-	SA	2, __CTIL405
-	LA  2, __CTIL405
+	SA	2, __CTIL408
+	LA  2, __CTIL408
 	LD	, 12
-	LA  2, __CTIL405
+	LA  2, __CTIL408
 	LD	, 8
 	SUB
 	INC
@@ -6199,10 +6266,10 @@ STR CTA_L405, "& ' ( ) * + , - . / : ; < = > | =>..**:=/=>=<=<<>><>"
 	LI	0
 	CEQ
 	ET
-	BT	__CTVL405
-	LA  2, __CTIL405
+	BT	__CTVL408
+	LA  2, __CTIL408
 	LD	, 12
-	LA  2, __CTIL405
+	LA  2, __CTIL408
 	LD	, 8
 	SUB
 	INC
@@ -6216,13 +6283,13 @@ STR CTA_L405, "& ' ( ) * + , - . / : ; < = > | =>..**:=/=>=<=<<>><>"
 	CLAMP0
 	CNE
 	BT	STANDARD.ce_raise_
-__CTVL405:
+__CTVL408:
 	LA	2, OP_TEXT_disp
 	LA	2, OP_TEXT__u
 	LD	, 0
 	LI	3
 	SAR
-	LA	2, __CTSL405
+	LA	2, __CTSL408
 	BLKMOV
 
  hexa_show ' disp ', OP_TEXT_disp
@@ -6314,8 +6381,41 @@ VAR TEMP_STRING__u, Q
 	DIV
 	CO_VAR
 	SA	2, TEMP_STRING_disp
-VAR __CTSL406, Q
-VAR __CTIL406, Q
+VAR __CTSL409, Q
+VAR __CTIL409, Q
+	LD 2,	II_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LD 2,	II_disp
+	CLT
+	BT	L410
+	LD 2,	II_disp
+	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.OP_TEXT__u, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	LD 2,	II_disp
+	LI	1
+	ADD
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.OP_TEXT__u, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+L410:
 	LA 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.OP_TEXT_disp
 	LD 2,	II_disp
 	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.OP_TEXT__u, STANDARD._STRING.FST_1
@@ -6361,12 +6461,12 @@ VAR _LST_1, D
 end namespace
 	DUP
 	LA	-1, 0
-	SA	2, __CTSL406
+	SA	2, __CTSL409
 	LA	-1, 8
-	SA	2, __CTIL406
-	LA  2, __CTIL406
+	SA	2, __CTIL409
+	LA  2, __CTIL409
 	LD	, 12
-	LA  2, __CTIL406
+	LA  2, __CTIL409
 	LD	, 8
 	SUB
 	INC
@@ -6383,10 +6483,10 @@ end namespace
 	LI	0
 	CEQ
 	ET
-	BT	__CTVL406
-	LA  2, __CTIL406
+	BT	__CTVL409
+	LA  2, __CTIL409
 	LD	, 12
-	LA  2, __CTIL406
+	LA  2, __CTIL409
 	LD	, 8
 	SUB
 	INC
@@ -6400,13 +6500,13 @@ end namespace
 	CLAMP0
 	CNE
 	BT	STANDARD.ce_raise_
-__CTVL406:
+__CTVL409:
 	LA	2, TEMP_STRING_disp
 	LA	2, TEMP_STRING__u
 	LD	, 0
 	LI	3
 	SAR
-	LA	2, __CTSL406
+	LA	2, __CTSL409
 	BLKMOV
 
  hexa_show ' disp ', TEMP_STRING_disp
@@ -6433,7 +6533,20 @@ begin:
 	ULB
 	LI	32
 	CEQ
-	BF	L410
+	BF	L414
+	LI	1
+	LI	1
+	CLT
+	BT	L415
+	LI	1
+	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.TEMP_STRING__u, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	LI	1
+	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.TEMP_STRING__u, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+L415:
 	LA 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.TEMP_STRING_disp
 	LI	1
 	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.TEMP_STRING__u, STANDARD._STRING.FST_1
@@ -6467,23 +6580,36 @@ VAR _LST_1, D
 	SD	2, SIZ__
 	LVA	2, ANON_679_45_disp
 end namespace
-VAR	RET_INFO_L411, Q
+VAR	RET_INFO_L416, Q
 	DUP
 	LA  ,  0
 	SIQ   1, -result__ofs,  0
 	DUP
 	LA  ,  8
-	SA   2, RET_INFO_L411
+	SA   2, RET_INFO_L416
 	DROP
 	LA   1, -result__ofs
 	LA  ,  8
 	LI	16
-	LA   2, RET_INFO_L411
+	LA   2, RET_INFO_L416
 	BLKMOV
 	UNLINK 2
 	BRA ret_lbl
-	BRA	L409
-L410:
+	BRA	L413
+L414:
+	LI	2
+	LI	1
+	CLT
+	BT	L417
+	LI	1
+	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.TEMP_STRING__u, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	LI	2
+	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.TEMP_STRING__u, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+L417:
 	LA 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.TEMP_STRING_disp
 	LI	1
 	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__5.TEMP_STRING__u, STANDARD._STRING.FST_1
@@ -6517,26 +6643,26 @@ VAR _LST_1, D
 	SD	2, SIZ__
 	LVA	2, ANON_680_19_disp
 end namespace
-VAR	RET_INFO_L412, Q
+VAR	RET_INFO_L418, Q
 	DUP
 	LA  ,  0
 	SIQ   1, -result__ofs,  0
 	DUP
 	LA  ,  8
-	SA   2, RET_INFO_L412
+	SA   2, RET_INFO_L418
 	DROP
 	LA   1, -result__ofs
 	LA  ,  8
 	LI	16
-	LA   2, RET_INFO_L412
+	LA   2, RET_INFO_L418
 	BLKMOV
 	UNLINK 2
 	BRA ret_lbl
-L409:
+L413:
 	UNLINKR 2
 endPRO
-	BRA	L394
-L396:
+	BRA	L397
+L399:
 	DROP
 namespace	BLOCK__6
 ELB 2
@@ -6599,6 +6725,19 @@ VAR _LST_1, D
 	CGT
 	BT	STANDARD.ne_raise_
 	SD	2, _LST_1
+	LD	2, _FST_1
+	LD	2, _LST_1
+	CGT
+	BT	L419
+	LD	2, _FST_1
+	LD	0, STANDARD._POSITIVE.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	LD	2, _LST_1
+	LD	0, STANDARD._POSITIVE.LST
+	CGT
+	BT	STANDARD.ce_raise_
+L419:
 	LD	2, _LST_1
 	LD	2, _FST_1
 	SUB
@@ -6624,8 +6763,29 @@ VAR TRONQ__u, Q
 	DIV
 	CO_VAR
 	SA	2, TRONQ_disp
-VAR __CTSL413, Q
-VAR __CTIL413, Q
+VAR __CTSL420, Q
+VAR __CTIL420, Q
+	LID	2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__6.IMAGE__u, 12
+	LID	2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__6.IMAGE__u, 8
+	SUB
+	INC
+	CLAMP0
+	LI	4
+	CLT
+	BT	L421
+	LI	4
+	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__6.IMAGE__u, STANDARD._STRING.FST_1
+	CLT
+	BT	STANDARD.ce_raise_
+	LID	2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__6.IMAGE__u, 12
+	LID	2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__6.IMAGE__u, 8
+	SUB
+	INC
+	CLAMP0
+	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__6.IMAGE__u, STANDARD._STRING.LST_1
+	CGT
+	BT	STANDARD.ce_raise_
+L421:
 	LA 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__6.IMAGE_disp
 	LI	4
 	LID 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__6.IMAGE__u, STANDARD._STRING.FST_1
@@ -6665,12 +6825,12 @@ VAR _LST_1, D
 end namespace
 	DUP
 	LA	-1, 0
-	SA	2, __CTSL413
+	SA	2, __CTSL420
 	LA	-1, 8
-	SA	2, __CTIL413
-	LA  2, __CTIL413
+	SA	2, __CTIL420
+	LA  2, __CTIL420
 	LD	, 12
-	LA  2, __CTIL413
+	LA  2, __CTIL420
 	LD	, 8
 	SUB
 	INC
@@ -6687,10 +6847,10 @@ end namespace
 	LI	0
 	CEQ
 	ET
-	BT	__CTVL413
-	LA  2, __CTIL413
+	BT	__CTVL420
+	LA  2, __CTIL420
 	LD	, 12
-	LA  2, __CTIL413
+	LA  2, __CTIL420
 	LD	, 8
 	SUB
 	INC
@@ -6704,116 +6864,40 @@ end namespace
 	CLAMP0
 	CNE
 	BT	STANDARD.ce_raise_
-__CTVL413:
+__CTVL420:
 	LA	2, TRONQ_disp
 	LA	2, TRONQ__u
 	LD	, 0
 	LI	3
 	SAR
-	LA	2, __CTSL413
+	LA	2, __CTSL420
 	BLKMOV
 
  hexa_show ' disp ', TRONQ_disp
 
 begin:
 	LVA 2,	TRONQ_disp
-VAR	RET_INFO_L416, Q
-	DUP
-	LA  ,  0
-	SIQ   1, -result__ofs,  0
-	DUP
-	LA  ,  8
-	SA   2, RET_INFO_L416
-	DROP
-	LA   1, -result__ofs
-	LA  ,  8
-	LI	16
-	LA   2, RET_INFO_L416
-	BLKMOV
-	UNLINK 2
-	BRA ret_lbl
-	UNLINKR 2
-endPRO
-	BRA	L394
-L397:
-	DROP
-STR RET_STR_L417, "identifier"
-	LCA	RET_STR_L417.data_ptr
-VAR	RET_INFO_L418, Q
-	DUP
-	LA  ,  0
-	SIQ   1, -result__ofs,  0
-	DUP
-	LA  ,  8
-	SA   1, RET_INFO_L418
-	DROP
-	LA   1, -result__ofs
-	LA  ,  8
-	LI	16
-	LA   1, RET_INFO_L418
-	BLKMOV
-	BRA ret_lbl
-	BRA	L394
-L398:
-	DROP
-STR RET_STR_L419, "numeric_literal"
-	LCA	RET_STR_L419.data_ptr
-VAR	RET_INFO_L420, Q
-	DUP
-	LA  ,  0
-	SIQ   1, -result__ofs,  0
-	DUP
-	LA  ,  8
-	SA   1, RET_INFO_L420
-	DROP
-	LA   1, -result__ofs
-	LA  ,  8
-	LI	16
-	LA   1, RET_INFO_L420
-	BLKMOV
-	BRA ret_lbl
-	BRA	L394
-L399:
-	DROP
-STR RET_STR_L421, "string_literal"
-	LCA	RET_STR_L421.data_ptr
-VAR	RET_INFO_L422, Q
-	DUP
-	LA  ,  0
-	SIQ   1, -result__ofs,  0
-	DUP
-	LA  ,  8
-	SA   1, RET_INFO_L422
-	DROP
-	LA   1, -result__ofs
-	LA  ,  8
-	LI	16
-	LA   1, RET_INFO_L422
-	BLKMOV
-	BRA ret_lbl
-	BRA	L394
-L400:
-	DROP
-STR RET_STR_L423, "character_literal"
-	LCA	RET_STR_L423.data_ptr
 VAR	RET_INFO_L424, Q
 	DUP
 	LA  ,  0
 	SIQ   1, -result__ofs,  0
 	DUP
 	LA  ,  8
-	SA   1, RET_INFO_L424
+	SA   2, RET_INFO_L424
 	DROP
 	LA   1, -result__ofs
 	LA  ,  8
 	LI	16
-	LA   1, RET_INFO_L424
+	LA   2, RET_INFO_L424
 	BLKMOV
+	UNLINK 2
 	BRA ret_lbl
-	BRA	L394
-L401:
+	UNLINKR 2
+endPRO
+	BRA	L397
+L400:
 	DROP
-STR RET_STR_L425, "*end*"
+STR RET_STR_L425, "identifier"
 	LCA	RET_STR_L425.data_ptr
 VAR	RET_INFO_L426, Q
 	DUP
@@ -6829,10 +6913,10 @@ VAR	RET_INFO_L426, Q
 	LA   1, RET_INFO_L426
 	BLKMOV
 	BRA ret_lbl
-	BRA	L394
-L402:
+	BRA	L397
+L401:
 	DROP
-STR RET_STR_L427, "*error*"
+STR RET_STR_L427, "numeric_literal"
 	LCA	RET_STR_L427.data_ptr
 VAR	RET_INFO_L428, Q
 	DUP
@@ -6848,8 +6932,85 @@ VAR	RET_INFO_L428, Q
 	LA   1, RET_INFO_L428
 	BLKMOV
 	BRA ret_lbl
-	BRA	L394
-L394:
+	BRA	L397
+L402:
+	DROP
+STR RET_STR_L429, "string_literal"
+	LCA	RET_STR_L429.data_ptr
+VAR	RET_INFO_L430, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   1, RET_INFO_L430
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   1, RET_INFO_L430
+	BLKMOV
+	BRA ret_lbl
+	BRA	L397
+L403:
+	DROP
+STR RET_STR_L431, "character_literal"
+	LCA	RET_STR_L431.data_ptr
+VAR	RET_INFO_L432, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   1, RET_INFO_L432
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   1, RET_INFO_L432
+	BLKMOV
+	BRA ret_lbl
+	BRA	L397
+L404:
+	DROP
+STR RET_STR_L433, "*end*"
+	LCA	RET_STR_L433.data_ptr
+VAR	RET_INFO_L434, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   1, RET_INFO_L434
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   1, RET_INFO_L434
+	BLKMOV
+	BRA ret_lbl
+	BRA	L397
+L405:
+	DROP
+STR RET_STR_L435, "*error*"
+	LCA	RET_STR_L435.data_ptr
+VAR	RET_INFO_L436, Q
+	DUP
+	LA  ,  0
+	SIQ   1, -result__ofs,  0
+	DUP
+	LA  ,  8
+	SA   1, RET_INFO_L436
+	DROP
+	LA   1, -result__ofs
+	LA  ,  8
+	LI	16
+	LA   1, RET_INFO_L436
+	BLKMOV
+	BRA ret_lbl
+	BRA	L397
+L397:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINK 1
 	RTD	prm_siz-8
@@ -6857,16 +7018,16 @@ excep:
 endPRO
 end if
 begin:
-VAR	LTL432_disp, B
+VAR	LTL440_disp, B
 	LI	1
-	SB  0,	LTL432_disp
-VAR	LMT_LTL432_disp, B
+	SB  0,	LTL440_disp
+VAR	LMT_LTL440_disp, B
 	LI	89
-	SB  0,	LMT_LTL432_disp
-	ULB  0,	LTL432_disp
-	ULB  0,	LMT_LTL432_disp
+	SB  0,	LMT_LTL440_disp
+	ULB  0,	LTL440_disp
+	ULB  0,	LMT_LTL440_disp
 	CGT
-	BT	L431
+	BT	L439
 LOOP__7:
 	LA	 0, STANDARD.LEX.HASH_TABLE_disp
 	LI	0
@@ -6881,7 +7042,7 @@ end namespace
 	LVA 0, ANON_706_27_info.SIZ__
 	SA  0, ANON_706_27__u
 	LVA 0, ANON_706_27_disp
-	ULB  0,	LTL432_disp
+	ULB  0,	LTL440_disp
 	CALL	STANDARD.LEX. ,LEX_IMAGE_L3
 	CALL	STANDARD.LEX. ,HASH_POS_L5
 	DUP
@@ -6899,15 +7060,15 @@ end namespace
 	SAR
 	MUL
 	ADD
-	ULB 0,	LTL432_disp
+	ULB 0,	LTL440_disp
 	SB
-	ULB  0,	LTL432_disp
-	ULB  0,	LMT_LTL432_disp
+	ULB  0,	LTL440_disp
+	ULB  0,	LMT_LTL440_disp
 	CEQ
-	BT	L431
-	ULB  0,	LTL432_disp
+	BT	L439
+	ULB  0,	LTL440_disp
 	INC
-	SB  0,	LTL432_disp
+	SB  0,	LTL440_disp
 	BRA	LOOP__7
-L431:
+L439:
 end namespace 

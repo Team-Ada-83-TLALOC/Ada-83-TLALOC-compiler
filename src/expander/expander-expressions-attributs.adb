@@ -255,11 +255,18 @@ is
 	    elsif  CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'O'  then			-- FORE
 	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_FORE( SPEC ) ) );
 	      return;
+	    elsif  CHN_ATTR = "DELTA"  then								--| lot 83 : T'DELTA, T a bornes
+	      if  PREFIX_HAS_BASE  then								--| dynamiques : non statique pour
+	        SPEC := D( SM_BASE_TYPE, SPEC );							--| sem (LRM 4.9), mais connu ici
+	      end if;
+	      VAL := D( SM_ACCURACY, SPEC );
 	    end if;
 	  end if;
 	end;
-        PUT_LINE( "; ANOMALIE CODE_ATTRIBUTE : " & CHN_ATTR & " non plie par sem" );
-        raise PROGRAM_ERROR;
+        if  VAL = TREE_VOID  then
+          PUT_LINE( "; ANOMALIE CODE_ATTRIBUTE : " & CHN_ATTR & " non plie par sem" );
+          raise PROGRAM_ERROR;
+        end if;
       end if;
 
       if  VAL.PT = HI  then										-- entier plie (AFT, FORE)
@@ -746,7 +753,7 @@ is
 	    if  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY or else DESIG_TYPE.TY = DN_ARRAY  then
 	      declare
 	        TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, DESIG_TYPE );
-	        TYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
+	        TYPE_STR	:constant STRING	:= TYPE_INFO_STR( DESIG_TYPE );				--| lot 82 : regle unique (_A__desig)
 	        TYPE_LVL	: INTEGER		:= DI( CD_LEVEL, DESIG_TYPE );
 	        DIM_EXP	: TREE		:= D( AS_EXP, ATTRIBUTE );
 	        NUM_DIM	: INTEGER		:= 1;
@@ -1303,8 +1310,9 @@ is
 	PUT( tab & "LID" & tab );
 	PUT( INTEGER'IMAGE( DI( CD_LEVEL, TYPE_SPEC ) ) & ", " );
 	CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );				--| lot 62 : nom de la vue PLEINE --
-	PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TYPE_SPEC ) ) )		--| SUBTYPE C IS LP (prive) n'a pas de
-		& ".use__info" );								--| patron _C (c34006g, c34005s)
+	PUT_LINE( TYPE_INFO_STR( TYPE_SPEC ) & ".use__info" );					--| SUBTYPE C IS LP (prive) n'a pas de
+												--| patron _C (c34006g, c34005s) ; lot 82 :
+												--| regle unique (_T__comp, _A__desig)
 
       end		TYPE_SIZE;
 		---------
@@ -1493,8 +1501,15 @@ is
 	  then									--| lot 61 (LRM 3.5.5) : plus longue image des
 	    PUT_LINE( tab & "LI" & tab						--| valeurs du SOUS-TYPE (1 .. 10 -> 3),
 		    & INTEGER'IMAGE( LARGEUR_ENTIERE( RNG ) ) );			--| 0 pour un intervalle nul
+	  elsif  RNG /= TREE_VOID  and then  RNG.TY = DN_RANGE				--| lot 87 : bornes DYNAMIQUES d'un vrai
+	    and then  TYPE_SPEC /= D( SM_BASE_TYPE, TYPE_SPEC )				--| sous-type (pas INTEGER) -- primitive
+	  then
+	    PUT_LINE( tab & "LI" & tab & '0' );						--| INTEGER_WIDTH sur les bornes elaborees
+	    CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID => PREFIX_DEFN, TYPE_SPEC => TYPE_SPEC, IS_LAST => TRUE );	--| du patron (c35503b) ; ordre inverse
+	    CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID => PREFIX_DEFN, TYPE_SPEC => TYPE_SPEC, IS_LAST => FALSE );
+	    PUT_LINE( tab & "CALL" & tab & "STANDARD. ,INTEGER_WIDTH_L11" );			-- ATTENTION : synchro avec STANDARD
 	  else
-	    BITS := DI( CD_IMPL_SIZE, TYPE_SPEC );				-- bornes dynamiques : approximation par
+	    BITS := DI( CD_IMPL_SIZE, TYPE_SPEC );				-- sans intervalle : approximation par
 	    PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( SIGNED_WIDTH_FROM_SIZE( BITS ) ) );	-- la taille (comportement d'origine)
 	  end if;
 	end;
@@ -1746,6 +1761,49 @@ is
 	---------------------------
 
   begin
+    if  PREFIX_NAME.TY = DN_FUNCTION_CALL
+      and then  CODI.EST_ACCES( CODI.VUE_COMPLETE( D( SM_EXP_TYPE, PREFIX_NAME ) ) )
+      and then  PREFIXE_ACCES_TABLEAU( PREFIX_NAME ) = TREE_VOID
+      and then  CODI.VUE_COMPLETE( D( SM_DESIG_TYPE, CODI.VUE_COMPLETE( D( SM_EXP_TYPE, PREFIX_NAME ) ) ) ).TY
+		= DN_CONSTRAINED_ARRAY
+      and then  ( CHN_ATTR = "FIRST"  or else  CHN_ATTR = "LAST"  or else  CHN_ATTR = "LENGTH" )
+    then
+	--| Lot 82 : F'FIRST, F rendant un acces a un tableau CONTRAINT (c38201a) : l'appel est evalue
+	--| (RM83 4.1.4) puis jete ; les bornes sont celles du patron du designe (_A__desig, ou le type).
+      declare
+        DESIG	: TREE	:= CODI.VUE_COMPLETE( D( SM_DESIG_TYPE, CODI.VUE_COMPLETE( D( SM_EXP_TYPE, PREFIX_NAME ) ) ) );
+        NIV	:constant STRING	:= IMAGE( DI( CD_LEVEL, DESIG ) );
+        DIM_EXP	: TREE	:= D( AS_EXP, ATTRIBUTE );
+        DIM	: INTEGER	:= 1;
+
+        procedure	BORNE	( SUFFIXE :STRING )
+        is
+        begin
+          PUT( tab & "LD" & tab & NIV & ", " );
+          REGIONS_PATH( D( XD_SOURCE_NAME, DESIG ) );
+          PUT_LINE( TYPE_INFO_STR( DESIG ) & SUFFIXE & IMAGE( DIM ) );
+        end	BORNE;
+      begin
+        if  DIM_EXP /= TREE_VOID  then
+          DIM := DI( SM_VALUE, DIM_EXP );
+        end if;
+        CODE_EXP( PREFIX_NAME );
+        PUT_LINE( tab & "DROP" );
+        if  CHN_ATTR = "FIRST"  then
+          BORNE( "._FST_" );
+        elsif  CHN_ATTR = "LAST"  then
+          BORNE( "._LST_" );
+        else
+          BORNE( "._LST_" );
+          BORNE( "._FST_" );
+          PUT_LINE( tab & "SUB" );
+          PUT_LINE( tab & "INC" );
+          PUT_LINE( tab & "CLAMP0" );
+        end if;
+      end;
+      return;
+    end if;
+
     if  PREFIX_NAME.TY = DN_FUNCTION_CALL
       and then  PREFIXE_ACCES_TABLEAU( PREFIX_NAME ) = TREE_VOID					--| lot 81 : F (X)'FIRST, F rendant un acces
     then												--| a un tableau (Q1b, c34007d) : chemin general

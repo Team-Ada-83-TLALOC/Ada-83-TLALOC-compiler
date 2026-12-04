@@ -346,8 +346,13 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 		INDICE_FIRST( IDX_NODE );
 		PUT_LINE( tab & "DUP" );
 		PUT_LINE( tab & "SD  " & LVL & ", " & FST_V );
-		PUT_LINE( tab & "LI" & tab & IMAGE( NB_POS - 1 ) );
-		PUT_LINE( tab & "ADD" );
+		if  NB_POS = 0  then									--| lot 83 : "" : intervalle nul,
+		  PUT_LINE( tab & "LI" & tab & "1" );							--| LAST = FIRST - 1 (c43214a ;
+		  PUT_LINE( tab & "SUB" );								--| IMAGE de -1 levait)
+		else
+		  PUT_LINE( tab & "LI" & tab & IMAGE( NB_POS - 1 ) );
+		  PUT_LINE( tab & "ADD" );
+		end if;
 		PUT_LINE( tab & "SD  " & LVL & ", " & LST_V );
 		return;
 	        elsif  S.TY /= DN_AGGREGATE  then
@@ -542,6 +547,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 		-----------------
 
 	  begin
+	    CONTROLER_CHOIX_DISCRETS( AGG );							--| lot 87 : choix MARQUE range L .. R
 	    if  DYN  and then  CTX_TYPE.TY /= DN_CONSTRAINED_ARRAY  then				--| lot 28 : pas lu dans l'info du contexte
 	      TROU( "CODE_ARRAY_AGGREGATE_OPERAND tableau de records dynamiques, contexte non contraint", CONTEXT_TYPE );
 	    end if;

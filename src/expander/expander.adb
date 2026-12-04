@@ -155,6 +155,12 @@ is
     function  VUE_COMPLETE		( T : TREE )			return TREE;			--| lot 79 : prive (SM_TYPE_SPEC) et incomplet (XD_FULL_TYPE_SPEC)
     function  AGREGAT_NU		( E : TREE )			return TREE;			--| lot 80 : ((agregat)) -> agregat ; toute autre expression inchangee
     function  VALEUR_OU_VIDE		( E : TREE )			return TREE;			--| lot 81 : SM_VALUE si le noeud le porte, sinon TREE_VOID
+    function  SUFFIXE_PORTEUR		( T : TREE )			return STRING;			--| lot 82 : "__desig", "__comp" ou ""
+    function  DRAPEAU_ELABORATION	( DECL : TREE )			return STRING;			--| lot 85 : "<SOUS-PROG>_Ln__elab" ou "" (LRM 3.9)
+    procedure ELABORATION_SANS_TEST	( ITEM_S : TREE );						--| lot 87 : marque les sous-programmes dont
+															--| aucun appel ne peut preceder le corps
+    function  EST_STANDARD_PREDEFINI	( R : TREE )			return BOOLEAN;			--| lot 86 : le STANDARD predefini, pas un
+															--| paquetage utilisateur nomme STANDARD
     function  MODELE_FLOTTANT		( T : TREE; QUOI : CHARACTER )	return INTEGER;			--| LRM 3.5.7/3.5.8 : 'D' DIGITS 'B' MANTISSA 'S' SAFE_EMAX 'd' 'b' de la base
     function  EST_ACCES		( T : TREE )			return BOOLEAN;			--| DN_ACCESS ou DN_CONSTRAINED_ACCESS (3.8)
     function  EST_INDIRECT		( DEFN : TREE )			return BOOLEAN;			--| lot 72 : objet renommant ou a clause d'adresse (_disp porte l'ADRESSE)
@@ -306,7 +312,13 @@ is
 
     procedure CODE_EXP			( EXP		:TREE );
     procedure CODE_INDEXED			( INDEXED		:TREE );
-    procedure CODE_STRING_LITERAL		( STRING_LITERAL	:TREE; STR_NAME :STRING );
+    procedure CODE_STRING_LITERAL		( STRING_LITERAL	:TREE; STR_NAME :STRING;
+					  TYPE_CTX :TREE := TREE_VOID );			--| lot 88 : composants controles (LRM 4.2)
+    procedure CONTROLE_QUALIFICATION_AGREGAT	( QUALIFIED :TREE );					--| lot 89 : T'(L .. R => X), T tableau
+												--| contraint : bornes egales (LRM 4.7)
+    procedure CODE_DOUBLET_LITTERAL	( STRING_LITERAL	:TREE; STR_NAME :STRING;		--| lot 88 : STR, puis @doublet empile, aux
+					  TYPE_CTX :TREE := TREE_VOID;				--| bornes du sous-type d'indice (LRM 4.2) ;
+					  CONTROLE_NUL :BOOLEAN := FALSE );			--| litteral nul : S'FIRST /= BASE'FIRST
     procedure CODE_SELECTED			( SELECTED	:TREE; IS_SOURCE :BOOLEAN := TRUE;
 					  CONTEXT :TREE := TREE_VOID );
     procedure CODE_SLICE			( SLICE		:TREE; IS_DESTINATION :BOOLEAN := TRUE );
@@ -328,8 +340,10 @@ is
     procedure CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE );					--| pile : @descripteur ; valeur -> donnees du composant
     procedure ELABORER_DISCRIMINANTS		( C :TREE );						--| 3.7.2 : evaluation unique + compatibilite, a l'elaboration
     procedure CODE_VALEUR_DISCRIMINANT		( C, ACCES, DISCR_ID, EXP :TREE );				--| valeur elaboree (ou expression statique)
+    procedure CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE );		--| lot 86 : @doublet (ou @donnees) en sommet, y reste ;
+															--| discriminants = ceux de la contrainte
     procedure CODE_AFFECTATION_EN_TETE		( DST_ALL, SRC_EXP :TREE );					--| Q1b : X.all := V, X acces a tableau non contraint
-    procedure CODE_COPIE_TABLEAU		( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING );			--| LRM 5.2.1 : controle des longueurs, glissement, copie
+    procedure CODE_COPIE_TABLEAU		( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE );			--| LRM 5.2.1 : controle des longueurs, glissement, copie
     procedure CODE_INFO_COMPOSANT		( E :TREE;  ANON :STRING );					--| lot 58 : pile -> @info elaboree d'un composant tableau
     function  INFO_COMPOSANT_DISPONIBLE	( E :TREE )			return BOOLEAN;			--| lot 58 : CODE_INFO_COMPOSANT sans refus
     procedure CODE_ARRAY_OPERAND		( E :TREE; ANON :STRING; CONTEXT_TYPE :TREE;
@@ -410,6 +424,8 @@ is
     procedure CODE_INIT_DESCRIPTEURS	( REC_TYPE :TREE; OBJ_LVL :LEVEL_NUM; OBJ_VAR :STRING;
 				  BORNER :BOOLEAN := FALSE );		--| option B : descripteurs et __TAILLE de l'objet
 												--| dont l'adresse est dans la variable OBJ_VAR
+    procedure ELABORER_PATRON		( NOM :STRING;  T :TREE;  CONTRAINTE :TREE := TREE_VOID );						--| lot 82 : patron NOM du sous-type tableau
+												--| contraint T (anonyme), elabore ici
     procedure CODE_OBJET_DYNAMIQUE	( REC_TYPE :TREE; DSCRMT_EXP_S :SEQ_TYPE; SUR_LE_TAS :BOOLEAN;
 				  MUTABLE :BOOLEAN := FALSE;  INITIALISER :BOOLEAN := FALSE );						--| option B : pile -> @objet neuf (discriminants de
 												--| DSCRMT_EXP_S, descripteurs, bloc de __TAILLE
@@ -428,6 +444,11 @@ is
 												--| anonyme de T (SIZ__, _CONTR = 1)
     procedure CONTROLER_COMPATIBILITE	( T :TREE;  ACCES, COMP_ID, OWNER :TREE := TREE_VOID;
 				  ANONYME_SEUL :BOOLEAN := FALSE );				--| lot 49 : compatibilite d'une contrainte de record
+    procedure CONTROLER_INTERVALLE_DISCRET	( DISCRETE_RANGE :TREE;  CHARGE, FST_ADR, LST_ADR :STRING;  SAUF :TREE := TREE_VOID );
+    procedure CONTROLER_DISCRET_IMMEDIAT	( DISCRETE_RANGE :TREE );						--| lot 87 : idem, bornes evaluees a part
+												--| (choix d'agregat, tranche)	--| lot 87 : intervalle discret MARQUE range L .. R
+												--| (LRM 3.3.2, 3.6.1) : bornes deja rangees en FST_ADR,
+												--| LST_ADR, compatibles avec la marque
 												--| STATIQUE a l'elaboration (objet d'essai, LRM 3.7.2)
     function  ELEMENT_TABLEAU	( T :TREE )		return TREE;				--| lot 27 : type des composants d'un tableau
     function  EST_TABLEAU_DYNAMIQUE	( T :TREE )		return BOOLEAN;				--| lot 27 : composants records dynamiques
@@ -801,6 +822,10 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	PUT_LINE( "ne_raise_:" );									-- NUMERIC_ERROR (utilise a partir de E-E)
 	PUT_LINE( tab & "LCA" & tab & "NUMERIC_ERROR__exc.data_ptr" );
 	PUT_LINE( tab & "SA" & tab & "0, EXCEPTIONS_CURRENT_disp" );
+	PUT_LINE( tab & "BRA" & tab & "exc_raise_" );
+	PUT_LINE( "pe_raise_:" );									--| lot 85 : PROGRAM_ERROR (fin de fonction,
+	PUT_LINE( tab & "LCA" & tab & "PROGRAM_ERROR__exc.data_ptr" );					--| LRM 6.5 ; acces avant elaboration,
+	PUT_LINE( tab & "SA" & tab & "0, EXCEPTIONS_CURRENT_disp" );					--| LRM 3.9)
 	PUT_LINE( tab & "BRA" & tab & "exc_raise_" );
 
 

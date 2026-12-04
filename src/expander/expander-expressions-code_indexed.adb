@@ -238,6 +238,7 @@ separate ( EXPANDER.EXPRESSIONS )
 	  begin
 	-- Charge la valeur access : @data du tableau désigné.
 	    CODE_EXP( NAME );
+	    CONTROLE_ACCES_NUL;										--| lot 86 (LRM 4.1)
 
 	    declare
 	      CNT_SEQ	: SEQ_TYPE	:= LIST( D( AS_EXP_S, INDEXED ) );

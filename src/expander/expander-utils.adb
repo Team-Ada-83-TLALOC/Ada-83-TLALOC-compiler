@@ -26,6 +26,8 @@ is					-----
   PARTAGES_ID		: array( 1 .. MAX_PARTAGES ) of TREE;
   PARTAGES_NIVEAU		: array( 1 .. MAX_PARTAGES ) of INTEGER;
   NB_PARTAGES		: NATURAL	:= 0;
+  SANS_TEST		: array( 1 .. 8192 ) of TREE;							--| lot 87 : declarations sans drapeau
+  NB_SANS_TEST		: NATURAL	:= 0;								--| d'elaboration (ELABORATION_SANS_TEST)
 
 
 			--^^^^--
@@ -231,13 +233,16 @@ is					-----
 	-- bug en attente.
     SRC		: TREE		:= D( XD_SOURCE_NAME, TYPE_SPEC );
     NAME_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, SRC ) );
+    PORTEUR	:constant STRING	:= SUFFIXE_PORTEUR( TYPE_SPEC );				--| lot 82
   begin
     if  SRC.TY in CLASS_VC_NAME  then
       return  NAME_STR & "__type";
+    elsif  PORTEUR'LENGTH > 0  then								--| lot 82 : sous-type anonyme nomme
+      return  NAME_STR & PORTEUR;								--| d'apres son porteur (_A__desig, _T__comp)
     elsif  TYPE_SPEC.TY = DN_ENUMERATION							--| base ANONYME d'une enumeration derivee
       and then  SRC.TY = DN_TYPE_ID								--| contrainte (TYPE T IS NEW P RANGE A .. B) :
-      and then  D( SM_TYPE_SPEC, SRC ) /= TYPE_SPEC					--| le nom T designe le sous-type, la base a
-      and then  D( SM_BASE_TYPE, D( SM_TYPE_SPEC, SRC ) ) = TYPE_SPEC			--| son propre espace _T__base (table des
+      and then  VUE_COMPLETE( D( SM_TYPE_SPEC, SRC ) ) /= TYPE_SPEC				--| le nom T designe le sous-type, la base a
+      and then  D( SM_BASE_TYPE, VUE_COMPLETE( D( SM_TYPE_SPEC, SRC ) ) ) = TYPE_SPEC		--| son propre espace _T__base (table des
     then											--| litteraux) -- note conception_derives_
       return  NAME_STR & "__base";							--| contraints
     else
@@ -246,6 +251,149 @@ is					-----
 
   end	TYPE_INFO_STR;
 	-------------
+
+
+			----------------------
+  function		  EST_STANDARD_PREDEFINI	( R : TREE )	return BOOLEAN
+  is			----------------------
+	--| Lot 86 : un paquetage nomme STANDARD declare par l'utilisateur (c86003a) n'est pas la
+	--| racine : le STANDARD predefini est sans region (fix_pre : REGION => TREE_VOID), ou a pour
+	--| region _STANDRD, lui-meme sans region.
+    function	NOM_STANDARD	( X : TREE )	return BOOLEAN
+    is
+    begin
+      return  X /= TREE_VOID  and then  X.TY = DN_PACKAGE_ID
+        and then  ( PRINT_NAME( D( LX_SYMREP, X ) ) = "STANDARD"  or else  PRINT_NAME( D( LX_SYMREP, X ) ) = "_STANDRD" );
+    end	NOM_STANDARD;
+  begin
+    if  not NOM_STANDARD( R )  then
+      return  FALSE;
+    end if;
+    return  D( XD_REGION, R ) = TREE_VOID
+      or else  ( NOM_STANDARD( D( XD_REGION, R ) )  and then  D( XD_REGION, D( XD_REGION, R ) ) = TREE_VOID );
+  end	  EST_STANDARD_PREDEFINI;
+	----------------------
+
+
+			---------------------
+  procedure		  ELABORATION_SANS_TEST	( ITEM_S : TREE )
+  is			---------------------
+	--| Lot 87 (LRM 3.9, conception_lot87.md) : dans une liste d'elements declaratifs, une
+	--| declaration de sous-programme suivie de son corps, sans rien d'elaborable entre les
+	--| deux qui puisse appeler (seulement d'autres declarations ou corps de sous-programmes,
+	--| des generiques, des pragmas, des clauses use), n'a pas besoin de drapeau : aucun appel
+	--| ne peut preceder l'elaboration du corps.  DRAPEAU_ELABORATION rend alors "".
+    SEQ		: SEQ_TYPE	:= LIST( ITEM_S );
+    ITEM		: TREE;
+
+    function	INERTE	( X :TREE )	return BOOLEAN
+    is
+    begin
+      return  X.TY = DN_SUBPROGRAM_BODY  or else  X.TY = DN_SUBPROG_ENTRY_DECL
+        or else  X.TY = DN_PRAGMA  or else  X.TY = DN_USE  or else  X.TY = DN_GENERIC_DECL;
+    end	INERTE;
+
+  begin
+    while  not IS_EMPTY( SEQ )  loop
+      POP( SEQ, ITEM );
+      if  ITEM.TY = DN_SUBPROG_ENTRY_DECL
+        and then  D( AS_UNIT_KIND, ITEM ).TY /= DN_INSTANTIATION
+        and then  D( AS_UNIT_KIND, ITEM ).TY /= DN_RENAMES_UNIT
+        and then  NB_SANS_TEST < SANS_TEST'LAST
+      then
+        declare
+	DECL	: TREE		:= D( AS_SOURCE_NAME, ITEM );
+	SUITE	: SEQ_TYPE	:= SEQ;
+	X	: TREE;
+        begin
+	while  not IS_EMPTY( SUITE )  loop
+	  POP( SUITE, X );
+	  if  X.TY = DN_SUBPROGRAM_BODY
+	    and then  D( SM_FIRST, D( AS_SOURCE_NAME, X ) ) = DECL
+	  then
+	    NB_SANS_TEST := NB_SANS_TEST + 1;
+	    SANS_TEST( NB_SANS_TEST ) := DECL;
+	    exit;
+	  end if;
+	  exit when  not INERTE( X );
+	end loop;
+        end;
+      end if;
+    end loop;
+  end	  ELABORATION_SANS_TEST;
+	---------------------
+
+
+			-----------------------
+  function		  DRAPEAU_ELABORATION		( DECL : TREE )	return STRING
+  is			-----------------------
+	--| Lot 85 (LRM 3.9, conception_lot85.md) : un sous-programme dont la declaration precede le
+	--| corps, hors unite de bibliotheque, a un drapeau d'elaboration : cellule pose a 0 a la
+	--| declaration, a 1 a l'elaboration du corps, testee a l'entree du corps (PROGRAM_ERROR si 0).
+	--| Rend son nom, sinon "".  Meme regle a la declaration et au corps.
+    REGION	: TREE;
+  begin
+    if  DECL = TREE_VOID  or else  DECL.TY not in CLASS_SUBPROG_NAME
+      or else  ( D( CD_LABEL, DECL ).PT = P  and then  D( CD_LABEL, DECL ).TY = DN_VIRGIN )
+    then
+      return  "";
+    end if;
+    for  I in 1 .. NB_SANS_TEST  loop								--| lot 87 : aucun appel ne peut preceder
+      if  SANS_TEST( I ) = DECL  then								--| le corps (ELABORATION_SANS_TEST)
+        return  "";
+      end if;
+    end loop;
+    if  D( SM_UNIT_DESC, DECL ).TY = DN_INSTANTIATION						--| instance (corps copie, sans declaration
+      or else  D( SM_UNIT_DESC, DECL ).TY = DN_RENAMES_UNIT						--| codee) ; renommage (pas de corps)
+    then
+      return  "";
+    end if;
+    REGION := D( XD_REGION, DECL );
+    if  REGION = TREE_VOID  or else  EST_STANDARD_PREDEFINI( REGION )
+    then
+      return  "";											--| sous-programme de bibliotheque
+    end if;
+    return  LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, DECL ) ) ) & '_'
+	  & LABEL_STR( LABEL_TYPE( DI( CD_LABEL, DECL ) ) ) & "__elab";
+  end	  DRAPEAU_ELABORATION;
+	-----------------------
+
+
+			--^^^^^^^^^^^^^^^^--
+  function		  SUFFIXE_PORTEUR		( T : TREE )	return STRING
+  is			-------------------
+	--| Lot 82 (conception_lot82.md) : un sous-type tableau ANONYME contraint, ecrit dans une definition
+	--| de type, est nomme par le frontal d'apres son PORTEUR (XD_SOURCE_NAME = le type id, noeud neuf
+	--| de la contrainte) : designe d'un type d'acces A -> "__desig" ; composant d'un type tableau T
+	--| -> "__comp".  Le patron _A__desig / _T__comp est elabore a la declaration du porteur.  Tout
+	--| autre noeud : "" (nom ordinaire).
+    SRC		: TREE;
+    S		: TREE;
+  begin
+    if  T.TY /= DN_CONSTRAINED_ARRAY								--| lot 83 : aussi le composant scalaire
+      and then  T.TY /= DN_INTEGER  and then  T.TY /= DN_FLOAT  and then  T.TY /= DN_FIXED		--| a intervalle ecrit (frontal, GET_SUBSTRUCT)
+      and then  T.TY /= DN_ENUMERATION									--| lot 84 : enumerations, designes scalaires
+    then
+      return  "";
+    end if;
+    SRC := D( XD_SOURCE_NAME, T );
+    if  SRC = TREE_VOID  or else  SRC.TY /= DN_TYPE_ID  or else  D( SM_TYPE_SPEC, SRC ) = T  then
+      return  "";
+    end if;
+    S := FULL_TYPE_VIEW( D( SM_TYPE_SPEC, SRC ) );
+    if  ( S.TY = DN_ACCESS  or else  S.TY = DN_CONSTRAINED_ACCESS )  and then  D( SM_DESIG_TYPE, S ) = T  then
+      return  "__desig";
+    end if;
+    if  S.TY = DN_CONSTRAINED_ARRAY  then
+      S := D( SM_BASE_TYPE, S );
+    end if;
+    if  S.TY = DN_ARRAY  and then  D( SM_COMP_TYPE, S ) = T  then
+      return  "__comp";
+    end if;
+    return  "";
+
+  end	SUFFIXE_PORTEUR;
+	---------------
 
 			--^^^^^^^^^^^^^^--
   function		  FULL_TYPE_VIEW		( T : TREE )	return TREE
@@ -1261,7 +1409,7 @@ end	SUBPROGRAM_ORIGIN;
     RGN_NAME	:constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, REGION ) ) );
 
   begin
-    if  RGN_NAME = "STANDARD"  or  RGN_NAME = "_STANDRD" then
+    if  EST_STANDARD_PREDEFINI( REGION )  then							--| lot 86 : pas un STANDARD utilisateur
       PUT( "STANDARD." );
 
     else
@@ -1451,7 +1599,7 @@ end	SUBPROGRAM_ORIGIN;
 
     function	EST_STANDARD	( R :TREE ) return BOOLEAN is
     begin
-      return  R.TY = DN_PACKAGE_ID  and then  PRINT_NAME( D( LX_SYMREP, R ) ) = "STANDARD";
+      return  EST_STANDARD_PREDEFINI( R );								--| lot 86
     end	EST_STANDARD;
 
   begin

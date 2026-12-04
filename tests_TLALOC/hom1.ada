@@ -15,24 +15,29 @@ BEGIN
                TYPE QT IS NEW T;
                X : QT := F;
                FUNCTION F RETURN QT;
-               Y : QT := F;
+               Y : QT;                                   -- LOT 85 : F (DE Q) N'EST PAS ENCORE
+                                                         -- ELABORE (LRM 3.9) : AFFECTE DANS LE CORPS
           PRIVATE
                TYPE QS IS NEW QT;
           END Q;
           USE Q;
-          W : QT := F;
           PACKAGE BODY Q IS
                FUNCTION F RETURN QT IS BEGIN RETURN QT (IDENT_INT (2)); END F;
                PACKAGE R IS
                     Z : QS := F;
                END R;
           BEGIN
+               Y := F;
                IF X /= 1 THEN FAILED ("X : DERIVE AVANT L'HOMOGRAPHE"); END IF;
                IF Y /= 2 THEN FAILED ("Y : HOMOGRAPHE DANS LA PARTIE VISIBLE"); END IF;
                IF R.Z /= 2 THEN FAILED ("Z : DERIVE DE L'HOMOGRAPHE"); END IF;
           END Q;
      BEGIN
-          IF W /= 2 THEN FAILED ("W : HOMOGRAPHE VU PAR USE"); END IF;
+          DECLARE
+               W : QT := F;                              -- APRES L'ELABORATION DU CORPS DE Q
+          BEGIN
+               IF W /= 2 THEN FAILED ("W : HOMOGRAPHE VU PAR USE"); END IF;
+          END;
      END;
      RESULT;
 END HOM1;

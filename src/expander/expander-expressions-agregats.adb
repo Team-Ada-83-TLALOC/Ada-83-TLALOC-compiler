@@ -73,6 +73,33 @@ is
   procedure CODE_AGGREGATE_CTX	( AGGREGATE, TYPE_SPEC :TREE; DST_SLICE_RANGE :TREE;
 				  CONTEXTE :CONTEXTE_AGREGAT );
 
+			------------------------
+  procedure		CONTROLER_CHOIX_DISCRETS	( AGG :TREE )
+  is			------------------------
+	-- Lot 87 (LRM 4.3.2, 3.3.2) : choix MARQUE range L .. R d'un agregat de
+	-- tableau -- compatibilite avec la marque controlee en tete (c36104a).
+	-- Liste SOURCE : la liste normalisee remplace un choix statique par
+	-- son intervalle (AGGRESO), la marque n'y est plus.
+    SEQ		: SEQ_TYPE	:= LIST( D( AS_GENERAL_ASSOC_S, AGG ) );
+    ASSOC	: TREE;
+    CHOICES	: SEQ_TYPE;
+    CH		: TREE;
+  begin
+    while  not IS_EMPTY( SEQ )  loop
+      POP( SEQ, ASSOC );
+      if  ASSOC.TY = DN_NAMED  then
+        CHOICES := LIST( D( AS_CHOICE_S, ASSOC ) );
+        while  not IS_EMPTY( CHOICES )  loop
+	POP( CHOICES, CH );
+	if  CH.TY = DN_CHOICE_RANGE  then
+	  DECLARATIONS.CONTROLER_DISCRET_IMMEDIAT( D( AS_DISCRETE_RANGE, CH ) );
+	end if;
+        end loop;
+      end if;
+    end loop;
+  end	CONTROLER_CHOIX_DISCRETS;
+	------------------------
+
 	-- Les deux plus grosses procedures des agregats, en sous-unites ; elles voient le
 	-- contexte ci-dessus.
   procedure CODE_ARRAY_AGGREGATE	( AGGREGATE, TYPE_SPEC :TREE; DST_SLICE_RANGE :TREE;
@@ -566,6 +593,71 @@ is
         if  CODI.DEBUG  then PUT_LINE( tab50 & "; Assign_record_aggregate type " & NODE_NAME'IMAGE( EFFECTIVE_TYPE.TY ) );
         end if;
 
+        if  CODI.CHECKS_ENABLED  then							--| lot 89 (LRM 5.2, 4.3.1) : valeur
+	declare										--| STATIQUE hors du sous-type de son
+	  SEQ	: SEQ_TYPE	:= NORM_SEQ;							--| composant -- CONSTRAINT_ERROR AVANT
+	  FINI	: BOOLEAN		:= FALSE;							--| toute ecriture : la cible reste
+											--| intacte (c52012a/b)
+	  function  PETIT ( E :TREE )  return BOOLEAN  is
+	    V	: TREE	:= CODI.VALEUR_OU_VIDE( E );
+	  begin
+	    return  V /= TREE_VOID  and then  V.PT = HI  and then  V.NOTY = DN_NUM_VAL;
+	  end  PETIT;
+
+	  procedure  PAIRE ( ID, EXP :TREE )  is
+	    T	: TREE	:= FULL_TYPE_VIEW( D( SM_OBJ_TYPE, ID ) );
+	    R	: TREE;
+	  begin
+	    if  FINI  or else  T = TREE_VOID  or else  T.TY not in CLASS_SCALAR  then  return;  end if;
+	    R := D( SM_RANGE, T );
+	    if  R = TREE_VOID  or else  R.TY /= DN_RANGE  then  return;  end if;
+	    if  PETIT( EXP )  and then  not ( PETIT( D( AS_EXP1, R ) )  and then  PETIT( D( AS_EXP2, R ) ) )
+	      and then  T /= FULL_TYPE_VIEW( D( SM_BASE_TYPE, T ) )
+	    then											-- valeur statique, bornes dynamiques
+	      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( DI( SM_VALUE, EXP ) ) );			-- (c52012b) : controle a part
+	      EXPRESSIONS.CODE_RANGE_CHECK( D( SM_OBJ_TYPE, ID ) );
+	      PUT_LINE( tab & "DROP" );
+	      return;
+	    end if;
+	    if  PETIT( EXP )  and then  PETIT( D( AS_EXP1, R ) )  and then  PETIT( D( AS_EXP2, R ) )
+	      and then  ( DI( SM_VALUE, EXP ) < DI( SM_VALUE, D( AS_EXP1, R ) )
+			or else  DI( SM_VALUE, EXP ) > DI( SM_VALUE, D( AS_EXP2, R ) ) )
+	    then
+	      PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
+	      FINI := TRUE;
+	    end if;
+	  end  PAIRE;
+
+	  procedure  LISTE ( DECLS :TREE )  is
+	    DS	: SEQ_TYPE;
+	    DC	: TREE;
+	    IDS	: SEQ_TYPE;
+	    ID	: TREE;
+	    EXP	: TREE;
+	  begin
+	    if  DECLS = TREE_VOID  or else  DECLS = TREE_NIL  then  return;  end if;
+	    DS := LIST( DECLS );
+	    while  not IS_EMPTY( DS )  and then  not FINI  loop
+	      POP( DS, DC );
+	      if  DC.TY /= DN_NULL_COMP_DECL  and then  DC.TY /= DN_PRAGMA  then
+	        IDS := LIST( D( AS_SOURCE_NAME_S, DC ) );
+	        while  not IS_EMPTY( IDS )  and then  not IS_EMPTY( SEQ )  loop
+		POP( IDS, ID );
+		POP( SEQ, EXP );
+		PAIRE( ID, EXP );
+	        end loop;
+	      end if;
+	    end loop;
+	  end  LISTE;
+
+	begin
+	  LISTE( D( SM_DISCRIMINANT_S, EFFECTIVE_TYPE ) );
+	  if  D( SM_COMP_LIST, EFFECTIVE_TYPE ) /= TREE_VOID  and then  D( SM_COMP_LIST, EFFECTIVE_TYPE ) /= TREE_NIL  then
+	    LISTE( D( AS_DECL_S, D( SM_COMP_LIST, EFFECTIVE_TYPE ) ) );
+	  end if;
+	end;
+        end if;
+
 			-- Pilier 3.7 : chemin canonique.  SM_NORMALIZED_COMP_S est la liste
 			-- PLATE des valeurs dans l'ordre [discriminants] ++ [comp_list racine]
 			-- ++ [variante active, recursivement] -- le front-end a deja normalise
@@ -711,8 +803,7 @@ is
 	        declare										-- code deux fois le meme arbre
 		NOM	:constant STRING	:= "STRDYN_" & NEW_LABEL;
 	        begin
-		CODE_STRING_LITERAL( COMP_EXP, NOM );
-		PUT_LINE( tab & "LCA" & tab & NOM & ".data_ptr" );
+		CODE_DOUBLET_LITTERAL( COMP_EXP, NOM );	--| lot 88
 		PUT_LINE( tab & "LA" );								-- @doublet -> @data
 	        end;
 	      else
@@ -1307,8 +1398,7 @@ SCAN_IDS:
         declare
 	NOM	:constant STRING	:= "STRDYN_" & NEW_LABEL;
         begin
-	CODE_STRING_LITERAL( VALEUR, NOM );
-	PUT_LINE( tab & "LCA" & tab & NOM & ".data_ptr" );
+	CODE_DOUBLET_LITTERAL( VALEUR, NOM );	--| lot 88
 	PUT_LINE( tab & "LA" );
         end;
       else

@@ -19,13 +19,13 @@ BEGIN
      DECLARE
           R : CONSTANT STRING := S5 & "FG";
      BEGIN
-          IF R'FIRST /= 1 OR R'LAST /= 7 OR R /= "ABCDEFG" THEN FAILED ("S5 & ""FG"""); END IF;
+          IF R'FIRST /= 3 OR R'LAST /= 9 OR R /= "ABCDEFG" THEN FAILED ("S5 & ""FG"""); END IF;
      END;
      IF C & S5 /= "ZABCDE" OR S5 & C /= "ABCDEZ" OR C & C /= "ZZ" THEN FAILED ("CARACTERES"); END IF;
      DECLARE
           V2 : CONSTANT STRING := VIDE & S5;
      BEGIN
-          IF VIDE & VIDE /= "" OR V2'LENGTH /= 5 OR V2'FIRST /= 1 OR S5 & VIDE /= "ABCDE" THEN FAILED ("CHAINES VIDES"); END IF;
+          IF VIDE & VIDE /= "" OR V2'LENGTH /= 5 OR V2'FIRST /= 3 OR S5 & VIDE /= "ABCDE" THEN FAILED ("CHAINES VIDES"); END IF;
      END;
      IF "A" & "B" & "C" & S5 /= "ABCABCDE" THEN FAILED ("CHAINE DE CONCATENATIONS"); END IF;
      IF F (IDENT_INT (5)) /= "12345" THEN FAILED ("RECURSION : " & F (5)); END IF;
@@ -33,7 +33,7 @@ BEGIN
           DECLARE
                B : CONSTANT STRING := S5 & INTEGER'IMAGE (I);
           BEGIN
-               IF B'LENGTH /= 5 + INTEGER'IMAGE (I)'LENGTH OR B (1 .. 5) /= "ABCDE" THEN FAILED ("BOUCLE"); END IF;
+               IF B'LENGTH /= 5 + INTEGER'IMAGE (I)'LENGTH OR B (3 .. 7) /= "ABCDE" THEN FAILED ("BOUCLE"); END IF;
           END;
      END LOOP;
      CIO.GET ("BLEU", X, L);

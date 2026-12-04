@@ -1190,6 +1190,7 @@ VAR	ANON_151_12__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 	BRA ret_lbl
 L60:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8

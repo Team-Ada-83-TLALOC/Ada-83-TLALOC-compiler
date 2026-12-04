@@ -10,7 +10,6 @@ PROCEDURE AGGOTH1 IS
      N : INTEGER := 0;
      FUNCTION F RETURN INTEGER;
      X : A23 := A23'(3 => 5, OTHERS => 0);
-     Y : A15 := A15'(4 => 4, 2 => 2, OTHERS => F);
      Z : A15 := A15'(5 => 50, 1 => 10, 2 .. 4 => 7);
      W : A15 := A15'(2 | 4 => 1, OTHERS => 0);
      V : A15 := A15'(2 .. 3 => 6, OTHERS => 0);
@@ -27,8 +26,12 @@ PROCEDURE AGGOTH1 IS
 BEGIN
      TEST ("AGGOTH1", "AGREGATS : CHOIX NOMMES AVEC OTHERS, PLACES A LEUR INDICE (LRM 4.3.2)");
      IF X /= (0, 5) THEN FAILED ("X"); END IF;
-     IF Y /= (9, 2, 9, 4, 9) THEN FAILED ("Y"); END IF;
-     IF N /= 3 THEN FAILED ("OTHERS EVALUE" & INTEGER'IMAGE (N) & " FOIS AU LIEU DE 3"); END IF;
+     DECLARE
+          Y : A15 := A15'(4 => 4, 2 => 2, OTHERS => F);  -- LOT 85 : APRES L'ELABORATION DU CORPS
+     BEGIN                                               -- DE F (LRM 3.9)
+          IF Y /= (9, 2, 9, 4, 9) THEN FAILED ("Y"); END IF;
+          IF N /= 3 THEN FAILED ("OTHERS EVALUE" & INTEGER'IMAGE (N) & " FOIS AU LIEU DE 3"); END IF;
+     END;
      IF Z /= (10, 7, 7, 7, 50) THEN FAILED ("Z : SANS OTHERS"); END IF;
      IF W /= (0, 1, 0, 1, 0) THEN FAILED ("W : CHOIX MULTIPLE"); END IF;
      IF V /= (0, 6, 6, 0, 0) THEN FAILED ("V : INTERVALLE"); END IF;

@@ -48,6 +48,7 @@ L4:
 	ADD
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -88,6 +89,7 @@ L11:
 	LI	7
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -122,6 +124,7 @@ L17:
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET. ,S_FPA_L8
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1162,6 +1165,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET.SIZE_OF_L208__elab
 
 if defined SIZE_OF_L208_
 PRO	SIZE_OF_L208
@@ -1171,6 +1176,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET.SIZE_OF_L208__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 VAR M__u, Q
@@ -9129,12 +9136,15 @@ STR ANON_743_12_L534_G, "mnemonique hors tranche TC-04 : "
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET.ENCODE_L209__elab
 
 if defined ENCODE_L209_
 PRO	ENCODE_L209
@@ -9143,6 +9153,8 @@ PRMS
 	PRM E_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET.ENCODE_L209__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 VAR M__u, Q
@@ -20253,11 +20265,15 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET.PROLOGUE_L210__elab
 
 if defined PROLOGUE_L210_
 PRO	PROLOGUE_L210
  hexa_show 'PROLOGUE_L210 ', $
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.X86_64_TARGET.PROLOGUE_L210__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab T0 ', $
 VAR T0_disp, D
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp

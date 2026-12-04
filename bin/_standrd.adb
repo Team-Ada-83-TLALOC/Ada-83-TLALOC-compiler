@@ -50,6 +50,7 @@ is				--------
   function		CONCAT_STRING	( L, R :STRING )			return STRING;
   function		ENUM_VALUE	( IMAGES :STRING; S :STRING )		return LONG_INTEGER;
   function		ENUM_WIDTH	( IMAGES :STRING; LO, HI :INTEGER )	return INTEGER;
+  function		INTEGER_WIDTH	( LO, HI :LONG_INTEGER )		return INTEGER;	-- lot 87
 
 			-----
   function		WIDTH	( BIT_SIZE :INTEGER )	return INTEGER
@@ -184,15 +185,52 @@ is				--------
   -- d'INTEGER_IMAGE.  Appelee par le code genere : CODE_VALUE empile
   -- le lieu resultat (qword), puis @doublet de la chaine (l'argument,
   -- deja empile par l'appelant de la forme appel).
-  -- LRM 3.5.5, SOUS-ENSEMBLE : blancs de tete/queue, signe optionnel,
-  -- chiffres decimaux, soulignes admis (position non verifiee) ;
-  -- base et exposant NON instruits ; chaine illicite ->
-  -- CONSTRAINT_ERROR ; depassement 64 bits non controle (les valeurs
-  -- du bootstrap viennent de PRINT_NUM).
+  -- LRM 3.5.5 (lot 87) : blancs de tete/queue, un signe optionnel, puis
+  -- la syntaxe d'un litteral entier (LRM 2.4) : numeral, litteral base
+  -- 2..16 delimite par # ou : (2.10), exposant E/e sans signe moins,
+  -- soulignes entre deux chiffres seulement.  Chaine illicite ou
+  -- depassement de LONG_INTEGER -> CONSTRAINT_ERROR.  Le resultat est
+  -- du type de base : pas de controle du sous-type (c35503c/e).
     I		: INTEGER		:= S'FIRST;
-    N		: LONG_INTEGER	:= 0;
+    N		: LONG_INTEGER	:= 0;				-- accumule en NEGATIF
+    B		: LONG_INTEGER	:= 10;
+    E		: LONG_INTEGER	:= 0;
     NEGATIVE	: BOOLEAN		:= FALSE;
-    SOME_DIGIT	: BOOLEAN		:= FALSE;
+    DELIM		: CHARACTER;
+
+    function	CHIFFRE	( C :CHARACTER )	return LONG_INTEGER
+    is		-------
+    begin
+      if     C >= '0'  and then  C <= '9'  then  return  CHARACTER'POS( C ) - CHARACTER'POS( '0' );
+      elsif  C >= 'A'  and then  C <= 'F'  then  return  CHARACTER'POS( C ) - CHARACTER'POS( 'A' ) + 10;
+      elsif  C >= 'a'  and then  C <= 'f'  then  return  CHARACTER'POS( C ) - CHARACTER'POS( 'a' ) + 10;
+      end if;
+      return  -1;
+    end	CHIFFRE;
+
+    procedure	LIRE	( BASE :LONG_INTEGER; R :out LONG_INTEGER )	-- chiffre {[_] chiffre}
+    is		----									-- valeur en NEGATIF
+      V		: LONG_INTEGER	:= 0;
+      DV		: LONG_INTEGER;
+    begin
+      loop
+        if  I > S'LAST  then  raise CONSTRAINT_ERROR;  end if;
+        DV := CHIFFRE( S(I) );
+        if  DV < 0  or else  DV >= BASE  then  raise CONSTRAINT_ERROR;  end if;
+        if  V < ( LONG_INTEGER'FIRST + DV ) / BASE  then  raise CONSTRAINT_ERROR;  end if;
+        V := V * BASE - DV;
+        I := I + 1;
+        exit when  I > S'LAST;
+        if  S(I) = '_'  then
+	I := I + 1;									-- un chiffre doit suivre
+        else
+	DV := CHIFFRE( S(I) );
+	exit when  DV < 0  or else  DV >= BASE;
+        end if;
+      end loop;
+      R := V;
+    end	LIRE;
+
   begin
     while  I <= S'LAST  and then  S(I) = ' '  loop				-- blancs de tete
       I := I + 1;
@@ -203,28 +241,40 @@ is				--------
       I := I + 1;
     end if;
 
-    -- Accumulation en NEGATIF pour couvrir LONG_INTEGER'FIRST
-    -- (le motif d'INTEGER_IMAGE).
-    while  I <= S'LAST
-    and then  (    ( S(I) >= '0'  and then  S(I) <= '9' )
-	   or else  ( S(I) = '_'  and then  SOME_DIGIT ) )  loop
-      if  S(I) /= '_'  then
-        N := N * 10 - LONG_INTEGER( CHARACTER'POS( S(I) ) - CHARACTER'POS('0') );
-        SOME_DIGIT := TRUE;
-      end if;
+    LIRE( 10, N );
+    if  I <= S'LAST  and then  ( S(I) = '#'  or else  S(I) = ':' )  then	-- litteral base
+      if  N < -16  or else  N > -2  then  raise CONSTRAINT_ERROR;  end if;
+      B := -N;
+      DELIM := S(I);
       I := I + 1;
-    end loop;
+      LIRE( B, N );
+      if  I > S'LAST  or else  S(I) /= DELIM  then  raise CONSTRAINT_ERROR;  end if;
+      I := I + 1;
+    end if;
+
+    if  I <= S'LAST  and then  ( S(I) = 'E'  or else  S(I) = 'e' )  then	-- exposant
+      I := I + 1;
+      if  I <= S'LAST  and then  S(I) = '+'  then  I := I + 1;  end if;
+      LIRE( 10, E );
+      if  N /= 0  then
+        while  E < 0  loop								-- E en NEGATIF
+	if  N < LONG_INTEGER'FIRST / B  then  raise CONSTRAINT_ERROR;  end if;
+	N := N * B;
+	E := E + 1;
+        end loop;
+      end if;
+    end if;
 
     while  I <= S'LAST  and then  S(I) = ' '  loop				-- blancs de queue
       I := I + 1;
     end loop;
 
-    if  not SOME_DIGIT  or else  I <= S'LAST  then				-- rien lu, ou reliquat illicite
-      raise CONSTRAINT_ERROR;
-    end if;
+    if  I <= S'LAST  then  raise CONSTRAINT_ERROR;  end if;			-- reliquat illicite
 
     if  NEGATIVE  then
       return  N;
+    elsif  N = LONG_INTEGER'FIRST  then
+      raise CONSTRAINT_ERROR;
     else
       return  -N;
     end if;
@@ -263,14 +313,31 @@ is				--------
   -- genere appelle cette fonction pour tout "&" dont les composants font un
   -- octet (CONCATENATION_OPERATOR) : convention fonction-tableau, descripteur
   -- resultat, puis R, puis L.  Meme resultat que le developpement en ligne :
-  -- bornes 1 .. L'LENGTH + R'LENGTH, octets de L puis de R.  Ecrite SANS "&"
-  -- (elle s'appellerait elle-meme).  Etiquette fixee par la declaration en
-  -- tete de corps (CONCAT_STRING_L8, lot 30).
-    RES		: STRING( 1 .. L'LENGTH + R'LENGTH );
+  -- octets de L puis de R.  Ecrite SANS "&" (elle s'appellerait elle-meme).
+  -- Etiquette fixee par la declaration en tete de corps (CONCAT_STRING_L8,
+  -- lot 30).  Lot 88 (LRM 4.5.3) : L nul -> R ; sinon bornes L'FIRST ..
+  -- (c42007e, c45342a).  Une borne L'FIRST < 1 (indice d'un autre type) garde
+  -- 1 .. N : un STRING ne la porte pas.
   begin
-    RES( 1 .. L'LENGTH ) := L;
-    RES( L'LENGTH + 1 .. RES'LAST ) := R;
-    return  RES;
+    if  L'LENGTH = 0  then
+      return  R;
+    end if;
+    if  L'FIRST < 1  then
+      declare
+        RES	: STRING( 1 .. L'LENGTH + R'LENGTH );
+      begin
+        RES( 1 .. L'LENGTH ) := L;
+        RES( L'LENGTH + 1 .. RES'LAST ) := R;
+        return  RES;
+      end;
+    end if;
+    declare
+      RES	: STRING( L'FIRST .. L'LAST + R'LENGTH );
+    begin
+      RES( L'FIRST .. L'LAST ) := L;
+      RES( L'LAST + 1 .. RES'LAST ) := R;
+      return  RES;
+    end;
   end	CONCAT_STRING;
 	-------------
 
@@ -356,6 +423,30 @@ is				--------
     return  W;
   end	ENUM_WIDTH;
 	----------
+
+
+			-------------
+  function		INTEGER_WIDTH	( LO, HI :LONG_INTEGER )	return INTEGER
+  is			-------------
+  -- Lot 87 : 'WIDTH d'un sous-type ENTIER a bornes dynamiques (LRM 3.5.5) :
+  -- plus longue image (signe ou blanc compris) des valeurs LO .. HI, atteinte
+  -- a l'une des bornes ; 0 si l'intervalle est nul (c35503b).  Les bornes
+  -- statiques sont pliees par l'expanseur.  Appel : lieu resultat, puis HI,
+  -- LO (ordre inverse, comme ENUM_WIDTH).
+    W1		: INTEGER;
+    W2		: INTEGER;
+  begin
+    if  LO > HI  then
+      return  0;
+    end if;
+    W1 := INTEGER_IMAGE( LO )'LENGTH;
+    W2 := INTEGER_IMAGE( HI )'LENGTH;
+    if  W1 > W2  then
+      return  W1;
+    end if;
+    return  W2;
+  end	INTEGER_WIDTH;
+	-------------
 
 
 	--------

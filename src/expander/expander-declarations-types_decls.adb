@@ -58,6 +58,14 @@ is
       begin
         DI( CD_LEVEL,    TYPE_SPEC, INTEGER( CODI.CUR_LEVEL ) );
         DB( CD_COMPILED, TYPE_SPEC, TRUE );
+        if  SUFFIXE_PORTEUR( DES ) = "__desig"
+          and then  D( AS_TYPE_DEF, TYPE_DECL ).TY = DN_ACCESS_DEF					--| lot 87 : avec la contrainte SOURCE
+        then											--| (compatibilite des intervalles, c36104a)
+          DECLARATIONS.ELABORER_PATRON( TYPE_INFO_STR( DES ), DES,
+			D( AS_CONSTRAINT, D( AS_SUBTYPE_INDICATION, D( AS_TYPE_DEF, TYPE_DECL ) ) ) );
+        elsif  SUFFIXE_PORTEUR( DES ) = "__desig"  then						--| lot 82 : ACCESS T (c), designe tableau
+          DECLARATIONS.ELABORER_PATRON( TYPE_INFO_STR( DES ), DES );				--| ANONYME : _A__desig, elabore avec le
+        end if;											--| type (LRM 3.8)
         PUT_LINE( TYPE_STR & " = '" & TYPE_STR & "'" );
         PUT_LINE( "namespace " & TYPE_STR );
         PUT_LINE( "VAR use__info, Q" );								-- patron d'acces (comme
@@ -67,7 +75,11 @@ is
         PUT_LINE( tab & "LI"  & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
         PUT_LINE( tab & "SD"  & tab & IMAGE( CODI.CUR_LEVEL ) & ", SIZ__" );
         PUT_LINE( "VAR DESIG__u, Q" );
-        PUT_LINE( tab & "LI" & tab & "0" );								-- designe anonyme : pas de patron
+        if  SUFFIXE_PORTEUR( DES ) = "__desig"  then							--| lot 82 : son patron
+          PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & TYPE_INFO_STR( DES ) & ".use__info" );
+        else
+          PUT_LINE( tab & "LI" & tab & "0" );								-- designe anonyme : pas de patron
+        end if;
         PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", DESIG__u" );
         if  DES.TY = DN_CONSTRAINED_RECORD
 	and then  not ( D( XD_SOURCE_NAME, DES ).TY = DN_SUBTYPE_ID
@@ -82,6 +94,8 @@ is
 	  DECLARATIONS.CODE_OBJET_DYNAMIQUE( DES, LIST( D( SM_NORMALIZED_DSCRMT_S, DES ) ),
 					     SUR_LE_TAS => FALSE );
 	  PUT_LINE( tab & "DROP" );
+	elsif  DES.TY = DN_CONSTRAINED_ACCESS  then						--| lot 88 : ACCESS ACC (E), designe acces
+	  DECLARATIONS.CONTROLER_COMPATIBILITE( DES, ANONYME_SEUL => TRUE );			--| contraint (c37211e)
 	else											--| lot 49 : designe record STATIQUE
 	  DECLARATIONS.CONTROLER_COMPATIBILITE( DES, ACCES => TYPE_SPEC, ANONYME_SEUL => TRUE );
 	end if;
@@ -98,7 +112,9 @@ is
       begin
         if  not (FULL_TYPE_SPEC.TY = DN_VOID)
 	and then  not ( (FULL_TYPE_SPEC.TY = DN_PRIVATE)  or  (FULL_TYPE_SPEC.TY = DN_L_PRIVATE ))
-	and then  not DB( CD_COMPILED, FULL_TYPE_SPEC )  then
+	and then  ( ( D( CD_COMPILED, FULL_TYPE_SPEC ).PT = P						--| lot 82 : CD_COMPILED jamais pose
+		    and then  D( CD_COMPILED, FULL_TYPE_SPEC ).TY = DN_VIRGIN )				--| (vue complete : sous-type d'acces
+		  or else  not DB( CD_COMPILED, FULL_TYPE_SPEC ) )  then				--| contraint, c38002a) : pas compile
 	DI( CD_LEVEL, FULL_TYPE_SPEC, CODI.CUR_LEVEL );
         end if;
       end			ANTICIPATE_PRIVATE_LEVEL;
@@ -602,6 +618,11 @@ is
     if  MARQUER  then										--| FALSE : sous-type sans contrainte, noeud
       DI( CD_LEVEL,	  TYPE_SPEC, INTEGER( CODI.CUR_LEVEL ) );				--| PARTAGE avec le type de base
       DB( CD_COMPILED,  TYPE_SPEC, TRUE );
+      DECLARATIONS.CONTROLER_COMPATIBILITE( D( SM_COMP_TYPE, TYPE_SPEC ), ANONYME_SEUL => TRUE );	--| lot 87 : composant record contraint
+    end if;											--| (LRM 3.6, 3.7.2 ; c37211a)
+    if  SUFFIXE_PORTEUR( D( SM_COMP_TYPE, TYPE_SPEC ) ) = "__comp"  then				--| lot 82 : sous-type composant ANONYME
+      DECLARATIONS.ELABORER_PATRON( TYPE_INFO_STR( D( SM_COMP_TYPE, TYPE_SPEC ) ),		--| (ARRAY (...) OF STRING (F .. 5)) :
+				D( SM_COMP_TYPE, TYPE_SPEC ) );					--| _T__comp, elabore avec le type
     end if;
 
     if  CODI.DEBUG  then NEW_LINE; PUT_LINE( tab50 & "; " & TYPE_ID_STR & " UNCONSTRAINED ARRAY SUBTYPE INFO" ); end if;
@@ -974,6 +995,7 @@ is
       IDX_TYPE		: TREE;
       SRC_RANGE		: TREE		:= TREE_VOID;
       DIM_NBR_STR		:constant STRING	:= IMAGE( DIM_NBR+1 );
+      MA_DIM		:constant NATURAL	:= DIM_NBR + 1;					--| lot 87 : DIM_NBR avance dans la recursion
 
     begin
       POP( IDX_TYPE_LIST, IDX_TYPE );
@@ -993,9 +1015,10 @@ is
 	PUT_LINE( "VAR _FST_" & DIM_NBR_STR & ", D" );
 	PUT_LINE( "VAR _LST_" & DIM_NBR_STR & ", D" );
 
-	if  ELEMENT_SIZ > 0  and then  not CODI.EST_RECORD_DYNAMIQUE( COMP_TYPE )  then		--| lot 49 : composant record STATIQUE
-	  DECLARATIONS.CONTROLER_COMPATIBILITE( COMP_TYPE, ANONYME_SEUL => TRUE );			--| contraint (LRM 3.6.1, 3.7.2)
-	end if;
+	DECLARATIONS.CONTROLER_COMPATIBILITE( COMP_TYPE, ANONYME_SEUL => TRUE );			--| lot 49 : composant record contraint
+												--| (LRM 3.6.1, 3.7.2) ; lot 87 : aussi
+												--| dynamique ou de taille inconnue
+												--| (valeurs seules)
 
 	if  CODI.EST_RECORD_DYNAMIQUE( COMP_TYPE )  then
 		-- Lot 27 : composant record DYNAMIQUE (option B).  Pas = taille d'un
@@ -1036,6 +1059,14 @@ is
 	      PUT_LINE( REC_STR & ".size*8" );							-- TAILLE SYMBOLIQUE (bits)
 	    end;
 	  end;
+
+	elsif  ELEMENT_SIZ = 0  and then  COMP_TYPE.TY = DN_CONSTRAINED_ARRAY
+	  and then  not ( D( CD_LEVEL, COMP_TYPE ).PT = P  and then  D( CD_LEVEL, COMP_TYPE ).TY = DN_VIRGIN )
+	then											--| lot 82 : composant tableau contraint a
+	  IS_STATIC := FALSE;									--| bornes DYNAMIQUES (STRING (F .. 5)) : la
+	  PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, COMP_TYPE ) ) & ", " );			--| taille de son patron (bits), et non 0
+	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, COMP_TYPE ) );
+	  PUT_LINE( TYPE_INFO_STR( COMP_TYPE ) & ".SIZ__" );
 
 	else
 	  PUT_LINE(	tab & "LI" & tab & ELEMENT_SIZ_STR );						-- TAILLE D'UN ELEMENT DU TABLEAU
@@ -1078,6 +1109,39 @@ is
 
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( SRC_RANGE, IS_LAST => TRUE );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", _LST_" & DIM_NBR_STR );
+        declare											--| lot 87 (LRM 3.6.1) : bornes d'une
+	BASE_IDX	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( BASE_TYPE ) ) );		--| contrainte d'indice non nulle dans le
+	IDX_B	: TREE		:= TREE_VOID;							--| sous-type d'indice de la base, puis
+	S_OK	: BOOLEAN;									--| dans la marque ecrite (c36104a/b) ;
+	I_OK	: BOOLEAN;									--| intervalles statiques : decide ici
+	S_LO, S_HI	: INTEGER;
+	I_LO, I_HI	: INTEGER;
+        begin
+	for  K in 1 .. MA_DIM  loop
+	  exit when  IS_EMPTY( BASE_IDX );
+	  POP( BASE_IDX, IDX_B );
+	end loop;
+	if  IDX_B /= TREE_VOID  and then  IDX_B.TY = DN_INDEX
+	  and then  DI( CD_IMPL_SIZE, FULL_TYPE_VIEW( D( SM_BASE_TYPE,					--| bornes rangees en D : indice de
+			FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX_B ) ) ) ) ) <= 32			--| plus de 32 bits non controle (c36303a)
+	then
+	  IDX_B := FULL_TYPE_VIEW( D( SM_TYPE_SPEC, IDX_B ) );
+	  STATIC_RANGE_BOUNDS( SRC_RANGE, S_OK, S_LO, S_HI );
+	  STATIC_RANGE_BOUNDS( D( SM_RANGE, IDX_B ), I_OK, I_LO, I_HI );
+	  if  S_OK  and then  I_OK  then
+	    if  S_LO <= S_HI  and then  ( S_LO < I_LO  or else  S_HI > I_HI )  then
+	      PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
+	    end if;
+	  else
+	    CODE_COMPATIBILITE_BORNES( IDX_B, IDX_B, "LD",
+			LVL_STR & ", _FST_" & DIM_NBR_STR, LVL_STR & ", _LST_" & DIM_NBR_STR );
+	  end if;
+	else
+	  IDX_B := TREE_VOID;
+	end if;
+	DECLARATIONS.CONTROLER_INTERVALLE_DISCRET( SRC_RANGE, "LD",
+			LVL_STR & ", _FST_" & DIM_NBR_STR, LVL_STR & ", _LST_" & DIM_NBR_STR, SAUF => IDX_B );
+        end;
 
       elsif  IDX_TYPE.TY = DN_INTEGER  then
         declare
@@ -1258,13 +1322,26 @@ is
     TYPE_SPEC		: TREE			:= D( SM_TYPE_SPEC, TYPE_NAME );
 
   begin
+    declare
+      COMPOSANT	: TREE	:= D( SM_COMP_TYPE, D( SM_BASE_TYPE, TYPE_SPEC ) );
+    begin
+      if  SUFFIXE_PORTEUR( COMPOSANT ) = "__comp"  then						--| lot 82 : sous-type composant ANONYME
+        DECLARATIONS.ELABORER_PATRON( TYPE_INFO_STR( COMPOSANT ), COMPOSANT );			--| _T__comp, avant le patron de T qui
+      end if;											--| en lit la taille (_COMP_SIZ)
+    end;
     if  CODI.DEBUG  then NEW_LINE; PUT_LINE( tab50 & "; array decl constrained array type info" ); end if;
 
     PUT_LINE( TYPE_NAME_STR & " = '" & TYPE_NAME_STR & "'" );
     PUT_LINE( "namespace " & TYPE_NAME_STR );
 
-    if  TYPE_DECL.TY = DN_CONSTRAINED_ARRAY_DEF  then
-      PROCESS_CONSTRAINED_ARRAY_TYPE_SPEC( TYPE_SPEC, D( AS_CONSTRAINT, TYPE_DECL ) );
+    if  D( AS_TYPE_DEF, TYPE_DECL ).TY = DN_CONSTRAINED_ARRAY_DEF  then					--| lot 87 : la DEFINITION (TYPE_DECL.TY
+      PROCESS_CONSTRAINED_ARRAY_TYPE_SPEC( TYPE_SPEC, D( AS_CONSTRAINT, D( AS_TYPE_DEF, TYPE_DECL ) ) );	--| n'etait jamais ..._DEF) : intervalles
+    elsif  D( AS_TYPE_DEF, TYPE_DECL ).TY = DN_DERIVED_DEF						--| sources, controles (c36104a) ; type
+      and then  D( AS_CONSTRAINT, D( AS_SUBTYPE_INDICATION, D( AS_TYPE_DEF, TYPE_DECL ) ) ) /= TREE_VOID	--| derive contraint : NEW T (L .. R)
+      and then  D( AS_CONSTRAINT, D( AS_SUBTYPE_INDICATION, D( AS_TYPE_DEF, TYPE_DECL ) ) ).TY = DN_INDEX_CONSTRAINT
+    then
+      PROCESS_CONSTRAINED_ARRAY_TYPE_SPEC( TYPE_SPEC,
+			D( AS_CONSTRAINT, D( AS_SUBTYPE_INDICATION, D( AS_TYPE_DEF, TYPE_DECL ) ) ) );
     else
       PROCESS_CONSTRAINED_ARRAY_TYPE_SPEC( TYPE_SPEC );
     end if;
@@ -2346,6 +2423,12 @@ is
 	      then
 		DECLARATIONS.CONTROLER_COMPATIBILITE( D( SM_OBJ_TYPE, ID ), COMP_ID => ID, OWNER => TYPE_SPEC,
 						      ANONYME_SEUL => TRUE );
+	      elsif  ID.TY = DN_COMPONENT_ID						--| lot 88 : composant ACC (E), acces
+		and then  D( SM_OBJ_TYPE, ID ).TY = DN_CONSTRAINED_ACCESS			--| contraint anonyme a contrainte fixe
+		and then  CODI.FULL_TYPE_VIEW( D( SM_DESIG_TYPE, D( SM_OBJ_TYPE, ID ) ) ).TY = DN_CONSTRAINED_RECORD
+		and then  FIXE( CODI.FULL_TYPE_VIEW( D( SM_DESIG_TYPE, D( SM_OBJ_TYPE, ID ) ) ) )	--| (LRM 3.7.2, c37211e)
+	      then
+		DECLARATIONS.CONTROLER_COMPATIBILITE( D( SM_OBJ_TYPE, ID ), ANONYME_SEUL => TRUE );
 	      end if;
 	    end loop;
 	  end if;
@@ -2592,6 +2675,10 @@ begin
     DI( CD_LEVEL,	   TYPE_SPEC, INTEGER( CODI.CUR_LEVEL ) );
     DB( CD_COMPILED,   TYPE_SPEC, TRUE );
 
+    if  SUFFIXE_PORTEUR( RAW_DESIG_TYPE ) = "__desig"  then						--| lot 84 : ACCESS INTEGER RANGE L .. R :
+      DECLARATIONS.ELABORER_PATRON( TYPE_INFO_STR( RAW_DESIG_TYPE ), RAW_DESIG_TYPE );		--| designe scalaire porte (_A__desig),
+    end if;												--| elabore avant l'espace du type
+
   --  Le type access lui-même est complet immédiatement :
   --  sa représentation est toujours un pointeur machine.
   --  En revanche, le type désigné peut encore être une vue privée
@@ -2684,6 +2771,10 @@ begin
 	  PUT_LINE( DESIG_STR & ".SIZ__" );								-- SIZ__ en patron
 	end if;
 
+        elsif  SUFFIXE_PORTEUR( DESIG_TYPE )'LENGTH > 0  then						--| lot 84
+	PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );
+	REGIONS_PATH( DESIG_NAME );
+	PUT_LINE( TYPE_INFO_STR( DESIG_TYPE ) & ".use__info" );
         else
 	PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );
 	REGIONS_PATH( DESIG_NAME );
@@ -2710,12 +2801,23 @@ begin
 			-----------------------------
   procedure		CODE_COMPATIBILITE_INTERVALLE	( TYPE_SPEC, MARQUE :TREE;  NOM :STRING )
   is			-----------------------------
+    LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+  begin
+    CODE_COMPATIBILITE_BORNES( TYPE_SPEC, MARQUE, "",						--| "" : OPER_LOAD_STR( TYPE_SPEC ), pris
+			 LVL_STR & ", " & NOM & ".FST", LVL_STR & ", " & NOM & ".LST" );
+  end	CODE_COMPATIBILITE_INTERVALLE;
+	-----------------------------
+
+
+			-------------------------
+  procedure		CODE_COMPATIBILITE_BORNES	( TYPE_SPEC, MARQUE :TREE;  CHARGE, FST_ADR, LST_ADR :STRING )
+  is			-------------------------
 	-- Lot 66 (LRM 3.3.2, 3.5) : une contrainte d'intervalle NON NULLE est compatible
 	-- avec le sous-type MARQUE de l'indication si ses deux bornes appartiennent a
 	-- l'intervalle de MARQUE ; sinon CONSTRAINT_ERROR a l'elaboration.  Les bornes
-	-- de la contrainte viennent d'etre rangees dans le patron NOM, au niveau courant.
-	-- MARQUE egale a sa base (INTEGER, FLOAT, formel generique) : pas de controle.
-    LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	-- de la contrainte viennent d'etre rangees (lot 87 : en FST_ADR, LST_ADR,
+	-- lues par CHARGE).  MARQUE egale a sa base (INTEGER, FLOAT, formel
+	-- generique) : pas de controle.
     FLOTTANT	:constant BOOLEAN	:= TYPE_SPEC.TY = DN_FLOAT;
     MARQUE_NOM	: TREE;
     MARQUE_LVL	: INTEGER;
@@ -2736,17 +2838,43 @@ begin
     then
       return;
     end if;
+    if  MARQUE.TY = DN_ENUMERATION  then							--| lot 87 : formel discret (<>) -- sans
+      declare											--| litteraux, pas de charge connue
+        B	: TREE	:= D( SM_BASE_TYPE, MARQUE );						--| (cc3408c)
+      begin
+        if  B = TREE_VOID  or else  B = TREE_NIL  then
+	B := MARQUE;
+        end if;
+        if  B.TY /= DN_ENUMERATION
+	or else  D( SM_LITERAL_S, B ) = TREE_VOID  or else  D( SM_LITERAL_S, B ) = TREE_NIL
+	or else  IS_EMPTY( LIST( D( SM_LITERAL_S, B ) ) )
+        then
+	return;
+        end if;
+      end;
+    end if;
     MARQUE_LVL := DI( CD_LEVEL, MARQUE );
 
     declare
       NULLE	:constant STRING	:= LABEL_STR( NEW_LABEL );					--| etiquette prise seulement si le controle est
-      CHARGE	:constant STRING	:= OPER_LOAD_STR( TYPE_SPEC );					--| emis (numerotation des etiquettes stable)
+      CHARGE_M	:constant STRING	:= OPER_LOAD_STR( MARQUE );					--| emis (numerotation des etiquettes stable)
+
+		-----------
+      function	CHARGE_B	return STRING								--| lot 87 : "" -- charge du type de la
+      is		-----------								--| contrainte, apres les filtres (un
+      begin											--| formel generique n'en a pas)
+        if  CHARGE = ""  then
+	return  OPER_LOAD_STR( TYPE_SPEC );
+        end if;
+        return  CHARGE;
+      end	CHARGE_B;
+	-----------
 
 		-----------
       procedure	BORNE_MARQUE	( CHAMP :STRING )
       is		-----------
       begin
-        PUT( tab & CHARGE & tab & IMAGE( MARQUE_LVL ) & ", " );
+        PUT( tab & CHARGE_M & tab & IMAGE( MARQUE_LVL ) & ", " );
         if  MARQUE_LVL /= INTEGER( CODI.CUR_LEVEL )
 	or else  D( XD_REGION, MARQUE_NOM ).TY = DN_PACKAGE_ID
         then
@@ -2757,23 +2885,23 @@ begin
 	-----------
 
     begin
-      PUT_LINE( tab & CHARGE & tab & LVL_STR & ", " & NOM & ".FST" );
-      PUT_LINE( tab & CHARGE & tab & LVL_STR & ", " & NOM & ".LST" );
+      PUT_LINE( tab & CHARGE_B & tab & FST_ADR );
+      PUT_LINE( tab & CHARGE_B & tab & LST_ADR );
       if  FLOTTANT  then  PUT_LINE( tab & "FCGT" );  else  PUT_LINE( tab & "CGT" );  end if;
       PUT_LINE( tab & "BT" & tab & NULLE );								--| intervalle nul : toujours compatible
-      PUT_LINE( tab & CHARGE & tab & LVL_STR & ", " & NOM & ".FST" );
+      PUT_LINE( tab & CHARGE_B & tab & FST_ADR );
       BORNE_MARQUE( "FST" );
       if  FLOTTANT  then  PUT_LINE( tab & "FCLT" );  else  PUT_LINE( tab & "CLT" );  end if;
       PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-      PUT_LINE( tab & CHARGE & tab & LVL_STR & ", " & NOM & ".LST" );
+      PUT_LINE( tab & CHARGE_B & tab & LST_ADR );
       BORNE_MARQUE( "LST" );
       if  FLOTTANT  then  PUT_LINE( tab & "FCGT" );  else  PUT_LINE( tab & "CGT" );  end if;
       PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
       PUT_LINE( NULLE & ':' );
     end;
 
-  end	CODE_COMPATIBILITE_INTERVALLE;
-	-----------------------------
+  end	CODE_COMPATIBILITE_BORNES;
+	-------------------------
 
 
 				--^^^^^^^^^^^^^^^^^--

@@ -714,7 +714,8 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    PUT_LINE( tab & "BLKMOV" );
 	  else
 	    EXPRESSIONS.CODE_EXP( COMP );
-	    PUT_LINE( tab & "SI" & EXP_TYPE_CHAR( COMP ) & "  " & LVL_STR & ", " & PTR_NAME( DEPTH ) & ", 0" );
+	    EXPRESSIONS.CODE_RANGE_CHECK( COMP_TYPE );							--| lot 89 (LRM 4.3.2) : composant dans
+	    PUT_LINE( tab & "SI" & EXP_TYPE_CHAR( COMP ) & "  " & LVL_STR & ", " & PTR_NAME( DEPTH ) & ", 0" );	--| son sous-type (c52012a)
 	  end if;
 	end;
         end if;
@@ -1178,7 +1179,8 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
         end if;
       end loop;
 
-      if  DEPTH > 1  and then  CODI.CHECKS_ENABLED  and then  LONGUEURS_SURES  then		--| lot 36 (LRM 4.3.2, 5.2.1) :
+      if  CODI.CHECKS_ENABLED  and then  LONGUEURS_SURES  then					--| lot 36 (LRM 4.3.2, 5.2.1) :
+												--| lot 84 : premier niveau aussi
         PUT_LINE( tab & "LD  " & LVL_STR & ", " & EMIS_NAME( DEPTH ) );			--| autant de composants que la
         PUT_LINE( tab & "LD  " & LVL_STR & ", " & LEN_NAME( DEPTH ) );				--| dimension
         PUT_LINE( tab & "CNE" );
@@ -1266,6 +1268,62 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	---------------------
 
   begin
+    CONTROLER_CHOIX_DISCRETS( AGGREGATE );							--| lot 87 : choix MARQUE range L .. R
+    if  CODI.CHECKS_ENABLED  then								--| lot 89 (LRM 5.2, 4.3.2) : composant
+      declare											--| STATIQUE hors du sous-type composant :
+        CT	: TREE		:= FULL_TYPE_VIEW( D( SM_COMP_TYPE,				--| CONSTRAINT_ERROR avant toute ecriture
+				FULL_TYPE_VIEW( D( SM_BASE_TYPE, FULL_TYPE_VIEW( TYPE_SPEC ) ) ) ) );	--| (c52012a/b)
+        R	: TREE;
+        SEQ	: SEQ_TYPE;
+        A	: TREE;
+        E	: TREE;
+
+        function  PETIT ( X :TREE )  return BOOLEAN  is
+	V	: TREE;
+        begin
+	if  X = TREE_VOID  or else  X = TREE_NIL  or else  X.TY = DN_AGGREGATE  or else  X.TY = DN_STRING_LITERAL  then
+	  return  FALSE;
+	end if;
+	V := CODI.VALEUR_OU_VIDE( X );
+	return  V /= TREE_VOID  and then  V.PT = HI  and then  V.NOTY = DN_NUM_VAL;
+        end  PETIT;
+
+      begin
+        if  CT /= TREE_VOID  and then  CT.TY in CLASS_SCALAR  then
+	R := D( SM_RANGE, CT );
+	if  R /= TREE_VOID  and then  R.TY = DN_RANGE
+	  and then  not ( PETIT( D( AS_EXP1, R ) )  and then  PETIT( D( AS_EXP2, R ) ) )
+	  and then  CT /= FULL_TYPE_VIEW( D( SM_BASE_TYPE, CT ) )
+	then											-- bornes dynamiques : valeurs
+	  SEQ := LIST( D( AS_GENERAL_ASSOC_S, AGGREGATE ) );					-- statiques controlees a part
+	  while  not IS_EMPTY( SEQ )  loop
+	    POP( SEQ, A );
+	    if  A.TY = DN_NAMED  then  E := D( AS_EXP, A );  else  E := A;  end if;
+	    if  PETIT( E )  then
+	      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( DI( SM_VALUE, E ) ) );
+	      EXPRESSIONS.CODE_RANGE_CHECK( D( SM_COMP_TYPE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, FULL_TYPE_VIEW( TYPE_SPEC ) ) ) ) );
+	      PUT_LINE( tab & "DROP" );
+	    end if;
+	  end loop;
+	elsif  R /= TREE_VOID  and then  R.TY = DN_RANGE
+	  and then  PETIT( D( AS_EXP1, R ) )  and then  PETIT( D( AS_EXP2, R ) )
+	then
+	  SEQ := LIST( D( AS_GENERAL_ASSOC_S, AGGREGATE ) );
+	  while  not IS_EMPTY( SEQ )  loop
+	    POP( SEQ, A );
+	    if  A.TY = DN_NAMED  then  E := D( AS_EXP, A );  else  E := A;  end if;
+	    if  PETIT( E )
+	      and then  ( DI( SM_VALUE, E ) < DI( SM_VALUE, D( AS_EXP1, R ) )
+			or else  DI( SM_VALUE, E ) > DI( SM_VALUE, D( AS_EXP2, R ) ) )
+	    then
+	      PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
+	      exit;
+	    end if;
+	  end loop;
+	end if;
+        end if;
+      end;
+    end if;
     if  DECLARATIONS.EST_TABLEAU_DYNAMIQUE( TYPE_SPEC )  then				--| lot 28 : composants records dynamiques
       if  DST_SLICE_RANGE /= TREE_VOID  or else  TYPE_SPEC.TY /= DN_CONSTRAINED_ARRAY
         or else  NB_DIMENSIONS_DE( TYPE_SPEC ) /= 1

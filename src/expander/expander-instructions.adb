@@ -397,6 +397,8 @@ separate ( EXPANDER )
 
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( ITERATION_RANGE, IS_LAST => TRUE );
         PUT_LINE( tab & "S" & TYPE_CHAR & ' ' & LVL_STR & ',' & tab & "LMT_" & ITERATION_ID_VARSTR );
+        DECLARATIONS.CONTROLER_INTERVALLE_DISCRET( ITERATION_RANGE, OPER_LOAD_STR( ITERATION_TYPE ),	--| lot 87 : for I in MARQUE range L .. R
+			LVL_STR & ", " & ITERATION_ID_VARSTR, LVL_STR & ", LMT_" & ITERATION_ID_VARSTR );	--| (LRM 3.3.2, c36104a)
 
 --			VERIFIER POUR NULL RANGE
 
@@ -823,6 +825,17 @@ separate ( EXPANDER )
 	ACT_PRM := D( AS_EXP, ACT_PRM );							--| representation) : passer V PAR REFERENCE ;
         end if;											--| contraintes : avant / au retour (6.4.1)
 
+        if  FRM_PRM_ID.TY /= DN_IN_ID								--| lot 89 : out / in out, S (V) entre
+	and then  ACT_PRM.TY = DN_CONVERSION							--| sous-types d'une meme base entiere ou
+	and then  D( AS_EXP, ACT_PRM ).TY = DN_USED_OBJECT_ID					--| enumeree : V par copie (COPIE_PAR_VALEUR),
+	and then  D( SM_EXP_TYPE, D( AS_EXP, ACT_PRM ) ) /= TREE_VOID				--| sans controle avant l'appel en mode out,
+	and then  CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ) ) )	--| sous-type de V au retour (c64105a)
+		= CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, D( AS_EXP, ACT_PRM ) ) ) ) )
+	and then  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY in CLASS_SCALAR
+        then
+	ACT_PRM := D( AS_EXP, ACT_PRM );
+        end if;
+
         if  CODI.EST_SELECTION_DYNAMIQUE( ACT_PRM )  then						--| option B : doublet {donnees, descripteur}
 	EXPRESSIONS.CODE_DOUBLET_DYNAMIQUE( ACT_PRM, "SELARG_" & NEW_LABEL );			--| (par reference, tout mode)
 
@@ -934,7 +947,8 @@ separate ( EXPANDER )
 	begin
 	  if  DEFN.TY = DN_CONSTANT_ID  then
 
-	    EXP_TYPE := CODI.VUE_COMPLETE( EXP_TYPE );							-- n 81 ter : vue privee -> vue complete
+	    EXP_TYPE := CODI.FULL_TYPE_VIEW( EXP_TYPE );							--| lot 83 : FULL_TYPE_VIEW suit aussi SM_DERIVED
+												--| (PRIV IS NEW SP, SP prive : c74302b)							-- n 81 ter : vue privee -> vue complete
 											-- (TREE_VOID et autres constantes differees
 											-- en actuel), reflexe maison avant dispatch.
 
@@ -1037,6 +1051,9 @@ separate ( EXPANDER )
 			--| differee au lieu d'un signal au site.
 	    CODI.TROU( "INVERSE_RECURSE_ON_PARAMETERS actuel DN_COMPONENT_ID (LI sans operande)", DEFN );
 
+	  elsif  DEFN.TY = DN_DISCRIMINANT_ID  and then  FRM_PRM_ID.TY = DN_IN_ID  then			--| lot 83 : F (D) dans la valeur par defaut
+	    EXPRESSIONS.CODE_EXP( ACT_PRM );								--| d'un composant (c32117a) : lu dans l'objet
+												--| record courant (option B, CODE_USED_OBJECT_ID)
 	  elsif  DEFN.TY = DN_NUMBER_ID  then								-- Appel avec un nombre nomme
 	    EXPRESSIONS.CODE_EXP( D( SM_INIT_EXP, DEFN ) );						--| plie A L'USAGE — idiome expressions:450
 												--| (CODE_USED_OBJECT_ID) ; mode in seul,
@@ -1050,13 +1067,63 @@ separate ( EXPANDER )
 	    CODI.TROU( "INVERSE_RECURSE_ON_PARAMETERS DEFN non fait", DEFN );
 	  end if;
 	end;
+	if  ACT_PRM.TY = DN_USED_OBJECT_ID								--| lot 89 (LRM 6.4.1) : objet tableau
+	  and then  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY = DN_CONSTRAINED_ARRAY	--| actuel d'un formel CONTRAINT :
+	  and then  D( SM_EXP_TYPE, ACT_PRM ) /= TREE_VOID
+	  and then  ( CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, ACT_PRM ) ).TY = DN_CONSTRAINED_ARRAY
+		    or else  CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, ACT_PRM ) ).TY = DN_ARRAY )
+	then
+	  if  CODI.CHECKS_ENABLED  then							--| tout mode : l'actuel appartient au
+	    declare										--| sous-type du formel -- bornes EGALES,
+												--| avant l'appel (LRM 6.4.1, 3.6.1 ;
+												--| c64104c, cc1311b)
+	      FT	: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) );
+	      IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, FT ) );
+	      IDX	: TREE;
+	      NDIM	: NATURAL		:= 0;
+	      K	: NATURAL		:= 0;
+	      PB	:constant STRING	:= "__PBI" & NEW_LABEL;
+	      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+
+	      function  OFS ( K :INTEGER;  IS_LAST :BOOLEAN )  return INTEGER  is		-- disposition de l'info (comme
+		O	: INTEGER;								-- CODE_COPIE_TABLEAU)
+	      begin
+		if  K = NDIM  then  O := 8;  else  O := 20 + 12 * ( NDIM - 1 - K );  end if;
+		if  IS_LAST  then  O := O + 4;  end if;
+		return  O;
+	      end  OFS;
+
+	    begin
+	      while  not IS_EMPTY( IDX_S )  loop
+		POP( IDX_S, IDX );
+		NDIM := NDIM + 1;
+	      end loop;
+	      PUT_LINE( "VAR " & PB & ", Q" );
+	      PUT_LINE( tab & "DUP" );
+	      PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	      PUT_LINE( tab & "SA" & tab & LVL & ", " & PB );
+	      IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, FT ) );
+	      while  not IS_EMPTY( IDX_S )  loop
+		POP( IDX_S, IDX );
+		K := K + 1;
+		for  B in BOOLEAN  loop
+		  PUT_LINE( tab & "LA" & tab & LVL & ", " & PB );
+		  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( OFS( K, IS_LAST => B ) ) );
+		  EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => B );
+		  PUT_LINE( tab & "CNE" );
+		  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+		end loop;
+	      end loop;
+	    end;
+	  end if;
+	end if;
 
         elsif  ACT_PRM.TY = DN_STRING_LITERAL  then
 	declare
 	  NOM_ANONYME	:constant STRING	:= "STR_" & NEW_LABEL;
 	begin
-	  EXPRESSIONS.CODE_STRING_LITERAL( ACT_PRM, NOM_ANONYME );
-	  PUT_LINE( tab & "LCA" & tab & NOM_ANONYME & ".data_ptr" );					-- LOAD CONSTANT ADDRESS
+	  EXPRESSIONS.CODE_DOUBLET_LITTERAL( ACT_PRM, NOM_ANONYME,					--| lot 88 : formel NON contraint -- bornes
+				 TYPE_CTX => D( SM_OBJ_TYPE, FRM_PRM_ID ) );			--| S'FIRST .. (LRM 4.2, c42007a)
 	  if  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY = DN_CONSTRAINED_ARRAY  then		--| lot 52 (LRM 6.4.1) : formel de
 	    EXPRESSIONS.CONTROLE_CONVERSION_TABLEAU( ACT_PRM, D( SM_OBJ_TYPE, FRM_PRM_ID ),		--| sous-type contraint -- valeur
 						     D( SM_OBJ_TYPE, FRM_PRM_ID ),			--| convertie : longueur, bornes du
@@ -1073,7 +1140,10 @@ separate ( EXPANDER )
 	declare												--| point 2 : agregat qualifie ?
 	  QUALIFIE	:constant BOOLEAN	:= ACT_PRM.TY = DN_QUALIFIED;
 	begin
-	if  ACT_PRM.TY = DN_QUALIFIED  then ACT_PRM := D( AS_EXP, ACT_PRM); end if;
+	if  ACT_PRM.TY = DN_QUALIFIED  then
+	  EXPRESSIONS.CONTROLE_QUALIFICATION_AGREGAT( ACT_PRM );					--| lot 89 (LRM 4.7)
+	  ACT_PRM := D( AS_EXP, ACT_PRM);
+	end if;
 	declare
 	  ANONYMOUS_STR	:constant STRING	:= ANONYMOUS_NAME_AT( ACT_PRM );
 	  TYPE_SPEC	: TREE		:= D( SM_EXP_TYPE, ACT_PRM );
@@ -1395,7 +1465,9 @@ separate ( EXPANDER )
 		& "  VUE COMPLETE = " & NODE_NAME'IMAGE( FULL_TYPE.TY ));
 	end if;
 
-	if  FULL_TYPE.TY = DN_UNIVERSAL_INTEGER  or  FULL_TYPE.TY = DN_UNIVERSAL_REAL  then
+	if  FULL_TYPE.TY = DN_UNIVERSAL_INTEGER  or  FULL_TYPE.TY = DN_UNIVERSAL_REAL
+	  or  FULL_TYPE.TY = DN_ANY_INTEGER  or  FULL_TYPE.TY = DN_ANY_REAL				--| lot 83 : operateur predefini d'une vue
+	then													--| complete, type laisse indetermine (c83031a)
 	  FULL_TYPE := CODI.FULL_TYPE_VIEW( RETURN_SUBTYPE );						-- LRM 83 : conversion implicite
 	end if;
 
@@ -1433,8 +1505,7 @@ separate ( EXPANDER )
 	      declare
 	        STR_NAME	:constant STRING	:= "RET_STR_" & NEW_LABEL;
 	      begin
-	        EXPRESSIONS.CODE_STRING_LITERAL( EXP, STR_NAME );
-	        PUT_LINE( tab & "LCA" & tab & STR_NAME & ".data_ptr" );
+	        EXPRESSIONS.CODE_DOUBLET_LITTERAL( EXP, STR_NAME, TYPE_CTX => RETURN_SUBTYPE );	--| lot 88 : bornes du type resultat
 	      end;
 
 	    elsif  EXP.TY = DN_SLICE  then
@@ -2294,7 +2365,7 @@ separate ( EXPANDER )
 	    PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
 	    PUT_LINE( tab & "DIV" );									-- LEN en octets
 	    if  SRC_EXP.TY = DN_STRING_LITERAL  then
-	      EXPRESSIONS.CODE_STRING_LITERAL( SRC_EXP, IDL.ANONYMOUS_NAME_AT( SRC_EXP ) );
+	      EXPRESSIONS.CODE_STRING_LITERAL( SRC_EXP, IDL.ANONYMOUS_NAME_AT( SRC_EXP ), DST_TYPE );	--| lot 88
 	      PUT_LINE( tab & "LCA" & tab & IDL.ANONYMOUS_NAME_AT( SRC_EXP ) & ".data_ptr" );
 	      PUT_LINE( tab & "LA" );									-- @SRC = data_ptr
 	    elsif  SRC_EXP.TY = DN_SLICE  then
@@ -2481,7 +2552,7 @@ separate ( EXPANDER )
 	      LIT_LEN	:constant INTEGER	:= PRINT_NAME( D( LX_SYMREP, SRC_EXP ) )'LENGTH - 2;
 	    begin
 	      PUT_LINE( tab & "LI" & tab & IMAGE( LIT_LEN ) );					-- LEN = longueur du litteral (octets)
-	      EXPRESSIONS.CODE_STRING_LITERAL( SRC_EXP, IDL.ANONYMOUS_NAME_AT( SRC_EXP ) );
+	      EXPRESSIONS.CODE_STRING_LITERAL( SRC_EXP, IDL.ANONYMOUS_NAME_AT( SRC_EXP ), INDEXED_TYPE );	--| lot 88
 	      PUT_LINE( tab & "LCA" & tab & IDL.ANONYMOUS_NAME_AT( SRC_EXP ) & ".data_ptr" );
 	      PUT_LINE( tab & "LA" );							-- @SRC = data_ptr
 	      PUT_LINE( tab & "BLKMOV" );
@@ -2581,7 +2652,46 @@ separate ( EXPANDER )
 
 	elsif  NAME_TYPE.TY = DN_ARRAY  or  NAME_TYPE.TY = DN_CONSTRAINED_ARRAY  then				-- OBJET ASSIGNE TABLEAU
 
-	  if  SRC_EXP.TY = DN_AGGREGATE  then
+	  if  SRC_EXP.TY = DN_AGGREGATE  and then  REFERENCE_OBJET( SRC_EXP, DEFN )  then		--| lot 88 (LRM 5.2) : l'agregat lit la
+	    declare											--| destination -- construit dans un
+	      TMP	:constant STRING	:= "__TAT" & NEW_LABEL;						--| temporaire de la co-pile, puis copie
+	      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );					--| (c52102a/b/c/d)
+
+	      procedure  LONGUEUR  is								-- octets de la destination
+	      begin
+	        if  DEFN.TY in CLASS_PARAM_NAME  then
+		PUT_LINE( tab & "LVA" & tab & IMAGE( DI( CD_LEVEL, DEFN ) )
+			  & ", -" & PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );
+		PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
+		PUT_LINE( tab & "LD" & tab & ", 0" );
+	        else
+		PUT( tab & "LID" & tab & IMAGE( DI( CD_LEVEL, DEFN ) ) & ", " );
+		CODI.REGIONS_PATH( DEFN );
+		PUT_LINE( PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "__u, 0" );
+	        end if;
+	        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+	        PUT_LINE( tab & "DIV" );
+	      end  LONGUEUR;
+
+	    begin
+	      PUT_LINE( "VAR " & TMP & ", Q" );
+	      LONGUEUR;
+	      PUT_LINE( tab & "CO_VAR" );
+	      PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP );
+	      PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
+	      EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, NAME_TYPE );
+	      if  DEFN.TY in CLASS_PARAM_NAME  then
+	        CODI.LOAD_MEM( DEFN );
+	        PUT_LINE( tab & "LA" );
+	      else
+	        CODE_OBJECT( DEFN );
+	      end if;
+	      LONGUEUR;
+	      PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
+	      PUT_LINE( tab & "BLKMOV" );
+	    end;
+
+	  elsif  SRC_EXP.TY = DN_AGGREGATE  then
 	    if  DEFN.TY in CLASS_PARAM_NAME  then							--| formel tableau : @donnees lues dans le
 	      CODI.LOAD_MEM( DEFN );									--| doublet, comme la voie BLKMOV ci-dessous
 	      PUT_LINE( tab & "LA" );									--| (CODE_OBJECT emettait LVA niv, ARR :
@@ -2599,6 +2709,9 @@ separate ( EXPANDER )
 		       and then  D( AS_EXP, SRC_EXP ).TY = DN_AGGREGATE )			--| multidimensionnel non fiables, c52103s) :
 	  then										--| copie non controlee, comme avant le lot 30
 			-- Convention BLKMOV : pile = @DST, LEN, @SRC.
+	    if  SRC_EXP.TY = DN_QUALIFIED  then
+	      EXPRESSIONS.CONTROLE_QUALIFICATION_AGREGAT( SRC_EXP );					--| lot 89 (LRM 4.7, c47007a)
+	    end if;
 	    CODI.LOAD_MEM( DEFN );									-- @doublet destination (variable ou parametre)
 	    PUT_LINE( tab & "LA" );									-- @DST = data_ptr (offset 0 du doublet)
 
@@ -2625,7 +2738,7 @@ separate ( EXPANDER )
 	    PUT_LINE( tab & "DIV" );									-- LEN en octets
 
 	    if  SRC_EXP.TY = DN_STRING_LITERAL  then
-	      EXPRESSIONS.CODE_STRING_LITERAL( SRC_EXP, IDL.ANONYMOUS_NAME_AT( SRC_EXP ) );
+	      EXPRESSIONS.CODE_STRING_LITERAL( SRC_EXP, IDL.ANONYMOUS_NAME_AT( SRC_EXP ), NAME_TYPE );	--| lot 88
 	      PUT_LINE( tab & "LCA" & tab & IDL.ANONYMOUS_NAME_AT( SRC_EXP ) & ".data_ptr" );			-- @SRC (idiome concat, l. 2550)
 	      PUT_LINE( tab & "LA" );									-- @SRC = data_ptr  <<< LIGNE AJOUTEE
 
@@ -2773,7 +2886,10 @@ separate ( EXPANDER )
 	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );
 	  PUT_LINE( tab & "LA" & tab & "-1, 8" );
 	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DIC );
-	  EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, D( SM_EXP_TYPE, DST_NAME ), DD, DIC );
+	  EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, D( SM_EXP_TYPE, DST_NAME ), DD, DIC,
+			RECOUVREMENT => D( AS_NAME, DST_NAME ).TY = DN_USED_OBJECT_ID			--| lot 88 : tranches d'un meme objet
+					and then  REFERENCE_OBJET( SRC_EXP,
+						D( SM_DEFN, D( AS_NAME, DST_NAME ) ) ) );
 	end;
         end if;
 

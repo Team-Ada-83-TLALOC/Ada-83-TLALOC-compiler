@@ -443,7 +443,25 @@ package body INSTANT is
     case FORMAL_ID.TY is
       when DN_IN_ID =>
         SUBTYPE_NODE := D (SM_OBJ_TYPE, FORMAL_ID);
-        SUBSTITUTE (SUBTYPE_NODE, NODE_HASH, H);
+        declare
+          MARQUE : TREE := D (XD_SOURCE_NAME, SUBTYPE_NODE);						--| LOT 84 : C : T, T PRIVE OU ACCES FORMEL : LE
+        begin											--| SOUS-TYPE DE C EST LE SOUS-TYPE ACTUEL
+          if (SUBTYPE_NODE.TY = DN_PRIVATE or else SUBTYPE_NODE.TY = DN_L_PRIVATE			--| (LRM 12.3.2), CONTRAINTES COMPRISES, PAS
+              or else SUBTYPE_NODE.TY = DN_ACCESS)						--| (ACCES FORMEL AUSSI : cc3128a)
+            and then (MARQUE.TY = DN_TYPE_ID or else MARQUE.TY = DN_PRIVATE_TYPE_ID			--| SA BASE (c74409b).  L'ID FORMEL A DEJA
+                      or else MARQUE.TY = DN_L_PRIVATE_TYPE_ID)					--| POUR IMAGE "SUBTYPE T IS ACTUEL" (LES
+            and then D (SM_TYPE_SPEC, MARQUE) = SUBTYPE_NODE					--| FORMELS SONT TRAITES DANS L'ORDRE)
+          then
+            SUBSTITUTE (MARQUE, NODE_HASH, H);
+          end if;
+          if MARQUE.TY = DN_SUBTYPE_ID and then MARQUE /= D (XD_SOURCE_NAME, SUBTYPE_NODE)
+            and then D (SM_TYPE_SPEC, MARQUE) /= TREE_VOID
+          then
+            SUBTYPE_NODE := D (SM_TYPE_SPEC, MARQUE);
+          else
+            SUBSTITUTE (SUBTYPE_NODE, NODE_HASH, H);
+          end if;
+        end;
         NEW_ID := MAKE_CONSTANT_ID (SM_OBJ_TYPE => SUBTYPE_NODE, SM_INIT_EXP => ACTUAL_EXP);
         D (SM_FIRST, NEW_ID, NEW_ID);
         NEW_DECL := MAKE_CONSTANT_DECL (LX_SRCPOS => SRCPOS, AS_SOURCE_NAME_S => MAKE_SOURCE_NAME_S (LX_SRCPOS => SRCPOS, LIST => SINGLETON (NEW_ID)), AS_TYPE_DEF => TREE_VOID, AS_EXP => ACTUAL_EXP);

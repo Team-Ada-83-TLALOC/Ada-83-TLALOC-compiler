@@ -23,7 +23,7 @@ VAR I_disp, D
 	CGT
 	BT	STANDARD.ce_raise_
 	LA  1,	-NAME_ofs
-	CALL	STANDARD.CLI. ,FIND_ENTRY_L33
+	CALL	STANDARD.CLI. ,FIND_ENTRY_L41
 	DUP
 	LD	0, STANDARD._NATURAL.FST
 	CLT
@@ -59,12 +59,15 @@ L4:
 	BT	STANDARD.ce_raise_
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CLI.COMMAND_ACCESS.TOOL_NAME_L13__elab
 
 if defined TOOL_NAME_L13_
 PRO	TOOL_NAME_L13
@@ -73,6 +76,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CLI.COMMAND_ACCESS.TOOL_NAME_L13__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 VAR	ANON_32_12_disp, Q
@@ -87,7 +92,7 @@ end namespace
 	SA  1, ANON_32_12__u
 	LVA 1, ANON_32_12_disp
 	LVA 0,	STANDARD.CLI.TOOL_disp
-	CALL	STANDARD.CLI. ,DEFINITION_TEXT_L23
+	CALL	STANDARD.CLI. ,DEFINITION_TEXT_L27
 VAR	RET_INFO_L8, Q
 	DUP
 	LA  ,  0
@@ -102,12 +107,15 @@ VAR	RET_INFO_L8, Q
 	LA   1, RET_INFO_L8
 	BLKMOV
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINK 1
 	RTD
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CLI.COMMAND_ACCESS.GET_VERB_L14__elab
 
 if defined GET_VERB_L14_
 PRO	GET_VERB_L14
@@ -116,6 +124,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CLI.COMMAND_ACCESS.GET_VERB_L14__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -177,7 +187,7 @@ end namespace
 	LA 0, STANDARD.CLI._SPAN.use__info
 	SA	1, SELARG_L15__u
 	LVA 1, SELARG_L15_disp
-	CALL	STANDARD.CLI. ,DEFINITION_TEXT_L23
+	CALL	STANDARD.CLI. ,DEFINITION_TEXT_L27
 VAR	RET_INFO_L16, Q
 	DUP
 	LA  ,  0
@@ -192,12 +202,15 @@ VAR	RET_INFO_L16, Q
 	LA   1, RET_INFO_L16
 	BLKMOV
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINK 1
 	RTD
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CLI.COMMAND_ACCESS.IS_PRESENT_L15__elab
 
 if defined IS_PRESENT_L15_
 PRO	IS_PRESENT_L15
@@ -207,6 +220,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CLI.COMMAND_ACCESS.IS_PRESENT_L15__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA	 0, STANDARD.CLI.ENTRIES_disp
@@ -233,12 +248,15 @@ begin:
 	CEQ
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CLI.COMMAND_ACCESS.STATUS_OF_L16__elab
 
 if defined STATUS_OF_L16_
 PRO	STATUS_OF_L16
@@ -248,6 +266,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CLI.COMMAND_ACCESS.STATUS_OF_L16__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA	 0, STANDARD.CLI.ENTRIES_disp
@@ -272,12 +292,15 @@ begin:
 	ULB	, STANDARD.CLI._ENTRY_RECORD.STATUS
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CLI.COMMAND_ACCESS.VALUE_COUNT_L17__elab
 
 if defined VALUE_COUNT_L17_
 PRO	VALUE_COUNT_L17
@@ -287,6 +310,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CLI.COMMAND_ACCESS.VALUE_COUNT_L17__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA	 0, STANDARD.CLI.ENTRIES_disp
@@ -319,12 +344,15 @@ begin:
 	BT	STANDARD.ce_raise_
 	SQ  1,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 1
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	0, STANDARD.CLI.COMMAND_ACCESS.GET_VALUE_L18__elab
 
 if defined GET_VALUE_L18_
 PRO	GET_VALUE_L18
@@ -335,6 +363,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+	LD	0, STANDARD.CLI.COMMAND_ACCESS.GET_VALUE_L18__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LI	0
@@ -488,7 +518,7 @@ end namespace
 	LA 0, STANDARD.CLI._SPAN.use__info
 	SA	1, SELARG_L33__u
 	LVA 1, SELARG_L33_disp
-	CALL	STANDARD.CLI. ,COMMAND_TEXT_L28
+	CALL	STANDARD.CLI. ,COMMAND_TEXT_L34
 VAR	RET_INFO_L34, Q
 	DUP
 	LA  ,  0
@@ -521,6 +551,7 @@ L27:
 	LCA	STANDARD.CLI.COMMAND_ACCESS.NO_VALUE__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINK 1
 	RTD	prm_siz-8

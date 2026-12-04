@@ -130,6 +130,7 @@ L9:
 	MODI
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -280,6 +281,7 @@ L27:
 	MUL
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -871,6 +873,7 @@ L99:
 	LI	4
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -974,6 +977,7 @@ L109:
 	ADD
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1382,6 +1386,7 @@ L163:
 	ADD
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1714,6 +1719,7 @@ L194:
 	LQ 2,	N_disp
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -1916,6 +1922,8 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.SIZE_OF_L213__elab
 
 if defined SIZE_OF_L213_
 PRO	SIZE_OF_L213
@@ -1925,6 +1933,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.SIZE_OF_L213__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 VAR M__u, Q
@@ -9289,12 +9299,15 @@ STR ANON_769_14_L603_G, "hors tranche arm64 (C4) : "
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 L221:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.ENCODE_L214__elab
 
 if defined ENCODE_L214_
 PRO	ENCODE_L214
@@ -9303,6 +9316,8 @@ PRMS
 	PRM E_ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.ENCODE_L214__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 VAR M__u, Q
@@ -18874,11 +18889,15 @@ ret_lbl:
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.PROLOGUE_L215__elab
 
 if defined PROLOGUE_L215_
 PRO	PROLOGUE_L215
  hexa_show 'PROLOGUE_L215 ', $
 ELB 2
+	LD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.PROLOGUE_L215__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab T0 ', $
 VAR T0_disp, D
 	LD 1,	STANDARD.TARGET_CODE_L1.EMITS.TOP_disp

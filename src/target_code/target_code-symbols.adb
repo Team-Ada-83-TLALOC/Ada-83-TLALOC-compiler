@@ -399,8 +399,8 @@ is				-------
   --| premier composant par REMONTEE DES PARENTS (piege n 105), suivants par
   --| descente stricte de namespaces
 			-----------
-  function		TRY_RESOLVE	( DOTTED :STRING )		return SYM_ID
-  is			-----------
+  function		TRY_RESOLVE_DEPUIS	( DOTTED :STRING; RACINE :BOOLEAN )	return SYM_ID
+  is			------------------
 
     FIRST		: INTEGER		:= DOTTED'FIRST;
     DOT		: INTEGER;
@@ -415,7 +415,14 @@ is				-------
         return  NO_SYM;										--| composant vide : nom mal forme
       end if;
 
-      if S = NO_SYM  then										--| premier composant : remontee
+      if S = NO_SYM  and then  RACINE
+      then												--| lot 86 : essai depuis la racine
+        S := FIND( ROOT_SCOPE, DOTTED( FIRST .. DOT - 1 ) );
+        if  S = NO_SYM  then
+	return NO_SYM;
+        end if;
+
+      elsif S = NO_SYM  then										--| premier composant : remontee
         declare
 	  LEVEL	: SCOPE_ID := CURRENT;
         begin
@@ -444,6 +451,25 @@ is				-------
     end loop;
     return  S;
 
+  end	TRY_RESOLVE_DEPUIS;
+	------------------
+
+
+			-----------
+  function		TRY_RESOLVE	( DOTTED :STRING )		return SYM_ID
+  is			-----------
+	--| Lot 86 : "STANDARD.x..." (chemin complet de REGIONS_PATH) se cherche d'abord depuis la
+	--| racine : un paquetage utilisateur nomme STANDARD le masquerait a la remontee (c86003a).
+	--| A defaut, remontee ordinaire (nom relatif "STANDARD.X_disp" d'un tel paquetage).
+    S	: SYM_ID	:= NO_SYM;
+  begin
+    if  DOTTED'LENGTH > 9  and then  DOTTED( DOTTED'FIRST .. DOTTED'FIRST + 8 ) = "STANDARD."  then
+      S := TRY_RESOLVE_DEPUIS( DOTTED, RACINE => TRUE );
+    end if;
+    if  S = NO_SYM  then
+      S := TRY_RESOLVE_DEPUIS( DOTTED, RACINE => FALSE );
+    end if;
+    return  S;
   end	TRY_RESOLVE;
 	-----------
 

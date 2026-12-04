@@ -11,6 +11,9 @@ separate ( EXPANDER )
 is
 
   THE_COMPILATION_UNIT	: TREE;
+  DECL_A_VERIFIER		: TREE		:= TREE_VOID;					--| lot 85 : declaration dont le corps propre teste le
+											--| drapeau d'elaboration (pose par CODE_SUBPROGRAM_BODY,
+											--| lu et efface en tete de CODE_BLOCK_BODY)
 
   package CODI	renames EXPANDER.UTILS;
   use CODI;
@@ -307,7 +310,7 @@ is
 		--| Lot 69 : seulement pour une unite de bibliotheque, pas pour un generique d'un paquetage.
     NOM		: constant STRING	:= PRINT_NAME( D( LX_SYMREP, GENERIC_ID ) );
   begin
-    if  PRINT_NAME( D( LX_SYMREP, D( XD_REGION, GENERIC_ID ) ) ) = "STANDARD"  then
+    if  EST_STANDARD_PREDEFINI( D( XD_REGION, GENERIC_ID ) )  then					--| lot 86
       PUT_LINE( NOM & " = '" & NOM & "'" );
     end if;
 
@@ -337,6 +340,23 @@ is
       CODI.NOTER_CORPS_GENERIQUE( DECL_ID );								--| lot 65 : point d'elaboration du corps (LRM 3.9)
       DEFINIR_UNITE_SANS_CODE( DECL_ID );								--| lot 70 : un corps generique n'est jamais
       return;											--| code, seules ses instances (copies)
+    end if;
+
+    if  DECL_ID /= SOURCE_NAME  and then  ENCLOSING_BODY /= TREE_VOID					--| hors corps propre d'une sous-unite
+      and then  DRAPEAU_ELABORATION( DECL_ID )'LENGTH > 0						--| (la souche a pose le drapeau)
+    then												--| lot 85 (LRM 3.9) : le corps est elabore
+      declare											--| ici : drapeau de la declaration a 1
+        NIV	:constant INTEGER	:= INTEGER( CODI.CUR_LEVEL );				--| niveau de la region : celui de la
+											--| declaration (meme region ou corps de
+											--| paquetage au meme niveau)
+      begin
+        PUT_LINE( tab & "LI" & tab & "1" );
+        PUT( tab & "SD" & tab & IMAGE( NIV ) & ", " );
+        if  NIV /= INTEGER( CODI.CUR_LEVEL )  or else  D( XD_REGION, DECL_ID ).TY = DN_PACKAGE_ID  then
+	REGIONS_PATH( DECL_ID );
+        end if;
+        PUT_LINE( DRAPEAU_ELABORATION( DECL_ID ) );
+      end;
     end if;
 
     INC_LEVEL;
@@ -387,6 +407,12 @@ is
 
       DECLARATIONS.CODE_HEADER( D( SM_SPEC, SOURCE_NAME ) );
 
+      if  CODI.CHECKS_ENABLED
+        and then  DECL_ID /= SOURCE_NAME  and then  SAVE_ENCLOSING /= TREE_VOID			--| lot 85 : test d'entree, meme regle
+        and then  DRAPEAU_ELABORATION( DECL_ID )'LENGTH > 0						--| que la pose du drapeau
+      then
+        DECL_A_VERIFIER := DECL_ID;
+      end if;
       ENCLOSING_BODY := SUBPROGRAM_BODY;
 
       CODE_BLOCK_BODY( SUB_BODY );
@@ -436,7 +462,7 @@ is
     PACK_NAME	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, PACK_ID ) );
     PACK_DEF	: TREE		:= D( SM_FIRST, PACK_ID );
     PACK_BODY	: TREE		:= D( AS_BODY, PACKAGE_BODY );
-    CAS_NORMAL	: BOOLEAN		:= PACK_NAME /= "STANDARD" and PACK_NAME /= "_STANDRD";
+    CAS_NORMAL	: BOOLEAN		:= not EST_STANDARD_PREDEFINI( PACK_ID );			--| lot 86
   begin
     if  PACK_DEF.TY = DN_GENERIC_ID  then
       CODI.NOTER_CORPS_GENERIQUE( PACK_DEF );								--| lot 65 : point d'elaboration du corps (LRM 3.9)
@@ -470,7 +496,7 @@ is
       if  D( SM_UNIT_DESC, D( SM_FIRST, PACK_ID ) ).TY /= DN_INSTANTIATION				--| lot 69 : le corps copie du .BDY d'un
 	and then  ( not DB( CD_COMPILED, D( SM_FIRST, PACK_ID ) )						--| generique de bibliotheque garde la region
 	or else D( XD_REGION, PACK_ID ) = TREE_VOID							-- STANDARD
-	or else  PRINT_NAME( D( LX_SYMREP, D( XD_REGION, PACK_ID ) ) ) = "STANDARD" )			-- Package librairie
+	or else  EST_STANDARD_PREDEFINI( D( XD_REGION, PACK_ID ) ) )					-- Package librairie (lot 86)
       then
 	PUT( "elab_spec:" );
 	if  CODI.DEBUG  then PUT_LINE( tab50 & ";    SPEC ELAB" ); end if;
@@ -507,6 +533,7 @@ is
     ITEM_SEQ	: SEQ_TYPE	:= LIST ( ITEM_S );
     ITEM		: TREE;
   begin
+    ELABORATION_SANS_TEST( ITEM_S );									--| lot 87
     while  not IS_EMPTY( ITEM_SEQ )  loop
       POP( ITEM_SEQ, ITEM );
 
@@ -525,6 +552,28 @@ is
   end	CODE_ITEM_S;
 	-----------
 
+		---------------------
+    function	CORPS_EN_CODE_MACHINE	return BOOLEAN					--| lot 84 : instructions-code (LRM 13.8),
+    is		---------------------							--| ASM_OP_n'( ... ) : le corps ne contient
+      STM_S	: SEQ_TYPE	:= LIST( D( AS_STM_S, BLOCK_BODY ) );				--| que cela
+      STM	: TREE;
+    begin
+      if  IS_EMPTY( STM_S )  then
+        return  FALSE;
+      end if;
+      POP( STM_S, STM );
+      return  STM.TY = DN_CODE;
+    end	CORPS_EN_CODE_MACHINE;
+	---------------------
+
+		-------------------
+    procedure	LEVER_PROGRAM_ERROR
+    is		-------------------
+    begin
+      PUT_LINE( tab & "BRA" & tab & "STANDARD.pe_raise_" );						--| lot 85 : trampoline unique
+    end	LEVER_PROGRAM_ERROR;
+	-------------------
+
   begin
     DI( CD_LEVEL, BLOCK_BODY, INTEGER( CODI.CUR_LEVEL ) );
 
@@ -534,6 +583,23 @@ is
 
     if  CODI.DEBUG  then PUT( tab50 & ";    BODY ELAB" ); end if;
     NEW_LINE;
+
+    if  DECL_A_VERIFIER /= TREE_VOID  then								--| lot 85 (LRM 3.9) : appel avant l'elaboration
+      declare											--| du corps : PROGRAM_ERROR, levee a l'entree,
+        DECL	:constant TREE	:= DECL_A_VERIFIER;						--| avant tout handler du corps
+        NIV	:constant INTEGER	:= INTEGER( CODI.CUR_LEVEL ) - 1;			--| region englobante du corps (CD_LEVEL
+											--| d'une copie d'instance peut etre celui
+											--| du generique de bibliotheque)
+      begin
+        PUT( tab & "LD" & tab & IMAGE( NIV ) & ", " );
+        if  NIV /= INTEGER( CODI.CUR_LEVEL )  or else  D( XD_REGION, DECL ).TY = DN_PACKAGE_ID  then
+	REGIONS_PATH( DECL );
+        end if;
+        PUT_LINE( DRAPEAU_ELABORATION( DECL ) );
+        PUT_LINE( tab & "BF" & tab & "STANDARD.pe_raise_" );
+      end;
+      DECL_A_VERIFIER := TREE_VOID;
+    end if;
 
     declare
       SAVE_ENCLOSING	: TREE	:= ENCLOSING_BODY;
@@ -559,6 +625,12 @@ is
     NEW_LINE;
 
     declare
+      EST_CORPS_DE_FONCTION	:constant BOOLEAN	:= ENCLOSING_BODY.TY = DN_SUBPROGRAM_BODY		--| lot 84 : le corps propre d'une fonction
+				  and then  D( AS_BODY, ENCLOSING_BODY ) = BLOCK_BODY
+				  and then  ( D( AS_SOURCE_NAME, ENCLOSING_BODY ).TY = DN_FUNCTION_ID
+					    or else  D( AS_SOURCE_NAME, ENCLOSING_BODY ).TY = DN_OPERATOR_ID )
+				  and then  not CORPS_EN_CODE_MACHINE;						--| LRM 13.8 : le resultat est pose par le code
+
       HAS_HANDLERS		:constant BOOLEAN	:= not IS_EMPTY( LIST( D( AS_ALTERNATIVE_S, BLOCK_BODY ) ) );
       LVL_STR		:constant STRING	:= INTEGER'IMAGE( CODI.CUR_LEVEL );
       DSP_NUM		:constant LABEL_TYPE	:= NEW_LABEL;					-- la surcharge NUMERIQUE
@@ -585,6 +657,9 @@ is
       end if;
 
       INSTRUCTIONS.CODE_STM_S( D( AS_STM_S, BLOCK_BODY ) );
+      if  EST_CORPS_DE_FONCTION  then								--| lot 84 (LRM 6.5) : fin du corps d'une
+        LEVER_PROGRAM_ERROR;									--| fonction atteinte sans RETURN
+      end if;
 
       if  HAS_HANDLERS  then
         CODI.HANDLER_CTX_AT( CODI.CUR_LEVEL ) := IS_PACK_BODY  and then  CTX_ENGLOBANT;							-- AVANT les handlers : leur contexte est
@@ -608,6 +683,9 @@ is
         end;
         PUT_LINE( POST_LBL & ':' );									-- chute des handlers et du flux normal :
 												-- epilogue de l'appelant (ret_lbl / UNLINK)
+        if  EST_CORPS_DE_FONCTION  then								--| lot 84 : fonction, seuls les handlers
+	LEVER_PROGRAM_ERROR;									--| chutent ici (le flux normal leve
+        end if;											--| ci-dessus) : propagee a l'appelant
       end if;
     end;
 

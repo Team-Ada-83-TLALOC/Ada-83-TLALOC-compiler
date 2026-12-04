@@ -1,6 +1,8 @@
 CHK_STAT = 'CHK_STAT'
 namespace CHK_STAT
 
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.CHK_STAT.IS_STATIC_RANGE_L222__elab
 
 if defined IS_STATIC_RANGE_L222_
 PRO	IS_STATIC_RANGE_L222
@@ -10,6 +12,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.CHK_STAT.IS_STATIC_RANGE_L222__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA 2, -A_ofs
@@ -90,12 +94,15 @@ VAR	ANON_20_111__dat, STANDARD.IDL._TREE.size
 L3:
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.CHK_STAT.IS_STATIC_SUBTYPE_L223__elab
 
 if defined IS_STATIC_SUBTYPE_L223_
 PRO	IS_STATIC_SUBTYPE_L223
@@ -105,6 +112,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.CHK_STAT.IS_STATIC_SUBTYPE_L223__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 
@@ -343,12 +352,15 @@ L20:
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 L18:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.CHK_STAT.IS_STATIC_DISCRETE_RANGE_L224__elab
 
 if defined IS_STATIC_DISCRETE_RANGE_L224_
 PRO	IS_STATIC_DISCRETE_RANGE_L224
@@ -358,6 +370,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.CHK_STAT.IS_STATIC_DISCRETE_RANGE_L224__elab
+	BF	STANDARD.pe_raise_
 
 begin:
 	LA 2, -A_ofs
@@ -570,12 +584,15 @@ L29:
 	BRA ret_lbl
 	BRA	L23
 L23:
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
 excep:
 endPRO
 end if
+	LI	1
+	SD	1, STANDARD.IDL.SEM_PHASE_L16.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L225__elab
 
 if defined IS_STATIC_INDEX_CONSTRAINT_L225_
 PRO	IS_STATIC_INDEX_CONSTRAINT_L225
@@ -586,6 +603,8 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
+	LD	1, STANDARD.IDL.SEM_PHASE_L16.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L225__elab
+	BF	STANDARD.pe_raise_
  hexa_show 'var elab INDEX_LIST ', $
 VAR INDEX_LIST_disp, Q
 VAR INDEX_LIST__u, Q
@@ -826,6 +845,7 @@ L45:
 	LI	1
 	SQ  2,	-result__ofs
 	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
