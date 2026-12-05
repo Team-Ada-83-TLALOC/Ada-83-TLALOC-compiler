@@ -12,6 +12,9 @@ is					--------
   use SET_UTIL;
   use DEF_UTIL;
 
+  PROFONDEUR_NONLIMITED	: NATURAL	:= 0;						--| LOT 95 : TYPES CIRCULAIRES (b33001a)
+  PROFONDEUR_ATTENTE	: NATURAL	:= 0;						--| LOT 95 : EST_EN_ATTENTE
+
 				--------
   package body			REQ_GENE
   is				--------
@@ -341,7 +344,125 @@ is					--------
   end REQUIRE_TYPE;
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
       --|
-  function IS_NONLIMITED_TYPE (ITEM : TREE) return Boolean is
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --| LOT 95 (LRM 7.4.1) : TYPE PRIVE DONT LA DECLARATION COMPLETE N'EST PAS ENCORE FAITE, SOUS-TYPE
+      --| D'UN TEL TYPE, OU COMPOSITE QUI EN A UN SOUS-COMPOSANT.  UN TYPE PRIVE FORMEL N'EST JAMAIS
+      --| COMPLETE : IL N'EST PAS EN ATTENTE.  APRES LA DECLARATION COMPLETE, SM_TYPE_SPEC DU NOEUD
+      --| PRIVE DESIGNE LE TYPE COMPLET (NOD_WALK, DN_TYPE_DECL).
+  function EST_EN_ATTENTE_1 (ITEM : TREE) return BOOLEAN;
+
+  function EST_EN_ATTENTE (ITEM : TREE) return BOOLEAN is
+    RESULTAT	: BOOLEAN;
+  begin
+    if PROFONDEUR_ATTENTE > 100 then
+      return FALSE;
+    end if;
+    PROFONDEUR_ATTENTE := PROFONDEUR_ATTENTE + 1;
+    RESULTAT := EST_EN_ATTENTE_1 (ITEM);
+    PROFONDEUR_ATTENTE := PROFONDEUR_ATTENTE - 1;
+    return RESULTAT;
+  end EST_EN_ATTENTE;
+
+  function EST_EN_ATTENTE_1 (ITEM : TREE) return BOOLEAN is
+    T	: TREE	:= ITEM;
+
+    function EST_FORMEL (ID : TREE) return BOOLEAN is
+      REGION	: TREE;
+      ITEMS	: SEQ_TYPE;
+      X	: TREE;
+    begin
+      if ID.PT /= P or else not A_ATTRIBUT (XD_REGION, ID) then
+        return FALSE;
+      end if;
+      REGION := D (XD_REGION, ID);
+      if REGION.PT /= P or else REGION.TY /= DN_GENERIC_ID or else D (SM_GENERIC_PARAM_S, REGION) = TREE_VOID then
+        return FALSE;
+      end if;
+      ITEMS := LIST (D (SM_GENERIC_PARAM_S, REGION));
+      while not IS_EMPTY (ITEMS) loop
+        POP (ITEMS, X);
+        if X.TY = DN_TYPE_DECL and then D (AS_SOURCE_NAME, X) = ID then
+	return TRUE;
+        end if;
+      end loop;
+      return FALSE;
+    end EST_FORMEL;
+
+    function COMP_LIST_EN_ATTENTE (COMP_LIST : TREE) return BOOLEAN is		--| DN_COMP_LIST : AS_DECL_S, AS_VARIANT_PART
+      DECL_LIST	: SEQ_TYPE;
+      DECL	: TREE;
+      VARIANT_PART	: TREE;
+      VARIANT_LIST	: SEQ_TYPE;
+      VARIANT	: TREE;
+    begin
+      if COMP_LIST = TREE_VOID or else COMP_LIST.PT /= P or else COMP_LIST.TY /= DN_COMP_LIST then
+        return FALSE;
+      end if;
+      if D (AS_DECL_S, COMP_LIST) /= TREE_VOID then
+        DECL_LIST := LIST (D (AS_DECL_S, COMP_LIST));
+        while not IS_EMPTY (DECL_LIST) loop
+	POP (DECL_LIST, DECL);
+	if DECL.TY = DN_VARIABLE_DECL
+	  and then EST_EN_ATTENTE (D (SM_OBJ_TYPE, HEAD (LIST (D (AS_SOURCE_NAME_S, DECL)))))
+	then
+	  return TRUE;
+	end if;
+        end loop;
+      end if;
+      VARIANT_PART := D (AS_VARIANT_PART, COMP_LIST);
+      if VARIANT_PART.TY = DN_VARIANT_PART then
+        VARIANT_LIST := LIST (D (AS_VARIANT_S, VARIANT_PART));
+        while not IS_EMPTY (VARIANT_LIST) loop
+	POP (VARIANT_LIST, VARIANT);
+	if VARIANT.TY = DN_VARIANT and then COMP_LIST_EN_ATTENTE (D (AS_COMP_LIST, VARIANT)) then
+	  return TRUE;
+	end if;
+        end loop;
+      end if;
+      return FALSE;
+    end COMP_LIST_EN_ATTENTE;
+
+  begin
+    if T = TREE_VOID or else T.PT /= P or else T.TY not in CLASS_TYPE_SPEC then
+      return FALSE;
+    end if;
+    if T.TY in CLASS_CONSTRAINED and then A_ATTRIBUT (SM_BASE_TYPE, T) then
+      T := D (SM_BASE_TYPE, T);
+      if T = TREE_VOID or else T.PT /= P then
+        return FALSE;
+      end if;
+    end if;
+    case T.TY is
+      when DN_PRIVATE | DN_L_PRIVATE =>
+        return D (SM_TYPE_SPEC, T) = TREE_VOID						--| UN DERIVE D'UN PRIVE N'EST PAS
+	  and then D (XD_SOURCE_NAME, T).PT = P						--| COMPLETE : SA SOURCE EST UN TYPE_ID
+	  and then D (XD_SOURCE_NAME, T).TY in DN_PRIVATE_TYPE_ID .. DN_L_PRIVATE_TYPE_ID	--| (c34009a)
+	  and then D (SM_TYPE_SPEC, D (XD_SOURCE_NAME, T)) = T				--| VUE PRIVEE, PAS UN COMPLET DERIVE (c74407b)
+	  and then not EST_FORMEL (D (XD_SOURCE_NAME, T));
+      when DN_ARRAY =>
+        return EST_EN_ATTENTE (D (SM_COMP_TYPE, T));
+      when DN_RECORD =>
+        return COMP_LIST_EN_ATTENTE (D (SM_COMP_LIST, T));
+      when others =>
+        return FALSE;
+    end case;
+  end EST_EN_ATTENTE_1;
+
+  function IS_NONLIMITED_TYPE_1 (ITEM : TREE) return Boolean;
+
+  function IS_NONLIMITED_TYPE (ITEM : TREE) return Boolean is				--| LOT 95 : UN TYPE CIRCULAIRE (ILLEGAL)
+    RESULTAT : BOOLEAN;									--| NE FAIT PLUS BOUCLER LA RECURSION
+  begin
+    if PROFONDEUR_NONLIMITED > 1000 then
+      return True;
+    end if;
+    PROFONDEUR_NONLIMITED := PROFONDEUR_NONLIMITED + 1;
+    RESULTAT := IS_NONLIMITED_TYPE_1 (ITEM);
+    PROFONDEUR_NONLIMITED := PROFONDEUR_NONLIMITED - 1;
+    return RESULTAT;
+  end IS_NONLIMITED_TYPE;
+
+  function IS_NONLIMITED_TYPE_1 (ITEM : TREE) return Boolean is
 
     TYPE_SPEC : constant TREE := GET_BASE_STRUCT (ITEM);
 
@@ -390,8 +511,8 @@ is					--------
 
   begin -- IS_NONLIMITED_TYPE
 
-    if TYPE_SPEC = TREE_VOID then
-      return True;
+    if TYPE_SPEC = TREE_VOID or else TYPE_SPEC.PT /= P or else TYPE_SPEC.TY not in CLASS_TYPE_SPEC then	--| LOT 95 : NOM
+      return True;									--| QUI N'EST PAS UN TYPE (b52002a)
     end if;
 
     case CLASS_TYPE_SPEC'(TYPE_SPEC.TY) is
@@ -412,7 +533,7 @@ is					--------
       when others =>
         return True;
     end case;
-  end IS_NONLIMITED_TYPE;
+  end IS_NONLIMITED_TYPE_1;
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
       --|
   function IS_LIMITED_TYPE (ITEM : TREE) return Boolean is

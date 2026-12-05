@@ -408,6 +408,19 @@ is					---
   end	 D;
 	---
 
+
+			----------
+  function		 A_ATTRIBUT	( AN :ATTRIBUTE_NAME; T :TREE ) return BOOLEAN
+  is			----------								--| LOT 95 : GARDES DU FRONTAL APRES ERREUR
+  begin
+    if  T.PT /= P  then
+      return  FALSE;
+    end if;
+    if  not ATTR_RANK_READY  then BUILD_ATTR_RANK; end if;
+    return  ATTR_RANK( T.TY )( AN ) /= 0;
+  end	 A_ATTRIBUT;
+	----------
+
 			--
   procedure		DB		( AN :ATTRIBUTE_NAME; T :TREE; V :BOOLEAN )
   is			--

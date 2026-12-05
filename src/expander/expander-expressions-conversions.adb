@@ -475,7 +475,8 @@ is
 				--------------
 				INTEGER_TARGET:
 	begin
-	  if  SRC_TYPE.TY = DN_FLOAT  then								-- Verifier si la source est flottante (conversion float -> entier)
+	  if  SRC_TYPE.TY = DN_FLOAT  or else  SRC_TYPE.TY = DN_UNIVERSAL_REAL  then			-- Verifier si la source est flottante (conversion float -> entier) ;
+												--| lot 94 : litteral reel non plie (copie d'instance, cc1227a)
 	    PUT_LINE( tab & "CVTFIR" );								-- double -> entier ARRONDI au plus proche (LRM 4.6(7) ; mi-chemin :
 												--| pair, admis par 4.6(7)) ; CVTFI tronquait (c46012a..k)
 
@@ -608,6 +609,149 @@ is
 			--| conversion entre type DERIVE et parent, LRM 4.6 -- MEME
 			--| representation, identite sur l'@doublet deja empile par
 			--| CODE_EXP.  CODE_RANGE_CHECK aval : no-op (garde scalaire).
+	declare											--| lot 90 (LRM 13.6) : changement de
+	  function  REP_DE ( T :TREE )  return TREE  is						--| representation EFFECTIVE : la clause
+	    B	: TREE	:= FULL_TYPE_VIEW( T );						--| du type, sinon celle heritee du parent
+	  begin											--| (DEFINTERP_TYPE is new TREE)
+	    loop
+	      if  B.TY = DN_CONSTRAINED_RECORD  then
+	        B := FULL_TYPE_VIEW( D( SM_BASE_TYPE, B ) );
+	      end if;
+	      if  B.TY /= DN_RECORD  then
+	        return  TREE_VOID;
+	      end if;
+	      if  D( SM_REPRESENTATION, B ) /= TREE_VOID
+	        and then  D( SM_REPRESENTATION, B ).TY = DN_RECORD_REP
+	      then
+	        return  D( SM_REPRESENTATION, B );
+	      end if;
+	      if  D( SM_DERIVED, B ) = TREE_VOID  or else  D( SM_DERIVED, B ) = B  then
+	        return  TREE_VOID;
+	      end if;
+	      B := FULL_TYPE_VIEW( D( SM_DERIVED, B ) );
+	    end loop;
+	  end  REP_DE;
+	  function  MEMES ( RA, RB :TREE )  return BOOLEAN  is					--| meme disposition : la derivation COPIE
+	    LA	: SEQ_TYPE;									--| la clause du parent (noeuds distincts)
+	    LB	: SEQ_TYPE;
+	    EA, EB	: TREE;
+	    function  V ( E :TREE )  return INTEGER  is
+	    begin
+	      return  DI( SM_VALUE, E );
+	    end  V;
+	  begin
+	    if  RA = RB  then
+	      return  TRUE;
+	    end if;
+	    if  RA = TREE_VOID  or else  RB = TREE_VOID  then
+	      return  FALSE;
+	    end if;
+	    LA := LIST( D( AS_COMP_REP_S, RA ) );
+	    LB := LIST( D( AS_COMP_REP_S, RB ) );
+	    while  not IS_EMPTY( LA )  and then  not IS_EMPTY( LB )  loop
+	      POP( LA, EA );
+	      POP( LB, EB );
+	      if  EA.TY /= EB.TY  then
+	        return  FALSE;
+	      end if;
+	      if  EA.TY = DN_COMP_REP
+	        and then  ( PRINT_NAME( D( LX_SYMREP, D( AS_NAME, EA ) ) ) /= PRINT_NAME( D( LX_SYMREP, D( AS_NAME, EB ) ) )
+		    or else  V( D( AS_EXP, EA ) ) /= V( D( AS_EXP, EB ) )
+		    or else  V( D( AS_EXP1, D( AS_RANGE, EA ) ) ) /= V( D( AS_EXP1, D( AS_RANGE, EB ) ) )
+		    or else  V( D( AS_EXP2, D( AS_RANGE, EA ) ) ) /= V( D( AS_EXP2, D( AS_RANGE, EB ) ) ) )
+	      then
+	        return  FALSE;
+	      end if;
+	    end loop;
+	    return  IS_EMPTY( LA )  and then  IS_EMPTY( LB );
+	  end  MEMES;
+	  function  BASE_REC ( T :TREE )  return TREE  is
+	    B	: TREE	:= FULL_TYPE_VIEW( T );
+	  begin
+	    if  B.TY = DN_CONSTRAINED_RECORD  then
+	      B := FULL_TYPE_VIEW( D( SM_BASE_TYPE, B ) );
+	    end if;
+	    return  B;
+	  end  BASE_REC;
+
+	  procedure  RECOPIER_COMPOSANTS ( SRC_REC, TGT_REC :TREE )  is				--| copie composant par composant, des
+	    TGT_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TGT_REC ) ) );	--| deplacements de la source a ceux
+	    SRC_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, SRC_REC ) ) );	--| de la cible, dans un objet du cadre
+	    LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	    TMP	:constant STRING	:= "CHG_" & LABEL_STR( NEW_LABEL );
+	    L	: SEQ_TYPE;
+	    DECL	: TREE;
+	    IDL	: SEQ_TYPE;
+	    ID	: TREE;
+	    procedure  UN ( ID :TREE )  is
+	      NOM	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, ID ) );
+	      C	:constant CHARACTER	:= OPER_SIZ_CHAR( D( SM_OBJ_TYPE, ID ) );
+	    begin
+	      PUT_LINE( tab & "LVA" & tab & LVL & ", " & TMP & "_dat" );
+	      PUT( tab & "LVA" & tab & ", " );
+	      REGIONS_PATH( D( XD_SOURCE_NAME, TGT_REC ) );
+	      PUT_LINE( TGT_STR & '.' & NOM );
+	      PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP & "_src" );			-- @doublet source
+	      PUT_LINE( tab & "LA" );								-- donnees
+	      PUT( tab & "LVA" & tab & ", " );
+	      REGIONS_PATH( D( XD_SOURCE_NAME, SRC_REC ) );
+	      PUT_LINE( SRC_STR & '.' & NOM );
+	      PUT_LINE( tab & 'L' & C );
+	      PUT_LINE( tab & 'S' & C );
+	    end  UN;
+	  begin
+	    PUT_LINE( "VAR " & TMP & "_src, Q" );
+	    PUT_LINE( "VAR " & TMP & "_disp, Q" );						-- doublet du resultat :
+	    PUT_LINE( "VAR " & TMP & "__u, Q" );							-- donnees, patron de la cible
+	    PUT( "VAR " & TMP & "_dat, " );
+	    REGIONS_PATH( D( XD_SOURCE_NAME, TGT_REC ) );
+	    PUT_LINE( TGT_STR & ".size" );
+	    PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP & "_src" );				-- @doublet source
+	    PUT_LINE( tab & "LVA" & tab & LVL & ", " & TMP & "_dat" );
+	    PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP & "_disp" );
+	    PUT( tab & "LVA" & tab & IMAGE( DI( CD_LEVEL, TGT_REC ) ) & ", " );
+	    REGIONS_PATH( D( XD_SOURCE_NAME, TGT_REC ) );
+	    PUT_LINE( TGT_STR & ".SIZ__" );
+	    PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP & "__u" );
+	    L := LIST( D( SM_DISCRIMINANT_S, TGT_REC ) );
+	    while  not IS_EMPTY( L )  loop
+	      POP( L, DECL );
+	      IDL := LIST( D( AS_SOURCE_NAME_S, DECL ) );
+	      while  not IS_EMPTY( IDL )  loop
+	        POP( IDL, ID );
+	        UN( ID );
+	      end loop;
+	    end loop;
+	    L := LIST( D( AS_DECL_S, D( SM_COMP_LIST, TGT_REC ) ) );
+	    while  not IS_EMPTY( L )  loop
+	      POP( L, DECL );
+	      if  DECL.TY /= DN_NULL_COMP_DECL  then
+	        IDL := LIST( D( AS_SOURCE_NAME_S, DECL ) );
+	        while  not IS_EMPTY( IDL )  loop
+		POP( IDL, ID );
+		UN( ID );
+	        end loop;
+	      end if;
+	    end loop;
+	    PUT_LINE( tab & "LVA" & tab & LVL & ", " & TMP & "_disp" );				-- @doublet converti
+	  end  RECOPIER_COMPOSANTS;
+
+	begin
+	  if  not MEMES( REP_DE( SRC_TYPE ), REP_DE( TARGET_TYPE ) )  then
+	    if  REPRESENTED_ITEMS.HAS_RECORD_REP( BASE_REC( SRC_TYPE ) )				--| modele compact, ou record non
+	      or else  REPRESENTED_ITEMS.HAS_RECORD_REP( BASE_REC( TARGET_TYPE ) )			--| elementaire : non pris en charge
+	      or else  not ( REPRESENTED_ITEMS.EST_REP_ALIGNEE( BASE_REC( SRC_TYPE ) )
+		         or else  REP_DE( SRC_TYPE ) = TREE_VOID )
+	      or else  not ( REPRESENTED_ITEMS.EST_REP_ALIGNEE( BASE_REC( TARGET_TYPE ) )
+		         or else  REP_DE( TARGET_TYPE ) = TREE_VOID )
+	      or else  not REPRESENTED_ITEMS.EST_ELEMENTAIRE( BASE_REC( SRC_TYPE ) )
+	    then
+	      TROU( "conversion de record avec changement de representation (LRM 13.6)", CONVERSION );
+	    else
+	      RECOPIER_COMPOSANTS( BASE_REC( SRC_TYPE ), BASE_REC( TARGET_TYPE ) );
+	    end if;
+	  end if;
+	end;
 	CODE_RECORD_CONSTRAINT_CHECK( D( SM_EXP_TYPE, CONVERSION ) );				--| lot 86 : cible contrainte (LRM 4.6)
 
         when DN_CONSTRAINED_ARRAY =>

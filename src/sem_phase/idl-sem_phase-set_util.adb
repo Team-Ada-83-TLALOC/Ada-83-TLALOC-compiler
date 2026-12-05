@@ -553,11 +553,17 @@ package body SET_UTIL is
 
   procedure STASH_TYPESET (EXP : TREE; TYPESET : TYPESET_TYPE) is
   begin
+    if not A_ATTRIBUT (SM_EXP_TYPE, EXP) then						--| LOT 95 : NOM ILLEGAL (INTERVALLE, OPERATEUR
+      return;										--| EN PREFIXE...) : PAS D'ENSEMBLE (b41201a)
+    end if;
     D (SM_EXP_TYPE, EXP, CAST_TREE (SEQ_TYPE (TYPESET)));
   end STASH_TYPESET;
 
   function FETCH_TYPESET (EXP : TREE) return TYPESET_TYPE is
   begin
+    if not A_ATTRIBUT (SM_EXP_TYPE, EXP) then
+      return EMPTY_TYPESET;
+    end if;
     return TYPESET_TYPE (CAST_SEQ_TYPE (D (SM_EXP_TYPE, EXP)));
   end FETCH_TYPESET;
 

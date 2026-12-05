@@ -486,19 +486,9 @@ namespace ANON_21_61_aga
   VAR _BAS_1, Q
   VAR _IX_1, D
 end namespace
-	LI	0
+	LD  0, _HASH_TABLE__type._FST_1
 	SD  0, ANON_21_61_aga._FST_1
-	LD 0,	STANDARD.LEX.HASH_SIZE_disp
-	LI	1
-	SUB
-	DUP
-	LI	-2147483648
-	CLT
-	BT	STANDARD.ne_raise_
-	DUP
-	LI	2147483647
-	CGT
-	BT	STANDARD.ne_raise_
+	LD  0, _HASH_TABLE__type._LST_1
 	SD  0, ANON_21_61_aga._LST_1
 	LD  0, ANON_21_61_aga._LST_1
 	LD  0, ANON_21_61_aga._FST_1

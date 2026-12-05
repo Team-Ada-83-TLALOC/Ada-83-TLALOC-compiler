@@ -11,6 +11,28 @@ package body				UARITH
 is					------
     
   use UNIV_OPS, EXPRESO;
+
+			--| LOT 95 : VALEURS UNIVERSELLES MELEES OU ILLEGALES (PROGRAMME EN ERREUR, b35501a) :
+			--| ENTIER ET REEL SE COMBINENT (L'ENTIER VAUT N/1) ; UNE AUTRE VALEUR DONNE TREE_VOID.
+  function  EST_ENTIER ( X :TREE ) return BOOLEAN is
+  begin
+    if X.PT = HI then return X.NOTY = DN_NUM_VAL; elsif X.PT = P then return X.TY = DN_NUM_VAL; else return FALSE; end if;
+  end EST_ENTIER;
+
+  function  NOMBRE ( X :TREE ) return BOOLEAN is
+  begin
+    return EST_ENTIER( X ) or else ( X.PT = P and then X.TY = DN_REAL_VAL );
+  end NOMBRE;
+
+  function  NUMER ( X :TREE ) return TREE is
+  begin
+    if EST_ENTIER( X ) then return X; else return D( XD_NUMER, X ); end if;
+  end NUMER;
+
+  function  DENOM ( X :TREE ) return TREE is
+  begin
+    if EST_ENTIER( X ) then return U_VAL( 1 ); else return D( XD_DENOM, X ); end if;
+  end DENOM;
    
 
 			-------
@@ -70,7 +92,9 @@ is					------
   begin
     if  LEFT = TREE_VOID  or  RIGHT = TREE_VOID  then
       return TREE_VOID;
-    elsif  (LEFT.PT = HI  and then  LEFT.NOTY = DN_NUM_VAL)  or else  LEFT.TY = DN_NUM_VAL  then
+    elsif  not NOMBRE( LEFT )  or else  not NOMBRE( RIGHT )  then				--| LOT 95
+      return TREE_VOID;
+    elsif  EST_ENTIER( LEFT )  and then  EST_ENTIER( RIGHT )  then
       declare
         L_SPREAD, R_SPREAD	: VECTOR;
       begin
@@ -83,7 +107,7 @@ is					------
         end if;
       end;
     else												--| VALEUR REELLE
-      return  U_EQUAL( D( XD_NUMER, LEFT) * D( XD_DENOM, RIGHT ), D( XD_NUMER, RIGHT ) * D( XD_DENOM, LEFT ) );
+      return  U_EQUAL( NUMER( LEFT ) * DENOM( RIGHT ), NUMER( RIGHT ) * DENOM( LEFT ) );
     end if;
 
   end	U_EQUAL;
@@ -107,9 +131,9 @@ is					------
     if  LEFT = TREE_VOID  or  RIGHT = TREE_VOID  then
       return  TREE_VOID;
 	  
-    elsif  ( (LEFT.PT = HI  and then  LEFT.NOTY = DN_NUM_VAL)  or else  LEFT.TY = DN_NUM_VAL )
-       and then ( (RIGHT.PT = HI  and then  RIGHT.NOTY = DN_NUM_VAL)  or else  RIGHT.TY = DN_NUM_VAL )
-    then
+    elsif  not NOMBRE( LEFT )  or else  not NOMBRE( RIGHT )  then				--| LOT 95
+      return  TREE_VOID;
+    elsif  EST_ENTIER( LEFT )  and then  EST_ENTIER( RIGHT )  then
       declare
         L_SPREAD, R_SPREAD	: VECTOR;
       begin
@@ -128,8 +152,8 @@ is					------
       end;
 
     else												--| VALEUR REELLE
-      return  "<" ( D( XD_NUMER, LEFT ) * D( XD_DENOM, RIGHT ),
-		D( XD_NUMER, RIGHT ) * D( XD_DENOM, LEFT )
+      return  "<" ( NUMER( LEFT ) * DENOM( RIGHT ),
+		NUMER( RIGHT ) * DENOM( LEFT )
 	     );
     end if;
 
@@ -356,7 +380,9 @@ begin
   if LEFT = TREE_VOID or RIGHT = TREE_VOID then
     return TREE_VOID;
 	
-  elsif (LEFT.PT = HI and then LEFT.NOTY = DN_NUM_VAL) or else LEFT.TY = DN_NUM_VAL then
+  elsif not NOMBRE( LEFT ) or else not NOMBRE( RIGHT ) then					--| LOT 95
+    return TREE_VOID;
+  elsif EST_ENTIER( LEFT ) and then EST_ENTIER( RIGHT ) then
     declare
       L_SPREAD, R_SPREAD	: VECTOR;
     begin
@@ -381,8 +407,8 @@ begin
     end;
   else					--| REEL
     return U_REAL(
-	     D ( XD_NUMER, LEFT ) * D ( XD_DENOM, RIGHT ) + D ( XD_NUMER, RIGHT ) * D ( XD_DENOM, LEFT ),
-	     D ( XD_DENOM, LEFT ) * D ( XD_DENOM, RIGHT )
+	     NUMER( LEFT ) * DENOM( RIGHT ) + NUMER( RIGHT ) * DENOM( LEFT ),
+	     DENOM( LEFT ) * DENOM( RIGHT )
 	     );
   end if;
 end "+";
@@ -393,7 +419,9 @@ begin
   if LEFT = TREE_VOID or RIGHT = TREE_VOID then
     return TREE_VOID;
 	  
-  elsif (LEFT.PT = HI and then LEFT.NOTY = DN_NUM_VAL) or else LEFT.TY = DN_NUM_VAL then
+  elsif not NOMBRE( LEFT ) or else not NOMBRE( RIGHT ) then					--| LOT 95
+    return TREE_VOID;
+  elsif EST_ENTIER( LEFT ) and then EST_ENTIER( RIGHT ) then
     declare
       L_SPREAD, R_SPREAD	: VECTOR;
     begin
@@ -418,8 +446,8 @@ begin
     end;
   else -- MUST BE REAL_VAL
     return U_REAL(
-	     D ( XD_NUMER, LEFT ) * D ( XD_DENOM, RIGHT ) - D ( XD_NUMER, RIGHT ) * D ( XD_DENOM, LEFT ),
-	     D ( XD_DENOM, LEFT ) * D ( XD_DENOM, RIGHT )
+	     NUMER( LEFT ) * DENOM( RIGHT ) - NUMER( RIGHT ) * DENOM( LEFT ),
+	     DENOM( LEFT ) * DENOM( RIGHT )
 	     );
   end if;
 end "-";
@@ -427,10 +455,10 @@ end "-";
 --|		FUNCTION "*"
 --|
 function "*" ( LEFT, RIGHT :TREE ) return TREE is
-  LEFT_IS_INT	: BOOLEAN := (LEFT.PT = HI and then LEFT.NOTY = DN_NUM_VAL) or else LEFT.TY = DN_NUM_VAL;
-  RIGHT_IS_INT	: BOOLEAN := (RIGHT.PT = HI and then RIGHT.NOTY = DN_NUM_VAL) or else RIGHT.TY = DN_NUM_VAL;
+  LEFT_IS_INT	: BOOLEAN := EST_ENTIER( LEFT );						--| LOT 95
+  RIGHT_IS_INT	: BOOLEAN := EST_ENTIER( RIGHT );
 begin
-  if LEFT = TREE_VOID or RIGHT = TREE_VOID then
+  if LEFT = TREE_VOID or else RIGHT = TREE_VOID or else not NOMBRE( LEFT ) or else not NOMBRE( RIGHT ) then	--| LOT 95
     return TREE_VOID;
 	  
   elsif LEFT_IS_INT and RIGHT_IS_INT then
@@ -456,10 +484,10 @@ end "*";
 --|	FUNCTION "/"
 --|
 function "/" ( LEFT, RIGHT :TREE ) return TREE is
-  LEFT_IS_INT	: BOOLEAN := (LEFT.PT = HI and then LEFT.NOTY = DN_NUM_VAL) or else LEFT.TY = DN_NUM_VAL;
-  RIGHT_IS_INT	: BOOLEAN := (RIGHT.PT = HI and then RIGHT.NOTY = DN_NUM_VAL) or else RIGHT.TY = DN_NUM_VAL;
+  LEFT_IS_INT	: BOOLEAN := EST_ENTIER( LEFT );						--| LOT 95
+  RIGHT_IS_INT	: BOOLEAN := EST_ENTIER( RIGHT );
 begin
-  if LEFT = TREE_VOID or RIGHT = TREE_VOID then
+  if LEFT = TREE_VOID or else RIGHT = TREE_VOID or else not NOMBRE( LEFT ) or else not NOMBRE( RIGHT ) then	--| LOT 95
     return TREE_VOID;
 	  
   elsif LEFT_IS_INT and RIGHT_IS_INT then

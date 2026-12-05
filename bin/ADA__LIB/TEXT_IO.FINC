@@ -11391,9 +11391,9 @@ namespace ANON_1291_31_aga
   VAR _BAS_1, Q
   VAR _IX_1, D
 end namespace
-	LI	1
+	LD  1, _B__type._FST_1
 	SD  1, ANON_1291_31_aga._FST_1
-	LI	40
+	LD  1, _B__type._LST_1
 	SD  1, ANON_1291_31_aga._LST_1
 	LD  1, ANON_1291_31_aga._LST_1
 	LD  1, ANON_1291_31_aga._FST_1

@@ -192,7 +192,17 @@ package body ATT_WALK is
   function GET_FIXED_MANTISSA (CONSTRAINT : TREE) return TREE is
     RESULT : TREE;
   begin
-    RESULT := U_VAL (BITS_IN_INTEGER_PART (GET_FIXED_BOUND (CONSTRAINT, MODELE => True) / GET_MODEL_SMALL (CONSTRAINT)));	-- LOT 47
+    declare								-- LOT 93 (LRM 3.5.9, C35902B) : PLUS PETIT B
+      X   : constant TREE := GET_FIXED_BOUND (CONSTRAINT, MODELE => True) / GET_MODEL_SMALL (CONSTRAINT);
+      LIM : TREE    := U_REAL (2);						-- TEL QUE 2**B - 1 >= X (BORNE MOINS UN SMALL,
+      B   : Integer := 1;						-- EN SMALLS MODELES) ; AU MOINS 1
+    begin
+      while LIM - U_REAL (1) < X loop
+        LIM := LIM * U_VAL (2);
+        B   := B + 1;
+      end loop;
+      RESULT := U_VAL (B);
+    end;
     return RESULT;
   end GET_FIXED_MANTISSA;
 
@@ -457,6 +467,9 @@ package body ATT_WALK is
 	  PREFIX_ID   := ID;
 	  PREFIX	    := RESOLVE_NAME (PREFIX, GET_THE_ID (DEFSET));
 	  PREFIX_TYPE := D (SM_TYPE_SPEC, ID);
+	  if REQ_UTIL.EST_EN_ATTENTE (D (SM_TYPE_SPEC, ID)) then				--| LOT 95 (LRM 7.4.1 ; b74103c)
+	    ERROR (D (LX_SRCPOS, PREFIX), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
+	  end if;
 	end if;
 	return;
         when DN_OPERATOR_ID | DN_LABEL_ID | DN_PACKAGE_ID | DN_TASK_BODY_ID =>
@@ -494,9 +507,9 @@ package body ATT_WALK is
         when DN_BLOCK_LOOP_ID =>
 	ERROR (D (LX_SRCPOS, PREFIX), "CANNOT BE ATTRIBUTE PREFIX");
 	return;
-        when others =>
-	Put_Line ("!! INVALID ID NODE FOR ATTRIBUTE PREFIX");
-	raise Program_Error;
+        when others =>									--| LOT 95 : ERREUR, PAS DE PLANTAGE (bd7201c)
+	ERROR (D (LX_SRCPOS, PREFIX), "CANNOT BE ATTRIBUTE PREFIX");
+	return;
       end case;
 
     else
@@ -666,12 +679,15 @@ package body ATT_WALK is
         if PREFIX_ID.TY in CLASS_TYPE_NAME and then GET_BASE_STRUCT (PREFIX_TYPE).TY = DN_FIXED then
 	PREFIX_SUBSTRUCT := GET_SUBSTRUCT (SPEC_DU_PREFIXE);
 	if IS_STATIC_SUBTYPE (PREFIX_SUBSTRUCT) then
-	  if WHICH_ATTRIBUTE = AFT then
-	    if GET_FIXED_SMALL (PREFIX_SUBSTRUCT) >= U_REAL (1, 10) then
-	      ATTRIBUTE_VALUE := U_VAL (2);
-	    else
-	      ATTRIBUTE_VALUE := U_VAL (1 + DIGITS_IN_INTEGER_PART (U_REAL (1) / GET_FIXED_SMALL (PREFIX_SUBSTRUCT)));
-	    end if;
+	  if WHICH_ATTRIBUTE = AFT then							--| LOT 94 (LRM 3.5.10) : PLUS PETIT N >= 1
+	    declare									--| TEL QUE 10**N * T'DELTA >= 1 (DELTA,
+	      N : Integer := 1;								--| PAS SMALL : 2 ET NON 4 POUR
+	    begin									--| DELTA 0.01)
+	      while U_VAL (10) ** U_VAL (N) * D (SM_ACCURACY, PREFIX_SUBSTRUCT) < U_REAL (1) loop
+	        N := N + 1;
+	      end loop;
+	      ATTRIBUTE_VALUE := U_VAL (N);
+	    end;
 	  else -- FORE
 	    ATTRIBUTE_VALUE := U_VAL (1 + DIGITS_IN_INTEGER_PART (GET_FIXED_BOUND (PREFIX_SUBSTRUCT)));
 	  end if;
@@ -780,7 +796,11 @@ package body ATT_WALK is
         ATTRIBUTE_SUBTYPE := MAKE (DN_ANY_REAL);
         if PREFIX_ID.TY in CLASS_TYPE_NAME and then GET_BASE_STRUCT (PREFIX_TYPE).TY in CLASS_REAL then
 	PREFIX_SUBSTRUCT := GET_SUBSTRUCT (SPEC_DU_PREFIXE);
-	if not IS_STATIC_SUBTYPE (PREFIX_SUBSTRUCT) then
+	if not IS_STATIC_SUBTYPE (PREFIX_SUBSTRUCT)
+	  and then (PREFIX_SUBSTRUCT.TY /= DN_FIXED			-- LOT 92 : SMALL, SAFE_SMALL, SAFE_LARGE D'UN FIXE
+		  or else WHICH_ATTRIBUTE = LARGE			-- A BORNES DYNAMIQUES NE DEPENDENT QUE DU DELTA
+		  or else not IS_STATIC_SUBTYPE (GET_BASE_STRUCT (PREFIX_SUBSTRUCT)))	-- ET DE LA BASE (C34004A) ; LARGE A L'EXECUTION
+	then
 	  null;
 	elsif PREFIX_SUBSTRUCT.TY = DN_FLOAT then
 	  case WHICH_ATTRIBUTE is

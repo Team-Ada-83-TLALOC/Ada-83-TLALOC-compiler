@@ -575,9 +575,9 @@ namespace ANON_32_34_aga
   VAR _BAS_1, Q
   VAR _IX_1, D
 end namespace
-	LI	1
+	LD  1, _A_17__type._FST_1
 	SD  1, ANON_32_34_aga._FST_1
-	LI	17
+	LD  1, _A_17__type._LST_1
 	SD  1, ANON_32_34_aga._LST_1
 	LD  1, ANON_32_34_aga._LST_1
 	LD  1, ANON_32_34_aga._FST_1
@@ -1290,9 +1290,9 @@ namespace ANON_81_36_aga
   VAR _BAS_1, Q
   VAR _IX_1, D
 end namespace
-	LI	1
+	LD  2, _A_17__type._FST_1
 	SD  2, ANON_81_36_aga._FST_1
-	LI	17
+	LD  2, _A_17__type._LST_1
 	SD  2, ANON_81_36_aga._LST_1
 	LD  2, ANON_81_36_aga._LST_1
 	LD  2, ANON_81_36_aga._FST_1

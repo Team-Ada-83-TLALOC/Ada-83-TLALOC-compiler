@@ -229,6 +229,10 @@ is
     end	FIXED_FORE;
 	----------
 
+    procedure	CODE_SCALAR_SUBTYPE_FIRST_LAST	( SUBTYPE_ID :TREE; TYPE_SPEC  :TREE; IS_LAST :BOOLEAN );
+    procedure	FORE_DYNAMIQUE		( DEFN, SPEC :TREE );					--| lot 92
+    procedure	MANTISSE_DYNAMIQUE	( DEFN, SPEC :TREE;  LARGE :BOOLEAN;  FAIT :out BOOLEAN );		--| lot 92
+
 		---------------------
     procedure	CODE_FOLDED_ATTRIBUTE
     is		---------------------
@@ -246,14 +250,23 @@ is
 	  SPEC	: TREE	:= TREE_VOID;
 	begin
 	  if  DEFN.TY = DN_TYPE_ID  or else  DEFN.TY = DN_SUBTYPE_ID  then
-	    SPEC := D( SM_TYPE_SPEC, DEFN );
+	    SPEC := FULL_TYPE_VIEW( D( SM_TYPE_SPEC, DEFN ) );				--| lot 94 : incomplet (c38102e)
 	  end if;
 	  if  SPEC.TY = DN_FIXED  then
 	    if  CHN_ATTR( 1 ) = 'A'  then							-- AFT
 	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_AFT( SPEC ) ) );
 	      return;
 	    elsif  CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'O'  then			-- FORE
-	      PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_FORE( SPEC ) ) );
+	      if  PREFIX_HAS_BASE  then								--| lot 92 : T'BASE'FORE
+	        SPEC := D( SM_BASE_TYPE, SPEC );
+	      end if;
+	      if  CODI.VALEUR_OU_VIDE( D( AS_EXP1, D( SM_RANGE, SPEC ) ) ) /= TREE_VOID
+	        and then  CODI.VALEUR_OU_VIDE( D( AS_EXP2, D( SM_RANGE, SPEC ) ) ) /= TREE_VOID
+	      then
+	        PUT_LINE( tab & "LI" & tab & IMAGE( FIXED_FORE( SPEC ) ) );
+	      else
+	        FORE_DYNAMIQUE( DEFN, SPEC );							--| lot 92 : bornes dynamiques (c34004a)
+	      end if;
 	      return;
 	    elsif  CHN_ATTR = "DELTA"  then								--| lot 83 : T'DELTA, T a bornes
 	      if  PREFIX_HAS_BASE  then								--| dynamiques : non statique pour
@@ -280,12 +293,17 @@ is
 	--| expression universal_real ; levait PROGRAM_ERROR (contexte non traite).
 	-- A83041C : FLT := D'DELTA -- l'attribut fixed consomme en flottant.
 	-- Meme idiome que CODE_SMALL (rationnel -> LONG_FLOAT -> LIF).
-        declare
-	NV	: LONG_FLOAT	:= LONG_FLOAT( LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, VAL ) ) ) );
-	DV	: LONG_FLOAT	:= LONG_FLOAT( LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, VAL ) ) ) );
-	package LF_IO	is new FLOAT_IO( LONG_FLOAT );
-        begin
-	PUT( tab & "LIF" & tab ); LF_IO.PUT( NV / DV ); NEW_LINE;
+        declare											--| lot 92 : quotient calcule par la machine
+	NV	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, VAL ) ) );	--| (num, den en double, FDIV) -- arrondi
+	DV	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, VAL ) ) );	--| correct, et independant de l'image
+        begin											--| 15 chiffres de FLOAT_IO, que T2
+	PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( NV ) );				--| n'imprime pas comme T1 au-dela
+	PUT_LINE( tab & "CVTIF" );								--| (T'BASE'LARGE, c34004a)
+	if  DV /= 1  then
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( DV ) );
+	  PUT_LINE( tab & "CVTIF" );
+	  PUT_LINE( tab & "FDIV" );
+	end if;
         end;
 
       else
@@ -400,6 +418,19 @@ is
     end	FIXE_PLIE;
 	---------
 
+
+		--------------
+    function	FIXE_DYNAMIQUE		return BOOLEAN
+    is		--------------							--| lot 92 : prefixe = sous-type fixe nomme,
+      DEFN	: TREE	:= DEFN_OU_VIDE( PREFIX_NAME );				--| non plie (bornes dynamiques), hors 'BASE
+    begin
+      return  not PREFIX_HAS_BASE
+	and then  ( DEFN.TY = DN_TYPE_ID  or else  DEFN.TY = DN_SUBTYPE_ID )
+	and then  D( SM_TYPE_SPEC, DEFN ).TY = DN_FIXED
+	and then  D( SM_VALUE, ATTRIBUTE ) = TREE_VOID;
+    end	FIXE_DYNAMIQUE;
+	--------------
+
 		----------------
     procedure	CODE_FLOAT_MODEL	( QUOI : CHARACTER )
     is		----------------
@@ -411,8 +442,8 @@ is
       --|        'e' SAFE_EMAX, 's' SAFE_SMALL, 'l' SAFE_LARGE.
       --| Valeurs de la compilation (UTILS.MODELE_FLOTTANT) ; reels en litteraux de base 2, convertis
       --| exactement par FLOAT_IO.GET (lot 7).  Lot 70 : plus de formel DIGITS <> (corps partage), une
-      --| instance copiee voit l'actuel.
-      T		: TREE		:= PREFIX_TYPE_SPEC;
+      --| instance copiee voit l'actuel.  Lot 94 : vue complete (T incomplet puis derive, c38102e).
+      T		: TREE		:= FULL_TYPE_VIEW( PREFIX_TYPE_SPEC );
 
 			-----
       function		EXPO		( E : INTEGER )	return STRING
@@ -682,6 +713,184 @@ is
     end	CODE_SCALAR_SUBTYPE_FIRST_LAST;
 	------------------------------
 
+
+		--------------
+    procedure	MAX_ABS_BORNES	( DEFN, SPEC :TREE;  M :STRING )
+    is		--------------
+	--| Lot 92 : VAR M := max( |FST|, |LST| ) du sous-type DEFN, en smalls d'implementation.
+      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      L_MAX	:constant STRING	:= LABEL_STR( NEW_LABEL );
+      L_FIN	:constant STRING	:= LABEL_STR( NEW_LABEL );
+    begin
+      PUT_LINE( "VAR " & M & ", Q" );
+      CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID => DEFN, TYPE_SPEC => SPEC, IS_LAST => FALSE );
+      PUT_LINE( tab & "ABS" );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & M );
+      CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID => DEFN, TYPE_SPEC => SPEC, IS_LAST => TRUE );
+      PUT_LINE( tab & "ABS" );
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "CGT" );
+      PUT_LINE( tab & "BF" & tab & L_MAX );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "BRA" & tab & L_FIN );
+      PUT_LINE( L_MAX & ':' );
+      PUT_LINE( tab & "DROP" );
+      PUT_LINE( L_FIN & ':' );
+    end	MAX_ABS_BORNES;
+	--------------
+
+
+		--------------
+    procedure	MODELE_RAPPORT	( SPEC :TREE;  R, MSN, MSD :out LONG_INTEGER )
+    is		--------------
+	--| Lot 92 (LRM 3.5.9) : small des nombres modeles du sous-type SPEC = MSN / MSD (la
+	--| plus grande puissance de 2 <= son delta s'il a un delta propre, sinon le small
+	--| d'implementation), et R = small modele / small d'implementation.  R = 0 si ce
+	--| rapport n'est pas entier ou si les nombres sortent de LONG_INTEGER.
+      IMPL	: TREE		:= D( CD_IMPL_SMALL, SPEC );
+      ACC	: TREE		:= D( SM_ACCURACY, SPEC );
+      B_ACC	: TREE		:= D( SM_ACCURACY, D( SM_BASE_TYPE, SPEC ) );
+      I_N, I_D, AN, AD, P	: LONG_INTEGER;
+      XN, XD		: LONG_INTEGER	:= 1;
+
+      function  VAL	( N :TREE )	return LONG_INTEGER	is
+        S	:constant STRING	:= PRINT_NUM( N );
+      begin
+        if  S'LENGTH > 18  then  raise CONSTRAINT_ERROR;  end if;
+        return  LONG_INTEGER'VALUE( S );
+      end	VAL;
+
+    begin
+      R := 0;  MSN := 1;  MSD := 1;				--| (Ada 83 : les out ne se relisent pas)
+      if  IMPL = TREE_VOID  or else  ACC = TREE_VOID  or else  B_ACC = TREE_VOID  then  return;  end if;
+      I_N := VAL( D( XD_NUMER, IMPL ) );  I_D := VAL( D( XD_DENOM, IMPL ) );
+      AN  := VAL( D( XD_NUMER, ACC ) );   AD  := VAL( D( XD_DENOM, ACC ) );
+      if  PRINT_NUM( D( XD_NUMER, ACC ) ) = PRINT_NUM( D( XD_NUMER, B_ACC ) )
+        and then  PRINT_NUM( D( XD_DENOM, ACC ) ) = PRINT_NUM( D( XD_DENOM, B_ACC ) )
+      then
+        XN := I_N;  XD := I_D;							-- pas de delta propre
+      elsif  AN >= AD  then
+        P := 1;
+        while  2 * P * AD <= AN  loop  P := 2 * P;  end loop;
+        XN := P;
+      else
+        P := 1;
+        while  AD > AN * P  loop  P := 2 * P;  end loop;
+        XD := P;
+      end if;
+      MSN := XN;  MSD := XD;
+      if  ( XN * I_D ) mod ( XD * I_N ) = 0  then
+        R := ( XN * I_D ) / ( XD * I_N );
+      end if;
+    exception
+      when  CONSTRAINT_ERROR | NUMERIC_ERROR =>  R := 0;
+    end	MODELE_RAPPORT;
+	--------------
+
+
+		------------------
+    procedure	MANTISSE_DYNAMIQUE	( DEFN, SPEC :TREE;  LARGE :BOOLEAN;  FAIT :out BOOLEAN )
+    is		------------------
+	--| Lot 92 (LRM 3.5.9, 3.5.10) : T'MANTISSA / T'LARGE d'un fixe a bornes dynamiques.
+	--| Comme le frontal (GET_FIXED_MANTISSA, lot 93) : B >= 1 minimal avec (M - r) / r
+	--| <= 2**B - 1, soit M <= r * 2**B, M = max( |FST|, |LST| ) en smalls, r = small
+	--| modele / small.
+	--| LARGE = (2**B - 1) * small modele, en flottant (contexte universal_real).
+      R, MSN, MSD	: LONG_INTEGER;
+      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      M	:constant STRING	:= "MANT_" & LABEL_STR( NEW_LABEL );
+      B	:constant STRING	:= M & "_b";
+      P	:constant STRING	:= M & "_p";
+      L_BCL	:constant STRING	:= LABEL_STR( NEW_LABEL );
+      L_SORT	:constant STRING	:= LABEL_STR( NEW_LABEL );
+    begin
+      MODELE_RAPPORT( SPEC, R, MSN, MSD );
+      FAIT := R > 0;
+      if  R <= 0  then  return;  end if;
+      PUT_LINE( "VAR " & B & ", Q" );
+      PUT_LINE( "VAR " & P & ", Q" );
+      MAX_ABS_BORNES( DEFN, SPEC, M );
+      PUT_LINE( tab & "LI" & tab & "1" );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & B );
+      PUT_LINE( tab & "LI" & tab & "2" );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & P );
+      PUT_LINE( L_BCL & ':' );							-- tant que M > r * P (P = 2**B)
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( R ) );
+      PUT_LINE( tab & "MUL" );
+      PUT_LINE( tab & "CGT" );
+      PUT_LINE( tab & "BF" & tab & L_SORT );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "ADD" );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & P );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & B );
+      PUT_LINE( tab & "INC" );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & B );
+      PUT_LINE( tab & "BRA" & tab & L_BCL );
+      PUT_LINE( L_SORT & ':' );
+      if  LARGE  then
+        PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+        PUT_LINE( tab & "DEC" );
+        PUT_LINE( tab & "CVTIF" );
+        PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( MSN ) );
+        PUT_LINE( tab & "CVTIF" );
+        PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( MSD ) );
+        PUT_LINE( tab & "CVTIF" );
+        PUT_LINE( tab & "FDIV" );
+        PUT_LINE( tab & "FMUL" );
+      else
+        PUT_LINE( tab & "LQ" & tab & LVL & ", " & B );
+      end if;
+    end	MANTISSE_DYNAMIQUE;
+	------------------
+
+
+		--------------
+    procedure	FORE_DYNAMIQUE	( DEFN, SPEC :TREE )
+    is		--------------
+	--| Lot 92 (LRM 3.5.10) : T'FORE d'un fixe a bornes dynamiques (TYPE T IS NEW P RANGE
+	--| F (..) .. G (..)) -- a l'execution : M = max( |FST|, |LST| ) en smalls, partie
+	--| entiere M * num / den du small, puis 1 + nombre de chiffres (au moins 2).
+      SMALL	: TREE		:= D( CD_IMPL_SMALL, SPEC );
+      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      M	:constant STRING	:= "FORE_" & LABEL_STR( NEW_LABEL );
+      N	:constant STRING	:= M & "_n";
+      L_BCL	:constant STRING	:= LABEL_STR( NEW_LABEL );
+      L_SORT	:constant STRING	:= LABEL_STR( NEW_LABEL );
+    begin
+      PUT_LINE( "VAR " & N & ", Q" );
+      MAX_ABS_BORNES( DEFN, SPEC, M );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );					-- partie entiere
+      if  PRINT_NUM( D( XD_NUMER, SMALL ) ) /= " 1"  and then  PRINT_NUM( D( XD_NUMER, SMALL ) ) /= "1"  then
+        PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, SMALL ) ) );
+        PUT_LINE( tab & "MUL" );
+      end if;
+      PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, SMALL ) ) );
+      PUT_LINE( tab & "DIV" );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "LI" & tab & "2" );							-- signe + un chiffre
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & N );
+      PUT_LINE( L_BCL & ':' );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "LI" & tab & "10" );
+      PUT_LINE( tab & "CLT" );
+      PUT_LINE( tab & "BT" & tab & L_SORT );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "LI" & tab & "10" );
+      PUT_LINE( tab & "DIV" );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & N );
+      PUT_LINE( tab & "INC" );
+      PUT_LINE( tab & "SQ" & tab & LVL & ", " & N );
+      PUT_LINE( tab & "BRA" & tab & L_BCL );
+      PUT_LINE( L_SORT & ':' );
+      PUT_LINE( tab & "LQ" & tab & LVL & ", " & N );
+    end	FORE_DYNAMIQUE;
+	--------------
+
 		---------------
     procedure	CODE_FIRST_LAST	( IS_LAST :BOOLEAN )
     is		---------------
@@ -850,7 +1059,20 @@ is
 	    TYPE_SPEC	: TREE	:= PREFIX_TYPE_SPEC;
 	  begin
 
-	    if  TYPE_SPEC.TY = DN_FLOAT  then
+	    if  TYPE_SPEC.TY = DN_FLOAT  and then  PREFIX_HAS_BASE  then				--| lot 92 (LRM 3.5.7) : T'BASE'FIRST d'un
+	      PUT( tab & "LQ" & tab & "0, STANDARD." );						--| flottant -- bornes du flottant predefini
+	      if  MODELE_FLOTTANT( TYPE_SPEC, 'd' ) <= 6  then						--| qui porte la base (FLOAT : 6 chiffres ;
+	        PUT( "_FLOAT" );									--| BASE_DIGITS) ; la base anonyme n'a pas
+	      else											--| de niveau propre (c34003a/c)
+	        PUT( "_LONG_FLOAT" );
+	      end if;
+	      if  IS_LAST  then
+	        PUT_LINE( ".LST" );
+	      else
+	        PUT_LINE( ".FST" );
+	      end if;
+
+	    elsif  TYPE_SPEC.TY = DN_FLOAT  then
 	      declare
 	        TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, TYPE_SPEC );
 	        TYPE_STR	: constant STRING	:= TYPE_INFO_STR( TYPE_SPEC );
@@ -964,10 +1186,9 @@ is
       begin
       -- Depouiller les vues privees et remonter au type de BASE :
       -- 'IMAGE est un attribut du type de base (LRM 3.5.5).
-        while  TS /= TREE_VOID
-	and then  ( TS.TY = DN_PRIVATE  or else  TS.TY = DN_L_PRIVATE )  loop
-	TS := D( SM_TYPE_SPEC, TS );
-        end loop;
+        if  TS /= TREE_VOID  then
+	TS := CODI.VUE_COMPLETE( TS );							--| lot 90 : incomplet aussi (cd1009o)
+        end if;
         while  TS /= TREE_VOID
 	and then  D( SM_BASE_TYPE, TS ) /= TREE_VOID
 	and then  D( SM_BASE_TYPE, TS ) /= TS  loop
@@ -1307,6 +1528,10 @@ is
       begin
 	TYPE_SPEC := FULL_TYPE_VIEW( TYPE_SPEC );							--| lot 81 : prive, incomplet, derive d'un prive
 												--| hors paquetage (c34009a, cd1009v)
+	if  TYPE_SPEC.TY = DN_ACCESS  or else  TYPE_SPEC.TY = DN_CONSTRAINED_ACCESS  then		--| lot 92 : acces -- 64 bits ; le
+	  PUT_LINE( tab & "LI" & tab & "64" );								--| patron d'un derive contraint
+	  return;											--| (NEW PARENT (5 .. 7)) n'a pas
+	end if;												--| de niveau propre (c34007d)
 	PUT( tab & "LID" & tab );
 	PUT( INTEGER'IMAGE( DI( CD_LEVEL, TYPE_SPEC ) ) & ", " );
 	CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );				--| lot 62 : nom de la vue PLEINE --
@@ -1328,6 +1553,10 @@ is
       TYPE_SPEC		: TREE		:= FULL_TYPE_VIEW( D( SM_TYPE_SPEC, PREFIX_DEFN ) );	--| lot 81 : T'SMALL, T d'abord
 												--| incomplet ou prive (c38102e)
     begin
+      if  TYPE_SPEC.TY = DN_FLOAT  then								--| lot 94 : flottant non plie (derive
+        CODE_FLOAT_MODEL( 'S' );								--| d'un formel, c38102e) : 2**(-EMAX-1)
+        return;
+      end if;
         declare
 	BASE_TYPE		: TREE		:= D( SM_BASE_TYPE, TYPE_SPEC );
 	BASE_TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, BASE_TYPE );
@@ -1578,9 +1807,15 @@ is
 		--| C'SIZE - 1.  Composant dynamique (option B) : refus bruyant.
       CID		: TREE	:= D( SM_DEFN, D( AS_DESIGNATOR, RAW_PREFIX ) );
       OCTET, PREMIER, DERNIER, LARGEUR	: INTEGER;
+      TROUVE	: BOOLEAN;
     begin
-      if  REPRESENTED_ITEMS.HAS_COMPONENT_REP( CID )  then
+      REPRESENTED_ITEMS.COMPOSANT_DANS_CLAUSE( D( SM_EXP_TYPE, D( AS_NAME, RAW_PREFIX ) ), CID,	--| lot 90 : clause du TYPE du prefixe
+				    TROUVE, OCTET, PREMIER, DERNIER );		--| (derive a clause propre, cd4051b)
+      if  not TROUVE  and then  REPRESENTED_ITEMS.HAS_COMPONENT_REP( CID )  then
         REPRESENTED_ITEMS.GET_COMPONENT_REP( CID, OCTET, PREMIER, DERNIER, LARGEUR );
+        TROUVE := TRUE;
+      end if;
+      if  TROUVE  then
         case  QUOI  is
         when  'P'	=> PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( OCTET ) );
         when  'F'	=> PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( PREMIER ) );
@@ -1905,6 +2140,13 @@ is
       if  CHN_ATTR( 2 .. 3 ) = "AR"  then
         if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'L' );						-- LARGE
         elsif  FIXE_PLIE  then CODE_FOLDED_ATTRIBUTE;							--| lot 47 : FIXED'LARGE plie par le frontal
+        elsif  FIXE_DYNAMIQUE  then									--| lot 92 : bornes dynamiques (c34004a)
+	declare
+	  FAIT	: BOOLEAN;
+	begin
+	  MANTISSE_DYNAMIQUE( DEFN_OU_VIDE( PREFIX_NAME ), D( SM_TYPE_SPEC, DEFN_OU_VIDE( PREFIX_NAME ) ), TRUE, FAIT );
+	  if  not FAIT  then  CODE_FLOAT_LARGE;  end if;
+	end;
         else CODE_FLOAT_LARGE;
         end if;
       elsif  CHN_ATTR( 2 .. 3 ) = "AS"  then
@@ -1921,6 +2163,13 @@ is
       if  CHN_ATTR( 3 ) = 'N'  then
         if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'M' );						-- MANTISSA
         elsif  FIXE_PLIE  then CODE_FOLDED_ATTRIBUTE;							--| lot 47 : FIXED'MANTISSA plie (rendait 53)
+        elsif  FIXE_DYNAMIQUE  then									--| lot 92 : bornes dynamiques (c34004a)
+	declare
+	  FAIT	: BOOLEAN;
+	begin
+	  MANTISSE_DYNAMIQUE( DEFN_OU_VIDE( PREFIX_NAME ), D( SM_TYPE_SPEC, DEFN_OU_VIDE( PREFIX_NAME ) ), FALSE, FAIT );
+	  if  not FAIT  then  CODE_FLOAT_MANTISSA;  end if;
+	end;
         else CODE_FLOAT_MANTISSA;
         end if;
       elsif  CHN_ATTR( 11 ) = 'A'  then
@@ -2004,10 +2253,12 @@ is
         end if;
       elsif  CHN_ATTR( 6 ) = 'L'  then
         if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 'l' );						-- SAFE_LARGE
+        elsif  FIXE_PLIE  then CODE_FOLDED_ATTRIBUTE;							--| lot 92 : FIXED'SAFE_LARGE plie
         else CODE_FLOAT_LARGE;
         end if;
       elsif  CHN_ATTR( 6 ) = 'S'  then
         if  EST_FLOTTANT_MODELE  then CODE_FLOAT_MODEL( 's' );						-- SAFE_SMALL
+        elsif  FIXE_PLIE  then CODE_FOLDED_ATTRIBUTE;							--| lot 92 : FIXED'SAFE_SMALL plie
         else CODE_FLOAT_SMALL;
         end if;
       end if;

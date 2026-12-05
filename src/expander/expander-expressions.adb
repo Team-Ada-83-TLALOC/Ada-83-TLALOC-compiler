@@ -62,6 +62,150 @@ is
   end	CONTROLE_ACCES_NUL;
 	-----------------
 
+
+			-------------------
+  function		VARIANTE_A_CONTROLER	( COMP_ID :TREE;  EMETTRE :BOOLEAN )	return BOOLEAN
+  is			-------------------
+	--| Lot 94 (LRM 4.1.3, 3.7.1, c41304b) : R.C, C composant d'une partie variante -- C
+	--| doit exister dans R : chaque variante qui l'englobe est active (discriminant
+	--| parmi ses choix), sinon CONSTRAINT_ERROR.  @donnees de R au sommet, il y reste.
+	--| Choix non statiques (impossible, LRM 3.7.3) ou record represente : rien.
+    MAX_NIV	: constant	:= 8;
+    VP_T	: array( 1 .. MAX_NIV ) of TREE;
+    VAR_T	: array( 1 .. MAX_NIV ) of TREE;
+    N		: NATURAL	:= 0;
+    BASE	: TREE;
+    REGION	: TREE;
+
+		-------
+    function	CHERCHER	( CL :TREE )	return BOOLEAN			--| chemin des variantes jusqu'a COMP_ID
+    is		-------
+      DECL_S	: SEQ_TYPE;
+      DECL	: TREE;
+      ID_S	: SEQ_TYPE;
+      ID	: TREE;
+      VP	: TREE;
+      VAR_S	: SEQ_TYPE;
+      VAR_E	: TREE;
+    begin
+      if  CL = TREE_VOID  or else  CL = TREE_NIL  then
+        return  FALSE;
+      end if;
+      DECL_S := LIST( D( AS_DECL_S, CL ) );
+      while  not IS_EMPTY( DECL_S )  loop
+        POP( DECL_S, DECL );
+        if  DECL.TY /= DN_NULL_COMP_DECL  then
+	  ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
+	  while  not IS_EMPTY( ID_S )  loop
+	    POP( ID_S, ID );
+	    if  ID = COMP_ID  then
+	      return  TRUE;
+	    end if;
+	  end loop;
+        end if;
+      end loop;
+      VP := D( AS_VARIANT_PART, CL );
+      if  VP = TREE_VOID  or else  VP = TREE_NIL  or else  N >= MAX_NIV  then
+        return  FALSE;
+      end if;
+      VAR_S := LIST( D( AS_VARIANT_S, VP ) );
+      while  not IS_EMPTY( VAR_S )  loop
+        POP( VAR_S, VAR_E );
+        if  VAR_E.TY = DN_VARIANT  then
+	  N := N + 1;
+	  VP_T( N ) := VP;
+	  VAR_T( N ) := VAR_E;
+	  if  CHERCHER( D( AS_COMP_LIST, VAR_E ) )  then
+	    return  TRUE;
+	  end if;
+	  N := N - 1;
+        end if;
+      end loop;
+      return  FALSE;
+    end	CHERCHER;
+	--------
+
+		-------
+    function	STATIQUE	( VP :TREE )	return BOOLEAN			--| tous les choix lisibles
+    is		-------
+      VAR_S	: SEQ_TYPE	:= LIST( D( AS_VARIANT_S, VP ) );
+      VAR_E	: TREE;
+      CS	: SEQ_TYPE;
+      CH	: TREE;
+      LO, HI	: INTEGER;
+      OK	: BOOLEAN;
+    begin
+      while  not IS_EMPTY( VAR_S )  loop
+        POP( VAR_S, VAR_E );
+        if  VAR_E.TY = DN_VARIANT  then
+	  CS := LIST( D( AS_CHOICE_S, VAR_E ) );
+	  while  not IS_EMPTY( CS )  loop
+	    POP( CS, CH );
+	    if  CH.TY /= DN_CHOICE_OTHERS  then
+	      BORNES_CHOIX( CH, LO, HI, OK );
+	      if  not OK  then
+	        return  FALSE;
+	      end if;
+	    end if;
+	  end loop;
+        end if;
+      end loop;
+      return  TRUE;
+    end	STATIQUE;
+	--------
+
+  begin
+    if  not CODI.CHECKS_ENABLED  or else  COMP_ID.TY /= DN_COMPONENT_ID  then
+      return  FALSE;
+    end if;
+    REGION := D( XD_REGION, COMP_ID );
+    if  REGION = TREE_VOID  or else  REGION.TY not in CLASS_TYPE_NAME  then
+      return  FALSE;
+    end if;
+    BASE := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, REGION ) );
+    while  BASE /= TREE_VOID  and then  BASE.TY = DN_CONSTRAINED_RECORD  loop
+      BASE := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, BASE ) );
+    end loop;
+    if  BASE = TREE_VOID  or else  BASE.TY /= DN_RECORD  or else  REPRESENTED_ITEMS.HAS_RECORD_REP( BASE )  then
+      return  FALSE;
+    end if;
+    if  not CHERCHER( D( SM_COMP_LIST, BASE ) )  or else  N = 0  then
+      return  FALSE;
+    end if;
+    for  K  in  1 .. N  loop
+      if  not STATIQUE( VP_T( K ) )  then
+        return  FALSE;
+      end if;
+    end loop;
+    if  not EMETTRE  then
+      return  TRUE;
+    end if;
+    declare
+      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      OBJ	:constant STRING	:= "__VCK" & LABEL_STR( NEW_LABEL );
+    begin
+      PUT_LINE( "VAR " & OBJ & ", Q" );
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "SA" & tab & LVL & ", " & OBJ );
+      for  K  in  1 .. N  loop
+        DECLARATIONS.CODE_TEST_VARIANTE( VP_T( K ), VAR_T( K ), BASE, LVL, OBJ );
+        PUT_LINE( tab & "BF" & tab & "STANDARD.ce_raise_" );
+      end loop;
+    end;
+    return  TRUE;
+  end	VARIANTE_A_CONTROLER;
+	--------------------
+
+
+			-----------------
+  procedure		CONTROLE_VARIANTE	( COMP_ID :TREE )
+  is			-----------------
+    FAIT	: BOOLEAN;
+  begin
+    FAIT := VARIANTE_A_CONTROLER( COMP_ID, EMETTRE => TRUE );
+  end	CONTROLE_VARIANTE;
+	-----------------
+
 			---------
   package			ATTRIBUTS
 			---------
@@ -101,7 +245,8 @@ is
 					  OCTETS_PERMIS :BOOLEAN := FALSE );
     procedure ELABORER_DISCRIMINANTS	( C :TREE );
     procedure CODE_VALEUR_DISCRIMINANT	( C, ACCES, DISCR_ID, EXP :TREE );
-    procedure CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE );
+    procedure CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE;  PRE :STRING := "" );
+    function  PRE_EVALUER_CONTRAINTE	( TYPE_SPEC :TREE )	return STRING;
 
   end	CONTROLES;
 	---------
@@ -113,10 +258,11 @@ is
 
     procedure CODE_AGGREGATE		( AGGREGATE, TYPE_SPEC :TREE;
 					  DST_SLICE_RANGE :TREE := TREE_VOID );
+    procedure CODE_AGGREGATE_INFO		( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING );		--| lot 93
     procedure CODE_ARRAY_AGGREGATE_OPERAND	( AGG : TREE; ANON : STRING; CONTEXT_TYPE :TREE;
 					  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );
     procedure CODE_AGREGAT_TABLEAU_DYNAMIQUE	( AGG, ARR_TYPE :TREE;  DATA_VAR, FST_VAR, LST_VAR, PAS_VAR :STRING );
-    procedure CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE );
+    procedure CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE;  SANS_GLISSEMENT :BOOLEAN := FALSE );
     procedure BORNES_CHOIX		( CH :TREE;  BAS, HAUT :out INTEGER;  OK :out BOOLEAN );
     function  NB_DIMENSIONS_DE		( T :TREE )		return NATURAL;
 
@@ -135,7 +281,8 @@ is
 					  A_CELL, B_CELL :STRING := "" );
     procedure CODE_DOUBLET_DYNAMIQUE	( SELECTED : TREE; ANON : STRING );
     procedure CODE_COPIE_RECORD_DYNAMIQUE	( SRC_EXP : TREE; REC_TYPE : TREE );
-    procedure CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE );
+    procedure CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE;
+				  SANS_GLISSEMENT :BOOLEAN := FALSE );
     procedure CODE_INFO_COMPOSANT	( E :TREE;  ANON :STRING );
     function  INFO_COMPOSANT_DISPONIBLE	( E :TREE )	return BOOLEAN;
     procedure CODE_AFFECTATION_EN_TETE	( DST_ALL, SRC_EXP :TREE );
@@ -217,6 +364,13 @@ is
   end	VALEUR_FIXE_STATIQUE;
 
 
+  procedure		CODE_VALEUR_STATIQUE	( VALUE, CIBLE :TREE )				--| lot 93 : exportee
+  is
+  begin
+    FIXES.CODE_VALEUR_STATIQUE( VALUE, CIBLE );
+  end	CODE_VALEUR_STATIQUE;
+
+
 	-- CONTROLES
 
 			-------------------------
@@ -265,11 +419,17 @@ is
   end	CODE_VALEUR_DISCRIMINANT;
 
 			----------------------------
-  procedure		CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE )
+  procedure		CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE;  PRE :STRING := "" )
   is			----------------------------
   begin
-    CONTROLES.CODE_RECORD_CONSTRAINT_CHECK( TYPE_SPEC, DONNEES );
+    CONTROLES.CODE_RECORD_CONSTRAINT_CHECK( TYPE_SPEC, DONNEES, PRE );
   end	CODE_RECORD_CONSTRAINT_CHECK;
+
+  function		PRE_EVALUER_CONTRAINTE	( TYPE_SPEC :TREE )	return STRING			--| lot 93
+  is
+  begin
+    return  CONTROLES.PRE_EVALUER_CONTRAINTE( TYPE_SPEC );
+  end	PRE_EVALUER_CONTRAINTE;
 
 
 	-- AGREGATS
@@ -282,6 +442,13 @@ is
     AGREGATS.CODE_AGGREGATE( AGGREGATE, TYPE_SPEC, DST_SLICE_RANGE );
   end	CODE_AGGREGATE;
 
+			-------------------
+  procedure		CODE_AGGREGATE_INFO	( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING )	--| lot 93
+  is			-------------------
+  begin
+    AGREGATS.CODE_AGGREGATE_INFO( AGGREGATE, TYPE_SPEC, INFO );
+  end	CODE_AGGREGATE_INFO;
+
 			------------------------------
   procedure		CODE_AGREGAT_TABLEAU_DYNAMIQUE	( AGG, ARR_TYPE :TREE;  DATA_VAR, FST_VAR, LST_VAR, PAS_VAR :STRING )
   is			------------------------------
@@ -290,10 +457,10 @@ is
   end	CODE_AGREGAT_TABLEAU_DYNAMIQUE;
 
 			-------------------------------
-  procedure		CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE )
+  procedure		CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE;  SANS_GLISSEMENT :BOOLEAN := FALSE )
   is			-------------------------------
   begin
-    AGREGATS.CODE_VALEUR_COMPOSANT_DYNAMIQUE( COMP_ID, VALEUR );
+    AGREGATS.CODE_VALEUR_COMPOSANT_DYNAMIQUE( COMP_ID, VALEUR, SANS_GLISSEMENT );
   end	CODE_VALEUR_COMPOSANT_DYNAMIQUE;
 
 			------------
@@ -337,10 +504,11 @@ is
   end	CODE_COPIE_RECORD_DYNAMIQUE;
 
 			------------------
-  procedure		CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE )
+  procedure		CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE;
+				  SANS_GLISSEMENT :BOOLEAN := FALSE )
   is			------------------
   begin
-    COMPOSITES.CODE_COPIE_TABLEAU( SRC_EXP, ARR, DST_D, DST_I, RECOUVREMENT );
+    COMPOSITES.CODE_COPIE_TABLEAU( SRC_EXP, ARR, DST_D, DST_I, RECOUVREMENT, SANS_GLISSEMENT );
   end	CODE_COPIE_TABLEAU;
 
 			-------------------
@@ -1373,13 +1541,27 @@ is
       end	ROOT_RECORD;
 	-----------
 
+		---------------
+      function	NOM_DESIGNATEUR	( DESIGNATOR, DEFN :TREE )	return STRING
+      is		---------------
+	--| Lot 93 (LRM 12.3.2, cc3240a) : X.A, A discriminant d'un formel prive dont
+	--| l'actuel nomme autrement le discriminant correspondant (REC (L)) -- la copie
+	--| designe le discriminant de l'actuel : son nom, pas celui ecrit.
+      begin
+        if  DEFN /= TREE_VOID  and then  ( DEFN.TY = DN_DISCRIMINANT_ID  or else  DEFN.TY = DN_COMPONENT_ID )  then
+	return  PRINT_NAME( D( LX_SYMREP, DEFN ) );
+        end if;
+        return  PRINT_NAME( D( LX_SYMREP, DESIGNATOR ) );
+      end	NOM_DESIGNATEUR;
+	---------------
+
 		------------------
       procedure	PROCESS_DESIGNATOR
       is		------------------
 
         DESIGNATOR		: TREE		:= D( AS_DESIGNATOR, SELECTED );
-        DESIGNATOR_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, DESIGNATOR ) );
         DESIGNATOR_DEFN	: TREE		:= D( SM_DEFN, DESIGNATOR );
+        DESIGNATOR_STR	:constant STRING	:= NOM_DESIGNATEUR( DESIGNATOR, DESIGNATOR_DEFN );
         DESIGNATOR_LEVEL	: INTEGER;
 
 		----------
@@ -1473,6 +1655,15 @@ is
 	if  NAME.TY = DN_USED_OBJECT_ID  then
 
 	  if  D( SM_DEFN, NAME ).TY	in  CLASS_PARAM_NAME  then
+	    if  not CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, D( SM_DEFN, NAME ) ) ) )		--| lot 94 : P.C, C dans une variante
+	      and then  VARIANTE_A_CONTROLER( DESIGNATOR_DEFN, EMETTRE => FALSE )			--| (LRM 4.1.3, c41304b)
+	    then
+	      PUT_LINE( tab & "LA " & IMAGE( DI( CD_LEVEL, D( SM_DEFN, NAME ) ) ) & ", "
+		& '-' & PRINT_NAME( D( LX_SYMREP, NAME ) ) & "_ofs" );
+	      PUT_LINE( tab & "LA" & tab & "-1, 0" );
+	      CONTROLE_VARIANTE( DESIGNATOR_DEFN );
+	      PUT_LINE( tab & "DROP" );
+	    end if;
 	    if  D( SM_DEFN, NAME ).TY = DN_IN_ID
 	    and then  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, D( SM_DEFN, NAME ) ) ) )
 	    then
@@ -1527,6 +1718,7 @@ is
 	    REGIONS_PATH( D( SM_DEFN, NAME ) );						--| (LRM 4.1.3), puis le composant
 	    PUT_LINE( PRINT_NAME( D(LX_SYMREP, NAME ) ) & "_disp" );
 	    CONTROLE_ACCES_NUL;
+	    CONTROLE_VARIANTE( DESIGNATOR_DEFN );						--| lot 94
 	    if	( DESIG_TYPE.TY in CLASS_SCALAR
 			  or else CODI.EST_ACCES( DESIG_TYPE ) )
 			  and  IS_SOURCE  then
@@ -1538,6 +1730,13 @@ is
 	    PUT_LINE( DESIGNATOR_STR );
 
 	  else
+	    if  VARIANTE_A_CONTROLER( DESIGNATOR_DEFN, EMETTRE => FALSE )  then			--| lot 94 : R.C, C dans une variante
+	      PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, D( SM_DEFN, NAME ) ) ) & ", " );		--| (LRM 4.1.3, c41304b)
+	      REGIONS_PATH( D( SM_DEFN, NAME ) );
+	      PUT_LINE( PRINT_NAME( D(LX_SYMREP, NAME ) ) & "_disp" );
+	      CONTROLE_VARIANTE( DESIGNATOR_DEFN );
+	      PUT_LINE( tab & "DROP" );
+	    end if;
 	    if	( DESIG_TYPE.TY in CLASS_SCALAR
 			  or else CODI.EST_ACCES( DESIG_TYPE ) )
 			  and  IS_SOURCE  then
@@ -1556,6 +1755,7 @@ is
 
 	else
 	    -- NAME est une expression composite resolue en adresse directe sur la pile
+	  CONTROLE_VARIANTE( DESIGNATOR_DEFN );							--| lot 94 (LRM 4.1.3)
 	  if  ( DESIG_TYPE.TY in CLASS_SCALAR
 		   or else CODI.EST_ACCES( DESIG_TYPE ) )
 		   and  IS_SOURCE  then
@@ -1612,6 +1812,12 @@ is
 	    REGIONS_PATH( DESIGNATOR_DEFN );
 	    PUT_LINE( DESIGNATOR_STR & "_disp" );
 	  end if;
+	elsif  not ( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ).TY in CLASS_SCALAR		--| lot 93 : P.C composite en contexte
+		     or else  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DESIGNATOR_DEFN ) ) ) )	--| adresse : @donnees, comme P.V
+	then												--| (c74209a : P.C actuel par defaut)
+	  PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, DESIGNATOR_DEFN ) ) & ", " );
+	  REGIONS_PATH( DESIGNATOR_DEFN );
+	  PUT_LINE( DESIGNATOR_STR & "_disp" );
 	else											-- contexte adresse (renames, ...)
 	  PUT( tab & "LVA" & tab & IMAGE( DI( CD_LEVEL, DESIGNATOR_DEFN ) ) & ", " );
 	  REGIONS_PATH( DESIGNATOR_DEFN );
@@ -1624,6 +1830,9 @@ is
 	  raise PROGRAM_ERROR;
 	end if;
 	FIXES.CODE_VALEUR_STATIQUE( D( SM_VALUE, DESIGNATOR ), D( SM_EXP_TYPE, DESIGNATOR ) );		--| lot 73 : SYSTEM.TICK, SYSTEM.MIN_INT
+
+        elsif  DESIGNATOR_DEFN.TY = DN_CHARACTER_ID  then							--| lot 93 : P.'C' (c41320a) -- sa
+	PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, DESIGNATOR_DEFN ) ) );				--| position, comme 'C' direct
 
         elsif  DESIGNATOR_DEFN.TY = DN_FUNCTION_ID  or else  DESIGNATOR_DEFN.TY = DN_OPERATOR_ID
 	then

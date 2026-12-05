@@ -131,6 +131,9 @@ is
   is
     OLD_NODE	: constant TREE	:= NODE;
   begin
+    if NODE = TREE_VOID then									--| LOT 95 : TYPE EN ERREUR (b49007a)
+      return;
+    end if;
     NODE := COPY_NODE( NODE );
     INSERT_NODE_HASH( NODE_HASH, NODE, OLD_NODE );
 
@@ -438,6 +441,90 @@ is
 	------------------
 
 
+			--------------------------
+	procedure		COMPLETER_DERIVE_DE_FORMEL	( TYPE_DECL :TREE )
+  is			--------------------------
+		--| LOT 94 (LRM 3.4, 12.3, c38102e) : TYPE D IS NEW FORM, FORM FORMEL GENERIQUE
+		--| DISCRET, FLOTTANT OU FIXE.  A L'ANALYSE, D N'A NI INTERVALLE, NI PRECISION,
+		--| NI LITTERAUX, NI TAILLE : SEUL L'ACTUEL LES CONNAIT.  DANS LA COPIE, LE
+		--| NOM DU PARENT DESIGNE L'ACTUEL : SES ATTRIBUTS COMPLETENT CE QUI MANQUE A
+		--| D ET A SA BASE.  ENTIER : L'EXPANSEUR LIT LES BORNES DANS LE PATRON DU
+		--| FORMEL (CODE_INTEGER_DECL), SEULES LES TAILLES SONT POSEES ICI.
+    NOM		: TREE;
+    SPEC	: TREE;
+    PSPEC	: TREE;
+
+    function  VIDE ( T :TREE ) return BOOLEAN is
+    begin
+      return  T = TREE_VOID  or else  T = TREE_NIL;
+    end VIDE;
+
+    procedure  COMPLETER ( N, P :TREE ) is
+    begin
+      if  VIDE( N )  or else  VIDE( P )  or else  N.TY /= P.TY  then
+        return;
+      end if;
+      if  N.TY /= DN_INTEGER  and then  VIDE( D( SM_RANGE, N ) )  and then  not VIDE( D( SM_RANGE, P ) )  then
+        D( SM_RANGE, N, D( SM_RANGE, P ) );
+      end if;
+      if  ( N.TY = DN_FLOAT  or else  N.TY = DN_FIXED )
+        and then  VIDE( D( SM_ACCURACY, N ) )  and then  not VIDE( D( SM_ACCURACY, P ) )
+      then
+        D( SM_ACCURACY, N, D( SM_ACCURACY, P ) );
+      end if;
+      if  N.TY = DN_FIXED  and then  VIDE( D( CD_IMPL_SMALL, N ) )  and then  not VIDE( D( CD_IMPL_SMALL, P ) )  then
+        D( CD_IMPL_SMALL, N, D( CD_IMPL_SMALL, P ) );
+      end if;
+      if  N.TY = DN_ENUMERATION  and then  not VIDE( D( SM_LITERAL_S, P ) )
+        and then  ( VIDE( D( SM_LITERAL_S, N ) )  or else  IS_EMPTY( LIST( D( SM_LITERAL_S, N ) ) ) )
+      then
+        D( SM_LITERAL_S, N, D( SM_LITERAL_S, P ) );
+      end if;
+      if  ( VIDE( D( CD_IMPL_SIZE, N ) )  or else  ( D( CD_IMPL_SIZE, N ).PT = HI  and then  DI( CD_IMPL_SIZE, N ) <= 0 ) )
+        and then  D( CD_IMPL_SIZE, P ).PT = HI  and then  DI( CD_IMPL_SIZE, P ) > 0
+      then
+        DI( CD_IMPL_SIZE, N, DI( CD_IMPL_SIZE, P ) );
+      end if;
+    end COMPLETER;
+
+  begin
+    if  D( AS_TYPE_DEF, TYPE_DECL ).TY /= DN_DERIVED_DEF  then
+      return;
+    end if;
+    SPEC := D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, TYPE_DECL ) );
+    if  not VIDE( SPEC )  and then  SPEC.TY = DN_INCOMPLETE  then					--| TYPE D ; ... TYPE D IS NEW FORM
+      SPEC := D( XD_FULL_TYPE_SPEC, SPEC );
+    end if;
+    if  VIDE( SPEC )  or else  ( SPEC.TY /= DN_INTEGER  and then  SPEC.TY /= DN_ENUMERATION
+			     and then  SPEC.TY /= DN_FLOAT  and then  SPEC.TY /= DN_FIXED )
+    then
+      return;
+    end if;
+    NOM := D( AS_SUBTYPE_INDICATION, D( AS_TYPE_DEF, TYPE_DECL ) );
+    if  NOM.TY = DN_SUBTYPE_INDICATION  then
+      NOM := D( AS_NAME, NOM );
+    end if;
+    if  NOM.TY = DN_SELECTED  then
+      NOM := D( AS_DESIGNATOR, NOM );
+    end if;
+    if  NOM.TY /= DN_USED_NAME_ID  and then  NOM.TY /= DN_USED_OBJECT_ID  then
+      return;
+    end if;
+    if  VIDE( D( SM_DEFN, NOM ) )  or else  D( SM_DEFN, NOM ).TY not in CLASS_TYPE_NAME  then
+      return;
+    end if;
+    PSPEC := D( SM_TYPE_SPEC, D( SM_DEFN, NOM ) );
+    if  VIDE( PSPEC )  or else  PSPEC.TY /= SPEC.TY  then
+      return;
+    end if;
+    COMPLETER( SPEC, PSPEC );
+    if  D( SM_BASE_TYPE, SPEC ) /= SPEC  then
+      COMPLETER( D( SM_BASE_TYPE, SPEC ), D( SM_BASE_TYPE, PSPEC ) );
+    end if;
+  end	COMPLETER_DERIVE_DE_FORMEL;
+	--------------------------
+
+
 				--======--
 	procedure			SUBSTITUTE		( NODE	  :in out TREE;
 							  NODE_HASH :in out NODE_HASH_TYPE;
@@ -490,6 +577,9 @@ is
       REPLACE_NODE( NODE, NODE_HASH );									--| COPIE INSCRITE AVANT LES ATTRIBUTS (CYCLES, REFERENCES AVANT)
       SUBSTITUTE_ATTRIBUTES( NODE, NODE_HASH, H );
       COMPLETER_SCALAIRE( NODE );
+      if  NODE.TY = DN_TYPE_DECL  then									--| LOT 94 : TYPE D IS NEW FORM
+	COMPLETER_DERIVE_DE_FORMEL( NODE );
+      end if;
       return;
     end if;
 
@@ -532,6 +622,7 @@ is
 	  end loop;
 	end if;
 	SUBSTITUTE_ATTRIBUTES_ON_NODE_COPY( NODE, NODE_HASH, H );
+	COMPLETER_DERIVE_DE_FORMEL( NODE );							--| LOT 94
         end;
 
       when  DN_SUBTYPE_DECL
@@ -632,6 +723,9 @@ is
 	| DN_UNIVERSAL_INTEGER	| DN_UNIVERSAL_FIXED	| DN_UNIVERSAL_REAL
 	| DN_USER_ROOT		| DN_TRANS_WITH .. DN_NULLARY_CALL
 	=>
+	if DI( XD_ERR_COUNT, TREE_ROOT ) > 0 then						--| LOT 95 : PROGRAMME DEJA EN ERREUR
+	  return;									--| (INSTANCIATION CIRCULAIRE, bc3009a) : PAS DE COPIE
+	end if;
 	PUT_LINE( "GEN_SUBS.SUBSTITUTE : NOEUD INVALIDE EN COPIE GENERIQUE " & NODE_NAME'IMAGE( NODE.TY ) );
 	raise PROGRAM_ERROR;
 
@@ -766,7 +860,9 @@ is
         while ACTUEL.TY = DN_SELECTED loop
 	ACTUEL := D( AS_DESIGNATOR, ACTUEL );
         end loop;
-        if ACTUEL.TY = DN_USED_NAME_ID or else ACTUEL.TY = DN_USED_OBJECT_ID then
+        if ( ACTUEL.TY = DN_USED_NAME_ID or else ACTUEL.TY = DN_USED_OBJECT_ID )
+	  and then D( SM_DEFN, ACTUEL ).TY in CLASS_TYPE_NAME					--| LOT 95 : ACTUEL EN ERREUR (bc3001d)
+        then
 	ACTUEL := D( SM_DEFN, ACTUEL );
 	for I in NODE_HASH.A'RANGE loop									--| RETROUVER LE FORMEL : L'ENTREE FORMEL -> NOUVEAU
 	  MAILLON := NODE_HASH.A( I );
@@ -1496,6 +1592,104 @@ is
     VERSER_NOUVELLES;										--| LOT 77
 
   end	COPIER_CORPS_GENERIQUE;
+	--==================--
+
+
+
+			--==================--
+	function		INSTANCE_A_RECOPIER	( ANCIEN :TREE; NODE_HASH :NODE_HASH_TYPE ) return BOOLEAN
+  is
+--|	LOT 90 : INSTANCE DECLAREE DANS LA SPECIFICATION D'UN PAQUETAGE GENERIQUE (cd3014f, cd3015e) : SON CORPS
+--|	D'INSTANCE (XD_BODY) N'EST PAS UN NOEUD PROPRE AU CORPS EN COPIE ; LA COPIE DE LA SPECIFICATION LE REFAIT
+--|	(RECOPIER_INSTANCE).  CELUI D'UNE INSTANCE DU CORPS GENERIQUE ENGLOBANT EST COPIE AVEC LUI (NOEUDS PROPRES)
+    CORPS		: constant TREE	:= D( XD_BODY, ANCIEN );
+  begin
+    return  ( CORPS.TY = DN_SUBPROGRAM_BODY  or else  CORPS.TY = DN_PACKAGE_BODY )
+      and then  not ( NODE_HASH.COPIE_CORPS  and then  EST_PROPRE( NODE_HASH, CORPS ) );
+
+  end	INSTANCE_A_RECOPIER;
+	--==================--
+
+
+
+			--==================--
+	procedure		RECOPIER_INSTANCE	( ANCIEN, NOUVEAU :TREE;
+						  NODE_HASH	  :in out NODE_HASH_TYPE;
+						  H	  :H_TYPE )
+  is
+--|	LOT 90 : COPIE DU CORPS DE L'INSTANCE NOUVEAU, IMAGE DE L'INSTANCE ANCIEN PAR LA COPIE EN COURS.  SA TABLE EST
+--|	CELLE DE L'INSTANCE ANCIEN (INSTANCES), SANS LES NOEUDS PROPRES AU CORPS DU GENERIQUE (ILS SERONT RECOPIES),
+--|	CHAQUE IMAGE REPRISE PAR LA TABLE DE LA COPIE EN COURS : L'ACTUEL D'UN FORMEL DEVIENT SA COPIE (P.HUE), LES
+--|	NOEUDS DE LA SPECIFICATION D'INSTANCE LEURS COPIES, LE GENERIQUE A POUR IMAGE NOUVEAU
+    INST		: ACCES_INSTANCE	:= INSTANCES;
+    TABLE		: ACCES_HASH;
+    GENERIQUE	: TREE		:= TREE_VOID;
+    FICHE		: ACCES_FICHE;
+    PARENT		: ACCES_HASH;
+    NH		: NODE_HASH_TYPE;
+    MAILLON		: TREE;
+
+    function	IMAGE	( X :TREE ) return TREE
+    is
+      Y		: TREE		:= X;
+    begin
+      SEARCH_NODE_HASH( NODE_HASH, Y );
+      if Y = X and then NODE_HASH.PARENT /= null then
+	Y := TRADUIRE( NODE_HASH.PARENT, X );
+	if Y /= X then
+	  SEARCH_NODE_HASH( NODE_HASH, Y );
+	end if;
+      end if;
+      return Y;
+    end	IMAGE;
+
+    procedure	REPRENDRE	( M :TREE )							--| LA PLUS ANCIENNE ENTREE D'ABORD
+    is
+    begin
+      if M /= TREE_VOID then
+	REPRENDRE( D( XD_SHORT, M ) );
+	if not EST_PROPRE( NH, D( XD_PRIMARY, M ) ) then
+	  INSERT_NODE_HASH( NH, IMAGE( D( XD_SECONDARY, M ) ), D( XD_PRIMARY, M ) );
+	end if;
+      end if;
+    end	REPRENDRE;
+
+  begin
+    while INST /= null and then INST.UNIT_ID /= ANCIEN loop
+      INST := INST.SUIVANTE;
+    end loop;
+    if INST = null then
+      return;
+    end if;
+    TABLE := INST.HASH;
+    for I in NODE_ARRAY_TYPE'RANGE loop
+      MAILLON := TABLE.T.A( I );
+      while MAILLON /= TREE_VOID loop
+	if D( XD_SECONDARY, MAILLON ) = ANCIEN  and then  D( XD_PRIMARY, MAILLON ).TY = DN_GENERIC_ID  then
+	  GENERIQUE := D( XD_PRIMARY, MAILLON );
+	end if;
+	MAILLON := D( XD_SHORT, MAILLON );
+      end loop;
+    end loop;
+    if GENERIQUE = TREE_VOID then
+      return;
+    end if;
+    CHERCHER_FICHE( GENERIQUE, FICHE, PARENT );
+    if FICHE = null then
+      return;
+    end if;
+    NH.AST_DEB := FICHE.AST_DEB;
+    NH.AST_FIN := FICHE.AST_FIN;
+    NH.SEM_DEB := FICHE.SEM_DEB;
+    NH.SEM_FIN := FICHE.SEM_FIN;
+    NH.AUTRES  := FICHE.AUTRES;
+    NH.PARENT  := PARENT;
+    for I in NODE_ARRAY_TYPE'RANGE loop
+      REPRENDRE( TABLE.T.A( I ) );
+    end loop;
+    FAIRE_COPIE( NOUVEAU, FICHE, NH, H );
+
+  end	RECOPIER_INSTANCE;
 	--==================--
 
 

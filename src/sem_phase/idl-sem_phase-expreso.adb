@@ -33,9 +33,11 @@ package body EXPRESO is
         return D (SM_DEFN, D (AS_DESIGNATOR, NAME));
       when CLASS_DESIGNATOR =>
         return D (SM_DEFN, NAME);
-      when others =>
-        Put_Line ("!! GET_NAME_DEFN: INVALID PARAMETER");
-        raise Program_Error;
+      when others =>									--| LOT 95 : PAS UN NOM (b33301a) : ERREUR
+        if A_ATTRIBUT (LX_SRCPOS, NAME) then
+          ERROR (D (LX_SRCPOS, NAME), "NAME EXPECTED");
+        end if;
+        return TREE_VOID;
     end case;
   end GET_NAME_DEFN;
 
@@ -162,7 +164,7 @@ package body EXPRESO is
 	NEW_EXP : TREE;
         begin
 	NEW_EXP := RESOLVE_ATTRIBUTE (EXP);
-	if D (SM_EXP_TYPE, NEW_EXP).TY in CLASS_UNSPECIFIED_TYPE then
+	if A_ATTRIBUT (SM_EXP_TYPE, NEW_EXP) and then D (SM_EXP_TYPE, NEW_EXP).TY in CLASS_UNSPECIFIED_TYPE then	--| LOT 95 : 'RANGE ICI (b32201a)
 	  D (SM_EXP_TYPE, NEW_EXP, TYPE_SPEC);
 	end if;
 	return NEW_EXP;
@@ -326,6 +328,9 @@ package body EXPRESO is
 	  D (SM_EXP_TYPE, EXP, PREDEFINED_BOOLEAN);
 	else
 	  TYPE_MARK_TYPE := EVAL_TYPE_MARK (RANGE_NODE);
+	  if REQ_UTIL.EST_EN_ATTENTE (TYPE_MARK_TYPE) then					--| LOT 95 (LRM 7.4.1 ; b74103h)
+	    ERROR (D (LX_SRCPOS, EXP), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
+	  end if;
 	  RANGE_NODE     := RESOLVE_TYPE_MARK (RANGE_NODE);
 	  REQUIRE_TYPE (TYPE_MARK_TYPE, EXP_NODE, EXP_TYPESET);
 	  EXP_NODE := RESOLVE_EXP (EXP_NODE, EXP_TYPESET);
@@ -596,7 +601,7 @@ package body EXPRESO is
 	ERROR (D (LX_SRCPOS, CONSTRAINT), "RANGE CONSTRAINT NOT ALLOWED");
         end if;
       when DN_FIXED_CONSTRAINT =>
-        if TYPE_STRUCT.TY = DN_FIXED then
+        if TYPE_STRUCT.TY = DN_FIXED and then NEW_TYPE_SPEC.TY = DN_FIXED then			--| LOT 95 : PAS UN INCOMPLET (b38105a)
 	declare
 	  RANGE_NODE : TREE := D (AS_RANGE, CONSTRAINT);
 	  EXP	   : TREE := D (AS_EXP, CONSTRAINT);
@@ -628,7 +633,7 @@ package body EXPRESO is
         end if;
 
       when DN_FLOAT_CONSTRAINT =>
-        if TYPE_STRUCT.TY = DN_FLOAT then
+        if TYPE_STRUCT.TY = DN_FLOAT and then NEW_TYPE_SPEC.TY = DN_FLOAT then			--| LOT 95 : PAS UN INCOMPLET (b38105a)
 	declare
 	  RANGE_NODE : TREE := D (AS_RANGE, CONSTRAINT);
 	  EXP	   : TREE := D (AS_EXP, CONSTRAINT);

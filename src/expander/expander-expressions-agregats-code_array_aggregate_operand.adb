@@ -145,6 +145,36 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    end	CODE_INDEX_SUBTYPE_FIRST;
 		------------------------
 
+		------------------------
+	    procedure	CODE_INDEX_SUBTYPE_LAST
+	    is		------------------------
+	      -- Lot 92 : S'LAST, comme CODE_INDEX_SUBTYPE_FIRST (c43215a/b).
+	      BASE_TYPE	: TREE		:= FULL_TYPE_VIEW( D( SM_BASE_TYPE, CONTEXT_TYPE ) );
+	      IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, BASE_TYPE ) );				-- DN_ARRAY : sm_index_s (diana.idl)
+	      IDX_TYPE	: TREE;
+	      IDX_RANGE	: TREE;
+	      FST		: TREE;
+	    begin
+	      POP( IDX_S, IDX_TYPE );
+	      if  IDX_TYPE.TY = DN_INDEX  then							-- idiome ADD_INDEX_DIMENSION
+	        IDX_TYPE := D( SM_TYPE_SPEC, IDX_TYPE );
+	      end if;
+	      IDX_RANGE := D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
+
+	      if  IDX_RANGE.TY = DN_RANGE  then
+	        FST := D( AS_EXP2, IDX_RANGE );
+	        if  FST.TY = DN_ENUMERATION_ID  or else  FST.TY = DN_CHARACTER_ID  then
+		PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, FST ) ) );
+	        else
+		CODE_EXP( FST );
+	        end if;
+	      else
+	        CODE_DISCRETE_RANGE_BOUND( IDX_RANGE, IS_LAST => TRUE );
+	      end if;
+
+	    end	CODE_INDEX_SUBTYPE_LAST;
+		------------------------
+
 
 			-----------
 	    function	AVEC_OTHERS		return BOOLEAN
@@ -546,6 +576,36 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    end	OPERANDE_MULTIDIM;
 		-----------------
 
+		-----------------
+	    function	CHOIX_DE_L_INTERVALLE	return TREE
+	    is		-----------------
+	    -- Lot 94 (LRM 4.3.2, c32001e) : une dimension, choix intervalle unique dont
+	    -- l'intervalle EST celui de l'agregat (RNG) -- deja evalue pour le bloc info ;
+	    -- le remplissage le relit (contexte CHOIX) au lieu de le reevaluer.
+	      SEQ	: SEQ_TYPE		:= LIST( D( SM_NORMALIZED_COMP_S, AGG ) );
+	      ASSOC	: TREE;
+	      CHOICES	: SEQ_TYPE;
+	      CH	: TREE;
+	    begin
+	      if  RNG = TREE_VOID  or else  NB_CHOIX /= 1  or else  NB_POSITIONNELS /= 0  or else  BORNES_DU_CONTEXTE  then
+	        return  TREE_VOID;
+	      end if;
+	      while  not IS_EMPTY( SEQ )  loop
+	        POP( SEQ, ASSOC );
+	        if  ASSOC.TY = DN_NAMED  then
+		CHOICES := LIST( D( AS_CHOICE_S, ASSOC ) );
+		while  not IS_EMPTY( CHOICES )  loop
+		  POP( CHOICES, CH );
+		  if  CH.TY = DN_CHOICE_RANGE  and then  D( AS_DISCRETE_RANGE, CH ) = RNG  then
+		    return  CH;
+		  end if;
+		end loop;
+	        end if;
+	      end loop;
+	      return  TREE_VOID;
+	    end	CHOIX_DE_L_INTERVALLE;
+		---------------------
+
 	  begin
 	    CONTROLER_CHOIX_DISCRETS( AGG );							--| lot 87 : choix MARQUE range L .. R
 	    if  DYN  and then  CTX_TYPE.TY /= DN_CONSTRAINED_ARRAY  then				--| lot 28 : pas lu dans l'info du contexte
@@ -688,7 +748,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._LST_1" );
 
 	      -- COUNT = LST - FST + 1
-	      CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
+	      PUT_LINE( tab & "LD  " & LVL & ", " & ANON & "_info._FST_1" );			--| lot 94 : FST evalue une fois
 	      PUT_LINE( tab & "SUB" );
 	      PUT_LINE( tab & "INC" );
 	      PUT_LINE( tab & "CLAMP0" );
@@ -707,6 +767,12 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      PUT_LINE( tab & "LI" & tab & IMAGE( NB_POSITIONNELS - 1 ) );
 	      PUT_LINE( tab & "ADD" );
 	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._LST_1" );
+	      if  not BORNES_DU_CONTEXTE  and then  CODI.CHECKS_ENABLED  then			--| lot 92 (LRM 4.3.2, c43215a/b) :
+	        PUT_LINE( tab & "LD  " & LVL & ", " & ANON & "_info._LST_1" );			--| S'FIRST + N - 1 <= S'LAST
+	        CODE_INDEX_SUBTYPE_LAST;
+	        PUT_LINE( tab & "CGT" );
+	        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	      end if;
 	      PUT_LINE( tab & "LI" & tab & IMAGE( NB_POSITIONNELS ) );
 	    end if;
 
@@ -761,6 +827,17 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "_pas" );
 	      CODE_AGREGAT_TABLEAU_DYNAMIQUE( AGG, CTX_TYPE, ANON & "_disp",
 				      ANON & "_info._FST_1", ANON & "_info._LST_1", ANON & "_pas" );
+	    elsif  CHOIX_DE_L_INTERVALLE /= TREE_VOID  then					--| lot 94 : bornes relues dans le
+	      declare										--| bloc info (une seule evaluation)
+	        INFO	:constant STRING		:= ANON & "_info";
+	        C	: CONTEXTE_AGREGAT	:= SANS_CONTEXTE;
+	      begin
+	        C.INFO_VAR( 1 .. INFO'LENGTH ) := INFO;
+	        C.INFO_LEN := INFO'LENGTH;
+	        C.CHOIX( 1 ) := CHOIX_DE_L_INTERVALLE;
+	        PUT_LINE( tab & "LA  " & LVL & ", " & ANON & "_disp" );
+	        CODE_AGGREGATE_CTX( AGG, AGG_TYPE, TREE_VOID, C );
+	      end;
 	    else
 	    PUT_LINE( tab & "LA  " & LVL & ", " & ANON & "_disp" );
 	    CODE_AGGREGATE( AGG, AGG_TYPE );

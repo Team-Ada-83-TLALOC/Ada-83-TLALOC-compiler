@@ -751,6 +751,77 @@ separate ( EXPANDER )
     end	SOUS_TYPE_ACTUEL;
 	----------------
 
+			----------------------
+    procedure		CONTROLE_BORNES_FORMEL	( FRM_PRM_ID :TREE )
+    is			----------------------
+	--| Lot 89 (LRM 6.4.1, 3.6.1 ; c64104c, cc1311b) : l'actuel tableau (doublet en pile,
+	--| conserve) d'un formel de sous-type CONTRAINT a des bornes EGALES a celles du
+	--| formel, controlees avant l'appel, tout mode.  Lot 92 : sorti en procedure, aussi
+	--| pour un actuel appel de fonction (c34005u).
+      FT	: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) );
+      IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, FT ) );
+      IDX	: TREE;
+      NDIM	: NATURAL		:= 0;
+      K	: NATURAL		:= 0;
+      PB	:constant STRING	:= "__PBI" & NEW_LABEL;
+      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+
+      function  OFS ( K :INTEGER;  IS_LAST :BOOLEAN )  return INTEGER  is			-- disposition de l'info (comme
+        O	: INTEGER;									-- CODE_COPIE_TABLEAU)
+      begin
+        if  K = NDIM  then  O := 8;  else  O := 20 + 12 * ( NDIM - 1 - K );  end if;
+        if  IS_LAST  then  O := O + 4;  end if;
+        return  O;
+      end  OFS;
+
+    begin
+      if  not CODI.CHECKS_ENABLED  then
+        return;
+      end if;
+      while  not IS_EMPTY( IDX_S )  loop
+        POP( IDX_S, IDX );
+        NDIM := NDIM + 1;
+      end loop;
+      PUT_LINE( "VAR " & PB & ", Q" );
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "LA" & tab & "-1, 8" );
+      PUT_LINE( tab & "SA" & tab & LVL & ", " & PB );
+      IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, FT ) );
+      while  not IS_EMPTY( IDX_S )  loop
+        POP( IDX_S, IDX );
+        K := K + 1;
+        for  B in BOOLEAN  loop
+	PUT_LINE( tab & "LA" & tab & LVL & ", " & PB );
+	PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( OFS( K, IS_LAST => B ) ) );
+	EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => B );
+	PUT_LINE( tab & "CNE" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        end loop;
+      end loop;
+    end	CONTROLE_BORNES_FORMEL;
+	----------------------
+
+
+			-------------------
+    function		AGREGAT_POSITIONNEL	( AGG :TREE )	return BOOLEAN
+    is			-------------------
+	--| Lot 93 : agregat sans association nommee (ni others).
+      SEQ	: SEQ_TYPE	:= LIST( D( SM_NORMALIZED_COMP_S, AGG ) );
+      ASSOC	: TREE;
+    begin
+      if  IS_EMPTY( SEQ )  then
+        return  FALSE;
+      end if;
+      while  not IS_EMPTY( SEQ )  loop
+        POP( SEQ, ASSOC );
+        if  ASSOC.TY = DN_NAMED  then
+	return  FALSE;
+        end if;
+      end loop;
+      return  TRUE;
+    end	AGREGAT_POSITIONNEL;
+	-------------------
+
 			-----------------------------
     procedure		INVERSE_RECURSE_ON_PARAMETERS
     is			-----------------------------
@@ -836,7 +907,14 @@ separate ( EXPANDER )
 	ACT_PRM := D( AS_EXP, ACT_PRM );
         end if;
 
-        if  CODI.EST_SELECTION_DYNAMIQUE( ACT_PRM )  then						--| option B : doublet {donnees, descripteur}
+        if  FRM_PRM_ID.TY = DN_IN_ID									--| lot 92 (LRM 4.9, 4.6) : reel statique
+	and then  EXPRESSIONS.VALEUR_FIXE_STATIQUE( ACT_PRM, D( SM_OBJ_TYPE, FRM_PRM_ID ) ) /= TREE_VOID	--| (nombre nomme R : CONSTANT := 1.0)
+        then												--| vers un formel fixe : representant
+	EXPRESSIONS.CODE_STATIC_FIXED_VALUE(								--| exact dans le type du formel, pas
+	  EXPRESSIONS.VALEUR_FIXE_STATIQUE( ACT_PRM, D( SM_OBJ_TYPE, FRM_PRM_ID ) ),			--| un flottant (c34004a)
+	  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ) );
+
+        elsif  CODI.EST_SELECTION_DYNAMIQUE( ACT_PRM )  then						--| option B : doublet {donnees, descripteur}
 	EXPRESSIONS.CODE_DOUBLET_DYNAMIQUE( ACT_PRM, "SELARG_" & NEW_LABEL );			--| (par reference, tout mode)
 
         elsif  ACT_PRM.TY = DN_ALL
@@ -864,7 +942,12 @@ separate ( EXPANDER )
 			--| branche scalaire (adresse seule, pas de doublet).  Refus
 			--| bruyant ; remede le jour du temoin : use__info de la BASE
 			--| (pilier 3.7) dans le doublet SELARG.
-	    CODI.TROU( "SELARG actuel selecte de vue record contrainte", ACT_TYPE );
+	    if  ACT_PRM.TY = DN_SELECTED  then							--| lot 91 : paye comme INDARG -- @donnees,
+	      EXPRESSIONS.CODE_SELECTED( ACT_PRM, IS_SOURCE => FALSE );				--| puis doublet ( @donnees, patron contraint
+	    else										--| anonyme ou use__info de la base ) (c37405a)
+	      EXPRESSIONS.CODE_OBJECT_ADDRESS( ACT_PRM );
+	    end if;
+	    WRAP_COMPOSITE_ACTUAL_DOUBLET( FRM_PRM_ID, ACT_PRM );
 
 	  elsif  ACT_TYPE.TY = DN_ARRAY  or else  ACT_TYPE.TY = DN_CONSTRAINED_ARRAY  or  else ACT_TYPE.TY = DN_RECORD
 	  then
@@ -1021,6 +1104,13 @@ separate ( EXPANDER )
 			& '-' & DEFN_STR & "_ofs" );
 	        end if;
 	      end;
+	    elsif  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DEFN ) ).TY = DN_CONSTRAINED_RECORD		--| lot 91 (LRM 3.7.4) : formel d'un
+	      and then  DECLARATIONS.A_PATRON_CONTRAINTE( CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DEFN ) ) )	--| sous-type contraint, contraint quel que
+	    then											--| soit son actuel : doublet neuf a patron
+	      PUT_LINE( tab & "LA " & INTEGER'IMAGE( DI( CD_LEVEL, DEFN ) ) & ',' & tab		--| contraint (c37405a)
+		      & '-' & DEFN_STR & "_ofs" );
+	      PUT_LINE( tab & "LA" );									-- @donnees
+	      WRAP_COMPOSITE_ACTUAL_DOUBLET( FRM_PRM_ID, ACT_PRM );
 	    else
 	      -- out/inout -> out/inout : propager l'adresse
 	      PUT_LINE( tab & "LA " & INTEGER'IMAGE( DI( CD_LEVEL, DEFN ) ) & ',' & tab
@@ -1073,49 +1163,7 @@ separate ( EXPANDER )
 	  and then  ( CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, ACT_PRM ) ).TY = DN_CONSTRAINED_ARRAY
 		    or else  CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, ACT_PRM ) ).TY = DN_ARRAY )
 	then
-	  if  CODI.CHECKS_ENABLED  then							--| tout mode : l'actuel appartient au
-	    declare										--| sous-type du formel -- bornes EGALES,
-												--| avant l'appel (LRM 6.4.1, 3.6.1 ;
-												--| c64104c, cc1311b)
-	      FT	: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) );
-	      IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, FT ) );
-	      IDX	: TREE;
-	      NDIM	: NATURAL		:= 0;
-	      K	: NATURAL		:= 0;
-	      PB	:constant STRING	:= "__PBI" & NEW_LABEL;
-	      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
-
-	      function  OFS ( K :INTEGER;  IS_LAST :BOOLEAN )  return INTEGER  is		-- disposition de l'info (comme
-		O	: INTEGER;								-- CODE_COPIE_TABLEAU)
-	      begin
-		if  K = NDIM  then  O := 8;  else  O := 20 + 12 * ( NDIM - 1 - K );  end if;
-		if  IS_LAST  then  O := O + 4;  end if;
-		return  O;
-	      end  OFS;
-
-	    begin
-	      while  not IS_EMPTY( IDX_S )  loop
-		POP( IDX_S, IDX );
-		NDIM := NDIM + 1;
-	      end loop;
-	      PUT_LINE( "VAR " & PB & ", Q" );
-	      PUT_LINE( tab & "DUP" );
-	      PUT_LINE( tab & "LA" & tab & "-1, 8" );
-	      PUT_LINE( tab & "SA" & tab & LVL & ", " & PB );
-	      IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, FT ) );
-	      while  not IS_EMPTY( IDX_S )  loop
-		POP( IDX_S, IDX );
-		K := K + 1;
-		for  B in BOOLEAN  loop
-		  PUT_LINE( tab & "LA" & tab & LVL & ", " & PB );
-		  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( OFS( K, IS_LAST => B ) ) );
-		  EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => B );
-		  PUT_LINE( tab & "CNE" );
-		  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
-		end loop;
-	      end loop;
-	    end;
-	  end if;
+	  CONTROLE_BORNES_FORMEL( FRM_PRM_ID );							--| lot 92 : sorti en procedure
 	end if;
 
         elsif  ACT_PRM.TY = DN_STRING_LITERAL  then
@@ -1161,6 +1209,16 @@ separate ( EXPANDER )
 	    and then  D( SM_TYPE_SPEC, TYPE_NAME ) /= TYPE_SPEC						--| tableau contraint (jamais compilee :
 	  then												--| c61008a, c74302b) : contrainte du
 	    EXPRESSIONS.CODE_ARRAY_OPERAND( ACT_PRM, ANONYMOUS_STR,					--| formel applicable (LRM 4.3.2)
+				      CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ),
+				      CONTRAINTE_APPLICABLE => TRUE );
+	  elsif  not QUALIFIE										--| lot 93 (LRM 8.5, c85013a) : appel par
+	    and then  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY = DN_CONSTRAINED_ARRAY		--| un renommage -- le frontal a type
+	    and then  CODI.FULL_TYPE_VIEW( TYPE_SPEC ).TY = DN_CONSTRAINED_ARRAY				--| l'agregat par le formel du RENOMMANT
+	    and then  CODI.FULL_TYPE_VIEW( TYPE_SPEC ) /= CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) )	--| (STA2) ; la contrainte applicable
+	    and then  AGREGAT_POSITIONNEL( ACT_PRM )							--| est celle du formel appele (STA1) --
+	  then												--| positionnel seulement (choix nommes :
+												--| leurs bornes, c61008a)
+	    EXPRESSIONS.CODE_ARRAY_OPERAND( ACT_PRM, ANONYMOUS_STR,
 				      CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ),
 				      CONTRAINTE_APPLICABLE => TRUE );
 	  elsif  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY = DN_ARRAY  then			--| formel tableau NON contraint : bornes
@@ -1251,6 +1309,14 @@ separate ( EXPANDER )
 
         else
 	EXPRESSIONS.CODE_EXP( ACT_PRM );
+	if  ACT_PRM.TY = DN_FUNCTION_CALL								--| lot 92 (LRM 6.4.1) : resultat tableau
+	  and then  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY = DN_CONSTRAINED_ARRAY	--| d'une fonction, formel CONTRAINT :
+	  and then  D( SM_EXP_TYPE, ACT_PRM ) /= TREE_VOID						--| bornes egales (c34005u)
+	  and then  ( CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, ACT_PRM ) ).TY = DN_CONSTRAINED_ARRAY
+		    or else  CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, ACT_PRM ) ).TY = DN_ARRAY )
+	then
+	  CONTROLE_BORNES_FORMEL( FRM_PRM_ID );
+	end if;
         end if;
 
 	-- LRM 6.2 / 6.4.1 : out / in out scalaire ou d'acces PAR COPIE.  Pile = @actuel ;
@@ -2519,9 +2585,11 @@ separate ( EXPANDER )
 				DESTINATION_INDEXED:
         declare
 	INDEXED_TYPE	: TREE	:= D( SM_EXP_TYPE, DST_NAME );
+	CONTRAINT		: BOOLEAN;
 
         begin
 	INDEXED_TYPE := CODI.VUE_COMPLETE( INDEXED_TYPE );
+	CONTRAINT := INDEXED_TYPE.TY = DN_CONSTRAINED_RECORD;
 
 	if  INDEXED_TYPE.TY = DN_CONSTRAINED_RECORD  then							-- pilier 3.7 : vue contrainte -> base
 	  INDEXED_TYPE := D( SM_BASE_TYPE, INDEXED_TYPE );
@@ -2529,7 +2597,10 @@ separate ( EXPANDER )
 
 	EXPRESSIONS.CODE_INDEXED( DST_NAME );								-- @DST
 
-	if  SRC_EXP.TY = DN_AGGREGATE  then
+	if  INDEXED_TYPE.TY = DN_RECORD  and then  RECORD_CONTROLE( INDEXED_TYPE, CONTRAINT )  then	--| lot 91 (LRM 5.2) : element d'un
+	  COPIE_RECORD_CONTROLEE( SRC_EXP, INDEXED_TYPE );						--| sous-type composant contraint
+
+	elsif  SRC_EXP.TY = DN_AGGREGATE  then
 	  EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, INDEXED_TYPE );
 
 	elsif  CODI.EST_RECORD_DYNAMIQUE( INDEXED_TYPE )  then						--| lot 27 : composant record dynamique,
@@ -2816,7 +2887,10 @@ separate ( EXPANDER )
 		COPIE_RECORD_CONTROLEE( SRC_EXP, REC_TYPE, PAT );
 	      end;
 
-	    elsif  RECORD_CONTROLE( REC_TYPE, NAME_TYPE.TY = DN_CONSTRAINED_RECORD )  then		--| lot 34 (LRM 5.2)
+	    elsif  RECORD_CONTROLE( REC_TYPE, NAME_TYPE.TY = DN_CONSTRAINED_RECORD			--| lot 34 (LRM 5.2) ; lot 91 : objet
+				or else  CODI.FULL_TYPE_VIEW( SOUS_TYPE_CONTROLE ).TY		--| renomme contraint (formel in out
+					 = DN_CONSTRAINED_RECORD )					--| generique, c37208b)
+	    then
 	      COPIE_RECORD_CONTROLEE( SRC_EXP, REC_TYPE );
 
 	    elsif  SRC_EXP.TY = DN_AGGREGATE

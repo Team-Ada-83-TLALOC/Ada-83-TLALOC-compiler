@@ -99,6 +99,31 @@ is
 	  R := D( XD_REGION, R );
 	end loop;
         end;
+        declare										--| lot 93 (c64005d) : parametres des sous-
+	R	: TREE	:= D( XD_REGION, FIRST_DECL_ID );					--| programmes englobants (P.L dans une
+	G, N	: SEQ_TYPE;									--| sous-unite de P) : leur niveau est
+	SEC, ID	: TREE;									--| celui du corps de P, non relu de la
+        begin										--| bibliotheque pour les ids de la souche
+	while  R /= TREE_VOID  and then  R.TY in CLASS_DEF_NAME  loop
+	  if  ( R.TY = DN_PROCEDURE_ID  or else  R.TY = DN_FUNCTION_ID )
+	    and then  not ( D( CD_LEVEL, R ).PT = P  and then  D( CD_LEVEL, R ).TY = DN_VIRGIN )
+	    and then  D( SM_SPEC, R ) /= TREE_VOID
+	  then
+	    G := LIST( D( AS_PARAM_S, D( SM_SPEC, R ) ) );
+	    while  not IS_EMPTY( G )  loop
+	      POP( G, SEC );
+	      N := LIST( D( AS_SOURCE_NAME_S, SEC ) );
+	      while  not IS_EMPTY( N )  loop
+	        POP( N, ID );
+	        if  D( CD_LEVEL, ID ).PT = P  and then  D( CD_LEVEL, ID ).TY = DN_VIRGIN  then
+		DI( CD_LEVEL, ID, DI( CD_LEVEL, R ) );
+	        end if;
+	      end loop;
+	    end loop;
+	  end if;
+	  R := D( XD_REGION, R );
+	end loop;
+        end;
         if  SUB_BODY.TY = DN_SUBPROGRAM_BODY  then
 	CODI.CUR_LEVEL := DI( CD_LEVEL, FIRST_DECL_ID ) - 1;					-- l'INC_LEVEL du corps retablira CD_LEVEL ; -1 sur une valeur non posee (0) => CONSTRAINT_ERROR : bruyant
 
@@ -486,6 +511,7 @@ is
       if  CAS_NORMAL  then
 	PUT_LINE( PACK_NAME & " = " & "'" & PACK_NAME & "'" );
 	PUT( "namespace " & PACK_NAME );
+	CODI.OUVRIR_PAQUETAGE;									--| lot 94
 	if  CODI.DEBUG  then PUT( tab50 & ";---------- PACKAGE (BDY)" ); end if;
 	NEW_LINE;
       end if;
@@ -510,6 +536,7 @@ is
 
       if  CAS_NORMAL  then
 	PUT( "end namespace " );
+	CODI.FERMER_PAQUETAGE;
 	if  CODI.DEBUG
 	then  PUT_LINE( tab50 & ";---------- end package BDY " & PACK_NAME );
 	end if;

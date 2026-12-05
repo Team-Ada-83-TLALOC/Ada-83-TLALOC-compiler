@@ -21,8 +21,12 @@ package body DEF_UTIL is
 
 --|_________________________________________________________________________________________________
   function HEADER_IS_HOMOGRAPH ( HEADER_1 :TREE; PARAM_S_2 :TREE; RESULT_TYPE_2 : TREE := TREE_VOID ) return BOOLEAN is
-    KIND_1	: constant NODE_NAME	:= HEADER_1.TY;
+    KIND_1	: NODE_NAME;
   begin
+    if HEADER_1.PT /= P then								--| LOT 95 : DEFINITION EN ERREUR (TREE_FALSE,
+      return TRUE;									--| b83004a) : HOMOGRAPHE, NON SURCHARGEABLE
+    end if;
+    KIND_1 := HEADER_1.TY;
 
     if KIND_1 not in CLASS_SUBP_ENTRY_HEADER or else PARAM_S_2 = TREE_VOID then			--| IF HEADER_1 IS NON_OVERLOADABLE OR PARAM_S_2 IS VOID
       return True;									--| ILS SONT HOMOGRAPHES
@@ -133,7 +137,9 @@ package body DEF_UTIL is
   function GET_PRIOR_HOMOGRAPH_DEF (DEF : TREE) return TREE is
     HEADER : TREE := D (XD_HEADER, DEF);
   begin
-    if HEADER.TY = DN_FUNCTION_SPEC then
+    if HEADER.PT /= P or else HEADER.TY not in CLASS_SUBP_ENTRY_HEADER then		--| LOT 95 : EN-TETE D'UN AUTRE GENRE
+      return TREE_VOID;								--| (bc3016a) : PAS D'HOMOGRAPHE SURCHARGEABLE
+    elsif HEADER.TY = DN_FUNCTION_SPEC then
       return GET_PRIOR_HOMOGRAPH_DEF (DEF, D (AS_PARAM_S, HEADER), D (AS_NAME, HEADER));
     else -- SINCE IT IS A PROCEDURE_SPEC OR AN ENTRY
       return GET_PRIOR_HOMOGRAPH_DEF (DEF, D (AS_PARAM_S, HEADER));
@@ -561,9 +567,8 @@ package body DEF_UTIL is
         TYPE_SPEC := D (SM_TYPE_SPEC, D (AS_NAME, TYPE_SPEC));
       when CLASS_UNSPECIFIED_TYPE =>
         null;
-      when others =>
-        Put_Line ("!! BAD PARAMETER FOR GET_BASE_TYPE");
-        raise Program_Error;
+      when others =>									--| LOT 95 : DEFINITION D'UN AUTRE GENRE
+        return TREE_VOID;									--| (CORPS DE TACHE D'UN NON-TACHE, b83004b)
     end case;
 
 	      -- GET UNCONSTRAINED FOR CONSTRAINED TYPE

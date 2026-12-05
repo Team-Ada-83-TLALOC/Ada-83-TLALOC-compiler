@@ -19,6 +19,64 @@ is
   package CODI	renames EXPANDER.UTILS;
   use CODI;
 
+  COLLECTION	: TREE	:= TREE_VOID;						--| lot 90 : type d'acces de l'allocateur en cours
+
+
+			-------
+  procedure		ALLOUER
+  is			-------
+	--| Lot 90 (LRM 13.2, 4.8) : la taille (octets) est au sommet de pile.  Collection a
+	--| clause T'STORAGE_SIZE (type d'acces ou ancetre, collection partagee par derivation) :
+	--| le compteur COLL__ de son espace cumule les tailles allouees ; au-dela de la valeur
+	--| de la clause (evaluee a l'emploi, comme 'STORAGE_SIZE) : STORAGE_ERROR (cd7205c).
+    TS		: TREE	:= TREE_VOID;
+    PRECEDENT	: TREE	:= TREE_VOID;
+  begin
+    if  COLLECTION /= TREE_VOID  then
+      TS := FULL_TYPE_VIEW( COLLECTION );
+    end if;
+    while  TS /= TREE_VOID  and then  TS /= PRECEDENT
+      and then  not ( TS.TY = DN_ACCESS  and then  D( SM_STORAGE_SIZE, TS ) /= TREE_VOID )
+    loop
+      PRECEDENT := TS;
+      if  D( SM_BASE_TYPE, TS ) /= TREE_VOID  and then  D( SM_BASE_TYPE, TS ) /= TS  then
+        TS := FULL_TYPE_VIEW( D( SM_BASE_TYPE, TS ) );
+      elsif  TS.TY = DN_ACCESS  and then  D( SM_DERIVED, TS ) /= TREE_VOID  then
+        TS := FULL_TYPE_VIEW( D( SM_DERIVED, TS ) );
+      end if;
+    end loop;
+
+    if  TS /= TREE_VOID  and then  TS.TY = DN_ACCESS  and then  D( SM_STORAGE_SIZE, TS ) /= TREE_VOID
+      and then  D( XD_SOURCE_NAME, TS ).TY = DN_TYPE_ID
+    then
+      declare
+        OK	:constant STRING	:= LABEL_STR( NEW_LABEL );
+        NOM	: TREE		:= D( XD_SOURCE_NAME, TS );
+        LVL	:constant STRING	:= IMAGE( DI( CD_LEVEL, TS ) );
+      begin
+        PUT_LINE( tab & "DUP" );
+        PUT( tab & "LQ" & tab & LVL & ", " );
+        REGIONS_PATH( NOM );
+        PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, NOM ) ) & ".COLL__" );
+        PUT_LINE( tab & "ADD" );
+        PUT_LINE( tab & "DUP" );
+        PUT( tab & "SQ" & tab & LVL & ", " );
+        REGIONS_PATH( NOM );
+        PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, NOM ) ) & ".COLL__" );
+        CODE_EXP( D( SM_STORAGE_SIZE, TS ) );
+        PUT_LINE( tab & "CGT" );
+        PUT_LINE( tab & "BF" & tab & OK );
+        PUT_LINE( tab & "LCA" & tab & "STANDARD.STORAGE_ERROR__exc.data_ptr" );
+        PUT_LINE( tab & "SA" & tab & "0, STANDARD.EXCEPTIONS_CURRENT_disp" );
+        PUT_LINE( tab & "BRA" & tab & "STANDARD.exc_raise_" );
+        PUT_LINE( OK & ':' );
+      end;
+    end if;
+    PUT_LINE( tab & "HEAP_ALLOC" );
+  end	ALLOUER;
+	-------
+
+
 
 
 			----------------
@@ -211,7 +269,7 @@ is
     PUT_LINE( tab & "SAR" );
     PUT_LINE( tab & "LI" & tab & IMAGE( H ) );
     PUT_LINE( tab & "ADD" );
-    PUT_LINE( tab & "HEAP_ALLOC" );
+    ALLOUER;
     PUT_LINE( tab & "SA" & tab & LVL & ", " & BASE );
 
     ECRIRE_EN_TETE( BASE, ARR, "SIZ", tab & "LD" & tab & LVL & ", __ASIZ" & N );
@@ -305,7 +363,7 @@ is
     PUT_LINE( tab & "SAR" );
     PUT_LINE( tab & "LI" & tab & IMAGE( H ) );
     PUT_LINE( tab & "ADD" );
-    PUT_LINE( tab & "HEAP_ALLOC" );
+    ALLOUER;
     PUT_LINE( tab & "SA" & tab & LVL & ", " & BASE );
 
     PUT_LINE( tab & "LA" & tab & LVL & ", " & BASE );						-- bloc info
@@ -387,7 +445,7 @@ is
     CHAMP_SOURCE( "SIZ" );
     PUT_LINE( tab & "LI" & tab & "3" );
     PUT_LINE( tab & "SAR" );
-    PUT_LINE( tab & "HEAP_ALLOC" );
+    ALLOUER;
     PUT_LINE( tab & "DUP" );									-- @DST (reste : valeur d'acces)
     CHAMP_SOURCE( "SIZ" );
     PUT_LINE( tab & "LI" & tab & "3" );
@@ -399,7 +457,7 @@ is
 
 
 				------------------------
-  procedure			CODE_QUALIFIED_ALLOCATOR	( QUALIFIED_ALLOCATOR :TREE )
+  procedure			QUALIFIED_ALLOCATOR	( QUALIFIED_ALLOCATOR :TREE )
   is				------------------------
 
     QUALIFIED	: TREE		:= D( AS_QUALIFIED, QUALIFIED_ALLOCATOR );
@@ -450,7 +508,7 @@ is
 	PUT( tab & "LID" & tab & LVL & ", " & SRC & ", " );
 	REGIONS_PATH( D( XD_SOURCE_NAME, BASE_REC ) );
 	PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".__TAILLE" );
-	PUT_LINE( tab & "HEAP_ALLOC" );
+	ALLOUER;
 	PUT_LINE( tab & "DUP" );								-- @DST (reste : @objet)
 	PUT( tab & "LID" & tab & LVL & ", " & SRC & ", " );
 	REGIONS_PATH( D( XD_SOURCE_NAME, BASE_REC ) );
@@ -475,7 +533,7 @@ is
       PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
       PUT_LINE( tab & "DIV" );
     end if;
-    PUT_LINE( tab & "HEAP_ALLOC" );
+    ALLOUER;
 
     if  D( AS_EXP, QUALIFIED ).TY = DN_AGGREGATE  then
       PUT_LINE( "VAR " & ANON & "_ptr, Q" );
@@ -540,12 +598,12 @@ is
       TROU( "CODE_QUALIFIED_ALLOCATOR init non faite (etait IGNOREE en silence)", D( AS_EXP, QUALIFIED ) );
     end if;
 
-  end	CODE_QUALIFIED_ALLOCATOR;
+  end	QUALIFIED_ALLOCATOR;
 	------------------------
 
 
 				----------------------
-  procedure			CODE_SUBTYPE_ALLOCATOR	( SUBTYPE_ALLOCATOR :TREE )
+  procedure			SUBTYPE_ALLOCATOR	( SUBTYPE_ALLOCATOR :TREE )
   is				----------------------
     DESIG_TYPE	: TREE	:= FULL_TYPE_VIEW( D( SM_DESIG_TYPE, SUBTYPE_ALLOCATOR ) );
     DESIG_NAME	: TREE	:= D( XD_SOURCE_NAME, DESIG_TYPE );
@@ -608,7 +666,7 @@ is
         PUT( tab & "LI" & tab );
         REGIONS_PATH( D( XD_SOURCE_NAME, BASE_REC ) );
         PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".size" );
-        PUT_LINE( tab & "HEAP_ALLOC" );							-- @objet (valeur d'acces)
+        ALLOUER;							-- @objet (valeur d'acces)
 
         if  BASE_REC.TY = DN_RECORD  and then  not REPRESENTED_ITEMS.HAS_RECORD_REP( BASE_REC )  then
 	DECL_S := LIST( D( SM_DISCRIMINANT_S, BASE_REC ) );
@@ -661,7 +719,7 @@ is
         PUT_LINE( tab & "LD" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & NOM & ".SIZ__" );
         PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
         PUT_LINE( tab & "DIV" );
-        PUT_LINE( tab & "HEAP_ALLOC" );
+        ALLOUER;
         D( CD_LEVEL, DESIG_TYPE, TREE_VIRGIN );							--| a refaire a chaque codage du noeud
       end;
 
@@ -671,7 +729,7 @@ is
       PUT_LINE( DESIG_STR & ".SIZ__" );
       PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
       PUT_LINE( tab & "DIV" );
-      PUT_LINE( tab & "HEAP_ALLOC" );
+      ALLOUER;
       if  DECLARATIONS.EST_TABLEAU_DYNAMIQUE( DESIG_TYPE )  then					--| lot 27 : composants records dynamiques
         declare
 	OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
@@ -730,10 +788,34 @@ is
       end if;
     end if;
 
-  end	CODE_SUBTYPE_ALLOCATOR;
+  end	SUBTYPE_ALLOCATOR;
 	----------------------
 
 
 	-----------
+			------------------------
+  procedure			CODE_QUALIFIED_ALLOCATOR	( QUALIFIED_ALLOCATOR :TREE )
+  is				------------------------
+    SAUVE	: constant TREE	:= COLLECTION;						--| lot 90 : allocateurs emboites
+  begin
+    COLLECTION := D( SM_EXP_TYPE, QUALIFIED_ALLOCATOR );
+    ALLOCATEURS.QUALIFIED_ALLOCATOR( QUALIFIED_ALLOCATOR );
+    COLLECTION := SAUVE;
+  end	CODE_QUALIFIED_ALLOCATOR;
+	------------------------
+
+
+			----------------------
+  procedure			CODE_SUBTYPE_ALLOCATOR	( SUBTYPE_ALLOCATOR :TREE )
+  is				----------------------
+    SAUVE	: constant TREE	:= COLLECTION;
+  begin
+    COLLECTION := D( SM_EXP_TYPE, SUBTYPE_ALLOCATOR );
+    ALLOCATEURS.SUBTYPE_ALLOCATOR( SUBTYPE_ALLOCATOR );
+    COLLECTION := SAUVE;
+  end	CODE_SUBTYPE_ALLOCATOR;
+	----------------------
+
+
 end	ALLOCATEURS;
 	-----------

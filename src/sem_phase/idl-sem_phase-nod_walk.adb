@@ -31,11 +31,11 @@ is					--------
       --|	      PROCEDURE FORCE_UPPER_CASE
   procedure FORCE_UPPER_CASE (OPERATOR_ID : TREE) is
     function MAKE_UPPER_CASE (A_IN : String) return String is
-      MAGIC : constant	    := Character'POS ('A') - Character'POS ('A');
+      MAGIC : constant	    := Character'POS ('a') - Character'POS ('A');		-- LOT 93 : 'a' (C67002B)
       A	  : String (A_IN'RANGE) := A_IN;
     begin
       for II in A'RANGE loop
-        if A (II) in 'A' .. 'Z' then
+        if A (II) in 'a' .. 'z' then
 	A (II) := Character'VAL (Character'POS (A (II)) - MAGIC);
         end if;
       end loop;
@@ -362,6 +362,16 @@ is					--------
   end CHECK_EQUALITY_OPERATOR;
       --|-------------------------------------------------------------------------------------------
       --|	      FUNCTION IS_CONSTANT_EXP
+  function EST_COMPOSANT (H : H_TYPE) return BOOLEAN is					--| LOT 95 : DECLARATION DE COMPOSANT : LA
+    SOURCE	: TREE;									--| REGION EST CELLE D'UN TYPE ARTICLE (LRM
+  begin										--| 7.4.1 : UN TYPE PRIVE EN ATTENTE Y EST
+    if H.REGION_DEF = TREE_VOID or else not A_ATTRIBUT (XD_SOURCE_NAME, H.REGION_DEF) then	--| ADMIS, c74305a)
+      return FALSE;
+    end if;
+    SOURCE := D (XD_SOURCE_NAME, H.REGION_DEF);
+    return SOURCE.PT = P and then SOURCE.TY in CLASS_TYPE_NAME;
+  end EST_COMPOSANT;
+
   function IS_CONSTANT_EXP (EXP : TREE) return Boolean is
   begin
     if EXP.TY = DN_SELECTED then
@@ -492,6 +502,9 @@ is					--------
 	  RESOLVE_SUBTYPE_INDICATION (TYPE_DEF, TYPE_SPEC);
 	  D (AS_TYPE_DEF, NODE, TYPE_DEF);
 	end if;
+	if REQ_UTIL.EST_EN_ATTENTE (TYPE_SPEC) and then not EST_COMPOSANT (H) then		--| LOT 95 (LRM 7.4.1 ; b74103d)
+	  ERROR (D (LX_SRCPOS, NODE), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
+	end if;
 
 	EVAL_EXP_TYPES (EXP, TYPESET);		  --| EVALUER L'EXPRESSION QUI DOIT ÊTRE DONNÉE
 	REQUIRE_TYPE (GET_BASE_TYPE (TYPE_SPEC), EXP, TYPESET);
@@ -526,6 +539,9 @@ is					--------
 	  RESOLVE_SUBTYPE_INDICATION( TYPE_DEF, TYPE_SPEC );						--| LA RÉSOUDRE
 	  D (AS_TYPE_DEF, NODE, TYPE_DEF);
 
+	end if;
+	if REQ_UTIL.EST_EN_ATTENTE (TYPE_SPEC) and then not EST_COMPOSANT (H) then		--| LOT 95 (LRM 7.4.1 ; b74103d)
+	  ERROR (D (LX_SRCPOS, NODE), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
 	end if;
 
 	if EXP /= TREE_VOID then		      --| UNE EXPRESSION EST DONNÉE
@@ -724,12 +740,11 @@ is					--------
 -- (tableaux, scalaires : l'expanseur nomme le patron du sous-type d'apres ce nom,
 -- notamment dans une instance, cc3224a).
 	if  TYPE_SPEC /= TREE_VOID
-	  and then  ( TYPE_SPEC.TY /= DN_RECORD
-		      or else  D( XD_SOURCE_NAME, TYPE_SPEC ) = TREE_VOID
+	  and then  ( D( XD_SOURCE_NAME, TYPE_SPEC ) = TREE_VOID			-- LOT 93 : AUCUN NOEUD PARTAGE RENOMME,
 		      or else  D( XD_SOURCE_NAME, TYPE_SPEC ).TY not in CLASS_TYPE_NAME
-		      or else  D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, TYPE_SPEC ) ) /= TYPE_SPEC )
-	then
-	  D( XD_SOURCE_NAME, TYPE_SPEC, SOURCE_NAME );
+		      or else  D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, TYPE_SPEC ) ) /= TYPE_SPEC )	-- SCALAIRE OU TABLEAU AUSSI
+	then										-- (SUBTYPE INT IS STANDARD.INTEGER
+	  D( XD_SOURCE_NAME, TYPE_SPEC, SOURCE_NAME );					-- RENOMMAIT INTEGER, CC1301A)
 	end if;
 --put_line( "; NOD_WALK 722 subtype_decl source_name : " & PRINT_NAME( D( LX_SYMREP, SOURCE_NAME ) ) );
 --
@@ -810,6 +825,23 @@ is					--------
 	  if ITEM.TY in CLASS_PARAM then
 	    FINISH_PARAM_DECL (ITEM, H);
 	  end if;
+	  declare									--| LOT 95 (LRM 7.4.1 ; b74103f) : PAS DE
+	    TS : TREE := TREE_VOID;							--| TYPE PRIVE EN ATTENTE DANS LA PARTIE
+	  begin									--| FORMELLE (OBJET, TABLEAU, ACCES)
+	    if ITEM.TY in CLASS_PARAM and then D (AS_SOURCE_NAME_S, ITEM) /= TREE_VOID
+	      and then not IS_EMPTY (LIST (D (AS_SOURCE_NAME_S, ITEM)))
+	    then
+	      TS := D (SM_OBJ_TYPE, HEAD (LIST (D (AS_SOURCE_NAME_S, ITEM))));
+	    elsif ITEM.TY = DN_TYPE_DECL then
+	      TS := D (SM_TYPE_SPEC, D (AS_SOURCE_NAME, ITEM));
+	      if TS.PT = P and then TS.TY = DN_ACCESS then
+	        TS := D (SM_DESIG_TYPE, TS);
+	      end if;
+	    end if;
+	    if REQ_UTIL.EST_EN_ATTENTE (TS) then
+	      ERROR (D (LX_SRCPOS, ITEM), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
+	    end if;
+	  end;
 	end loop;
 	H.SUBP_SYMREP := D (LX_SYMREP, SOURCE_NAME);
 				--IF KIND ( HEADER) IN CLASS_SUBP_ENTRY_HEADER THEN
@@ -906,6 +938,9 @@ is					--------
         begin
 				-- EVALUATE AND RESOLVE THE TYPE MARK
 	BASE_TYPE	     := GET_BASE_TYPE (EVAL_TYPE_MARK (TYPE_MARK_NAME));
+	if REQ_UTIL.EST_EN_ATTENTE (EVAL_TYPE_MARK (TYPE_MARK_NAME)) then			--| LOT 95 (LRM 7.4.1 ; b74103i)
+	  ERROR (D (LX_SRCPOS, NODE), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
+	end if;
 	TYPE_MARK_NAME := RESOLVE_TYPE_MARK (TYPE_MARK_NAME);
 	D (AS_TYPE_MARK_NAME, NODE, TYPE_MARK_NAME);
 				-- EVALUATE THE NAME BEING REDEFINED; REQUIRE SAME BASE TYPE
@@ -948,7 +983,11 @@ is					--------
 	if NAME.TY = DN_SELECTED then
 	  NAME := D (AS_DESIGNATOR, NAME);
 	end if;
-	D (SM_RENAMES_EXC, SOURCE_NAME, D (SM_DEFN, NAME));
+	if A_ATTRIBUT (SM_DEFN, NAME) then						--| LOT 95 : RENOMMAGE D'AUTRE CHOSE
+	  D (SM_RENAMES_EXC, SOURCE_NAME, D (SM_DEFN, NAME));				--| QU'UNE EXCEPTION (b85008c)
+	else
+	  ERROR (D (LX_SRCPOS, NODE), "EXCEPTION NAME REQUIRED");
+	end if;
 
 				-- ADDED 6/29/90 (OMITTED.  WHY WASN'T IT FOUND BY ACVC?)
 				-- CHECK FOR UNIQUE NAMES AND MAKE VISIBLE
@@ -1153,7 +1192,11 @@ is					--------
 	if FIRST_NAME.TY = DN_GENERIC_ID then
 	  MAKE_DEF_VISIBLE (SOURCE_DEF, D (SM_SPEC, FIRST_NAME));
 	end if;
-	if D (XD_HEADER, SOURCE_DEF).TY = DN_FUNCTION_SPEC then
+	if D (XD_HEADER, SOURCE_DEF).PT /= P then						--| LOT 95 : DEFINITION EN ERREUR (NOM DEJA
+	  if HEADER.TY = DN_FUNCTION_SPEC then						--| DECLARE, b33102a) : L'EN-TETE DU CORPS
+	    H.RETURN_TYPE := GET_BASE_TYPE (D (AS_NAME, HEADER));
+	  end if;
+	elsif D (XD_HEADER, SOURCE_DEF).TY = DN_FUNCTION_SPEC then
 	  H.RETURN_TYPE := GET_BASE_TYPE (D (AS_NAME, D (XD_HEADER, SOURCE_DEF)));
 	end if;
 	WALK_UNIT_DESC (SOURCE_NAME, BODY_NODE, H);
@@ -1226,7 +1269,7 @@ is					--------
 	  declare
 	    SPEC : TREE := D (SM_SPEC, SOURCE_NAME);
 	  begin
-	    if SPEC /= TREE_VOID then
+	    if SPEC /= TREE_VOID and then A_ATTRIBUT (AS_DECL_S1, SPEC) then		--| LOT 95 : CORPS D'UN AUTRE GENRE (ba1020c)
 	      REPROCESS_USE_CLAUSES (D (AS_DECL_S1, SPEC), H);
 	      REPROCESS_USE_CLAUSES (D (AS_DECL_S2, SPEC), H);
 	    end if;

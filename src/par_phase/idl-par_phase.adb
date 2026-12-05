@@ -543,9 +543,15 @@ begin
       PUSH_AUXA_NODE;
 
     when G_LIST =>
-      POP_NODE( TT );
-      AUXA := ( KIND=> LIST_ELMT, SPOS=> TT.SPOS, SEQ=> INSERT( (TREE_NIL,TREE_NIL) , TT.ELMT ) );
-      PUSH_AUXA_NODE;
+      if  SEMSTAK( SSITOP ).KIND /= NODE_ELMT  then						--| LOT 95 : PAS D'ELEMENT (SELECT SANS
+        ERROR( SOURCEPOS, "SYNTAX ERROR : LIST ELEMENT MISSING" );				--| ALTERNATIVE, b97102i) : ERREUR, PAS DE PLANTAGE
+        AUXA := ( KIND=> LIST_ELMT, SPOS=> SOURCEPOS, SEQ=> (TREE_NIL,TREE_NIL) );			--| L'ALTERNATIVE VIDE N'A RIEN EMPILE :
+        PUSH_AUXA_NODE;									--| LISTE VIDE EN PLUS
+      else
+        POP_NODE( TT );
+        AUXA := ( KIND=> LIST_ELMT, SPOS=> TT.SPOS, SEQ=> INSERT( (TREE_NIL,TREE_NIL) , TT.ELMT ) );
+        PUSH_AUXA_NODE;
+      end if;
 
     when G_EXCH_1 =>
       AUXA := SEMSTAK( SSITOP );  SEMSTAK( SSITOP ) := SEMSTAK( SSITOP - 1 );  SEMSTAK( SSITOP - 1 ) := AUXA;
@@ -605,7 +611,14 @@ begin
     when G_CHECK_ACCEPT_NAME =>
 
       if  DEBUG_SEM  then  DISPLAY_SEMSTAK;  end if;
-      CHECK_NAME_COHERENCE( D( LX_SYMREP, SEMSTAK( SSITOP-3 ).ELMT ) );
+      declare
+        NOM	: TREE	:= SEMSTAK( SSITOP-3 ).ELMT;
+      begin
+        if  NOM.TY = DN_INDEXED  then								--| LOT 95 : ACCEPT E (I) ... END E ; (b95006a)
+	NOM := D( AS_NAME, NOM );
+        end if;
+        CHECK_NAME_COHERENCE( D( LX_SYMREP, NOM ) );
+      end;
       SSITOP := SSITOP - 1;
 
     end case;

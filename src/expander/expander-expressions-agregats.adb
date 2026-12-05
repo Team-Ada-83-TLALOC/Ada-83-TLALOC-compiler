@@ -51,6 +51,8 @@ is
     INFO_LEN		: NATURAL;
     INFO_CTX		: BOOLEAN;
     CHOIX		: TABLE_CHOIX;
+    PARENTHESE		: BOOLEAN;								--| lot 92 : ((agregat)) (LRM 4.3.2)
+    INFO_PATRON		: BOOLEAN;								--| lot 93 : INFO = patron du sous-type
   end record;
 
 			-------------
@@ -62,6 +64,8 @@ is
     C.APPARTENANCE := FALSE;
     C.INFO_LEN := 0;
     C.INFO_CTX := FALSE;
+    C.PARENTHESE := FALSE;
+    C.INFO_PATRON := FALSE;
     for  K  in  C.CHOIX'RANGE  loop
       C.CHOIX( K ) := TREE_VOID;
     end loop;
@@ -137,6 +141,9 @@ is
       elsif  SV.TY = DN_NUM_VAL  then
         V := INTEGER'VALUE( PRINT_NUM( SV ) );  LU := TRUE;
       end if;
+    exception
+      when  CONSTRAINT_ERROR =>								--| lot 93 : valeur au-dela de 32 bits
+        V := 0;  LU := FALSE;									--| (c64103c) : non statique ici
     end	VALEUR;
 	------
 
@@ -555,6 +562,27 @@ is
 	--------------
 
 
+				-------------------
+  procedure			CODE_AGGREGATE_INFO	( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING )
+  is				-------------------
+	--| Lot 93 (LRM 3.2.1, c32107a) : agregat valeur initiale d'un objet de sous-type
+	--| anonyme (A : ARRAY (1 .. H) OF T := (...)) -- bornes lues dans le patron local
+	--| INFO deja elabore (contrainte applicable), pas reevaluees (H une seule fois).
+    C	: CONTEXTE_AGREGAT	:= SANS_CONTEXTE;
+  begin
+    if  INFO'LENGTH = 0  or else  INFO'LENGTH > C.INFO_VAR'LENGTH  then
+      CODE_AGGREGATE_CTX( AGGREGATE, TYPE_SPEC, TREE_VOID, C );
+      return;
+    end if;
+    C.INFO_VAR( 1 .. INFO'LENGTH ) := INFO;
+    C.INFO_LEN := INFO'LENGTH;
+    C.INFO_CTX := TRUE;
+    C.INFO_PATRON := TRUE;
+    CODE_AGGREGATE_CTX( AGGREGATE, TYPE_SPEC, TREE_VOID, C );
+  end	CODE_AGGREGATE_INFO;
+	-------------------
+
+
 				------------------
   procedure			CODE_AGGREGATE_CTX	( AGGREGATE, TYPE_SPEC :TREE; DST_SLICE_RANGE :TREE;
 							  CONTEXTE :CONTEXTE_AGREGAT )
@@ -568,8 +596,8 @@ is
     EFFECTIVE_TYPE := CODI.VUE_COMPLETE( EFFECTIVE_TYPE );
 
     if  EFFECTIVE_TYPE.TY = DN_CONSTRAINED_RECORD  then
-      EFFECTIVE_TYPE := D( SM_BASE_TYPE, EFFECTIVE_TYPE );
-    end if;
+      EFFECTIVE_TYPE := CODI.VUE_COMPLETE( D( SM_BASE_TYPE, EFFECTIVE_TYPE ) );			--| lot 91 : base privee (sous-type
+    end if;											--| contraint d'un prive, c32113a)
 
     if  EFFECTIVE_TYPE = TREE_VOID  then
       PUT_LINE( "; CODE_AGGREGATE : type contexte absent pour l'agregat" );
@@ -676,7 +704,7 @@ is
 	REC_VAR		:constant STRING	:= "__RECAGG" & NEW_LABEL;					--| @record de destination (si EST_DYN)
 
 			------------------
-	procedure		EMIT_ONE_COMPONENT_NU  ( COMP_ID : TREE; COMP_EXP : TREE )
+	procedure		EMIT_ONE_COMPONENT_NU  ( COMP_ID : TREE; COMP_EXP : TREE;  PARENTH :BOOLEAN := FALSE )	--| lot 92 : PARENTH
 	is		------------------
 	  COMP_TYPE	: TREE		:= D( SM_OBJ_TYPE, COMP_ID );
 	  COMP_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, COMP_ID ) );
@@ -763,6 +791,37 @@ is
 	    end if;
 	  end	CONTROLER_CONTRAINTE_COMPOSANT;
 		------------------------------
+
+			-----------------------
+	  procedure	CONTROLE_BAS_PARENTHESE
+	  is		-----------------------
+		--| Lot 93 : composant tableau contraint, valeur ((positionnel)) ou ("chaine") entre
+		--| parentheses (LRM 4.3.2) : ses bornes partent de S'FIRST, S sous-type d'indice de
+		--| la base, et doivent etre celles du composant (pas de glissement, LRM 4.3.1).
+	    CT		: TREE		:= FULL_TYPE_VIEW( COMP_TYPE );
+	    IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, CT ) );
+	    BI		: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, CT ) ) ) );
+	    IDX, B, RNG, BR	: TREE;
+	  begin
+	    if  not CODI.CHECKS_ENABLED  or else  CT.TY /= DN_CONSTRAINED_ARRAY
+	      or else  IS_EMPTY( IDX_S )  or else  IS_EMPTY( BI )
+	    then
+	      return;
+	    end if;
+	    POP( IDX_S, IDX );
+	    POP( BI, B );
+	    RNG := D( SM_RANGE, FULL_TYPE_VIEW( IDX ) );
+	    BR  := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, B ) ) );
+	    if  IS_EMPTY( IDX_S )  and then  RNG /= TREE_VOID  and then  RNG.TY = DN_RANGE
+	      and then  BR /= TREE_VOID  and then  BR.TY = DN_RANGE
+	    then
+	      CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
+	      CODE_DISCRETE_RANGE_BOUND( BR, IS_LAST => FALSE );
+	      PUT_LINE( tab & "CNE" );
+	      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	    end if;
+	  end	CONTROLE_BAS_PARENTHESE;
+		-----------------------
 	begin
 	  if  CODI.EST_COMPOSANT_DYNAMIQUE( COMP_ID )  then
 			--| Option B : la destination a deja ses descripteurs (objet neuf ou
@@ -787,6 +846,7 @@ is
 		C.DESC_VAR( 1 .. DAG'LENGTH ) := DAG;
 		C.DESC_LEN := DAG'LENGTH;
 		C.APPARTENANCE := TRUE;								--| lot 55 (LRM 4.3.1)
+		C.PARENTHESE := PARENTH;							--| lot 92 (c43004b, 4)
 		CODI.POSER_REC_COURANT( CODI.CUR_LEVEL, REC_VAR );
 		CODE_AGGREGATE_CTX( COMP_EXP, COMP_TYPE, TREE_VOID, C );
 		CODI.OTER_REC_COURANT;
@@ -831,8 +891,8 @@ is
 	  COMP_TYPE := CODI.VUE_COMPLETE( COMP_TYPE );
 
 	  if  COMP_TYPE.TY = DN_CONSTRAINED_RECORD  then
-	    COMP_TYPE := D( SM_BASE_TYPE, COMP_TYPE );
-	  end if;
+	    COMP_TYPE := CODI.VUE_COMPLETE( D( SM_BASE_TYPE, COMP_TYPE ) );					--| lot 92 : P.PRIV (0), base privee
+	  end if;											--| (c43004c, 7)
 
 	  PUT_LINE( tab & "DUP" );
 	  PUT( tab & "LVA" & tab & ", " );
@@ -840,6 +900,21 @@ is
 	  PUT_LINE( TYPE_NAME_STR & "." & COMP_STR );
 
 	  if  COMP_EXP.TY = DN_AGGREGATE  then
+	    if  PARENTH  and then  FULL_TYPE_VIEW( COMP_TYPE ).TY = DN_CONSTRAINED_ARRAY  then		--| lot 92 (LRM 4.3.2) : composant
+	      declare										--| ((positionnel)) -- borne basse
+	        SEQ	: SEQ_TYPE	:= LIST( D( SM_NORMALIZED_COMP_S, COMP_EXP ) );		--| S'FIRST du sous-type d'indice
+	        ASSOC	: TREE;									--| (c43205f, F2)
+	        POSIT	: BOOLEAN	:= not IS_EMPTY( SEQ );
+	      begin
+	        while  not IS_EMPTY( SEQ )  loop
+		POP( SEQ, ASSOC );
+		if  ASSOC.TY = DN_NAMED  then  POSIT := FALSE;  end if;
+	        end loop;
+	        if  POSIT  then
+		CONTROLE_BAS_PARENTHESE;
+	        end if;
+	      end;
+	    end if;
 	    CODE_AGGREGATE( COMP_EXP, COMP_TYPE );
 	    if  COMP_TYPE.TY = DN_RECORD  then								--| lot 50 : contrainte du composant
 	      CONTROLER_CONTRAINTE_COMPOSANT;
@@ -863,7 +938,14 @@ is
 		raise PROGRAM_ERROR;								-- n 96 : bruyant, on completera au premier client
 	      end if;
 	      PUT_LINE( tab & "LI" & tab & IMAGE( SIZ_BITS / 8 ) );
-	      CODE_EXP( COMP_EXP );									-- valeur tableau : adresse des data
+	      if  COMP_EXP.TY = DN_PARENTHESIZED  and then  D( AS_EXP, COMP_EXP ).TY = DN_STRING_LITERAL  then	--| lot 93 : ("WHY") -- bornes
+	        CONTROLE_BAS_PARENTHESE;								--| S'FIRST .. (c42007f, 2A)
+	        CODE_DOUBLET_LITTERAL( D( AS_EXP, COMP_EXP ), "STRCMP_" & NEW_LABEL );
+	      elsif  COMP_EXP.TY = DN_STRING_LITERAL  then						--| lot 92 : nom UNIQUE -- P | R => "ABC"
+	        CODE_DOUBLET_LITTERAL( COMP_EXP, "STRCMP_" & NEW_LABEL );				--| code deux fois le meme arbre
+	      else											--| (c43106a, symbole duplique)
+	        CODE_EXP( COMP_EXP );									-- valeur tableau : adresse des data
+	      end if;
 	      PUT_LINE( tab & "LA  ,  0" );
 	      PUT_LINE( tab & "BLKMOV" );								-- meme forme que la branche DN_RECORD
 	    end;
@@ -883,7 +965,7 @@ is
 		--| Lot 80 : composant ((sous-agregat)) entre parentheses (c43004b) : le sous-agregat
 		--| lui-meme, comme un composant agregat nu (type de contexte, destination).
 	begin
-	  EMIT_ONE_COMPONENT_NU( COMP_ID, CODI.AGREGAT_NU( COMP_EXP ) );
+	  EMIT_ONE_COMPONENT_NU( COMP_ID, CODI.AGREGAT_NU( COMP_EXP ), PARENTH => COMP_EXP.TY = DN_PARENTHESIZED );
 	end	EMIT_ONE_COMPONENT;
 		------------------
 
@@ -1369,7 +1451,7 @@ SCAN_IDS:
 
 
 			-------------------------------
-  procedure		CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE )
+  procedure		CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE;  SANS_GLISSEMENT :BOOLEAN := FALSE )
   is			-------------------------------
 	-- Option B : pile = @descripteur du composant dynamique COMP_ID dans un
 	-- objet qui a ses descripteurs.  Ecrit VALEUR dans ses donnees : agregat
@@ -1389,6 +1471,49 @@ SCAN_IDS:
         C.DESC_VAR( 1 .. DAG'LENGTH ) := DAG;
         C.DESC_LEN := DAG'LENGTH;
         CODE_AGGREGATE_CTX( VALEUR, D( SM_OBJ_TYPE, COMP_ID ), TREE_VOID, C );
+      end;
+    elsif  SANS_GLISSEMENT  and then  CODI.CHECKS_ENABLED  then					--| lot 91 (LRM 3.7) : valeur par defaut
+      declare											--| d'un composant -- bornes de la valeur
+	N	:constant NATURAL	:= CODI.DESC_DIMS( COMP_ID );					--| egales a celles du descripteur, pas
+	SI	:constant STRING	:= DAG & "_si";							--| de glissement (c37008c) ; puis copie
+	SD	:constant STRING	:= DAG & "_sd";
+	function  OFS_BORNE ( K :INTEGER;  IS_LAST :BOOLEAN )  return INTEGER  is			-- disposition d'un patron
+	  OFS	: INTEGER;
+	begin
+	  if  K = N  then  OFS := 8;  else  OFS := 20 + 12 * ( N - 1 - K );  end if;
+	  if  IS_LAST  then  OFS := OFS + 4;  end if;
+	  return  OFS;
+	end  OFS_BORNE;
+      begin
+	PUT_LINE( tab & "DROP" );									-- @donnees, reprises du descripteur
+	PUT_LINE( "VAR " & SI & ", Q" );
+	PUT_LINE( "VAR " & SD & ", Q" );
+	CODE_ARRAY_OPERAND( VALEUR, "VCD_" & NEW_LABEL, FULL_TYPE_VIEW( D( SM_OBJ_TYPE, COMP_ID ) ) );	-- @doublet de la valeur
+	PUT_LINE( tab & "DUP" );
+	PUT_LINE( tab & "LA" & tab & "-1, 0" );
+	PUT_LINE( tab & "SA" & tab & LVL & ", " & SD );
+	PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	PUT_LINE( tab & "SA" & tab & LVL & ", " & SI );
+	for  K in 1 .. N  loop
+	  for  B in BOOLEAN  loop
+	    PUT_LINE( tab & "LA" & tab & LVL & ", " & SI );
+	    PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( OFS_BORNE( K, B ) ) );
+	    if  B  then
+	      PUT_LINE( tab & "LID" & tab & LVL & ", " & DAG & "," & INTEGER'IMAGE( CODI.DESC_LST( K, N ) ) );
+	    else
+	      PUT_LINE( tab & "LID" & tab & LVL & ", " & DAG & "," & INTEGER'IMAGE( CODI.DESC_FST( K, N ) ) );
+	    end if;
+	    PUT_LINE( tab & "CNE" );
+	    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	  end loop;
+	end loop;
+	PUT_LINE( tab & "LA" & tab & LVL & ", " & DAG );
+	CODI.DESC_VERS_DONNEES( COMP_ID );								-- @donnees
+	PUT_LINE( tab & "LID" & tab & LVL & ", " & DAG & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );
+	PUT_LINE( tab & "LI" & tab & "3" );
+	PUT_LINE( tab & "SAR" );									-- LEN (octets)
+	PUT_LINE( tab & "LA" & tab & LVL & ", " & SD );
+	PUT_LINE( tab & "BLKMOV" );
       end;
     else
       PUT_LINE( tab & "LID" & tab & LVL & ", " & DAG & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );

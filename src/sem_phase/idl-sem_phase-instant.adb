@@ -27,6 +27,13 @@ package body INSTANT is
 
   type FORMAL_ARRAY_TYPE is array (Positive range <>) of FORMAL_ARRAY_DATA;
 
+  MAX_ARCS	: constant	:= 4000;							--| LOT 95 : ARCS "LE GENERIQUE E INSTANCIE
+  type ARC_TYPE is record								--| LE GENERIQUE X" (SPECIFICATION OU CORPS),
+    E, X	: TREE;									--| RELEVES AU PARCOURS : UNE INSTANCIATION
+  end record;										--| CIRCULAIRE EST ILLEGALE (LRM 12.3)
+  ARCS		: array (1 .. MAX_ARCS) of ARC_TYPE;
+  NB_ARCS	: NATURAL	:= 0;
+
   procedure RESOLVE_GENERIC_FORMALS (NODE_HASH : in out NODE_HASH_TYPE; GENERIC_PARAM_S : TREE; GENERAL_ASSOC_S : TREE; NEW_DECL_S : out TREE; H : H_TYPE);
 
   function COUNT_GENERIC_FORMALS (ITEM_S : TREE) return Natural;
@@ -53,6 +60,23 @@ package body INSTANT is
     return COUNT;
   end LENGTH;
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --| LOT 95 : CIBLE EST-ELLE ATTEINTE DEPUIS DEPART PAR LES ARCS D'INSTANCIATION ?
+  function ATTEINT ( DEPART, CIBLE :TREE; PROFONDEUR :NATURAL ) return BOOLEAN is
+  begin
+    if DEPART = CIBLE then
+      return TRUE;
+    end if;
+    if PROFONDEUR = 0 then
+      return FALSE;
+    end if;
+    for I in 1 .. NB_ARCS loop
+      if ARCS( I ).E = DEPART and then ATTEINT( ARCS( I ).X, CIBLE, PROFONDEUR - 1 ) then
+        return TRUE;
+      end if;
+    end loop;
+    return FALSE;
+  end ATTEINT;
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
       --|
   procedure WALK_INSTANTIATION (UNIT_ID : TREE; INSTANTIATION : TREE; H : H_TYPE) is
     GEN_ASSOC_S : constant TREE := D (AS_GENERAL_ASSOC_S, INSTANTIATION);
@@ -63,6 +87,32 @@ package body INSTANT is
     NODE_HASH  : NODE_HASH_TYPE;
     NEW_DECL_S : TREE;
     UNIT_SPEC  : TREE;
+
+    function  CIRCULAIRE ( GEN :TREE ) return BOOLEAN is					--| LOT 95 : INSTANCE D'UN GENERIQUE QUI
+      REGION	: TREE	:= H.REGION_DEF;							--| CONDUIT A UN GENERIQUE ENGLOBANT
+      ENGLOBANT	: TREE;									--| (LRM 12.3 ; bc3009a) ; SINON L'ARC
+      PROCHE	: TREE	:= TREE_VOID;							--| ENGLOBANT LE PLUS PROCHE -> GEN EST NOTE
+    begin
+      while REGION /= TREE_VOID and then A_ATTRIBUT (XD_SOURCE_NAME, REGION) loop
+        ENGLOBANT := D (XD_SOURCE_NAME, REGION);
+        if ENGLOBANT.TY = DN_GENERIC_ID then
+	  if ATTEINT (GEN, ENGLOBANT, 20) then
+	    return TRUE;
+	  end if;
+	  if PROCHE = TREE_VOID then
+	    PROCHE := ENGLOBANT;
+	  end if;
+        end if;
+        exit when not A_ATTRIBUT (XD_REGION_DEF, REGION);
+        REGION := D (XD_REGION_DEF, REGION);
+      end loop;
+      if PROCHE /= TREE_VOID and then NB_ARCS < MAX_ARCS then
+        NB_ARCS := NB_ARCS + 1;
+        ARCS (NB_ARCS) := (E => PROCHE, X => GEN);
+      end if;
+      return FALSE;
+    end CIRCULAIRE;
+
   begin
 
 	      -- RESOLVE THE GENERIC UNIT NAME
@@ -72,6 +122,10 @@ package body INSTANT is
 
 	      -- QUIT IF NO GENERIC UNIT WAS FOUND
     if GENERIC_ID = TREE_VOID then
+      return;
+    end if;
+    if CIRCULAIRE (GENERIC_ID) then								--| LOT 95
+      ERROR (D (LX_SRCPOS, NAME), "GENERIC UNIT INSTANTIATED WITHIN ITSELF");
       return;
     end if;
 
@@ -386,6 +440,215 @@ package body INSTANT is
   end SPREAD_GENERIC_FORMALS;
       --|-------------------------------------------------------------------------------------------
       --|
+      --|-------------------------------------------------------------------------------------------
+      --| LOT 95 : CONCORDANCE DE L'ACTUEL D'UN TYPE FORMEL ET DU FORMEL (LRM 12.3.2 A 12.3.5).  UN TYPE
+      --| FORMEL DEJA ASSOCIE (INDICE, COMPOSANT, DESIGNE, DISCRIMINANT D'UN FORMEL SUIVANT) VAUT SON ACTUEL,
+      --| PAR NODE_HASH.  SEULS LES TYPES DE BASE ET LE CARACTERE CONTRAINT OU NON SONT CONTROLES ICI : L'EGALITE
+      --| DES CONTRAINTES SE VERIFIE A L'INSTANCIATION (CONSTRAINT_ERROR, cc3407a).  LA REGLE DE 12.3.2 SUR
+      --| L'ACTUEL NON CONTRAINT D'UN FORMEL SANS DISCRIMINANTS DEPEND DE L'USAGE DU FORMEL (VARIABLE,
+      --| COMPOSANT, ALLOCATEUR) : ELLE N'EST PAS CONTROLEE (cc1111a, bc3205a).
+  procedure VERIFIER_ACTUEL_TYPE (NODE_HASH : in out NODE_HASH_TYPE; FORMAL_ID : TREE; ACTUAL_EXP : TREE) is
+    FS	: constant TREE	:= D (SM_TYPE_SPEC, FORMAL_ID);				--| SOUS-TYPE FORMEL
+    DEFN	: TREE;
+    ACT	: TREE;									--| SOUS-TYPE ACTUEL
+    FB	: TREE;									--| STRUCTURES DE BASE
+    AB	: TREE;
+
+    procedure SIGNALER (MSG : STRING) is
+    begin
+      ERROR (D (LX_SRCPOS, ACTUAL_EXP), MSG);
+    end SIGNALER;
+
+    function EST_TYPE (T : TREE) return BOOLEAN is
+    begin
+      return T /= TREE_VOID and then T.PT = P and then T.TY in CLASS_TYPE_SPEC;
+    end EST_TYPE;
+
+    function IMAGE (F : TREE) return TREE is					--| UN FORMEL ASSOCIE : LA BASE DE L'ACTUEL
+      X	: TREE;
+    begin
+      if not EST_TYPE (F) then
+        return F;
+      end if;
+      X := GET_BASE_STRUCT (F);
+      SEARCH_NODE_HASH (NODE_HASH, X);
+      if X /= GET_BASE_STRUCT (F) then
+        return X;
+      end if;
+      X := GET_BASE_TYPE (F);
+      SEARCH_NODE_HASH (NODE_HASH, X);
+      if X /= GET_BASE_TYPE (F) then
+        return X;
+      end if;
+      return F;
+    end IMAGE;
+
+    function MEME_BASE (F, A : TREE) return BOOLEAN is
+      FI	: constant TREE	:= IMAGE (F);
+    begin
+      if not EST_TYPE (FI) or else not EST_TYPE (A) then
+        return TRUE;									--| EN ERREUR AILLEURS
+      end if;
+      return GET_BASE_TYPE (FI) = GET_BASE_TYPE (A) or else GET_BASE_STRUCT (FI) = GET_BASE_STRUCT (A);
+    end MEME_BASE;
+
+    function MEME_SOUS_TYPE (F, A : TREE) return BOOLEAN is				--| MEME BASE ; COMPOSITES TOUS DEUX
+    begin										--| CONTRAINTS OU TOUS DEUX NON CONTRAINTS
+      if not MEME_BASE (F, A) then
+        return FALSE;
+      end if;
+      if F = A or else not EST_TYPE (F) or else not EST_TYPE (A) or else IMAGE (F) /= F
+        or else F.TY in CLASS_SCALAR or else A.TY in CLASS_SCALAR
+      then
+        return TRUE;
+      end if;
+      return (F.TY in CLASS_CONSTRAINED) = (A.TY in CLASS_CONSTRAINED);
+    end MEME_SOUS_TYPE;
+
+    function DISCRIMINANTS (T : TREE) return SEQ_TYPE is				--| LES IDS DE DISCRIMINANT, A PLAT
+      RESULT	: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);
+      LD, LI	: SEQ_TYPE;
+      DD, XI	: TREE;
+    begin
+      if not EST_TYPE (T) or else not A_ATTRIBUT (SM_DISCRIMINANT_S, T) or else D (SM_DISCRIMINANT_S, T) = TREE_VOID then
+        return RESULT;
+      end if;
+      LD := LIST (D (SM_DISCRIMINANT_S, T));
+      while not IS_EMPTY (LD) loop
+        POP (LD, DD);
+        if DD.TY = DN_DSCRMT_DECL then
+	LI := LIST (D (AS_SOURCE_NAME_S, DD));
+	while not IS_EMPTY (LI) loop
+	  POP (LI, XI);
+	  RESULT := APPEND (RESULT, XI);
+	end loop;
+        end if;
+      end loop;
+      return RESULT;
+    end DISCRIMINANTS;
+
+    procedure VERIFIER_PRIVE is							--| LRM 12.3.2
+      LF, LA	: SEQ_TYPE;
+      XF, XA	: TREE;
+    begin
+      if FS.TY = DN_PRIVATE and then not IS_NONLIMITED_TYPE (ACT) then
+        SIGNALER ("NONLIMITED TYPE REQUIRED AS ACTUAL FOR NONLIMITED PRIVATE FORMAL");
+        return;
+      end if;
+      LF := DISCRIMINANTS (FS);
+      if not IS_EMPTY (LF) then
+        if ACT.TY in CLASS_CONSTRAINED then
+	SIGNALER ("UNCONSTRAINED ACTUAL REQUIRED FOR FORMAL WITH DISCRIMINANTS");
+	return;
+        end if;
+        if ACT.TY = DN_RECORD or else ACT.TY in CLASS_PRIVATE_SPEC then
+	LA := DISCRIMINANTS (ACT);
+        else
+	LA := (TREE_NIL, TREE_NIL);
+        end if;
+        while not IS_EMPTY (LF) and then not IS_EMPTY (LA) loop
+	POP (LF, XF);
+	POP (LA, XA);
+	if not MEME_BASE (D (SM_OBJ_TYPE, XF), D (SM_OBJ_TYPE, XA)) then
+	  SIGNALER ("DISCRIMINANT TYPES OF ACTUAL AND FORMAL DIFFER");
+	  return;
+	end if;
+        end loop;
+        if not IS_EMPTY (LF) or else not IS_EMPTY (LA) then
+	SIGNALER ("ACTUAL AND FORMAL HAVE DIFFERENT NUMBERS OF DISCRIMINANTS");
+        end if;
+      end if;
+    end VERIFIER_PRIVE;
+
+    procedure VERIFIER_TABLEAU is							--| LRM 12.3.4
+      LF, LA	: SEQ_TYPE;
+      XF, XA	: TREE;
+      CONTRAINT	: constant BOOLEAN	:= FS.TY = DN_CONSTRAINED_ARRAY;
+    begin
+      if AB.TY /= DN_ARRAY then
+        SIGNALER ("ARRAY TYPE REQUIRED AS GENERIC ACTUAL");
+        return;
+      end if;
+      if CONTRAINT /= (ACT.TY = DN_CONSTRAINED_ARRAY) and then ACT.TY not in CLASS_PRIVATE_SPEC then	--| VUE PRIVEE D'UN TABLEAU (c74302b)
+        SIGNALER ("ACTUAL AND FORMAL ARRAYS MUST BE BOTH CONSTRAINED OR BOTH UNCONSTRAINED");
+        return;
+      end if;
+      LF := LIST (D (SM_INDEX_S, FB));
+      LA := LIST (D (SM_INDEX_S, AB));
+      while not IS_EMPTY (LF) and then not IS_EMPTY (LA) loop
+        POP (LF, XF);
+        POP (LA, XA);
+        if not MEME_BASE (D (SM_TYPE_SPEC, XF), D (SM_TYPE_SPEC, XA)) then
+	SIGNALER ("INDEX SUBTYPES OF ACTUAL AND FORMAL DIFFER");
+	return;
+        end if;
+      end loop;
+      if not IS_EMPTY (LF) or else not IS_EMPTY (LA) then
+        SIGNALER ("ACTUAL AND FORMAL ARRAYS HAVE DIFFERENT DIMENSIONS");
+        return;
+      end if;
+      if not MEME_SOUS_TYPE (D (SM_COMP_TYPE, FB), D (SM_COMP_TYPE, AB)) then
+        SIGNALER ("COMPONENT SUBTYPES OF ACTUAL AND FORMAL DIFFER");
+      end if;
+    end VERIFIER_TABLEAU;
+
+  begin
+    if not EST_TYPE (FS) or else ACTUAL_EXP = TREE_VOID then
+      return;
+    end if;
+    DEFN := GET_NAME_DEFN (ACTUAL_EXP);
+    if DEFN = TREE_VOID or else DEFN.PT /= P or else DEFN.TY not in CLASS_TYPE_NAME then
+      return;
+    end if;
+    ACT := D (SM_TYPE_SPEC, DEFN);
+    if not EST_TYPE (ACT) then
+      return;
+    end if;
+    if EST_EN_ATTENTE (ACT) then								--| LRM 7.4.1 (b74103e)
+      SIGNALER ("PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
+      return;
+    end if;
+    FB := GET_BASE_STRUCT (FS);
+    AB := GET_BASE_STRUCT (ACT);
+    if not EST_TYPE (FB) or else not EST_TYPE (AB) then
+      return;
+    end if;
+
+    if FORMAL_ID.TY = DN_PRIVATE_TYPE_ID or else FORMAL_ID.TY = DN_L_PRIVATE_TYPE_ID then
+      VERIFIER_PRIVE;
+    else
+      case FB.TY is
+        when DN_ENUMERATION =>							--| LRM 12.3.3
+	if AB.TY /= DN_ENUMERATION and then AB.TY /= DN_INTEGER then
+	  SIGNALER ("DISCRETE TYPE REQUIRED AS GENERIC ACTUAL");
+	end if;
+        when DN_INTEGER =>
+	if AB.TY /= DN_INTEGER then
+	  SIGNALER ("INTEGER TYPE REQUIRED AS GENERIC ACTUAL");
+	end if;
+        when DN_FLOAT =>
+	if AB.TY /= DN_FLOAT then
+	  SIGNALER ("FLOATING POINT TYPE REQUIRED AS GENERIC ACTUAL");
+	end if;
+        when DN_FIXED =>
+	if AB.TY /= DN_FIXED then
+	  SIGNALER ("FIXED POINT TYPE REQUIRED AS GENERIC ACTUAL");
+	end if;
+        when DN_ARRAY =>
+	VERIFIER_TABLEAU;
+        when DN_ACCESS =>								--| LRM 12.3.5
+	if AB.TY /= DN_ACCESS then
+	  SIGNALER ("ACCESS TYPE REQUIRED AS GENERIC ACTUAL");
+	elsif not MEME_BASE (D (SM_DESIG_TYPE, FB), D (SM_DESIG_TYPE, AB)) then
+	  SIGNALER ("DESIGNATED TYPES OF ACTUAL AND FORMAL DIFFER");
+	end if;
+        when others =>
+	null;
+      end case;
+    end if;
+  end VERIFIER_ACTUEL_TYPE;
+      --|-------------------------------------------------------------------------------------------
+      --|
   procedure WALK_GENERIC_ACTUAL (NODE_HASH : in out NODE_HASH_TYPE; FORMAL_ID : TREE; ACTUAL_EXP : in out TREE; H : H_TYPE) is
     BASE_TYPE : TREE;
     TYPESET   : TYPESET_TYPE;
@@ -401,11 +664,11 @@ package body INSTANT is
 
       when DN_TYPE_ID =>
         ACTUAL_EXP := WALK_TYPE_MARK (ACTUAL_EXP);
-		    -- $$$$ NEED TO CHECK COMPATIBILITY
+        VERIFIER_ACTUEL_TYPE (NODE_HASH, FORMAL_ID, ACTUAL_EXP);				--| LOT 95 (LRM 12.3.3 A 12.3.5)
 
       when DN_PRIVATE_TYPE_ID | DN_L_PRIVATE_TYPE_ID =>
         ACTUAL_EXP := WALK_TYPE_MARK (ACTUAL_EXP);
-		    -- $$$$ NEED TO CHECK COMPATIBILITY FOR PRIVATE
+        VERIFIER_ACTUEL_TYPE (NODE_HASH, FORMAL_ID, ACTUAL_EXP);				--| LOT 95 (LRM 12.3.2)
 
       when CLASS_SUBPROG_NAME =>
         HEADER := D (SM_SPEC, FORMAL_ID);
@@ -479,6 +742,10 @@ package body INSTANT is
 
       when CLASS_TYPE_NAME =>
         DEFN := GET_NAME_DEFN (ACTUAL_EXP);
+        if DEFN /= TREE_VOID and then ( DEFN.PT /= P or else DEFN.TY not in CLASS_TYPE_NAME ) then	--| LOT 95 : L'ACTUEL D'UN TYPE FORMEL
+	  ERROR (SRCPOS, "TYPE MARK REQUIRED AS GENERIC ACTUAL");			--| N'EST PAS UN TYPE (b83030b, bc3005a)
+	  DEFN := TREE_VOID;
+        end if;
         if DEFN /= TREE_VOID then
 	SUBTYPE_NODE := D (SM_TYPE_SPEC, DEFN);
 	INSERT_NODE_HASH (NODE_HASH, GET_BASE_TYPE (SUBTYPE_NODE), GET_BASE_STRUCT (D (SM_TYPE_SPEC, FORMAL_ID)));

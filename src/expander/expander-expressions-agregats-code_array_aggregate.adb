@@ -22,7 +22,8 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 
     DIM_TBL	: array( 1 .. MAX_DIMS ) of DIM_INFO;
     NB_DIMS	: NATURAL := 0;
-    IDX_BASE	: array( 1 .. MAX_DIMS ) of TREE;							--| lot 36 : sous-types d'indice du
+    IDX_BASE	: array( 1 .. MAX_DIMS ) of TREE;
+    INDICES_DU_TYPE	: BOOLEAN	:= FALSE;									--| lot 93 : IDX_BASE = contrainte du type							--| lot 36 : sous-types d'indice du
     NB_MULTI	: NATURAL := 0;									--| type tableau (premier niveau)
 
     COMP_TYPE	: TREE		:= TREE_VOID;
@@ -413,7 +414,9 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	  end if;
 	end loop;
         end if;
-        if  DEPTH < NB_MULTI  and then  SUB.TY = DN_AGGREGATE  then
+        if  ( DEPTH < NB_MULTI  or else  ( DEPTH > NB_MULTI  and then  DEPTH < NB_DIMS ) )		--| lot 92 : aussi dans un composant
+	and then  SUB.TY = DN_AGGREGATE								--| multidimensionnel (pas a travers
+        then												--| la frontiere NB_MULTI)
 	PRE_EVALUER( SUB, DEPTH + 1 );
         end if;
       end loop;
@@ -450,7 +453,9 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
     is			--------------------
     begin
       for  I  in  1 .. NB_DIMS  loop
-        if  INFO_LOC'LENGTH > 0  then								--| lot 35 : bornes du bloc info
+        if  INFO_LOC'LENGTH > 0  and then  I <= NB_MULTI  then					--| lot 35 : bornes du bloc info (lot 93 :
+												--| dimensions du TYPE seulement ; celles du
+												--| composant tableau suivent, c36174a)
 	PUT_LINE( tab & "LD  " & LVL_STR & ", " & INFO_LOC & "._FST_" & IMAGE( I ) );		--| anonyme (operande multidimensionnel)
 	PUT_LINE( tab & "SD  " & LVL_STR & ", " & FST_NAME( I ) );
 	PUT_LINE( tab & "LD  " & LVL_STR & ", " & INFO_LOC & "._LST_" & IMAGE( I ) );
@@ -534,27 +539,44 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
     end	EMIT_ADVANCE_PTR;
 	----------------
 
+			----------
+    function		CHAINE_NUE	( E :TREE )	return TREE
+    is			----------
+      -- Lot 93 : ("ABC") -> "ABC" ; toute autre expression inchangee.
+    begin
+      if  E.TY = DN_PARENTHESIZED  and then  D( AS_EXP, E ).TY = DN_STRING_LITERAL  then
+        return  D( AS_EXP, E );
+      end if;
+      return  E;
+    end	CHAINE_NUE;
+	----------
+
 			-----------------
     procedure		EMIT_AGG_AT_DEPTH	( AGG :TREE; DEPTH :NATURAL );
 			-----------------
 
 			----------------
-    procedure		EMIT_ONE_COMP_NU	( COMP :TREE; DEPTH :NATURAL )
+    procedure		EMIT_ONE_COMP_NU	( COMP :TREE; DEPTH :NATURAL;  PARENTH :BOOLEAN := FALSE )	--| lot 92 : PARENTH,
     is			-------------
 
 		----------------------
-      procedure	CONTROLE_SOUS_AGREGAT	( C_TYPE :TREE )
+      procedure	CONTROLE_SOUS_AGREGAT	( C_TYPE :TREE;  AGG :TREE;  PARENTH :BOOLEAN := FALSE;
+					  VARS_DIM :NATURAL := 0 )
       is		----------------------
 	--| Lot 52 (LRM 4.3, 4.3.2) : agregat composant d'un tableau de tableaux dont le
-	--| sous-type composant est CONTRAINT (une dimension, bornes statiques) : pas de
-	--| glissement pour une expression de composant -- ses bornes (choix nommes sans
-	--| others : min .. max ; positionnel : nombre de composants) doivent etre celles
-	--| du sous-type, sinon CONSTRAINT_ERROR (c43213a).  Tout statique, sinon rien.
+	--| sous-type composant est CONTRAINT (une dimension) : pas de glissement pour une
+	--| expression de composant -- ses bornes (choix nommes sans others : min .. max ;
+	--| positionnel : nombre de composants) doivent etre celles du sous-type, sinon
+	--| CONSTRAINT_ERROR (c43213a).  Choix statiques seulement.
+	--| Lot 92 (c43004b/c) : bornes du sous-type DYNAMIQUES -- controle a l'execution,
+	--| lues dans _FST/_LST_<VARS_DIM> (agregat aplati) ou reevaluees ; agregat
+	--| positionnel PARENTHESE (PARENTH, hors contexte 4.3.2 c) : borne basse = 'FIRST du
+	--| sous-type d'indice, la contrainte n'est pas applicable.
 	CT	: TREE		:= FULL_TYPE_VIEW( C_TYPE );
 	IDX_S	: SEQ_TYPE;
 	IDX	: TREE;
 	RNG	: TREE;
-	SEQ	: SEQ_TYPE		:= LIST( D( SM_NORMALIZED_COMP_S, COMP ) );
+	SEQ	: SEQ_TYPE		:= LIST( D( SM_NORMALIZED_COMP_S, AGG ) );
 	ASSOC	: TREE;
 	CS	: SEQ_TYPE;
 	CH	: TREE;
@@ -562,8 +584,10 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	MIN, MAX	: INTEGER		:= 0;
 	CLO, CHI	: INTEGER;
 	OK	: BOOLEAN;
+	STATIQUE	: BOOLEAN		:= TRUE;
 	NB_POS	: NATURAL		:= 0;
 	NB_NOM	: NATURAL		:= 0;
+	BAS	: INTEGER		:= 0;
 
 	procedure	VALEUR	( E :TREE;  V :out INTEGER;  LU :out BOOLEAN )
 	is
@@ -578,6 +602,23 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    V := DI( SM_VALUE, E );  LU := TRUE;
 	  end if;
 	end	VALEUR;
+
+	procedure	BORNE_DYN	( IS_LAST :BOOLEAN;  ATTENDU :INTEGER )
+	is									--| lot 92 : borne du sous-type /= ATTENDU
+	begin									--| -> CONSTRAINT_ERROR
+	  if  VARS_DIM > 0  then
+	    if  IS_LAST  then
+	      PUT_LINE( tab & "LD  " & LVL_STR & ", " & LST_NAME( VARS_DIM ) );
+	    else
+	      PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( VARS_DIM ) );
+	    end if;
+	  else
+	    CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => IS_LAST );
+	  end if;
+	  PUT_LINE( tab & "LI" & tab & IMAGE( ATTENDU ) );
+	  PUT_LINE( tab & "CNE" );
+	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	end	BORNE_DYN;
       begin
 	if  CT.TY /= DN_CONSTRAINED_ARRAY  or else  not CODI.CHECKS_ENABLED  then
 	  return;
@@ -595,9 +636,14 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	  return;
 	end if;
 	VALEUR( D( AS_EXP1, RNG ), FST, OK );
-	if  not OK  then  return;  end if;
-	VALEUR( D( AS_EXP2, RNG ), LST, OK );
-	if  not OK  or else  LST < FST  then  return;  end if;
+	if  OK  then
+	  VALEUR( D( AS_EXP2, RNG ), LST, OK );
+	end if;
+	if  not OK  then
+	  STATIQUE := FALSE;
+	elsif  LST < FST  then
+	  return;
+	end if;
 	while  not IS_EMPTY( SEQ )  loop
 	  POP( SEQ, ASSOC );
 	  if  ASSOC.TY = DN_NAMED  then
@@ -619,10 +665,66 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    NB_POS := NB_POS + 1;
 	  end if;
 	end loop;
-	if  ( NB_NOM > 0  and then  NB_POS = 0  and then  ( MIN /= FST  or else  MAX /= LST ) )
-	  or else  ( NB_POS > 0  and then  NB_NOM = 0  and then  NB_POS /= LST - FST + 1 )
-	then
-	  PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );					-- bornes /= celles du sous-type
+	if  PARENTH  and then  NB_POS > 0  and then  NB_NOM = 0  then				--| lot 92 : bornes S'FIRST ..
+	  declare										--| S'FIRST + n - 1, S sous-type
+	    BI	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, CT ) ) ) );	--| d'indice de la base
+	    B	: TREE;
+	    BR	: TREE;
+	  begin
+	    if  IS_EMPTY( BI )  then  return;  end if;
+	    POP( BI, B );
+	    BR := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, B ) ) );
+	    if  BR = TREE_VOID  or else  BR = TREE_NIL  or else  BR.TY /= DN_RANGE  then  return;  end if;
+	    VALEUR( D( AS_EXP1, BR ), BAS, OK );
+	    if  not OK  then								--| S'FIRST dynamique (c43004b, 10) :
+	      for  IS_LAST in BOOLEAN  loop						--| FST = S'FIRST, LST = S'FIRST + n - 1
+	        if  STATIQUE  then
+		if  IS_LAST  then  PUT_LINE( tab & "LI" & tab & IMAGE( LST ) );
+		else  PUT_LINE( tab & "LI" & tab & IMAGE( FST ) );  end if;
+	        elsif  VARS_DIM > 0  then
+		if  IS_LAST  then  PUT_LINE( tab & "LD  " & LVL_STR & ", " & LST_NAME( VARS_DIM ) );
+		else  PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( VARS_DIM ) );  end if;
+	        else
+		CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => IS_LAST );
+	        end if;
+	        CODE_DISCRETE_RANGE_BOUND( BR, IS_LAST => FALSE );
+	        if  IS_LAST  then
+		PUT_LINE( tab & "LI" & tab & IMAGE( NB_POS - 1 ) );
+		PUT_LINE( tab & "ADD" );
+	        end if;
+	        PUT_LINE( tab & "CNE" );
+	        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	      end loop;
+	      return;
+	    end if;
+	  end;
+	  MIN := BAS;
+	  MAX := BAS + NB_POS - 1;
+	  NB_NOM := NB_POS;
+	  NB_POS := 0;
+	end if;
+	if  STATIQUE  then
+	  if  ( NB_NOM > 0  and then  NB_POS = 0  and then  ( MIN /= FST  or else  MAX /= LST ) )
+	    or else  ( NB_POS > 0  and then  NB_NOM = 0  and then  NB_POS /= LST - FST + 1 )
+	  then
+	    PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );				-- bornes /= celles du sous-type
+	  end if;
+	elsif  NB_NOM > 0  and then  NB_POS = 0  then
+	  BORNE_DYN( FALSE, MIN );
+	  BORNE_DYN( TRUE, MAX );
+	elsif  NB_POS > 0  and then  NB_NOM = 0  then						-- longueur : LST - FST + 1
+	  if  VARS_DIM > 0  then
+	    PUT_LINE( tab & "LD  " & LVL_STR & ", " & LST_NAME( VARS_DIM ) );
+	    PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( VARS_DIM ) );
+	  else
+	    CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );
+	    CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
+	  end if;
+	  PUT_LINE( tab & "SUB" );
+	  PUT_LINE( tab & "INC" );
+	  PUT_LINE( tab & "LI" & tab & IMAGE( NB_POS ) );
+	  PUT_LINE( tab & "CNE" );
+	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
 	end if;
       end	CONTROLE_SOUS_AGREGAT;
 	---------------------
@@ -633,11 +735,15 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 
         if  DEPTH < NB_DIMS  then
 	if  DEPTH = NB_MULTI  then								--| lot 52 : dimension suivante = celle
-	  CONTROLE_SOUS_AGREGAT( D( SM_COMP_TYPE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TYPE_SPEC ) ) ) );	--| du composant (tableau de tableaux)
+	  CONTROLE_SOUS_AGREGAT( D( SM_COMP_TYPE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TYPE_SPEC ) ) ),	--| du composant (tableau de tableaux)
+			   COMP, PARENTH => PARENTH, VARS_DIM => DEPTH + 1 );
 	end if;
+	if  DEPTH = NB_MULTI  and then  DEPTH + 1 < NB_DIMS  then					--| lot 92 (LRM 4.3.2, c43208b) : composant
+	  PRE_EVALUER( COMP, DEPTH + 1 );							--| agregat multidimensionnel -- ses choix
+	end if;											--| evalues une fois par composant
 	EMIT_AGG_AT_DEPTH( COMP, DEPTH + 1 );
         else
-	CONTROLE_SOUS_AGREGAT( COMP_TYPE );							--| lot 52
+	CONTROLE_SOUS_AGREGAT( COMP_TYPE, COMP, PARENTH => PARENTH );							--| lot 52
 	CODE_AGGREGATE( COMP, COMP_TYPE );
         end if;
 
@@ -656,11 +762,31 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 			--| dimensions restantes deja posee par COMPUTE_DYNAMIC_DIMS
 			--| (garde record symbolique comprise) ; source = @data par la
 			--| regle unique n 112.
-	if  COMP.TY = DN_STRING_LITERAL  and then  DEPTH + 1 = NB_DIMS				--| lot 36 : sous-agregat chaine de
+	if  COMP.TY = DN_PARENTHESIZED  and then  D( AS_EXP, COMP ).TY = DN_STRING_LITERAL		--| lot 93 (LRM 4.3.2) : ("WHO") --
+	  and then  DEPTH = NB_MULTI  and then  DEPTH + 1 = NB_DIMS  and then  CODI.CHECKS_ENABLED	--| bornes S'FIRST .., celles du
+	then											--| composant sinon (c42007f, 1A)
+	  declare
+	    BI	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE,
+					FULL_TYPE_VIEW( D( SM_COMP_TYPE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TYPE_SPEC ) ) ) ) ) ) ) );
+	    B, BR	: TREE;
+	  begin
+	    if  not IS_EMPTY( BI )  then
+	      POP( BI, B );
+	      BR := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, B ) ) );
+	      if  BR /= TREE_VOID  and then  BR.TY = DN_RANGE  then
+	        CODE_DISCRETE_RANGE_BOUND( BR, IS_LAST => FALSE );
+	        PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( DEPTH + 1 ) );
+	        PUT_LINE( tab & "CNE" );
+	        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	      end if;
+	    end if;
+	  end;
+	end if;
+	if  CHAINE_NUE( COMP ).TY = DN_STRING_LITERAL  and then  DEPTH + 1 = NB_DIMS	--| lot 36 : sous-agregat chaine de
 	  and then  CODI.CHECKS_ENABLED  and then  LONGUEURS_SURES				--| la longueur de la dimension
 	then
 	  declare
-	    CHN	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, COMP ) );
+	    CHN	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, CHAINE_NUE( COMP ) ) );
 	    I	: INTEGER		:= CHN'FIRST + 1;
 	    N	: NATURAL		:= 0;
 	  begin
@@ -737,7 +863,8 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	--| lui-meme, ecrit en place comme un sous-agregat nu ; par CODE_EXP, il n'avait ni type de
 	--| contexte ni destination.  Les autres composants parentheses sont inchanges.
     begin
-      EMIT_ONE_COMP_NU( CODI.AGREGAT_NU( COMP ), DEPTH );
+      EMIT_ONE_COMP_NU( CODI.AGREGAT_NU( COMP ), DEPTH,
+		    PARENTH => COMP.TY = DN_PARENTHESIZED );						--| lot 92 : bornes propres (c43004b)
     end	EMIT_ONE_COMP;
 	-------------
 
@@ -749,6 +876,26 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       IDX_RANGE	: TREE;
       B		: TREE;
     begin
+      if  INDICES_DU_TYPE  and then  INFO_LOC'LENGTH > 0  and then  CONTEXTE.INFO_PATRON  then		--| lot 93 : sous-type d'indice = contrainte
+        if  IS_LAST  then										--| du type, deja elaboree dans le patron
+	PUT_LINE( tab & "LD  " & LVL_STR & ", " & INFO_LOC & "._LST_" & IMAGE( K ) );		--| local (c32107a : pas de second appel
+        else												--| de H)
+	PUT_LINE( tab & "LD  " & LVL_STR & ", " & INFO_LOC & "._FST_" & IMAGE( K ) );
+        end if;
+        return;
+      elsif  INDICES_DU_TYPE
+        and then  D( XD_SOURCE_NAME, FULL_TYPE_VIEW( TYPE_SPEC ) ).TY = DN_TYPE_ID			--| type NOMME : son patron
+        and then  D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, FULL_TYPE_VIEW( TYPE_SPEC ) ) ) = FULL_TYPE_VIEW( TYPE_SPEC )
+      then
+        PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, FULL_TYPE_VIEW( TYPE_SPEC ) ) ) & ", " );
+        CODI.REGIONS_PATH( D( XD_SOURCE_NAME, FULL_TYPE_VIEW( TYPE_SPEC ) ) );
+        if  IS_LAST  then
+	PUT_LINE( TYPE_INFO_STR( FULL_TYPE_VIEW( TYPE_SPEC ) ) & "._LST_" & IMAGE( K ) );
+        else
+	PUT_LINE( TYPE_INFO_STR( FULL_TYPE_VIEW( TYPE_SPEC ) ) & "._FST_" & IMAGE( K ) );
+        end if;
+        return;
+      end if;
       if  IDX_TYPE.TY = DN_INDEX  then
         IDX_TYPE := D( SM_TYPE_SPEC, IDX_TYPE );
       end if;
@@ -765,6 +912,77 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       end if;
     end	BORNE_INDICE;
 	------------
+
+			--------------
+    procedure		INDICE_STATIQUE	( K :NATURAL;  BAS, HAUT :out INTEGER;  OK :out BOOLEAN )
+    is			--------------
+      -- Lot 93 : bornes statiques du sous-type d'indice K (OK sinon FALSE).
+      IDX_TYPE	: TREE		:= IDX_BASE( K );
+      IDX_RANGE	: TREE;
+      V		: INTEGER;
+      LU		: BOOLEAN	:= TRUE;
+
+      procedure	UNE	( B :TREE )
+      is
+        SV	: TREE;
+      begin
+        V := 0;
+        if  B.TY = DN_ENUMERATION_ID  or else  B.TY = DN_CHARACTER_ID  then
+	V := DI( SM_POS, B );
+        else
+	SV := CODI.VALEUR_OU_VIDE( B );
+	if  SV /= TREE_VOID  and then  SV.PT = HI  and then  SV.NOTY = DN_NUM_VAL  then
+	  V := DI( SM_VALUE, B );
+	else
+	  LU := FALSE;
+	end if;
+        end if;
+      end	UNE;
+    begin
+      BAS := 0;  HAUT := 0;  OK := FALSE;
+      if  IDX_TYPE.TY = DN_INDEX  then
+        IDX_TYPE := D( SM_TYPE_SPEC, IDX_TYPE );
+      end if;
+      IDX_RANGE := D( SM_RANGE, CODI.VUE_COMPLETE( IDX_TYPE ) );
+      if  IDX_RANGE = TREE_VOID  or else  IDX_RANGE.TY /= DN_RANGE  then
+        return;
+      end if;
+      UNE( D( AS_EXP1, IDX_RANGE ) );  BAS := V;
+      UNE( D( AS_EXP2, IDX_RANGE ) );  HAUT := V;
+      OK := LU;
+    end	INDICE_STATIQUE;
+	--------------
+
+			------------------
+    function		CONTROLE_1D_STATIQUE	( CH :TREE;  DEPTH :NATURAL )	return BOOLEAN
+    is			------------------
+      -- Lot 93 (LRM 4.3.2, c36004a) : une dimension -- choix et sous-type d'indice
+      -- statiques : decide ici (BRA ce_raise_ si hors du sous-type), rend TRUE ; sinon
+      -- FALSE, et le controle se fait a l'execution comme en multidimensionnel.
+      LO, HI, ILO, IHI	: INTEGER;
+      OK1, OK2		: BOOLEAN;
+      IDX		: TREE		:= IDX_BASE( DEPTH );
+    begin
+      if  IDX.TY = DN_INDEX  then
+        IDX := D( SM_TYPE_SPEC, IDX );
+      end if;
+      IDX := CODI.VUE_COMPLETE( IDX );
+      if  D( CD_IMPL_SIZE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, IDX ) ) ) = TREE_VOID			--| bornes rangees en D : un indice de
+        or else  DI( CD_IMPL_SIZE, FULL_TYPE_VIEW( D( SM_BASE_TYPE, IDX ) ) ) > 32			--| plus de 32 bits n'est pas controle
+      then												--| (c64103c, comme le lot 87)
+        return  TRUE;
+      end if;
+      BORNES_CHOIX( CH, LO, HI, OK1 );
+      INDICE_STATIQUE( DEPTH, ILO, IHI, OK2 );
+      if  not ( OK1  and then  OK2 )  then
+        return  FALSE;
+      end if;
+      if  LO <= HI  and then  ( LO < ILO  or else  HI > IHI )  then
+        PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
+      end if;
+      return  TRUE;
+    end	CONTROLE_1D_STATIQUE;
+	------------------
 
 			----------------
     procedure		EMIT_CHECK_INDICE	( DEPTH :NATURAL )
@@ -788,6 +1006,62 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       PUT_LINE( FIN & ':' );
     end	EMIT_CHECK_INDICE;
 	-----------------
+
+			---------------------
+    procedure		CONTROLE_DIMS_NULLES
+    is			---------------------
+      -- Lot 92 (LRM 4.3.2, c43206a C1) : agregat multidimensionnel dont la PREMIERE
+      -- dimension peut etre nulle -- les sous-agregats ne sont alors jamais parcourus,
+      -- et leurs choix jamais compares au sous-type d'indice (EMIT_CHECK_INDICE).  Les
+      -- bornes _FST_K .. _LST_K (K >= 2) d'un intervalle NON NUL appartiennent au sous-type
+      -- d'indice K, sinon CONSTRAINT_ERROR.  Premiere dimension statique non nulle : rien.
+      V1, V2	: INTEGER;
+      OK1, OK2	: BOOLEAN;
+
+      procedure	VALEUR	( E :TREE;  V :out INTEGER;  LU :out BOOLEAN )
+      is
+        SV	: TREE;
+      begin
+        V := 0;  LU := FALSE;
+        if  E = TREE_VOID  or else  E = TREE_NIL  or else  E.TY not in CLASS_EXP  then
+	return;
+        end if;
+        SV := D( SM_VALUE, E );
+        if  SV.PT = HI  and then  SV.NOTY = DN_NUM_VAL  then
+	V := DI( SM_VALUE, E );  LU := TRUE;
+        end if;
+      end	VALEUR;
+
+    begin
+      if  NB_MULTI < 2  or else  not CODI.CHECKS_ENABLED  then
+        return;
+      end if;
+      VALEUR( DIM_TBL( 1 ).FST_EXP, V1, OK1 );
+      VALEUR( DIM_TBL( 1 ).LST_EXP, V2, OK2 );
+      if  OK1  and then  OK2  and then  V1 <= V2  then
+        return;
+      end if;
+      for  K  in  2 .. NB_MULTI  loop
+        declare
+	FIN	: constant STRING	:= NEW_LABEL;
+        begin
+	PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( K ) );
+	PUT_LINE( tab & "LD  " & LVL_STR & ", " & LST_NAME( K ) );
+	PUT_LINE( tab & "CGT" );
+	PUT_LINE( tab & "BT  " & FIN );							-- intervalle nul
+	PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( K ) );
+	BORNE_INDICE( K, IS_LAST => FALSE );
+	PUT_LINE( tab & "CLT" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	PUT_LINE( tab & "LD  " & LVL_STR & ", " & LST_NAME( K ) );
+	BORNE_INDICE( K, IS_LAST => TRUE );
+	PUT_LINE( tab & "CGT" );
+	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	PUT_LINE( FIN & ':' );
+        end;
+      end loop;
+    end	CONTROLE_DIMS_NULLES;
+	---------------------
 
 			--------------
     procedure		EMIT_CHECK_LO	( DEPTH :NATURAL )
@@ -958,7 +1232,9 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );
 	CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
         end if;
-        if  CODI.CHECKS_ENABLED  and then  NB_MULTI > 1  and then  DEPTH <= NB_MULTI  then	--| lot 36 : bornes dans le sous-type
+        if  CODI.CHECKS_ENABLED  and then  DEPTH <= NB_MULTI					--| lot 36 : bornes dans le sous-type
+	and then  ( NB_MULTI > 1  or else  not CONTROLE_1D_STATIQUE( CH, DEPTH ) )		--| lot 93 : une dimension aussi
+        then
 	PUT_LINE( tab & "SD  " & LVL_STR & ", " & VAR_NAME( "_LO", DEPTH ) );		--| d'indice (evaluees une fois)
 	PUT_LINE( tab & "SD  " & LVL_STR & ", " & VAR_NAME( "_HI", DEPTH ) );
 	EMIT_CHECK_INDICE( DEPTH );
@@ -980,8 +1256,9 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       else
         -- Single discrete choice.
         if  CAPTURE												--| lot 36 : valeur evaluee une fois :
-	or else  ( CODI.CHECKS_ENABLED  and then  NB_MULTI > 1  and then  DEPTH <= NB_MULTI )	--| borne du premier choix, et
-        then													--| appartenance au sous-type d'indice
+	or else  ( CODI.CHECKS_ENABLED  and then  DEPTH <= NB_MULTI						--| borne du premier choix, et
+		 and then  ( NB_MULTI > 1  or else  not CONTROLE_1D_STATIQUE( CH, DEPTH ) ) )		--| appartenance au sous-type d'indice
+        then													--| (lot 93 : une dimension aussi)
 	if  PRE_INDEX( CH ) > 0  then										--| lot 53 : deja evalue
 	  PRE_BORNE( PRE_INDEX( CH ), IS_LAST => FALSE );
 	else
@@ -990,7 +1267,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	PUT_LINE( tab & "DUP" );
 	PUT_LINE( tab & "SD  " & LVL_STR & ", " & VAR_NAME( "_LO", DEPTH ) );
 	PUT_LINE( tab & "SD  " & LVL_STR & ", " & VAR_NAME( "_HI", DEPTH ) );
-	if  CODI.CHECKS_ENABLED  and then  NB_MULTI > 1  and then  DEPTH <= NB_MULTI  then
+	if  CODI.CHECKS_ENABLED  and then  DEPTH <= NB_MULTI  then
 	  EMIT_CHECK_INDICE( DEPTH );
 	end if;
         end if;
@@ -1213,12 +1490,13 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
       LO, HI	: INTEGER;
       CLO, CHI	: INTEGER;
       OK	: BOOLEAN;
+      OTH	: BOOLEAN;
     begin
       PRE_EVALUER( AGGREGATE, 1 );
       for  K  in  1 .. NB_MULTI  loop
         exit when  A = TREE_VOID  or else  A.TY /= DN_AGGREGATE;
         SEQ := LIST( D( SM_NORMALIZED_COMP_S, A ) );
-        NB := 0;  CONTROLABLE := TRUE;  STATIQUE := TRUE;  LO := 0;  HI := 0;  UNIQUE := TREE_VOID;
+        NB := 0;  OTH := FALSE;  CONTROLABLE := TRUE;  STATIQUE := TRUE;  LO := 0;  HI := 0;  UNIQUE := TREE_VOID;
         while  not IS_EMPTY( SEQ )  loop
 	POP( SEQ, ASSOC );
 	if  ASSOC.TY /= DN_NAMED  then
@@ -1229,6 +1507,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    POP( CS, CH );
 	    if  CH.TY = DN_CHOICE_OTHERS  then
 	      CONTROLABLE := FALSE;
+	      OTH := TRUE;
 	    else
 	      NB := NB + 1;
 	      UNIQUE := CH;
@@ -1243,7 +1522,26 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	  end loop;
 	end if;
         end loop;
-        if  CONTROLABLE  and then  NB = 1  then
+        if  K = 1  and then  CONTEXTE.PARENTHESE  and then  NB = 0  and then  not IS_EMPTY( LIST( D( SM_NORMALIZED_COMP_S, A ) ) )
+	and then  not OTH
+        then										--| lot 92 (LRM 4.3.2) : ((positionnel))
+	declare									--| -- borne basse = S'FIRST, S sous-type
+	  BI	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TYPE_SPEC ) ) ) );	--| d'indice (c43004b, 4)
+	  B	: TREE;
+	  BR	: TREE;
+	begin
+	  if  not IS_EMPTY( BI )  then
+	    POP( BI, B );
+	    BR := D( SM_RANGE, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, B ) ) );
+	    if  BR /= TREE_VOID  and then  BR /= TREE_NIL  and then  BR.TY = DN_RANGE  then
+	      CODE_DISCRETE_RANGE_BOUND( BR, IS_LAST => FALSE );
+	      PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( K ) );
+	      PUT_LINE( tab & "CNE" );
+	      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	    end if;
+	  end if;
+	end;
+        elsif  CONTROLABLE  and then  NB = 1  then
 	BORNE_CHOIX( UNIQUE, IS_LAST => FALSE );
 	PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( K ) );
 	PUT_LINE( tab & "CNE" );
@@ -1383,12 +1681,45 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
     declare											--| lot 36 : sous-types d'indice du
       IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TYPE_SPEC ) ) ) );	--| type tableau lui-meme (pas
       IDX	: TREE;										--| d'un composant tableau)
+      BASE	: TREE		:= FULL_TYPE_VIEW( D( SM_BASE_TYPE, TYPE_SPEC ) );
+      NOM	: TREE		:= D( XD_SOURCE_NAME, BASE );
     begin
+      if  NOM /= TREE_VOID  and then  NOM.TY = DN_TYPE_ID						--| lot 93 (LRM 3.6, c36004a) : TYPE A IS
+        and then  D( SM_TYPE_SPEC, NOM ) /= BASE							--| ARRAY (1 .. 3) -- la base anonyme a
+        and then  FULL_TYPE_VIEW( D( SM_TYPE_SPEC, NOM ) ).TY = DN_CONSTRAINED_ARRAY			--| pour sous-types d'indice ceux de la
+      then												--| contrainte, pas INTEGER
+        IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, FULL_TYPE_VIEW( D( SM_TYPE_SPEC, NOM ) ) ) );
+        INDICES_DU_TYPE := TRUE;
+      end if;
       while  not IS_EMPTY( IDX_S )  and then  NB_MULTI < MAX_DIMS  loop
         POP( IDX_S, IDX );
         NB_MULTI := NB_MULTI + 1;
         IDX_BASE( NB_MULTI ) := IDX;
       end loop;
+      if  not INDICES_DU_TYPE  and then  FULL_TYPE_VIEW( TYPE_SPEC ).TY = DN_CONSTRAINED_ARRAY  then	--| lot 93 : base ANONYME d'un sous-type
+        declare											--| anonyme (A : ARRAY (1 .. H) OF T) : ses
+	CS	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, FULL_TYPE_VIEW( TYPE_SPEC ) ) );	--| sous-types d'indice SONT la contrainte
+	CI	: TREE;										--| (memes intervalles) -- bornes lues
+	K	: NATURAL	:= 0;									--| dans _FST_K, pas reevaluees (c32107a)
+	PAREIL	: BOOLEAN	:= NB_MULTI > 0;
+
+	function  INTERV	( T :TREE )	return TREE	is
+	  X	: TREE	:= T;
+	begin
+	  if  X.TY = DN_INDEX  then  X := D( SM_TYPE_SPEC, X );  end if;
+	  return  D( SM_RANGE, CODI.VUE_COMPLETE( X ) );
+	end	INTERV;
+        begin
+	while  not IS_EMPTY( CS )  and then  K < NB_MULTI  loop
+	  POP( CS, CI );
+	  K := K + 1;
+	  if  INTERV( CI ) /= INTERV( IDX_BASE( K ) )  then
+	    PAREIL := FALSE;
+	  end if;
+	end loop;
+	INDICES_DU_TYPE := PAREIL  and then  K = NB_MULTI;
+        end;
+      end if;
     end;
 			--| n 146 (segfault WRITE_LIB, DONT_MOVE(H+1..MAX) := (others=>TRUE)) :
 			--| cible TRANCHE -- la contrainte applicable de l'agregat est celle
@@ -1420,6 +1751,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 
     DECLARE_TEMPORARIES;
     COMPUTE_DYNAMIC_DIMS;
+    CONTROLE_DIMS_NULLES;										--| lot 92 (c43206a)
     if  APPARTENANCE  and then  CODI.CHECKS_ENABLED  then
       CONTROLE_APPARTENANCE;
     end if;

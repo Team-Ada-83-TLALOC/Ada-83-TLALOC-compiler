@@ -774,10 +774,10 @@ is					--------
 
     function MAKE_UPPER_CASE (A : String) return String is
       A_WORK : String (1 .. A'LENGTH) := A;
-      MAGIC  : constant	        := Character'POS ('A') - Character'POS ('A');
+      MAGIC  : constant	        := Character'POS ('a') - Character'POS ('A');		-- LOT 93 : 'a' (C67002B)
     begin
       for I in A_WORK'RANGE loop
-        if A_WORK (I) in 'A' .. 'Z' then
+        if A_WORK (I) in 'a' .. 'z' then
 	A_WORK (I) := Character'VAL (Character'POS (A_WORK (I)) - MAGIC);
         end if;
       end loop;

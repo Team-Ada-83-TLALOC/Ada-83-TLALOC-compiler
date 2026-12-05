@@ -148,10 +148,11 @@ is
 
 
 
-			--------------
-  function		HAS_RECORD_REP		( TYPE_SPEC :TREE )		return BOOLEAN
-  is			--------------
-
+			---------------
+  function		A_CLAUSE_RECORD		( TYPE_SPEC :TREE )		return BOOLEAN
+  is			---------------
+	--| Lot 90 : presence BRUTE d'une clause de representation de record,
+	--| quel que soit le modele (ancien corps de HAS_RECORD_REP).
     TS	: TREE	:= TYPE_SPEC;
 
   begin
@@ -167,8 +168,167 @@ is
 
     return  D( SM_REPRESENTATION, TS ) /= TREE_VOID;
 
+  end	A_CLAUSE_RECORD;
+	---------------
+
+
+			---------------
+  function		EST_ELEMENTAIRE		( TYPE_SPEC :TREE )		return BOOLEAN
+  is			---------------
+	--| Lot 90 : record sans partie variante dont composants et discriminants sont
+	--| scalaires ou acces (disposition alignee, conversion avec changement de
+	--| representation composant par composant).
+    TS		: TREE	:= CODI.FULL_TYPE_VIEW( TYPE_SPEC );
+    CL		: TREE;
+    VP		: TREE;
+    L		: SEQ_TYPE;
+    DECL		: TREE;
+
+		----------
+    function	ELEMENTAIRE	( IDS :SEQ_TYPE )	return BOOLEAN
+    is		----------
+      L	: SEQ_TYPE	:= IDS;
+      ID	: TREE;
+      T	: TREE;
+    begin
+      while  not IS_EMPTY( L )  loop
+        POP( L, ID );
+        T := CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, ID ) );
+        if  T = TREE_VOID  or else  not ( T.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( T ) )  then
+	return  FALSE;
+        end if;
+      end loop;
+      return  TRUE;
+    end	ELEMENTAIRE;
+	----------
+
+  begin
+    if  TS = TREE_VOID  or else  TS.TY /= DN_RECORD  then
+      return  FALSE;
+    end if;
+    CL := D( SM_COMP_LIST, TS );
+    if  CL = TREE_VOID  or else  CL = TREE_NIL  then
+      return  FALSE;
+    end if;
+    VP := D( AS_VARIANT_PART, CL );
+    if  VP /= TREE_VOID  and then  VP /= TREE_NIL  then
+      return  FALSE;
+    end if;
+    L := LIST( D( AS_DECL_S, CL ) );
+    while  not IS_EMPTY( L )  loop
+      POP( L, DECL );
+      if  DECL.TY /= DN_NULL_COMP_DECL
+        and then  not ELEMENTAIRE( LIST( D( AS_SOURCE_NAME_S, DECL ) ) )
+      then
+        return  FALSE;
+      end if;
+    end loop;
+    L := LIST( D( SM_DISCRIMINANT_S, TS ) );
+    while  not IS_EMPTY( L )  loop
+      POP( L, DECL );
+      if  not ELEMENTAIRE( LIST( D( AS_SOURCE_NAME_S, DECL ) ) )  then
+        return  FALSE;
+      end if;
+    end loop;
+    return  TRUE;
+
+  end	EST_ELEMENTAIRE;
+	---------------
+
+
+			---------------
+  function		EST_REP_ALIGNEE		( TYPE_SPEC :TREE )		return BOOLEAN
+  is			---------------
+	--| Lot 90 (LRM 13.4) : clause de record ALIGNEE -- chaque composant de la
+	--| clause commence au bit 0 de son octet, l'un au moins a un octet /= 0
+	--| (le modele compact, mot unique a l'octet 0, garde les autres), record
+	--| EST_ELEMENTAIRE.  Le record suit alors la disposition ORDINAIRE (STATOFS)
+	--| aux octets de la clause (TYPES_DECLS.DISPOSITION_ALIGNEE) : agregats,
+	--| affectation, egalite et passage de parametres sont ceux d'un record
+	--| ordinaire.
+    TS		: TREE	:= TYPE_SPEC;
+    REP_S		: SEQ_TYPE;
+    REP_ELEM	: TREE;
+    UN_OCTET	: BOOLEAN	:= FALSE;
+
+  begin
+    if  not A_CLAUSE_RECORD( TS )  then
+      return  FALSE;
+    end if;
+    TS := CODI.FULL_TYPE_VIEW( TS );
+    if  not EST_ELEMENTAIRE( TS )  then
+      return  FALSE;
+    end if;
+
+    REP_S := LIST( D( AS_COMP_REP_S, D( SM_REPRESENTATION, TS ) ) );
+    while  not IS_EMPTY( REP_S )  loop
+      POP( REP_S, REP_ELEM );
+      if  REP_ELEM.TY = DN_COMP_REP  then
+        if  STATIC_INTEGER_VALUE( D( AS_EXP1, D( AS_RANGE, REP_ELEM ) ) ) /= 0  then
+	return  FALSE;
+        end if;
+        if  STATIC_INTEGER_VALUE( D( AS_EXP, REP_ELEM ) ) /= 0  then
+	UN_OCTET := TRUE;
+        end if;
+      end if;
+    end loop;
+
+    return  UN_OCTET;
+
+  end	EST_REP_ALIGNEE;
+	---------------
+
+
+			--------------
+  function		HAS_RECORD_REP		( TYPE_SPEC :TREE )		return BOOLEAN
+  is			--------------
+	--| Lot 90 : record du modele COMPACT (mot unique) -- une clause alignee
+	--| (EST_REP_ALIGNEE) suit les chemins ordinaires.
+  begin
+    return  A_CLAUSE_RECORD( TYPE_SPEC )  and then  not EST_REP_ALIGNEE( TYPE_SPEC );
+
   end	HAS_RECORD_REP;
 	--------------
+
+
+			--------------------
+  procedure		COMPOSANT_DANS_CLAUSE	( REC_TYPE, COMP_ID :TREE;  TROUVE :out BOOLEAN;
+						  BYTE_OFFSET, FIRST_BIT, LAST_BIT :out INTEGER )
+  is			--------------------
+	--| Lot 90 : position de COMP_ID (par son nom : composants copies par
+	--| derivation) dans la clause du record REC_TYPE, quel que soit le modele.
+    TS		: TREE	:= REC_TYPE;
+    REP_S		: SEQ_TYPE;
+    REP_ELEM	: TREE;
+    ID		: TREE;
+    WIDTH		: INTEGER;
+  begin
+    TROUVE := FALSE;
+    BYTE_OFFSET := 0;  FIRST_BIT := 0;  LAST_BIT := 0;
+    if  TS = TREE_VOID  then
+      return;
+    end if;
+    TS := CODI.FULL_TYPE_VIEW( TS );
+    while  TS.TY = DN_CONSTRAINED_RECORD  loop
+      TS := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, TS ) );
+    end loop;
+    if  not A_CLAUSE_RECORD( TS )  then
+      return;
+    end if;
+    REP_S := LIST( D( AS_COMP_REP_S, D( SM_REPRESENTATION, TS ) ) );
+    while  not IS_EMPTY( REP_S )  loop
+      POP( REP_S, REP_ELEM );
+      if  REP_ELEM.TY = DN_COMP_REP
+        and then  PRINT_NAME( D( LX_SYMREP, D( SM_DEFN, D( AS_NAME, REP_ELEM ) ) ) )
+		= PRINT_NAME( D( LX_SYMREP, COMP_ID ) )
+      then
+        GET_COMP_REP_ELEM( REP_ELEM, ID, BYTE_OFFSET, FIRST_BIT, LAST_BIT, WIDTH );
+        TROUVE := TRUE;
+        return;
+      end if;
+    end loop;
+  end	COMPOSANT_DANS_CLAUSE;
+	--------------------
 
 
 			-----------------
@@ -180,6 +340,17 @@ is
     if not ( COMP_ID.TY = DN_COMPONENT_ID  or else  COMP_ID.TY = DN_DISCRIMINANT_ID )  then
       return FALSE;
     end if;
+
+    declare										--| lot 90 : composant d'un record a
+      OWNER	: TREE	:= D( XD_REGION, COMP_ID );					--| clause ALIGNEE = composant ordinaire
+    begin
+      if  OWNER /= TREE_VOID  and then  OWNER /= TREE_NIL
+        and then  ( OWNER.TY = DN_TYPE_ID  or else  OWNER.TY = DN_PRIVATE_TYPE_ID  or else  OWNER.TY = DN_L_PRIVATE_TYPE_ID )
+        and then  EST_REP_ALIGNEE( CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, OWNER ) ) )
+      then
+        return  FALSE;
+      end if;
+    end;
 
     REP := D( SM_COMP_REP, COMP_ID );
 

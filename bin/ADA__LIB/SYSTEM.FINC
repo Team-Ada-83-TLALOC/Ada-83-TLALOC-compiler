@@ -54,7 +54,7 @@ VAR LST, Q
 	LI	9223372036854775807
 	SQ	0, LST
 VAR PARENT__u, Q
-	LA	0, STANDARD.SYSTEM._ADDRESS.use__info
+	LA	0, STANDARD.__ADDRESS.use__info
 	SA	0, PARENT__u
 end namespace
  hexa_show 'var elab NULL_ADDRESS ', $

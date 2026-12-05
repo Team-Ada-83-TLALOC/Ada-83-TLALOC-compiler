@@ -17,9 +17,10 @@ PROCEDURE PLANT1 IS
      N : NUL;
      COMPTE : INTEGER := 0;
      TYPE E IS (E1, E2, E3);
-     TYPE R IS RECORD
+     TYPE VEC1 IS ARRAY (POSITIVE RANGE <>) OF INTEGER;   -- LOT 92 : ((1, 2, 3)) A POUR BORNES
+     TYPE R IS RECORD                                     -- POSITIVE'FIRST .. (LRM 4.3.2, 4.3.1)
           C : E RANGE E2 .. E3 := E2;
-          T : VEC (1 .. 3);
+          T : VEC1 (1 .. 3);
      END RECORD;
      TYPE A2 IS ARRAY (1 .. 2, 1 .. 2) OF INTEGER;
      RR : R;

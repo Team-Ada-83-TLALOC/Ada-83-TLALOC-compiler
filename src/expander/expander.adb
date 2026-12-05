@@ -68,6 +68,8 @@ is
     IN_SPEC_UNIT			: BOOLEAN			:= FALSE;
 
     CUR_LEVEL			: LEVEL_NUM;							--| NIVEAU D'IMBRICATION COURANT
+    PAQUETAGES_OUVERTS		: array( LEVEL_NUM ) of NATURAL	:= ( others => 0 );		--| lot 94 : namespaces de paquetage ouverts
+											--| au niveau courant (LRM 8.3, c83024a)
     CUR_OFFSET			: OFFSET_VAL		:= 0;
 
 
@@ -148,6 +150,9 @@ is
 
     procedure INC_LEVEL;
     procedure DEC_LEVEL;
+    procedure OUVRIR_PAQUETAGE;								--| lot 94 : un nom simple, dans un namespace
+    procedure FERMER_PAQUETAGE;								--| de paquetage, peut y etre cache par un
+    function  DANS_PAQUETAGE					return BOOLEAN;		--| homographe declare plus loin : chemin
 
     function  TYPE_SIZE		( TYPE_SPEC :TREE )			return NATURAL;
     function  TYPE_INFO_STR		( TYPE_SPEC :TREE )			return STRING;
@@ -324,12 +329,14 @@ is
     procedure CODE_SLICE			( SLICE		:TREE; IS_DESTINATION :BOOLEAN := TRUE );
     procedure CODE_STATIC_FIXED_VALUE		( VALUE, FIXED_TYPE :TREE;  BORNE_DE_TYPE :BOOLEAN := FALSE );	--| lot 42 : calcul exact ; BORNE_DE_TYPE, LRM 3.5.9
     function  VALEUR_FIXE_STATIQUE		( EXP, FIXED_TYPE :TREE )		return TREE;		--| lot 42 : SM_VALUE reel de EXP si FIXED_TYPE est un fixe
+    procedure CODE_VALEUR_STATIQUE		( VALUE, CIBLE :TREE );					--| lot 93 : exportee (bornes flottantes)
 												--| non formel, sinon TREE_VOID (LRM 4.9)
     procedure CODE_CONTROLE_TYPE_DE_BASE	( RES_TYPE :TREE;
 					  EXCEPTION_LBL :STRING := "STANDARD.ne_raise_";
 					  DISCRET :BOOLEAN := FALSE;
 					  OCTETS_PERMIS :BOOLEAN := FALSE );				--| lot 48 : resultat dans le type de base (LRM 4.5, 3.5.5)
     procedure CODE_AGGREGATE			( AGGREGATE, TYPE_SPEC	:TREE; DST_SLICE_RANGE :TREE := TREE_VOID );
+    procedure CODE_AGGREGATE_INFO		( AGGREGATE, TYPE_SPEC	:TREE; INFO :STRING );		--| lot 93 : bornes lues dans le patron INFO
     procedure CODE_OBJECT_ADDRESS		( NAME :TREE );
     procedure CODE_COMPOSITE_DATA_ADDRESS	( EXP :TREE );
     procedure CODE_DOUBLET_DYNAMIQUE		( SELECTED :TREE; ANON :STRING );				--| option B : R.A dynamique -> @doublet {donnees, descripteur}
@@ -337,13 +344,16 @@ is
 					  A_CELL, B_CELL :STRING := "" );				--| lot 28 : operandes en cellules (composants)
     procedure CODE_AGREGAT_TABLEAU_DYNAMIQUE	( AGG, ARR_TYPE :TREE;  DATA_VAR, FST_VAR, LST_VAR, PAS_VAR :STRING );--| lot 28
     procedure CODE_COPIE_RECORD_DYNAMIQUE	( SRC_EXP :TREE; REC_TYPE :TREE );				--| option B : pile @DST -> (copie de __TAILLE(source) octets)
-    procedure CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE );					--| pile : @descripteur ; valeur -> donnees du composant
+    procedure CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE;  SANS_GLISSEMENT :BOOLEAN := FALSE );					--| pile : @descripteur ; valeur -> donnees du composant
     procedure ELABORER_DISCRIMINANTS		( C :TREE );						--| 3.7.2 : evaluation unique + compatibilite, a l'elaboration
     procedure CODE_VALEUR_DISCRIMINANT		( C, ACCES, DISCR_ID, EXP :TREE );				--| valeur elaboree (ou expression statique)
-    procedure CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE );		--| lot 86 : @doublet (ou @donnees) en sommet, y reste ;
+    procedure CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE;  PRE :STRING := "" );
+    function  PRE_EVALUER_CONTRAINTE	( TYPE_SPEC :TREE )	return STRING;					--| lot 93 : valeurs de contrainte d'abord
+   		--| lot 86 : @doublet (ou @donnees) en sommet, y reste ;
 															--| discriminants = ceux de la contrainte
     procedure CODE_AFFECTATION_EN_TETE		( DST_ALL, SRC_EXP :TREE );					--| Q1b : X.all := V, X acces a tableau non contraint
-    procedure CODE_COPIE_TABLEAU		( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE );			--| LRM 5.2.1 : controle des longueurs, glissement, copie
+    procedure CODE_COPIE_TABLEAU		( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE;
+				  SANS_GLISSEMENT :BOOLEAN := FALSE );			--| LRM 5.2.1 : controle des longueurs, glissement, copie
     procedure CODE_INFO_COMPOSANT		( E :TREE;  ANON :STRING );					--| lot 58 : pile -> @info elaboree d'un composant tableau
     function  INFO_COMPOSANT_DISPONIBLE	( E :TREE )			return BOOLEAN;			--| lot 58 : CODE_INFO_COMPOSANT sans refus
     procedure CODE_ARRAY_OPERAND		( E :TREE; ANON :STRING; CONTEXT_TYPE :TREE;
@@ -391,6 +401,10 @@ is
 
     function  REPRESENTED_RECORD_SIZE_BITS	( TYPE_SPEC :TREE )		return INTEGER;
     function  HAS_RECORD_REP			( TYPE_SPEC :TREE )		return BOOLEAN;
+    function  EST_REP_ALIGNEE			( TYPE_SPEC :TREE )		return BOOLEAN;	--| lot 90
+    function  EST_ELEMENTAIRE			( TYPE_SPEC :TREE )		return BOOLEAN;	--| lot 90
+    procedure COMPOSANT_DANS_CLAUSE		( REC_TYPE, COMP_ID :TREE;  TROUVE :out BOOLEAN;	--| lot 90
+					  BYTE_OFFSET, FIRST_BIT, LAST_BIT :out INTEGER );
     procedure CODE_REPRESENTED_RECORD_DECL	( TYPE_ID :TREE; TYPE_SPEC :TREE );
     function  HAS_COMPONENT_REP		( COMP_ID :TREE )		return BOOLEAN;
     procedure GET_COMPONENT_REP		( COMP_ID :TREE; BYTE_OFFSET :out INTEGER;
@@ -442,6 +456,8 @@ is
 												--| defaut -- son patron porte _CONTR (LRM 3.7.4)
     procedure CODE_PATRON_CONTRAINT	( NOM :STRING;  T :TREE );					--| lot 51 : patron de cadre d'un sous-type contraint
 												--| anonyme de T (SIZ__, _CONTR = 1)
+    procedure COMPATIBILITES_DIFFEREES	( BASE :TREE );						--| lot 91
+    procedure CODE_TEST_VARIANTE	( VP, VAR_E, BASE :TREE;  OBJ_LVL_STR, OBJ_VAR :STRING );		--| lot 94 : exportee (CONTROLE_VARIANTE)
     procedure CONTROLER_COMPATIBILITE	( T :TREE;  ACCES, COMP_ID, OWNER :TREE := TREE_VOID;
 				  ANONYME_SEUL :BOOLEAN := FALSE );				--| lot 49 : compatibilite d'une contrainte de record
     procedure CONTROLER_INTERVALLE_DISCRET	( DISCRETE_RANGE :TREE;  CHARGE, FST_ADR, LST_ADR :STRING;  SAUF :TREE := TREE_VOID );
@@ -670,6 +686,7 @@ is
       PUT( tab & "LA " & INTEGER'IMAGE( DI( CD_LEVEL, OBJECT ) ) & ',' & tab );
       if  DI( CD_LEVEL, OBJECT ) /= INTEGER( CODI.CUR_LEVEL )					--| lot 67 : chemin (objet d'un paquetage,
         or else  D( XD_REGION, OBJECT ).TY = DN_PACKAGE_ID					--| d'une instance : cc3234a)
+        or else  CODI.DANS_PAQUETAGE							--| lot 94
       then
         CODI.REGIONS_PATH( OBJECT );
       end if;

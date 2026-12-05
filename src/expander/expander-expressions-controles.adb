@@ -470,6 +470,9 @@ is
 	-- sous-type d'acces ACCES dont C est le designe anonyme ; sinon VIDE.
       N		: TREE	:= D( XD_SOURCE_NAME, C );
     begin
+      if  ACCES /= TREE_VOID  and then  OBJET_DU_SOUS_TYPE_ANONYME( ACCES ) /= TREE_VOID  then	--| lot 94 : X : ACC (E), valeurs
+        return  OBJET_DU_SOUS_TYPE_ANONYME( ACCES );						--| dans _X__sta (c32001d)
+      end if;
       if  N /= TREE_VOID
         and then  ( N.TY = DN_SUBTYPE_ID  or else  N.TY = DN_TYPE_ID )
         and then  D( SM_TYPE_SPEC, N ) = C
@@ -582,6 +585,17 @@ is
       return;
     end if;
 
+    if  PROPRIO.TY = DN_VARIABLE_ID  or else  PROPRIO.TY = DN_CONSTANT_ID  then			--| lot 94 : objet a acces contraint
+      PUT( tab & OPER_LOAD_STR( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, DISCR_ID ) ) ) & tab
+	   & IMAGE( DI( CD_LEVEL, PROPRIO ) ) & ", " );
+      if  DI( CD_LEVEL, PROPRIO ) /= INTEGER( CODI.CUR_LEVEL )
+        or else  D( XD_REGION, PROPRIO ).TY = DN_PACKAGE_ID  or else  CODI.DANS_PAQUETAGE
+      then
+        REGIONS_PATH( PROPRIO );
+      end if;
+      PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, PROPRIO ) ) & "__sta.__D_" & PRINT_NAME( D( LX_SYMREP, DISCR_ID ) ) );
+      return;
+    end if;
     declare
       LVL	: INTEGER	:= DI( CD_LEVEL, D( SM_TYPE_SPEC, PROPRIO ) );
     begin
@@ -598,8 +612,10 @@ is
 
 
 			----------------------------
-  procedure		CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE )
+  procedure		CODE_RECORD_CONSTRAINT_CHECK	( TYPE_SPEC :TREE;  DONNEES :BOOLEAN := FALSE;  PRE :STRING := "" )
   is			----------------------------
+	--| Lot 93 : PRE /= "" -- valeurs de la contrainte deja evaluees (PRE_EVALUER_CONTRAINTE),
+	--| relues dans PRE_1, PRE_2... au lieu d'etre reevaluees (c32107a).
 	--| Lot 86 (LRM 3.7.2, 4.6, 4.7, 3.2.1) : la valeur record dont l'@doublet est au SOMMET de
 	--| pile (il y RESTE) doit satisfaire le sous-type record contraint TYPE_SPEC : ses
 	--| discriminants egalent ceux de la contrainte (valeurs elaborees du proprietaire),
@@ -633,6 +649,7 @@ is
       DECL	: TREE;
       ID_S	: SEQ_TYPE;
       ID	: TREE;
+      K	: NATURAL	:= 0;
     begin
       PUT_LINE( "VAR " & OBJ & ", Q" );
       PUT_LINE( tab & "DUP" );
@@ -646,9 +663,14 @@ is
         while  not IS_EMPTY( ID_S )  and then  not IS_EMPTY( EXP_S )  loop
 	POP( ID_S, ID );
 	POP( EXP_S, EXP );
+	K := K + 1;
 	PUT( tab & OPER_LOADI_STR( D( SM_OBJ_TYPE, ID ) ) & tab & LVL & ", " & OBJ & ", " );
 	REGIONS_PATH( ID );  PUT_LINE( PRINT_NAME( D( LX_SYMREP, ID ) ) );
-	CODE_VALEUR_DISCRIMINANT( C, TREE_VOID, ID, EXP );
+	if  PRE'LENGTH > 0  then
+	  PUT_LINE( tab & "LQ" & tab & LVL & ", " & PRE & '_' & IMAGE( K ) );
+	else
+	  CODE_VALEUR_DISCRIMINANT( C, TREE_VOID, ID, EXP );
+	end if;
 	PUT_LINE( tab & "CNE" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
         end loop;
@@ -656,6 +678,70 @@ is
     end;
   end	CODE_RECORD_CONSTRAINT_CHECK;
 	----------------------------
+
+
+			----------------------
+  function		PRE_EVALUER_CONTRAINTE	( TYPE_SPEC :TREE )	return STRING
+  is			----------------------
+	--| Lot 93 (LRM 3.2.1, 3.3.2, c32107a) : X : REC (G * 100) := (...) -- l'indication
+	--| de sous-type est elaboree AVANT la valeur initiale : valeurs de la contrainte
+	--| (non statiques) evaluees ici, une fois, dans <PRE>_1, _2... ; rend PRE, ou ""
+	--| si rien a pre-evaluer (contrainte statique ou elaboree avec son sous-type).
+    C		: TREE		:= FULL_TYPE_VIEW( TYPE_SPEC );
+    BASE_REC	: TREE;
+    EXP_S	: SEQ_TYPE;
+    EXP		: TREE;
+    DYN		: BOOLEAN	:= FALSE;
+  begin
+    if  not CODI.CHECKS_ENABLED  or else  C.TY /= DN_CONSTRAINED_RECORD  then
+      return  "";
+    end if;
+    BASE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, C ) );
+    while  BASE_REC.TY = DN_CONSTRAINED_RECORD  loop
+      BASE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, BASE_REC ) );
+    end loop;
+    if  BASE_REC.TY /= DN_RECORD  or else  REPRESENTED_ITEMS.HAS_RECORD_REP( BASE_REC )
+      or else  ( D( XD_SOURCE_NAME, C ).TY = DN_SUBTYPE_ID					--| sous-type NOMME : contrainte elaboree
+	       and then  D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, C ) ) = C )			--| avec lui
+    then
+      return  "";
+    end if;
+    EXP_S := LIST( D( SM_NORMALIZED_DSCRMT_S, C ) );
+    while  not IS_EMPTY( EXP_S )  loop
+      POP( EXP_S, EXP );
+      if  CODI.VALEUR_OU_VIDE( EXP ) = TREE_VOID  then
+        DYN := TRUE;
+      end if;
+    end loop;
+    if  not DYN  then
+      return  "";
+    end if;
+    declare
+      LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+      PRE	:constant STRING	:= "__PRC" & LABEL_STR( NEW_LABEL );
+      DECL_S	: SEQ_TYPE	:= LIST( D( SM_DISCRIMINANT_S, BASE_REC ) );
+      DECL	: TREE;
+      ID_S	: SEQ_TYPE;
+      ID	: TREE;
+      K	: NATURAL	:= 0;
+    begin
+      EXP_S := LIST( D( SM_NORMALIZED_DSCRMT_S, C ) );
+      while  not IS_EMPTY( DECL_S )  loop
+        POP( DECL_S, DECL );
+        ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
+        while  not IS_EMPTY( ID_S )  and then  not IS_EMPTY( EXP_S )  loop
+	POP( ID_S, ID );
+	POP( EXP_S, EXP );
+	K := K + 1;
+	PUT_LINE( "VAR " & PRE & '_' & IMAGE( K ) & ", Q" );
+	CODE_VALEUR_DISCRIMINANT( C, TREE_VOID, ID, EXP );
+	PUT_LINE( tab & "SQ" & tab & LVL & ", " & PRE & '_' & IMAGE( K ) );
+        end loop;
+      end loop;
+      return  PRE;
+    end;
+  end	PRE_EVALUER_CONTRAINTE;
+	----------------------
 
 
 			-----------------------------
@@ -691,6 +777,25 @@ is
 	PUT_LINE( TYPE_INFO_STR( ARR ) & "." & CHAMP );
         end	BORNE;
 
+        procedure	CONTRAINTE	( IDX :TREE;  K :NATURAL;  IS_LAST :BOOLEAN )
+        is										--| lot 94 : X : ACC (L .. R), bornes
+	  OBJ	: TREE	:= OBJET_DU_SOUS_TYPE_ANONYME( TYPE_SPEC );			--| rangees a l'elaboration de X
+        begin										--| (_X__sta, c32107a G)
+	  if  OBJ = TREE_VOID  then
+	    CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST );
+	    return;
+	  end if;
+	  PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, OBJ ) ) & ", " );
+	  if  DI( CD_LEVEL, OBJ ) /= INTEGER( CODI.CUR_LEVEL )
+	    or else  D( XD_REGION, OBJ ).TY = DN_PACKAGE_ID  or else  CODI.DANS_PAQUETAGE
+	  then
+	    REGIONS_PATH( OBJ );
+	  end if;
+	  PUT( '_' & PRINT_NAME( D( LX_SYMREP, OBJ ) ) & "__sta." );
+	  if  IS_LAST  then  PUT( "LST_" );  else  PUT( "FST_" );  end if;
+	  PUT_LINE( IMAGE( K ) );
+        end	CONTRAINTE;
+
       begin
         PUT_LINE( "VAR " & ACC & ", Q" );
         PUT_LINE( "VAR " & INF & ", Q" );
@@ -708,11 +813,11 @@ is
 	POP( IDX_S, IDX );
 	K := K + 1;
 	BORNE( "FST_" & IMAGE( K ) );
-	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => FALSE );
+	CONTRAINTE( IDX, K, IS_LAST => FALSE );
 	PUT_LINE( tab & "CNE" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
 	BORNE( "LST_" & IMAGE( K ) );
-	CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => TRUE );
+	CONTRAINTE( IDX, K, IS_LAST => TRUE );
 	PUT_LINE( tab & "CNE" );
 	PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
         end loop;
@@ -877,7 +982,10 @@ is
       function	SUBTYPE_STR	return STRING
       is		-----------
       begin
-        if  ANONYME /= TREE_VOID  then
+        if  ANONYME /= TREE_VOID  and then  ANONYME.TY = DN_COMPONENT_ID  then			--| lot 91 : composant de record
+	return  '_' & PRINT_NAME( D( LX_SYMREP, D( XD_REGION, ANONYME ) ) )
+	      & "__" & PRINT_NAME( D( LX_SYMREP, ANONYME ) ) & "__sta";
+        elsif  ANONYME /= TREE_VOID  then
 	return  '_' & PRINT_NAME( D( LX_SYMREP, ANONYME ) ) & "__sta";
         else
 	return  TYPE_INFO_STR( TYPE_SPEC );
@@ -903,7 +1011,10 @@ is
 	----------
 
     begin
-      if  ANONYME /= TREE_VOID  then
+      if  ANONYME /= TREE_VOID  and then  ANONYME.TY = DN_COMPONENT_ID  then			--| lot 91 : patron pose avec le type
+        SUBTYPE_NAME := D( XD_REGION, ANONYME );							--| du record, au niveau du type
+        TYPE_LVL := DI( CD_LEVEL, TYPE_SPEC );
+      elsif  ANONYME /= TREE_VOID  then
         SUBTYPE_NAME := ANONYME;
         TYPE_LVL := DI( CD_LEVEL, ANONYME );
       else

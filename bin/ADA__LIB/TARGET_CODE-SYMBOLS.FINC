@@ -387,19 +387,9 @@ namespace ANON_61_67_aga
   VAR _BAS_1, Q
   VAR _IX_1, D
 end namespace
-	LI	0
+	LD  1, _BUCKETS__type._FST_1
 	SD  1, ANON_61_67_aga._FST_1
-	LD 1,	STANDARD.TARGET_CODE_L1.SYMBOLS.HASH_MOD_disp
-	LI	1
-	SUB
-	DUP
-	LI	-2147483648
-	CLT
-	BT	STANDARD.ne_raise_
-	DUP
-	LI	2147483647
-	CGT
-	BT	STANDARD.ne_raise_
+	LD  1, _BUCKETS__type._LST_1
 	SD  1, ANON_61_67_aga._LST_1
 	LD  1, ANON_61_67_aga._LST_1
 	LD  1, ANON_61_67_aga._FST_1

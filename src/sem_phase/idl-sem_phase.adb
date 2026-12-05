@@ -371,6 +371,7 @@ is					---------
 					  TYPESET :in out TYPESET_TYPE );
     function  IS_NONLIMITED_TYPE		( ITEM :TREE )			return BOOLEAN;
     function  IS_LIMITED_TYPE			( ITEM :TREE )			return BOOLEAN;
+    function  EST_EN_ATTENTE			( ITEM :TREE )			return BOOLEAN;		--| LOT 95 (LRM 7.4.1)
     function  IS_PRIVATE_TYPE			( ITEM :TREE )			return BOOLEAN;
     function  IS_INTEGER_TYPE			( ITEM :TREE )			return BOOLEAN;
     function  IS_BOOLEAN_TYPE			( ITEM :TREE )			return BOOLEAN;
@@ -1931,6 +1932,7 @@ is					---------
     procedure INSERT_NODE_HASH	( NODE_HASH :in out NODE_HASH_TYPE; NEW_NODE :TREE;
 				  OLD_NODE :TREE );
     procedure REPLACE_NODE		( NODE :in out TREE; NODE_HASH :in out NODE_HASH_TYPE );
+    procedure SEARCH_NODE_HASH	( NODE_HASH :in out NODE_HASH_TYPE; NODE :in out TREE );	--| LOT 95
     procedure SUBSTITUTE_ATTRIBUTES	( NODE :in out TREE; NODE_HASH :in out NODE_HASH_TYPE;
 				  H_IN :H_TYPE );
     procedure SUBSTITUTE		( NODE :in out TREE; NODE_HASH :in out NODE_HASH_TYPE;
@@ -1939,6 +1941,9 @@ is					---------
     procedure COPIER_CORPS_GENERIQUE	( UNIT_ID :TREE; GENERIC_ID :TREE;
 				  NODE_HASH :in out NODE_HASH_TYPE; H_IN :H_TYPE );
     procedure FORMELS_TYPES_A_L_ACTUEL	( DECL_S :TREE; NODE_HASH :in out NODE_HASH_TYPE );
+    function  INSTANCE_A_RECOPIER	( ANCIEN :TREE; NODE_HASH :NODE_HASH_TYPE ) return BOOLEAN;		--| LOT 90 : INSTANCE DANS UNE
+    procedure RECOPIER_INSTANCE	( ANCIEN, NOUVEAU :TREE; NODE_HASH :in out NODE_HASH_TYPE;		--| SPECIFICATION GENERIQUE
+				  H :H_TYPE );
     function  GENERIQUE_LOCAL		( GENERIC_ID :TREE ) return BOOLEAN;
     procedure NOTER_CORPS_CHARGES;									--| LOT 68 : CORPS GENERIQUES CHARGES PAR LIB_PHASE
     function  CORPS_CONNU		( GENERIC_ID :TREE ) return BOOLEAN;

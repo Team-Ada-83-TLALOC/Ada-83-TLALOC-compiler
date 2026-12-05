@@ -182,6 +182,7 @@ is					-----
   is			-------------
   begin
     CUR_LEVEL := CUR_LEVEL + 1;
+    PAQUETAGES_OUVERTS( CUR_LEVEL ) := 0;
 
   end	INC_LEVEL;
 	---------
@@ -196,6 +197,33 @@ is					-----
 
   end	DEC_LEVEL;
 	---------
+
+
+			--^^^^^^^^^^^^^^^^--
+  procedure		  OUVRIR_PAQUETAGE
+  is			----------------
+  begin
+    PAQUETAGES_OUVERTS( CUR_LEVEL ) := PAQUETAGES_OUVERTS( CUR_LEVEL ) + 1;
+  end	OUVRIR_PAQUETAGE;
+	----------------
+
+
+			--^^^^^^^^^^^^^^^^--
+  procedure		  FERMER_PAQUETAGE
+  is			----------------
+  begin
+    PAQUETAGES_OUVERTS( CUR_LEVEL ) := PAQUETAGES_OUVERTS( CUR_LEVEL ) - 1;
+  end	FERMER_PAQUETAGE;
+	----------------
+
+
+			--^^^^^^^^^^^^^^--
+  function		  DANS_PAQUETAGE	return BOOLEAN
+  is			--------------
+  begin
+    return  PAQUETAGES_OUVERTS( CUR_LEVEL ) > 0;
+  end	DANS_PAQUETAGE;
+	--------------
 
 
 			--^^^^^^^^^--
@@ -1048,7 +1076,7 @@ is					-----
 
 	begin
 	  PUT( tab & OPER_LOAD_STR( OBJ_TYPE ) & ' ' & IMAGE( DEFN_LVL ) & ',' & tab );
-	  if  DEFN_LVL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEFN ).TY = DN_PACKAGE_ID
+	  if  DEFN_LVL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEFN ).TY = DN_PACKAGE_ID  or else  DANS_PAQUETAGE
 	    or else  ( ( D( XD_REGION, DEFN ).TY = DN_PROCEDURE_ID  or else  D( XD_REGION, DEFN ).TY = DN_FUNCTION_ID )
 		     and then  EST_DECLARATION_D_INSTANCE( DEFN, D( XD_REGION, DEFN ) ) )		--| lot 77 : formel copie dans <instance>__A,
 	  then										--| lu par un defaut a l'appel (c83025c)
@@ -1062,7 +1090,7 @@ is					-----
 	  DEFN_LVL	: INTEGER		:= DI( CD_LEVEL, DEFN );
 	begin
 	  PUT( tab & "LVA " & IMAGE( DEFN_LVL ) & ',' & tab );
-	  if  DEFN_LVL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEFN ).TY = DN_PACKAGE_ID
+	  if  DEFN_LVL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEFN ).TY = DN_PACKAGE_ID  or else  DANS_PAQUETAGE
 	    or else  ( ( D( XD_REGION, DEFN ).TY = DN_PROCEDURE_ID  or else  D( XD_REGION, DEFN ).TY = DN_FUNCTION_ID )
 		     and then  EST_DECLARATION_D_INSTANCE( DEFN, D( XD_REGION, DEFN ) ) )		--| lot 77 : formel copie dans <instance>__A,
 	  then										--| lu par un defaut a l'appel (c83025c)
@@ -1114,7 +1142,7 @@ is					-----
 
     else
       PUT( tab & "S" & SIZ_CHAR & ' ' & INTEGER'IMAGE( STORE_LEVEL ) & ',' & tab );
-      if  STORE_LEVEL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEST_DEFN ).TY = DN_PACKAGE_ID  then
+      if  STORE_LEVEL /= INTEGER( CUR_LEVEL )  or else  D( XD_REGION, DEST_DEFN ).TY = DN_PACKAGE_ID  or else  DANS_PAQUETAGE  then
         REGIONS_PATH( DEST_DEFN );
       end if;
       PUT_LINE( DEST_DEFN_STR & "_disp" );

@@ -185,7 +185,8 @@ is
 
 
 			-------------------
-	  procedure	CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE )
+	  procedure	CODE_COPIE_TABLEAU	( SRC_EXP, ARR :TREE;  DST_D, DST_I :STRING;  RECOUVREMENT :BOOLEAN := FALSE;
+				  SANS_GLISSEMENT :BOOLEAN := FALSE )
 	  is		-------------------
 	--| LRM 3.2.1, 5.2.1 : valeur affectee a un objet tableau (valeur initiale ou affectation),
 	--| convertie implicitement au sous-type de l'objet (4.6) : longueurs egales dimension par
@@ -257,6 +258,16 @@ is
 		PUT_LINE( tab & "CNE" );
 		PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
 	      end loop;
+	      if  SANS_GLISSEMENT  then								--| lot 91 (LRM 3.7, 3.6.1) : valeur par
+		for  K in 1 .. NDIM  loop							--| defaut d'un composant -- pas de
+		  PUT_LINE( tab & "LA  " & LVL & ", " & SRC_I );					--| glissement : bornes egales a celles
+		  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( OFS_BORNE( K, IS_LAST => FALSE ) ) );	--| du sous-type (c37008c)
+		  PUT_LINE( tab & "LA  " & LVL & ", " & DST_I );
+		  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( OFS_BORNE( K, IS_LAST => FALSE ) ) );
+		  PUT_LINE( tab & "CNE" );
+		  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+		end loop;
+	      end if;
 	      PUT_LINE( SAUT & ":" );
 	    end if;
 

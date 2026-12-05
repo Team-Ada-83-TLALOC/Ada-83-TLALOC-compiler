@@ -296,6 +296,9 @@ end if;
 	NAME	: constant TREE	:= D( AS_NAME, EXP );
 	TYPE_SPEC : TREE		:= EVAL_TYPE_MARK( NAME );
         begin
+	if REQ_UTIL.EST_EN_ATTENTE( TYPE_SPEC ) then						--| LOT 95 (LRM 7.4.1 ; b74103b)
+	  ERROR( D( LX_SRCPOS, EXP ), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION" );
+	end if;
 	if TYPE_SPEC /= TREE_VOID then
 	  ADD_TO_TYPESET( NEW_TYPESET, TYPE_SPEC );
 	end if;
@@ -333,6 +336,9 @@ end if;
 	TYPE_SPEC		: TREE		:= EVAL_SUBTYPE_INDICATION( SUBTYPE_INDICATION );
 	ANY_ACCESS_OF	: TREE		:= MAKE( DN_ANY_ACCESS_OF );
         begin
+	if REQ_UTIL.EST_EN_ATTENTE( TYPE_SPEC ) then						--| LOT 95 (LRM 7.4.1 ; b74103g)
+	  ERROR( D( LX_SRCPOS, EXP ), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION" );
+	end if;
 	if TYPE_SPEC /= TREE_VOID then
 	  D( XD_ITEM, ANY_ACCESS_OF, TYPE_SPEC );
 	  ADD_TO_TYPESET( NEW_TYPESET, ANY_ACCESS_OF );
@@ -406,9 +412,11 @@ end if;
     elsif EXP.TY = DN_USED_OBJECT_ID or else EXP.TY = DN_SELECTED then
       return EVAL_TYPE_MARK (EXP);
 
-    else
-      PUT_LINE ("!! $$$$ NODE SHOULD BE SUBTYPE INDICATION");
-      raise PROGRAM_ERROR;
+    else										--| LOT 95 : PROGRAMME ILLEGAL (b33205a) :
+      if A_ATTRIBUT (LX_SRCPOS, EXP) then							--| ERREUR, PAS DE PLANTAGE
+        ERROR (D (LX_SRCPOS, EXP), "SUBTYPE INDICATION EXPECTED");
+      end if;
+      return TREE_VOID;
     end if;
   end	EVAL_SUBTYPE_INDICATION;
 	--===================--

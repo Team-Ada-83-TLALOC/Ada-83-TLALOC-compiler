@@ -93,12 +93,23 @@ package body REP_CLAU is
 
         if  PREFIX_TYPE.TY in CLASS_SCALAR  then
 	D( CD_IMPL_SIZE, PREFIX_TYPE, STATIC_VALUE );
----- 19/7/2026 VMO
-	D( CD_IMPL_SIZE, D( SM_TYPE_SPEC, D( SM_DEFN, D( AS_NAME, ATTRIBUTE ) ) ), STATIC_VALUE );		-- A VERIFIER
-----
         elsif  PREFIX_TYPE.TY = DN_TASK_SPEC  or  PREFIX_TYPE.TY in CLASS_UNCONSTRAINED  then
 	D( SM_SIZE, PREFIX_TYPE, STATIC_VALUE );
         end if;
+---- 19/7/2026 VMO
+	declare											-- LOT 90 : SOUS-TYPE NOMME, VUE
+	  VUE	: TREE	:= D( SM_TYPE_SPEC, D( SM_DEFN, D( AS_NAME, ATTRIBUTE ) ) );		-- COMPLETE D'UN PRIVE OU D'UN
+	begin											-- INCOMPLET (CD1009H/I/O/P/Q)
+	  if  VUE.TY = DN_PRIVATE  or else  VUE.TY = DN_L_PRIVATE  then
+	    VUE := D( SM_TYPE_SPEC, VUE );
+	  elsif  VUE.TY = DN_INCOMPLETE  then
+	    VUE := D( XD_FULL_TYPE_SPEC, VUE );
+	  end if;
+	  if  VUE /= TREE_VOID  and then  VUE.TY in CLASS_SCALAR  then
+	    D( CD_IMPL_SIZE, VUE, STATIC_VALUE );
+	  end if;
+	end;
+----
 
       when STORAGE_SIZE =>
 	REQUIRE_INTEGER_TYPE (EXP, TYPESET);
