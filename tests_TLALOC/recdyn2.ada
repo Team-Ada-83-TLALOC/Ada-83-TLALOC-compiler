@@ -45,7 +45,7 @@ BEGIN
      W.S := "ABCD";
      IF W.D /= 4 OR W.S /= "ABCD" THEN FAILED ("W : DERIVE DYNAMIQUE"); END IF;
      DECLARE
-          M : DEF := MK (IDENT_INT (4));
+          M : CONSTANT DEF := MK (IDENT_INT (4));
      BEGIN
           IF M.L /= 4 OR M.B.S /= "DDDD" OR M.K /= 4 THEN FAILED ("M : RESULTAT DE FONCTION"); END IF;
      END;

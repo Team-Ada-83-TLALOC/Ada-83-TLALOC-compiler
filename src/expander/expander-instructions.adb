@@ -1588,7 +1588,29 @@ separate ( EXPANDER )
 			--| TAB2D(I)) laisse @data nue -- trou jamais exerce, refus
 			--| bruyant pose.  Remede le jour du temoin : doublet anonyme
 			--| a la WRAP_COMPOSITE_ACTUAL_DOUBLET (use__info du type).
-	      CODI.TROU( "CODE_RETURN tableau : source reference de composant (@data)", EXP );
+	      declare										--| lot 100 : composant d'un sous-type
+	        COMP_TYPE	: constant TREE	:= CODI.FULL_TYPE_VIEW( EXPR_TYPE );			--| tableau contraint nomme : @data nue,
+	      begin										--| doublet anonyme { @data, use__info
+	        if  COMP_TYPE.TY = DN_CONSTRAINED_ARRAY  and then  EXP.TY /= DN_ALL			--| du sous-type } (meme motif que
+		and then  D( XD_SOURCE_NAME, COMP_TYPE ).TY in CLASS_TYPE_NAME			--| WRAP_COMPOSITE_ACTUAL_DOUBLET)
+	        then
+		declare
+		  ANON	:constant STRING	:= "RET_DBL_" & NEW_LABEL;
+		begin
+		  EXPRESSIONS.CODE_EXP( EXP );							-- @data
+		  PUT_LINE( "VAR" & tab & ANON & "_disp, q" );
+		  PUT_LINE( "VAR" & tab & ANON & "__u,   q" );
+		  PUT_LINE( tab & "SA  " & SRC_LVL_STR & ", " & ANON & "_disp" );
+		  PUT( tab & "LA  " & IMAGE( DI( CD_LEVEL, COMP_TYPE ) ) & ", " );
+		  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, COMP_TYPE ) );
+		  PUT_LINE( CODI.TYPE_INFO_STR( COMP_TYPE ) & ".use__info" );
+		  PUT_LINE( tab & "SA  " & SRC_LVL_STR & ", " & ANON & "__u" );
+		  PUT_LINE( tab & "LVA " & SRC_LVL_STR & ", " & ANON & "_disp" );		-- @doublet
+		end;
+	        else
+		CODI.TROU( "CODE_RETURN tableau : source reference de composant (@data)", EXP );
+	        end if;
+	      end;
 
 	    elsif  EXP.TY = DN_AGGREGATE  then
 		-- return ( ... ) : CODE_EXP n'a pas de type de contexte pour l'agregat

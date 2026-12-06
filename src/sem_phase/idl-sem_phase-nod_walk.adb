@@ -27,6 +27,11 @@ is					--------
   EQUAL_SYM     : TREE := TREE_VOID; -- STORESYM("=");
   NOT_EQUAL_SYM : TREE := TREE_VOID; -- STORESYM("/=");
 
+  type TABLE_PAQUETAGES	is array (1 .. 100) of TREE;					--| LOT 100 : PAQUETAGES DONT ON PARCOURT
+  PARTIES_VISIBLES	: TABLE_PAQUETAGES;							--| LA PARTIE VISIBLE (LRM 3.4)
+  NB_PARTIES_VISIBLES	: NATURAL	:= 0;
+  DANS_FORMELS_GENERIQUES	: BOOLEAN	:= FALSE;						--| LOT 101 : PARTIE FORMELLE GENERIQUE
+
       --|-------------------------------------------------------------------------------------------
       --|	      PROCEDURE FORCE_UPPER_CASE
   procedure FORCE_UPPER_CASE (OPERATOR_ID : TREE) is
@@ -149,6 +154,10 @@ is					--------
 	      -- GET SUBTYPE FOR OBJECT
     if TYPE_SPEC /= TREE_VOID then
       TYPE_SPEC := D (SM_TYPE_SPEC, GET_NAME_DEFN (NAME));
+      REQ_UTIL.CONTROLER_OTHERS (EXP, TYPE_SPEC);							--| LOT 99 (LRM 4.3.2)
+    end if;
+    if REQ_UTIL.INCOMPLET_EN_ATTENTE (TYPE_SPEC) then							--| LOT 97 (LRM 3.8.1 ; b38105a)
+      ERROR (D (LX_SRCPOS, NODE), "INCOMPLETE TYPE USED BEFORE ITS FULL DECLARATION");
     end if;
 
     INSERT_OBJ_TYPE_AND_INIT_EXP_IN_S (SOURCE_NAME_S, OBJ_TYPE => TYPE_SPEC, INIT_EXP => EXP);
@@ -158,15 +167,136 @@ is					--------
   procedure FINISH_PARAM_S (DECL_S : TREE; H : H_TYPE) is
     DECL_LIST : SEQ_TYPE := LIST (DECL_S);
     DECL	    : TREE;
+    SAUVE	    : constant TREE := VIS_UTIL.PARTIE_FORMELLE;					--| LOT 101
   begin
+    VIS_UTIL.PARTIE_FORMELLE := DECL_S;
     while not IS_EMPTY (DECL_LIST) loop
       POP (DECL_LIST, DECL);
       WALK (DECL, H);
       FINISH_PARAM_DECL (DECL, H);
     end loop;
+    VIS_UTIL.PARTIE_FORMELLE := SAUVE;
   end FINISH_PARAM_S;
       --|-------------------------------------------------------------------------------------------
       --|	      PROCEDURE WALK_HEADER
+  procedure WALK_HEADER (NODE : TREE; H : H_TYPE);
+
+      --|	LOT 101 : TOUT TYPE PRIVE DE LA PARTIE VISIBLE D'UN PAQUETAGE DOIT ETRE COMPLETE DANS SA PARTIE
+      --|	PRIVEE (LRM 7.4.1 ; b74001a/b).  FAUTE DE POSITION POUR LE "END" DU PAQUETAGE, L'ERREUR EST
+      --|	PLACEE SUR LA DERNIERE DECLARATION DE LA SPECIFICATION
+  function HOMONYME_EN_ERREUR (ID : TREE) return BOOLEAN is				--| UNE DECLARATION HOMONYME DE LA
+    DEF	: constant TREE	:= GET_DEF_FOR_ID (ID);						--| MEME REGION EST DEJA EN ERREUR
+    DEFS	: SEQ_TYPE	:= LIST (D (LX_SYMREP, ID));					--| (b38101d) : PAS D'ERREUR EN CASCADE
+    AUTRE	: TREE;
+  begin
+    while not IS_EMPTY (DEFS) loop
+      POP (DEFS, AUTRE);
+      if AUTRE /= DEF and then AUTRE.PT = P and then D (XD_REGION_DEF, AUTRE) = D (XD_REGION_DEF, DEF)
+        and then D (XD_HEADER, AUTRE) = TREE_FALSE
+      then
+        return TRUE;
+      end if;
+    end loop;
+    return FALSE;
+  end HOMONYME_EN_ERREUR;
+
+  procedure VERIFIER_PRIVES (SPEC : TREE) is
+    DECL_S1	: constant TREE	:= D (AS_DECL_S1, SPEC);
+    DECL_S2	: constant TREE	:= D (AS_DECL_S2, SPEC);
+    SITE	: TREE	:= D (LX_SRCPOS, SPEC);
+    SEQ	: SEQ_TYPE;
+    DECL, ID, PRIV	: TREE;
+  begin
+    for K in 1 .. 2 loop
+      if K = 1 then DECL := DECL_S1; else DECL := DECL_S2; end if;
+      if DECL.PT = P and then DECL.TY in CLASS_SEQUENCES then
+        SEQ := LIST (DECL);
+        while not IS_EMPTY (SEQ) loop
+	POP (SEQ, DECL);
+	if DECL.PT = P and then A_ATTRIBUT (LX_SRCPOS, DECL) and then D (LX_SRCPOS, DECL) /= TREE_VOID then
+	  SITE := D (LX_SRCPOS, DECL);
+	end if;
+        end loop;
+      end if;
+    end loop;
+    if DECL_S1.PT /= P or else DECL_S1.TY not in CLASS_SEQUENCES then
+      return;
+    end if;
+    SEQ := LIST (DECL_S1);
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, DECL);
+      if DECL.PT = P and then DECL.TY = DN_TYPE_DECL and then D (AS_TYPE_DEF, DECL).PT = P
+        and then ( D (AS_TYPE_DEF, DECL).TY = DN_PRIVATE_DEF or else D (AS_TYPE_DEF, DECL).TY = DN_L_PRIVATE_DEF )
+      then
+        ID := D (AS_SOURCE_NAME, DECL);
+        if ID.PT = P and then A_ATTRIBUT (SM_TYPE_SPEC, ID) then
+	PRIV := D (SM_TYPE_SPEC, ID);
+	if PRIV.PT = P and then PRIV.TY in CLASS_PRIVATE_SPEC and then D (SM_TYPE_SPEC, PRIV) = TREE_VOID
+	  and then not HOMONYME_EN_ERREUR (ID)
+	then
+	  ERROR (SITE, "PRIVATE TYPE " & PRINT_NAME (D (LX_SYMREP, ID)) & " NOT COMPLETED IN THE PRIVATE PART");
+	end if;
+        end if;
+      end if;
+    end loop;
+  end VERIFIER_PRIVES;
+
+      --|	LOT 101 : SOUS-TYPE INDEFINI : TABLEAU NON CONTRAINT, OU TYPE A DISCRIMINANTS NON CONTRAINT
+      --|	(AVEC OU SANS VALEURS PAR DEFAUT) (LRM 7.4.1)
+  function SOUS_TYPE_INDEFINI (T : TREE) return BOOLEAN is
+  begin
+    if T.PT /= P then
+      return FALSE;
+    elsif T.TY = DN_ARRAY then
+      return TRUE;
+    end if;
+    return ( T.TY = DN_RECORD or else T.TY in CLASS_PRIVATE_SPEC )
+      and then A_ATTRIBUT (SM_DISCRIMINANT_S, T) and then D (SM_DISCRIMINANT_S, T) /= TREE_VOID
+      and then not IS_EMPTY (LIST (D (SM_DISCRIMINANT_S, T)));
+  end SOUS_TYPE_INDEFINI;
+
+      --|	LOT 101 : UNE FAMILLE D'ENTREES NE PEUT PARTAGER SON NOM AVEC AUCUNE AUTRE ENTREE DE LA MEME
+      --|	TACHE (LRM 9.5 ; b95094a).  VRAI SI ENTREE (FAMILLE OU NON) ET UNE AUTRE ENTREE HOMONYME DE LA
+      --|	MEME REGION, L'UNE DES DEUX AU MOINS ETANT UNE FAMILLE
+  function HOMONYME_FAMILLE (SOURCE_NAME, SOURCE_DEF : TREE) return BOOLEAN is
+    DEFS	: SEQ_TYPE	:= LIST (D (LX_SYMREP, SOURCE_NAME));
+    DEF	: TREE;
+    AUTRE	: TREE;
+    FAMILLE	: BOOLEAN;
+
+    function EST_FAMILLE (ID : TREE) return BOOLEAN is
+      SPEC	: TREE;
+    begin
+      if ID.PT /= P or else ID.TY /= DN_ENTRY_ID then return FALSE; end if;
+      SPEC := D (SM_SPEC, ID);
+      return SPEC.PT = P and then SPEC.TY = DN_ENTRY and then D (AS_DISCRETE_RANGE, SPEC) /= TREE_VOID;
+    end EST_FAMILLE;
+  begin
+    FAMILLE := EST_FAMILLE (SOURCE_NAME);
+    while not IS_EMPTY (DEFS) loop
+      POP (DEFS, DEF);
+      if DEF /= SOURCE_DEF and then DEF.PT = P and then D (XD_REGION_DEF, DEF) = D (XD_REGION_DEF, SOURCE_DEF) then
+        AUTRE := D (XD_SOURCE_NAME, DEF);
+        if AUTRE.PT = P and then AUTRE.TY = DN_ENTRY_ID and then AUTRE /= SOURCE_NAME and then ( FAMILLE or else EST_FAMILLE (AUTRE) ) then
+	return TRUE;
+        end if;
+      end if;
+    end loop;
+    return FALSE;
+  end HOMONYME_FAMILLE;
+
+  procedure WALK_HEADER_MASQUE (NODE : TREE; H : H_TYPE; SOURCE_NAME : TREE) is		--| LOT 101 : SPECIFICATION D'UN SOUS-
+    SAUVE	: constant TREE	:= VIS_UTIL.DESIGNATEUR_MASQUE;				--| PROGRAMME OU D'UNE ENTREE : LES
+  begin										--| HOMONYMES SONT CACHES (LRM 8.3(16))
+    if NODE.PT = P and then ( NODE.TY = DN_PROCEDURE_SPEC or else NODE.TY = DN_FUNCTION_SPEC or else NODE.TY = DN_ENTRY )
+      and then SOURCE_NAME.PT = P and then A_ATTRIBUT (LX_SYMREP, SOURCE_NAME)
+    then
+      VIS_UTIL.DESIGNATEUR_MASQUE := D (LX_SYMREP, SOURCE_NAME);
+    end if;
+    WALK_HEADER (NODE, H);
+    VIS_UTIL.DESIGNATEUR_MASQUE := SAUVE;
+  end WALK_HEADER_MASQUE;
+
   procedure WALK_HEADER (NODE : TREE; H : H_TYPE) is
   begin
 
@@ -224,13 +354,401 @@ is					--------
 	H       : H_TYPE	    := WALK_HEADER.H;
         begin
 	DB (XD_BODY_IS_REQUIRED, NODE, False);
-	WALK_ITEM_S (DECL_S1, H);
+	if NB_PARTIES_VISIBLES < PARTIES_VISIBLES'LAST and then H.REGION_DEF /= TREE_VOID and then H.REGION_DEF.PT = P then
+	  NB_PARTIES_VISIBLES := NB_PARTIES_VISIBLES + 1;							--| LOT 100 (LRM 3.4)
+	  PARTIES_VISIBLES (NB_PARTIES_VISIBLES) := D (XD_SOURCE_NAME, H.REGION_DEF);
+	  WALK_ITEM_S (DECL_S1, H);
+	  NB_PARTIES_VISIBLES := NB_PARTIES_VISIBLES - 1;
+	else
+	  WALK_ITEM_S (DECL_S1, H);
+	end if;
+	REQ_UTIL.VERIFIER_INCOMPLETS (DECL_S1);							--| LOT 100 (LRM 3.8.1)
 	H.IS_IN_SPEC := False;
 	WALK_ITEM_S (DECL_S2, H);
+	VERIFIER_PRIVES (NODE);									--| LOT 101 (LRM 7.4.1)
 	DB (XD_BODY_IS_REQUIRED, NODE, True);
         end;
     end case;
   end WALK_HEADER;
+      --|-------------------------------------------------------------------------------------------
+      --|	      PROCEDURE CONTROLER_GOTO
+      --|	LOT 98 : CIBLE D'UN GOTO (LRM 5.9).  LA SUITE D'INSTRUCTIONS QUI CONTIENT L'INSTRUCTION
+      --|	ETIQUETEE DOIT ENGLOBER LE GOTO, DANS LE MEME CORPS : PAS DE SAUT DANS UNE INSTRUCTION
+      --|	COMPOSEE, D'UNE ALTERNATIVE A UNE AUTRE, D'UN TRAITEMENT D'EXCEPTION VERS SA SUITE, NI HORS
+      --|	D'UN CORPS OU D'UN ACCEPT.  APPELE POUR LE CORPS (DN_BLOCK_BODY) D'UN SOUS-PROGRAMME, D'UN
+      --|	PAQUETAGE OU D'UNE TACHE, APRES SON PARCOURS ; LES CORPS INTERNES ONT LEUR PROPRE APPEL.
+      --|	AUSSI : EXIT DANS UNE BOUCLE DU MEME CORPS, HORS D'UN ACCEPT (LRM 5.7 ; b57001a/b/d) ; RETURN
+      --|	DANS UN SOUS-PROGRAMME OU UN ACCEPT, AVEC EXPRESSION DANS UNE FONCTION SEULEMENT (5.8 ; b58*).
+      --|	LOT 100 : UN TYPE DERIVE (OU NUMERIQUE, DERIVE D'UN TYPE PREDEFINI) DECLARE DANS LA PARTIE
+      --|	VISIBLE D'UN PAQUETAGE NE PEUT ETRE LE PARENT D'UN AUTRE TYPE DERIVE DANS CETTE PARTIE VISIBLE,
+      --|	PAQUETAGES INTERNES COMPRIS (LRM 3.4(15) ; b34017a/b).
+  procedure VERIFIER_PARENT_DERIVE (DECL : TREE; TYPE_SPEC : TREE) is
+    BASE, PARENT, ID, REGION	: TREE;
+  begin
+    if NB_PARTIES_VISIBLES = 0 or else TYPE_SPEC = TREE_VOID or else TYPE_SPEC.PT /= P or else TYPE_SPEC.TY not in CLASS_TYPE_SPEC then
+      return;
+    end if;
+    BASE := GET_BASE_TYPE (TYPE_SPEC);
+    if BASE = TREE_VOID or else BASE.PT /= P or else not A_ATTRIBUT (SM_DERIVED, BASE) or else D (SM_DERIVED, BASE) = TREE_VOID then
+      return;
+    end if;
+    PARENT := GET_BASE_TYPE (D (SM_DERIVED, BASE));
+    if PARENT = TREE_VOID or else PARENT.PT /= P or else not A_ATTRIBUT (XD_SOURCE_NAME, PARENT) then
+      return;
+    end if;
+    if not ( ( A_ATTRIBUT (SM_DERIVED, PARENT) and then D (SM_DERIVED, PARENT) /= TREE_VOID )
+	   or else PARENT.TY = DN_INTEGER or else PARENT.TY = DN_FLOAT or else PARENT.TY = DN_FIXED )
+    then
+      return;
+    end if;
+    ID := D (XD_SOURCE_NAME, PARENT);
+    if ID.PT /= P or else ID.TY not in CLASS_TYPE_NAME or else not A_ATTRIBUT (XD_REGION, ID) then
+      return;
+    end if;
+    REGION := D (XD_REGION, ID);
+    if REGION.PT = P and then REGION.TY = DN_GENERIC_ID and then D (SM_GENERIC_PARAM_S, REGION).PT = P then	--| UN TYPE FORMEL N'EST PAS
+      declare											--| DE LA PARTIE VISIBLE
+	SEQ	: SEQ_TYPE	:= LIST (D (SM_GENERIC_PARAM_S, REGION));			--| (bc3302b)
+	ITEM	: TREE;
+      begin
+	while not IS_EMPTY (SEQ) loop
+	  POP (SEQ, ITEM);
+	  if ITEM.PT = P and then ITEM.TY = DN_TYPE_DECL and then D (AS_SOURCE_NAME, ITEM) = ID then
+	    return;
+	  end if;
+	end loop;
+      end;
+    end if;
+    for I in 1 .. NB_PARTIES_VISIBLES loop
+      if PARTIES_VISIBLES (I) = REGION then
+        ERROR (D (LX_SRCPOS, DECL), "DERIVED TYPE DECLARED IN THIS VISIBLE PART CANNOT BE A PARENT TYPE HERE");
+        return;
+      end if;
+    end loop;
+  end VERIFIER_PARENT_DERIVE;
+
+      --|	LOT 101 : DECLARATIONS FORMELLES GENERIQUES (LRM 12.1, 12.1.1, 12.1.2).  PARTIE DISCRIMINANTE
+      --|	SEULEMENT POUR UN TYPE PRIVE, SANS VALEUR PAR DEFAUT ; DANS UN TYPE TABLEAU FORMEL, INDICES ET
+      --|	COMPOSANT DONNES PAR DES MARQUES SANS CONTRAINTE ; OBJET FORMEL IN D'UN TYPE NON LIMITE.
+  procedure VERIFIER_FORMEL (ITEM : TREE) is
+    TYPE_DEF	: TREE;
+    SEQ	: SEQ_TYPE;
+    X, Y	: TREE;
+  begin
+    if ITEM.PT /= P then
+      return;
+    end if;
+    if ITEM.TY = DN_TYPE_DECL then
+      TYPE_DEF := D (AS_TYPE_DEF, ITEM);
+      if D (AS_DSCRMT_DECL_S, ITEM).PT = P and then not IS_EMPTY (LIST (D (AS_DSCRMT_DECL_S, ITEM))) then
+        if TYPE_DEF.PT = P and then TYPE_DEF.TY /= DN_PRIVATE_DEF and then TYPE_DEF.TY /= DN_L_PRIVATE_DEF then
+	ERROR (D (LX_SRCPOS, ITEM), "DISCRIMINANT PART ONLY ALLOWED FOR A FORMAL PRIVATE TYPE");
+        end if;
+        SEQ := LIST (D (AS_DSCRMT_DECL_S, ITEM));
+        while not IS_EMPTY (SEQ) loop
+	POP (SEQ, X);
+	if X.PT = P and then X.TY = DN_DSCRMT_DECL and then D (AS_EXP, X) /= TREE_VOID then
+	  ERROR (D (LX_SRCPOS, X), "DEFAULT EXPRESSION NOT ALLOWED FOR A FORMAL DISCRIMINANT");
+	  exit;
+	end if;
+        end loop;
+      end if;
+      if TYPE_DEF.PT = P and then ( TYPE_DEF.TY = DN_CONSTRAINED_ARRAY_DEF or else TYPE_DEF.TY = DN_UNCONSTRAINED_ARRAY_DEF ) then
+        X := D (AS_SUBTYPE_INDICATION, TYPE_DEF);
+        if X.PT = P and then X.TY = DN_SUBTYPE_INDICATION and then D (AS_CONSTRAINT, X) /= TREE_VOID then
+	ERROR (D (LX_SRCPOS, X), "CONSTRAINT NOT ALLOWED ON THE COMPONENT OF A FORMAL ARRAY TYPE");
+        end if;
+        if TYPE_DEF.TY = DN_CONSTRAINED_ARRAY_DEF and then D (AS_CONSTRAINT, TYPE_DEF).PT = P
+	and then D (AS_CONSTRAINT, TYPE_DEF).TY = DN_INDEX_CONSTRAINT
+        then
+	SEQ := LIST (D (AS_DISCRETE_RANGE_S, D (AS_CONSTRAINT, TYPE_DEF)));
+	while not IS_EMPTY (SEQ) loop
+	  POP (SEQ, X);
+	  Y := TREE_VOID;
+	  if X.PT = P and then X.TY = DN_DISCRETE_SUBTYPE then
+	    Y := D (AS_SUBTYPE_INDICATION, X);
+	  end if;
+	  if X.PT = P and then ( X.TY = DN_RANGE or else X.TY = DN_RANGE_ATTRIBUTE
+			      or else ( Y.PT = P and then Y.TY = DN_SUBTYPE_INDICATION and then D (AS_CONSTRAINT, Y) /= TREE_VOID ) )
+	  then
+	    ERROR (D (LX_SRCPOS, X), "INDEX OF A FORMAL ARRAY TYPE MUST BE A TYPE MARK");
+	    exit;
+	  end if;
+	end loop;
+        end if;
+      end if;
+    elsif ITEM.TY = DN_IN and then D (AS_SOURCE_NAME_S, ITEM).PT = P then
+      SEQ := LIST (D (AS_SOURCE_NAME_S, ITEM));
+      if not IS_EMPTY (SEQ) then
+        X := HEAD (SEQ);
+        if X.PT = P and then A_ATTRIBUT (SM_OBJ_TYPE, X) and then D (SM_OBJ_TYPE, X).PT = P
+	and then D (SM_OBJ_TYPE, X).TY in CLASS_TYPE_SPEC and then not IS_NONLIMITED_TYPE (D (SM_OBJ_TYPE, X))
+        then
+	ERROR (D (LX_SRCPOS, ITEM), "FORMAL OBJECT OF MODE IN CANNOT BE OF A LIMITED TYPE");
+        end if;
+      end if;
+    end if;
+  end VERIFIER_FORMEL;
+
+  function SOUS_TYPE_DE_MARQUE (NAME : TREE) return TREE is				--| LOT 99 : SOUS-TYPE DESIGNE PAR UNE
+    DEFN	: TREE;									--| MARQUE RESOLUE, OU VIDE
+  begin
+    if NAME = TREE_VOID or else NAME.PT /= P then
+      return TREE_VOID;
+    end if;
+    DEFN := GET_NAME_DEFN (NAME);
+    if DEFN /= TREE_VOID and then DEFN.PT = P and then DEFN.TY in CLASS_TYPE_NAME then
+      return D (SM_TYPE_SPEC, DEFN);
+    end if;
+    return TREE_VOID;
+  end SOUS_TYPE_DE_MARQUE;
+
+  procedure CONTROLER_GOTO (BLOCK_BODY : TREE; SOURCE_NAME : TREE) is
+    MAX		: constant := 400;
+    type TABLE_TREE is array (1 .. MAX) of TREE;
+    type GENRE_CORPS is (AUTRE, PROCEDURE_CORPS, FONCTION, INCONNU);
+    GENRE		: GENRE_CORPS	:= INCONNU;
+    DANS_ACCEPT	: BOOLEAN	:= False;
+    BOUCLES		: TABLE_TREE;							--| BOUCLES ENGLOBANTES DU POINT COURANT
+    NB_BOUCLES	: NATURAL	:= 0;
+    PORTEES		: TABLE_TREE;							--| BLOC OU CORPS OU L'ETIQUETTE EST DECLAREE
+    PORTEE		: TREE	:= BLOCK_BODY;
+    ETIQUETTES	: TABLE_TREE;							--| ETIQUETTE -> SUITE QUI LA CONTIENT
+    SUITES		: TABLE_TREE;
+    NB_ETIQUETTES	: NATURAL	:= 0;
+    CHAINE		: TABLE_TREE;							--| SUITES ENGLOBANTES DU POINT COURANT
+    PROFONDEUR	: NATURAL	:= 0;
+    COLLECTE	: BOOLEAN	:= True;
+
+    procedure VISITER_SUITE (STM_S : TREE);
+
+    procedure VISITER_ALTERNATIVES (ALTERNATIVE_S : TREE) is
+      ALTS	: SEQ_TYPE;
+      ALT	: TREE;
+    begin
+      if ALTERNATIVE_S = TREE_VOID or else ALTERNATIVE_S.PT /= P then
+        return;
+      end if;
+      ALTS := LIST (ALTERNATIVE_S);
+      while not IS_EMPTY (ALTS) loop
+        POP (ALTS, ALT);
+        if ALT.TY = DN_ALTERNATIVE then
+	VISITER_SUITE (D (AS_STM_S, ALT));
+        end if;
+      end loop;
+    end VISITER_ALTERNATIVES;
+
+    procedure VISITER_INSTRUCTION (STM : TREE; SUITE : TREE) is
+      ELEMS	: SEQ_TYPE;
+      ELEM	: TREE;
+      CIBLE	: TREE;
+      TROUVE	: BOOLEAN;
+      SAUVE	: NATURAL;
+    begin
+      if STM = TREE_VOID or else STM.PT /= P then
+        return;
+      end if;
+      case STM.TY is
+        when DN_LABELED =>
+	if COLLECTE then
+	  ELEMS := LIST (D (AS_SOURCE_NAME_S, STM));
+	  while not IS_EMPTY (ELEMS) loop
+	    POP (ELEMS, ELEM);
+	    for I in 1 .. NB_ETIQUETTES loop						--| MEME NOM DANS LE MEME BLOC (LRM 5.1 ;
+	      if PORTEES (I) = PORTEE and then ELEM.PT = P and then ETIQUETTES (I).PT = P	--| b53009b)
+	        and then PRINT_NAME (D (LX_SYMREP, ETIQUETTES (I))) = PRINT_NAME (D (LX_SYMREP, ELEM))
+	      then
+	        ERROR (D (LX_SRCPOS, ELEM), "DUPLICATE LABEL IN THE SAME BODY OR BLOCK");
+	      end if;
+	    end loop;
+	    if NB_ETIQUETTES < MAX then
+	      NB_ETIQUETTES := NB_ETIQUETTES + 1;
+	      ETIQUETTES (NB_ETIQUETTES) := ELEM;
+	      SUITES (NB_ETIQUETTES) := SUITE;
+	      PORTEES (NB_ETIQUETTES) := PORTEE;
+	    end if;
+	  end loop;
+	end if;
+	VISITER_INSTRUCTION (D (AS_STM, STM), SUITE);
+        when DN_GOTO =>
+	if not COLLECTE then
+	  CIBLE := D (AS_NAME, STM);
+	  if CIBLE.PT = P and then CIBLE.TY in CLASS_DESIGNATOR then
+	    CIBLE := D (SM_DEFN, CIBLE);
+	  else
+	    CIBLE := TREE_VOID;
+	  end if;
+	  if CIBLE /= TREE_VOID and then CIBLE.PT = P and then CIBLE.TY = DN_LABEL_ID then
+	    TROUVE := False;
+	    for I in 1 .. NB_ETIQUETTES loop
+	      if ETIQUETTES (I) = CIBLE then
+	        for J in 1 .. PROFONDEUR loop
+		if CHAINE (J) = SUITES (I) then
+		  TROUVE := True;
+		end if;
+	        end loop;
+	      end if;
+	    end loop;
+	    if not TROUVE then
+	      ERROR (D (LX_SRCPOS, STM), "ILLEGAL TARGET FOR GOTO STATEMENT");
+	    end if;
+	  end if;
+	end if;
+        when DN_ASSIGN =>									--| LOT 98 : LECTURE D'UN PARAMETRE OUT
+	if not COLLECTE then								--| (LRM 6.2)
+	  REQ_UTIL.VERIFIER_LECTURES (D (AS_NAME, STM), ECRITURE => True);
+	  REQ_UTIL.VERIFIER_LECTURES (D (AS_EXP, STM));
+	end if;
+        when DN_EXIT =>
+	if not COLLECTE then
+	  REQ_UTIL.VERIFIER_LECTURES (D (AS_EXP, STM));
+	end if;
+	if not COLLECTE and then D (SM_STM, STM) /= TREE_VOID and then D (SM_STM, STM).PT = P then
+	  TROUVE := False;
+	  for J in 1 .. NB_BOUCLES loop
+	    if BOUCLES (J) = D (SM_STM, STM) then
+	      TROUVE := True;
+	    end if;
+	  end loop;
+	  if not TROUVE then
+	    ERROR (D (LX_SRCPOS, STM), "EXIT STATEMENT NOT WITHIN THE LOOP IN THIS BODY");
+	  end if;
+	end if;
+        when DN_RETURN =>
+	if not COLLECTE then
+	  REQ_UTIL.VERIFIER_LECTURES (D (AS_EXP, STM));
+	  if DANS_ACCEPT or else GENRE = PROCEDURE_CORPS then
+	    if D (AS_EXP, STM) /= TREE_VOID then
+	      ERROR (D (LX_SRCPOS, STM), "RETURN WITH AN EXPRESSION OUTSIDE A FUNCTION");
+	    end if;
+	  elsif GENRE = FONCTION then
+	    if D (AS_EXP, STM) = TREE_VOID then
+	      ERROR (D (LX_SRCPOS, STM), "RETURN WITHOUT AN EXPRESSION IN A FUNCTION");
+	    end if;
+	  elsif GENRE = AUTRE then
+	    ERROR (D (LX_SRCPOS, STM), "RETURN STATEMENT OUTSIDE A SUBPROGRAM OR ACCEPT");
+	  end if;
+	end if;
+        when DN_IF | DN_SELECTIVE_WAIT =>
+	ELEMS := LIST (D (AS_TEST_CLAUSE_ELEM_S, STM));
+	while not IS_EMPTY (ELEMS) loop
+	  POP (ELEMS, ELEM);
+	  if ELEM.TY = DN_COND_CLAUSE or else ELEM.TY = DN_SELECT_ALTERNATIVE then
+	    if not COLLECTE then
+	      REQ_UTIL.VERIFIER_LECTURES (D (AS_EXP, ELEM));
+	    end if;
+	    VISITER_SUITE (D (AS_STM_S, ELEM));
+	  end if;
+	end loop;
+	VISITER_SUITE (D (AS_STM_S, STM));
+        when DN_CASE =>
+	if not COLLECTE then
+	  REQ_UTIL.VERIFIER_LECTURES (D (AS_EXP, STM));
+	end if;
+	VISITER_ALTERNATIVES (D (AS_ALTERNATIVE_S, STM));
+        when DN_LOOP =>
+	if not COLLECTE and then D (AS_ITERATION, STM).PT = P then
+	  ELEM := D (AS_ITERATION, STM);
+	  if ELEM.TY = DN_WHILE then
+	    REQ_UTIL.VERIFIER_LECTURES (D (AS_EXP, ELEM));
+	  elsif ELEM.TY = DN_FOR or else ELEM.TY = DN_REVERSE then
+	    REQ_UTIL.VERIFIER_LECTURES (D (AS_DISCRETE_RANGE, ELEM));
+	  end if;
+	end if;
+	SAUVE := NB_BOUCLES;
+	if NB_BOUCLES < MAX then
+	  NB_BOUCLES := NB_BOUCLES + 1;
+	  BOUCLES (NB_BOUCLES) := STM;
+	end if;
+	VISITER_SUITE (D (AS_STM_S, STM));
+	NB_BOUCLES := SAUVE;
+        when DN_BLOCK =>
+	ELEM := D (AS_BLOCK_BODY, STM);
+	if ELEM.PT = P and then ELEM.TY = DN_BLOCK_BODY then
+	  declare
+	    SAUVE_PORTEE	: constant TREE := PORTEE;
+	  begin
+	    PORTEE := ELEM;
+	    VISITER_SUITE (D (AS_STM_S, ELEM));
+	    VISITER_ALTERNATIVES (D (AS_ALTERNATIVE_S, ELEM));
+	    PORTEE := SAUVE_PORTEE;
+	  end;
+	end if;
+        when DN_ACCEPT =>									--| PAS DE SORTIE D'UN ACCEPT
+	declare
+	  SAUVE_BOUCLES	: constant NATURAL := NB_BOUCLES;
+	  SAUVE_ACCEPT	: constant BOOLEAN := DANS_ACCEPT;
+	begin
+	  SAUVE := PROFONDEUR;
+	  PROFONDEUR := 0;
+	  NB_BOUCLES := 0;
+	  DANS_ACCEPT := True;
+	  VISITER_SUITE (D (AS_STM_S, STM));
+	  PROFONDEUR := SAUVE;
+	  NB_BOUCLES := SAUVE_BOUCLES;
+	  DANS_ACCEPT := SAUVE_ACCEPT;
+	end;
+        when DN_COND_ENTRY | DN_TIMED_ENTRY =>
+	VISITER_SUITE (D (AS_STM_S1, STM));
+	VISITER_SUITE (D (AS_STM_S2, STM));
+        when others =>
+	null;
+      end case;
+    end VISITER_INSTRUCTION;
+
+    procedure VISITER_SUITE (STM_S : TREE) is
+      STMS	: SEQ_TYPE;
+      STM	: TREE;
+      SAUVE	: constant NATURAL := PROFONDEUR;
+    begin
+      if STM_S = TREE_VOID or else STM_S.PT /= P or else STM_S.TY /= DN_STM_S then
+        return;
+      end if;
+      if PROFONDEUR < MAX then
+        PROFONDEUR := PROFONDEUR + 1;
+        CHAINE (PROFONDEUR) := STM_S;
+      end if;
+      STMS := LIST (STM_S);
+      while not IS_EMPTY (STMS) loop
+        POP (STMS, STM);
+        VISITER_INSTRUCTION (STM, STM_S);
+      end loop;
+      PROFONDEUR := SAUVE;
+    end VISITER_SUITE;
+
+  begin
+    if BLOCK_BODY = TREE_VOID or else BLOCK_BODY.PT /= P or else BLOCK_BODY.TY /= DN_BLOCK_BODY then
+      return;
+    end if;
+    if SOURCE_NAME.PT = P then
+      case SOURCE_NAME.TY is
+        when DN_PACKAGE_ID | DN_TASK_BODY_ID =>
+	GENRE := AUTRE;
+        when DN_FUNCTION_ID | DN_OPERATOR_ID =>
+	GENRE := FONCTION;
+        when DN_PROCEDURE_ID =>
+	GENRE := PROCEDURE_CORPS;
+        when DN_GENERIC_ID =>
+	if D (SM_SPEC, SOURCE_NAME).PT = P then
+	  case D (SM_SPEC, SOURCE_NAME).TY is
+	    when DN_FUNCTION_SPEC  => GENRE := FONCTION;
+	    when DN_PROCEDURE_SPEC => GENRE := PROCEDURE_CORPS;
+	    when DN_PACKAGE_SPEC   => GENRE := AUTRE;
+	    when others	       => null;
+	  end case;
+	end if;
+        when others =>
+	null;
+      end case;
+    end if;
+    for PASSE in 1 .. 2 loop
+      COLLECTE := PASSE = 1;
+      PROFONDEUR := 0;
+      VISITER_SUITE (D (AS_STM_S, BLOCK_BODY));
+      PROFONDEUR := 0;
+      VISITER_ALTERNATIVES (D (AS_ALTERNATIVE_S, BLOCK_BODY));
+    end loop;
+  end CONTROLER_GOTO;
       --|-------------------------------------------------------------------------------------------
       --|	      PROCEDURE WALK_UNIT_DESC
   procedure WALK_UNIT_DESC (SOURCE_NAME : TREE; NODE : TREE; H : H_TYPE; HEADER : TREE := TREE_VOID) is
@@ -268,6 +786,7 @@ is					--------
 	ALTERNATIVE      : TREE;
         begin
 	WALK_ITEM_S (ITEM_S, H);
+	REQ_UTIL.VERIFIER_INCOMPLETS (ITEM_S);							--| LOT 100 (LRM 3.8.1)
 	if STM_S /= TREE_VOID then
 	  DECLARE_LABEL_BLOCK_LOOP_IDS (STM_S, H);
 	end if;
@@ -284,6 +803,7 @@ is					--------
 	  WALK_STM_S (STM_S, H);
 	end if;
 	WALK_ALTERNATIVE_S (ALTERNATIVE_S, H);
+	CONTROLER_GOTO (NODE, SOURCE_NAME);							--| LOT 98 (LRM 5.7, 5.8, 5.9)
         end;
 
       when DN_STUB =>
@@ -360,6 +880,216 @@ is					--------
       end;
     end if;
   end CHECK_EQUALITY_OPERATOR;
+      --|-------------------------------------------------------------------------------------------
+      --|	      PROCEDURE VERIFIER_OPERATEUR
+      --|	LOT 96 : DECLARATION D'UN OPERATEUR (LRM 6.7) -- SYMBOLE D'UN OPERATEUR DU LANGAGE, ARITE,
+      --|	PAS DE VALEUR PAR DEFAUT ; "=" EXPLICITE : DEUX PARAMETRES D'UN MEME TYPE LIMITE, RESULTAT
+      --|	BOOLEAN ; "=" PAR RENOMMAGE : L'ENTITE RENOMMEE EST UN "=" (b67004a). "/=" : VOIR
+      --|	CHECK_EQUALITY_OPERATOR.
+  procedure VERIFIER_OPERATEUR (SOURCE_NAME : TREE; HEADER : TREE; UNIT_KIND : TREE) is
+    NOM	   : constant STRING := PRINT_NAME (D (LX_SYMREP, SOURCE_NAME));
+    MINI, MAXI : NATURAL;
+    NB	   : NATURAL	   := 0;
+    DEFAUT	   : BOOLEAN	   := False;
+    TYPE_1	   : TREE	   := TREE_VOID;
+    TYPE_2	   : TREE	   := TREE_VOID;
+    PARAMS	   : SEQ_TYPE;
+    PARAM	   : TREE;
+    IDS	   : SEQ_TYPE;
+    ID	   : TREE;
+    NOM_RENOMME : TREE;
+  begin
+    if SOURCE_NAME.TY /= DN_OPERATOR_ID or else HEADER.TY /= DN_FUNCTION_SPEC then
+      return;
+    end if;
+    if NOM = """AND""" or NOM = """OR""" or NOM = """XOR""" or NOM = """=""" or NOM = """<"""
+      or NOM = """<=""" or NOM = """>""" or NOM = """>=""" or NOM = """&""" or NOM = """*"""
+      or NOM = """/""" or NOM = """MOD""" or NOM = """REM""" or NOM = """**"""
+    then
+      MINI := 2;  MAXI := 2;
+    elsif NOM = """NOT""" or NOM = """ABS""" then
+      MINI := 1;  MAXI := 1;
+    elsif NOM = """+""" or NOM = """-""" then
+      MINI := 1;  MAXI := 2;
+    elsif NOM = """/=""" then
+      return;
+    else
+      ERROR (D (LX_SRCPOS, SOURCE_NAME), "NOT AN OPERATOR SYMBOL - " & NOM);
+      return;
+    end if;
+
+    PARAMS := LIST (D (AS_PARAM_S, HEADER));
+    while not IS_EMPTY (PARAMS) loop
+      POP (PARAMS, PARAM);
+      if D (AS_EXP, PARAM) /= TREE_VOID then
+        DEFAUT := True;
+      end if;
+      IDS := LIST (D (AS_SOURCE_NAME_S, PARAM));
+      while not IS_EMPTY (IDS) loop
+        POP (IDS, ID);
+        NB := NB + 1;
+        if NB = 1 then
+	TYPE_1 := D (SM_OBJ_TYPE, ID);
+        elsif NB = 2 then
+	TYPE_2 := D (SM_OBJ_TYPE, ID);
+        end if;
+      end loop;
+    end loop;
+
+    if NB < MINI or NB > MAXI then
+      ERROR (D (LX_SRCPOS, SOURCE_NAME), "WRONG NUMBER OF PARAMETERS FOR OPERATOR " & NOM);
+      return;
+    end if;
+    if DEFAUT then
+      ERROR (D (LX_SRCPOS, SOURCE_NAME), "DEFAULT EXPRESSION FOR A PARAMETER OF OPERATOR " & NOM);
+    end if;
+
+    if NOM = """=""" then
+      if UNIT_KIND.TY = DN_RENAMES_UNIT then
+        NOM_RENOMME := D (AS_NAME, UNIT_KIND);
+        if NOM_RENOMME.TY = DN_SELECTED then
+	NOM_RENOMME := D (AS_DESIGNATOR, NOM_RENOMME);
+        end if;
+        if not A_ATTRIBUT (LX_SYMREP, NOM_RENOMME) or else D (LX_SYMREP, NOM_RENOMME).TY /= DN_SYMBOL_REP
+	or else PRINT_NAME (D (LX_SYMREP, NOM_RENOMME)) /= """="""
+        then
+	ERROR (D (LX_SRCPOS, SOURCE_NAME), """="" MAY ONLY RENAME AN EQUALITY OPERATOR");
+        end if;
+      elsif GET_BASE_TYPE (TYPE_1) /= GET_BASE_TYPE (TYPE_2) or else not IS_LIMITED_TYPE (TYPE_1) then
+        ERROR (D (LX_SRCPOS, SOURCE_NAME), "PARAMETERS OF ""="" MUST BE OF THE SAME LIMITED TYPE");
+      elsif GET_BASE_TYPE (D (AS_NAME, HEADER)) /= PREDEFINED_BOOLEAN then
+        ERROR (D (LX_SRCPOS, SOURCE_NAME), "RESULT OF ""="" MUST BE BOOLEAN");
+      end if;
+    end if;
+  end VERIFIER_OPERATEUR;
+      --|-------------------------------------------------------------------------------------------
+      --|	LOT 96 : PARAMETRES OUT D'UN TYPE LIMITE (LRM 7.4.4).  LE MODE OUT N'EST PERMIS POUR UN TYPE
+      --|	LIMITE DANS LA VUE COURANTE QUE SI CE TYPE EST UN PRIVE LIMITE ET QUE LE SOUS-PROGRAMME OU
+      --|	L'ENTREE EST DECLARE DANS LA PARTIE VISIBLE DU PAQUETAGE QUI DECLARE CE TYPE (b74401a).  LE
+      --|	TYPE COMPLET D'UN TEL PRIVE NE DOIT ALORS PAS ETRE LIMITE (VERIFIER_COMPLETION).
+  procedure VERIFIER_PARAMETRES_OUT (HEADER : TREE; SOURCE_DEF : TREE) is
+    PARAMS	: SEQ_TYPE;
+    PARAM	: TREE;
+    TYPE_PARAM	: TREE;
+    BASE	: TREE;
+    TYPE_ID	: TREE;
+    DEF	: TREE;
+    REGION_ID	: TREE;
+    PERMIS	: BOOLEAN;
+  begin
+    if HEADER.PT /= P or else HEADER.TY not in CLASS_SUBP_ENTRY_HEADER or else SOURCE_DEF.PT /= P then
+      return;
+    end if;
+    PARAMS := LIST (D (AS_PARAM_S, HEADER));
+    while not IS_EMPTY (PARAMS) loop
+      POP (PARAMS, PARAM);
+      if PARAM.TY = DN_OUT then
+        TYPE_PARAM := D (SM_OBJ_TYPE, HEAD (LIST (D (AS_SOURCE_NAME_S, PARAM))));
+        if TYPE_PARAM /= TREE_VOID and then IS_LIMITED_TYPE (TYPE_PARAM) then
+	PERMIS := False;
+	BASE   := GET_BASE_STRUCT (TYPE_PARAM);
+	if BASE.PT = P and then BASE.TY = DN_L_PRIVATE and then A_ATTRIBUT (XD_SOURCE_NAME, BASE) then
+	  TYPE_ID := D (XD_SOURCE_NAME, BASE);
+	  DEF     := SOURCE_DEF;							--| REMONTER LES TACHES ET LES PAQUETAGES
+	  if TYPE_ID.PT = P and then TYPE_ID.TY = DN_L_PRIVATE_TYPE_ID then			--| INTERNES JUSQU'AU PAQUETAGE DU TYPE
+	    for PROF in 1 .. 100 loop							--| (c74401e : PAQUETAGE INTERNE A LA
+	      exit when not A_ATTRIBUT (XD_REGION_DEF, DEF) or else D (XD_REGION_DEF, DEF).PT /= P;	--| PARTIE VISIBLE)
+	      REGION_ID := D (XD_SOURCE_NAME, D (XD_REGION_DEF, DEF));
+	      exit when REGION_ID.PT /= P;
+	      if REGION_ID = D (XD_REGION, TYPE_ID) then
+	        PERMIS := DB (XD_IS_IN_SPEC, DEF);
+	        exit;
+	      end if;
+	      exit when REGION_ID.TY /= DN_TYPE_ID and then REGION_ID.TY /= DN_VARIABLE_ID
+	        and then REGION_ID.TY /= DN_PACKAGE_ID;
+	      DEF := D (XD_REGION_DEF, DEF);
+	    end loop;
+	  end if;
+	end if;
+	if not PERMIS then
+	  ERROR (D (LX_SRCPOS, PARAM), "OUT PARAMETER OF A LIMITED TYPE");
+	end if;
+        end if;
+      end if;
+    end loop;
+  end VERIFIER_PARAMETRES_OUT;
+      --|-------------------------------------------------------------------------------------------
+      --|	LOT 96 : DECLARATION COMPLETE D'UN TYPE PRIVE (LRM 7.4.4) -- UN PRIVE NON LIMITE N'EST PAS
+      --|	COMPLETE PAR UN TYPE LIMITE (b74101b, b74204a) ; UN PRIVE LIMITE QUE LA PARTIE VISIBLE EMPLOIE
+      --|	EN PARAMETRE OUT N'EST PAS COMPLETE PAR UN TYPE LIMITE (b74401c, b74401f).
+  procedure VERIFIER_COMPLETION (NODE : TREE; PRIOR_SPEC : TREE; LIMITE : BOOLEAN; H : H_TYPE) is
+
+    PAQUETAGE	: TREE;
+
+    function A_OUT (HEADER : TREE) return BOOLEAN is
+      PARAMS	: SEQ_TYPE;
+      PARAM	: TREE;
+      TYPE_PARAM	: TREE;
+    begin
+      if HEADER.PT /= P or else HEADER.TY not in CLASS_SUBP_ENTRY_HEADER then
+        return False;
+      end if;
+      PARAMS := LIST (D (AS_PARAM_S, HEADER));
+      while not IS_EMPTY (PARAMS) loop
+        POP (PARAMS, PARAM);
+        if PARAM.TY = DN_OUT then
+	TYPE_PARAM := D (SM_OBJ_TYPE, HEAD (LIST (D (AS_SOURCE_NAME_S, PARAM))));
+	if TYPE_PARAM /= TREE_VOID and then TYPE_PARAM.PT = P
+	  and then ( TYPE_PARAM = PRIOR_SPEC or else GET_BASE_TYPE (TYPE_PARAM) = PRIOR_SPEC
+		   or else GET_BASE_TYPE (TYPE_PARAM) = GET_BASE_TYPE (PRIOR_SPEC) )
+	then
+	  return True;
+	end if;
+        end if;
+      end loop;
+      return False;
+    end A_OUT;
+
+    function OUT_VISIBLE (DECL_S : TREE) return BOOLEAN is
+      DECLS	: SEQ_TYPE;
+      DECL	: TREE;
+    begin
+      if DECL_S = TREE_VOID or else DECL_S.PT /= P or else DECL_S.TY /= DN_DECL_S then
+        return False;
+      end if;
+      DECLS := LIST (DECL_S);
+      while not IS_EMPTY (DECLS) loop
+        POP (DECLS, DECL);
+        if DECL.TY = DN_SUBPROG_ENTRY_DECL then
+	if A_OUT (D (AS_HEADER, DECL)) then
+	  return True;
+	end if;
+        elsif DECL.TY = DN_TASK_DECL then
+	if OUT_VISIBLE (D (AS_DECL_S, DECL)) then
+	  return True;
+	end if;
+        elsif DECL.TY = DN_GENERIC_DECL then
+	if A_OUT (D (AS_HEADER, DECL)) then
+	  return True;
+	end if;
+        end if;
+      end loop;
+      return False;
+    end OUT_VISIBLE;
+
+  begin
+    if not LIMITE or else PRIOR_SPEC.PT /= P then
+      return;
+    end if;
+    if PRIOR_SPEC.TY = DN_PRIVATE then
+      ERROR (D (LX_SRCPOS, NODE), "PRIVATE TYPE COMPLETED BY A LIMITED TYPE");
+    elsif PRIOR_SPEC.TY = DN_L_PRIVATE and then H.REGION_DEF /= TREE_VOID and then H.REGION_DEF.PT = P
+      and then A_ATTRIBUT (XD_SOURCE_NAME, H.REGION_DEF)
+    then
+      PAQUETAGE := D (XD_SOURCE_NAME, H.REGION_DEF);
+      if PAQUETAGE.PT = P and then ( PAQUETAGE.TY = DN_PACKAGE_ID or else PAQUETAGE.TY = DN_GENERIC_ID )
+        and then D (SM_SPEC, PAQUETAGE).PT = P and then D (SM_SPEC, PAQUETAGE).TY = DN_PACKAGE_SPEC
+        and then OUT_VISIBLE (D (AS_DECL_S1, D (SM_SPEC, PAQUETAGE)))
+      then
+        ERROR (D (LX_SRCPOS, NODE), "LIMITED FULL TYPE, BUT OUT PARAMETER IN VISIBLE PART");
+      end if;
+    end if;
+  end VERIFIER_COMPLETION;
       --|-------------------------------------------------------------------------------------------
       --|	      FUNCTION IS_CONSTANT_EXP
   function EST_COMPOSANT (H : H_TYPE) return BOOLEAN is					--| LOT 95 : DECLARATION DE COMPOSANT : LA
@@ -505,12 +1235,16 @@ is					--------
 	if REQ_UTIL.EST_EN_ATTENTE (TYPE_SPEC) and then not EST_COMPOSANT (H) then		--| LOT 95 (LRM 7.4.1 ; b74103d)
 	  ERROR (D (LX_SRCPOS, NODE), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
 	end if;
+	if REQ_UTIL.INCOMPLET_EN_ATTENTE (TYPE_SPEC) then						--| LOT 97 (LRM 3.8.1 ; b38105a)
+	  ERROR (D (LX_SRCPOS, NODE), "INCOMPLETE TYPE USED BEFORE ITS FULL DECLARATION");
+	end if;
 
 	EVAL_EXP_TYPES (EXP, TYPESET);		  --| EVALUER L'EXPRESSION QUI DOIT ÊTRE DONNÉE
 	REQUIRE_TYPE (GET_BASE_TYPE (TYPE_SPEC), EXP, TYPESET);
 	REQUIRE_NONLIMITED_TYPE (EXP, TYPESET);
 	EXP := RESOLVE_EXP (EXP, TYPESET);
 	D (AS_EXP, NODE, EXP);
+	REQ_UTIL.CONTROLER_OTHERS (EXP, TYPE_SPEC);							--| LOT 99 (LRM 4.3.2)
 				-- COMPLETE SOURCE_NAME DEFINITIONS AND MAKE VISIBLE
 	INSERT_OBJ_TYPE_AND_INIT_EXP_IN_S (SOURCE_NAME_S, OBJ_TYPE => TYPE_SPEC, INIT_EXP => EXP);
 				-- IF TYPE DEFINITION IS A CONSTRAINED ARRAY DEFINITION
@@ -543,6 +1277,11 @@ is					--------
 	if REQ_UTIL.EST_EN_ATTENTE (TYPE_SPEC) and then not EST_COMPOSANT (H) then		--| LOT 95 (LRM 7.4.1 ; b74103d)
 	  ERROR (D (LX_SRCPOS, NODE), "PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
 	end if;
+	if REQ_UTIL.INCOMPLET_EN_ATTENTE (TYPE_SPEC) then						--| LOT 97 (LRM 3.8.1 ; b38105a)
+	  ERROR (D (LX_SRCPOS, NODE), "INCOMPLETE TYPE USED BEFORE ITS FULL DECLARATION");
+	end if;
+	REQ_UTIL.MARQUER_USAGE_FORMEL (TYPE_SPEC);							--| LOT 99 (LRM 12.3.2)
+	REQ_UTIL.EXIGER_CONTRAINT (TYPE_SPEC, NODE);							--| LOT 101 (LRM 3.6.1, 3.7.2)
 
 	if EXP /= TREE_VOID then		      --| UNE EXPRESSION EST DONNÉE
 	  EVAL_EXP_TYPES (EXP, TYPESET);
@@ -550,6 +1289,7 @@ is					--------
 	  REQUIRE_NONLIMITED_TYPE (EXP, TYPESET);
 	  EXP := RESOLVE_EXP (EXP, TYPESET);
 	  D (AS_EXP, NODE, EXP);
+	  REQ_UTIL.CONTROLER_OTHERS (EXP, TYPE_SPEC);						--| LOT 99 (LRM 4.3.2)
 	end if;
 
 	INSERT_OBJ_TYPE_AND_INIT_EXP_IN_S
@@ -574,6 +1314,9 @@ is					--------
 	REQUIRE_UNIQUE_TYPE (EXP, TYPESET);
 	TYPE_SPEC := GET_THE_TYPE (TYPESET);
 	EXP	:= RESOLVE_EXP (EXP, TYPE_SPEC);
+	if TYPE_SPEC /= TREE_VOID and then not CHK_STAT.EST_STATIQUE (EXP) then			--| LOT 98 (LRM 3.2.2, 4.9)
+	  ERROR (D (LX_SRCPOS, EXP), "NAMED NUMBER EXPRESSION MUST BE STATIC");
+	end if;
 	INSERT_OBJ_TYPE_AND_INIT_EXP_IN_S (SOURCE_NAME_S, OBJ_TYPE => TYPE_SPEC, INIT_EXP => EXP);
         end;
 		      --| DECLARATION D'EXCEPTION
@@ -624,6 +1367,13 @@ is					--------
 	H	        : H_TYPE := WALK.H;
 	S	        : S_TYPE;
         begin
+	if TYPE_DEF.PT = P and then ( TYPE_DEF.TY = DN_PRIVATE_DEF or else TYPE_DEF.TY = DN_L_PRIVATE_DEF )	--| LOT 101 : DECLARATION DE TYPE
+	  and then not DANS_FORMELS_GENERIQUES							--| PRIVE : SEULEMENT DANS LA PARTIE
+	  and then not ( H.IS_IN_SPEC and then NB_PARTIES_VISIBLES > 0 and then H.REGION_DEF.PT = P	--| VISIBLE D'UN PAQUETAGE (LRM 7.4 ;
+		       and then PARTIES_VISIBLES (NB_PARTIES_VISIBLES) = D (XD_SOURCE_NAME, H.REGION_DEF) )	--| b74001a/b)
+	then
+	  ERROR (D (LX_SRCPOS, NODE), "PRIVATE TYPE DECLARATION ALLOWED ONLY IN THE VISIBLE PART OF A PACKAGE");
+	end if;
 	PRIOR_DEF := GET_PRIOR_DEF (SOURCE_DEF);
 
 	if PRIOR_DEF /= TREE_VOID then		    --| IL Y A UNE DÉFINITION ANTÉRIEURE
@@ -679,6 +1429,12 @@ is					--------
 	      end if;
 	    end if;
 	  end if;
+	elsif PRIOR_DEF /= TREE_VOID and then PRIOR_SPEC /= TREE_VOID and then PRIOR_SPEC.PT = P			--| LOT 97 : LA DECLARATION COMPLETE
+	  and then A_ATTRIBUT (SM_DISCRIMINANT_S, PRIOR_SPEC)							--| D'UN PRIVE OU D'UN INCOMPLET A
+	  and then D (SM_DISCRIMINANT_S, PRIOR_SPEC) /= TREE_VOID						--| DISCRIMINANTS LES REPETE (LRM
+	  and then not IS_EMPTY (LIST (D (SM_DISCRIMINANT_S, PRIOR_SPEC)))					--| 3.8.1, 7.4.1 ; b38103a)
+	then
+	  ERROR (D (LX_SRCPOS, NODE), "MISSING DISCRIMINANT PART IN FULL DECLARATION");
 	end if;
 
 	if PRIOR_DEF /= TREE_VOID then
@@ -696,6 +1452,7 @@ is					--------
 	  TYPE_SPEC := EVAL_TYPE_DEF (TYPE_DEF, PRIOR_NAME, H, NEW_DSCRMT_DECL_S);
 	  if TYPE_DEF.TY = DN_DERIVED_DEF then
 	    REMEMBER_DERIVED_DECL (NODE);
+	    VERIFIER_PARENT_DERIVE (NODE, TYPE_SPEC);						--| LOT 100 (LRM 3.4)
 	  end if;
 	end if;
 
@@ -708,6 +1465,21 @@ is					--------
 	        D (XD_FULL_TYPE_SPEC, PRIOR_SPEC, TYPE_SPEC);
 	      else
 	        D (SM_TYPE_SPEC, PRIOR_SPEC, TYPE_SPEC);
+	        VERIFIER_COMPLETION (NODE, PRIOR_SPEC, IS_LIMITED_TYPE (TYPE_SPEC), H);		--| LOT 96 (LRM 7.4.4)
+	        if TYPE_DEF.TY = DN_DERIVED_DEF and then TYPE_SPEC.PT = P and then A_ATTRIBUT (SM_DERIVED, TYPE_SPEC) then
+		REQ_UTIL.MARQUER_USAGE_FORMEL (D (SM_DERIVED, TYPE_SPEC));			--| LOT 99 (AI-00037)
+	        end if;
+	        if PRIOR_SPEC.PT = P and then A_ATTRIBUT (SM_DISCRIMINANT_S, PRIOR_SPEC)			--| LOT 101 : PRIVE SANS
+		and then ( D (SM_DISCRIMINANT_S, PRIOR_SPEC) = TREE_VOID				--| DISCRIMINANTS : TYPE COMPLET
+			 or else IS_EMPTY (LIST (D (SM_DISCRIMINANT_S, PRIOR_SPEC))) )		--| CONTRAINT (LRM 7.4.1 ;
+	        then										--| bc1206a, b74105a)
+		if TYPE_DEF.TY = DN_UNCONSTRAINED_ARRAY_DEF
+		  or else ( TYPE_DEF.TY = DN_DERIVED_DEF and then TYPE_SPEC.PT = P and then A_ATTRIBUT (SM_DERIVED, TYPE_SPEC)
+			  and then SOUS_TYPE_INDEFINI (D (SM_DERIVED, TYPE_SPEC)) )
+		then
+		  ERROR (D (LX_SRCPOS, NODE), "FULL TYPE OF A PRIVATE TYPE WITHOUT DISCRIMINANTS MUST BE CONSTRAINED");
+		end if;
+	        end if;
 	      end if;
 	    end if;
 	  else
@@ -727,7 +1499,11 @@ is					--------
 	TYPE_SPEC	         : TREE;
         begin
 	TYPE_SPEC := EVAL_TYPE_DEF( SUBTYPE_INDICATION, SOURCE_NAME, H );
+	CHECK_UNIQUE_DEF( SOURCE_DEF );								--| LOT 101 : HOMOGRAPHE (LRM 8.3)
 	D( SM_TYPE_SPEC, SOURCE_NAME, TYPE_SPEC );
+	if REQ_UTIL.INCOMPLET_EN_ATTENTE( TYPE_SPEC ) then							--| LOT 97 (LRM 3.8.1 ; b38105a)
+	  ERROR( D( LX_SRCPOS, NODE ), "INCOMPLETE TYPE USED BEFORE ITS FULL DECLARATION" );
+	end if;
 
 -- MODIF V.MORIN 18/6/2025 le xd_source_name d'un type_spec de subtype_decl pointait sur le type_id de base
 -- semble incorrect pour cet attribut non Diana
@@ -776,6 +1552,7 @@ is					--------
 	      REMOVE_DEF_FROM_ENVIRONMENT (SOURCE_DEF);
 	      D (SM_FIRST, SOURCE_NAME, D (XD_SOURCE_NAME, PRIOR_DEF));
 	      D (SM_TYPE_SPEC, D (SM_TYPE_SPEC, D (XD_SOURCE_NAME, PRIOR_DEF)), TASK_SPEC);
+	      VERIFIER_COMPLETION (NODE, D (SM_TYPE_SPEC, D (XD_SOURCE_NAME, PRIOR_DEF)), True, H);		--| LOT 96 (LRM 7.4.4)
 	      SOURCE_DEF := PRIOR_DEF;
 	    elsif (D (XD_SOURCE_NAME, PRIOR_DEF).TY = DN_TYPE_ID and then D (SM_TYPE_SPEC, D (XD_SOURCE_NAME, PRIOR_DEF)).TY = DN_INCOMPLETE) then
 	      REMOVE_DEF_FROM_ENVIRONMENT (SOURCE_DEF);
@@ -821,10 +1598,17 @@ is					--------
 	ENTER_REGION (SOURCE_DEF, H, S);
 	while not IS_EMPTY (ITEM_LIST) loop
 	  POP (ITEM_LIST, ITEM);
-	  WALK (ITEM, H);
+	  declare										--| LOT 101 : TYPES PRIVES FORMELS
+	    SAUVE : constant BOOLEAN := DANS_FORMELS_GENERIQUES;
+	  begin
+	    DANS_FORMELS_GENERIQUES := TRUE;
+	    WALK (ITEM, H);
+	    DANS_FORMELS_GENERIQUES := SAUVE;
+	  end;
 	  if ITEM.TY in CLASS_PARAM then
 	    FINISH_PARAM_DECL (ITEM, H);
 	  end if;
+	  VERIFIER_FORMEL (ITEM);								--| LOT 101 (LRM 12.1)
 	  declare									--| LOT 95 (LRM 7.4.1 ; b74103f) : PAS DE
 	    TS : TREE := TREE_VOID;							--| TYPE PRIVE EN ATTENTE DANS LA PARTIE
 	  begin									--| FORMELLE (OBJET, TABLEAU, ACCES)
@@ -850,6 +1634,7 @@ is					--------
 	WALK_HEADER (HEADER, H);
 	LEAVE_REGION (SOURCE_DEF, S);
 	MAKE_DEF_VISIBLE (SOURCE_DEF, HEADER);
+	VERIFIER_PARAMETRES_OUT (HEADER, SOURCE_DEF);						--| LOT 96 (LRM 7.4.4 ; b74401m)
         end;
 
       when DN_SUBPROG_ENTRY_DECL =>
@@ -877,11 +1662,24 @@ is					--------
 	  ENTER_REGION (SOURCE_DEF, H, S);
 	  H.SUBP_SYMREP := D (LX_SYMREP, SOURCE_NAME);
 				        --WALK_ITEM_S(D ( AS_PARAM_S,HEADER), H);
-	  WALK_HEADER (HEADER, H);
+	  WALK_HEADER_MASQUE (HEADER, H, SOURCE_NAME);						--| LOT 101 (LRM 8.3(16))
 	  LEAVE_REGION (SOURCE_DEF, S);
 	  H := WALK.H;
+	  if UNIT_KIND.TY not in CLASS_UNIT_KIND then						--| LOT 96 (LRM 7.4.4) : NI RENOMMAGE, NI
+	    VERIFIER_PARAMETRES_OUT (HEADER, SOURCE_DEF);					--| INSTANCE, NI FORMEL
+	  end if;
 	end if;
-	WALK_UNIT_DESC (SOURCE_NAME, UNIT_KIND, H, HEADER);
+	if UNIT_KIND.PT = P and then UNIT_KIND.TY = DN_INSTANTIATION then				--| LOT 101 : INSTANCIATION DE
+	  declare										--| SOUS-PROGRAMME (LRM 8.3(16))
+	    SAUVE	: constant TREE	:= VIS_UTIL.DESIGNATEUR_MASQUE;
+	  begin
+	    VIS_UTIL.DESIGNATEUR_MASQUE := D (LX_SYMREP, SOURCE_NAME);
+	    WALK_UNIT_DESC (SOURCE_NAME, UNIT_KIND, H, HEADER);
+	    VIS_UTIL.DESIGNATEUR_MASQUE := SAUVE;
+	  end;
+	else
+	  WALK_UNIT_DESC (SOURCE_NAME, UNIT_KIND, H, HEADER);
+	end if;
 	HEADER := D (SM_SPEC, SOURCE_NAME);
 				-- IN CASE INSTANTIATION
 	if HEADER.TY = DN_ENTRY and then D (AS_DISCRETE_RANGE, HEADER) /= TREE_VOID then
@@ -892,12 +1690,19 @@ is					--------
 	  MAKE_DEF_VISIBLE (SOURCE_DEF, HEADER);
 	  PRIOR_DEF := GET_PRIOR_HOMOGRAPH_DEF (SOURCE_DEF);
 	end if;
-	if PRIOR_DEF /= TREE_VOID then
+	if SOURCE_NAME.TY = DN_ENTRY_ID
+	  and then ( PRIOR_DEF = TREE_VOID or else D (XD_HEADER, PRIOR_DEF) = TREE_FALSE )
+	  and then HOMONYME_FAMILLE (SOURCE_NAME, SOURCE_DEF)
+	then
+	  ERROR (D (LX_SRCPOS, SOURCE_NAME), "ENTRY FAMILY CANNOT BE OVERLOADED - " & PRINT_NAME (D (LX_SYMREP, SOURCE_NAME)));
+	  MAKE_DEF_IN_ERROR (SOURCE_DEF);
+	elsif PRIOR_DEF /= TREE_VOID then
 	  if D (XD_HEADER, PRIOR_DEF) /= TREE_FALSE then
 	    ERROR (D (LX_SRCPOS, SOURCE_NAME), "DUPLICATE DEF FOR SUBPROGRAM NAME - " & PRINT_NAME (D (LX_SYMREP, SOURCE_NAME)));
 	  end if;
 	  MAKE_DEF_IN_ERROR (SOURCE_DEF);
 	else
+	  VERIFIER_OPERATEUR (SOURCE_NAME, HEADER, UNIT_KIND);				--| LOT 96 (LRM 6.7)
 	  CHECK_EQUALITY_OPERATOR (SOURCE_NAME, H);
 	end if;
         end;
@@ -935,6 +1740,7 @@ is					--------
 	SOURCE_DEF : TREE := MAKE_DEF_FOR_ID (SOURCE_NAME, H);
 	BASE_TYPE  : TREE;
 	TYPESET	 : TYPESET_TYPE;
+	NB_ERREURS : INTEGER;
         begin
 				-- EVALUATE AND RESOLVE THE TYPE MARK
 	BASE_TYPE	     := GET_BASE_TYPE (EVAL_TYPE_MARK (TYPE_MARK_NAME));
@@ -944,9 +1750,18 @@ is					--------
 	TYPE_MARK_NAME := RESOLVE_TYPE_MARK (TYPE_MARK_NAME);
 	D (AS_TYPE_MARK_NAME, NODE, TYPE_MARK_NAME);
 				-- EVALUATE THE NAME BEING REDEFINED; REQUIRE SAME BASE TYPE
+	NB_ERREURS := DI (XD_ERR_COUNT, TREE_ROOT);
 	EVAL_EXP_TYPES (NAME, TYPESET);
+	if IS_EMPTY (TYPESET) and then DI (XD_ERR_COUNT, TREE_ROOT) = NB_ERREURS then		--| LOT 97 : NOM D'UNE ENTITE QUI N'EST
+	  ERROR (D (LX_SRCPOS, NAME), "RENAMED ENTITY IS NOT AN OBJECT");				--| PAS UN OBJET (b85001f)
+	end if;
 	REQUIRE_TYPE (BASE_TYPE, NAME, TYPESET);
 	NAME := RESOLVE_EXP (NAME, TYPESET);
+	if not REQ_UTIL.EST_VARIABLE (NAME, CONSTANTE_PERMISE => True) then	--| LOT 97 (LRM 8.5)
+	  ERROR (D (LX_SRCPOS, NAME), "RENAMED ENTITY IS NOT AN OBJECT");
+	elsif REQ_UTIL.DEPEND_DE_DISCRIMINANT (NAME) then
+	  ERROR (D (LX_SRCPOS, NAME), "RENAMED SUBCOMPONENT DEPENDS ON A DISCRIMINANT OF AN UNCONSTRAINED VARIABLE");
+	end if;
 				-- IF A CONSTANT (OR IN PARAMETER) IS BEING RENAMED
 	if IS_CONSTANT_EXP (NAME) then
 				        -- REPLACE VARIABLE_ID WITH CONSTANT_ID
@@ -1144,10 +1959,10 @@ is					--------
 	  if SOURCE_DEF /= PRIOR_DEF and then FIRST_NAME.TY = DN_GENERIC_ID then
 					      -- (SPEC IS GENERIC) - $$$$
 	    SWITCH_REGION (FIRST_NAME, SOURCE_DEF);
-	    WALK_HEADER (HEADER, H);
+	    WALK_HEADER_MASQUE (HEADER, H, SOURCE_NAME);						--| LOT 101 (LRM 8.3(16))
 	    SWITCH_REGION (FIRST_NAME, PRIOR_DEF);
 	  else
-	    WALK_HEADER (HEADER, H);
+	    WALK_HEADER_MASQUE (HEADER, H, SOURCE_NAME);						--| LOT 101 (LRM 8.3(16))
 	  end if;
 	  LEAVE_REGION (SOURCE_DEF, S);
 	  H := WALK.H;
@@ -1164,6 +1979,8 @@ is					--------
 	end if;
 	if PRIOR_DEF = TREE_VOID then
 	  MAKE_DEF_VISIBLE (SOURCE_DEF, HEADER);
+	  VERIFIER_OPERATEUR (SOURCE_NAME, HEADER, TREE_VOID);					--| LOT 96 (LRM 6.7)
+	  VERIFIER_PARAMETRES_OUT (HEADER, SOURCE_DEF);						--| LOT 96 (LRM 7.4.4)
 	  CHECK_EQUALITY_OPERATOR (SOURCE_NAME, H);
 	else
 	  if FIRST_NAME.TY in CLASS_SUBPROG_NAME or FIRST_NAME.TY = DN_GENERIC_ID then
@@ -1183,7 +2000,11 @@ is					--------
 	if FIRST_NAME /= SOURCE_NAME then
 				        --D ( XD_BODY, FIRST_NAME, BODY_NODE);
 	  D (SM_SPEC, SOURCE_NAME, D (SM_SPEC, FIRST_NAME));
-	  CONFORM_PARAMETER_LISTS (D (AS_PARAM_S, D (SM_SPEC, FIRST_NAME)), D (AS_PARAM_S, HEADER));
+	  CONFORM_PARAMETER_LISTS (D (AS_PARAM_S, D (SM_SPEC, FIRST_NAME)), D (AS_PARAM_S, HEADER),	--| LOT 97 : LE CORPS D'UNE SOUS-UNITE SE
+			       VERIFIER_EXPRESSIONS => NODE /= CORPS_DE_SOUS_UNITE);		--| CONFORME A SA SOUCHE, NON A LA
+											--| DECLARATION (LRM 10.2 ; ca2011b) :
+											--| LA SOUCHE A ETE VERIFIEE
+
 	  REMOVE_DEF_FROM_ENVIRONMENT (SOURCE_DEF);
 	  SOURCE_DEF := PRIOR_DEF;
 	end if;
@@ -1195,10 +2016,15 @@ is					--------
 	if D (XD_HEADER, SOURCE_DEF).PT /= P then						--| LOT 95 : DEFINITION EN ERREUR (NOM DEJA
 	  if HEADER.TY = DN_FUNCTION_SPEC then						--| DECLARE, b33102a) : L'EN-TETE DU CORPS
 	    H.RETURN_TYPE := GET_BASE_TYPE (D (AS_NAME, HEADER));
+	    H.RETURN_SUBTYPE := SOUS_TYPE_DE_MARQUE (D (AS_NAME, HEADER));			--| LOT 99 (LRM 4.3.2)
 	  end if;
 	elsif D (XD_HEADER, SOURCE_DEF).TY = DN_FUNCTION_SPEC then
 	  H.RETURN_TYPE := GET_BASE_TYPE (D (AS_NAME, D (XD_HEADER, SOURCE_DEF)));
+	  H.RETURN_SUBTYPE := SOUS_TYPE_DE_MARQUE (D (AS_NAME, D (XD_HEADER, SOURCE_DEF)));	--| LOT 99 (LRM 4.3.2)
 	end if;
+	if H.RETURN_TYPE = TREE_VOID and then HEADER.PT = P and then HEADER.TY = DN_FUNCTION_SPEC then	--| LOT 101 : TYPE DU RESULTAT EN
+	  H.RETURN_TYPE := TREE_FALSE;								--| ERREUR (DEJA SIGNALE) : PAS
+	end if;										--| D'ERREUR EN CASCADE SUR RETURN
 	WALK_UNIT_DESC (SOURCE_NAME, BODY_NODE, H);
 	if FIRST_NAME.TY = DN_GENERIC_ID then
 	  MAKE_DEF_VISIBLE (SOURCE_DEF);
@@ -1275,6 +2101,9 @@ is					--------
 	    end if;
 	  end;
 	  WALK_UNIT_DESC (SOURCE_NAME, BODY_NODE, H);
+	  if D (SM_SPEC, SOURCE_NAME).PT = P and then A_ATTRIBUT (AS_DECL_S2, D (SM_SPEC, SOURCE_NAME)) then	--| LOT 100 : INCOMPLETS DE LA
+	    REQ_UTIL.VERIFIER_INCOMPLETS (D (AS_DECL_S2, D (SM_SPEC, SOURCE_NAME)), NODE);		--| PARTIE PRIVEE (LRM 3.8.1)
+	  end if;
 	  LEAVE_BODY (SOURCE_DEF, S);
 	  if FIRST_NAME.TY = DN_GENERIC_ID then
 	    D (SM_BODY, FIRST_NAME, NODE);						--| CORPS DU GENERIQUE, A COPIER PAR LES INSTANCIATIONS
@@ -1367,6 +2196,7 @@ is					--------
     H.IS_IN_SPEC	     := True;
     H.IS_IN_BODY	     := False;
     H.RETURN_TYPE	     := TREE_VOID;
+    H.RETURN_SUBTYPE	     := TREE_VOID;							--| LOT 99
     SU.USED_PACKAGE_LIST := (TREE_NIL, TREE_NIL);
   end ENTER_REGION;
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
@@ -1498,10 +2328,15 @@ is					--------
 	if not IS_SUBTYPE then
 	  EXP := RESOLVE_EXP (EXP, GET_THE_TYPE (TYPESET));
 	  D (AS_EXP, CHOICE, EXP);
+	  if not IS_EMPTY (TYPESET) and then not CHK_STAT.EST_STATIQUE (EXP) then			--| LOT 98 (LRM 3.7.3, 5.4)
+	    ERROR (D (LX_SRCPOS, CHOICE), "CHOICE MUST BE STATIC");
+	  end if;
 	else
 	  EXP    := RESOLVE_DISCRETE_RANGE (EXP, GET_THE_TYPE (TYPESET));
 	  CHOICE := MAKE_CHOICE_RANGE (LX_SRCPOS => D (LX_SRCPOS, CHOICE), AS_DISCRETE_RANGE => EXP);
-
+	  if not IS_EMPTY (TYPESET) and then not CHK_STAT.INTERVALLE_STATIQUE (EXP) then		--| LOT 98
+	    ERROR (D (LX_SRCPOS, CHOICE), "CHOICE MUST BE STATIC");
+	  end if;
 	end if;
         when DN_CHOICE_RANGE =>
 	EXP := D (AS_DISCRETE_RANGE, CHOICE);
@@ -1509,6 +2344,9 @@ is					--------
 	REQUIRE_TYPE (TYPE_SPEC, EXP, TYPESET);
 	EXP := RESOLVE_DISCRETE_RANGE (EXP, GET_THE_TYPE (TYPESET));
 	D (AS_DISCRETE_RANGE, CHOICE, EXP);
+	if not IS_EMPTY (TYPESET) and then not CHK_STAT.INTERVALLE_STATIQUE (EXP) then		--| LOT 98 (LRM 3.7.3, 5.4)
+	  ERROR (D (LX_SRCPOS, CHOICE), "CHOICE MUST BE STATIC");
+	end if;
 
         when DN_CHOICE_OTHERS =>
 	null;

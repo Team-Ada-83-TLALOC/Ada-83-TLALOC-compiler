@@ -38,8 +38,8 @@ package body AGGRESO is
 	      -- GETS SUBTYPE CORRESPONDING TO COMPONENT ID
     RESULT : TREE := D (SM_OBJ_TYPE, ID);
   begin
-    if RESULT.TY in DN_PRIVATE .. DN_L_PRIVATE then
-      RESULT := D (SM_TYPE_SPEC, RESULT);
+    if RESULT.TY in DN_PRIVATE .. DN_L_PRIVATE and then D (SM_TYPE_SPEC, RESULT) /= TREE_VOID then	--| LOT 100 : FORMEL PRIVE,
+      RESULT := D (SM_TYPE_SPEC, RESULT);							--| SANS TYPE COMPLET (genrec)
     elsif RESULT.TY = DN_INCOMPLETE and then D (XD_FULL_TYPE_SPEC, RESULT) /= TREE_VOID then
       RESULT := D (XD_FULL_TYPE_SPEC, RESULT);
     end if;
@@ -207,6 +207,7 @@ package body AGGRESO is
 
 				-- REPLACE CHOICE_EXP EXPRESSION WITH USED_NAME_ID
 	if AGGREGATE_ARRAY (NAMED_SUB).CHOICE.TY = DN_CHOICE_EXP then
+	  if VIS_UTIL.EST_MASQUE (D (AS_EXP, AGGREGATE_ARRAY (NAMED_SUB).CHOICE)) then null; end if;	--| LOT 101 (LRM 8.3(16))
 	  D (AS_EXP, AGGREGATE_ARRAY (NAMED_SUB).CHOICE, MAKE_USED_NAME_ID_FROM_OBJECT (D (AS_EXP, AGGREGATE_ARRAY (NAMED_SUB).CHOICE)));
 	  D (SM_DEFN, D (AS_EXP, AGGREGATE_ARRAY (NAMED_SUB).CHOICE), PARAM_CURSOR.ID);
 	end if;
@@ -456,6 +457,86 @@ package body AGGRESO is
   end VALUE_IS_IN_CHOICE_S;
 --|-------------------------------------------------------------------------------------------------
       --|
+      --|	LOT 97 : CHOIX STATIQUES D'UN AGREGAT TABLEAU NOMME (LRM 4.3.2) -- CHAQUE VALEUR D'INDICE EST
+      --|	REPRESENTEE UNE FOIS AU PLUS ; SANS OTHERS, LES CHOIX COUVRENT SANS TROU L'INTERVALLE DE LEUR
+      --|	PLUS PETITE A LEUR PLUS GRANDE VALEUR (b43201c).  RIEN N'EST JUGE SI UN CHOIX N'EST PAS STATIQUE.
+  procedure CONTROLER_CHOIX (EXP : TREE; AGGREGATE_ARRAY : AGGREGATE_ARRAY_TYPE; OTHERS_SEEN : Boolean) is
+    use UARITH;
+    type BORNES is record
+      BAS, HAUT	: TREE;
+    end record;
+    type TABLE_BORNES is array (Positive range <>) of BORNES;
+    TABLE	: TABLE_BORNES (1 .. AGGREGATE_ARRAY'LENGTH);
+    NB	: Natural := 0;
+    CHOICE	: TREE;
+    PLAGE	: TREE;
+    ECHANGE	: BORNES;
+
+    function VALEUR (E : TREE) return TREE is
+    begin
+      if E = TREE_VOID or else E.PT /= P or else E.TY not in CLASS_EXP or else not A_ATTRIBUT (SM_VALUE, E) then
+        return TREE_VOID;
+      end if;
+      return D (SM_VALUE, E);
+    end VALEUR;
+
+  begin
+    for I in AGGREGATE_ARRAY'RANGE loop
+      CHOICE := AGGREGATE_ARRAY (I).CHOICE;
+      if CHOICE /= TREE_VOID and then CHOICE.PT = P then
+        case CHOICE.TY is
+	when DN_CHOICE_EXP =>
+	  NB := NB + 1;
+	  TABLE (NB).BAS  := VALEUR (D (AS_EXP, CHOICE));
+	  TABLE (NB).HAUT := TABLE (NB).BAS;
+	when DN_CHOICE_RANGE =>
+	  PLAGE := D (AS_DISCRETE_RANGE, CHOICE);
+	  if PLAGE.PT /= P or else PLAGE.TY /= DN_RANGE then
+	    return;
+	  end if;
+	  NB := NB + 1;
+	  TABLE (NB).BAS  := VALEUR (D (AS_EXP1, PLAGE));
+	  TABLE (NB).HAUT := VALEUR (D (AS_EXP2, PLAGE));
+	  if TABLE (NB).BAS /= TREE_VOID and then TABLE (NB).HAUT /= TREE_VOID
+	    and then not ( TABLE (NB).BAS <= TABLE (NB).HAUT )
+	  then
+	    NB := NB - 1;									--| INTERVALLE NUL
+	    if AGGREGATE_ARRAY'LENGTH > 1 then							--| LOT 99 : SEUL CHOIX
+	      ERROR (D (LX_SRCPOS, CHOICE), "NULL RANGE CHOICE IN AN AGGREGATE WITH SEVERAL CHOICES");	--| (LRM 4.3.2)
+	    end if;
+	  end if;
+	when DN_CHOICE_OTHERS =>
+	  null;
+	when others =>
+	  return;
+        end case;
+        if NB > 0 and then ( TABLE (NB).BAS = TREE_VOID or else TABLE (NB).HAUT = TREE_VOID ) then
+	return;										--| CHOIX NON STATIQUE
+        end if;
+      end if;
+    end loop;
+    if NB = 0 then
+      return;
+    end if;
+    for I in 2 .. NB loop									--| TRI PAR BORNE BASSE
+      for J in reverse 2 .. I loop
+        exit when TABLE (J - 1).BAS <= TABLE (J).BAS;
+        ECHANGE := TABLE (J);
+        TABLE (J) := TABLE (J - 1);
+        TABLE (J - 1) := ECHANGE;
+      end loop;
+    end loop;
+    for I in 2 .. NB loop
+      if TABLE (I).BAS <= TABLE (I - 1).HAUT then
+        ERROR (D (LX_SRCPOS, EXP), "INDEX VALUE GIVEN MORE THAN ONCE IN AGGREGATE");
+        return;
+      elsif not OTHERS_SEEN and then not U_EQUAL (TABLE (I).BAS, TABLE (I - 1).HAUT + U_VAL (1)) then
+        ERROR (D (LX_SRCPOS, EXP), "INDEX VALUES MISSING IN AGGREGATE");
+        return;
+      end if;
+    end loop;
+  end CONTROLER_CHOIX;
+
   procedure RESOLVE_ARRAY_SUBAGGREGATE (EXP : TREE; COMP_TYPE : TREE; INDEX_LIST : SEQ_TYPE; SCALAR_LIST : in out SEQ_TYPE; NAMED_OTHERS_OK : Boolean := False) is
     GENERAL_ASSOC_S : TREE	 := D (AS_GENERAL_ASSOC_S, EXP);
     INDEX		: TREE	 := HEAD (INDEX_LIST);
@@ -577,6 +658,7 @@ package body AGGRESO is
 	  null;
         end case;
       end loop;
+      CONTROLER_CHOIX (EXP, AGGREGATE_ARRAY, OTHERS_SEEN);					--| LOT 97 (LRM 4.3.2)
       MAKE_NORMALIZED_LIST (AGGREGATE_ARRAY, NEW_ASSOC_LIST);
       GENERAL_ASSOC_S := COPY_NODE (GENERAL_ASSOC_S);
       LIST (GENERAL_ASSOC_S, NEW_ASSOC_LIST);
@@ -649,7 +731,7 @@ package body AGGRESO is
       CHOICE := AGGREGATE_ARRAY (II).CHOICE;
       if CHOICE.TY = DN_CHOICE_EXP then
 			  -- (IT'S A CHOICE_EXP)
-        AGGREGATE_ARRAY (II).EXP := GET_STATIC_VALUE (D (AS_EXP, CHOICE));
+        AGGREGATE_ARRAY (II).EXP := CHK_STAT.VALEUR_STATIQUE (D (AS_EXP, CHOICE));		--| LOT 98 (LRM 4.9)
       elsif CHOICE.TY = DN_CHOICE_RANGE then
 			  -- (IT'S A CHOICE_RANGE)
         AGGREGATE_ARRAY (II).EXP := TREE_VOID;
@@ -686,8 +768,8 @@ package body AGGRESO is
 	end if;
         end if;
 			  -- GET STATIC VALUE FOR FIRST ELEMENT OF RANGE
-        if RANGE_NODE.TY = DN_RANGE then
-	AGGREGATE_ARRAY (II).EXP := GET_STATIC_VALUE (D (AS_EXP1, RANGE_NODE));
+        if RANGE_NODE.TY = DN_RANGE and then CHK_STAT.EST_STATIQUE (D (AS_EXP2, RANGE_NODE)) then	--| LOT 98 (LRM 4.9)
+	AGGREGATE_ARRAY (II).EXP := CHK_STAT.VALEUR_STATIQUE (D (AS_EXP1, RANGE_NODE));
         else
 	AGGREGATE_ARRAY (II).EXP := TREE_VOID;
         end if;

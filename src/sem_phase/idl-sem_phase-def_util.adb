@@ -396,12 +396,13 @@ package body DEF_UTIL is
   end IS_SAME_PARAMETER_PROFILE;
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
       --|
-  procedure CONFORM_PARAMETER_LISTS (PARAM_S_1, PARAM_S_2 : TREE) is
+  procedure CONFORM_PARAMETER_LISTS (PARAM_S_1, PARAM_S_2 : TREE; VERIFIER_EXPRESSIONS : BOOLEAN := TRUE) is
     PARAM_LIST_1	     : SEQ_TYPE := LIST (PARAM_S_1);
     PARAM_LIST_2	     : SEQ_TYPE := LIST (PARAM_S_2);
     PARAM_1, PARAM_2     : TREE;
     ID_LIST_1, ID_LIST_2 : SEQ_TYPE := (TREE_NIL, TREE_NIL);
     ID_1, ID_2	     : TREE;
+    NON_CONFORMES	     : BOOLEAN  := False;					--| LOT 97 (LRM 6.3.1)
 
   begin
 	      -- IF PARAMETER LISTS ARE THE SAME
@@ -424,6 +425,9 @@ package body DEF_UTIL is
       end if;
       if IS_EMPTY (ID_LIST_1) then
         if IS_EMPTY (PARAM_LIST_1) then
+	if NON_CONFORMES then
+	  ERROR (D (LX_SRCPOS, PARAM_S_2), "PARAM LISTS NOT COMPATIBLE");
+	end if;
 	return;
         else
 	POP (PARAM_LIST_1, PARAM_1);
@@ -435,8 +439,13 @@ package body DEF_UTIL is
 	  exit;
 	end if;
 
-	if not IS_COMPATIBLE_EXPRESSION (D (AS_NAME, PARAM_1), D (AS_NAME, PARAM_2)) or else not IS_COMPATIBLE_EXPRESSION (D (AS_EXP, PARAM_1), D (AS_EXP, PARAM_2)) then
-	  exit;
+	if VERIFIER_EXPRESSIONS and then ( not IS_COMPATIBLE_EXPRESSION (D (AS_NAME, PARAM_1), D (AS_NAME, PARAM_2))
+	  or else not IS_COMPATIBLE_EXPRESSION (D (AS_EXP, PARAM_1), D (AS_EXP, PARAM_2)) )
+	then
+	  NON_CONFORMES := True;							--| LOT 97 : LES IDS RESTENT APPARIES
+	end if;
+	if VERIFIER_EXPRESSIONS and then PARAM_1.TY = DN_IN and then DB (LX_DEFAULT, PARAM_1) /= DB (LX_DEFAULT, PARAM_2) then
+	  NON_CONFORMES := True;							--| LOT 97 : MODE IN ECRIT D'UN COTE SEULEMENT (b63009a)
 	end if;
         end if;
       end if;
@@ -475,12 +484,169 @@ package body DEF_UTIL is
   end CONFORM_PARAMETER_LISTS;
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
       --|
+      --|	LOT 97 : CONFORMITE DE DEUX EXPRESSIONS, MARQUES DE TYPE OU INTERVALLES (LRM 6.3.1) : MEME
+      --|	SUITE D'ELEMENTS LEXICAUX, CHAQUE NOM DESIGNANT LA MEME DECLARATION.  SONT ADMIS : UN
+      --|	LITTERAL NUMERIQUE D'UNE AUTRE FORME ET DE MEME VALEUR ; UN NOM SIMPLE CONTRE UN NOM DEVELOPPE
+      --|	DONT IL EST LE SELECTEUR (IDENTIFICATEURS SEULEMENT, PAS UN SYMBOLE D'OPERATEUR NI UN
+      --|	CARACTERE) ; LA CASSE D'UN SYMBOLE D'OPERATEUR (DEJA EN MAJUSCULES).  LES DEUX ARBRES SONT
+      --|	RESOLUS.  UN GENRE DE NOEUD NON PREVU EST ADMIS.
   function IS_COMPATIBLE_EXPRESSION (EXP_1, EXP_2 : TREE) return BOOLEAN is
-	      -- ARGUMENTS ARE EXPRESSIONS OR RANGES OR VOID
-	      -- RETURN TRUE IF COMPATIBLE (WITHIN PARAM OR DSCRMT LIST)
+
+    function EST_NOM (E : TREE) return BOOLEAN is
+    begin
+      return E.TY in CLASS_DESIGNATOR or else E.TY = DN_SELECTED;
+    end EST_NOM;
+
+    function EST_IDENTIFICATEUR (E : TREE) return BOOLEAN is
+    begin
+      return E.TY = DN_USED_OBJECT_ID or else E.TY = DN_USED_NAME_ID;
+    end EST_IDENTIFICATEUR;
+
+    function MEME_SYMBOLE (S_1, S_2 : TREE) return BOOLEAN is				--| UNE SPECIFICATION LUE DANS LA BIBLIOTHEQUE
+    begin										--| PORTE DES TXTREP (b63009c)
+      if S_1 = S_2 then
+        return True;
+      elsif S_1.PT /= P or else S_2.PT /= P
+        or else ( S_1.TY /= DN_SYMBOL_REP and then S_1.TY /= DN_TXTREP )
+        or else ( S_2.TY /= DN_SYMBOL_REP and then S_2.TY /= DN_TXTREP )
+      then
+        return False;
+      end if;
+      return PRINT_NAME (S_1) = PRINT_NAME (S_2);
+    end MEME_SYMBOLE;
+
+    function MEME_DESIGNATEUR (E_1, E_2 : TREE) return BOOLEAN is			--| MEME SYMBOLE, MEME DECLARATION
+      DEFN_1, DEFN_2	: TREE;
+    begin
+      if not ( (EST_IDENTIFICATEUR (E_1) and then EST_IDENTIFICATEUR (E_2)) or else E_1.TY = E_2.TY ) then
+        return False;
+      end if;
+      if not MEME_SYMBOLE (D (LX_SYMREP, E_1), D (LX_SYMREP, E_2)) then
+        return False;
+      end if;
+      DEFN_1 := D (SM_DEFN, E_1);
+      DEFN_2 := D (SM_DEFN, E_2);
+      return DEFN_1 = TREE_VOID or else DEFN_2 = TREE_VOID or else DEFN_1 = DEFN_2;	--| NON RESOLU : ERREUR DEJA SIGNALEE
+    end MEME_DESIGNATEUR;
+
+    function NOMS_CONFORMES (N_1, N_2 : TREE) return BOOLEAN is
+    begin
+      if N_1.TY = DN_SELECTED and then N_2.TY = DN_SELECTED then
+        return MEME_DESIGNATEUR (D (AS_DESIGNATOR, N_1), D (AS_DESIGNATOR, N_2))
+	and then NOMS_CONFORMES (D (AS_NAME, N_1), D (AS_NAME, N_2));
+      elsif N_1.TY = DN_SELECTED then							--| NOM DEVELOPPE CONTRE NOM SIMPLE
+        return EST_IDENTIFICATEUR (N_2) and then EST_IDENTIFICATEUR (D (AS_DESIGNATOR, N_1))
+	and then MEME_DESIGNATEUR (D (AS_DESIGNATOR, N_1), N_2);
+      elsif N_2.TY = DN_SELECTED then
+        return EST_IDENTIFICATEUR (N_1) and then EST_IDENTIFICATEUR (D (AS_DESIGNATOR, N_2))
+	and then MEME_DESIGNATEUR (N_1, D (AS_DESIGNATOR, N_2));
+      else
+        return MEME_DESIGNATEUR (N_1, N_2);
+      end if;
+    end NOMS_CONFORMES;
+
+    function LISTES_CONFORMES (L_1, L_2 : TREE) return BOOLEAN is
+      SEQ_1, SEQ_2	: SEQ_TYPE;
+      E_1, E_2	: TREE;
+    begin
+      if L_1 = L_2 then
+        return True;
+      elsif L_1 = TREE_VOID or else L_2 = TREE_VOID or else L_1.PT /= P or else L_2.PT /= P then
+        return False;
+      end if;
+      SEQ_1 := LIST (L_1);
+      SEQ_2 := LIST (L_2);
+      loop
+        if IS_EMPTY (SEQ_1) or else IS_EMPTY (SEQ_2) then
+	return IS_EMPTY (SEQ_1) and then IS_EMPTY (SEQ_2);
+        end if;
+        POP (SEQ_1, E_1);
+        POP (SEQ_2, E_2);
+        if not IS_COMPATIBLE_EXPRESSION (E_1, E_2) then
+	return False;
+        end if;
+      end loop;
+    end LISTES_CONFORMES;
+
+    function VALEURS_EGALES (E_1, E_2 : TREE) return BOOLEAN is
+      V_1	: constant TREE := D (SM_VALUE, E_1);
+      V_2	: constant TREE := D (SM_VALUE, E_2);
+    begin
+      if V_1 = TREE_VOID or else V_2 = TREE_VOID then
+        return D (LX_NUMREP, E_1) = D (LX_NUMREP, E_2);
+      end if;
+      return UARITH.U_EQUAL (V_1, V_2);
+    end VALEURS_EGALES;
+
   begin
-	      -- $$$$$$$$ STUB $$$$$$$
-    return True;
+    if EXP_1 = EXP_2 then
+      return True;
+    elsif EXP_1 = TREE_VOID or else EXP_2 = TREE_VOID then
+      return False;
+    elsif EXP_1.PT /= P or else EXP_2.PT /= P then
+      return True;
+    elsif EST_NOM (EXP_1) and then EST_NOM (EXP_2) then
+      return NOMS_CONFORMES (EXP_1, EXP_2);
+    elsif EXP_1.TY /= EXP_2.TY then
+      return False;
+    end if;
+
+    case EXP_1.TY is
+      when DN_NUMERIC_LITERAL =>
+        return VALEURS_EGALES (EXP_1, EXP_2);
+      when DN_STRING_LITERAL =>
+        return MEME_SYMBOLE (D (LX_SYMREP, EXP_1), D (LX_SYMREP, EXP_2));
+      when DN_NULL_ACCESS | DN_CHOICE_OTHERS =>
+        return True;
+      when DN_PARENTHESIZED | DN_CHOICE_EXP =>
+        return IS_COMPATIBLE_EXPRESSION (D (AS_EXP, EXP_1), D (AS_EXP, EXP_2));
+      when DN_FUNCTION_CALL =>
+        return DB (LX_PREFIX, EXP_1) = DB (LX_PREFIX, EXP_2)
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_NAME, EXP_1), D (AS_NAME, EXP_2))
+	and then LISTES_CONFORMES (D (AS_GENERAL_ASSOC_S, EXP_1), D (AS_GENERAL_ASSOC_S, EXP_2));
+      when DN_INDEXED =>
+        return IS_COMPATIBLE_EXPRESSION (D (AS_NAME, EXP_1), D (AS_NAME, EXP_2))
+	and then LISTES_CONFORMES (D (AS_EXP_S, EXP_1), D (AS_EXP_S, EXP_2));
+      when DN_SLICE =>
+        return IS_COMPATIBLE_EXPRESSION (D (AS_NAME, EXP_1), D (AS_NAME, EXP_2))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_DISCRETE_RANGE, EXP_1), D (AS_DISCRETE_RANGE, EXP_2));
+      when DN_ALL =>
+        return IS_COMPATIBLE_EXPRESSION (D (AS_NAME, EXP_1), D (AS_NAME, EXP_2));
+      when DN_ATTRIBUTE | DN_RANGE_ATTRIBUTE =>
+        return IS_COMPATIBLE_EXPRESSION (D (AS_NAME, EXP_1), D (AS_NAME, EXP_2))
+	and then MEME_SYMBOLE (D (LX_SYMREP, D (AS_USED_NAME_ID, EXP_1)), D (LX_SYMREP, D (AS_USED_NAME_ID, EXP_2)))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP, EXP_1), D (AS_EXP, EXP_2));
+      when DN_CONVERSION | DN_QUALIFIED =>
+        return IS_COMPATIBLE_EXPRESSION (D (AS_NAME, EXP_1), D (AS_NAME, EXP_2))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP, EXP_1), D (AS_EXP, EXP_2));
+      when DN_SHORT_CIRCUIT =>
+        return D (AS_SHORT_CIRCUIT_OP, EXP_1).TY = D (AS_SHORT_CIRCUIT_OP, EXP_2).TY
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP1, EXP_1), D (AS_EXP1, EXP_2))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP2, EXP_1), D (AS_EXP2, EXP_2));
+      when DN_RANGE_MEMBERSHIP =>
+        return D (AS_MEMBERSHIP_OP, EXP_1).TY = D (AS_MEMBERSHIP_OP, EXP_2).TY
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP, EXP_1), D (AS_EXP, EXP_2))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_RANGE, EXP_1), D (AS_RANGE, EXP_2));
+      when DN_TYPE_MEMBERSHIP =>
+        return D (AS_MEMBERSHIP_OP, EXP_1).TY = D (AS_MEMBERSHIP_OP, EXP_2).TY
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP, EXP_1), D (AS_EXP, EXP_2))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_NAME, EXP_1), D (AS_NAME, EXP_2));
+      when DN_RANGE =>
+        return IS_COMPATIBLE_EXPRESSION (D (AS_EXP1, EXP_1), D (AS_EXP1, EXP_2))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP2, EXP_1), D (AS_EXP2, EXP_2));
+      when DN_AGGREGATE =>
+        return LISTES_CONFORMES (D (AS_GENERAL_ASSOC_S, EXP_1), D (AS_GENERAL_ASSOC_S, EXP_2));
+      when DN_ASSOC =>
+        return MEME_SYMBOLE (D (LX_SYMREP, D (AS_USED_NAME, EXP_1)), D (LX_SYMREP, D (AS_USED_NAME, EXP_2)))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP, EXP_1), D (AS_EXP, EXP_2));
+      when DN_NAMED =>
+        return LISTES_CONFORMES (D (AS_CHOICE_S, EXP_1), D (AS_CHOICE_S, EXP_2))
+	and then IS_COMPATIBLE_EXPRESSION (D (AS_EXP, EXP_1), D (AS_EXP, EXP_2));
+      when DN_CHOICE_RANGE =>
+        return IS_COMPATIBLE_EXPRESSION (D (AS_DISCRETE_RANGE, EXP_1), D (AS_DISCRETE_RANGE, EXP_2));
+      when others =>
+        return True;
+    end case;
   end IS_COMPATIBLE_EXPRESSION;
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
       --|

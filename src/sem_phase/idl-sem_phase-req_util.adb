@@ -12,6 +12,9 @@ is					--------
   use SET_UTIL;
   use DEF_UTIL;
 
+  FORMELS_MARQUES	: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);				--| LOT 99 : SPECS DE FORMELS MARQUES (LRM 12.3.2)
+  ACTUELS_EN_ATTENTE	: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);				--| TRIPLETS (SPEC DU FORMEL, ACTUEL, SON TYPE)
+
   PROFONDEUR_NONLIMITED	: NATURAL	:= 0;						--| LOT 95 : TYPES CIRCULAIRES (b33001a)
   PROFONDEUR_ATTENTE	: NATURAL	:= 0;						--| LOT 95 : EST_EN_ATTENTE
 
@@ -472,40 +475,86 @@ is					--------
       return GET_BASE_TYPE (D (SM_OBJ_TYPE, HEAD (SOURCE_NAME_LIST)));
     end GET_VARIABLE_TYPE_SPEC;
 
-    function IS_NONLIMITED_COMP_LIST (COMP_LIST : TREE) return Boolean is
-      ITEM_LIST    : SEQ_TYPE := LIST (COMP_LIST);
-      ITEM         : TREE;
-      DECL_LIST    : SEQ_TYPE;
-      DECL         : TREE;
+      --|	LOT 96 : UN COMPOSANT D'UN TYPE PRIVE LIMITE DONT LE TYPE COMPLET EST VISIBLE ICI LAISSE LE
+      --|	COMPOSITE LIMITE, SAUF ICI DANS LA PORTEE DU COMPOSITE, DECLARE DANS LE PAQUETAGE DU PRIVE
+      --|	(LRM 7.4.2 : LES OPERATIONS DU COMPOSITE SONT DECLAREES DANS SA PORTEE APRES LE TYPE COMPLET).
+      --|	UN COMPOSITE DECLARE HORS DU PAQUETAGE (b45207i) OU DANS UN PAQUETAGE INTERNE, VU DE
+      --|	L'EXTERIEUR DE CELUI-CI (c74409b, b74409a), RESTE LIMITE.
+    function COMPOSANT_LIMITE_ICI (COMPOSANT : TREE) return Boolean is
+      BASE_COMP	: TREE;
+      PRIVE_ID	: TREE;
+      COMPOSITE_ID	: TREE;
+      REGION	: TREE;
+      REGION_DEF	: TREE;
+      PROF	: NATURAL	:= 0;
+    begin
+      if COMPOSANT = TREE_VOID or else COMPOSANT.PT /= P or else not A_ATTRIBUT (XD_SOURCE_NAME, TYPE_SPEC) then
+        return False;
+      end if;
+      BASE_COMP := GET_BASE_TYPE (COMPOSANT);
+      if BASE_COMP = TREE_VOID or else BASE_COMP.PT /= P or else not A_ATTRIBUT (XD_SOURCE_NAME, BASE_COMP) then
+        return False;
+      end if;
+      PRIVE_ID := D (XD_SOURCE_NAME, BASE_COMP);
+      if PRIVE_ID.PT /= P or else PRIVE_ID.TY /= DN_L_PRIVATE_TYPE_ID or else GET_BASE_STRUCT (COMPOSANT).TY = DN_L_PRIVATE then
+        return False;									--| PAS UN PRIVE LIMITE, OU DEJA LIMITE ICI
+      end if;
+      COMPOSITE_ID := D (XD_SOURCE_NAME, TYPE_SPEC);
+      if COMPOSITE_ID.PT /= P or else COMPOSITE_ID.TY not in CLASS_TYPE_NAME or else not A_ATTRIBUT (XD_REGION, COMPOSITE_ID) then
+        return False;
+      end if;
+      REGION := D (XD_REGION, COMPOSITE_ID);
+      if REGION.PT /= P or else REGION.TY not in CLASS_DEF_NAME then
+        return False;
+      end if;
+      REGION_DEF := GET_DEF_FOR_ID (REGION);
+      if REGION_DEF = TREE_VOID or else REGION_DEF.PT /= P or else DI (XD_LEX_LEVEL, REGION_DEF) <= 0 then
+        return True;									--| HORS DE LA PORTEE DU COMPOSITE
+      end if;
+      while REGION.PT = P and then REGION.TY in CLASS_DEF_NAME and then PROF < 100 loop	--| LE COMPOSITE EST-IL DECLARE DANS LE
+        if REGION = D (XD_REGION, PRIVE_ID) then						--| PAQUETAGE DU PRIVE ?
+	return False;
+        end if;
+        exit when not A_ATTRIBUT (XD_REGION, REGION);
+        REGION := D (XD_REGION, REGION);
+        PROF   := PROF + 1;
+      end loop;
+      return True;
+    end COMPOSANT_LIMITE_ICI;
+
+    function IS_NONLIMITED_COMP_LIST (COMP_LIST : TREE) return Boolean is		--| LOT 96 : DN_COMP_LIST (AS_DECL_S,
+      DECL_LIST    : SEQ_TYPE;								--| AS_VARIANT_PART), COMME
+      DECL         : TREE;									--| COMP_LIST_EN_ATTENTE
       VARIANT_PART : TREE;
       VARIANT_LIST : SEQ_TYPE;
       VARIANT      : TREE;
     begin
-      while not IS_EMPTY (ITEM_LIST) loop
-        POP (ITEM_LIST, ITEM);
-        DECL_LIST := LIST (D (AS_DECL_S, ITEM));
+      if COMP_LIST = TREE_VOID or else COMP_LIST.PT /= P or else COMP_LIST.TY /= DN_COMP_LIST then
+        return True;
+      end if;
+      if D (AS_DECL_S, COMP_LIST) /= TREE_VOID then
+        DECL_LIST := LIST (D (AS_DECL_S, COMP_LIST));
         while not IS_EMPTY (DECL_LIST) loop
 	POP (DECL_LIST, DECL);
 	if DECL.TY = DN_VARIABLE_DECL then
-	  if not IS_NONLIMITED_TYPE (GET_VARIABLE_TYPE_SPEC (DECL)) then
+	  if not IS_NONLIMITED_TYPE (GET_VARIABLE_TYPE_SPEC (DECL)) or else COMPOSANT_LIMITE_ICI (GET_VARIABLE_TYPE_SPEC (DECL)) then
 	    return False;
 	  end if;
 	end if;
         end loop;
-        VARIANT_PART := D (AS_VARIANT_PART, ITEM);
-        if VARIANT_PART.TY = DN_VARIANT_PART then
-	VARIANT_LIST := LIST (D (AS_VARIANT_S, VARIANT_PART));
-	while not IS_EMPTY (VARIANT_LIST) loop
-	  POP (VARIANT_LIST, VARIANT);
-	  if VARIANT.TY = DN_VARIANT then
-	    if not IS_NONLIMITED_COMP_LIST (D (AS_COMP_LIST, VARIANT)) then
-	      return False;
-
-	    end if;
+      end if;
+      VARIANT_PART := D (AS_VARIANT_PART, COMP_LIST);
+      if VARIANT_PART.TY = DN_VARIANT_PART then
+        VARIANT_LIST := LIST (D (AS_VARIANT_S, VARIANT_PART));
+        while not IS_EMPTY (VARIANT_LIST) loop
+	POP (VARIANT_LIST, VARIANT);
+	if VARIANT.TY = DN_VARIANT then
+	  if not IS_NONLIMITED_COMP_LIST (D (AS_COMP_LIST, VARIANT)) then
+	    return False;
 	  end if;
-	end loop;
-        end if;
-      end loop;
+	end if;
+        end loop;
+      end if;
       return True;
     end IS_NONLIMITED_COMP_LIST;
 
@@ -518,17 +567,14 @@ is					--------
     case CLASS_TYPE_SPEC'(TYPE_SPEC.TY) is
       when DN_TASK_SPEC | DN_L_PRIVATE | DN_INCOMPLETE =>
         return False;
-      when DN_RECORD =>
-        if not DB (SM_IS_LIMITED, TYPE_SPEC) then
-	return True;
-        else
-	return IS_NONLIMITED_COMP_LIST (D (SM_COMP_LIST, TYPE_SPEC));
-        end if;
+      when DN_RECORD =>								--| LOT 96 : SM_IS_LIMITED N'EST JAMAIS
+        return IS_NONLIMITED_COMP_LIST (D (SM_COMP_LIST, TYPE_SPEC));			--| POSE : UN ARTICLE EST LIMITE PAR SES
+										--| COMPOSANTS, DANS LA VUE COURANTE (7.4.4)
       when DN_ARRAY =>
         if DB (SM_IS_LIMITED, TYPE_SPEC) then
 	return False;
         else
-	return IS_NONLIMITED_TYPE (D (SM_COMP_TYPE, TYPE_SPEC));
+	return IS_NONLIMITED_TYPE (D (SM_COMP_TYPE, TYPE_SPEC)) and then not COMPOSANT_LIMITE_ICI (D (SM_COMP_TYPE, TYPE_SPEC));
         end if;
       when others =>
         return True;
@@ -540,6 +586,769 @@ is					--------
   begin
     return not IS_NONLIMITED_TYPE (ITEM);
   end IS_LIMITED_TYPE;
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --|	LOT 96 : LE NOM RESOLU NOM DESIGNE-T-IL UNE VARIABLE ?  CIBLE D'UNE AFFECTATION (LRM 5.2), ACTUEL
+      --|	D'UN PARAMETRE OUT OU IN OUT (6.4.1, OU LA CONVERSION D'UNE VARIABLE EST ADMISE :
+      --|	CONVERSION_PERMISE), ACTUEL D'UN OBJET GENERIQUE IN OUT (12.3.1).  NE REND FAUX QUE POUR LES
+      --|	FORMES QUI NE SONT SUREMENT PAS DES VARIABLES : CONSTANTE, PARAMETRE OU OBJET GENERIQUE IN,
+      --|	PARAMETRE DE BOUCLE, DISCRIMINANT, NOMBRE NOMME, LITTERAL, AGREGAT, ATTRIBUT, APPEL DE
+      --|	FONCTION, EXPRESSION PARENTHESEE OU QUALIFIEE, ET LEURS COMPOSANTS.  TOUTE DEREFERENCE,
+      --|	EXPLICITE OU IMPLICITE, EST UNE VARIABLE.  TOUT CE QUI N'EST PAS RECONNU EST ADMIS.  UN
+      --|	PARAMETRE OUT N'EST PAS ADMIS COMME ACTUEL D'UN OBJET GENERIQUE IN OUT (SORTIE_PERMISE, 12.3.1).
+      --|	LOT 97 : CONSTANTE_PERMISE -- LE NOM DESIGNE-T-IL UN OBJET (VARIABLE OU CONSTANTE) ?  RENOMMAGE
+      --|	D'OBJET (LRM 8.5 ; b85001f, b85001g).  UN NOM DE TYPE, DE PAQUETAGE, D'ETIQUETTE, D'EXCEPTION,
+      --|	D'ENTREE N'EST JAMAIS UN OBJET.
+  function EST_VARIABLE (NOM : TREE; CONVERSION_PERMISE : BOOLEAN := FALSE; SORTIE_PERMISE : BOOLEAN := TRUE;
+		     CONSTANTE_PERMISE : BOOLEAN := FALSE) return BOOLEAN is
+
+    function EST_ACCES (PREFIXE : TREE) return BOOLEAN is				--| DEREFERENCE IMPLICITE ?
+      TYPE_PREFIXE	: TREE;
+    begin
+      if PREFIXE.PT /= P or else PREFIXE.TY not in CLASS_EXP or else not A_ATTRIBUT (SM_EXP_TYPE, PREFIXE) then
+        return TRUE;
+      end if;
+      TYPE_PREFIXE := D (SM_EXP_TYPE, PREFIXE);
+      if TYPE_PREFIXE = TREE_VOID or else TYPE_PREFIXE.PT /= P then
+        return TRUE;
+      end if;
+      TYPE_PREFIXE := GET_BASE_TYPE (TYPE_PREFIXE);
+      return TYPE_PREFIXE.TY = DN_ACCESS or else TYPE_PREFIXE.TY = DN_PRIVATE
+        or else TYPE_PREFIXE.TY = DN_L_PRIVATE or else TYPE_PREFIXE.TY = DN_INCOMPLETE
+        or else TYPE_PREFIXE.TY = DN_VOID;
+    end EST_ACCES;
+
+    function EST_VARIABLE_DEFN (DEFN : TREE) return BOOLEAN is
+    begin
+      if DEFN.PT /= P then
+        return TRUE;
+      end if;
+      case DEFN.TY is
+        when DN_VARIABLE_ID =>
+	if DB (SM_RENAMES_OBJ, DEFN) and then D (SM_INIT_EXP, DEFN) /= TREE_VOID then
+	  return EST_VARIABLE (D (SM_INIT_EXP, DEFN), SORTIE_PERMISE => SORTIE_PERMISE, CONSTANTE_PERMISE => CONSTANTE_PERMISE);
+	end if;
+	return TRUE;
+        when DN_OUT_ID =>
+	return SORTIE_PERMISE;
+        when DN_CONSTANT_ID | DN_IN_ID | DN_ITERATION_ID | DN_DISCRIMINANT_ID =>
+	return CONSTANTE_PERMISE;
+        when DN_NUMBER_ID | DN_ENUMERATION_ID | DN_CHARACTER_ID | CLASS_SUBPROG_NAME | DN_BLTN_OPERATOR_ID
+	| CLASS_TYPE_NAME | DN_PACKAGE_ID | DN_GENERIC_ID | DN_TASK_BODY_ID | CLASS_LABEL_NAME
+	| DN_ENTRY_ID | DN_EXCEPTION_ID =>
+	return FALSE;
+        when others =>
+	return TRUE;
+      end case;
+    end EST_VARIABLE_DEFN;
+
+  begin
+    if NOM.PT /= P then
+      return TRUE;
+    end if;
+    case NOM.TY is
+      when DN_USED_OBJECT_ID | DN_USED_NAME_ID | DN_USED_OP =>
+        return EST_VARIABLE_DEFN (D (SM_DEFN, NOM));
+      when DN_SELECTED =>
+        declare
+	DESIGNATEUR	: constant TREE := D (AS_DESIGNATOR, NOM);
+	DEFN	: TREE	      := TREE_VOID;
+        begin
+	if DESIGNATEUR.PT = P and then DESIGNATEUR.TY in CLASS_DESIGNATOR then
+	  DEFN := D (SM_DEFN, DESIGNATEUR);
+	end if;
+	if DEFN.PT = P and then DEFN.TY = DN_DISCRIMINANT_ID and then not CONSTANTE_PERMISE then
+	  return FALSE;
+	elsif DEFN.PT = P and then ( DEFN.TY = DN_COMPONENT_ID or else DEFN.TY = DN_DISCRIMINANT_ID ) then
+	  return EST_ACCES (D (AS_NAME, NOM))
+	    or else EST_VARIABLE (D (AS_NAME, NOM), SORTIE_PERMISE => SORTIE_PERMISE, CONSTANTE_PERMISE => CONSTANTE_PERMISE);
+	else
+	  return EST_VARIABLE_DEFN (DEFN);						--| NOM DEVELOPPE
+	end if;
+        end;
+      when DN_INDEXED | DN_SLICE =>
+        return EST_ACCES (D (AS_NAME, NOM))
+	or else EST_VARIABLE (D (AS_NAME, NOM), SORTIE_PERMISE => SORTIE_PERMISE, CONSTANTE_PERMISE => CONSTANTE_PERMISE);
+      when DN_ALL =>
+        return TRUE;
+      when DN_CONVERSION =>
+        return CONVERSION_PERMISE and then EST_VARIABLE (D (AS_EXP, NOM), CONVERSION_PERMISE, SORTIE_PERMISE);
+      when DN_USED_CHAR | DN_ATTRIBUTE | DN_FUNCTION_CALL | DN_SHORT_CIRCUIT | DN_NUMERIC_LITERAL
+        | DN_NULL_ACCESS | CLASS_MEMBERSHIP | DN_QUALIFIED | DN_PARENTHESIZED | DN_AGGREGATE
+        | DN_STRING_LITERAL | DN_QUALIFIED_ALLOCATOR | DN_SUBTYPE_ALLOCATOR =>
+        return FALSE;
+      when others =>
+        return TRUE;
+    end case;
+  end EST_VARIABLE;
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --|	LOT 97 : LE NOM RESOLU NOM DESIGNE-T-IL UN SOUS-COMPOSANT QUI DEPEND D'UN DISCRIMINANT D'UNE
+      --|	VARIABLE NON CONTRAINTE ?  (LRM 8.5 : RENOMMAGE D'OBJET ; 12.3.1 : ACTUEL D'UN OBJET GENERIQUE IN
+      --|	OUT ; b85002a, bc3103a).  UN COMPOSANT EN DEPEND S'IL EST DANS UNE PARTIE VARIANTE OU SI SA
+      --|	CONTRAINTE NOMME UN DISCRIMINANT.  LA VARIABLE EST NON CONTRAINTE SI SON SOUS-TYPE NOMINAL EST
+      --|	UN ARTICLE NON CONTRAINT DONT LES DISCRIMINANTS ONT DES VALEURS PAR DEFAUT.  UN OBJET DESIGNE PAR
+      --|	UN ACCES EST TOUJOURS CONTRAINT.
+      --|	LOT 98 : LECTURE D'UN PARAMETRE OUT (LRM 6.2).  LA VALEUR D'UN FORMEL OUT, OU D'UN DE SES
+      --|	SOUS-COMPOSANTS, NE PEUT ETRE LUE ; SONT PERMIS SES DISCRIMINANTS, ET LES ATTRIBUTS QUI NE LISENT
+      --|	PAS LA VALEUR (FIRST, LAST, LENGTH, RANGE, SIZE, ADDRESS, CONSTRAINED...) SI LE PREFIXE N'EST PAS
+      --|	D'UN TYPE ACCES.  ECRITURE : E EST LA CIBLE D'UNE AFFECTATION OU L'ACTUEL D'UN FORMEL OUT ; LES
+      --|	INDICES ET LES PREFIXES D'ACCES RESTENT LUS.  UN APPEL DE FONCTION N'EST PAS PARCOURU : SES
+      --|	ACTUELS SONT VUS PAR RESOLVE_SUBP_PARAMETERS.  SITE : POSITION DE L'EMPLOI D'UN RENOMMAGE.
+  procedure VERIFIER_LECTURES (E : TREE; ECRITURE : BOOLEAN := FALSE; SITE : TREE := TREE_VOID) is
+    POSITION	: TREE := SITE;
+    DEFN	: TREE;
+
+    function TYPE_ACCES (PREFIXE : TREE) return BOOLEAN is
+      T	: TREE;
+    begin
+      if PREFIXE.PT /= P or else PREFIXE.TY not in CLASS_EXP or else not A_ATTRIBUT (SM_EXP_TYPE, PREFIXE) then
+        return FALSE;
+      end if;
+      T := D (SM_EXP_TYPE, PREFIXE);
+      if T = TREE_VOID or else T.PT /= P then
+        return FALSE;
+      end if;
+      T := GET_BASE_TYPE (T);
+      return T.PT = P and then T.TY = DN_ACCESS;
+    end TYPE_ACCES;
+
+    procedure LIRE_LISTE (L : TREE) is
+      SEQ	: SEQ_TYPE;
+      X	: TREE;
+    begin
+      if L = TREE_VOID or else L.PT /= P then
+        return;
+      end if;
+      SEQ := LIST (L);
+      while not IS_EMPTY (SEQ) loop
+        POP (SEQ, X);
+        VERIFIER_LECTURES (X, FALSE, POSITION);
+      end loop;
+    end LIRE_LISTE;
+
+    procedure PREFIXE (N : TREE; MODE : BOOLEAN) is
+    begin
+      if TYPE_ACCES (N) then
+        VERIFIER_LECTURES (N, FALSE, POSITION);
+      else
+        VERIFIER_LECTURES (N, MODE, POSITION);
+      end if;
+    end PREFIXE;
+
+  begin
+    if E = TREE_VOID or else E.PT /= P then
+      return;
+    end if;
+    if POSITION = TREE_VOID and then A_ATTRIBUT (LX_SRCPOS, E) then
+      POSITION := D (LX_SRCPOS, E);
+    end if;
+    case E.TY is
+      when DN_USED_OBJECT_ID | DN_USED_NAME_ID =>
+        DEFN := D (SM_DEFN, E);
+        if DEFN.PT /= P then
+	return;
+        elsif DEFN.TY = DN_OUT_ID then
+	if not ECRITURE and then POSITION /= TREE_VOID then
+	  ERROR (POSITION, "VALUE OF AN OUT PARAMETER CANNOT BE READ");
+	end if;
+        elsif DEFN.TY = DN_VARIABLE_ID and then DB (SM_RENAMES_OBJ, DEFN) then
+	VERIFIER_LECTURES (D (SM_INIT_EXP, DEFN), ECRITURE, POSITION);			--| ERREUR SIGNALEE A L'EMPLOI
+        end if;
+      when DN_SELECTED =>
+        DEFN := D (AS_DESIGNATOR, E);
+        if DEFN.PT = P and then DEFN.TY in CLASS_DESIGNATOR then
+	DEFN := D (SM_DEFN, DEFN);
+        end if;
+        if DEFN.PT = P and then DEFN.TY = DN_DISCRIMINANT_ID then
+	PREFIXE (D (AS_NAME, E), TRUE);
+        elsif DEFN.PT = P and then DEFN.TY = DN_COMPONENT_ID then
+	PREFIXE (D (AS_NAME, E), ECRITURE);
+        else
+	VERIFIER_LECTURES (D (AS_DESIGNATOR, E), ECRITURE, POSITION);			--| NOM DEVELOPPE
+        end if;
+      when DN_INDEXED =>
+        LIRE_LISTE (D (AS_EXP_S, E));
+        PREFIXE (D (AS_NAME, E), ECRITURE);
+      when DN_SLICE =>
+        VERIFIER_LECTURES (D (AS_DISCRETE_RANGE, E), FALSE, POSITION);
+        PREFIXE (D (AS_NAME, E), ECRITURE);
+      when DN_ALL =>
+        VERIFIER_LECTURES (D (AS_NAME, E), FALSE, POSITION);
+      when DN_ATTRIBUTE | DN_RANGE_ATTRIBUTE =>
+        VERIFIER_LECTURES (D (AS_EXP, E), FALSE, POSITION);
+        declare
+	ATTR	: TREE	:= D (AS_USED_NAME_ID, E);
+	NOM	: TREE	:= TREE_VOID;
+        begin
+	if ATTR.PT = P and then A_ATTRIBUT (LX_SYMREP, ATTR) then
+	  NOM := D (LX_SYMREP, ATTR);
+	end if;
+	if NOM /= TREE_VOID and then NOM.PT = P and then not TYPE_ACCES (D (AS_NAME, E))
+	  and then ( PRINT_NAME (NOM) = "FIRST" or else PRINT_NAME (NOM) = "LAST"
+		   or else PRINT_NAME (NOM) = "LENGTH" or else PRINT_NAME (NOM) = "RANGE"
+		   or else PRINT_NAME (NOM) = "SIZE" or else PRINT_NAME (NOM) = "ADDRESS"
+		   or else PRINT_NAME (NOM) = "CONSTRAINED" or else PRINT_NAME (NOM) = "POSITION"
+		   or else PRINT_NAME (NOM) = "FIRST_BIT" or else PRINT_NAME (NOM) = "LAST_BIT" )
+	then
+	  VERIFIER_LECTURES (D (AS_NAME, E), TRUE, POSITION);
+	else
+	  VERIFIER_LECTURES (D (AS_NAME, E), FALSE, POSITION);
+	end if;
+        end;
+      when DN_CONVERSION =>
+        VERIFIER_LECTURES (D (AS_EXP, E), ECRITURE, POSITION);
+      when DN_QUALIFIED | DN_PARENTHESIZED =>
+        VERIFIER_LECTURES (D (AS_EXP, E), FALSE, POSITION);
+      when DN_SHORT_CIRCUIT | DN_RANGE =>
+        VERIFIER_LECTURES (D (AS_EXP1, E), FALSE, POSITION);
+        VERIFIER_LECTURES (D (AS_EXP2, E), FALSE, POSITION);
+      when DN_RANGE_MEMBERSHIP =>
+        VERIFIER_LECTURES (D (AS_EXP, E), FALSE, POSITION);
+        VERIFIER_LECTURES (D (AS_RANGE, E), FALSE, POSITION);
+      when DN_TYPE_MEMBERSHIP =>
+        VERIFIER_LECTURES (D (AS_EXP, E), FALSE, POSITION);
+      when DN_AGGREGATE =>
+        LIRE_LISTE (D (AS_GENERAL_ASSOC_S, E));
+      when DN_NAMED | DN_ASSOC =>
+        VERIFIER_LECTURES (D (AS_EXP, E), FALSE, POSITION);
+      when DN_QUALIFIED_ALLOCATOR =>
+        VERIFIER_LECTURES (D (AS_QUALIFIED, E), FALSE, POSITION);
+      when others =>
+        null;
+    end case;
+  end VERIFIER_LECTURES;
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --|	LOT 97 : TYPE INCOMPLET AVANT SA DECLARATION COMPLETE (LRM 3.8.1) : SON NOM NE SERT QU'A UNE
+      --|	DEFINITION DE TYPE ACCES, SANS CONTRAINTE (b38105a).
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --|	LOT 99 : USAGE D'UN TYPE PRIVE FORMEL SANS DISCRIMINANTS (LRM 12.3.2, AI-00037).  UN ACTUEL NON
+      --|	CONTRAINT (TABLEAU NON CONTRAINT, DISCRIMINANTS SANS VALEUR PAR DEFAUT) EST ILLEGAL SI LE FORMEL,
+      --|	OU UN TYPE QUI EN DERIVE (SOUS-TYPES ET DERIVATIONS SUIVIS), SERT DANS L'UNITE GENERIQUE A UNE
+      --|	DECLARATION DE VARIABLE, A UN COMPOSANT D'ARTICLE OU DE TABLEAU, A UN ALLOCATEUR SANS VALEUR
+      --|	INITIALE, OU DE PARENT A LA DECLARATION COMPLETE D'UN TYPE PRIVE.  LE CORPS PEUT VENIR APRES
+      --|	L'INSTANCIATION : UNE INSTANCIATION A ACTUEL NON CONTRAINT D'UN FORMEL NON ENCORE MARQUE ATTEND, ET
+      --|	L'ERREUR EST SIGNALEE A SA POSITION QUAND LE FORMEL EST MARQUE.  UN FORMEL ENGLOBANT PASSE EN ACTUEL
+      --|	A UN FORMEL MARQUE EST MARQUE A SON TOUR ; LA COPIE D'INSTANCE D'UN FORMEL MARQUE L'EST AUSSI
+      --|	(GENERIQUE DECLARE DANS UNE INSTANCE).  TABLES DE LA COMPILATION EN COURS SEULEMENT (UN CORPS
+      --|	COMPILE A PART N'EST PAS VU).
+
+  function EST_MARQUE (FS : TREE) return BOOLEAN is
+    SEQ	: SEQ_TYPE	:= FORMELS_MARQUES;
+    X	: TREE;
+  begin
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      if X = FS then
+        return TRUE;
+      end if;
+    end loop;
+    return FALSE;
+  end EST_MARQUE;
+
+  procedure SIGNALER_ACTUEL (SITE : TREE) is
+  begin
+    ERROR (SITE, "UNCONSTRAINED ACTUAL FOR A FORMAL TYPE USED FOR A VARIABLE, COMPONENT OR ALLOCATOR");
+  end SIGNALER_ACTUEL;
+
+  function NON_CONTRAINT (ACT : TREE) return BOOLEAN is					--| TABLEAU NON CONTRAINT, OU
+    DSC	: TREE;									--| DISCRIMINANTS SANS DEFAUT
+  begin
+    if ACT = TREE_VOID or else ACT.PT /= P then
+      return FALSE;
+    elsif ACT.TY = DN_ARRAY then
+      return TRUE;
+    elsif ( ACT.TY = DN_RECORD or else ACT.TY in CLASS_PRIVATE_SPEC )
+      and then A_ATTRIBUT (SM_DISCRIMINANT_S, ACT) and then D (SM_DISCRIMINANT_S, ACT) /= TREE_VOID
+      and then not IS_EMPTY (LIST (D (SM_DISCRIMINANT_S, ACT)))
+    then
+      DSC := HEAD (LIST (D (SM_DISCRIMINANT_S, ACT)));
+      return DSC.TY = DN_DSCRMT_DECL and then D (AS_EXP, DSC) = TREE_VOID;
+    end if;
+    return FALSE;
+  end NON_CONTRAINT;
+
+      --|	LOT 101 : SOUS-TYPE NON CONTRAINT (TABLEAU NON CONTRAINT, DISCRIMINANTS SANS VALEUR PAR DEFAUT)
+      --|	INTERDIT POUR UNE VARIABLE, UN COMPOSANT D'ARTICLE OU DE TABLEAU, UN ALLOCATEUR SANS VALEUR
+      --|	INITIALE (LRM 3.2.1, 3.6.1, 3.7.2, 4.8) ; LES FORMELS PRIVES A DISCRIMINANTS COMPRIS (bc1207a).
+  procedure EXIGER_CONTRAINT (T, SITE : TREE) is
+  begin
+    if NON_CONTRAINT (T) then
+      ERROR (SITE, "UNCONSTRAINED SUBTYPE NOT ALLOWED HERE (VARIABLE, COMPONENT OR ALLOCATOR)");
+    end if;
+  end EXIGER_CONTRAINT;
+
+  procedure APPLIQUER (ACTUEL, ACT : TREE) is						--| FORMEL MARQUE : L'ACTUEL NON
+  begin										--| CONTRAINT EST ILLEGAL, ET LE TYPE
+    if NON_CONTRAINT (ACT) then							--| ACTUEL, S'IL VIENT D'UN FORMEL
+      SIGNALER_ACTUEL (ACTUEL);							--| ENGLOBANT, EST MARQUE A SON TOUR
+    end if;
+    MARQUER_USAGE_FORMEL (ACT);
+  end APPLIQUER;
+
+  procedure MARQUER_USAGE_FORMEL (T : TREE) is
+    X	: TREE	:= T;
+    SEQ	: SEQ_TYPE;
+    RESTE	: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);
+    PRIS	: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);
+    FS, ACTUEL, ACT	: TREE;
+  begin
+    for TOUR in 1 .. 50 loop								--| CHAINE DE DERIVATIONS
+      if X = TREE_VOID or else X.PT /= P or else X.TY not in CLASS_TYPE_SPEC then
+        return;
+      end if;
+      X := GET_BASE_TYPE (X);
+      if X = TREE_VOID or else X.PT /= P then
+        return;
+      end if;
+      if A_ATTRIBUT (SM_DERIVED, X) and then D (SM_DERIVED, X) /= TREE_VOID then
+        X := D (SM_DERIVED, X);
+      elsif X.TY = DN_PRIVATE or else X.TY = DN_L_PRIVATE then
+        exit;
+      else
+        return;
+      end if;
+    end loop;
+    if X.PT /= P or else ( X.TY /= DN_PRIVATE and then X.TY /= DN_L_PRIVATE )
+      or else D (SM_TYPE_SPEC, X) /= TREE_VOID
+      or else ( D (SM_DISCRIMINANT_S, X) /= TREE_VOID and then not IS_EMPTY (LIST (D (SM_DISCRIMINANT_S, X))) )
+      or else EST_MARQUE (X)
+    then
+      return;
+    end if;
+    FORMELS_MARQUES := APPEND (FORMELS_MARQUES, X);
+    SEQ := ACTUELS_EN_ATTENTE;								--| INSTANCIATIONS ANTERIEURES
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, FS);
+      POP (SEQ, ACTUEL);
+      POP (SEQ, ACT);
+      if FS = X then
+        PRIS := APPEND (PRIS, ACTUEL);
+        PRIS := APPEND (PRIS, ACT);
+      else
+        RESTE := APPEND (RESTE, FS);
+        RESTE := APPEND (RESTE, ACTUEL);
+        RESTE := APPEND (RESTE, ACT);
+      end if;
+    end loop;
+    ACTUELS_EN_ATTENTE := RESTE;
+    while not IS_EMPTY (PRIS) loop
+      POP (PRIS, ACTUEL);
+      POP (PRIS, ACT);
+      APPLIQUER (ACTUEL, ACT);
+    end loop;
+  end MARQUER_USAGE_FORMEL;
+
+  procedure RECOPIER_MARQUE (ORIGINAL, COPIE : TREE) is					--| COPIE D'INSTANCE D'UN FORMEL
+  begin										--| MARQUE (GENERIQUE DECLARE DANS
+    if ORIGINAL.PT = P and then ( ORIGINAL.TY = DN_PRIVATE or else ORIGINAL.TY = DN_L_PRIVATE )	--| UNE INSTANCE)
+      and then EST_MARQUE (ORIGINAL) and then not EST_MARQUE (COPIE)
+    then
+      FORMELS_MARQUES := APPEND (FORMELS_MARQUES, COPIE);
+    end if;
+  end RECOPIER_MARQUE;
+
+  procedure CONTROLER_ACTUEL_NON_CONTRAINT (FS, ACT, SITE : TREE) is
+  begin
+    if ACT = TREE_VOID or else ACT.PT /= P or else SITE = TREE_VOID or else SITE.PT /= P then
+      return;
+    elsif EST_MARQUE (FS) then
+      APPLIQUER (SITE, ACT);
+    else
+      ACTUELS_EN_ATTENTE := APPEND (ACTUELS_EN_ATTENTE, FS);
+      ACTUELS_EN_ATTENTE := APPEND (ACTUELS_EN_ATTENTE, SITE);
+      ACTUELS_EN_ATTENTE := APPEND (ACTUELS_EN_ATTENTE, ACT);
+    end if;
+  end CONTROLER_ACTUEL_NON_CONTRAINT;
+
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --|	LOT 99 : CHOIX OTHERS D'UN AGREGAT TABLEAU (LRM 4.3.2).  IL N'EST PERMIS QUE SI LE CONTEXTE DONNE
+      --|	LES BORNES : ACTUEL D'UN FORMEL, RESULTAT D'UNE FONCTION, EXPRESSION APRES := (OBJET, AFFECTATION,
+      --|	DEFAUT), OPERANDE D'UNE EXPRESSION QUALIFIEE, DONT LE SOUS-TYPE EST UN TABLEAU CONTRAINT ; OU
+      --|	COMPOSANT D'UN AGREGAT ENGLOBANT, LUI-MEME DANS UN TEL CONTEXTE S'IL EST MULTIDIMENSIONNEL.
+      --|	CONTEXTE : LE SOUS-TYPE CIBLE (VIDE : INCONNU, ADMIS) ; SANS_CONTEXTE : AGREGAT ENTRE PARENTHESES,
+      --|	OPERANDE D'UN TEST D'APPARTENANCE.
+  function A_CHOIX_OTHERS (AGG : TREE) return BOOLEAN is
+    SEQ, CHOIX	: SEQ_TYPE;
+    X, C	: TREE;
+  begin
+    if AGG.PT /= P or else AGG.TY /= DN_AGGREGATE or else D (AS_GENERAL_ASSOC_S, AGG).PT /= P then
+      return FALSE;
+    end if;
+    SEQ := LIST (D (AS_GENERAL_ASSOC_S, AGG));
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      if X.PT = P and then X.TY = DN_NAMED and then D (AS_CHOICE_S, X).PT = P then
+        CHOIX := LIST (D (AS_CHOICE_S, X));
+        while not IS_EMPTY (CHOIX) loop
+	POP (CHOIX, C);
+	if C.PT = P and then C.TY = DN_CHOICE_OTHERS then
+	  return TRUE;
+	end if;
+        end loop;
+      end if;
+    end loop;
+    return FALSE;
+  end A_CHOIX_OTHERS;
+
+  procedure COMPOSANTS_PARENTHESES (AGG : TREE) is					--| COMPOSANT D'UN AGREGAT : AGREGAT
+    SEQ	: SEQ_TYPE;									--| ENTRE PARENTHESES SANS CONTEXTE
+    X	: TREE;
+  begin
+    if AGG.PT /= P or else AGG.TY /= DN_AGGREGATE or else D (AS_GENERAL_ASSOC_S, AGG).PT /= P then
+      return;
+    end if;
+    SEQ := LIST (D (AS_GENERAL_ASSOC_S, AGG));
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      if X.PT = P and then ( X.TY = DN_NAMED or else X.TY = DN_ASSOC ) then
+        X := D (AS_EXP, X);
+      end if;
+      if X.PT = P and then X.TY = DN_PARENTHESIZED then
+        CONTROLER_OTHERS (X, TREE_VOID, SANS_CONTEXTE => TRUE);
+      elsif X.PT = P and then X.TY = DN_AGGREGATE then
+        COMPOSANTS_PARENTHESES (X);
+      end if;
+    end loop;
+  end COMPOSANTS_PARENTHESES;
+
+  function NB_CHOIX (AGG : TREE) return NATURAL is					--| CHOIX ET ASSOCIATIONS POSITIONNELLES
+    SEQ	: SEQ_TYPE;
+    X	: TREE;
+    N	: NATURAL	:= 0;
+  begin
+    if AGG.PT /= P or else AGG.TY /= DN_AGGREGATE or else D (AS_GENERAL_ASSOC_S, AGG).PT /= P then
+      return 0;
+    end if;
+    SEQ := LIST (D (AS_GENERAL_ASSOC_S, AGG));
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      if X.PT = P and then X.TY = DN_NAMED and then D (AS_CHOICE_S, X).PT = P then
+        declare
+	CHOIX	: SEQ_TYPE	:= LIST (D (AS_CHOICE_S, X));
+	C	: TREE;
+        begin
+	while not IS_EMPTY (CHOIX) loop
+	  POP (CHOIX, C);
+	  N := N + 1;
+	end loop;
+        end;
+      else
+        N := N + 1;
+      end if;
+    end loop;
+    return N;
+  end NB_CHOIX;
+
+      --|	OTHERS AVEC D'AUTRES CHOIX : LA CONTRAINTE D'INDICE DE LA DIMENSION EST STATIQUE (LRM 4.3.2)
+  procedure INDICES_STATIQUES (AGG : TREE; INDICES : SEQ_TYPE) is
+    RESTE	: SEQ_TYPE	:= INDICES;
+    INDICE	: TREE;
+    SEQ	: SEQ_TYPE;
+    X	: TREE;
+  begin
+    if AGG.PT /= P or else AGG.TY /= DN_AGGREGATE or else IS_EMPTY (RESTE) then
+      return;
+    end if;
+    POP (RESTE, INDICE);
+    if A_CHOIX_OTHERS (AGG) and then NB_CHOIX (AGG) > 1
+      and then INDICE.PT = P and then INDICE.TY in CLASS_SCALAR and then not CHK_STAT.IS_STATIC_SUBTYPE (INDICE)
+    then
+      ERROR (AGG, "INDEX CONSTRAINT MUST BE STATIC FOR OTHERS WITH OTHER CHOICES");
+      return;
+    end if;
+    if IS_EMPTY (RESTE) or else D (AS_GENERAL_ASSOC_S, AGG).PT /= P then
+      return;
+    end if;
+    SEQ := LIST (D (AS_GENERAL_ASSOC_S, AGG));
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      if X.PT = P and then ( X.TY = DN_NAMED or else X.TY = DN_ASSOC ) then
+        X := D (AS_EXP, X);
+      end if;
+      INDICES_STATIQUES (X, RESTE);
+    end loop;
+  end INDICES_STATIQUES;
+
+  procedure CONTROLER_OTHERS (EXP, CONTEXTE : TREE; SANS_CONTEXTE : BOOLEAN := FALSE) is
+    T, B	: TREE;
+    SEQ	: SEQ_TYPE;
+    X	: TREE;
+    DIMENSIONS	: NATURAL	:= 0;
+  begin
+    if EXP = TREE_VOID or else EXP.PT /= P then
+      return;
+    end if;
+    if EXP.TY = DN_PARENTHESIZED then
+      CONTROLER_OTHERS (D (AS_EXP, EXP), TREE_VOID, SANS_CONTEXTE => TRUE);
+      return;
+    elsif EXP.TY /= DN_AGGREGATE then
+      return;
+    end if;
+    COMPOSANTS_PARENTHESES (EXP);
+    T := D (SM_EXP_TYPE, EXP);
+    if T = TREE_VOID or else T.PT /= P or else T.TY not in CLASS_TYPE_SPEC then
+      return;
+    end if;
+    B := GET_BASE_STRUCT (T);
+    if B.PT /= P or else B.TY /= DN_ARRAY then
+      return;									--| ARTICLE : OTHERS TOUJOURS PERMIS
+    end if;
+    if not SANS_CONTEXTE and then CONTEXTE /= TREE_VOID and then CONTEXTE.PT = P and then CONTEXTE.TY = DN_CONSTRAINED_ARRAY
+      and then D (SM_INDEX_SUBTYPE_S, CONTEXTE).PT = P
+    then
+      INDICES_STATIQUES (EXP, LIST (D (SM_INDEX_SUBTYPE_S, CONTEXTE)));
+    end if;
+    if not SANS_CONTEXTE and then ( CONTEXTE = TREE_VOID or else CONTEXTE.PT /= P or else CONTEXTE.TY /= DN_ARRAY ) then
+      return;									--| CONTEXTE CONTRAINT OU INCONNU
+    end if;
+    if A_CHOIX_OTHERS (EXP) then
+      ERROR (EXP, "OTHERS CHOICE REQUIRES A CONSTRAINED ARRAY CONTEXT");
+      return;
+    end if;
+    SEQ := LIST (D (SM_INDEX_S, B));							--| SOUS-AGREGATS D'UN AGREGAT
+    while not IS_EMPTY (SEQ) loop							--| MULTIDIMENSIONNEL HORS CONTEXTE
+      POP (SEQ, X);
+      DIMENSIONS := DIMENSIONS + 1;
+    end loop;
+    if DIMENSIONS > 1 then
+      SEQ := LIST (D (AS_GENERAL_ASSOC_S, EXP));
+      while not IS_EMPTY (SEQ) loop
+        POP (SEQ, X);
+        if X.PT = P and then ( X.TY = DN_NAMED or else X.TY = DN_ASSOC ) then
+	X := D (AS_EXP, X);
+        end if;
+        if A_CHOIX_OTHERS (X) then
+	ERROR (X, "OTHERS CHOICE REQUIRES A CONSTRAINED ARRAY CONTEXT");
+	return;
+        end if;
+      end loop;
+    end if;
+  end CONTROLER_OTHERS;
+
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --|	LOT 100 : UNE DECLARATION DE TYPE INCOMPLET EST COMPLETEE DANS LA MEME PARTIE DECLARATIVE
+      --|	(LRM 3.8.1) : PARTIE VISIBLE, CORPS, BLOC ; CELLE DE LA PARTIE PRIVEE, DANS LA PARTIE PRIVEE OU LE
+      --|	CORPS DU PAQUETAGE.  APPELE A LA FIN DE LA PARTIE ; SITE : POSITION DE L'ERREUR (CORPS DU PAQUETAGE
+      --|	POUR UN INCOMPLET DE LA PARTIE PRIVEE), SINON LA DECLARATION.
+  procedure VERIFIER_INCOMPLETS (DECL_S : TREE; SITE : TREE := TREE_VOID) is
+    SEQ	: SEQ_TYPE;
+    DECL, ID, SPEC	: TREE;
+  begin
+    if DECL_S = TREE_VOID or else DECL_S.PT /= P or else DECL_S.TY not in CLASS_SEQUENCES then
+      return;
+    end if;
+    SEQ := LIST (DECL_S);
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, DECL);
+      if DECL.PT = P and then DECL.TY = DN_TYPE_DECL and then D (AS_TYPE_DEF, DECL) = TREE_VOID then
+        ID := D (AS_SOURCE_NAME, DECL);
+        if ID.PT = P and then ID.TY = DN_TYPE_ID then
+	SPEC := D (SM_TYPE_SPEC, ID);
+	if SPEC.PT = P and then SPEC.TY = DN_INCOMPLETE and then D (XD_FULL_TYPE_SPEC, SPEC) = TREE_VOID then
+	  if SITE /= TREE_VOID then
+	    ERROR (SITE, "INCOMPLETE TYPE " & PRINT_NAME (D (LX_SYMREP, ID)) & " NOT COMPLETED");
+	  else
+	    ERROR (D (LX_SRCPOS, DECL), "INCOMPLETE TYPE NOT COMPLETED IN THE SAME DECLARATIVE PART");
+	  end if;
+	end if;
+        end if;
+      end if;
+    end loop;
+  end VERIFIER_INCOMPLETS;
+
+  function INCOMPLET_EN_ATTENTE (ITEM : TREE) return BOOLEAN is
+    T	: TREE := ITEM;
+  begin
+    if T = TREE_VOID or else T.PT /= P or else T.TY not in CLASS_TYPE_SPEC then
+      return FALSE;
+    end if;
+    if T.TY /= DN_INCOMPLETE then
+      T := GET_BASE_TYPE (T);
+    end if;
+    return T.PT = P and then T.TY = DN_INCOMPLETE and then A_ATTRIBUT (XD_FULL_TYPE_SPEC, T)
+      and then D (XD_FULL_TYPE_SPEC, T) = TREE_VOID;
+  end INCOMPLET_EN_ATTENTE;
+      --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+      --|
+  function DEPEND_DE_DISCRIMINANT (NOM : TREE) return BOOLEAN is
+
+    DESIGNATEUR	: TREE;
+
+    function NOMME_DISCRIMINANT (E : TREE; PROF : NATURAL) return BOOLEAN is
+      SEQ	: SEQ_TYPE;
+      X	: TREE;
+    begin
+      if PROF > 20 or else E = TREE_VOID or else E.PT /= P then
+        return FALSE;
+      end if;
+      case E.TY is
+        when DN_USED_OBJECT_ID | DN_USED_NAME_ID =>
+	return D (SM_DEFN, E).PT = P and then D (SM_DEFN, E).TY = DN_DISCRIMINANT_ID;
+        when DN_RANGE =>
+	return NOMME_DISCRIMINANT (D (AS_EXP1, E), PROF + 1) or else NOMME_DISCRIMINANT (D (AS_EXP2, E), PROF + 1);
+        when DN_PARENTHESIZED | DN_CONVERSION | DN_QUALIFIED | DN_ASSOC | DN_NAMED =>
+	return NOMME_DISCRIMINANT (D (AS_EXP, E), PROF + 1);
+        when DN_FUNCTION_CALL =>
+	X := D (AS_GENERAL_ASSOC_S, E);
+	if X /= TREE_VOID and then X.PT = P then
+	  SEQ := LIST (X);
+	  while not IS_EMPTY (SEQ) loop
+	    POP (SEQ, X);
+	    if NOMME_DISCRIMINANT (X, PROF + 1) then
+	      return TRUE;
+	    end if;
+	  end loop;
+	end if;
+	return FALSE;
+        when DN_EXP_S | DN_SCALAR_S | DN_GENERAL_ASSOC_S =>
+	SEQ := LIST (E);
+	while not IS_EMPTY (SEQ) loop
+	  POP (SEQ, X);
+	  if NOMME_DISCRIMINANT (X, PROF + 1) then
+	    return TRUE;
+	  end if;
+	end loop;
+	return FALSE;
+        when CLASS_TYPE_SPEC =>								--| SOUS-TYPE D'INDICE
+	if A_ATTRIBUT (SM_RANGE, E) then
+	  return NOMME_DISCRIMINANT (D (SM_RANGE, E), PROF + 1);
+	end if;
+	return FALSE;
+        when others =>
+	return FALSE;
+      end case;
+    end NOMME_DISCRIMINANT;
+
+    function DANS_VARIANTE (COMP_LIST : TREE; COMPOSANT : TREE; DANS : BOOLEAN) return BOOLEAN is
+      SEQ, IDS	: SEQ_TYPE;
+      DECL, ID	: TREE;
+      VARIANT_PART	: TREE;
+    begin
+      if COMP_LIST = TREE_VOID or else COMP_LIST.PT /= P or else COMP_LIST.TY /= DN_COMP_LIST then
+        return FALSE;
+      end if;
+      if D (AS_DECL_S, COMP_LIST) /= TREE_VOID then
+        SEQ := LIST (D (AS_DECL_S, COMP_LIST));
+        while not IS_EMPTY (SEQ) loop
+	POP (SEQ, DECL);
+	if DECL.TY = DN_VARIABLE_DECL then
+	  IDS := LIST (D (AS_SOURCE_NAME_S, DECL));
+	  while not IS_EMPTY (IDS) loop
+	    POP (IDS, ID);
+	    if ID = COMPOSANT then
+	      return DANS;
+	    end if;
+	  end loop;
+	end if;
+        end loop;
+      end if;
+      VARIANT_PART := D (AS_VARIANT_PART, COMP_LIST);
+      if VARIANT_PART.PT = P and then VARIANT_PART.TY = DN_VARIANT_PART then
+        SEQ := LIST (D (AS_VARIANT_S, VARIANT_PART));
+        while not IS_EMPTY (SEQ) loop
+	POP (SEQ, DECL);
+	if DECL.TY = DN_VARIANT and then DANS_VARIANTE (D (AS_COMP_LIST, DECL), COMPOSANT, TRUE) then
+	  return TRUE;
+	end if;
+        end loop;
+      end if;
+      return FALSE;
+    end DANS_VARIANTE;
+
+    function COMPOSANT_DEPENDANT (COMPOSANT : TREE; ARTICLE : TREE) return BOOLEAN is
+      T	: TREE := D (SM_OBJ_TYPE, COMPOSANT);
+    begin
+      if ARTICLE.PT = P and then ARTICLE.TY = DN_RECORD and then DANS_VARIANTE (D (SM_COMP_LIST, ARTICLE), COMPOSANT, FALSE) then
+        return TRUE;
+      end if;
+      if T /= TREE_VOID and then T.PT = P and then T.TY = DN_CONSTRAINED_ACCESS then		--| ACCES CONTRAINT : LA CONTRAINTE DU
+        T := D (SM_DESIG_TYPE, T);								--| DESIGNE (bc3103a)
+      end if;
+      if T = TREE_VOID or else T.PT /= P then
+        return FALSE;
+      elsif T.TY = DN_CONSTRAINED_RECORD then
+        return NOMME_DISCRIMINANT (D (SM_NORMALIZED_DSCRMT_S, T), 0);
+      elsif T.TY = DN_CONSTRAINED_ARRAY then
+        return NOMME_DISCRIMINANT (D (SM_INDEX_SUBTYPE_S, T), 0);
+      end if;
+      return FALSE;
+    end COMPOSANT_DEPENDANT;
+
+    function VARIABLE_NON_CONTRAINTE (PREFIXE : TREE) return BOOLEAN is
+      T	: TREE;
+      DSCRMTS	: SEQ_TYPE;
+      DSCRMT	: TREE;
+    begin
+      if PREFIXE.PT /= P or else PREFIXE.TY not in CLASS_EXP or else not A_ATTRIBUT (SM_EXP_TYPE, PREFIXE) then
+        return FALSE;
+      end if;
+      if PREFIXE.TY = DN_ALL then
+        return FALSE;
+      elsif ( PREFIXE.TY = DN_SELECTED or else PREFIXE.TY = DN_INDEXED )			--| DEREFERENCE IMPLICITE
+        and then D (SM_EXP_TYPE, D (AS_NAME, PREFIXE)).PT = P
+        and then GET_BASE_TYPE (D (SM_EXP_TYPE, D (AS_NAME, PREFIXE))).TY = DN_ACCESS
+      then
+        return FALSE;
+      end if;
+      if not EST_VARIABLE (PREFIXE) then
+        return FALSE;
+      end if;
+      T := D (SM_EXP_TYPE, PREFIXE);
+      if T = TREE_VOID or else T.PT /= P then
+        return FALSE;
+      end if;
+      if PREFIXE.TY = DN_USED_OBJECT_ID and then D (SM_DEFN, PREFIXE).PT = P				--| OBJET GENERIQUE IN OUT : IL PREND LES
+        and then D (SM_DEFN, PREFIXE).TY = DN_IN_OUT_ID							--| CONTRAINTES DE L'ACTUEL, SA MARQUE NE
+        and then A_ATTRIBUT (XD_REGION, D (SM_DEFN, PREFIXE))						--| CONTRAINT PAS (LRM 12.1.1 ; b85003a)
+        and then D (XD_REGION, D (SM_DEFN, PREFIXE)).PT = P
+        and then D (XD_REGION, D (SM_DEFN, PREFIXE)).TY = DN_GENERIC_ID
+      then
+        T := GET_BASE_TYPE (T);
+        return T.PT = P and then T.TY = DN_RECORD and then D (SM_DISCRIMINANT_S, T) /= TREE_VOID
+          and then D (SM_DISCRIMINANT_S, T).PT = P and then not IS_EMPTY (LIST (D (SM_DISCRIMINANT_S, T)));
+      end if;
+      if T.TY /= DN_RECORD then
+        return FALSE;
+      end if;
+      if D (SM_DISCRIMINANT_S, T) = TREE_VOID or else D (SM_DISCRIMINANT_S, T).PT /= P then
+        return FALSE;
+      end if;
+      DSCRMTS := LIST (D (SM_DISCRIMINANT_S, T));
+      if IS_EMPTY (DSCRMTS) then
+        return FALSE;
+      end if;
+      DSCRMT := HEAD (DSCRMTS);
+      return DSCRMT.PT = P and then DSCRMT.TY = DN_DSCRMT_DECL and then D (AS_EXP, DSCRMT) /= TREE_VOID;
+    end VARIABLE_NON_CONTRAINTE;
+
+  begin
+    if NOM = TREE_VOID or else NOM.PT /= P then
+      return FALSE;
+    end if;
+    case NOM.TY is
+      when DN_SELECTED =>
+        DESIGNATEUR := D (AS_DESIGNATOR, NOM);
+        if DESIGNATEUR.PT = P and then DESIGNATEUR.TY in CLASS_DESIGNATOR
+          and then D (SM_DEFN, DESIGNATEUR).PT = P and then D (SM_DEFN, DESIGNATEUR).TY = DN_COMPONENT_ID
+          and then A_ATTRIBUT (SM_EXP_TYPE, D (AS_NAME, NOM))
+          and then COMPOSANT_DEPENDANT (D (SM_DEFN, DESIGNATEUR), GET_BASE_TYPE (D (SM_EXP_TYPE, D (AS_NAME, NOM))))
+          and then VARIABLE_NON_CONTRAINTE (D (AS_NAME, NOM))
+        then
+	return TRUE;
+        end if;
+        return DEPEND_DE_DISCRIMINANT (D (AS_NAME, NOM));
+      when DN_INDEXED | DN_SLICE =>
+        return DEPEND_DE_DISCRIMINANT (D (AS_NAME, NOM));
+      when DN_USED_OBJECT_ID =>								--| RENOMMAGE D'UN TEL SOUS-COMPOSANT
+        if D (SM_DEFN, NOM).PT = P and then D (SM_DEFN, NOM).TY = DN_VARIABLE_ID
+          and then DB (SM_RENAMES_OBJ, D (SM_DEFN, NOM))
+        then
+	return DEPEND_DE_DISCRIMINANT (D (SM_INIT_EXP, D (SM_DEFN, NOM)));
+        end if;
+        return FALSE;
+      when others =>
+        return FALSE;
+    end case;
+  end DEPEND_DE_DISCRIMINANT;
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
       --|
   function IS_PRIVATE_TYPE (ITEM : TREE) return Boolean is

@@ -20,8 +20,8 @@ PROCEDURE RECDYN2D1 IS
      M : REC (3, 4);
      N : REC;
      G : REG;
-     S : INTEGER;
-     PROCEDURE SOMME (T : A2; S : OUT INTEGER) IS
+     S : INTEGER := 0;
+     PROCEDURE SOMME (T : A2; S : IN OUT INTEGER) IS
      BEGIN
           S := 0;
           FOR I IN T'RANGE (1) LOOP

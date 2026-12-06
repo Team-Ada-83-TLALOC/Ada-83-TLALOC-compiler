@@ -574,7 +574,8 @@ is
       PUT_LINE( tab & "S" & OPER_SIZ_CHAR( DESIG_TYPE ) );
 
     elsif  D( AS_EXP, QUALIFIED ).TY /= DN_VOID
-      and then  ( DESIG_TYPE.TY = DN_RECORD  or else  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY )
+      and then  ( DESIG_TYPE.TY = DN_RECORD  or else  DESIG_TYPE.TY = DN_CONSTRAINED_ARRAY
+	        or else  DESIG_TYPE.TY = DN_CONSTRAINED_RECORD )						--| lot 100 : sous-type record contraint
     then
 			--| new T'( objet ), T composite statique : copie du bloc.  Record :
 			--| .size octets ; tableau contraint : SIZ du sous-type.  Sous-type
@@ -584,6 +585,14 @@ is
         PUT( tab & "LI" & tab );
         REGIONS_PATH( DESIG_NAME );
         PUT_LINE( DESIG_STR & ".size" );
+      elsif  DESIG_TYPE.TY = DN_CONSTRAINED_RECORD  then						--| lot 100 : statique (le dynamique
+        declare											--| est traite plus haut) : taille
+	BASE_REC	: constant TREE	:= FULL_TYPE_VIEW( D( SM_BASE_TYPE, DESIG_TYPE ) );		--| du record de base
+        begin
+	PUT( tab & "LI" & tab );
+	REGIONS_PATH( D( XD_SOURCE_NAME, BASE_REC ) );
+	PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".size" );
+        end;
       else
         PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );
         REGIONS_PATH( DESIG_NAME );

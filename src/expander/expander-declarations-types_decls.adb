@@ -869,6 +869,7 @@ is
 	-- PAS sm_value : on passe par sm_defn.
 
       DEFN	: TREE;
+      TROUVE	: BOOLEAN;										--| LOT 98 : OK EST OUT, NON LU (LRM 6.2)
 
 		-------------
       procedure	LIRE_SM_VALUE	( N :TREE;  V :out INTEGER;  FOUND :out BOOLEAN )
@@ -948,8 +949,9 @@ is
       case  BOUND.TY  is
 
       when  DN_NUMERIC_LITERAL  |  DN_CONVERSION  |  DN_PARENTHESIZED  |  DN_FUNCTION_CALL =>			-- especes portant sm_value
-	LIRE_SM_VALUE( BOUND, VAL, OK );
-	if  OK  then  return;  end if;
+	LIRE_SM_VALUE( BOUND, VAL, TROUVE );
+	OK := TROUVE;
+	if  TROUVE  then  return;  end if;
 
 	if  BOUND.TY = DN_CONVERSION  or else  BOUND.TY = DN_PARENTHESIZED  then
 	  STATIC_BOUND_VALUE( D( AS_EXP, BOUND ), VAL, OK );						-- conversion entiere statique :
@@ -962,8 +964,9 @@ is
 	| DN_USED_OBJECT_ID | DN_USED_CHAR  =>								-- USED_OBJECT : sm_defn ET sm_value
 
 	if  BOUND.TY in CLASS_USED_OBJECT  then								-- eux seuls portent sm_value
-	  LIRE_SM_VALUE( BOUND, VAL, OK );
-	  if  OK  then  return;  end if;
+	  LIRE_SM_VALUE( BOUND, VAL, TROUVE );
+	  OK := TROUVE;
+	  if  TROUVE  then  return;  end if;
 	end if;
 
 	DEFN := D( SM_DEFN, BOUND );

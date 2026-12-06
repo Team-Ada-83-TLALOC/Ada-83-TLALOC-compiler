@@ -76,10 +76,15 @@ begin
         declare
 	ERROR	: TREE;
 	COL	: INTEGER;
+	LARGEUR	: INTEGER;
         begin
 	POP( ERRORLIST, ERROR );
 	COL := INTEGER( GET_SOURCE_COL( D( XD_SRCPOS, ERROR ) ) );
-	for  N in 1 .. NB_PREFIX_CHARS+COL-1 loop PUT( ' ' );  end loop;
+	LARGEUR := NB_PREFIX_CHARS + COL - 1;
+	if  LARGEUR > 300  then									--| LOT 97 : COLONNE ABERRANTE (LIGNE DE
+	  LARGEUR := 300;										--| PLUS DE 256 CARACTERES) : DES MILLIONS
+	end if;											--| DE BLANCS (b22001a, 60 S)
+	for  N in 1 .. LARGEUR loop PUT( ' ' );  end loop;
 	PUT( "^ col ");
 	PUT( COL, 1 );
 	PUT_LINE( ": " & PRINT_NAME( D( XD_TEXT, ERROR ) ) );

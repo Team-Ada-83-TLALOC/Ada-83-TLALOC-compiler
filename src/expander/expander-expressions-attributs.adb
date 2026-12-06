@@ -606,7 +606,13 @@ is
 	      end;
 	    end loop;
 
-	    if  not HAS_DEFAULTS  or else  PREFIX_DEFN.TY = DN_IN_ID  then		-- formel in = constante (3.7.4)
+	    if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then					--| lot 101 (LRM 7.4.2) : T'CONSTRAINED,
+	      if  IS_EMPTY( LIST( D( SM_DISCRIMINANT_S, TYPE_SPEC ) ) )  then		--| T prive (formel : l'actuel) : FALSE
+	        PUT_LINE( tab & "LI" & tab & "1" );					--| pour un type a discriminants non
+	      else									--| contraint, avec ou sans defauts
+	        PUT_LINE( tab & "LI" & tab & "0" );
+	      end if;
+	    elsif  not HAS_DEFAULTS  or else  PREFIX_DEFN.TY = DN_IN_ID  then		-- formel in = constante (3.7.4)
 	      PUT_LINE( tab & "LI" & tab & "1" );					-- exact, formel compris
 	    elsif  IS_FORMAL  and then  CODI.EST_RECORD_DYNAMIQUE( TYPE_SPEC )  then
 	      -- option B, etape 3 : l'objet porte __MUTABLE -> valeur EXACTE de l'actuel

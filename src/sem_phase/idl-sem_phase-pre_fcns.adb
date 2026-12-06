@@ -367,8 +367,16 @@ package body PRE_FCNS is
     end GEN_PREDEF_UNIV_FIXED;
 
   begin -- GEN_PREDEFINED_OPERATORS
-    if BASE_TYPE = TREE_VOID or else IS_LIMITED_TYPE (BASE_TYPE) then
+    if BASE_TYPE = TREE_VOID then
       return;
+    end if;
+    if IS_LIMITED_TYPE (BASE_TYPE) then							--| LOT 96 : UN COMPOSITE LIMITE PAR UN PRIVE
+      if (BASE_STRUCT.TY = DN_RECORD or else BASE_STRUCT.TY = DN_ARRAY)			--| LIMITE EN ATTENTE DE SA DECLARATION
+        and then EST_EN_ATTENTE (BASE_TYPE)							--| COMPLETE PEUT CESSER DE L'ETRE (LRM
+      then											--| 7.4.2) : SON "=" EST DECLARE, ET SA
+        CHECK_PREDEF_EQ;									--| DISPONIBILITE SE JUGE A L'EMPLOI DANS LA
+      end if;										--| VUE COURANTE (RED_SUBP ; b74201a).  SINON
+      return;										--| IL N'Y A PAS DE "=" (b45207i)
     end if;
 
     case CLASS_TYPE_SPEC'(BASE_STRUCT.TY) is

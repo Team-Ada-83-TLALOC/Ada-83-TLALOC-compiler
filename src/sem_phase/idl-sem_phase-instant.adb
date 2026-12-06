@@ -19,6 +19,9 @@ package body INSTANT is
   use SET_UTIL;
   use NOD_WALK;
 
+  SOUS_TYPES_ACTUELS	: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);					--| LOT 99 : COUPLES (SPEC DU FORMEL
+												--| TYPE, SOUS-TYPE ACTUEL) (LRM 12.3.4)
+
   type FORMAL_ARRAY_DATA is record
     ID	 : TREE;
     SYM	 : TREE;
@@ -240,6 +243,7 @@ package body INSTANT is
         ERROR (D (LX_SRCPOS, ACTUAL), "POSITIONAL PARAMETER AFTER NAMED");
       else
         ACTUAL_SYM := D (LX_SYMREP, D (AS_USED_NAME, ACTUAL));
+        if VIS_UTIL.EST_MASQUE (D (AS_USED_NAME, ACTUAL)) then null; end if;			--| LOT 101 (LRM 8.3(16))
 
 			  -- SEARCH FORMALS FOR (UNIQUE) MATCHING ID
         FORMAL_SUB := 0;
@@ -492,17 +496,36 @@ package body INSTANT is
       return GET_BASE_TYPE (FI) = GET_BASE_TYPE (A) or else GET_BASE_STRUCT (FI) = GET_BASE_STRUCT (A);
     end MEME_BASE;
 
+    function SOUS_TYPE_ACTUEL (F : TREE) return TREE is				--| LOT 99 : LE DERNIER ACTUEL ASSOCIE
+      SEQ	: SEQ_TYPE	:= SOUS_TYPES_ACTUELS;					--| A UN FORMEL TYPE, OU F
+      X, Y	: TREE;
+      R	: TREE	:= F;
+    begin
+      while not IS_EMPTY (SEQ) loop
+        POP (SEQ, X);
+        POP (SEQ, Y);
+        if X = F then
+	R := Y;
+        end if;
+      end loop;
+      return R;
+    end SOUS_TYPE_ACTUEL;
+
     function MEME_SOUS_TYPE (F, A : TREE) return BOOLEAN is				--| MEME BASE ; COMPOSITES TOUS DEUX
-    begin										--| CONTRAINTS OU TOUS DEUX NON CONTRAINTS
+      FI	: TREE	:= F;								--| CONTRAINTS OU TOUS DEUX NON CONTRAINTS
+    begin
       if not MEME_BASE (F, A) then
         return FALSE;
       end if;
-      if F = A or else not EST_TYPE (F) or else not EST_TYPE (A) or else IMAGE (F) /= F
-        or else F.TY in CLASS_SCALAR or else A.TY in CLASS_SCALAR
+      FI := SOUS_TYPE_ACTUEL (F);							--| LOT 99 : UN FORMEL DEJA ASSOCIE VAUT
+											--| LE SOUS-TYPE ACTUEL (LRM 12.3.4 ;
+											--| bc3405b)
+      if FI = A or else not EST_TYPE (FI) or else not EST_TYPE (A) or else IMAGE (FI) /= FI
+        or else FI.TY in CLASS_SCALAR or else A.TY in CLASS_SCALAR
       then
         return TRUE;
       end if;
-      return (F.TY in CLASS_CONSTRAINED) = (A.TY in CLASS_CONSTRAINED);
+      return (FI.TY in CLASS_CONSTRAINED) = (A.TY in CLASS_CONSTRAINED);
     end MEME_SOUS_TYPE;
 
     function DISCRIMINANTS (T : TREE) return SEQ_TYPE is				--| LES IDS DE DISCRIMINANT, A PLAT
@@ -557,6 +580,8 @@ package body INSTANT is
         if not IS_EMPTY (LF) or else not IS_EMPTY (LA) then
 	SIGNALER ("ACTUAL AND FORMAL HAVE DIFFERENT NUMBERS OF DISCRIMINANTS");
         end if;
+      else
+        REQ_UTIL.CONTROLER_ACTUEL_NON_CONTRAINT (FS, ACT, ACTUAL_EXP);			--| LOT 99 (LRM 12.3.2)
       end if;
     end VERIFIER_PRIVE;
 
@@ -608,6 +633,12 @@ package body INSTANT is
       SIGNALER ("PRIVATE TYPE USED BEFORE ITS FULL DECLARATION");
       return;
     end if;
+    if INCOMPLET_EN_ATTENTE (ACT) then							--| LOT 100 (LRM 3.8.1 ; b38105b)
+      SIGNALER ("INCOMPLETE TYPE USED BEFORE ITS FULL DECLARATION");
+      return;
+    end if;
+    SOUS_TYPES_ACTUELS := APPEND (SOUS_TYPES_ACTUELS, FS);					--| LOT 99
+    SOUS_TYPES_ACTUELS := APPEND (SOUS_TYPES_ACTUELS, ACT);
     FB := GET_BASE_STRUCT (FS);
     AB := GET_BASE_STRUCT (ACT);
     if not EST_TYPE (FB) or else not EST_TYPE (AB) then
@@ -641,6 +672,10 @@ package body INSTANT is
 	  SIGNALER ("ACCESS TYPE REQUIRED AS GENERIC ACTUAL");
 	elsif not MEME_BASE (D (SM_DESIG_TYPE, FB), D (SM_DESIG_TYPE, AB)) then
 	  SIGNALER ("DESIGNATED TYPES OF ACTUAL AND FORMAL DIFFER");
+	elsif ( ACT.TY = DN_ACCESS or else ACT.TY = DN_CONSTRAINED_ACCESS ) and then FS.TY = DN_ACCESS		--| LOT 99 (LRM 12.3.5)
+	  and then not MEME_SOUS_TYPE (D (SM_DESIG_TYPE, FS), D (SM_DESIG_TYPE, ACT))
+	then
+	  SIGNALER ("DESIGNATED SUBTYPES MUST BE BOTH CONSTRAINED OR BOTH UNCONSTRAINED");
 	end if;
         when others =>
 	null;
@@ -661,6 +696,12 @@ package body INSTANT is
         EVAL_EXP_TYPES (ACTUAL_EXP, TYPESET);
         REQUIRE_TYPE (GET_BASE_TYPE (BASE_TYPE), ACTUAL_EXP, TYPESET);
         ACTUAL_EXP := RESOLVE_EXP (ACTUAL_EXP, TYPESET);
+        REQ_UTIL.CONTROLER_OTHERS (ACTUAL_EXP, D (SM_OBJ_TYPE, FORMAL_ID));				--| LOT 99 (LRM 4.3.2)
+        if FORMAL_ID.TY = DN_IN_OUT_ID and then not REQ_UTIL.EST_VARIABLE (ACTUAL_EXP, SORTIE_PERMISE => FALSE) then	--| LOT 96 (LRM 12.3.1)
+	ERROR (D (LX_SRCPOS, ACTUAL_EXP), "GENERIC ACTUAL FOR IN OUT OBJECT IS NOT A VARIABLE");
+        elsif FORMAL_ID.TY = DN_IN_OUT_ID and then REQ_UTIL.DEPEND_DE_DISCRIMINANT (ACTUAL_EXP) then	--| LOT 97 (LRM 12.3.1)
+	ERROR (D (LX_SRCPOS, ACTUAL_EXP), "GENERIC ACTUAL DEPENDS ON A DISCRIMINANT OF AN UNCONSTRAINED VARIABLE");
+        end if;
 
       when DN_TYPE_ID =>
         ACTUAL_EXP := WALK_TYPE_MARK (ACTUAL_EXP);

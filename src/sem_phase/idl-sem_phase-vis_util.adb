@@ -63,6 +63,26 @@ is					--------
 
   procedure FIND_SELECTED_DEFS (NAME_TYPESET : in out TYPESET_TYPE; DESIGNATOR : TREE; DEFSET : out DEFSET_TYPE);
 
+      --|	LOT 101 : DANS LA SPECIFICATION D'UN SOUS-PROGRAMME, D'UNE ENTREE, OU DANS UNE INSTANCIATION DE
+      --|	SOUS-PROGRAMME, TOUTE DECLARATION DE MEME DESIGNATEUR EST CACHEE, DIRECTEMENT ET PAR SELECTION
+      --|	(LRM 8.3(16) ; b83012a/b/c).  ID : IDENTIFICATEUR EMPLOYE (LES SYMBOLES D'OPERATEUR NE SONT PAS
+      --|	CONCERNES ICI).  VRAI APRES AVOIR SIGNALE L'ERREUR.
+  function EST_MASQUE (ID : TREE) return BOOLEAN is
+    SYMBOLE	: TREE;
+  begin
+    if DESIGNATEUR_MASQUE = TREE_VOID or else DESIGNATEUR_MASQUE.PT /= P or else ID.PT /= P
+      or else ( ID.TY /= DN_USED_OBJECT_ID and then ID.TY /= DN_USED_NAME_ID )
+    then
+      return FALSE;
+    end if;
+    SYMBOLE := D (LX_SYMREP, ID);
+    if SYMBOLE.PT = P and then ( SYMBOLE = DESIGNATEUR_MASQUE or else PRINT_NAME (SYMBOLE) = PRINT_NAME (DESIGNATEUR_MASQUE) ) then
+      ERROR (D (LX_SRCPOS, ID), "DECLARATION HIDDEN WITHIN THE SPECIFICATION OF ITS HOMONYM - " & PRINT_NAME (SYMBOLE));
+      return TRUE;
+    end if;
+    return FALSE;
+  end EST_MASQUE;
+
   procedure FIND_VISIBILITY (EXP : TREE; DEFSET : out DEFSET_TYPE) is
 	      -- FOR EXP, A USED_OBJECT_ID OR A SELECTED, RETURN SET
 	      -- OF DEF NODES FOR VISIBLE DECLARATIONS OF THE USED_OBJECT_ID
@@ -83,6 +103,39 @@ is					--------
 
 
 		----------------------
+      --|	LOT 101 : DANS UNE PARTIE FORMELLE (PARAMETRES D'UN SOUS-PROGRAMME OU D'UNE ENTREE, DISCRIMINANTS),
+      --|	LE NOM D'UN FORMEL DE CETTE MEME PARTIE EST INTERDIT DANS LES EXPRESSIONS PAR DEFAUT
+      --|	(LRM 6.1(5), 3.7.1(4) ; b95068a).  DEF : DEFINITION UNIQUE TROUVEE POUR ID.
+  procedure CONTROLER_FORMEL (ID, DEF : TREE) is
+    CIBLE	: TREE;
+    DECLS	: SEQ_TYPE;
+    DECL	: TREE;
+    NOMS	: SEQ_TYPE;
+    NOM	: TREE;
+  begin
+    if PARTIE_FORMELLE = TREE_VOID or else DEF.PT /= P then
+      return;
+    end if;
+    CIBLE := D (XD_SOURCE_NAME, DEF);
+    if CIBLE.PT /= P or else not ( CIBLE.TY in CLASS_PARAM_NAME or else CIBLE.TY = DN_DISCRIMINANT_ID ) then
+      return;
+    end if;
+    DECLS := LIST (PARTIE_FORMELLE);
+    while not IS_EMPTY (DECLS) loop
+      POP (DECLS, DECL);
+      if DECL.PT = P and then A_ATTRIBUT (AS_SOURCE_NAME_S, DECL) then
+        NOMS := LIST (D (AS_SOURCE_NAME_S, DECL));
+        while not IS_EMPTY (NOMS) loop
+	POP (NOMS, NOM);
+	if NOM = CIBLE then
+	  ERROR (D (LX_SRCPOS, ID), "FORMAL NAME NOT ALLOWED IN A DEFAULT EXPRESSION OF ITS OWN FORMAL PART - " & PRINT_NAME (D (LX_SYMREP, ID)));
+	  return;
+	end if;
+        end loop;
+      end if;
+    end loop;
+  end CONTROLER_FORMEL;
+
   procedure	FIND_DIRECT_VISIBILITY	( ID :TREE; DEFSET :out DEFSET_TYPE )
 		----------------------
   is
@@ -103,6 +156,10 @@ is					--------
 
     NEW_DEFSET : DEFSET_TYPE := EMPTY_DEFSET;
   begin
+    if EST_MASQUE (ID) then								--| LOT 101 (LRM 8.3(16))
+      DEFSET := EMPTY_DEFSET;
+      return;
+    end if;
 
 	      -- FOR EACH DEF FOR THIS NAME
     while not IS_EMPTY (DEFLIST) loop
@@ -220,6 +277,7 @@ is					--------
 
 				-- THIS IS THE CORRECT DEF
 	ADD_TO_DEFSET( NEW_DEFSET, NEST_UNIQUE );
+	CONTROLER_FORMEL( ID, NEST_UNIQUE );							--| LOT 101 (LRM 6.1(5))
         end if;
 
 			  -- RETURN NEW DEFSET
@@ -398,12 +456,14 @@ is					--------
 
     TEMP_LIST : SEQ_TYPE;
     TEMP	    : TREE;
+    MASQUE    : BOOLEAN;									--| LOT 101 (LRM 8.3(16))
   begin
 	      -- IF DESIGNATOR IS A STRING, MAKE IT A USED_OP
     if DESIGNATOR.TY = DN_STRING_LITERAL then
       DESIGNATOR := MAKE_USED_OP_FROM_STRING (DESIGNATOR);
       D (AS_DESIGNATOR, SELECTED, DESIGNATOR);
     end if;
+    MASQUE := EST_MASQUE (DESIGNATOR);
 
 	      -- ACCORDING TO THE KIND OF PREFIX
     case CLASS_EXP'(NAME.TY) is
@@ -579,7 +639,11 @@ is					--------
     end if;
 
 	      -- COPY RESULTS TO OUT ARGUMENT AND RETURN
-    DEFSET := NEW_DEFSET;
+    if MASQUE then
+      DEFSET := EMPTY_DEFSET;
+    else
+      DEFSET := NEW_DEFSET;
+    end if;
   end FIND_SELECTED_VISIBILITY;
 
         ----------------------------------------------------------------

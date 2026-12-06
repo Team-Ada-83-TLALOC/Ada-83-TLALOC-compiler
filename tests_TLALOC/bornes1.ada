@@ -16,7 +16,7 @@ PROCEDURE BORNES1 IS
      N : INTEGER := 0;
      FUNCTION F (L : INTEGER) RETURN STRING IS BEGIN RETURN T5 (1 .. L); END F;
      PROCEDURE P IS
-          S : STRING := "ABC";
+          S : STRING (1 .. 3) := "ABC";
           K : CONSTANT STRING := "XYZ";
      BEGIN
           IF S /= "ABC" OR K /= "XYZ" OR S'FIRST /= 1 THEN FAILED ("LITTERAL MODIFIE"); END IF;

@@ -2006,6 +2006,16 @@ is
 	      PUT_LINE( PRINT_NAME( D( LX_SYMREP, D( SM_DEFN, NAME ) ) ) & "__u" );
 	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "__u" );
 
+	    elsif  ( SRC_TYPE.TY = DN_ARRAY  or else  SRC_TYPE.TY = DN_CONSTRAINED_ARRAY )		--| lot 99 : renommage d'un formel
+	      and then  NAME.TY = DN_USED_OBJECT_ID						--| tableau : l'info est la seconde
+	      and then  D( SM_DEFN, NAME ).TY in CLASS_PARAM_NAME					--| moitie du doublet du formel
+	    then											--| (ses bornes, pas celles du type)
+	      PUT_LINE( "VAR " & SRC_STR & "__u, Q" );
+	      PUT_LINE( tab & "LVA" & tab & IMAGE( DI( CD_LEVEL, D( SM_DEFN, NAME ) ) ) & ", -"
+		      & PRINT_NAME( D( LX_SYMREP, D( SM_DEFN, NAME ) ) ) & "_ofs" );
+	      PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
+	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "__u" );
+
 	    elsif  IS_COMPOSITE  then
 	      declare
 	        TYPE_NAME		: TREE		:= D( XD_SOURCE_NAME, SRC_TYPE );

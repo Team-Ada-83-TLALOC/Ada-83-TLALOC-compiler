@@ -19,6 +19,58 @@ package body HOM_UNIT is
 
       --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
       --|
+      --|	LOT 97 : LES MODES DES PARAMETRES D'UN RENOMMAGE, D'UN DEFAUT OU D'UN ACTUEL DE SOUS-PROGRAMME
+      --|	FORMEL SONT CEUX DU SOUS-PROGRAMME DESIGNE (LRM 8.5, 12.3.6 ; b85012a).
+  function MEMES_MODES (PARAM_S_1, PARAM_S_2 : TREE) return BOOLEAN is
+    LISTE_1, LISTE_2	: SEQ_TYPE;
+    PARAM_1, PARAM_2	: TREE := TREE_VOID;
+    RESTE_1, RESTE_2	: NATURAL := 0;
+  begin
+    if PARAM_S_1.PT /= P or else PARAM_S_2.PT /= P or else PARAM_S_1.TY /= DN_PARAM_S or else PARAM_S_2.TY /= DN_PARAM_S then
+      return True;
+    end if;
+    LISTE_1 := LIST (PARAM_S_1);
+    LISTE_2 := LIST (PARAM_S_2);
+    loop
+      if RESTE_1 = 0 then
+        exit when IS_EMPTY (LISTE_1);
+        POP (LISTE_1, PARAM_1);
+        RESTE_1 := 0;
+        declare
+	IDS : SEQ_TYPE := LIST (D (AS_SOURCE_NAME_S, PARAM_1));
+	ID  : TREE;
+        begin
+	while not IS_EMPTY (IDS) loop
+	  POP (IDS, ID);
+	  RESTE_1 := RESTE_1 + 1;
+	end loop;
+        end;
+      end if;
+      if RESTE_2 = 0 then
+        exit when IS_EMPTY (LISTE_2);
+        POP (LISTE_2, PARAM_2);
+        declare
+	IDS : SEQ_TYPE := LIST (D (AS_SOURCE_NAME_S, PARAM_2));
+	ID  : TREE;
+        begin
+	while not IS_EMPTY (IDS) loop
+	  POP (IDS, ID);
+	  RESTE_2 := RESTE_2 + 1;
+	end loop;
+        end;
+      end if;
+      if RESTE_1 = 0 or else RESTE_2 = 0 then						--| LISTE D'IDS VIDE : NE PAS JUGER
+        return True;
+      end if;
+      if PARAM_1.TY /= PARAM_2.TY then
+        return False;
+      end if;
+      RESTE_1 := RESTE_1 - 1;
+      RESTE_2 := RESTE_2 - 1;
+    end loop;
+    return True;										--| LE NOMBRE EST DEJA JUGE (HOMOGRAPHES)
+  end MEMES_MODES;
+
   function WALK_HOMOGRAPH_UNIT (UNIT_NAME : TREE; HEADER : TREE) return TREE is
     NEW_NAME   : TREE	  := UNIT_NAME;
     INDEX	     : TREE	  := TREE_VOID;
@@ -85,6 +137,13 @@ package body HOM_UNIT is
 	end if;
         end if;
         REQUIRE_UNIQUE_DEF (NEW_NAME, DEFSET);
+        if not IS_EMPTY (DEFSET) and then INDEX = TREE_VOID and then HEADER.PT = P and then HEADER.TY in CLASS_SUBP_ENTRY_HEADER
+          and then D (XD_HEADER, GET_DEF (HEAD (DEFSET))).PT = P
+          and then D (XD_HEADER, GET_DEF (HEAD (DEFSET))).TY in CLASS_SUBP_ENTRY_HEADER
+          and then not MEMES_MODES (D (AS_PARAM_S, HEADER), D (AS_PARAM_S, D (XD_HEADER, GET_DEF (HEAD (DEFSET)))))
+        then
+	ERROR (D (LX_SRCPOS, UNIT_NAME), "PARAMETER MODES DO NOT MATCH");			--| LOT 97 (LRM 8.5, 12.3.6)
+        end if;
         NEW_NAME := RESOLVE_NAME (NEW_NAME, GET_THE_ID (DEFSET));
         if INDEX /= TREE_VOID then
 	if IS_EMPTY (DEFSET) then

@@ -2920,7 +2920,7 @@ is					-------
         ( NUMERATOR   : in  BIG;
           DENOMINATOR : in  BIG;
           Q           : out LONG_INTEGER;
-          R           : out BIG )
+          R           : in out BIG )
       is
         T		: BIG := ( N => 0, D => ( others => 0 ) );
         SHIFT	: INTEGER;

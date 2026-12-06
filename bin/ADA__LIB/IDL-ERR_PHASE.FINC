@@ -646,30 +646,30 @@ VAR ERROR__dat, STANDARD.IDL._TREE.size
 VAR COL_disp, D
 
  hexa_show ' disp ', COL_disp
+ hexa_show 'var elab LARGEUR ', $
+VAR LARGEUR_disp, D
+
+ hexa_show ' disp ', LARGEUR_disp
 
 begin:
 	LVA  3,	STANDARD.IDL.ERR_PHASE_L17.BLOCK__1.BLOCK__7.ERROR_disp
 	LVA  2,	STANDARD.IDL.ERR_PHASE_L17.BLOCK__1.ERRORLIST_disp
 	CALL	STANDARD.IDL. ,POP_L30
 	LI	0
-VAR	ANON_81_34_disp, Q
-VAR	ANON_81_34__u,    Q
-VAR	ANON_81_34__dat, STANDARD.IDL._TREE.size
-	LVA 3, ANON_81_34__dat
-	SA  3, ANON_81_34_disp
+VAR	ANON_82_34_disp, Q
+VAR	ANON_82_34__u,    Q
+VAR	ANON_82_34__dat, STANDARD.IDL._TREE.size
+	LVA 3, ANON_82_34__dat
+	SA  3, ANON_82_34_disp
 	LA  0, STANDARD.IDL._TREE.use__info
-	SA  3, ANON_81_34__u
-	LVA 3, ANON_81_34_disp
+	SA  3, ANON_82_34__u
+	LVA 3, ANON_82_34_disp
 
 	LVA 3,	ERROR_disp
 	LI  9
 	CALL	STANDARD.IDL. ,D_L22
 	CALL	STANDARD.IDL.IDL_MAN. ,GET_SOURCE_COL_L159
 	SD  3,	COL_disp
-VAR	NL45_disp, D
-	LI	1
-	SD  3,	NL45_disp
-VAR	LMT_NL45_disp, D
 	LD 2,	STANDARD.IDL.ERR_PHASE_L17.BLOCK__1.NB_PREFIX_CHARS_disp
 	LD 3,	COL_disp
 	ADD
@@ -691,25 +691,41 @@ VAR	LMT_NL45_disp, D
 	LI	2147483647
 	CGT
 	BT	STANDARD.ne_raise_
-	SD  3,	LMT_NL45_disp
-	LD  3,	NL45_disp
-	LD  3,	LMT_NL45_disp
+	SD  3,	LARGEUR_disp
+
+	LD 3,	LARGEUR_disp
+	LI	300
 	CGT
-	BT	L44
+	BF	L45
+	LI	300
+	SD  3,	LARGEUR_disp
+	BRA	L44
+L45:
+L44:
+VAR	NL47_disp, D
+	LI	1
+	SD  3,	NL47_disp
+VAR	LMT_NL47_disp, D
+	LD 3,	LARGEUR_disp
+	SD  3,	LMT_NL47_disp
+	LD  3,	NL47_disp
+	LD  3,	LMT_NL47_disp
+	CGT
+	BT	L46
 LOOP__9:
 	LI	32
 	CALL	STANDARD.TEXT_IO. ,PUT_L53
-	LD  3,	NL45_disp
-	LD  3,	LMT_NL45_disp
+	LD  3,	NL47_disp
+	LD  3,	LMT_NL47_disp
 	CEQ
-	BT	L44
-	LD  3,	NL45_disp
+	BT	L46
+	LD  3,	NL47_disp
 	INC
-	SD  3,	NL45_disp
+	SD  3,	NL47_disp
 	BRA	LOOP__9
-L44:
-STR STR_L46, "^ col "
-	LCA	STR_L46.data_ptr
+L46:
+STR STR_L48, "^ col "
+	LCA	STR_L48.data_ptr
 	CALL	STANDARD.TEXT_IO. ,PUT_L57
 	LD 0,	STANDARD.IDL.INT_IO.DEFAULT_BASE_disp
 	DUP
@@ -731,53 +747,53 @@ STR STR_L46, "^ col "
 	BT	STANDARD.ce_raise_
 	LD 3,	COL_disp
 	CALL	STANDARD.IDL.INT_IO. ,PUT_L65
-VAR	ANON_85_12_L47_G_data, Q
-VAR	ANON_85_12_L47_G_info, Q
-VAR	ANON_85_19_L47_D_data, Q
-VAR	ANON_85_19_L47_D_info, Q
-VAR	ANON_85_12_L47_G_len,  Q
-VAR	ANON_85_19_L47_D_len,  Q
-VAR	ANON_85_12_L47_R_disp, Q
-VAR	ANON_85_12_L47_R__u,   Q
-namespace ANON_85_12_L47_R_info
+VAR	ANON_90_12_L49_G_data, Q
+VAR	ANON_90_12_L49_G_info, Q
+VAR	ANON_90_19_L49_D_data, Q
+VAR	ANON_90_19_L49_D_info, Q
+VAR	ANON_90_12_L49_G_len,  Q
+VAR	ANON_90_19_L49_D_len,  Q
+VAR	ANON_90_12_L49_R_disp, Q
+VAR	ANON_90_12_L49_R__u,   Q
+namespace ANON_90_12_L49_R_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-STR ANON_85_12_L47_G, ": "
-	LCA	ANON_85_12_L47_G.data_ptr
-	SA  3, ANON_85_12_L47_G_data
-VAR	ANON_85_19_disp, Q
-VAR	ANON_85_19__u,   Q
-namespace ANON_85_19_info
+STR ANON_90_12_L49_G, ": "
+	LCA	ANON_90_12_L49_G.data_ptr
+	SA  3, ANON_90_12_L49_G_data
+VAR	ANON_90_19_disp, Q
+VAR	ANON_90_19__u,   Q
+namespace ANON_90_19_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-	LVA 3, ANON_85_19_info.SIZ__
-	SA  3, ANON_85_19__u
-	LVA 3, ANON_85_19_disp
-VAR	ANON_85_31_disp, Q
-VAR	ANON_85_31__u,    Q
-VAR	ANON_85_31__dat, STANDARD.IDL._TREE.size
-	LVA 3, ANON_85_31__dat
-	SA  3, ANON_85_31_disp
+	LVA 3, ANON_90_19_info.SIZ__
+	SA  3, ANON_90_19__u
+	LVA 3, ANON_90_19_disp
+VAR	ANON_90_31_disp, Q
+VAR	ANON_90_31__u,    Q
+VAR	ANON_90_31__dat, STANDARD.IDL._TREE.size
+	LVA 3, ANON_90_31__dat
+	SA  3, ANON_90_31_disp
 	LA  0, STANDARD.IDL._TREE.use__info
-	SA  3, ANON_85_31__u
-	LVA 3, ANON_85_31_disp
+	SA  3, ANON_90_31__u
+	LVA 3, ANON_90_31_disp
 
 	LVA 3,	ERROR_disp
 	LI  10
 	CALL	STANDARD.IDL. ,D_L22
 	CALL	STANDARD.IDL. ,PRINT_NAME_L31
-	SA  3, ANON_85_19_L47_D_data
-	LVA 3, ANON_85_12_L47_R_info.SIZ__
-	SA  3, ANON_85_12_L47_R__u
-	LVA 3, ANON_85_12_L47_R_disp
-	LA  3, ANON_85_19_L47_D_data
-	LA  3, ANON_85_12_L47_G_data
+	SA  3, ANON_90_19_L49_D_data
+	LVA 3, ANON_90_12_L49_R_info.SIZ__
+	SA  3, ANON_90_12_L49_R__u
+	LVA 3, ANON_90_12_L49_R_disp
+	LA  3, ANON_90_19_L49_D_data
+	LA  3, ANON_90_12_L49_G_data
 	CALL	STANDARD. ,CONCAT_STRING_L8
 	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
 	UNLINKR 3

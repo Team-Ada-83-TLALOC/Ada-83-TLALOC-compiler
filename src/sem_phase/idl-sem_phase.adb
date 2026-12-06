@@ -34,6 +34,7 @@ is					---------
 		  IS_IN_BODY	: BOOLEAN;
 		  SUBP_SYMREP	: TREE;
 		  RETURN_TYPE	: TREE;
+		  RETURN_SUBTYPE	: TREE;							--| LOT 99 : SOUS-TYPE DU RESULTAT (LRM 4.3.2)
 		  ENCLOSING_LOOP_ID : TREE;
 		end record;
 
@@ -219,7 +220,7 @@ is					---------
     procedure CHECK_TYPE_DEF			( SOURCE_DEF :TREE; H :H_TYPE );
     function  ARE_HOMOGRAPH_HEADERS		( HEADER_1, HEADER_2 :TREE )		return BOOLEAN;
     function  IS_SAME_PARAMETER_PROFILE		( PARAM_S_1, PARAM_S_2 :TREE )	return BOOLEAN;
-    procedure CONFORM_PARAMETER_LISTS		( PARAM_S_1, PARAM_S_2 :TREE );
+    procedure CONFORM_PARAMETER_LISTS		( PARAM_S_1, PARAM_S_2 :TREE; VERIFIER_EXPRESSIONS :BOOLEAN := TRUE );
     function  IS_COMPATIBLE_EXPRESSION		( EXP_1, EXP_2 :TREE )		return BOOLEAN;
     procedure MAKE_DEF_VISIBLE		( DEF :TREE; HEADER :TREE := TREE_VOID );
     procedure MAKE_DEF_IN_ERROR		( DEF :TREE );
@@ -320,8 +321,8 @@ is					---------
 
     type DEFSET_TYPE	is new SEQ_TYPE;
     type TYPESET_TYPE	is new SEQ_TYPE;
-    type DEFINTERP_TYPE	is new TREE;
-    type TYPEINTERP_TYPE	is new TREE;
+    type DEFINTERP_TYPE	is record T : TREE; end record;			--| LOT 101 : PLUS DE DERIVE DE TREE, TYPE
+    type TYPEINTERP_TYPE	is record T : TREE; end record;			--| A DISCRIMINANT PAR DEFAUT (LRM 7.4.1)
     type EXTRAINFO_TYPE	is new SEQ_TYPE;
 
     EMPTY_DEFSET	: constant DEFSET_TYPE	:= (TREE_NIL,TREE_NIL);
@@ -372,6 +373,18 @@ is					---------
     function  IS_NONLIMITED_TYPE		( ITEM :TREE )			return BOOLEAN;
     function  IS_LIMITED_TYPE			( ITEM :TREE )			return BOOLEAN;
     function  EST_EN_ATTENTE			( ITEM :TREE )			return BOOLEAN;		--| LOT 95 (LRM 7.4.1)
+    function  EST_VARIABLE			( NOM :TREE; CONVERSION_PERMISE :BOOLEAN := FALSE;
+					  SORTIE_PERMISE :BOOLEAN := TRUE;
+					  CONSTANTE_PERMISE :BOOLEAN := FALSE )	return BOOLEAN;
+    function  DEPEND_DE_DISCRIMINANT		( NOM :TREE )			return BOOLEAN;		--| LOT 97 (LRM 8.5, 12.3.1)
+    function  INCOMPLET_EN_ATTENTE		( ITEM :TREE )			return BOOLEAN;		--| LOT 97 (LRM 3.8.1)
+    procedure VERIFIER_LECTURES			( E :TREE; ECRITURE :BOOLEAN := FALSE; SITE :TREE := TREE_VOID );	--| LOT 98 (LRM 6.2)
+    procedure MARQUER_USAGE_FORMEL		( T :TREE );						--| LOT 99 (LRM 12.3.2)
+    procedure CONTROLER_ACTUEL_NON_CONTRAINT	( FS, ACT, SITE :TREE );				--| LOT 99 (LRM 12.3.2)
+    procedure RECOPIER_MARQUE			( ORIGINAL, COPIE :TREE );				--| LOT 99 (LRM 12.3.2)
+    procedure CONTROLER_OTHERS			( EXP, CONTEXTE :TREE; SANS_CONTEXTE :BOOLEAN := FALSE );	--| LOT 99 (LRM 4.3.2)
+    procedure VERIFIER_INCOMPLETS		( DECL_S :TREE; SITE :TREE := TREE_VOID );		--| LOT 100 (LRM 3.8.1)
+    procedure EXIGER_CONTRAINT			( T, SITE :TREE );					--| LOT 101 (LRM 3.6.1, 3.7.2)
     function  IS_PRIVATE_TYPE			( ITEM :TREE )			return BOOLEAN;
     function  IS_INTEGER_TYPE			( ITEM :TREE )			return BOOLEAN;
     function  IS_BOOLEAN_TYPE			( ITEM :TREE )			return BOOLEAN;
@@ -497,6 +510,9 @@ is					---------
   package VIS_UTIL is
     use SET_UTIL;
 
+    DESIGNATEUR_MASQUE	: TREE	:= TREE_VOID;		--| LOT 101 : SYMBOLE DU SOUS-PROGRAMME OU DE L'ENTREE
+							--| DONT ON PARCOURT LA SPECIFICATION (LRM 8.3(16))
+
     type PARAM_CURSOR_TYPE	is record
 			  PARAM_LIST	: SEQ_TYPE;
 			  PARAM		: TREE;
@@ -512,6 +528,10 @@ is					---------
     function IS_OVERLOADABLE_HEADER		( HEADER :TREE )			return BOOLEAN;
         -- $$$$$
 
+    function  EST_MASQUE			( ID :TREE )		return BOOLEAN;	--| LOT 101 (LRM 8.3(16))
+    PARTIE_FORMELLE	: TREE	:= TREE_VOID;		--| LOT 101 : PARTIE FORMELLE (PARAM_S OU DSCRMT_DECL_S) EN
+						--| COURS D'ANALYSE : SES NOMS SONT INTERDITS DANS SES
+						--| EXPRESSIONS PAR DEFAUT (LRM 6.1(5), 3.7.1(4), 9.5)
     procedure FIND_VISIBILITY			( EXP :TREE; DEFSET :out DEFSET_TYPE );
     procedure FIND_DIRECT_VISIBILITY		( ID  :TREE; DEFSET :out DEFSET_TYPE );
     procedure FIND_SELECTED_VISIBILITY		( SELECTED :TREE;
@@ -565,6 +585,7 @@ is					---------
 
     procedure WALK			( NODE :TREE; H :H_TYPE );
     procedure FINISH_PARAM_S		( DECL_S :TREE; H :H_TYPE );
+    CORPS_DE_SOUS_UNITE		: TREE	:= TREE_VOID;					--| LOT 97 : CORPS DE LA SOUS-UNITE COMPILEE
     function  WALK_NAME		( ID_KIND :NODE_NAME; NAME :TREE )		return TREE;
     function  WALK_TYPE_MARK		( NAME :TREE )				return TREE;
     procedure WALK_DISCRETE_CHOICE_S	( CHOICE_S :TREE; TYPE_SPEC :TREE );
@@ -650,6 +671,9 @@ is					---------
     function  IS_STATIC_SUBTYPE		( A :TREE )		return BOOLEAN;
     function  IS_STATIC_DISCRETE_RANGE		( A :TREE )		return BOOLEAN;
     function  IS_STATIC_INDEX_CONSTRAINT	( ARRAY_TYPE, INDEX_CONSTRAINT :TREE )  return BOOLEAN;
+    function  EST_STATIQUE			( EXP :TREE )		return BOOLEAN;		--| LOT 98 (LRM 4.9)
+    function  VALEUR_STATIQUE			( EXP :TREE )		return TREE;		--| LOT 98 (LRM 4.9)
+    function  INTERVALLE_STATIQUE		( R :TREE )		return BOOLEAN;		--| LOT 98 (LRM 4.9)
         -- FUNCTION IS_STATIC_DISCRIMINANT_CONSTRAINT ... (NOT USED)
 
   --|------------------------------------------------------------------------------------------------
@@ -2480,7 +2504,9 @@ is					---------
         declare
 	MARQUE	: constant INTEGER	:= MARQUE_ALLOCATION;
         begin
+	NOD_WALK.CORPS_DE_SOUS_UNITE := D( AS_SUBUNIT_BODY, ALL_DECL );
 	WALK_ITEM( D( AS_SUBUNIT_BODY, ALL_DECL ), H );
+	NOD_WALK.CORPS_DE_SOUS_UNITE := TREE_VOID;
 	GEN_SUBS.NOTER_SOUS_UNITE( D( AS_SUBUNIT_BODY, ALL_DECL ), MARQUE );			--| LOT 78 : SOUS-UNITE D'UN CORPS GENERIQUE
         end;
       else

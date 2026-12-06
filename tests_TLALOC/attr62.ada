@@ -21,8 +21,8 @@ PROCEDURE ATTR62 IS
      TYPE NM IS NEW M;
      X  : R;
      M1 : M (2 .. 3, 5 .. 6) := ((1, 2), (3, 4));
-     M2 : M := M1;
-     M3 : NM := NM (M1);
+     M2 : CONSTANT M := M1;
+     M3 : CONSTANT NM := NM (M1);
      N  : INTEGER := IDENT_INT (4);
      S  : CONSTANT STRING := (N .. N + 2 => 'Z');
 BEGIN

@@ -20,7 +20,7 @@ package body SET_UTIL is
         --======================================================================
 
   function GET_DEF (DEFINTERP : DEFINTERP_TYPE) return TREE is
-    DEF : TREE := TREE (DEFINTERP);
+    DEF : TREE := DEFINTERP.T;
   begin
     if DEF.TY = DN_IMPLICIT_CONV or else DEF.TY = DN_NULLARY_CALL then
       DEF := D (XD_ITEM, DEF);
@@ -32,7 +32,7 @@ package body SET_UTIL is
 
   function IS_NULLARY (DEFINTERP : DEFINTERP_TYPE) return Boolean is
   begin
-    return TREE (DEFINTERP).TY = DN_NULLARY_CALL;
+    return DEFINTERP.T.TY = DN_NULLARY_CALL;
 
   end IS_NULLARY;
 
@@ -40,9 +40,9 @@ package body SET_UTIL is
 
   function GET_EXTRAINFO (DEFINTERP : DEFINTERP_TYPE) return EXTRAINFO_TYPE is
   begin
-    if TREE (DEFINTERP).TY = DN_IMPLICIT_CONV then
+    if DEFINTERP.T.TY = DN_IMPLICIT_CONV then
       declare
-        S1 : SEQ_TYPE := LIST (TREE (DEFINTERP));
+        S1 : SEQ_TYPE := LIST (DEFINTERP.T);
       begin
         return EXTRAINFO_TYPE (S1);
       end;
@@ -62,7 +62,7 @@ package body SET_UTIL is
 
   function HEAD (DEFSET : DEFSET_TYPE) return DEFINTERP_TYPE is
   begin
-    return DEFINTERP_TYPE (HEAD (SEQ_TYPE (DEFSET)));
+    return DEFINTERP_TYPE'(T => HEAD (SEQ_TYPE (DEFSET)));
   end HEAD;
 
         ------------------------------------------------------------------------
@@ -73,13 +73,13 @@ package body SET_UTIL is
 	      -- (NOTE.  VERDIX DOES NOT ACCEPT CONVERSION ON OUT PARAMETER)
 	      --POP(SEQ_TYPE(DEFSET), TREE(DEFINTERP));
     POP (SEQ_TYPE (DEFSET), TREE_DEFINTERP);
-    DEFINTERP := DEFINTERP_TYPE (TREE_DEFINTERP);
+    DEFINTERP := DEFINTERP_TYPE'(T => TREE_DEFINTERP);
   end POP;
 
         ------------------------------------------------------------------------
 
   function GET_TYPE (TYPEINTERP : TYPEINTERP_TYPE) return TREE is
-    TYPE_SPEC : TREE := TREE (TYPEINTERP);
+    TYPE_SPEC : TREE := TYPEINTERP.T;
   begin
     if TYPE_SPEC.TY = DN_IMPLICIT_CONV then
       TYPE_SPEC := D (XD_ITEM, TYPE_SPEC);
@@ -91,9 +91,9 @@ package body SET_UTIL is
 
   function GET_EXTRAINFO (TYPEINTERP : TYPEINTERP_TYPE) return EXTRAINFO_TYPE is
   begin
-    if TREE (TYPEINTERP).TY = DN_IMPLICIT_CONV then
+    if TYPEINTERP.T.TY = DN_IMPLICIT_CONV then
       declare
-        S1 : SEQ_TYPE := LIST (TREE (TYPEINTERP));
+        S1 : SEQ_TYPE := LIST (TYPEINTERP.T);
       begin
         return EXTRAINFO_TYPE (S1);
       end;
@@ -113,7 +113,7 @@ package body SET_UTIL is
 
   function HEAD (TYPESET : TYPESET_TYPE) return TYPEINTERP_TYPE is
   begin
-    return TYPEINTERP_TYPE (HEAD (SEQ_TYPE (TYPESET)));
+    return TYPEINTERP_TYPE'(T => HEAD (SEQ_TYPE (TYPESET)));
   end HEAD;
 
         ------------------------------------------------------------------------
@@ -124,7 +124,7 @@ package body SET_UTIL is
 	      -- (NOTE.  VERDIX DOES NOT ACCEPT CONVERSION ON OUT PARAMETER)
 	      --POP(SEQ_TYPE(TYPESET), TREE(TYPEINTERP));
     POP (SEQ_TYPE (TYPESET), TREE_TYPEINTERP);
-    TYPEINTERP := TYPEINTERP_TYPE (TREE_TYPEINTERP);
+    TYPEINTERP := TYPEINTERP_TYPE'(T => TREE_TYPEINTERP);
   end POP;
 
         ------------------------------------------------------------------------
@@ -132,7 +132,7 @@ package body SET_UTIL is
   procedure ADD_TO_DEFSET (DEFSET : in out DEFSET_TYPE; DEFINTERP : DEFINTERP_TYPE) is
     DEFLIST : SEQ_TYPE := SEQ_TYPE (DEFSET);
   begin
-    DEFLIST := APPEND (DEFLIST, TREE (DEFINTERP));
+    DEFLIST := APPEND (DEFLIST, DEFINTERP.T);
     DEFSET  := DEFSET_TYPE (DEFLIST);
   end ADD_TO_DEFSET;
 
@@ -182,7 +182,7 @@ package body SET_UTIL is
 		    -- THERE ARE TWO INTERPRETATIONS WITH SAME RESULT TYPE
 		    -- CHECK FOR COMPATIBILITY OF IMPLICIT CONVERSIONS
 
-      TYPE_SPEC	: constant TREE := GET_TYPE (TYPEINTERP_TYPE (TYPETREE));
+      TYPE_SPEC	: constant TREE := GET_TYPE (TYPEINTERP_TYPE'(T => TYPETREE));
       OLD_EXTRALIST : SEQ_TYPE;
       TEMP_LIST	: SEQ_TYPE;
       TEMP_ITEM	: TREE;
@@ -197,7 +197,7 @@ package body SET_UTIL is
       end if;
 
 		    -- IF NO IMPLICIT CONVERSIONS FOR OLD INTERPRETATION
-      OLD_EXTRALIST := SEQ_TYPE (GET_EXTRAINFO (TYPEINTERP_TYPE (TYPETREE)));
+      OLD_EXTRALIST := SEQ_TYPE (GET_EXTRAINFO (TYPEINTERP_TYPE'(T => TYPETREE)));
       if IS_EMPTY (OLD_EXTRALIST) then
 
 			  -- RETURN INTERPRETATION WITH NO CONVERSIONS
@@ -258,7 +258,7 @@ package body SET_UTIL is
         return SINGLETON (MAKE_TYPEINTERP (TYPE_SPEC, EXTRALIST));
       else
         OLD_HEAD := HEAD (TYPELIST);
-        OLD_TYPE := GET_TYPE (TYPEINTERP_TYPE (OLD_HEAD));
+        OLD_TYPE := GET_TYPE (TYPEINTERP_TYPE'(T => OLD_HEAD));
         if OLD_TYPE = TYPE_SPEC then
 	NEW_HEAD := ADD_INFO (OLD_HEAD, EXTRALIST);
 	if NEW_HEAD = OLD_HEAD then
@@ -412,7 +412,7 @@ package body SET_UTIL is
         elsif IS_UNIVERSAL_FIRST_PARAM (DEF) then
 
 				-- REMEMBER IF CONVERSIONS REQUIRED FOR PARAMETERS
-	IS_CONVERSION_REQUIRED := TREE (DEFINTERP).TY = DN_IMPLICIT_CONV;
+	IS_CONVERSION_REQUIRED := DEFINTERP.T.TY = DN_IMPLICIT_CONV;
 
 				-- SET UP TO SCAN ENTIRE DEFSET AGAIN AND STOP SEARCHING
 	TEMP_DEFSET := DEFSET;
@@ -468,7 +468,7 @@ package body SET_UTIL is
       NEW_DEFINTERP := MAKE (DN_IMPLICIT_CONV);
       D (XD_ITEM, NEW_DEFINTERP, GET_DEF (DEFINTERP));
       LIST (NEW_DEFINTERP, SEQ_TYPE (NEW_EXTRAINFO));
-      DEFINTERP := DEFINTERP_TYPE (NEW_DEFINTERP);
+      DEFINTERP := DEFINTERP_TYPE'(T => NEW_DEFINTERP);
     end if;
   end ADD_EXTRAINFO;
 
@@ -491,7 +491,7 @@ package body SET_UTIL is
       NEW_TYPEINTERP := MAKE (DN_IMPLICIT_CONV);
       D (XD_ITEM, NEW_TYPEINTERP, GET_TYPE (TYPEINTERP));
       LIST (NEW_TYPEINTERP, SEQ_TYPE (NEW_EXTRAINFO));
-      TYPEINTERP := TYPEINTERP_TYPE (NEW_TYPEINTERP);
+      TYPEINTERP := TYPEINTERP_TYPE'(T => NEW_TYPEINTERP);
     end if;
   end ADD_EXTRAINFO;
 
@@ -525,12 +525,12 @@ package body SET_UTIL is
 
   function INSERT (DEFSET : DEFSET_TYPE; DEFINTERP : DEFINTERP_TYPE) return DEFSET_TYPE is
   begin
-    return DEFSET_TYPE (INSERT (SEQ_TYPE (DEFSET), TREE (DEFINTERP)));
+    return DEFSET_TYPE (INSERT (SEQ_TYPE (DEFSET), DEFINTERP.T));
   end INSERT;
 
   function INSERT (TYPESET : TYPESET_TYPE; TYPEINTERP : TYPEINTERP_TYPE) return TYPESET_TYPE is
   begin
-    return TYPESET_TYPE (INSERT (SEQ_TYPE (TYPESET), TREE (TYPEINTERP)));
+    return TYPESET_TYPE (INSERT (SEQ_TYPE (TYPESET), TYPEINTERP.T));
   end INSERT;
 
   procedure STASH_DEFSET (EXP : TREE; DEFSET : DEFSET_TYPE) is

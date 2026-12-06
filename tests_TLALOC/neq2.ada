@@ -1,20 +1,32 @@
 WITH REPORT; USE REPORT;
 PROCEDURE NEQ2 IS
+     -- LOT 96 : "=" EXPLICITE SEULEMENT POUR UN TYPE LIMITE (LRM 6.7) : T EST PRIVE LIMITE
      PACKAGE P IS
-          TYPE T IS RECORD A, B : INTEGER; END RECORD;
+          TYPE T IS LIMITED PRIVATE;
           FUNCTION "=" (L, R : T) RETURN BOOLEAN;
+          PROCEDURE METTRE (X : OUT T; A, B : INTEGER);
+     PRIVATE
+          TYPE T IS RECORD A, B : INTEGER; END RECORD;
      END P;
      TYPE D IS NEW P.T;
      FUNCTION DIFF (L, R : P.T) RETURN BOOLEAN RENAMES P."/=";
-     X : D := (1, 2);
-     Y : P.T := (3, 4);
+     X, X1, X2 : D;
+     Y, Y1, Y2, Y3 : P.T;
      PACKAGE BODY P IS
           FUNCTION "=" (L, R : T) RETURN BOOLEAN IS BEGIN RETURN L.A = R.A; END "=";
+          PROCEDURE METTRE (X : OUT T; A, B : INTEGER) IS BEGIN X := (A, B); END METTRE;
      END P;
 BEGIN
      TEST ("NEQ2", "'/=' IMPLICITE : DERIVE, RENOMME, FORME D'APPEL");
-     IF X /= (1, 99) OR NOT (X /= (2, 2)) THEN FAILED ("/= DERIVE"); END IF;
-     IF DIFF (Y, (3, 0)) OR NOT DIFF (Y, (4, 4)) THEN FAILED ("/= RENOMME"); END IF;
-     IF P."/=" (Y, (3, 7)) THEN FAILED ("P.""/="" EN FORME D'APPEL"); END IF;
+     METTRE (X, 1, 2);
+     METTRE (X1, 1, 99);
+     METTRE (X2, 2, 2);
+     P.METTRE (Y, 3, 4);
+     P.METTRE (Y1, 3, 0);
+     P.METTRE (Y2, 4, 4);
+     P.METTRE (Y3, 3, 7);
+     IF X /= X1 OR NOT (X /= X2) THEN FAILED ("/= DERIVE"); END IF;
+     IF DIFF (Y, Y1) OR NOT DIFF (Y, Y2) THEN FAILED ("/= RENOMME"); END IF;
+     IF P."/=" (Y, Y3) THEN FAILED ("P.""/="" EN FORME D'APPEL"); END IF;
      RESULT;
 END NEQ2;

@@ -1,16 +1,24 @@
 WITH REPORT; USE REPORT;
 PROCEDURE NEQ1 IS
+     -- LOT 96 : "=" EXPLICITE SEULEMENT POUR UN TYPE LIMITE (LRM 6.7) : T EST PRIVE LIMITE
      PACKAGE P IS
-          TYPE T IS RECORD A, B : INTEGER; END RECORD;
+          TYPE T IS LIMITED PRIVATE;
           FUNCTION "=" (L, R : T) RETURN BOOLEAN;
+          PROCEDURE METTRE (X : OUT T; A, B : INTEGER);
+     PRIVATE
+          TYPE T IS RECORD A, B : INTEGER; END RECORD;
      END P;
      USE P;
-     X : T := (1, 2);
+     X, Y, Z : T;
      PACKAGE BODY P IS
           FUNCTION "=" (L, R : T) RETURN BOOLEAN IS BEGIN RETURN L.A = R.A; END "=";
+          PROCEDURE METTRE (X : OUT T; A, B : INTEGER) IS BEGIN X := (A, B); END METTRE;
      END P;
 BEGIN
      TEST ("NEQ1", "'/=' IMPLICITE D'UN '=' UTILISATEUR");
-     IF NOT (X = (1, 99)) OR X /= (1, 77) THEN FAILED ("= ET /="); END IF;
+     METTRE (X, 1, 2);
+     METTRE (Y, 1, 99);
+     METTRE (Z, 1, 77);
+     IF NOT (X = Y) OR X /= Z THEN FAILED ("= ET /="); END IF;
      RESULT;
 END NEQ1;

@@ -17,13 +17,13 @@ PROCEDURE D6FIN1 IS
      C2 : T0 (1 .. 4, 1 .. 3);
      R : RT := ('X', ((1, 2, 3), (4, 5, 6)), (1 .. 3 => (2 .. 3 => IDENT_INT (0))));
      A : T2;
-     S : INTEGER;
+     S : INTEGER := 0;
      FUNCTION CALC (X : IDX; V : INTEGER) RETURN INTEGER IS
      BEGIN
           CNT (X) := CNT (X) + 1;
           RETURN IDENT_INT (V);
      END CALC;
-     PROCEDURE SOMME (M : MT; S : OUT INTEGER) IS
+     PROCEDURE SOMME (M : MT; S : IN OUT INTEGER) IS
      BEGIN
           S := 0;
           FOR K IN M'RANGE (1) LOOP

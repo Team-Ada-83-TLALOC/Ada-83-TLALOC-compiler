@@ -184,6 +184,31 @@ package body RED_SUBP is
   end GET_APPLY_NAME_RESULT_TYPE;
   --||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
   --|
+  procedure VERIFIER_EGALITE_LIMITEE( EXP :TREE; OP_ID :TREE; DEF :TREE ) is			--| LOT 96 : "=" ET "/=" PREDEFINIS D'UN
+    HEADER	: TREE;										--| COMPOSITE NE SONT PAS DISPONIBLES OU IL
+    PARAMS	: SEQ_TYPE;									--| EST LIMITE (LRM 7.4.4 ; b74201a)
+    TYPE_PARAM	: TREE;
+    use PRENAME;
+  begin
+    if OP_CLASS'VAL( DI( SM_OPERATOR, OP_ID ) ) not in CLASS_EQUALITY_OP or else not A_ATTRIBUT( XD_HEADER, DEF ) then
+      return;
+    end if;
+    HEADER := D( XD_HEADER, DEF );
+    if HEADER.PT /= P or else HEADER.TY /= DN_FUNCTION_SPEC then
+      return;
+    end if;
+    PARAMS := LIST( D( AS_PARAM_S, HEADER ) );
+    if IS_EMPTY( PARAMS ) then
+      return;
+    end if;
+    TYPE_PARAM := D( SM_OBJ_TYPE, HEAD( LIST( D( AS_SOURCE_NAME_S, HEAD( PARAMS ) ) ) ) );
+    if TYPE_PARAM /= TREE_VOID and then GET_BASE_STRUCT( TYPE_PARAM ).TY in DN_ARRAY .. DN_RECORD
+      and then IS_LIMITED_TYPE( TYPE_PARAM )
+    then
+      ERROR( D( LX_SRCPOS, EXP ), "EQUALITY NOT AVAILABLE FOR A LIMITED TYPE" );
+    end if;
+  end VERIFIER_EGALITE_LIMITEE;
+
   function RESOLVE_FUNCTION_CALL ( EXP :TREE; TYPE_SPEC :TREE ) return TREE is
     NAME			: TREE		:= D( AS_NAME, EXP );
     GENERAL_ASSOC_S		: TREE		:= D( AS_GENERAL_ASSOC_S, EXP );
@@ -270,6 +295,7 @@ package body RED_SUBP is
 	    end if;
 	    if ORIG_DEF_ID.TY = DN_BLTN_OPERATOR_ID then
 	      D( SM_VALUE, EXP, STATIC_OP_VALUE( ORIG_DEF_ID, D( SM_NORMALIZED_PARAM_S, EXP ) ) );
+	      VERIFIER_EGALITE_LIMITEE( EXP, ORIG_DEF_ID, GET_DEF( HEAD( NEW_DEFSET ) ) );		--| LOT 96 (LRM 7.4.4)
 	    end if;
 	    return EXP;
 	  end if;
@@ -668,6 +694,7 @@ package body RED_SUBP is
       if ACTUAL( I ).EXP.TY = DN_ASSOC then
         NAMED_SEEN	    := TRUE;							--| UN PARAMETRE NOMME PAR LE FORMEL
         ACTUAL( I ).SYM := D( LX_SYMREP, D( AS_USED_NAME, ACTUAL( I ).EXP ) );			--| SYMBOLE DU PARAMETRE ACTUEL
+        if VIS_UTIL.EST_MASQUE( D( AS_USED_NAME, ACTUAL( I ).EXP ) ) then null; end if;		--| LOT 101 (LRM 8.3(16))
         ACTUAL( I ).EXP := D( AS_EXP, ACTUAL( I ).EXP );					--| DEPASSER LE DN_ASSOC
       else									--| PARAMETRE ACTUEL REPERE PAR POSITION
         if NAMED_SEEN then								--| SI DEJA VU UN "FORMEL => ACTUEL"
@@ -1154,6 +1181,49 @@ end if;
     NEW_ASSOC_LIST		: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);
     NEW_NORM_LIST		: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);
 
+    procedure VERIFIER_MODE( FORMEL :TREE; ACTUEL :TREE; DECL :TREE ) is			--| LOT 96 : L'ACTUEL D'UN PARAMETRE OUT OU
+      CIBLE	: TREE;										--| IN OUT EST UNE VARIABLE, OU LA
+
+      function DESIGNE( NOM :TREE ) return TREE is						--| LOT 97 : DECLARATION DESIGNEE PAR UNE
+        N	: TREE	:= NOM;									--| MARQUE DE TYPE RESOLUE
+      begin
+        if N.PT = P and then N.TY = DN_SELECTED then
+          N := D( AS_DESIGNATOR, N );
+        end if;
+        if N.PT = P and then N.TY in CLASS_DESIGNATOR then
+          return D( SM_DEFN, N );
+        end if;
+        return TREE_VOID;
+      end DESIGNE;
+
+    begin											--| CONVERSION D'UNE VARIABLE (LRM 6.4.1)
+      if FORMEL.PT = P and then FORMEL.TY in CLASS_PARAM_NAME then					--| LOT 98 : LECTURE D'UN PARAMETRE OUT
+        REQ_UTIL.VERIFIER_LECTURES( ACTUEL, ECRITURE => FORMEL.TY = DN_OUT_ID );			--| (LRM 6.2)
+        REQ_UTIL.CONTROLER_OTHERS( ACTUEL, D( SM_OBJ_TYPE, FORMEL ) );				--| LOT 99 (LRM 4.3.2)
+      end if;
+      if FORMEL.PT /= P or else ( FORMEL.TY /= DN_OUT_ID and then FORMEL.TY /= DN_IN_OUT_ID ) then
+        return;
+      end if;
+      if not REQ_UTIL.EST_VARIABLE( ACTUEL, CONVERSION_PERMISE => TRUE ) then
+        ERROR( D( LX_SRCPOS, ACTUEL ), "ACTUAL FOR OUT OR IN OUT PARAMETER IS NOT A VARIABLE" );
+      elsif ACTUEL.TY = DN_CONVERSION then							--| LOT 97 : LA MARQUE DE LA CONVERSION EST
+        CIBLE := D( SM_EXP_TYPE, ACTUEL );							--| CELLE DU FORMEL (LRM 6.4.1 ; b64110a)
+        if CIBLE /= TREE_VOID and then CIBLE.PT = P and then D( SM_OBJ_TYPE, FORMEL ) /= TREE_VOID
+          and then D( SM_OBJ_TYPE, FORMEL ).PT = P and then CIBLE /= D( SM_OBJ_TYPE, FORMEL )
+        then
+          ERROR( D( LX_SRCPOS, ACTUEL ), "TYPE MARK OF CONVERSION DOES NOT CONFORM TO THE FORMAL" );
+        elsif DECL.PT = P and then DECL.TY in CLASS_PARAM							--| MEME SOUS-TYPE, AUTRE NOM : SUBTYPE
+          and then DESIGNE( D( AS_NAME, DECL ) ) /= TREE_VOID						--| S IS T PARTAGE LE NOEUD (b64110a)
+          and then DESIGNE( D( AS_NAME, DECL ) ).TY in CLASS_TYPE_NAME
+          and then D( SM_TYPE_SPEC, DESIGNE( D( AS_NAME, DECL ) ) ) = D( SM_OBJ_TYPE, FORMEL )
+          and then DESIGNE( D( AS_NAME, ACTUEL ) ) /= TREE_VOID
+          and then DESIGNE( D( AS_NAME, ACTUEL ) ) /= DESIGNE( D( AS_NAME, DECL ) )
+        then
+          ERROR( D( LX_SRCPOS, ACTUEL ), "TYPE MARK OF CONVERSION DOES NOT CONFORM TO THE FORMAL" );
+        end if;
+      end if;
+    end VERIFIER_MODE;
+
   begin
 
 	-- GET THE SEQUENCE OF PARAMETERS
@@ -1168,6 +1238,7 @@ end if;
       POP( ACTUAL_LIST, ACTUAL( I ).ASSOC );
       if ACTUAL( I ).ASSOC.TY = DN_ASSOC then
         ACTUAL( I ).SYM := D( LX_SYMREP, D( AS_USED_NAME, ACTUAL( I ).ASSOC ) );
+        if VIS_UTIL.EST_MASQUE( D( AS_USED_NAME, ACTUAL( I ).ASSOC ) ) then null; end if;		--| LOT 101 (LRM 8.3(16))
       else
         ACTUAL( I).SYM  := TREE_VOID;
         POSITIONAL_LAST := I;
@@ -1182,6 +1253,7 @@ end if;
 
 	         -- RESOLVE THE ASSOCIATED ACTUAL
       EXP := RESOLVE_EXP_OR_UNIV_FIXED( ACTUAL( I ).ASSOC, D( SM_OBJ_TYPE, PARAM_CURSOR.ID ) );
+      VERIFIER_MODE( PARAM_CURSOR.ID, EXP, PARAM_CURSOR.PARAM );							--| LOT 96 (LRM 6.4.1)
 
 	         -- ADD TO NEW PARAMETER LIST AND NORMALIZED LIST
       NEW_ASSOC_LIST := APPEND( NEW_ASSOC_LIST, EXP );
@@ -1212,6 +1284,7 @@ end if;
 
 		    -- RESOLVE THE ACTUAL EXPRESSION
         EXP := RESOLVE_EXP_OR_UNIV_FIXED( D( AS_EXP, ACTUAL( ACTUAL_SUB).ASSOC), D( SM_OBJ_TYPE, PARAM_CURSOR.ID ) );
+        VERIFIER_MODE( PARAM_CURSOR.ID, EXP, PARAM_CURSOR.PARAM );							--| LOT 96 (LRM 6.4.1)
 
 		    -- PUT RESOLVED EXPRESSION IN THE ASSOCIATION
         D( AS_EXP, ACTUAL( ACTUAL_SUB).ASSOC, EXP );

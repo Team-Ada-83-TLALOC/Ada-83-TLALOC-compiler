@@ -40,14 +40,14 @@ BEGIN
      IF C /= (0, 1, 0, 3) THEN FAILED ("C : INDICE ENUMERE"); END IF;
      IF SOMME (A15'(3 => 3, OTHERS => 1)) /= 11311 THEN FAILED ("OPERANDE"); END IF;
      DECLARE
-          SUBTYPE AD IS ARR (IDENT_INT (4) .. IDENT_INT (7));
-          D : AD := AD'(5 => 5, 7 => 7, OTHERS => 0);
+          SUBTYPE AD IS ARR (4 .. 7);   -- LOT 99 : OTHERS AVEC D'AUTRES CHOIX,
+          D : AD := AD'(5 => 5, 7 => 7, OTHERS => 0);   -- CONTRAINTE STATIQUE (LRM 4.3.2)
      BEGIN
-          IF D /= (0, 5, 0, 7) THEN FAILED ("D : BORNES DYNAMIQUES"); END IF;
+          IF D /= (0, 5, 0, 7) THEN FAILED ("D : BORNES 4 .. 7"); END IF;
      END;
      BEGIN
           DECLARE
-               SUBTYPE AD IS ARR (IDENT_INT (1) .. IDENT_INT (3));
+               SUBTYPE AD IS ARR (1 .. 3);
                D : AD := AD'(5 => 5, OTHERS => 0);
           BEGIN
                FAILED ("PAS DE CONSTRAINT_ERROR (CHOIX HORS DES BORNES)");
