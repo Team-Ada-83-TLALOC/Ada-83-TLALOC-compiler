@@ -338,6 +338,13 @@ is					-------
 
   begin
     if  ETATS( FILE.SLOT ).IS_OPENED  then raise STATUS_ERROR; end if;					-- LRM 14.2.1(4)
+    if  FILE.SLOT >= PREMIER_SLOT  then								-- lot 108 (AI-00048, ce3208a) : FILE est encore
+      if  ( MODE = IN_FILE  and then  FILE.SLOT = DEFAULT_OUTPUT.SLOT )				-- la sortie (l'entree) par defaut, fermee :
+        or else  ( MODE /= IN_FILE  and then  FILE.SLOT = DEFAULT_INPUT.SLOT )			-- la rouvrir dans l'autre sens change le
+      then											-- mode du fichier par defaut
+        raise MODE_ERROR;
+      end if;
+    end if;
     FLUSH_TOUT;
     if  NAME'LENGTH > FILE_NAME_BUFFER'LENGTH  then raise NAME_ERROR; end if;			-- lot 76 : comme SEQUENTIAL_IO
     ERR_OR_ID := OPEN_SYSTEM_CALL( NAME );
@@ -394,7 +401,9 @@ is					-------
       ERR_CODE := DELETE_SYSTEM_CALL( ETATS( FILE.SLOT ).NAME( 1 .. ETATS( FILE.SLOT ).NAME_LEN ) );
       ETATS( FILE.SLOT ).IS_TEMP := FALSE;
     end if;
-    FILE.SLOT := -1;										-- les copies (CURRENT_OUTPUT...) gardent l'ancien SLOT, ferme
+    if  FILE.SLOT /= DEFAULT_OUTPUT.SLOT  and then  FILE.SLOT /= DEFAULT_INPUT.SLOT  then		-- lot 108 (AI-00048) : FILE fichier par
+      FILE.SLOT := -1;										-- defaut garde son SLOT ferme, comme les
+    end if;												-- copies (CURRENT_OUTPUT...) ; voir OPEN
 
   end	CLOSE;
 	-----

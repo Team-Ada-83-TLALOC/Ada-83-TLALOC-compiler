@@ -30,12 +30,13 @@ echo "SERIE B\n"
 python3 campagne_acvc.py --campagne camp_99 prepare --tlaloc T1g.exe
 python3 b_campagne.py --campagne camp_99 lance --jobs 8
 python3 b_campagne.py --campagne camp_99 rapport
+mv ./camp_99/RAPPORT.txt ./run/RAPPORT_serie_B.txt
 
 # SERIE C
 echo "SERIE C\n"
 python3 campagne_acvc.py lance --jobs 8
 python3 campagne_acvc.py rapport
-mv ./run/RAPPORT.txt ./RAPPORT_serie_C.txt
+mv ./run/RAPPORT.txt ./run/RAPPORT_serie_C.txt
 mv ./run/resultats.tsv ./run/resultats_serie_C.tsv
 
 cd ..

@@ -600,7 +600,7 @@ L20:
 	SUB
 	INC
 	CLAMP0
-	LI	1024
+	LI	 1024
 	CGT
 	BF	L27
 	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
@@ -691,7 +691,7 @@ L32:
 	SUB
 	INC
 	CLAMP0
-	LI	1024
+	LI	 1024
 	CGT
 L36:
 	BF	L35
@@ -2013,6 +2013,10 @@ LOOP__3:
 	BF	L140
 	LQ 2,	A_disp
 	LIF	2.0
+	DUP
+	LIF	0.0
+	FCEQ
+	BT	STANDARD.ne_raise_
 	FDIV
 	SQ  2,	A_disp
 	LD 2,	EXP_disp
@@ -2152,8 +2156,9 @@ L146:
 	BT	STANDARD.ne_raise_
 	LI	2
 	LI	52
-	DEC
 	SHL
+	LI	1
+	SHR
 	MUL
 	ADD
 	SQ  2,	R_disp
@@ -2163,13 +2168,15 @@ L146:
 	LQ 2,	R_disp
 	LI	2
 	LI	62
-	DEC
 	SHL
+	LI	1
+	SHR
 	SUB
 	LI	2
 	LI	62
-	DEC
 	SHL
+	LI	1
+	SHR
 	SUB
 	SQ  2,	R_disp
 	BRA	L150
@@ -7763,8 +7770,9 @@ VAR __CPL478, Q
 	ADD
 	LI	2
 	LI	32
-	DEC
 	SHL
+	LI	1
+	SHR
 	CGE
 	BF	L480
 STR STR_L481, "image au dela de 2**32 : forme canonique d'adresse invalide"

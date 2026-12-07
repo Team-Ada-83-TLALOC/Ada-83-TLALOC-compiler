@@ -79,7 +79,7 @@ package body EXPRESO is
 
         --========================================================================
 
-  function RESOLVE_EXP (EXP : TREE; TYPE_SPEC : TREE) return TREE is
+  function RESOLVE_EXP_NU (EXP : TREE; TYPE_SPEC : TREE) return TREE is				--| LOT 106 : CORPS DE RESOLVE_EXP
     EXP_KIND : constant NODE_NAME := EXP.TY;
 
   begin
@@ -143,7 +143,9 @@ package body EXPRESO is
 	elsif DEFN /= TREE_VOID then
 	  D (SM_EXP_TYPE, EXP, D (SM_OBJ_TYPE, DEFN));
 	  D (SM_VALUE, EXP, GET_STATIC_VALUE (DEFN));
-	  if DEFN.TY = DN_NUMBER_ID and then TYPE_SPEC /= TREE_VOID and then TYPE_SPEC.TY = DN_FIXED then
+	  if DEFN.TY = DN_NUMBER_ID and then TYPE_SPEC /= TREE_VOID
+	    and then ( TYPE_SPEC.TY = DN_FIXED or else TYPE_SPEC.TY = DN_INTEGER )		-- LOT 108 : AUSSI EN CONTEXTE ENTIER
+	  then								-- (MAX_INT HORS D'INTEGER, c46014a)
 	    D (SM_EXP_TYPE, EXP, TYPE_SPEC);			-- LOT 42 : NOMBRE NOMME EN CONTEXTE FIXE, TYPE RESULTAT DE LA
 	  end if;						-- CONVERSION IMPLICITE (COMME UN LITTERAL ; LRM 4.6(15))
 	else
@@ -421,6 +423,15 @@ package body EXPRESO is
 
 	      --$$$$$ NEED TO HAVE A TEMPORARY FOR EXP
     return EXP;
+  end RESOLVE_EXP_NU;
+
+      --|	LOT 106 (LRM 13.1) : UN NOM DE TYPE DANS UNE EXPRESSION RESOLUE (QUALIFICATION, CONVERSION,
+      --|	APPARTENANCE, PREFIXE D'ATTRIBUT, ALLOCATEUR) EST UNE OCCURRENCE FORCANTE DU TYPE
+  function RESOLVE_EXP (EXP : TREE; TYPE_SPEC : TREE) return TREE is
+    RESULTAT	: constant TREE	:= RESOLVE_EXP_NU (EXP, TYPE_SPEC);
+  begin
+    REQ_UTIL.FORCER_PAR_EXPRESSION (RESULTAT);
+    return RESULTAT;
   end RESOLVE_EXP;
 
         ------------------------------------------------------------------------

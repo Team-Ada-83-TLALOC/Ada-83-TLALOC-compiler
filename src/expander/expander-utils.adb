@@ -268,7 +268,8 @@ is					-----
     elsif  PORTEUR'LENGTH > 0  then								--| lot 82 : sous-type anonyme nomme
       return  NAME_STR & PORTEUR;								--| d'apres son porteur (_A__desig, _T__comp)
     elsif  TYPE_SPEC.TY = DN_ENUMERATION							--| base ANONYME d'une enumeration derivee
-      and then  SRC.TY = DN_TYPE_ID								--| contrainte (TYPE T IS NEW P RANGE A .. B) :
+      and then  ( SRC.TY = DN_TYPE_ID  or else  SRC.TY = DN_PRIVATE_TYPE_ID				--| contrainte (TYPE T IS NEW P RANGE A .. B) :
+	        or else  SRC.TY = DN_L_PRIVATE_TYPE_ID )						--| lot 108 : aussi un prive complete (a74106a)
       and then  VUE_COMPLETE( D( SM_TYPE_SPEC, SRC ) ) /= TYPE_SPEC				--| le nom T designe le sous-type, la base a
       and then  D( SM_BASE_TYPE, VUE_COMPLETE( D( SM_TYPE_SPEC, SRC ) ) ) = TYPE_SPEC		--| son propre espace _T__base (table des
     then											--| litteraux) -- note conception_derives_

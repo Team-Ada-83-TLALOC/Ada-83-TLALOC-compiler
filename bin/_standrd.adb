@@ -148,13 +148,16 @@ is				--------
   -- END_BLOC_DEF a use__info+16 (SIZ@0, FST@4, LST@8, pad, data_ptr@16,
   -- info_ptr@24 ; pieges n 29 et 87) : directement un doublet STRING,
   -- zero copie.  Format IMAGES : triplets ( REP, LEN, caracteres... ),
+  -- dans l'ordre des positions (lot 108 : REP = position mod 256, la
+  -- position est le rang du triplet),
   -- le meme que celui parcouru par TEXT_IO.ENUMERATION_IO (PUT/GET).
     I		: POSITIVE	:= IMAGES'FIRST;
-    ITEM_REP	: INTEGER;
+    ITEM_REP	: INTEGER	:= -1;								--| lot 108 : position = rang dans la table
     LEN		: INTEGER;
   begin
     while  I <= IMAGES'LAST  loop
-      ITEM_REP := CHARACTER'POS( IMAGES( I ) );
+      ITEM_REP := ITEM_REP + 1;								--| lot 108 : l'octet de tete (position mod 256)
+										--| ne suffit plus au-dela de 255 (c35106a)
       LEN	     := CHARACTER'POS( IMAGES( I + 1 ) );
 
       if  ITEM_REP = REP  then
@@ -357,7 +360,7 @@ is				--------
     F		: INTEGER	:= S'FIRST;
     L		: INTEGER	:= S'LAST;
     I		: INTEGER	:= IMAGES'FIRST;
-    ITEM_REP	: INTEGER;
+    ITEM_REP	: INTEGER	:= -1;								--| lot 108 : position = rang dans la table
     LEN		: INTEGER;
     K		: INTEGER;
     C		: CHARACTER;
@@ -374,7 +377,8 @@ is				--------
     end if;
 
     while  I <= IMAGES'LAST  loop
-      ITEM_REP := CHARACTER'POS( IMAGES( I ) );
+      ITEM_REP := ITEM_REP + 1;								--| lot 108 : l'octet de tete (position mod 256)
+										--| ne suffit plus au-dela de 255 (c35106a)
       LEN	     := CHARACTER'POS( IMAGES( I + 1 ) );
       if  LEN = L - F + 1  then
         EGAL := TRUE;
@@ -408,12 +412,13 @@ is				--------
   -- est nul).  Les bornes statiques sont pliees par l'expanseur.  Appel :
   -- lieu resultat, puis HI, LO, IMAGES (ordre inverse, comme ENUM_IMAGE).
     I		: INTEGER	:= IMAGES'FIRST;
-    ITEM_REP	: INTEGER;
+    ITEM_REP	: INTEGER	:= -1;								--| lot 108 : position = rang dans la table
     LEN		: INTEGER;
     W		: INTEGER	:= 0;
   begin
     while  I <= IMAGES'LAST  loop
-      ITEM_REP := CHARACTER'POS( IMAGES( I ) );
+      ITEM_REP := ITEM_REP + 1;								--| lot 108 : l'octet de tete (position mod 256)
+										--| ne suffit plus au-dela de 255 (c35106a)
       LEN	     := CHARACTER'POS( IMAGES( I + 1 ) );
       if  ITEM_REP >= LO  and then  ITEM_REP <= HI  and then  LEN > W  then
         W := LEN;

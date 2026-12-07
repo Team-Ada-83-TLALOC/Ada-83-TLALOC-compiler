@@ -241,10 +241,10 @@ is
         begin
 	if  MIN_REP > REP  then MIN_REP := REP; end if;
 	if  MAX_REP < REP  then MAX_REP := REP; end if;
-	if  ENUM_ID_STR /= "'""'"
-	then  PUT_LINE( "db" & INTEGER'IMAGE( REP ) & "," & INTEGER'IMAGE( ENUM_ID_STR'LENGTH ) & ", """ & ENUM_ID_STR & """" );
-	else  PUT_LINE( "db" & INTEGER'IMAGE( REP ) & "," & INTEGER'IMAGE( ENUM_ID_STR'LENGTH ) & ", ""'""""'""" );
-	end if;
+	if  ENUM_ID_STR /= "'""'"								--| lot 108 : REP mod 256 (octet) ; le
+	then  PUT_LINE( "db" & INTEGER'IMAGE( REP mod 256 ) & "," & INTEGER'IMAGE( ENUM_ID_STR'LENGTH ) & ", """ & ENUM_ID_STR & """" );
+	else  PUT_LINE( "db" & INTEGER'IMAGE( REP mod 256 ) & "," & INTEGER'IMAGE( ENUM_ID_STR'LENGTH ) & ", ""'""""'""" );
+	end if;										--| runtime compte les positions (c35106a)
         end;
         LAST_LITERAL := ENUM_LITERAL_ID;
       end loop;
@@ -524,9 +524,10 @@ is
         PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( V ) );
       elsif  EGAL( V, OPPOSE( EXACT( LONG_INTEGER'FIRST ) ) )  then
         PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( EXACT( LONG_INTEGER'FIRST ) ) );		--| 2**63 : motif non signe
-      else
-        TROU( "EMIT_FIXED_TYPE_INFO : terme de small au-dela de 2**63 (" & S & ")" );
-      end if;
+      else											--| lot 105 : small sous 2**(-64) (delta
+        PUT_LINE( "; small hors de 64 bits : terme inconnu des generiques (" & S & ")" );	--| tres fin, bornes tres petites,
+        PUT_LINE( tab & "LI" & tab & "0" );							--| c35a03c) : les attributs sont plies
+      end if;											--| par le frontal, aucun generique ne lit
     end	EMIT_TERME_SMALL;
 	----------------
 
@@ -540,6 +541,29 @@ is
     begin
       if  VALEUR = TREE_VOID  then
         EXPRESSIONS.CODE_EXP( EXP );
+      elsif  SIZE_CHAR = 'B'  or else  SIZE_CHAR = 'W'  or else  SIZE_CHAR = 'D'  then			--| lot 106 : champ etroit (clause SIZE,
+        declare											--| cd2a52e : 0.0 .. 8.0, small 1/16,
+	use ENTIERS_EXACTS;									--| 7 bits) : une borne a un small
+	SMALL	: constant TREE	:= D( CD_IMPL_SMALL, TYPE_SPEC );				--| au-dela du champ (128 en octet)
+	REP	: ENTIER_EXACT;								--| est le dernier nombre modele
+	BITS	: INTEGER		:= 32;							--| (LRM 3.5.9)
+	MAXI	: LONG_INTEGER;
+        begin
+	if  SIZE_CHAR = 'B'  then  BITS := 8;  elsif  SIZE_CHAR = 'W'  then  BITS := 16;  end if;
+	MAXI := 2 ** ( BITS - 1 ) - 1;
+	REP := QUOTIENT( PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, VALEUR ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, SMALL ) ) ) ),
+		     PRODUIT( LIRE( PRINT_NUM( D( XD_DENOM, VALEUR ) ) ), LIRE( PRINT_NUM( D( XD_NUMER, SMALL ) ) ) ) );
+	if  TIENT_64( REP )  and then  VALEUR_64( REP ) = MAXI + 1  then
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( MAXI ) );
+	elsif  TIENT_64( REP )  and then  VALEUR_64( REP ) = - MAXI - 2  then
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( - MAXI - 1 ) );
+	else
+	  EXPRESSIONS.CODE_STATIC_FIXED_VALUE( VALEUR, TYPE_SPEC, BORNE_DE_TYPE => TRUE );
+	end if;
+        exception
+	when TROP_GRAND =>
+	  EXPRESSIONS.CODE_STATIC_FIXED_VALUE( VALEUR, TYPE_SPEC, BORNE_DE_TYPE => TRUE );
+        end;
       else
         EXPRESSIONS.CODE_STATIC_FIXED_VALUE( VALEUR, TYPE_SPEC, BORNE_DE_TYPE => TRUE );
       end if;
@@ -2899,9 +2923,16 @@ is
 	--| anonyme, dont le nom source est N lui-meme et qui n'a pas de disposition propre
 	--| (alias de N sur N : symboles introuvables, derrec1).  Remonter SM_DERIVED jusqu'au
 	--| record qui porte la disposition (representation identique, LRM 3.4).
+	--| Lot 102 : pour le type complet d'un prive, le record derive porte le nom du PRIVE
+	--| (SM_FIRST du nom complet, LRM 7.4.1) : PRIVE ... ; TYPE P IS NEW CREC.
     R	: TREE	:= ROOT_RECORD( T );
+    PREMIER	: TREE	:= NOM;
   begin
-    while  R.TY = DN_RECORD  and then  D( XD_SOURCE_NAME, R ) = NOM
+    if  NOM.PT = P  and then  A_ATTRIBUT( SM_FIRST, NOM )  and then  D( SM_FIRST, NOM ) /= TREE_VOID  then
+      PREMIER := D( SM_FIRST, NOM );
+    end if;
+    while  R.TY = DN_RECORD
+      and then  ( D( XD_SOURCE_NAME, R ) = NOM  or else  D( XD_SOURCE_NAME, R ) = PREMIER )
       and then  D( SM_DERIVED, R ) /= TREE_VOID
     loop
       R := ROOT_RECORD( D( SM_DERIVED, R ) );
@@ -2989,6 +3020,19 @@ begin
 
   DI( CD_LEVEL, TYPE_SPEC, INTEGER( CODI.CUR_LEVEL ) );
   DB( CD_COMPILED, TYPE_SPEC, TRUE );
+
+  declare										--| lot 102 : TYPE N IS NEW R (C), N prive
+    R	: TREE	:= ROOT_RECORD( TYPE_SPEC );						--| ou non : le record derive anonyme
+  begin											--| (nom source N) n'a pas de disposition
+    while  R /= BASE_REC  and then  R.TY = DN_RECORD						--| propre ; il est designe par N, dont le
+      and then  ( D( CD_LEVEL, R ).PT = P  and then  D( CD_LEVEL, R ).TY = DN_VIRGIN )		--| namespace ci-dessous porte use__info,
+    loop											--| SIZ__, size et les composants (resultat
+      DI( CD_LEVEL, R, INTEGER( CODI.CUR_LEVEL ) );						--| de fonction, patron d'objet)
+      DB( CD_COMPILED, R, TRUE );
+      exit when  D( SM_DERIVED, R ) = TREE_VOID;
+      R := ROOT_RECORD( D( SM_DERIVED, R ) );
+    end loop;
+  end;
 
   if D( CD_IMPL_SIZE, BASE_REC ) /= TREE_VOID then
     DI( CD_IMPL_SIZE, TYPE_SPEC, DI( CD_IMPL_SIZE, BASE_REC ) );

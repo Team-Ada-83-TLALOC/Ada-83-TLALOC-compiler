@@ -591,7 +591,9 @@ begin
   end case;
       
 <<ACCEPT_NUMBER>>
-  if CHR in 'A' .. 'Z' or else CHR in 'a' .. 'z' or else CHR in '0' .. '9' then
+  if CHR in 'A' .. 'Z' or else CHR in 'a' .. 'z' or else CHR in '0' .. '9'
+    or else CHR = '_'											--| LOT 107 : 4:123:_E2 (b2a007a)
+  then
     TOK_TYP := ERROR;
   end if;
       
@@ -626,6 +628,36 @@ begin
       LTYPE := LT_NUMERIC_LIT;									--| ULEX NOMBRE
     elsif TOK_TYP = CHAR then										--| TYPE BRUT CARACTERE
       LTYPE := LT_CHAR_LIT;										--| ULEX CARACTERE
+    elsif TOK_TYP = ERROR and then TOK_LEN > 0 and then TEXT( 1 ) in '0' .. '9' then			--| LOT 107 : NOMBRE MAL FORME : LE
+      declare											--| LIRE JUSQU'AU BOUT (CHIFFRES,
+        REEL	: BOOLEAN	:= FALSE;							--| LETTRES, . # : _) ; LE SIGNALER
+      begin											--| (NOMBRE_FAUTIF) ET RENDRE UN
+        while COL < SLINE.LEN									--| LITTERAL NUL, SANS ERREUR DE
+          and then ( SLINE.BDY( COL + 1 ) in '0' .. '9' or else SLINE.BDY( COL + 1 ) in 'A' .. 'Z'	--| SYNTAXE NI CASCADE
+	         or else SLINE.BDY( COL + 1 ) in 'a' .. 'z' or else SLINE.BDY( COL + 1 ) = '_'
+	         or else SLINE.BDY( COL + 1 ) = '#' or else SLINE.BDY( COL + 1 ) = ':'
+	         or else ( SLINE.BDY( COL + 1 ) = '.' and then COL + 1 < SLINE.LEN
+		         and then SLINE.BDY( COL + 2 ) /= '.' ) )
+        loop
+          COL := COL + 1;
+        end loop;
+        E_COL := COL;
+        for K in F_COL .. E_COL loop
+          if SLINE.BDY( K ) = '.' then
+	REEL := TRUE;
+          end if;
+        end loop;
+        if REEL then
+          TEXT( 1 .. 3 ) := "0.0";
+          TOKEN_LENGTH := 3;
+        else
+          TEXT( 1 ) := '0';
+          TOKEN_LENGTH := 1;
+        end if;
+        NOMBRE_FAUTIF := TRUE;
+        LTYPE := LT_NUMERIC_LIT;
+        CHAR_CONTEXT := FALSE;
+      end;
     elsif TOK_TYP = ERROR then									--| TYPE BRUT ERREUR
       LTYPE := LT_ERROR;										--| ULEX ERREUR
     else												--| CLASSE TTYPE = IDENT OR PUNCT

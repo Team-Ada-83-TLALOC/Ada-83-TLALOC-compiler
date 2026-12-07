@@ -168,14 +168,17 @@ is					--------
     DECL_LIST : SEQ_TYPE := LIST (DECL_S);
     DECL	    : TREE;
     SAUVE	    : constant TREE := VIS_UTIL.PARTIE_FORMELLE;					--| LOT 101
+    SAUVE_DEFAUT  : constant BOOLEAN := VIS_UTIL.DEFAUT_PERMIS;					--| LOT 102 (LRM 7.4.3)
   begin
     VIS_UTIL.PARTIE_FORMELLE := DECL_S;
+    VIS_UTIL.DEFAUT_PERMIS := TRUE;
     while not IS_EMPTY (DECL_LIST) loop
       POP (DECL_LIST, DECL);
       WALK (DECL, H);
       FINISH_PARAM_DECL (DECL, H);
     end loop;
     VIS_UTIL.PARTIE_FORMELLE := SAUVE;
+    VIS_UTIL.DEFAUT_PERMIS := SAUVE_DEFAUT;
   end FINISH_PARAM_S;
       --|-------------------------------------------------------------------------------------------
       --|	      PROCEDURE WALK_HEADER
@@ -225,6 +228,21 @@ is					--------
     SEQ := LIST (DECL_S1);
     while not IS_EMPTY (SEQ) loop
       POP (SEQ, DECL);
+      if DECL.PT = P and then DECL.TY = DN_DEFERRED_CONSTANT_DECL then				--| LOT 102 : CONSTANTE DIFFEREE
+        declare										--| SANS DECLARATION COMPLETE
+	NOMS	: SEQ_TYPE	:= LIST (D (AS_SOURCE_NAME_S, DECL));				--| (LRM 7.4.3 ; b74301a)
+	NOM	: TREE;
+        begin
+	while not IS_EMPTY (NOMS) loop
+	  POP (NOMS, NOM);
+	  if NOM.PT = P and then NOM.TY = DN_CONSTANT_ID and then D (SM_INIT_EXP, NOM) = TREE_VOID
+	    and then REQ_UTIL.MARQUE_DIFFEREE (NOM) /= TREE_VOID and then not HOMONYME_EN_ERREUR (NOM)
+	  then
+	    ERROR (SITE, "DEFERRED CONSTANT " & PRINT_NAME (D (LX_SYMREP, NOM)) & " NOT COMPLETED IN THE PRIVATE PART");
+	  end if;
+	end loop;
+        end;
+      end if;
       if DECL.PT = P and then DECL.TY = DN_TYPE_DECL and then D (AS_TYPE_DEF, DECL).PT = P
         and then ( D (AS_TYPE_DEF, DECL).TY = DN_PRIVATE_DEF or else D (AS_TYPE_DEF, DECL).TY = DN_L_PRIVATE_DEF )
       then
@@ -240,6 +258,56 @@ is					--------
       end if;
     end loop;
   end VERIFIER_PRIVES;
+
+      --|	LOT 102 : POSITIONS SOURCE POUR LES CORPS MANQUANTS.  FIN_DES_DECLARATIONS : PREMIERE INSTRUCTION
+      --|	(LIGNE QUI SUIT LE BEGIN), A DEFAUT LA FIN DU CORPS ; FIN_DU_CORPS : LE "END" (AS_ALTERNATIVE_S, QUI
+      --|	PORTE LA POSITION DE LA FIN QUAND IL N'Y A PAS DE TRAITE-EXCEPTION)
+  function FIN_DU_CORPS (BLOCK_BODY : TREE) return TREE is
+    ALT	: constant TREE	:= D (AS_ALTERNATIVE_S, BLOCK_BODY);
+  begin
+    if ALT.PT = P and then A_ATTRIBUT (LX_SRCPOS, ALT) and then D (LX_SRCPOS, ALT) /= TREE_VOID then
+      return D (LX_SRCPOS, ALT);
+    end if;
+    return D (LX_SRCPOS, BLOCK_BODY);
+  end FIN_DU_CORPS;
+
+      --|	FIN D'UN CORPS DE PAQUETAGE : SANS INSTRUCTIONS, AS_ALTERNATIVE_S PORTE LE LEXEME QUI SUIT LE CORPS ;
+      --|	ON PREND LA FIN DU DERNIER ELEMENT DECLARE (CORPS : SON "END"), A DEFAUT LA LIGNE "PACKAGE BODY"
+  function FIN_DU_PAQUETAGE (NODE, BLOCK_BODY : TREE) return TREE is
+    STM_S	: constant TREE	:= D (AS_STM_S, BLOCK_BODY);
+    ITEM_S	: constant TREE	:= D (AS_ITEM_S, BLOCK_BODY);
+    SEQ	: SEQ_TYPE;
+    ITEM	: TREE	:= TREE_VOID;
+  begin
+    if STM_S.PT = P and then STM_S.TY in CLASS_SEQUENCES and then not IS_EMPTY (LIST (STM_S)) then
+      return FIN_DU_CORPS (BLOCK_BODY);
+    end if;
+    if ITEM_S.PT = P and then ITEM_S.TY in CLASS_SEQUENCES then
+      SEQ := LIST (ITEM_S);
+      while not IS_EMPTY (SEQ) loop
+        POP (SEQ, ITEM);
+      end loop;
+    end if;
+    if ITEM.PT = P and then ( ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY or else ITEM.TY = DN_TASK_BODY )
+      and then D (AS_BODY, ITEM).PT = P and then D (AS_BODY, ITEM).TY = DN_BLOCK_BODY
+    then
+      return FIN_DU_CORPS (D (AS_BODY, ITEM));
+    elsif ITEM.PT = P and then A_ATTRIBUT (LX_SRCPOS, ITEM) then
+      return D (LX_SRCPOS, ITEM);
+    end if;
+    return D (LX_SRCPOS, NODE);
+  end FIN_DU_PAQUETAGE;
+
+  function FIN_DES_DECLARATIONS (BLOCK_BODY : TREE) return TREE is
+    STM_S	: constant TREE	:= D (AS_STM_S, BLOCK_BODY);
+  begin
+    if STM_S.PT = P and then STM_S.TY in CLASS_SEQUENCES and then not IS_EMPTY (LIST (STM_S))
+      and then A_ATTRIBUT (LX_SRCPOS, STM_S) and then D (LX_SRCPOS, STM_S) /= TREE_VOID
+    then
+      return D (LX_SRCPOS, STM_S);
+    end if;
+    return FIN_DU_CORPS (BLOCK_BODY);
+  end FIN_DES_DECLARATIONS;
 
       --|	LOT 101 : SOUS-TYPE INDEFINI : TABLEAU NON CONTRAINT, OU TYPE A DISCRIMINANTS NON CONTRAINT
       --|	(AVEC OU SANS VALEURS PAR DEFAUT) (LRM 7.4.1)
@@ -503,6 +571,43 @@ is					--------
     return TREE_VOID;
   end SOUS_TYPE_DE_MARQUE;
 
+      --|	LOT 107 (LRM 8.3) : UNE FONCTION SANS PARAMETRE EST HOMOGRAPHE D'UN LITTERAL D'ENUMERATION DE
+      --|	MEME NOM ET DE MEME TYPE, DECLARE DANS LA MEME REGION (PAS UN LITTERAL DERIVE, IMPLICITE).
+  function LITTERAL_HOMOGRAPHE (SOURCE_NAME, SOURCE_DEF, HEADER : TREE) return BOOLEAN is
+    DEFS	: SEQ_TYPE;
+    DEF	: TREE;
+    LIT	: TREE;
+    RESULTAT	: TREE;
+  begin
+    if SOURCE_NAME.TY /= DN_FUNCTION_ID or else HEADER.PT /= P or else HEADER.TY /= DN_FUNCTION_SPEC
+      or else ( D (AS_PARAM_S, HEADER) /= TREE_VOID and then not IS_EMPTY (LIST (D (AS_PARAM_S, HEADER))) )
+      or else D (AS_NAME, HEADER).PT /= P
+    then
+      return False;
+    end if;
+    RESULTAT := GET_BASE_TYPE (D (AS_NAME, HEADER));
+    if RESULTAT = TREE_VOID or else RESULTAT.PT /= P or else RESULTAT.TY /= DN_ENUMERATION
+      or else ( A_ATTRIBUT (SM_DERIVED, RESULTAT) and then D (SM_DERIVED, RESULTAT) /= TREE_VOID )
+    then
+      return False;
+    end if;
+    DEFS := LIST (D (LX_SYMREP, SOURCE_NAME));
+    while not IS_EMPTY (DEFS) loop
+      POP (DEFS, DEF);
+      if DEF /= SOURCE_DEF and then DEF.PT = P and then DEF.TY = DN_DEF
+        and then D (XD_REGION_DEF, DEF) = D (XD_REGION_DEF, SOURCE_DEF)
+      then
+        LIT := D (XD_SOURCE_NAME, DEF);
+        if LIT.PT = P and then LIT.TY in CLASS_ENUM_LITERAL
+          and then GET_BASE_TYPE (D (SM_OBJ_TYPE, LIT)) = RESULTAT
+        then
+	return True;
+        end if;
+      end if;
+    end loop;
+    return False;
+  end LITTERAL_HOMOGRAPHE;
+
   procedure CONTROLER_GOTO (BLOCK_BODY : TREE; SOURCE_NAME : TREE) is
     MAX		: constant := 400;
     type TABLE_TREE is array (1 .. MAX) of TREE;
@@ -519,6 +624,25 @@ is					--------
     CHAINE		: TABLE_TREE;							--| SUITES ENGLOBANTES DU POINT COURANT
     PROFONDEUR	: NATURAL	:= 0;
     COLLECTE	: BOOLEAN	:= True;
+    NOMS		: TABLE_TREE;							--| LOT 107 : ETIQUETTES, NOMS DE BOUCLE
+    NB_NOMS		: NATURAL	:= 0;						--| ET DE BLOC DU CORPS ENTIER
+
+    procedure NOTER_NOM (ID : TREE) is							--| LOT 107 (LRM 5.1) : DISTINCTS DANS
+    begin											--| TOUT LE CORPS, BLOCS ET ACCEPT
+      if not COLLECTE or else ID = TREE_VOID or else ID.PT /= P or else D (LX_SYMREP, ID).PT /= P then	--| COMPRIS (b83a01a/b/c)
+        return;
+      end if;
+      for I in 1 .. NB_NOMS loop
+        if PRINT_NAME (D (LX_SYMREP, NOMS (I))) = PRINT_NAME (D (LX_SYMREP, ID)) then
+	ERROR (D (LX_SRCPOS, ID), "LABEL, LOOP OR BLOCK NAME NOT DISTINCT IN THE BODY (LRM 5.1)");
+	return;
+        end if;
+      end loop;
+      if NB_NOMS < MAX then
+        NB_NOMS := NB_NOMS + 1;
+        NOMS (NB_NOMS) := ID;
+      end if;
+    end NOTER_NOM;
 
     procedure VISITER_SUITE (STM_S : TREE);
 
@@ -554,11 +678,16 @@ is					--------
 	  ELEMS := LIST (D (AS_SOURCE_NAME_S, STM));
 	  while not IS_EMPTY (ELEMS) loop
 	    POP (ELEMS, ELEM);
-	    for I in 1 .. NB_ETIQUETTES loop						--| MEME NOM DANS LE MEME BLOC (LRM 5.1 ;
-	      if PORTEES (I) = PORTEE and then ELEM.PT = P and then ETIQUETTES (I).PT = P	--| b53009b)
-	        and then PRINT_NAME (D (LX_SYMREP, ETIQUETTES (I))) = PRINT_NAME (D (LX_SYMREP, ELEM))
+	    NOTER_NOM (ELEM);								--| LOT 98 (b53009b), 107
+	    for J in 1 .. NB_BOUCLES loop							--| LOT 107 (LRM 8.3) : ETIQUETTE CACHEE
+	      if ELEM.PT = P and then BOUCLES (J).PT = P					--| PAR LE PARAMETRE D'UNE BOUCLE
+	        and then D (AS_ITERATION, BOUCLES (J)).PT = P					--| ENGLOBANTE (b83a05a)
+	        and then ( D (AS_ITERATION, BOUCLES (J)).TY = DN_FOR or else D (AS_ITERATION, BOUCLES (J)).TY = DN_REVERSE )
+	        and then D (AS_SOURCE_NAME, D (AS_ITERATION, BOUCLES (J))).PT = P
+	        and then PRINT_NAME (D (LX_SYMREP, D (AS_SOURCE_NAME, D (AS_ITERATION, BOUCLES (J)))))
+		     = PRINT_NAME (D (LX_SYMREP, ELEM))
 	      then
-	        ERROR (D (LX_SRCPOS, ELEM), "DUPLICATE LABEL IN THE SAME BODY OR BLOCK");
+	        ERROR (D (LX_SRCPOS, ELEM), "LABEL NOT VISIBLE : HIDDEN BY A LOOP PARAMETER (LRM 8.3)");
 	      end if;
 	    end loop;
 	    if NB_ETIQUETTES < MAX then
@@ -655,6 +784,7 @@ is					--------
 	    REQ_UTIL.VERIFIER_LECTURES (D (AS_DISCRETE_RANGE, ELEM));
 	  end if;
 	end if;
+	NOTER_NOM (D (AS_SOURCE_NAME, STM));							--| LOT 107 : NOM DE BOUCLE
 	SAUVE := NB_BOUCLES;
 	if NB_BOUCLES < MAX then
 	  NB_BOUCLES := NB_BOUCLES + 1;
@@ -663,6 +793,7 @@ is					--------
 	VISITER_SUITE (D (AS_STM_S, STM));
 	NB_BOUCLES := SAUVE;
         when DN_BLOCK =>
+	NOTER_NOM (D (AS_SOURCE_NAME, STM));							--| LOT 107 : NOM DE BLOC
 	ELEM := D (AS_BLOCK_BODY, STM);
 	if ELEM.PT = P and then ELEM.TY = DN_BLOCK_BODY then
 	  declare
@@ -787,6 +918,7 @@ is					--------
         begin
 	WALK_ITEM_S (ITEM_S, H);
 	REQ_UTIL.VERIFIER_INCOMPLETS (ITEM_S);							--| LOT 100 (LRM 3.8.1)
+	REQ_UTIL.VERIFIER_CORPS (ITEM_S, ITEM_S, FIN_DES_DECLARATIONS (NODE));				--| LOT 102 (LRM 3.9)
 	if STM_S /= TREE_VOID then
 	  DECLARE_LABEL_BLOCK_LOOP_IDS (STM_S, H);
 	end if;
@@ -1092,6 +1224,30 @@ is					--------
   end VERIFIER_COMPLETION;
       --|-------------------------------------------------------------------------------------------
       --|	      FUNCTION IS_CONSTANT_EXP
+      --|	LOT 102 : LA DECLARATION COMPLETE D'UNE CONSTANTE DIFFEREE EMPLOIE LA MEME MARQUE (CONFORMITE,
+      --|	LRM 7.4.3, 6.3.1 ; b74303a), EVENTUELLEMENT CONTRAINTE (c74307a)
+  procedure CONFORMER_DIFFEREE (SOURCE_NAME_S, TYPE_DEF : TREE) is
+    NOMS	: SEQ_TYPE	:= LIST (SOURCE_NAME_S);
+    NOM, PREMIER, MARQUE	: TREE;
+    MARQUE_COMPLETE	: TREE	:= TREE_VOID;
+  begin
+    if TYPE_DEF.PT = P and then TYPE_DEF.TY = DN_SUBTYPE_INDICATION then			--| UNE CONTRAINTE EST PERMISE
+      MARQUE_COMPLETE := GET_NAME_DEFN (D (AS_NAME, TYPE_DEF));					--| (c74307a)
+    elsif TYPE_DEF.PT = P and then ( TYPE_DEF.TY = DN_USED_NAME_ID or else TYPE_DEF.TY = DN_USED_OBJECT_ID or else TYPE_DEF.TY = DN_SELECTED ) then
+      MARQUE_COMPLETE := GET_NAME_DEFN (TYPE_DEF);
+    end if;
+    while not IS_EMPTY (NOMS) loop
+      POP (NOMS, NOM);
+      PREMIER := D (SM_FIRST, NOM);
+      if PREMIER.PT = P and then PREMIER /= NOM then
+        MARQUE := REQ_UTIL.MARQUE_DIFFEREE (PREMIER);
+        if MARQUE /= TREE_VOID and then MARQUE /= MARQUE_COMPLETE then
+	ERROR (D (LX_SRCPOS, NOM), "FULL DECLARATION DOES NOT CONFORM TO THE DEFERRED CONSTANT - " & PRINT_NAME (D (LX_SYMREP, NOM)));
+        end if;
+      end if;
+    end loop;
+  end CONFORMER_DIFFEREE;
+
   function EST_COMPOSANT (H : H_TYPE) return BOOLEAN is					--| LOT 95 : DECLARATION DE COMPOSANT : LA
     SOURCE	: TREE;									--| REGION EST CELLE D'UN TYPE ARTICLE (LRM
   begin										--| 7.4.1 : UN TYPE PRIVE EN ATTENTE Y EST
@@ -1245,8 +1401,12 @@ is					--------
 	EXP := RESOLVE_EXP (EXP, TYPESET);
 	D (AS_EXP, NODE, EXP);
 	REQ_UTIL.CONTROLER_OTHERS (EXP, TYPE_SPEC);							--| LOT 99 (LRM 4.3.2)
+	if EXP /= TREE_VOID then									--| LOT 106 (LRM 13.1) : CONSTANTE NON
+	  REQ_UTIL.FORCER (TYPE_SPEC);								--| DIFFEREE, OCCURRENCE FORCANTE
+	end if;
 				-- COMPLETE SOURCE_NAME DEFINITIONS AND MAKE VISIBLE
 	INSERT_OBJ_TYPE_AND_INIT_EXP_IN_S (SOURCE_NAME_S, OBJ_TYPE => TYPE_SPEC, INIT_EXP => EXP);
+	CONFORMER_DIFFEREE (SOURCE_NAME_S, D (AS_TYPE_DEF, NODE));					--| LOT 102 (LRM 7.4.3)
 				-- IF TYPE DEFINITION IS A CONSTRAINED ARRAY DEFINITION
 	if TYPE_DEF.TY = DN_CONSTRAINED_ARRAY_DEF then
 	  FIXUP_CONSTRAINED_ARRAY_OBJECTS (SOURCE_NAME_S, H);	       --| COPIER LES ARRAY TYPE SPECS ET GÉNÉRER LES OPÉRATEURS PRÉDÉFINIS
@@ -1282,6 +1442,9 @@ is					--------
 	end if;
 	REQ_UTIL.MARQUER_USAGE_FORMEL (TYPE_SPEC);							--| LOT 99 (LRM 12.3.2)
 	REQ_UTIL.EXIGER_CONTRAINT (TYPE_SPEC, NODE);							--| LOT 101 (LRM 3.6.1, 3.7.2)
+	if not EST_COMPOSANT (H) then									--| LOT 106 (LRM 13.1) : OBJET,
+	  REQ_UTIL.FORCER (TYPE_SPEC);								--| OCCURRENCE FORCANTE
+	end if;
 
 	if EXP /= TREE_VOID then		      --| UNE EXPRESSION EST DONNÉE
 	  EVAL_EXP_TYPES (EXP, TYPESET);
@@ -1346,6 +1509,21 @@ is					--------
 				-- ... (OUTSIDE THE PACKAGE, SM_TYPE_SPEC IS NOT VOID)
 	if not H.IS_IN_SPEC or else GET_BASE_TYPE (TYPE_SPEC).TY not in CLASS_PRIVATE_SPEC then
 	  ERROR (D (LX_SRCPOS, NODE), "DEFERRED CONSTANT NOT ALLOWED");
+	elsif H.REGION_DEF.PT = P and then D (XD_SOURCE_NAME, GET_BASE_TYPE (TYPE_SPEC)).PT = P		--| LOT 102 : LE TYPE PRIVE EST
+	  and then A_ATTRIBUT (XD_REGION, D (XD_SOURCE_NAME, GET_BASE_TYPE (TYPE_SPEC)))			--| DECLARE DANS LE MEME PAQUETAGE
+	  and then D (XD_REGION, D (XD_SOURCE_NAME, GET_BASE_TYPE (TYPE_SPEC))) /= D (XD_SOURCE_NAME, H.REGION_DEF)	--| (LRM 7.4.3 ; b74301a)
+	then
+	  ERROR (D (LX_SRCPOS, NODE), "DEFERRED CONSTANT OF A PRIVATE TYPE DECLARED IN ANOTHER PACKAGE");
+	elsif NAME.PT = P and then GET_NAME_DEFN (NAME).PT = P then					--| LOT 102 : MARQUE A CONFORMER
+	  declare										--| (LRM 7.4.3 ; b74303a)
+	    NOMS	: SEQ_TYPE	:= LIST (SOURCE_NAME_S);
+	    NOM	: TREE;
+	  begin
+	    while not IS_EMPTY (NOMS) loop
+	      POP (NOMS, NOM);
+	      REQ_UTIL.NOTER_DIFFEREE (NOM, GET_NAME_DEFN (NAME));
+	    end loop;
+	  end;
 	end if;
 
 	INSERT_OBJ_TYPE_AND_INIT_EXP_IN_S (SOURCE_NAME_S, OBJ_TYPE => TYPE_SPEC, INIT_EXP => TREE_VOID);
@@ -1609,6 +1787,19 @@ is					--------
 	    FINISH_PARAM_DECL (ITEM, H);
 	  end if;
 	  VERIFIER_FORMEL (ITEM);								--| LOT 101 (LRM 12.1)
+	  if ITEM.TY in CLASS_PARAM and then not IS_EMPTY (LIST (D (AS_SOURCE_NAME_S, ITEM))) then	--| LOT 106 (LRM 13.1) : LA PARTIE
+	    REQ_UTIL.FORCER (D (SM_OBJ_TYPE, HEAD (LIST (D (AS_SOURCE_NAME_S, ITEM)))));		--| FORMELLE GENERIQUE FORCE LES
+	  elsif ITEM.TY = DN_TYPE_DECL and then D (AS_SOURCE_NAME, ITEM).PT = P then		--| TYPES QU'ELLE NOMME (OBJETS,
+	    declare										--| COMPOSANTS ET INDICES D'UN
+	      SPEC	: constant TREE	:= D (SM_TYPE_SPEC, D (AS_SOURCE_NAME, ITEM));		--| TABLEAU, DESIGNE D'UN ACCES)
+	    begin
+	      if SPEC.PT = P and then SPEC.TY = DN_ACCESS then
+	        REQ_UTIL.FORCER (D (SM_DESIG_TYPE, SPEC));
+	      else
+	        REQ_UTIL.FORCER (SPEC);
+	      end if;
+	    end;
+	  end if;
 	  declare									--| LOT 95 (LRM 7.4.1 ; b74103f) : PAS DE
 	    TS : TREE := TREE_VOID;							--| TYPE PRIVE EN ATTENTE DANS LA PARTIE
 	  begin									--| FORMELLE (OBJET, TABLEAU, ACCES)
@@ -1701,7 +1892,10 @@ is					--------
 	    ERROR (D (LX_SRCPOS, SOURCE_NAME), "DUPLICATE DEF FOR SUBPROGRAM NAME - " & PRINT_NAME (D (LX_SYMREP, SOURCE_NAME)));
 	  end if;
 	  MAKE_DEF_IN_ERROR (SOURCE_DEF);
-	else
+	elsif LITTERAL_HOMOGRAPHE (SOURCE_NAME, SOURCE_DEF, HEADER) then				--| LOT 107 (LRM 8.3) : FONCTION SANS
+	  ERROR (D (LX_SRCPOS, SOURCE_NAME), "HOMOGRAPH OF AN ENUMERATION LITERAL - " & PRINT_NAME (D (LX_SYMREP, SOURCE_NAME)));
+	  MAKE_DEF_IN_ERROR (SOURCE_DEF);								--| PARAMETRE ET LITTERAL DU MEME TYPE
+	else											--| DANS LA MEME REGION (b83004a)
 	  VERIFIER_OPERATEUR (SOURCE_NAME, HEADER, UNIT_KIND);				--| LOT 96 (LRM 6.7)
 	  CHECK_EQUALITY_OPERATOR (SOURCE_NAME, H);
 	end if;
@@ -1975,6 +2169,8 @@ is					--------
 	  if PRIOR_DEF /= TREE_VOID then
 	    REMOVE_DEF_FROM_ENVIRONMENT (SOURCE_DEF);
 	    FIRST_NAME := D (XD_SOURCE_NAME, PRIOR_DEF);
+	    REQ_UTIL.NOTER_CORPS (FIRST_NAME);							--| LOT 102 : LA DECLARATION A SON
+												--| CORPS (VERIFIER_CORPS, LRM 3.9)
 	  end if;
 	end if;
 	if PRIOR_DEF = TREE_VOID then
@@ -2103,6 +2299,10 @@ is					--------
 	  WALK_UNIT_DESC (SOURCE_NAME, BODY_NODE, H);
 	  if D (SM_SPEC, SOURCE_NAME).PT = P and then A_ATTRIBUT (AS_DECL_S2, D (SM_SPEC, SOURCE_NAME)) then	--| LOT 100 : INCOMPLETS DE LA
 	    REQ_UTIL.VERIFIER_INCOMPLETS (D (AS_DECL_S2, D (SM_SPEC, SOURCE_NAME)), NODE);		--| PARTIE PRIVEE (LRM 3.8.1)
+	    if BODY_NODE.PT = P and then BODY_NODE.TY = DN_BLOCK_BODY then				--| LOT 102 : CORPS DES
+	      REQ_UTIL.VERIFIER_CORPS (D (AS_DECL_S1, D (SM_SPEC, SOURCE_NAME)), D (AS_ITEM_S, BODY_NODE), FIN_DU_PAQUETAGE (NODE, BODY_NODE));	--| DECLARATIONS DE
+	      REQ_UTIL.VERIFIER_CORPS (D (AS_DECL_S2, D (SM_SPEC, SOURCE_NAME)), D (AS_ITEM_S, BODY_NODE), FIN_DU_PAQUETAGE (NODE, BODY_NODE));	--| LA SPECIFICATION (LRM 7.3)
+	    end if;
 	  end if;
 	  LEAVE_BODY (SOURCE_DEF, S);
 	  if FIRST_NAME.TY = DN_GENERIC_ID then

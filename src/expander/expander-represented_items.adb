@@ -112,12 +112,9 @@ is
       TS := D( XD_FULL_TYPE_SPEC, TS );
     end if;
 
-    begin
-      SIZE_BITS := DI( SM_SIZE, TS );									-- 1. Source prioritaire : clause "for T'SIZE use N".
-    exception
-      when others =>
-        SIZE_BITS := 0;
-    end;
+    if  D( SM_SIZE, TS ).PT = HI  then								-- 1. Source prioritaire : clause "for T'SIZE use N".
+      SIZE_BITS := DI( SM_SIZE, TS );									--| lot 108 : tester avant de lire (DI ecrit
+    end if;												--| un diagnostic dans le .FINC, a39005g)
 
     if  SIZE_BITS > 0  then
       return  SIZE_BITS;
@@ -129,11 +126,9 @@ is
     end if;
 
     -- 3. Dernier recours : CD_IMPL_SIZE si déjà posé.
-    begin
+    if  D( CD_IMPL_SIZE, TS ).PT = HI  then
       SIZE_BITS := DI( CD_IMPL_SIZE, TS );
-    exception
-      when others =>  SIZE_BITS := 0;
-    end;
+    end if;
     --| DEFAUT DOCUMENTE (vague 2, triage 28/07) : le 0 final est une
     --| sentinelle ATTRAPEE par tous les appelants, verifies le 28/07 :
     --| IS_SMALL_REP_RECORD (0 -> FALSE), CODE_REPRESENTED_RECORD_AGGREGATE
@@ -470,8 +465,8 @@ is
       raise  PROGRAM_ERROR;
     end if;
 
-    SIZE_BITS := REPRESENTATION_SIZE_BITS( TYPE_SPEC );
-    DI( CD_LEVEL, TYPE_SPEC, INTEGER( CODI.CUR_LEVEL ) );
+    SIZE_BITS := REPRESENTED_RECORD_SIZE_BITS( TYPE_SPEC );						--| lot 108 : sans clause SIZE, la taille
+    DI( CD_LEVEL, TYPE_SPEC, INTEGER( CODI.CUR_LEVEL ) );							--| couverte par les composants (a39005g)
     DI( CD_IMPL_SIZE, TYPE_SPEC, SIZE_BITS );
     DB( CD_COMPILED, TYPE_SPEC, TRUE );
 

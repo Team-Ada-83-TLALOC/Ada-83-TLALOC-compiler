@@ -17,6 +17,17 @@ is					--------
 
   PROFONDEUR_NONLIMITED	: NATURAL	:= 0;						--| LOT 95 : TYPES CIRCULAIRES (b33001a)
   PROFONDEUR_ATTENTE	: NATURAL	:= 0;						--| LOT 95 : EST_EN_ATTENTE
+  DIFFEREES		: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);				--| LOT 102 : COUPLES (CONSTANTE DIFFEREE,
+											--| DEFINITION DE SA MARQUE)
+  type TABLE_FORCES	is array (0 .. 1020) of SEQ_TYPE;					--| LOT 106 : TYPES (DE BASE, VUE COMPLETE)
+  FORCES		: TABLE_FORCES	:= (others => (TREE_NIL, TREE_NIL));			--| DEJA FORCES (LRM 13.1), RANGES PAR
+  PROFONDEUR_FORCAGE	: NATURAL	:= 0;						--| PAGE ET LIGNE DU NOEUD
+  TAILLES_NOTEES	: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);				--| LOT 106 : COUPLES (TYPE, SIZE) DES
+											--| DERIVES D'UN PRIVE (PAS DE CD_IMPL_SIZE)
+  AVEC_CORPS		: SEQ_TYPE	:= (TREE_NIL, TREE_NIL);				--| LOT 102 : DECLARATIONS DE SOUS-PROGRAMME
+											--| DONT LE CORPS A ETE VU (PAS D'ATTRIBUT
+											--| AJOUTE A L'ARBRE : LES COPIES
+											--| GENERIQUES LE SUIVRAIENT)
 
 				--------
   package body			REQ_GENE
@@ -1154,6 +1165,608 @@ is					--------
       end if;
     end loop;
   end VERIFIER_INCOMPLETS;
+
+      --|	LOT 102 : CORPS EXIGES (LRM 3.9, 7.1, 7.3, 9.1).  UNE DECLARATION DE SOUS-PROGRAMME (NI RENOMMAGE, NI
+      --|	INSTANCE, NI PRAGMA INTERFACE), DE TACHE, DE GENERIQUE, OU DE PAQUETAGE QUI EN DEMANDE UN, FAITE DANS
+      --|	LA LISTE DECL_S, A SON CORPS (OU SA SOUCHE) DANS ITEM_S : LA MEME PARTIE DECLARATIVE (DECL_S = ITEM_S),
+      --|	OU LE CORPS DU PAQUETAGE DONT DECL_S EST UNE PARTIE DE LA SPECIFICATION.  ERREUR PLACEE SUR SITE.
+  function PAQUETAGE_EXIGE_CORPS (SPEC : TREE) return BOOLEAN;
+
+  procedure NOTER_CORPS (ID : TREE) is
+  begin
+    if ID.PT = P then
+      AVEC_CORPS := APPEND (AVEC_CORPS, ID);
+    end if;
+  end NOTER_CORPS;
+
+  procedure NOTER_DIFFEREE (ID, MARQUE : TREE) is
+  begin
+    if ID.PT = P and then MARQUE.PT = P then
+      DIFFEREES := APPEND (DIFFEREES, ID);
+      DIFFEREES := APPEND (DIFFEREES, MARQUE);
+    end if;
+  end NOTER_DIFFEREE;
+
+  function MARQUE_DIFFEREE (ID : TREE) return TREE is
+    SEQ	: SEQ_TYPE	:= DIFFEREES;
+    X, M	: TREE;
+  begin
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      POP (SEQ, M);
+      if X = ID then
+        return M;
+      end if;
+    end loop;
+    return TREE_VOID;
+  end MARQUE_DIFFEREE;
+
+  function A_UN_CORPS (ID : TREE) return BOOLEAN is
+    SEQ	: SEQ_TYPE	:= AVEC_CORPS;
+    X	: TREE;
+  begin
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      if X = ID then
+        return TRUE;
+      end if;
+    end loop;
+    return FALSE;
+  end A_UN_CORPS;
+
+  function DECL_EXIGE_CORPS (DECL : TREE) return BOOLEAN is
+    ID	: TREE;
+  begin
+    if DECL.PT /= P then
+      return FALSE;
+    end if;
+    case DECL.TY is
+      when DN_SUBPROG_ENTRY_DECL =>
+        ID := D (AS_SOURCE_NAME, DECL);
+        return ID.PT = P and then ID.TY in CLASS_SUBPROG_NAME
+	and then D (AS_UNIT_KIND, DECL).TY not in CLASS_RENAME_INSTANT
+	and then not ( A_ATTRIBUT (SM_INTERFACE, ID) and then D (SM_INTERFACE, ID) /= TREE_VOID );
+      when DN_TASK_DECL =>
+        return TRUE;
+      when DN_GENERIC_DECL =>
+        return D (AS_HEADER, DECL).TY /= DN_PACKAGE_SPEC or else PAQUETAGE_EXIGE_CORPS (D (AS_HEADER, DECL));
+      when DN_PACKAGE_DECL =>
+        return D (AS_UNIT_KIND, DECL).TY not in CLASS_RENAME_INSTANT
+	and then D (AS_HEADER, DECL).TY = DN_PACKAGE_SPEC
+	and then PAQUETAGE_EXIGE_CORPS (D (AS_HEADER, DECL));
+      when others =>
+        return FALSE;
+    end case;
+  end DECL_EXIGE_CORPS;
+
+  function PAQUETAGE_EXIGE_CORPS (SPEC : TREE) return BOOLEAN is
+    SEQ	: SEQ_TYPE;
+    DECL	: TREE;
+    SPECI	: TREE;
+  begin
+    for K in 1 .. 2 loop
+      if K = 1 then DECL := D (AS_DECL_S1, SPEC); else DECL := D (AS_DECL_S2, SPEC); end if;
+      if DECL.PT = P and then DECL.TY in CLASS_SEQUENCES then
+        SEQ := LIST (DECL);
+        while not IS_EMPTY (SEQ) loop
+	POP (SEQ, DECL);
+	if DECL_EXIGE_CORPS (DECL) then
+	  return TRUE;
+	elsif K = 2 and then DECL.PT = P and then DECL.TY = DN_TYPE_DECL and then D (AS_TYPE_DEF, DECL) = TREE_VOID
+	  and then D (AS_SOURCE_NAME, DECL).PT = P and then D (AS_SOURCE_NAME, DECL).TY = DN_TYPE_ID
+	then											--| INCOMPLET DE LA PARTIE PRIVEE
+	  SPECI := D (SM_TYPE_SPEC, D (AS_SOURCE_NAME, DECL));					--| NON COMPLETE DANS CELLE-CI
+	  if SPECI.PT = P and then SPECI.TY = DN_INCOMPLETE and then D (XD_FULL_TYPE_SPEC, SPECI) = TREE_VOID then
+	    return TRUE;
+	  end if;
+	end if;
+        end loop;
+      end if;
+    end loop;
+    return FALSE;
+  end PAQUETAGE_EXIGE_CORPS;
+
+  function DEF_EN_ERREUR (ID : TREE) return BOOLEAN is
+    DEF	: constant TREE	:= GET_DEF_FOR_ID (ID);
+  begin
+    return DEF.PT = P and then DEF /= TREE_VOID and then A_ATTRIBUT (XD_HEADER, DEF) and then D (XD_HEADER, DEF) = TREE_FALSE;
+  end DEF_EN_ERREUR;
+
+  procedure VERIFIER_CORPS (DECL_S, ITEM_S, SITE : TREE) is
+    SEQ	: SEQ_TYPE;
+    DECL, ID	: TREE;
+
+    function CORPS_PRESENT return BOOLEAN is
+      ITEMS	: SEQ_TYPE;
+      ITEM, NOM	: TREE;
+    begin
+      if DECL.TY = DN_SUBPROG_ENTRY_DECL then
+        return A_UN_CORPS (ID) or else ( A_ATTRIBUT (XD_BODY, ID) and then D (XD_BODY, ID) /= TREE_VOID );
+      end if;
+      if ITEM_S.PT /= P or else ITEM_S.TY not in CLASS_SEQUENCES then
+        return FALSE;
+      end if;
+      ITEMS := LIST (ITEM_S);
+      while not IS_EMPTY (ITEMS) loop
+        POP (ITEMS, ITEM);
+        if ITEM.PT = P and then ( ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY or else ITEM.TY = DN_TASK_BODY ) then
+	NOM := D (AS_SOURCE_NAME, ITEM);
+	if NOM.PT = P and then PRINT_NAME (D (LX_SYMREP, NOM)) = PRINT_NAME (D (LX_SYMREP, ID))
+	  and then ( ( DECL.TY = DN_TASK_DECL ) = ( ITEM.TY = DN_TASK_BODY ) )
+	then
+	  return TRUE;
+	end if;
+        end if;
+      end loop;
+      return FALSE;
+    end CORPS_PRESENT;
+
+  begin
+    if DECL_S.PT /= P or else DECL_S.TY not in CLASS_SEQUENCES then
+      return;
+    end if;
+    SEQ := LIST (DECL_S);
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, DECL);
+      if DECL_EXIGE_CORPS (DECL) then
+        ID := D (AS_SOURCE_NAME, DECL);
+        if ID.PT = P and then not CORPS_PRESENT
+          and then not DEF_EN_ERREUR (ID)							--| DECLARATION DEJA EN ERREUR
+        then
+	ERROR (SITE, "BODY OF " & PRINT_NAME (D (LX_SYMREP, ID)) & " MISSING");
+        end if;
+      end if;
+    end loop;
+  end VERIFIER_CORPS;
+
+      --|	LOT 102 : CHOIX D'UNE INSTRUCTION CASE OU D'UNE PARTIE VARIANTE (LRM 3.7.3, 5.4).  ELEMS : LISTE DES
+      --|	ALTERNATIVES OU DES VARIANTES (LES PRAGMAS SONT SAUTES).  OTHERS SEUL ET DERNIER ; AUCUNE VALEUR DONNEE
+      --|	DEUX FOIS ; SI LE DOMAINE (SOUS-TYPE SCALAIRE STATIQUE) EST CONNU, AUCUNE VALEUR HORS DE LUI ET, SANS
+      --|	OTHERS, TOUTES SES VALEURS.  UN CHOIX NON STATIQUE (DEJA SIGNALE) ARRETE LE CONTROLE.
+  procedure BORNES_STATIQUES (R : TREE; BAS, HAUT : out TREE) is
+    DEFN	: TREE;
+  begin
+    BAS := TREE_VOID;
+    HAUT := TREE_VOID;
+    if R.PT /= P then
+      return;
+    end if;
+    case R.TY is
+      when DN_RANGE =>
+        BAS := CHK_STAT.VALEUR_STATIQUE (D (AS_EXP1, R));
+        HAUT := CHK_STAT.VALEUR_STATIQUE (D (AS_EXP2, R));
+      when DN_DISCRETE_SUBTYPE =>
+        BORNES_STATIQUES (D (AS_SUBTYPE_INDICATION, R), BAS, HAUT);
+      when DN_SUBTYPE_INDICATION =>
+        if D (AS_CONSTRAINT, R) /= TREE_VOID then
+	BORNES_STATIQUES (D (AS_CONSTRAINT, R), BAS, HAUT);
+        else
+	BORNES_STATIQUES (D (AS_NAME, R), BAS, HAUT);
+        end if;
+      when DN_SELECTED =>
+        BORNES_STATIQUES (D (AS_DESIGNATOR, R), BAS, HAUT);
+      when DN_USED_NAME_ID | DN_USED_OBJECT_ID =>
+        DEFN := D (SM_DEFN, R);
+        if DEFN.PT = P and then DEFN.TY in CLASS_TYPE_NAME then
+	BORNES_STATIQUES (D (SM_TYPE_SPEC, DEFN), BAS, HAUT);
+        end if;
+      when CLASS_SCALAR =>
+        if CHK_STAT.IS_STATIC_SUBTYPE (R) and then A_ATTRIBUT (SM_RANGE, R) then
+	BORNES_STATIQUES (D (SM_RANGE, R), BAS, HAUT);
+        end if;
+      when others =>
+        null;
+    end case;
+  end BORNES_STATIQUES;
+
+      --|	LOT 104 : VUE COMPLETE D'UN SOUS-TYPE PRIVE (OU INCOMPLET), QUAND ELLE EST CONNUE ICI : LE DOMAINE
+      --|	D'UN CASE SUR UN OBJET D'UN TYPE PRIVE COMPLETE PAR UN SOUS-TYPE DISCRET (c54a04a)
+  function VUE_SCALAIRE (T : TREE) return TREE is
+    ST	: TREE	:= T;
+  begin
+    loop
+      exit when ST.PT /= P;
+      if ST.TY in CLASS_PRIVATE_SPEC and then D (SM_TYPE_SPEC, ST) /= TREE_VOID then
+        ST := D (SM_TYPE_SPEC, ST);
+      elsif ST.TY = DN_INCOMPLETE and then D (XD_FULL_TYPE_SPEC, ST) /= TREE_VOID then
+        ST := D (XD_FULL_TYPE_SPEC, ST);
+      else
+        exit;
+      end if;
+    end loop;
+    return ST;
+  end VUE_SCALAIRE;
+
+      --|	LOT 106 (LRM 13.1) : UNE CLAUSE DE REPRESENTATION D'UN TYPE NE SUIT PAS UNE OCCURRENCE FORCANTE
+      --|	DU TYPE, D'UN DE SES SOUS-TYPES OU D'UN TYPE QUI A UN SOUS-COMPOSANT DU TYPE : DECLARATION D'OBJET
+      --|	(VARIABLE, CONSTANTE NON DIFFEREE, OBJET FORMEL GENERIQUE), NOM DE TYPE DANS UNE EXPRESSION
+      --|	(QUALIFICATION, CONVERSION, APPARTENANCE, PREFIXE D'ATTRIBUT, ALLOCATEUR), PARTIE FORMELLE
+      --|	GENERIQUE, ACTUEL D'INSTANCIATION.  FORCER UN COMPOSITE FORCE SES COMPOSANTS, SES DISCRIMINANTS
+      --|	ET SES INDICES.  LES TYPES SONT NOTES PAR LEUR TYPE DE BASE, VUE COMPLETE.
+  function CLE_FORCAGE (T : TREE) return TREE is
+    B	: TREE;
+  begin
+    if T = TREE_VOID or else T.PT /= P or else T.TY not in CLASS_TYPE_SPEC then
+      return TREE_VOID;
+    end if;
+    B := VUE_SCALAIRE (GET_BASE_TYPE (T));
+    if B = TREE_VOID or else B.PT /= P or else B.TY not in CLASS_TYPE_SPEC then
+      return TREE_VOID;
+    end if;
+    B := GET_BASE_TYPE (B);
+    if B = TREE_VOID or else B.PT /= P or else B.TY not in CLASS_TYPE_SPEC then
+      return TREE_VOID;
+    end if;
+    return B;
+  end CLE_FORCAGE;
+
+  function INDICE_FORCAGE (K : TREE) return INTEGER is
+  begin
+    return (INTEGER (K.PG) * 128 + INTEGER (K.LN)) mod 1021;
+  end INDICE_FORCAGE;
+
+  function EST_FORCE (T : TREE) return BOOLEAN is
+    K	: constant TREE	:= CLE_FORCAGE (T);
+    SEQ	: SEQ_TYPE;
+    X	: TREE;
+  begin
+    if K = TREE_VOID then
+      return FALSE;
+    end if;
+    SEQ := FORCES (INDICE_FORCAGE (K));
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      if X = K then
+        return TRUE;
+      end if;
+    end loop;
+    return FALSE;
+  end EST_FORCE;
+
+  procedure FORCER (T : TREE) is
+    K	: constant TREE	:= CLE_FORCAGE (T);
+    SEQ	: SEQ_TYPE;
+    X	: TREE;
+
+    procedure FORCER_DECLS (DECLS : TREE) is						--| COMPOSANTS OU DISCRIMINANTS
+      L	: SEQ_TYPE;
+      DECL	: TREE;
+    begin
+      if DECLS = TREE_VOID or else DECLS.PT /= P then
+        return;
+      end if;
+      L := LIST (DECLS);
+      while not IS_EMPTY (L) loop
+        POP (L, DECL);
+        if (DECL.TY = DN_VARIABLE_DECL or else DECL.TY = DN_DSCRMT_DECL)
+          and then not IS_EMPTY (LIST (D (AS_SOURCE_NAME_S, DECL)))
+        then
+	FORCER (D (SM_OBJ_TYPE, HEAD (LIST (D (AS_SOURCE_NAME_S, DECL)))));
+        end if;
+      end loop;
+    end FORCER_DECLS;
+
+    procedure FORCER_COMP_LIST (COMP_LIST : TREE) is
+      VARIANT_PART	: TREE;
+      VARIANTS	: SEQ_TYPE;
+      VARIANT	: TREE;
+    begin
+      if COMP_LIST = TREE_VOID or else COMP_LIST.PT /= P or else COMP_LIST.TY /= DN_COMP_LIST then
+        return;
+      end if;
+      FORCER_DECLS (D (AS_DECL_S, COMP_LIST));
+      VARIANT_PART := D (AS_VARIANT_PART, COMP_LIST);
+      if VARIANT_PART.PT = P and then VARIANT_PART.TY = DN_VARIANT_PART then
+        VARIANTS := LIST (D (AS_VARIANT_S, VARIANT_PART));
+        while not IS_EMPTY (VARIANTS) loop
+	POP (VARIANTS, VARIANT);
+	if VARIANT.TY = DN_VARIANT then
+	  FORCER_COMP_LIST (D (AS_COMP_LIST, VARIANT));
+	end if;
+        end loop;
+      end if;
+    end FORCER_COMP_LIST;
+
+  begin
+    if K = TREE_VOID or else PROFONDEUR_FORCAGE > 100 or else EST_FORCE (K) then
+      return;
+    end if;
+    FORCES (INDICE_FORCAGE (K)) := APPEND (FORCES (INDICE_FORCAGE (K)), K);
+    PROFONDEUR_FORCAGE := PROFONDEUR_FORCAGE + 1;
+    case K.TY is
+      when DN_ARRAY =>
+        FORCER (D (SM_COMP_TYPE, K));
+        if D (SM_INDEX_S, K) /= TREE_VOID then
+	SEQ := LIST (D (SM_INDEX_S, K));
+	while not IS_EMPTY (SEQ) loop
+	  POP (SEQ, X);
+	  if X.PT = P and then A_ATTRIBUT (SM_TYPE_SPEC, X) then
+	    FORCER (D (SM_TYPE_SPEC, X));
+	  end if;
+	end loop;
+        end if;
+      when DN_RECORD =>
+        if A_ATTRIBUT (SM_DISCRIMINANT_S, K) then
+	FORCER_DECLS (D (SM_DISCRIMINANT_S, K));
+        end if;
+        FORCER_COMP_LIST (D (SM_COMP_LIST, K));
+      when others =>
+        null;
+    end case;
+    PROFONDEUR_FORCAGE := PROFONDEUR_FORCAGE - 1;
+  end FORCER;
+
+      --|	LOT 106 : LA CLAUSE T'SIZE D'UN TYPE DERIVE D'UN PRIVE (VUE PRIVEE SANS TYPE COMPLET, SANS
+      --|	CD_IMPL_SIZE) EST NOTEE ICI ; T'SIZE EST PLIE D'APRES ELLE (ATT_WALK), SINON L'EXPANSEUR LIRAIT
+      --|	LA TAILLE DU PARENT (cd1c04a, cd2a32c/g).
+  procedure NOTER_TAILLE (ID, VALEUR : TREE) is
+  begin
+    if ID /= TREE_VOID and then ID.PT = P and then VALEUR /= TREE_VOID and then VALEUR.PT = P then
+      TAILLES_NOTEES := APPEND (TAILLES_NOTEES, ID);
+      TAILLES_NOTEES := APPEND (TAILLES_NOTEES, VALEUR);
+    end if;
+  end NOTER_TAILLE;
+
+  function TAILLE_NOTEE (ID : TREE) return TREE is
+    SEQ	: SEQ_TYPE	:= TAILLES_NOTEES;
+    X, V	: TREE;
+  begin
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, X);
+      POP (SEQ, V);
+      if X = ID then
+        return V;
+      end if;
+    end loop;
+    return TREE_VOID;
+  end TAILLE_NOTEE;
+
+  procedure FORCER_MARQUE (NOM : TREE) is							--| NOM DE TYPE (ACTUEL GENERIQUE),
+    DEFN	: TREE	:= TREE_VOID;							--| SANS SUPPOSER QU'IL EN SOIT UN
+  begin
+    if NOM.PT = P and then NOM.TY = DN_USED_NAME_ID then
+      DEFN := D (SM_DEFN, NOM);
+    elsif NOM.PT = P and then NOM.TY = DN_SELECTED and then D (AS_DESIGNATOR, NOM).PT = P
+      and then D (AS_DESIGNATOR, NOM).TY = DN_USED_NAME_ID
+    then
+      DEFN := D (SM_DEFN, D (AS_DESIGNATOR, NOM));
+    end if;
+    if DEFN.PT = P and then DEFN.TY in CLASS_TYPE_NAME then
+      FORCER (D (SM_TYPE_SPEC, DEFN));
+    end if;
+  end FORCER_MARQUE;
+
+  procedure FORCER_PAR_EXPRESSION (E : TREE) is
+    PREFIXE	: TREE;
+    DEFN	: TREE	:= TREE_VOID;
+  begin
+    if E = TREE_VOID or else E.PT /= P then
+      return;
+    end if;
+    case E.TY is
+      when DN_QUALIFIED | DN_CONVERSION =>
+        FORCER (D (SM_EXP_TYPE, E));
+      when DN_TYPE_MEMBERSHIP =>
+        FORCER_MARQUE (D (AS_NAME, E));
+      when DN_SUBTYPE_ALLOCATOR =>
+        FORCER (D (SM_DESIG_TYPE, E));
+      when DN_ATTRIBUTE =>
+        PREFIXE := D (AS_NAME, E);
+        if PREFIXE.PT = P and then PREFIXE.TY = DN_ATTRIBUTE then				--| T'BASE'FIRST
+	PREFIXE := D (AS_NAME, PREFIXE);
+        end if;
+        if PREFIXE.PT = P and then PREFIXE.TY = DN_SELECTED then
+	PREFIXE := D (AS_DESIGNATOR, PREFIXE);
+        end if;
+        if PREFIXE.PT = P and then (PREFIXE.TY = DN_USED_NAME_ID or else PREFIXE.TY = DN_USED_OBJECT_ID) then
+	DEFN := D (SM_DEFN, PREFIXE);
+        end if;
+        if DEFN.PT = P and then DEFN.TY in CLASS_TYPE_NAME then
+	FORCER (D (SM_TYPE_SPEC, DEFN));
+        end if;
+      when others =>
+        null;
+    end case;
+  end FORCER_PAR_EXPRESSION;
+
+      --|	LOT 107 : TYPE FORMEL GENERIQUE, OU DERIVE (A TRAVERS SES PARENTS) D'UN TYPE FORMEL SI DERIVES
+      --|	(LRM 5.4, 13.1(10)).
+  function TYPE_FORMEL (ID : TREE; DERIVES : BOOLEAN := TRUE) return BOOLEAN is
+    X	: TREE	:= ID;
+    T	: TREE;
+    REGION	: TREE;
+    ITEMS	: SEQ_TYPE;
+    ITEM	: TREE;
+  begin
+    for TOUR in 1 .. 20 loop
+      if X = TREE_VOID or else X.PT /= P or else X.TY not in CLASS_TYPE_NAME then
+        return FALSE;
+      end if;
+      if A_ATTRIBUT (XD_REGION, X) then
+        REGION := D (XD_REGION, X);
+        if REGION.PT = P and then REGION.TY = DN_GENERIC_ID and then D (SM_GENERIC_PARAM_S, REGION) /= TREE_VOID then
+	ITEMS := LIST (D (SM_GENERIC_PARAM_S, REGION));
+	while not IS_EMPTY (ITEMS) loop
+	  POP (ITEMS, ITEM);
+	  if ITEM.TY = DN_TYPE_DECL and then D (AS_SOURCE_NAME, ITEM) = X then
+	    return TRUE;
+	  end if;
+	end loop;
+        end if;
+      end if;
+      if not DERIVES then
+        return FALSE;
+      end if;
+      T := GET_BASE_TYPE (D (SM_TYPE_SPEC, X));
+      if T = TREE_VOID or else T.PT /= P or else not A_ATTRIBUT (SM_DERIVED, T) or else D (SM_DERIVED, T) = TREE_VOID then
+        return FALSE;
+      end if;
+      T := D (SM_DERIVED, T);
+      if T.PT /= P or else not A_ATTRIBUT (XD_SOURCE_NAME, T) then
+        return FALSE;
+      end if;
+      X := D (XD_SOURCE_NAME, T);
+    end loop;
+    return FALSE;
+  end TYPE_FORMEL;
+
+  function DOMAINE_DU_CASE (EXP : TREE) return TREE is
+    DEFN, ST	: TREE	:= TREE_VOID;
+  begin
+    if EXP.PT /= P then
+      return TREE_VOID;
+    end if;
+    if EXP.TY = DN_USED_OBJECT_ID or else EXP.TY = DN_SELECTED then
+      if EXP.TY = DN_SELECTED then
+        DEFN := D (SM_DEFN, D (AS_DESIGNATOR, EXP));
+      else
+        DEFN := D (SM_DEFN, EXP);
+      end if;
+      if DEFN.PT = P and then DEFN.TY in CLASS_OBJECT_NAME and then A_ATTRIBUT (SM_OBJ_TYPE, DEFN) then
+        ST := D (SM_OBJ_TYPE, DEFN);
+      end if;
+      if DEFN.PT = P and then DEFN.TY = DN_IN_OUT_ID and then A_ATTRIBUT (XD_REGION, DEFN)		--| LOT 107 (LRM 12.1.1) : OBJET
+        and then D (XD_REGION, DEFN).PT = P and then D (XD_REGION, DEFN).TY = DN_GENERIC_ID		--| FORMEL IN OUT : SOUS-TYPE DE
+      then												--| L'ACTUEL, PAS STATIQUE (b54b02d)
+        ST := TREE_VOID;
+      end if;
+    elsif EXP.TY = DN_QUALIFIED or else EXP.TY = DN_CONVERSION then
+      ST := D (SM_EXP_TYPE, EXP);
+    end if;
+    ST := VUE_SCALAIRE (ST);								--| LOT 104
+    if ST.PT = P and then ST.TY in CLASS_SCALAR and then CHK_STAT.IS_STATIC_SUBTYPE (ST) then
+      return ST;
+    end if;
+    if A_ATTRIBUT (SM_EXP_TYPE, EXP) then
+      ST := VUE_SCALAIRE (GET_BASE_TYPE (VUE_SCALAIRE (D (SM_EXP_TYPE, EXP))));		--| LOT 104
+      if ST.PT = P and then ST.TY in CLASS_SCALAR and then CHK_STAT.IS_STATIC_SUBTYPE (ST) then
+        return ST;
+      end if;
+    end if;
+    return TREE_VOID;
+  end DOMAINE_DU_CASE;
+
+  procedure CONTROLER_CHOIX_DISCRETS (ELEMS, DOMAINE : TREE; UNIVERSEL : BOOLEAN := FALSE) is
+    use UARITH;
+    MAX	: constant := 2000;
+    type INTERVALLE is record
+      BAS, HAUT	: TREE;
+    end record;
+    VUS	: array (1 .. MAX) of INTERVALLE;
+    NB	: NATURAL	:= 0;
+    SEQ, CHOIX_S	: SEQ_TYPE;
+    ELEM, CHOIX	: TREE;
+    DERNIER	: TREE	:= TREE_VOID;
+    BAS, HAUT	: TREE;
+    DBAS, DHAUT	: TREE	:= TREE_VOID;
+    AUTRES	: BOOLEAN	:= FALSE;
+    ECHANGE	: INTERVALLE;
+    COURANT	: TREE;
+    FAUTE	: BOOLEAN	:= FALSE;							--| CHEVAUCHEMENT OU HORS DOMAINE SIGNALE
+  begin
+    if ELEMS.PT /= P or else ELEMS.TY not in CLASS_SEQUENCES then
+      return;
+    end if;
+    if DOMAINE /= TREE_VOID then
+      BORNES_STATIQUES (DOMAINE, DBAS, DHAUT);
+      if DBAS = TREE_VOID or else DHAUT = TREE_VOID then
+        DBAS := TREE_VOID;
+        DHAUT := TREE_VOID;
+      end if;
+    end if;
+    SEQ := LIST (ELEMS);
+    while not IS_EMPTY (SEQ) loop
+      POP (SEQ, ELEM);
+      if ELEM.PT = P and then ( ELEM.TY = DN_ALTERNATIVE or else ELEM.TY = DN_VARIANT ) then
+        DERNIER := ELEM;
+        if AUTRES then
+	ERROR (D (LX_SRCPOS, ELEM), "OTHERS CHOICE MUST BE THE LAST ONE");
+	return;
+        end if;
+        CHOIX_S := LIST (D (AS_CHOICE_S, ELEM));
+        while not IS_EMPTY (CHOIX_S) loop
+	POP (CHOIX_S, CHOIX);
+	if CHOIX.PT /= P then
+	  return;
+	end if;
+	case CHOIX.TY is
+	  when DN_CHOICE_OTHERS =>
+	    if not IS_EMPTY (CHOIX_S) or else HEAD (LIST (D (AS_CHOICE_S, ELEM))) /= CHOIX then
+	      ERROR (D (LX_SRCPOS, CHOIX), "OTHERS CHOICE MUST BE ALONE");
+	      return;
+	    end if;
+	    AUTRES := TRUE;
+	    BAS := TREE_VOID;
+	  when DN_CHOICE_EXP =>
+	    BAS := CHK_STAT.VALEUR_STATIQUE (D (AS_EXP, CHOIX));
+	    HAUT := BAS;
+	    if BAS = TREE_VOID then
+	      return;
+	    end if;
+	    if DOMAINE /= TREE_VOID and then A_ATTRIBUT (SM_EXP_TYPE, D (AS_EXP, CHOIX))		--| CHOIX D'UN AUTRE TYPE (DEJA
+	      and then D (SM_EXP_TYPE, D (AS_EXP, CHOIX)).PT = P						--| SIGNALE) : IGNORE
+	      and then GET_BASE_TYPE (D (SM_EXP_TYPE, D (AS_EXP, CHOIX))) /= GET_BASE_TYPE (DOMAINE)
+	    then
+	      BAS := TREE_VOID;
+	    end if;
+	  when DN_CHOICE_RANGE =>
+	    BORNES_STATIQUES (D (AS_DISCRETE_RANGE, CHOIX), BAS, HAUT);
+	    if BAS = TREE_VOID or else HAUT = TREE_VOID then
+	      return;
+	    end if;
+	    if not ( BAS <= HAUT ) then
+	      BAS := TREE_VOID;								--| INTERVALLE NUL
+	    end if;
+	  when others =>
+	    return;
+	end case;
+	if BAS /= TREE_VOID then
+	  if DBAS /= TREE_VOID and then not ( DBAS <= BAS and then HAUT <= DHAUT ) then
+	    ERROR (D (LX_SRCPOS, CHOIX), "CHOICE VALUE OUTSIDE THE SUBTYPE OF THE EXPRESSION");
+	    FAUTE := TRUE;
+	  end if;
+	  for I in 1 .. NB loop
+	    if BAS <= VUS (I).HAUT and then VUS (I).BAS <= HAUT then
+	      ERROR (D (LX_SRCPOS, CHOIX), "CHOICE VALUE GIVEN MORE THAN ONCE");
+	      FAUTE := TRUE;
+	      exit;
+	    end if;
+	  end loop;
+	  if NB = MAX then
+	    return;
+	  end if;
+	  NB := NB + 1;
+	  VUS (NB) := ( BAS, HAUT );
+	end if;
+        end loop;
+      end if;
+    end loop;
+    if UNIVERSEL and then not AUTRES and then not FAUTE and then DERNIER /= TREE_VOID then	--| LOT 107 (LRM 5.4) : UNIVERSAL_INTEGER,
+      ERROR (D (LX_SRCPOS, DERNIER), "MISSING CHOICES (NO OTHERS)");				--| OTHERS EXIGE (b54b01b)
+      return;
+    end if;
+    if AUTRES or else FAUTE or else DBAS = TREE_VOID or else DERNIER = TREE_VOID then
+      return;
+    end if;
+    for I in 2 .. NB loop									--| TRI PAR BORNE BASSE
+      for J in reverse 2 .. I loop
+        exit when VUS (J - 1).BAS <= VUS (J).BAS;
+        ECHANGE := VUS (J);
+        VUS (J) := VUS (J - 1);
+        VUS (J - 1) := ECHANGE;
+      end loop;
+    end loop;
+    COURANT := DBAS;										--| PREMIERE VALEUR NON COUVERTE
+    for I in 1 .. NB loop
+      if not U_EQUAL (VUS (I).BAS, COURANT) then
+        exit;
+      end if;
+      COURANT := VUS (I).HAUT + U_VAL (1);
+    end loop;
+    if COURANT <= DHAUT and then DBAS <= DHAUT then
+      ERROR (D (LX_SRCPOS, DERNIER), "MISSING CHOICES (NO OTHERS)");
+    end if;
+  end CONTROLER_CHOIX_DISCRETS;
 
   function INCOMPLET_EN_ATTENTE (ITEM : TREE) return BOOLEAN is
     T	: TREE := ITEM;

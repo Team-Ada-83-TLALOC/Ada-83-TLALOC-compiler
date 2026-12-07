@@ -684,6 +684,52 @@ package body INSTANT is
   end VERIFIER_ACTUEL_TYPE;
       --|-------------------------------------------------------------------------------------------
       --|
+      --|	LOT 108 : RESTRICTION D'IMPLEMENTATION (LRM 14.2, ACVC ae2101c/h « N/A => ERROR ») : SEQUENTIAL_IO
+      --|	ET DIRECT_IO NE S'INSTANCIENT PAS AVEC UN TYPE NON CONTRAINT (TABLEAU NON CONTRAINT, ARTICLE A
+      --|	DISCRIMINANTS SANS VALEUR PAR DEFAUT) : LE RUNTIME RANGE DES ELEMENTS DE TAILLE FIXE.
+  procedure RESTRICTION_ES (FORMAL_ID, ACTUAL_EXP : TREE) is
+    GENERIQUE	: TREE	:= TREE_VOID;
+    DEFN	: TREE	:= TREE_VOID;
+    T	: TREE;
+    DSCRMTS	: SEQ_TYPE;
+    DSCRMT	: TREE;
+    INDEFINI	: BOOLEAN	:= FALSE;
+  begin
+    if A_ATTRIBUT (XD_REGION, FORMAL_ID) then
+      GENERIQUE := D (XD_REGION, FORMAL_ID);
+    end if;
+    if GENERIQUE.PT /= P or else GENERIQUE.TY /= DN_GENERIC_ID
+      or else ( PRINT_NAME (D (LX_SYMREP, GENERIQUE)) /= "SEQUENTIAL_IO"
+	      and then PRINT_NAME (D (LX_SYMREP, GENERIQUE)) /= "DIRECT_IO" )
+    then
+      return;
+    end if;
+    if ACTUAL_EXP.PT = P and then ACTUAL_EXP.TY = DN_USED_NAME_ID then
+      DEFN := D (SM_DEFN, ACTUAL_EXP);
+    elsif ACTUAL_EXP.PT = P and then ACTUAL_EXP.TY = DN_SELECTED then
+      DEFN := D (SM_DEFN, D (AS_DESIGNATOR, ACTUAL_EXP));
+    end if;
+    if DEFN.PT /= P or else DEFN.TY not in CLASS_TYPE_NAME then
+      return;
+    end if;
+    T := REQ_UTIL.VUE_SCALAIRE (D (SM_TYPE_SPEC, DEFN));
+    if T.PT /= P then
+      return;
+    elsif T.TY = DN_ARRAY then
+      INDEFINI := TRUE;
+    elsif T.TY = DN_RECORD and then A_ATTRIBUT (SM_DISCRIMINANT_S, T) and then D (SM_DISCRIMINANT_S, T) /= TREE_VOID then
+      DSCRMTS := LIST (D (SM_DISCRIMINANT_S, T));
+      if not IS_EMPTY (DSCRMTS) then
+        DSCRMT := HEAD (DSCRMTS);
+        INDEFINI := DSCRMT.TY = DN_DSCRMT_DECL and then D (AS_EXP, DSCRMT) = TREE_VOID;
+      end if;
+    end if;
+    if INDEFINI then
+      ERROR (D (LX_SRCPOS, ACTUAL_EXP), "IMPLEMENTATION RESTRICTION : " & PRINT_NAME (D (LX_SYMREP, GENERIQUE))
+				   & " WITH AN UNCONSTRAINED ELEMENT TYPE");
+    end if;
+  end RESTRICTION_ES;
+
   procedure WALK_GENERIC_ACTUAL (NODE_HASH : in out NODE_HASH_TYPE; FORMAL_ID : TREE; ACTUAL_EXP : in out TREE; H : H_TYPE) is
     BASE_TYPE : TREE;
     TYPESET   : TYPESET_TYPE;
@@ -706,10 +752,13 @@ package body INSTANT is
       when DN_TYPE_ID =>
         ACTUAL_EXP := WALK_TYPE_MARK (ACTUAL_EXP);
         VERIFIER_ACTUEL_TYPE (NODE_HASH, FORMAL_ID, ACTUAL_EXP);				--| LOT 95 (LRM 12.3.3 A 12.3.5)
+        REQ_UTIL.FORCER_MARQUE (ACTUAL_EXP);						--| LOT 106 (LRM 13.1)
 
       when DN_PRIVATE_TYPE_ID | DN_L_PRIVATE_TYPE_ID =>
         ACTUAL_EXP := WALK_TYPE_MARK (ACTUAL_EXP);
         VERIFIER_ACTUEL_TYPE (NODE_HASH, FORMAL_ID, ACTUAL_EXP);				--| LOT 95 (LRM 12.3.2)
+        REQ_UTIL.FORCER_MARQUE (ACTUAL_EXP);						--| LOT 106 (LRM 13.1)
+        RESTRICTION_ES (FORMAL_ID, ACTUAL_EXP);						--| LOT 108 (ae2101c/h)
 
       when CLASS_SUBPROG_NAME =>
         HEADER := D (SM_SPEC, FORMAL_ID);

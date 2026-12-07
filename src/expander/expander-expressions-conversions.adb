@@ -435,11 +435,11 @@ is
 	-- ne se teste PAS (sentinelle VOID/NIL incertaine -- lecon F-3).
       if  FULL_TYPE_VIEW( TARGET_TYPE ).TY = DN_FIXED
       and then  SRC_EXP.TY = DN_FUNCTION_CALL
-      and then  D( AS_NAME, SRC_EXP ).TY in CLASS_DESIGNATOR				--| lot 81 : pas T'SUCC (X) (c34002a)
-      and then  D( SM_DEFN, D( AS_NAME, SRC_EXP ) ).TY = DN_BLTN_OPERATOR_ID	-- pas un "*" utilisateur
-      then
+      and then  FIXES.NOM_OPERATEUR( D( AS_NAME, SRC_EXP ) ).TY in CLASS_DESIGNATOR		--| lot 81 : pas T'SUCC (X) (c34002a)
+      and then  D( SM_DEFN, FIXES.NOM_OPERATEUR( D( AS_NAME, SRC_EXP ) ) ).TY = DN_BLTN_OPERATOR_ID	-- pas un "*" utilisateur
+      then											--| lot 105 : STANDARD."*" (X, Y) (c35a08b)
         declare
-	OP	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_NAME, SRC_EXP ) ) );
+	OP	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, FIXES.NOM_OPERATEUR( D( AS_NAME, SRC_EXP ) ) ) );
 	PRM_S	: SEQ_TYPE	:= LIST( D( SM_NORMALIZED_PARAM_S, SRC_EXP ) );
 	PRM_1, PRM_2	: TREE;
 	T1, T2	: TREE;

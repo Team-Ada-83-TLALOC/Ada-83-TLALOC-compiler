@@ -331,6 +331,43 @@ separate ( EXPANDER )
 	---------------
 
 
+			------------
+  function		HORS_32_BITS		( EXP :TREE )	return BOOLEAN
+  is			------------
+	-- Lot 108 : EXP a une valeur statique entiere non representable sur 32 bits.
+	-- Une petite valeur est un HI ; une grande, un noeud dont PRINT_NUM donne
+	-- l'ecriture decimale (blancs, '-', zeros de tete), comparee a 2147483647
+	-- (ou 2147483648 si negative).
+    V	: TREE;
+  begin
+    case  EXP.TY  is
+    when DN_NUMERIC_LITERAL | DN_USED_OBJECT_ID | DN_PARENTHESIZED | DN_FUNCTION_CALL =>
+      V := D( SM_VALUE, EXP );
+    when others =>
+      return  FALSE;
+    end case;
+    if  V = TREE_VOID  or else  V.PT = HI  or else  V.TY /= DN_NUM_VAL  then
+      return  FALSE;
+    end if;
+    declare
+      S		:constant STRING	:= PRINT_NUM( V );
+      DEB		: POSITIVE	:= S'FIRST;
+      LIMITE		: STRING( 1 .. 10 )	:= "2147483647";
+    begin
+      while  DEB < S'LAST  and then  ( S( DEB ) = '-'  or else  S( DEB ) = ' '  or else  S( DEB ) = '+'
+				   or else  S( DEB ) = '0' )  loop
+        if  S( DEB ) = '-'  then  LIMITE( 10 ) := '8';  end if;
+        DEB := DEB + 1;
+      end loop;
+      if  S'LAST - DEB + 1 /= 10  then
+        return  S'LAST - DEB + 1 > 10;
+      end if;
+      return  S( DEB .. S'LAST ) > LIMITE;
+    end;
+  end	HORS_32_BITS;
+	------------
+
+
 				---------
   procedure			CODE_LOOP			( ADA_LOOP :TREE )
   is
@@ -386,6 +423,13 @@ separate ( EXPANDER )
 
         if  ITERATION_RANGE = TREE_VOID  then
 	ITERATION_RANGE := D( SM_RANGE, D( SM_OBJ_TYPE, ITERATION_ID ) );
+        end if;
+
+        if  TYPE_CHAR = 'D'  and then  ITERATION_RANGE.TY = DN_RANGE					--| lot 108 (LRM 3.6.1, 5.5 ; c55b08a) :
+	and then  ( HORS_32_BITS( D( AS_EXP1, ITERATION_RANGE ) )					--| borne statique universelle hors
+		  or else  HORS_32_BITS( D( AS_EXP2, ITERATION_RANGE ) ) )				--| d'INTEGER, intervalle nul ou non
+        then
+	PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
         end if;
 
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( ITERATION_RANGE, IS_LAST => FALSE );
@@ -1145,7 +1189,9 @@ separate ( EXPANDER )
 	    EXPRESSIONS.CODE_EXP( ACT_PRM );								--| d'un composant (c32117a) : lu dans l'objet
 												--| record courant (option B, CODE_USED_OBJECT_ID)
 	  elsif  DEFN.TY = DN_NUMBER_ID  then								-- Appel avec un nombre nomme
-	    EXPRESSIONS.CODE_EXP( D( SM_INIT_EXP, DEFN ) );						--| plie A L'USAGE — idiome expressions:450
+	    EXPRESSIONS.CODE_EXP( ACT_PRM );								--| lot 108 : par CODE_USED_OBJECT_ID, valeur
+												--| statique controlee dans le type du formel
+												--| (MAX_INT vers INTEGER, c46014a) ; avant :						--| plie A L'USAGE — idiome expressions:450
 												--| (CODE_USED_OBJECT_ID) ; mode in seul,
 												--| rvalue empilee = protocole attendu.
 												--| Temoins : numarg_test +

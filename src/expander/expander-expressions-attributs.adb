@@ -117,6 +117,8 @@ is
       if  TYPE_SPEC /= TREE_VOID  then
         if  TYPE_SPEC.TY = DN_PRIVATE  or else  TYPE_SPEC.TY = DN_L_PRIVATE  then
 	TYPE_SPEC := D( SM_TYPE_SPEC, TYPE_SPEC );
+        elsif  TYPE_SPEC.TY = DN_INCOMPLETE  then							--| lot 108 : T incomplet complete
+	TYPE_SPEC := FULL_TYPE_VIEW( TYPE_SPEC );							--| (c38102e : INC3'MANTISSA)
         end if;
 
         if  PREFIX_HAS_BASE  then
@@ -294,15 +296,26 @@ is
 	-- A83041C : FLT := D'DELTA -- l'attribut fixed consomme en flottant.
 	-- Meme idiome que CODE_SMALL (rationnel -> LONG_FLOAT -> LIF).
         declare											--| lot 92 : quotient calcule par la machine
-	NV	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, VAL ) ) );	--| (num, den en double, FDIV) -- arrondi
-	DV	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, VAL ) ) );	--| correct, et independant de l'image
-        begin											--| 15 chiffres de FLOAT_IO, que T2
-	PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( NV ) );				--| n'imprime pas comme T1 au-dela
-	PUT_LINE( tab & "CVTIF" );								--| (T'BASE'LARGE, c34004a)
-	if  DV /= 1  then
-	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( DV ) );
+	NV	: LONG_INTEGER;									--| (num, den en double, FDIV) -- arrondi
+	DV	: LONG_INTEGER;									--| correct, et independant de l'image
+	GRAND	: BOOLEAN	:= FALSE;							--| 15 chiffres de FLOAT_IO, que T2
+        begin											--| n'imprime pas comme T1 au-dela
+	begin											--| (T'BASE'LARGE, c34004a)
+	  NV := LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, VAL ) ) );
+	  DV := LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, VAL ) ) );
+	exception
+	  when CONSTRAINT_ERROR =>  GRAND := TRUE;						--| lot 105 : numerateur ou denominateur
+	end;											--| hors de 64 bits (small 2**(-63),
+	if  GRAND  then										--| c35a04b) : double exact le plus proche
+	  FIXES.CODE_VALEUR_STATIQUE( VAL, TREE_VOID );
+	else
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( NV ) );
 	  PUT_LINE( tab & "CVTIF" );
-	  PUT_LINE( tab & "FDIV" );
+	  if  DV /= 1  then
+	    PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( DV ) );
+	    PUT_LINE( tab & "CVTIF" );
+	    PUT_LINE( tab & "FDIV" );
+	  end if;
 	end if;
         end;
 
@@ -753,45 +766,82 @@ is
 	--| Lot 92 (LRM 3.5.9) : small des nombres modeles du sous-type SPEC = MSN / MSD (la
 	--| plus grande puissance de 2 <= son delta s'il a un delta propre, sinon le small
 	--| d'implementation), et R = small modele / small d'implementation.  R = 0 si ce
-	--| rapport n'est pas entier ou si les nombres sortent de LONG_INTEGER.
+	--| rapport n'est pas entier ou ne tient pas en 64 bits.
+	--| Lot 105 : calcul exact (ENTIERS_EXACTS) ; un small de 2**(-63) ou moins (c35a03b)
+	--| ne tient pas en LONG_INTEGER : MSN = MSD = 0 dit que le small modele n'est pas
+	--| representable, R reste exact.
+      use ENTIERS_EXACTS;
       IMPL	: TREE		:= D( CD_IMPL_SMALL, SPEC );
       ACC	: TREE		:= D( SM_ACCURACY, SPEC );
       B_ACC	: TREE		:= D( SM_ACCURACY, D( SM_BASE_TYPE, SPEC ) );
-      I_N, I_D, AN, AD, P	: LONG_INTEGER;
-      XN, XD		: LONG_INTEGER	:= 1;
+      I_N, I_D, AN, AD, P, XN, XD, DEUX, NUM, DEN	: ENTIER_EXACT;
 
-      function  VAL	( N :TREE )	return LONG_INTEGER	is
-        S	:constant STRING	:= PRINT_NUM( N );
+      function  ENT	( N :TREE )	return ENTIER_EXACT	is
       begin
-        if  S'LENGTH > 18  then  raise CONSTRAINT_ERROR;  end if;
-        return  LONG_INTEGER'VALUE( S );
-      end	VAL;
+        return  LIRE( PRINT_NUM( N ) );
+      end	ENT;
+
+      function  INFERIEUR_OU_EGAL	( A, B :ENTIER_EXACT )	return BOOLEAN	is		--| A <= B, A et B positifs
+      begin
+        return  EGAL( A, B )  or else  ( QUOTIENT( A, B ).LONG = 0  and then  not EGAL( A, B ) );
+      end	INFERIEUR_OU_EGAL;
 
     begin
       R := 0;  MSN := 1;  MSD := 1;				--| (Ada 83 : les out ne se relisent pas)
       if  IMPL = TREE_VOID  or else  ACC = TREE_VOID  or else  B_ACC = TREE_VOID  then  return;  end if;
-      I_N := VAL( D( XD_NUMER, IMPL ) );  I_D := VAL( D( XD_DENOM, IMPL ) );
-      AN  := VAL( D( XD_NUMER, ACC ) );   AD  := VAL( D( XD_DENOM, ACC ) );
+      I_N := ENT( D( XD_NUMER, IMPL ) );  I_D := ENT( D( XD_DENOM, IMPL ) );
+      AN  := ENT( D( XD_NUMER, ACC ) );   AD  := ENT( D( XD_DENOM, ACC ) );
+      DEUX := EXACT( 2 );
+      XN := EXACT( 1 );  XD := EXACT( 1 );
       if  PRINT_NUM( D( XD_NUMER, ACC ) ) = PRINT_NUM( D( XD_NUMER, B_ACC ) )
         and then  PRINT_NUM( D( XD_DENOM, ACC ) ) = PRINT_NUM( D( XD_DENOM, B_ACC ) )
       then
         XN := I_N;  XD := I_D;							-- pas de delta propre
-      elsif  AN >= AD  then
-        P := 1;
-        while  2 * P * AD <= AN  loop  P := 2 * P;  end loop;
+      elsif  INFERIEUR_OU_EGAL( AD, AN )  then
+        P := EXACT( 1 );
+        while  INFERIEUR_OU_EGAL( PRODUIT( PRODUIT( DEUX, P ), AD ), AN )  loop  P := PRODUIT( DEUX, P );  end loop;
         XN := P;
       else
-        P := 1;
-        while  AD > AN * P  loop  P := 2 * P;  end loop;
+        P := EXACT( 1 );
+        while  not INFERIEUR_OU_EGAL( AD, PRODUIT( AN, P ) )  loop  P := PRODUIT( DEUX, P );  end loop;
         XD := P;
       end if;
-      MSN := XN;  MSD := XD;
-      if  ( XN * I_D ) mod ( XD * I_N ) = 0  then
-        R := ( XN * I_D ) / ( XD * I_N );
+      if  TIENT_64( XN )  and then  TIENT_64( XD )  then
+        MSN := VALEUR_64( XN );  MSD := VALEUR_64( XD );
+      else
+        MSN := 0;  MSD := 0;
+      end if;
+      NUM := PRODUIT( XN, I_D );
+      DEN := PRODUIT( XD, I_N );
+      if  EST_NUL( RESTE( NUM, DEN ) )  and then  TIENT_64( QUOTIENT( NUM, DEN ) )  then
+        R := VALEUR_64( QUOTIENT( NUM, DEN ) );
       end if;
     exception
-      when  CONSTRAINT_ERROR | NUMERIC_ERROR =>  R := 0;
+      when  CONSTRAINT_ERROR | NUMERIC_ERROR | TROP_GRAND =>  R := 0;
     end	MODELE_RAPPORT;
+	--------------
+
+
+		--------------
+    procedure	RAPPORT_SMALLS	( S1, S2 :TREE;  K :out LONG_INTEGER;  INVERSE :out BOOLEAN )
+    is		--------------
+	--| Lot 105 : S1 / S2 = K (INVERSE faux) ou 1 / K (INVERSE vrai), K entier de 64 bits ;
+	--| K = 0 si le rapport n'est ni l'un ni l'autre.
+      use ENTIERS_EXACTS;
+      NUM, DEN	: ENTIER_EXACT;
+    begin
+      K := 0;  INVERSE := FALSE;
+      if  S1 = TREE_VOID  or else  S2 = TREE_VOID  then  return;  end if;
+      NUM := PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, S1 ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, S2 ) ) ) );
+      DEN := PRODUIT( LIRE( PRINT_NUM( D( XD_DENOM, S1 ) ) ), LIRE( PRINT_NUM( D( XD_NUMER, S2 ) ) ) );
+      if  EST_NUL( RESTE( NUM, DEN ) )  and then  TIENT_64( QUOTIENT( NUM, DEN ) )  then
+        K := VALEUR_64( QUOTIENT( NUM, DEN ) );
+      elsif  EST_NUL( RESTE( DEN, NUM ) )  and then  TIENT_64( QUOTIENT( DEN, NUM ) )  then
+        K := VALEUR_64( QUOTIENT( DEN, NUM ) );  INVERSE := TRUE;
+      end if;
+    exception
+      when  CONSTRAINT_ERROR | NUMERIC_ERROR | TROP_GRAND =>  K := 0;
+    end	RAPPORT_SMALLS;
 	--------------
 
 
@@ -838,15 +888,48 @@ is
       PUT_LINE( tab & "BRA" & tab & L_BCL );
       PUT_LINE( L_SORT & ':' );
       if  LARGE  then
-        PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
-        PUT_LINE( tab & "DEC" );
-        PUT_LINE( tab & "CVTIF" );
-        PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( MSN ) );
-        PUT_LINE( tab & "CVTIF" );
-        PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( MSD ) );
-        PUT_LINE( tab & "CVTIF" );
-        PUT_LINE( tab & "FDIV" );
-        PUT_LINE( tab & "FMUL" );
+        declare											--| lot 105 : LARGE dans un contexte fixe
+	CONTEXTE	: TREE		:= D( SM_EXP_TYPE, ATTRIBUTE );			--| ('FIRST > -T'LARGE, c35a07a) : en
+	K		: LONG_INTEGER	:= 0;						--| smalls du contexte, (2**B - 1) * R
+	INVERSE	: BOOLEAN		:= FALSE;					--| multiplie par le rapport des smalls
+        begin
+	if  CONTEXTE /= TREE_VOID  then
+	  CONTEXTE := FULL_TYPE_VIEW( CONTEXTE );
+	end if;
+	if  CONTEXTE /= TREE_VOID  and then  CONTEXTE.TY = DN_FIXED  then
+	  RAPPORT_SMALLS( D( CD_IMPL_SMALL, SPEC ), D( CD_IMPL_SMALL, CONTEXTE ), K, INVERSE );
+	end if;
+	if  K > 0  then
+	  PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+	  PUT_LINE( tab & "DEC" );
+	  if  R /= 1  then
+	    PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( R ) );
+	    PUT_LINE( tab & "MUL" );
+	  end if;
+	  if  K /= 1  then
+	    PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( K ) );
+	    if  INVERSE  then  PUT_LINE( tab & "DIV" );  else  PUT_LINE( tab & "MUL" );  end if;
+	  end if;
+	elsif  MSN /= 0  then
+	  PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+	  PUT_LINE( tab & "DEC" );
+	  PUT_LINE( tab & "CVTIF" );
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( MSN ) );
+	  PUT_LINE( tab & "CVTIF" );
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( MSD ) );
+	  PUT_LINE( tab & "CVTIF" );
+	  PUT_LINE( tab & "FDIV" );
+	  PUT_LINE( tab & "FMUL" );
+	else											--| small modele hors de 64 bits :
+	  PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );					--| (2**B - 1) * R smalls d'implementation
+	  PUT_LINE( tab & "DEC" );
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( R ) );
+	  PUT_LINE( tab & "MUL" );
+	  PUT_LINE( tab & "CVTIF" );
+	  FIXES.CODE_VALEUR_STATIQUE( D( CD_IMPL_SMALL, SPEC ), TREE_VOID );
+	  PUT_LINE( tab & "FMUL" );
+	end if;
+        end;
       else
         PUT_LINE( tab & "LQ" & tab & LVL & ", " & B );
       end if;
@@ -1303,8 +1386,14 @@ is
 	    IDX_S : SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, TS ) );
 	    IDX_TYPE	: TREE;
 	    RNG	: TREE;
-	    LO, HI_B	: INTEGER;
-	    LEN	: INTEGER;
+	    LO, HI_B	: LONG_INTEGER;								--| lot 108 : bornes sur 64 bits (c36202c :
+	    LEN	: LONG_INTEGER;								--| MAX_INT .. MIN_INT)
+
+	    function	VALEUR_64	( E :TREE )	return LONG_INTEGER
+	    is
+	    begin
+	      return  ENTIERS_EXACTS.VALEUR_64( ENTIERS_EXACTS.LIRE( PRINT_NUM( D( SM_VALUE, E ) ) ) );
+	    end	VALEUR_64;
 
 	    function	VALEUR_ENTIERE	( E :TREE )	return BOOLEAN		--| lot 59 : SM_VALUE entier pose (statique)
 	    is
@@ -1331,11 +1420,18 @@ is
 	      PUT_LINE( tab & "SUB" );  PUT_LINE( tab & "INC" );  PUT_LINE( tab & "CLAMP0" );
 	      return;
 	    end if;
-	    LO	:= DI( SM_VALUE, D( AS_EXP1, RNG ) );
-	    HI_B  := DI( SM_VALUE, D( AS_EXP2, RNG ) );
-	    LEN	:= HI_B - LO + 1;
-	    if  LEN < 0  then  LEN := 0;  end if;			-- intervalle nul
-	    PUT_LINE( tab & "LI" & tab & IMAGE( LEN ) );
+	    LO	:= VALEUR_64( D( AS_EXP1, RNG ) );
+	    HI_B  := VALEUR_64( D( AS_EXP2, RNG ) );
+	    if  HI_B < LO  then
+	      LEN := 0;							-- intervalle nul
+	    elsif  LO < 0  and then  HI_B >= LO + LONG_INTEGER'LAST  then			--| longueur hors de 64 bits
+	      PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
+	      PUT_LINE( tab & "LI" & tab & "0" );
+	      return;
+	    else
+	      LEN := HI_B - LO + 1;
+	    end if;
+	    PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( LEN ) );
 	    return;
 	  end;
 	end if;
@@ -1460,6 +1556,14 @@ is
 
       elsif  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
         TYPE_SPEC := D( SM_TYPE_SPEC, PREFIX_DEFN );
+        if  ( TYPE_SPEC.TY = DN_PRIVATE  or else  TYPE_SPEC.TY = DN_L_PRIVATE )				--| lot 106 : derive d'un prive a clause
+	and then  not PREFIX_HAS_BASE									--| SIZE propre, plie par le frontal
+	and then  D( SM_VALUE, ATTRIBUTE ) /= TREE_VOID							--| (le patron est celui du parent ;
+	and then  D( SM_VALUE, ATTRIBUTE ).PT = HI							--| cd1c04a, cd2a32c)
+        then
+	PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_VALUE, ATTRIBUTE ) ) );
+	return;
+        end if;
 
       elsif  PREFIX_DEFN.TY in CLASS_OBJECT_NAME  then
         TYPE_SPEC := D( SM_OBJ_TYPE, PREFIX_DEFN );
@@ -1538,8 +1642,24 @@ is
 	  PUT_LINE( tab & "LI" & tab & "64" );								--| patron d'un derive contraint
 	  return;											--| (NEW PARENT (5 .. 7)) n'a pas
 	end if;												--| de niveau propre (c34007d)
-	PUT( tab & "LID" & tab );
-	PUT( INTEGER'IMAGE( DI( CD_LEVEL, TYPE_SPEC ) ) & ", " );
+	declare											--| lot 106 : sous-type anonyme sans
+	  NOMME	: TREE	:= TREE_VOID;							--| patron propre (composant INTEGER
+	  NIVEAU	: INTEGER	:= DI( CD_LEVEL, TYPE_SPEC );					--| RANGE 0 .. 127, cd1c03h) : le
+	begin											--| patron est celui du type nomme,
+	  if  D( XD_SOURCE_NAME, TYPE_SPEC ).PT = P							--| a son niveau
+	    and then  D( XD_SOURCE_NAME, TYPE_SPEC ).TY in CLASS_TYPE_NAME
+	  then
+	    NOMME := FULL_TYPE_VIEW( D( SM_TYPE_SPEC, D( XD_SOURCE_NAME, TYPE_SPEC ) ) );
+	  end if;
+	  if  NOMME /= TREE_VOID  and then  NOMME /= TYPE_SPEC  and then  NOMME.PT = P
+	    and then  D( CD_LEVEL, NOMME ).PT = HI
+	    and then  TYPE_INFO_STR( NOMME ) = TYPE_INFO_STR( TYPE_SPEC )
+	  then
+	    NIVEAU := DI( CD_LEVEL, NOMME );
+	  end if;
+	  PUT( tab & "LID" & tab );
+	  PUT( INTEGER'IMAGE( NIVEAU ) & ", " );
+	end;
 	CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYPE_SPEC ) );				--| lot 62 : nom de la vue PLEINE --
 	PUT_LINE( TYPE_INFO_STR( TYPE_SPEC ) & ".use__info" );					--| SUBTYPE C IS LP (prive) n'a pas de
 												--| patron _C (c34006g, c34005s) ; lot 82 :
@@ -1568,12 +1688,29 @@ is
 	BASE_TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, BASE_TYPE );
 	BASE_SPEC		: TREE		:= FULL_TYPE_VIEW( D( SM_TYPE_SPEC, BASE_TYPE_NAME ) );
 	SMALL_VAL		: TREE		:= D( CD_IMPL_SMALL, BASE_SPEC );
+	CONTEXTE		: TREE		:= D( SM_EXP_TYPE, ATTRIBUTE );
 
-	NUM_PART		: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
-	DEN_PART		: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, SMALL_VAL ) ) );
-	REAL_SMALL	: LONG_FLOAT	:= LONG_FLOAT( NUM_PART ) / LONG_FLOAT( DEN_PART );
+	NUM_PART		: LONG_INTEGER;
+	DEN_PART		: LONG_INTEGER;
+	REAL_SMALL	: LONG_FLOAT;
 	package LF_IO	is new FLOAT_IO( LONG_FLOAT );
         begin
+	if  CONTEXTE /= TREE_VOID  then
+	  CONTEXTE := FULL_TYPE_VIEW( CONTEXTE );
+	end if;
+	if  CONTEXTE /= TREE_VOID  and then  CONTEXTE.TY = DN_FIXED  then				--| lot 105 : contexte fixe (X : T :=
+	  FIXES.CODE_STATIC_FIXED_VALUE( SMALL_VAL, CONTEXTE );					--| T'SMALL dans une instance, c35a04n) :
+	  return;										--| valeur en smalls de T, pas en flottant
+	end if;
+	begin
+	  NUM_PART := LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
+	  DEN_PART := LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, SMALL_VAL ) ) );
+	exception
+	  when CONSTRAINT_ERROR =>								--| lot 105 : small 2**(-63) ou moins :
+	    FIXES.CODE_VALEUR_STATIQUE( SMALL_VAL, TREE_VOID );					--| double exact
+	    return;
+	end;
+	REAL_SMALL := LONG_FLOAT( NUM_PART ) / LONG_FLOAT( DEN_PART );
 	if  abs NUM_PART <= 2**31 - 1  and then  DEN_PART <= 2**31 - 1  then			--| lot 64 : rationnel exact (2**-24 n'a pas
 	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( NUM_PART ) );				--| d'image decimale exacte a 15 chiffres) ;
 	  PUT_LINE( tab & "CVTIF" );								--| le quotient flottant est l'arrondi du
@@ -2073,7 +2210,9 @@ is
       return;
     end if;
 
-    if  PREFIX_NAME.TY = DN_INDEXED  or else  PREFIX_NAME.TY = DN_SLICE  then			--| lot 80 : A (I)'FIRST, S (L .. H)'LENGTH...
+    if  ( PREFIX_NAME.TY = DN_INDEXED  or else  PREFIX_NAME.TY = DN_SLICE )			--| lot 80 : A (I)'FIRST, S (L .. H)'LENGTH...
+      and then  PREFIXE_ACCES_TABLEAU( PREFIX_NAME ) = TREE_VOID					--| lot 106 : pas A (I)'FIRST, A (I) acces a
+    then												--| un tableau (Q1b, en-tete ; cd2a81a)
       CODE_PREFIXE_TABLEAU_EVALUE;
       return;
     end if;

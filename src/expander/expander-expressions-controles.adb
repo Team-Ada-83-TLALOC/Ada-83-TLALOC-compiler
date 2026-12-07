@@ -1055,6 +1055,24 @@ is
 	----------------------
 
 
+			----------------------------
+  procedure		CODE_FLOAT_ZERO_DIVIDE_CHECK
+  is			----------------------------
+	-- Lot 108 (LRM 4.5.5, 11.1 ; c4a012b, c4a013a) : 'MACHINE_OVERFLOWS est
+	-- vrai, une division flottante par zero leve NUMERIC_ERROR.  Diviseur
+	-- au SOMMET, PRESERVE (meme idiome DUP que CODE_ZERO_DIVIDE_CHECK).
+  begin
+    if  CODI.CHECKS_ENABLED  then
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "LIF" & tab & "0.0" );
+      PUT_LINE( tab & "FCEQ" );
+      PUT_LINE( tab & "BT" & tab & "STANDARD.ne_raise_" );
+    end if;
+
+  end	CODE_FLOAT_ZERO_DIVIDE_CHECK;
+	----------------------------
+
+
 	---------
 end	CONTROLES;
 	---------

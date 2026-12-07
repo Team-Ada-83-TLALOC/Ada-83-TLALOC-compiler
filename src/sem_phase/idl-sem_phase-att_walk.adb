@@ -703,7 +703,20 @@ package body ATT_WALK is
 	      ATTRIBUTE_VALUE := U_VAL (N);
 	    end;
 	  else -- FORE
-	    ATTRIBUTE_VALUE := U_VAL (1 + DIGITS_IN_INTEGER_PART (GET_FIXED_BOUND (PREFIX_SUBSTRUCT)));
+	    declare									--| LOT 105 (LRM 3.5.10) : SIGNE PLUS LES
+	      L	: TREE	:= GET_STATIC_VALUE (D (AS_EXP1, D (SM_RANGE, PREFIX_SUBSTRUCT)));	--| CHIFFRES DE LA PARTIE ENTIERE DE LA
+	      R	: TREE	:= GET_STATIC_VALUE (D (AS_EXP2, D (SM_RANGE, PREFIX_SUBSTRUCT)));	--| PLUS GRANDE BORNE, AU MOINS UN ("0") :
+	      N	: Integer	:= 1;							--| 2 POUR -0.5 .. 0.5, 6 POUR
+	    begin									--| -10_000.0 .. 10_000.0 (c35a05a)
+	      if L < U_REAL (0) then L := -L; end if;
+	      if R < U_REAL (0) then R := -R; end if;
+	      if L > R then R := L; end if;
+	      while R >= U_REAL (10) loop
+	        R := R / U_VAL (10);
+	        N := N + 1;
+	      end loop;
+	      ATTRIBUTE_VALUE := U_VAL (1 + N);
+	    end;
 	  end if;
 	end if;
         else
@@ -897,7 +910,9 @@ package body ATT_WALK is
 	PREFIX_ERROR := True;
         end if;
       when SIZE =>
-        if PREFIX_ID.TY in CLASS_TYPE_NAME then
+        if PREFIX_ID.TY in CLASS_TYPE_NAME and then REQ_UTIL.TAILLE_NOTEE (PREFIX_ID) /= TREE_VOID then	--| LOT 106 : DERIVE D'UN PRIVE
+	ATTRIBUTE_VALUE := GET_STATIC_VALUE (REQ_UTIL.TAILLE_NOTEE (PREFIX_ID));
+        elsif PREFIX_ID.TY in CLASS_TYPE_NAME then
 	PREFIX_SUBSTRUCT := GET_SUBSTRUCT (SPEC_DU_PREFIXE);
 	if IS_STATIC_SUBTYPE (PREFIX_SUBSTRUCT) then
 	  ATTRIBUTE_VALUE := D (CD_IMPL_SIZE, PREFIX_SUBSTRUCT);
@@ -1125,5 +1140,60 @@ package body ATT_WALK is
         --  -- STORE THE RESOLVED PREFIX
         --  D ( AS_NAME, EXP, PREFIX);
         --END WALK_ATTRIBUTE_FUNCTION;
+
+      --|	LOT 105 : DANS LA COPIE D'UNE INSTANCE, UN ATTRIBUT DU MODELE D'UN TYPE FIXE (MANTISSA, LARGE, SMALL,
+      --|	SAFE_SMALL, SAFE_LARGE, FORE, AFT, DELTA) DONT LE PREFIXE, FORMEL DANS LE GENERIQUE, DESIGNE MAINTENANT
+      --|	UN ACTUEL STATIQUE, EST PLIE COMME HORS GENERIQUE (LRM 12.3 ; c35a04n, c35a06n).  L'EXPANSEUR N'A PAS
+      --|	A LE CALCULER (64 BITS, FLOTTANT DANS UN CONTEXTE FIXE).
+  procedure REPLIER_ATTRIBUT (ATTRIBUTE_NODE : TREE) is
+    PREFIX		: constant TREE	:= D (AS_NAME, ATTRIBUTE_NODE);
+    ATTRIBUTE_ID	: TREE;
+    PREFIX_ID	: TREE		:= TREE_VOID;
+    PREFIX_TYPE	: TREE;
+    SUBTYPE_OUT	: TREE;
+    VALEUR		: TREE;
+    PARAMETER	: TREE		:= TREE_VOID;
+    PARAM_TYPESET	: TYPESET_TYPE	:= EMPTY_TYPESET;
+  begin
+    if ATTRIBUTE_NODE.PT /= P or else ATTRIBUTE_NODE.TY /= DN_ATTRIBUTE or else D (SM_VALUE, ATTRIBUTE_NODE) /= TREE_VOID then
+      return;
+    end if;
+    ATTRIBUTE_ID := D (SM_DEFN, D (AS_USED_NAME_ID, ATTRIBUTE_NODE));
+    if ATTRIBUTE_ID.PT /= P or else ATTRIBUTE_ID = TREE_VOID or else not A_ATTRIBUT (XD_POS, ATTRIBUTE_ID) then
+      return;
+    end if;
+    case DEFINED_ATTRIBUTES'VAL (DI (XD_POS, ATTRIBUTE_ID)) is
+      when MANTISSA | LARGE | SMALL | SAFE_SMALL | SAFE_LARGE | FORE | AFT | DELTA_X =>
+        null;
+      when others =>
+        return;
+    end case;
+    declare
+      NOM	: TREE	:= PREFIX;
+    begin
+      if NOM.PT = P and then NOM.TY = DN_ATTRIBUTE then						--| T'BASE'A : NOM DE T
+        NOM := D (AS_NAME, NOM);
+      end if;
+      if NOM.PT = P and then NOM.TY = DN_SELECTED then
+        PREFIX_ID := D (SM_DEFN, D (AS_DESIGNATOR, NOM));
+      elsif NOM.PT = P and then ( NOM.TY = DN_USED_NAME_ID or else NOM.TY = DN_USED_OBJECT_ID ) then
+        PREFIX_ID := D (SM_DEFN, NOM);
+      end if;
+    end;
+    if PREFIX_ID.PT /= P or else PREFIX_ID.TY not in CLASS_TYPE_NAME then
+      return;
+    end if;
+    PREFIX_TYPE := D (SM_TYPE_SPEC, PREFIX_ID);
+    if PREFIX.TY = DN_ATTRIBUTE then								--| T'BASE : LE TYPE DE BASE
+      PREFIX_TYPE := GET_BASE_TYPE (PREFIX_TYPE);							--| (SPEC_DU_PREFIXE)
+    end if;
+    if PREFIX_TYPE.PT /= P or else GET_BASE_STRUCT (PREFIX_TYPE).TY /= DN_FIXED then	--| BORNES DYNAMIQUES : CHECK NE PLIE
+      return;										--| QUE CE QUI NE DEPEND QUE DU DELTA
+    end if;										--| ET DE LA BASE (SMALL, SAFE_*)
+    CHECK_PREFIX_AND_ATTRIBUTE (ATTRIBUTE_NODE, PREFIX_ID, PREFIX_TYPE, SUBTYPE_OUT, VALEUR, PARAMETER, PARAM_TYPESET, IS_FUNCTION => False);
+    if VALEUR /= TREE_VOID then
+      D (SM_VALUE, ATTRIBUTE_NODE, VALEUR);
+    end if;
+  end REPLIER_ATTRIBUT;
 
 end ATT_WALK;

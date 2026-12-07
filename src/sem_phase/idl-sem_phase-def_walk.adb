@@ -491,6 +491,9 @@ is					--------
 	use UNIV_OPS, UARITH;
         begin
 	TYPE_IMPL_SMALL := U_REAL( U_VAL( 1 ) , POWER_MAX_MANTISSA );
+	while  not ( TYPE_IMPL_SMALL <= ACCURACY )  loop							-- LOT 105 : DELTA SOUS 2**(-63) (BORNES
+	  TYPE_IMPL_SMALL := TYPE_IMPL_SMALL / U_VAL( 2 );						-- DE MODULE INFERIEUR A 1, c35a03b) :
+	end loop;												-- SMALL <= DELTA MALGRE TOUT
 	loop
 	  TEST_SMALL := U_VAL( 2 ) * TYPE_IMPL_SMALL;
 	  exit when  not ( TEST_SMALL <= ACCURACY );							-- LOT 45 : SMALL <= DELTA (LRM 3.5.9(5)), EGAL SI PUISSANCE DE 2
@@ -1181,11 +1184,14 @@ is					--------
     DECL_S       : constant TREE := D (AS_DECL_S, COMP_LIST);
     VARIANT_PART : constant TREE := D (AS_VARIANT_PART, COMP_LIST);
     PRAGMA_S     : constant TREE := D (AS_PRAGMA_S, COMP_LIST);
+    SAUVE_DEFAUT : constant BOOLEAN := VIS_UTIL.DEFAUT_PERMIS;					--| LOT 102 (LRM 7.4.3)
 
   begin
 
 	      -- WALK THE FIXED PART
+    VIS_UTIL.DEFAUT_PERMIS := TRUE;
     WALK_ITEM_S (DECL_S, H);
+    VIS_UTIL.DEFAUT_PERMIS := SAUVE_DEFAUT;
 
 	      -- IF THERE IS A VARIANT PART
     if VARIANT_PART /= TREE_VOID then
@@ -1225,6 +1231,19 @@ is					--------
 	  WALK (D (AS_PRAGMA, VARIANT), H);
 	end if;
         end loop;
+        if NAME.PT = P and then D (SM_DEFN, NAME).PT = P and then A_ATTRIBUT (SM_OBJ_TYPE, D (SM_DEFN, NAME)) then	--| LOT 102 :
+	  declare										--| CHOIX COMPLETS ET
+	    ST	: TREE	:= REQ_UTIL.VUE_SCALAIRE (D (SM_OBJ_TYPE, D (SM_DEFN, NAME)));		--| DISJOINTS (LRM 3.7.3)
+	  begin
+	    if ST.PT /= P or else ST.TY not in CLASS_SCALAR or else not CHK_STAT.IS_STATIC_SUBTYPE (ST) then
+	      ST := REQ_UTIL.VUE_SCALAIRE (GET_BASE_TYPE (ST));
+	      if ST.PT /= P or else ST.TY not in CLASS_SCALAR or else not CHK_STAT.IS_STATIC_SUBTYPE (ST) then
+	        ST := TREE_VOID;
+	      end if;
+	    end if;
+	    REQ_UTIL.CONTROLER_CHOIX_DISCRETS (VARIANT_S, ST);
+	  end;
+        end if;
       end;
     end if;
 

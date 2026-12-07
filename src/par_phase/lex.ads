@@ -62,6 +62,9 @@ is					---
     
   procedure LEX_SCAN;
   function  TOKEN_STRING				return STRING;
+  NOMBRE_FAUTIF	: BOOLEAN		:= FALSE;							--| LOT 107 : LITTERAL NUMERIQUE MAL FORME
+												--| (LRM 2.4) LU EN ENTIER, RENDU COMME "0"
+												--| OU "0.0" (b2a003a A F)
 
   function  LEX_IMAGE	( LT :LEX_TYPE )		return STRING;
       

@@ -629,8 +629,9 @@ begin:
 	LQ 2,	W_disp
 	LI	2
 	LI	26
-	DEC
 	SHL
+	LI	1
+	SHR
 	DUP
 	LI	0
 	CEQ

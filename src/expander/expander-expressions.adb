@@ -227,6 +227,7 @@ is
     procedure EMIT_FIXED_RESCALE	( MULT, DIV : ENTIERS_EXACTS.ENTIER_EXACT );
     function  TERME_SMALL		( SMALL :TREE;  NUMERATEUR :BOOLEAN )	return ENTIERS_EXACTS.ENTIER_EXACT;
     procedure CODE_VALEUR_STATIQUE	( VALUE, CIBLE :TREE );						--| lot 73 : valeur statique dans le type CIBLE
+    function  NOM_OPERATEUR		( NOM :TREE )			return TREE;		--| lot 105 : STANDARD."*" -> "*"
 
   end	FIXES;
 	-----
@@ -239,6 +240,7 @@ is
     procedure CODE_DISCRETE_RANGE_BOUND	( DISCRETE_RANGE :TREE; IS_LAST :BOOLEAN );
     procedure CODE_RANGE_CHECK		( TYPE_SPEC :TREE );
     procedure CODE_ZERO_DIVIDE_CHECK;
+    procedure CODE_FLOAT_ZERO_DIVIDE_CHECK;								--| lot 108 : flottants (4.5.5)
     procedure CODE_CONTROLE_TYPE_DE_BASE	( RES_TYPE :TREE;
 					  EXCEPTION_LBL :STRING := "STANDARD.ne_raise_";
 					  DISCRET :BOOLEAN := FALSE;
@@ -1383,7 +1385,8 @@ is
       end;
 
     elsif  ( NAME.TY = DN_INDEXED  or else  NAME.TY = DN_ALL )
-	and then  D( SM_EXP_TYPE, NAME ).TY = DN_CONSTRAINED_ARRAY  then
+	and then  FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) ).TY = DN_CONSTRAINED_ARRAY  then		--| lot 108 : vue complete d'un
+												--| prive (X2 (1) (1 .. 2), a74205e)
 			--| Chantier C6 v2 (NOTE validee + C6_decisions + correctif CD_LEVEL
 			--| du 30/07).  UN idiome pour les deux formes :
 			--|   @data(prefixe) = CODE_OBJECT_ADDRESS (regle n 112 -- reference
@@ -1400,7 +1403,7 @@ is
 			--| Le prefixe .all NON contraint (bornes objet au tas, Q1b) tombe au
 			--| TROU ci-dessous par la garde du elsif : bruyant, pas silencieux.
       declare
-        PREFIX_ARRAY_TYPE	: TREE		:= D( SM_EXP_TYPE, NAME );
+        PREFIX_ARRAY_TYPE	: TREE		:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) );
         PREFIX_IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, PREFIX_ARRAY_TYPE ) );
         PREFIX_IDX_TYPE	: TREE;
       begin
@@ -1833,6 +1836,12 @@ is
 
         elsif  DESIGNATOR_DEFN.TY = DN_CHARACTER_ID  then							--| lot 93 : P.'C' (c41320a) -- sa
 	PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, DESIGNATOR_DEFN ) ) );				--| position, comme 'C' direct
+
+        elsif  ( DESIGNATOR_DEFN.TY = DN_FUNCTION_ID  or else  DESIGNATOR_DEFN.TY = DN_OPERATOR_ID )	--| lot 108 : P.F renommant un litteral
+	  and then  ( SUBPROGRAM_ORIGIN( DESIGNATOR_DEFN ).TY = DN_ENUMERATION_ID				--| (c87b50a) : sa position, comme
+		    or else  SUBPROGRAM_ORIGIN( DESIGNATOR_DEFN ).TY = DN_CHARACTER_ID )			--| l'appel direct (APPELS)
+	then
+	  PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_POS, SUBPROGRAM_ORIGIN( DESIGNATOR_DEFN ) ) ) );
 
         elsif  DESIGNATOR_DEFN.TY = DN_FUNCTION_ID  or else  DESIGNATOR_DEFN.TY = DN_OPERATOR_ID
 	then

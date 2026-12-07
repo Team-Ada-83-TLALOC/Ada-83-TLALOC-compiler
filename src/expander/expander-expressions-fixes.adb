@@ -25,6 +25,19 @@ is
 
 
 			--------------------
+		-------------
+  function	NOM_OPERATEUR	( NOM :TREE )		return TREE
+  is		-------------
+	--| Lot 105 : le designateur d'un appel prefixe STANDARD."*" (X, Y) (c35a08b).
+  begin
+    if  NOM.TY = DN_SELECTED  then
+      return D( AS_DESIGNATOR, NOM );
+    end if;
+    return NOM;
+  end	NOM_OPERATEUR;
+	-------------
+
+
   function		VALEUR_FIXE_STATIQUE	( EXP, FIXED_TYPE :TREE )		return TREE
   is			--------------------
 	--| Lot 42 : valeur statique reelle (rationnel exact du frontal, LRM 4.9) de EXP, a
@@ -164,7 +177,7 @@ is
 
     TARGET_TYPE	: TREE		:= FULL_TYPE_VIEW( D( SM_EXP_TYPE, CONVERSION ) );
     FUNCTION_CALL	: TREE		:= D( AS_EXP, CONVERSION );
-    OP_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_NAME, FUNCTION_CALL ) ) );
+    OP_STR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, NOM_OPERATEUR( D( AS_NAME, FUNCTION_CALL ) ) ) );
     PRM_S : SEQ_TYPE	:= LIST( D( SM_NORMALIZED_PARAM_S, FUNCTION_CALL ) );
     PRM_1, PRM_2	: TREE;
 

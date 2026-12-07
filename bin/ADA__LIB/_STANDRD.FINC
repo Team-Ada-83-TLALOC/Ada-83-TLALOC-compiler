@@ -27,14 +27,16 @@ VAR LST, D
 	SD	0, SIZ__
 	LI	2
 	LI	31
-	DEC
 	SHL
+	LI	1
+	SHR
 	NEG
 	SD	0, FST
 	LI	2
 	LI	31
-	DEC
 	SHL
+	LI	1
+	SHR
 	LI	1
 	SUB
 	SD	0, LST
@@ -51,14 +53,16 @@ VAR LST, W
 	SD	0, SIZ__
 	LI	2
 	LI	15
-	DEC
 	SHL
+	LI	1
+	SHR
 	NEG
 	SW	0, FST
 	LI	2
 	LI	15
-	DEC
 	SHL
+	LI	1
+	SHR
 	LI	1
 	SUB
 	SW	0, LST
@@ -1442,6 +1446,17 @@ VAR I_disp, D
  hexa_show ' disp ', I_disp
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
+	LI	1
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
  hexa_show 'var elab LEN ', $
@@ -1457,33 +1472,17 @@ LOOP__4:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L41
-	LVA	1, -IMAGES_ofs
-	LIA	, , 0
-	LD 1,	I_disp
-	DUP
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.FST_1
-	CLT
-	BT	STANDARD.ce_raise_
-	DUP
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.LST_1
-	CGT
-	BT	STANDARD.ce_raise_
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.FST_1
-	SUB
-	LVA	1, -IMAGES_ofs
-	LIA	, , 8
-	LD	, STANDARD._STRING.COMP_SIZ
-	LI	3
-	SAR
-	MUL
+	LD 1,	ITEM_REP_disp
+	LI	1
 	ADD
-	ULB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
 	SD  1,	ITEM_REP_disp
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
@@ -1684,16 +1683,16 @@ L46:
 	LI	1
 	MUL
 	ADD
-namespace ANON_166_39
-VAR ANON_166_39_disp, Q
-VAR ANON_166_39__u, Q
+namespace ANON_169_39
+VAR ANON_169_39_disp, Q
+VAR ANON_169_39__u, Q
 VAR SIZ__, D
 VAR COMP_SIZ, D
 VAR _FST_1, D
 VAR _LST_1, D
-	SA	2, ANON_166_39_disp
+	SA	2, ANON_169_39_disp
 	LVA	2, SIZ__
-	SA	2, ANON_166_39__u
+	SA	2, ANON_169_39__u
 	LI	8
 	SD	2, COMP_SIZ
 	LD 1,	STANDARD.ENUM_IMAGE_L5.I_disp
@@ -1738,7 +1737,7 @@ VAR _LST_1, D
 	LI	8
 	MUL
 	SD	2, SIZ__
-	LVA	2, ANON_166_39_disp
+	LVA	2, ANON_169_39_disp
 end namespace
 	DUP
 	LA	-1, 0
@@ -3130,16 +3129,16 @@ L132:
 	LI	1
 	MUL
 	ADD
-namespace ANON_329_9
-VAR ANON_329_9_disp, Q
-VAR ANON_329_9__u, Q
+namespace ANON_332_9
+VAR ANON_332_9_disp, Q
+VAR ANON_332_9__u, Q
 VAR SIZ__, D
 VAR COMP_SIZ, D
 VAR _FST_1, D
 VAR _LST_1, D
-	SA	2, ANON_329_9_disp
+	SA	2, ANON_332_9_disp
 	LVA	2, SIZ__
-	SA	2, ANON_329_9__u
+	SA	2, ANON_332_9__u
 	LI	8
 	SD	2, COMP_SIZ
 	LI	1
@@ -3162,7 +3161,7 @@ VAR _LST_1, D
 	LI	8
 	MUL
 	SD	2, SIZ__
-	LVA	2, ANON_329_9_disp
+	LVA	2, ANON_332_9_disp
 end namespace
 	DUP
 	LA	-1, 0
@@ -3297,16 +3296,16 @@ L135:
 	LI	1
 	MUL
 	ADD
-namespace ANON_330_9
-VAR ANON_330_9_disp, Q
-VAR ANON_330_9__u, Q
+namespace ANON_333_9
+VAR ANON_333_9_disp, Q
+VAR ANON_333_9__u, Q
 VAR SIZ__, D
 VAR COMP_SIZ, D
 VAR _FST_1, D
 VAR _LST_1, D
-	SA	2, ANON_330_9_disp
+	SA	2, ANON_333_9_disp
 	LVA	2, SIZ__
-	SA	2, ANON_330_9__u
+	SA	2, ANON_333_9__u
 	LI	8
 	SD	2, COMP_SIZ
 	LVA	1, -L_ofs
@@ -3339,7 +3338,7 @@ VAR _LST_1, D
 	LI	8
 	MUL
 	SD	2, SIZ__
-	LVA	2, ANON_330_9_disp
+	LVA	2, ANON_333_9_disp
 end namespace
 	DUP
 	LA	-1, 0
@@ -3534,16 +3533,16 @@ L142:
 	LI	1
 	MUL
 	ADD
-namespace ANON_337_7
-VAR ANON_337_7_disp, Q
-VAR ANON_337_7__u, Q
+namespace ANON_340_7
+VAR ANON_340_7_disp, Q
+VAR ANON_340_7__u, Q
 VAR SIZ__, D
 VAR COMP_SIZ, D
 VAR _FST_1, D
 VAR _LST_1, D
-	SA	2, ANON_337_7_disp
+	SA	2, ANON_340_7_disp
 	LVA	2, SIZ__
-	SA	2, ANON_337_7__u
+	SA	2, ANON_340_7__u
 	LI	8
 	SD	2, COMP_SIZ
 	LVA	1, -L_ofs
@@ -3562,7 +3561,7 @@ VAR _LST_1, D
 	LI	8
 	MUL
 	SD	2, SIZ__
-	LVA	2, ANON_337_7_disp
+	LVA	2, ANON_340_7_disp
 end namespace
 	DUP
 	LA	-1, 0
@@ -3679,16 +3678,16 @@ L145:
 	LI	1
 	MUL
 	ADD
-namespace ANON_338_7
-VAR ANON_338_7_disp, Q
-VAR ANON_338_7__u, Q
+namespace ANON_341_7
+VAR ANON_341_7_disp, Q
+VAR ANON_341_7__u, Q
 VAR SIZ__, D
 VAR COMP_SIZ, D
 VAR _FST_1, D
 VAR _LST_1, D
-	SA	2, ANON_338_7_disp
+	SA	2, ANON_341_7_disp
 	LVA	2, SIZ__
-	SA	2, ANON_338_7__u
+	SA	2, ANON_341_7__u
 	LI	8
 	SD	2, COMP_SIZ
 	LVA	1, -L_ofs
@@ -3715,7 +3714,7 @@ VAR _LST_1, D
 	LI	8
 	MUL
 	SD	2, SIZ__
-	LVA	2, ANON_338_7_disp
+	LVA	2, ANON_341_7_disp
 end namespace
 	DUP
 	LA	-1, 0
@@ -3835,6 +3834,17 @@ VAR I_disp, D
  hexa_show ' disp ', I_disp
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
+	LI	1
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
  hexa_show 'var elab LEN ', $
@@ -3977,33 +3987,17 @@ LOOP__15:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L156
-	LVA	1, -IMAGES_ofs
-	LIA	, , 0
-	LD 1,	I_disp
-	DUP
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.FST_1
-	CLT
-	BT	STANDARD.ce_raise_
-	DUP
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.LST_1
-	CGT
-	BT	STANDARD.ce_raise_
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.FST_1
-	SUB
-	LVA	1, -IMAGES_ofs
-	LIA	, , 8
-	LD	, STANDARD._STRING.COMP_SIZ
-	LI	3
-	SAR
-	MUL
+	LD 1,	ITEM_REP_disp
+	LI	1
 	ADD
-	ULB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
 	SD  1,	ITEM_REP_disp
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
@@ -4303,6 +4297,17 @@ VAR I_disp, D
  hexa_show ' disp ', I_disp
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
+	LI	1
+	NEG
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
+	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
  hexa_show 'var elab LEN ', $
@@ -4324,33 +4329,17 @@ LOOP__17:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L169
-	LVA	1, -IMAGES_ofs
-	LIA	, , 0
-	LD 1,	I_disp
-	DUP
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.FST_1
-	CLT
-	BT	STANDARD.ce_raise_
-	DUP
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.LST_1
-	CGT
-	BT	STANDARD.ce_raise_
-	LVA	1, -IMAGES_ofs
-	LIA	, 0,  8
-	LD	, STANDARD._STRING.FST_1
-	SUB
-	LVA	1, -IMAGES_ofs
-	LIA	, , 8
-	LD	, STANDARD._STRING.COMP_SIZ
-	LI	3
-	SAR
-	MUL
+	LD 1,	ITEM_REP_disp
+	LI	1
 	ADD
-	ULB
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ne_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ne_raise_
 	SD  1,	ITEM_REP_disp
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
@@ -4479,46 +4468,46 @@ begin:
 	BRA	L176
 L177:
 L176:
-VAR	ANON_442_11_disp, Q
-VAR	ANON_442_11__u,   Q
-namespace ANON_442_11_info
+VAR	ANON_447_11_disp, Q
+VAR	ANON_447_11__u,   Q
+namespace ANON_447_11_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-	LVA 1, ANON_442_11_info.SIZ__
-	SA  1, ANON_442_11__u
-	LVA 1, ANON_442_11_disp
+	LVA 1, ANON_447_11_info.SIZ__
+	SA  1, ANON_447_11__u
+	LVA 1, ANON_447_11_disp
 	LQ  1,	-LO_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
 	LA  ,  8
-VAR	ANON_442_11_inf, Q
-	SA  1, ANON_442_11_inf
-	LID 1, ANON_442_11_inf, STANDARD._STRING.LST_1
-	LID 1, ANON_442_11_inf, STANDARD._STRING.FST_1
+VAR	ANON_447_11_inf, Q
+	SA  1, ANON_447_11_inf
+	LID 1, ANON_447_11_inf, STANDARD._STRING.LST_1
+	LID 1, ANON_447_11_inf, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0
 	SD  1,	W1_disp
-VAR	ANON_443_11_disp, Q
-VAR	ANON_443_11__u,   Q
-namespace ANON_443_11_info
+VAR	ANON_448_11_disp, Q
+VAR	ANON_448_11__u,   Q
+namespace ANON_448_11_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
   VAR _FST_1, D
   VAR _LST_1, D
 end namespace
-	LVA 1, ANON_443_11_info.SIZ__
-	SA  1, ANON_443_11__u
-	LVA 1, ANON_443_11_disp
+	LVA 1, ANON_448_11_info.SIZ__
+	SA  1, ANON_448_11__u
+	LVA 1, ANON_448_11_disp
 	LQ  1,	-HI_ofs
 	CALL	STANDARD. ,INTEGER_IMAGE_L4
 	LA  ,  8
-VAR	ANON_443_11_inf, Q
-	SA  1, ANON_443_11_inf
-	LID 1, ANON_443_11_inf, STANDARD._STRING.LST_1
-	LID 1, ANON_443_11_inf, STANDARD._STRING.FST_1
+VAR	ANON_448_11_inf, Q
+	SA  1, ANON_448_11_inf
+	LID 1, ANON_448_11_inf, STANDARD._STRING.LST_1
+	LID 1, ANON_448_11_inf, STANDARD._STRING.FST_1
 	SUB
 	INC
 	CLAMP0

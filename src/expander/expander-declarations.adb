@@ -1386,7 +1386,9 @@ is
         if  A_PATRON_CONTRAINTE( TYPE_SPEC )							--| lot 51 (LRM 3.7.4) : objet CONTRAINT
           and then  ( ( TYPE_SPEC.TY = DN_CONSTRAINED_RECORD						--| d'un sous-type anonyme (C : R (3)), ou
 		      and then  not ( ( TYPE_NAME.TY = DN_SUBTYPE_ID  or else  TYPE_NAME.TY = DN_TYPE_ID )	--| constante : patron anonyme contraint
-				      and then  D( SM_TYPE_SPEC, TYPE_NAME ) = TYPE_SPEC ) )		--| (un sous-type nomme a le sien)
+				      and then  D( SM_TYPE_SPEC, TYPE_NAME ) = TYPE_SPEC )		--| (un sous-type nomme a le sien)
+			      and then  not ( TYPE_NAME.TY in DN_PRIVATE_TYPE_ID .. DN_L_PRIVATE_TYPE_ID		--| lot 102 : prive complete par un
+				      and then  CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, TYPE_NAME ) ) = TYPE_SPEC ) )	--| sous-type contraint (son patron)
 		    or else  VC_NAME.TY = DN_CONSTANT_ID )
         then
 	CODE_PATRON_CONTRAINT( VC_STR & "__pat", TYPE_SPEC );

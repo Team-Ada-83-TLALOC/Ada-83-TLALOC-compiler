@@ -746,6 +746,17 @@ is
         end		COMPOSITE_OPERATORS;
 			-------------------
 
+        if  ( OP_STR = """="""  or else  OP_STR = """/="""  or else  OP_STR = """<"""			--| lot 108 (LRM 4.10 ; c4a010a) : comparaison
+	    or else  OP_STR = """<="""  or else  OP_STR = """>"""  or else  OP_STR = """>=""" )		--| STATIQUE de reels universels, pliee
+          and then  D( SM_EXP_TYPE, PRM_1 ).TY = DN_UNIVERSAL_REAL					--| exactement par le frontal (rationnels) :
+          and then  D( SM_EXP_TYPE, PRM_2 ).TY = DN_UNIVERSAL_REAL					--| sa valeur, pas un calcul en double
+          and then  VALEUR_OU_VIDE( FUNCTION_CALL ) /= TREE_VOID
+          and then  VALEUR_OU_VIDE( FUNCTION_CALL ).PT = HI
+        then
+	PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_VALUE, FUNCTION_CALL ) ) );
+	return;
+        end if;
+
         CODE_EXP( PRM_1 );
         if  IS_FLOAT  and then  OPERANDE_ENTIER_UNIVERSEL( PRM_1 )  then				--| lot 47 : universal_integer * universal_real
 	PUT_LINE( tab & "CVTIF" );								--| (LRM 4.10) : l'entier passe en flottant
@@ -781,6 +792,7 @@ is
 	if IS_FLOAT then PUT_LINE( tab & "FMUL" ); else PUT_LINE( tab & "MUL" ); CODE_CONTROLE_TYPE_DE_BASE( RES_TYPE ); end if;
         elsif OP_STR = """/"""   then
 	if IS_FLOAT then
+	  CONTROLES.CODE_FLOAT_ZERO_DIVIDE_CHECK;							--| lot 108 (c4a013a)
 	  PUT_LINE( tab & "FDIV" );
 	else
 	  CODE_ZERO_DIVIDE_CHECK;								-- E-E
@@ -831,6 +843,7 @@ is
 	      PUT_LINE( tab & "SQ  " & LVL_STR & ", " & FX );
 	      PUT_LINE( tab & "LIF" & tab & "1.0" );
 	      PUT_LINE( tab & "LQ  " & LVL_STR & ", " & FX );
+	      CONTROLES.CODE_FLOAT_ZERO_DIVIDE_CHECK;						--| lot 108 : 0.0 ** (-N) (c4a012b)
 	      PUT_LINE( tab & "FDIV" );								-- [1.0 / (A ** (-N))]
 	      PUT_LINE( tab & "BRA" & tab & FIN );
 	      PUT_LINE( POSITIF & ':' );
@@ -840,8 +853,9 @@ is
 	    end;
 
 	elsif  PRM_1.TY = DN_NUMERIC_LITERAL  and then  DI( SM_VALUE, PRM_1 ) = 2  then
-	  PUT_LINE( tab & "DEC" );
-	  PUT_LINE( tab & "SHL" );
+	  PUT_LINE( tab & "SHL" );								--| lot 105 : 2 ** N = ( 2 SHL N ) SHR 1 ;
+	  PUT_LINE( tab & "LI" & tab & "1" );							--| l'ancien 2 SHL ( N - 1 ) rendait 0
+	  PUT_LINE( tab & "SHR" );								--| pour N = 0 (decalage de -1)
 	  CODE_CONTROLE_TYPE_DE_BASE( RES_TYPE );						--| lot 48
 	else
 			--| Chantier C5 (recensement 28/07, 21 traversees ; temoin POW1) :
