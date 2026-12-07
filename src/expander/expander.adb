@@ -6,6 +6,7 @@
 
 with DIANA_NODE_ATTR_CLASS_NAMES, IDL, TEXT_IO;
 use  DIANA_NODE_ATTR_CLASS_NAMES, IDL, TEXT_IO;
+with CATALOGUE;										--| lot 111 : BIND ecrit l'ordre des inclusions
 					--------
 			procedure		EXPANDER		( NOM_TEXTE :STRING := "";
 							  CPU_NAME :STRING := "X86_64";
@@ -136,6 +137,9 @@ is
     procedure CLOSE_OUTPUT_FILE;
     procedure OUVRIR_ANNEXE		( SUFFIXE :STRING );							--| lot 73 : <unite>.WFINC (with des sous-unites)
     procedure FERMER_ANNEXE;
+    CORPS_SEPARE			: BOOLEAN		:= FALSE;					--| lot 111 : l'unite est un corps, ecrit dans <unite>.BDY.FINC
+    procedure COUPER_SORTIE;									--| lot 111 : ce qui est code n'est plus ecrit (la specification,
+    procedure RETABLIR_SORTIE;									--| recodee par son corps, est deja dans <unite>.FINC)
 
 
     function  OPER_SIZ_CHAR		( DEFN :TREE )			return CHARACTER;
@@ -772,12 +776,7 @@ FIND_DOT_IF_ANY_AND_UPCASE:
         PATH_NAME	:constant STRING	:= IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH )
 					& NOM_DE_FICHIER( NOM_FAS ) & '.' & CPU_NAME & OS_NAME( OS_NAME'FIRST ) & "FAS";	-- lot 76
       begin
-        OPEN( F, IN_FILE, PATH_NAME );
-        CLOSE( F );
-        PUT_LINE( "TLALOC/Ada 83 - " & PATH_NAME & " already exists" );
-
-      exception
-        when NAME_ERROR =>										-- Le FAS n'existe pas
+        begin													--| lot 111 : le fichier principal est toujours recrit
 	CREATE( F, OUT_FILE, PATH_NAME );
 	SET_OUTPUT( F );
 
@@ -810,7 +809,10 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	PUT_LINE( tab & "LVA" & tab & "0, EXC_CTX0__dat" );
 	PUT_LINE( tab & "SA" & tab & "0, EXCEPTIONS_TOP_CTX_disp" );					-- (PREV_CTX de la sentinelle : jamais lu)
 
-	PUT_LINE( "include '" & NOM_DE_FICHIER( NOM_FAS ) & ".FINC'" );					-- lot 76 : nom de fichier reduit
+	CATALOGUE.ORDONNER( NOM_DE_FICHIER( NOM_FAS ) & ".DCL" );					--| lot 111 : toute la fermeture, dans l'ordre d'elaboration
+	for  I in 1 .. CATALOGUE.NOMBRE_A_INCLURE  loop
+	  PUT_LINE( "include '" & CATALOGUE.A_INCLURE( I ) & "'" );
+	end loop;
 	PUT_LINE( tab & "CALL" & tab & "STANDARD., " & NOM_FAS & "_L1" );
 	PUT_LINE( tab & "SYS_EXIT" );
 
@@ -853,6 +855,7 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	CLOSE( F );
 	SET_OUTPUT( STANDARD_OUTPUT );
 	PUT_LINE( "TLALOC/Ada 83 - " & PATH_NAME & " created" );
+        end;
       end;
     end		CREATE_FAS_MAIN_FILE;
 		--------------------

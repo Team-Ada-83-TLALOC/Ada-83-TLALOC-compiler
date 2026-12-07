@@ -1,21 +1,9 @@
-if ~ definite SYSTEM
-include 'SYSTEM.FINC'
-display 'including withed unit SYSTEM.FINC', 10
-end if
-if ~ definite APPELS_SYSTEME
-include 'APPELS_SYSTEME.FINC'
-display 'including withed unit APPELS_SYSTEME.FINC', 10
+if ~ definite IO_EXCEPTIONS
+include 'IO_EXCEPTIONS.FINC'
+display 'including withed unit IO_EXCEPTIONS.FINC', 10
 end if
 if ~ definite IO_EXCEPTIONS
 include 'IO_EXCEPTIONS.FINC'
 display 'including trans withed unit IO_EXCEPTIONS.FINC', 10
-end if
-if ~ definite SYSTEM
-include 'SYSTEM.FINC'
-display 'including trans withed unit SYSTEM.FINC', 10
-end if
-if ~ definite APPELS_SYSTEME
-include 'APPELS_SYSTEME.FINC'
-display 'including trans withed unit APPELS_SYSTEME.FINC', 10
 end if
 DIRECT_IO = 'DIRECT_IO'

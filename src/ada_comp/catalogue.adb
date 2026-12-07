@@ -36,6 +36,7 @@ is					---------
 			  ETAT		: CHAINE;						--| LIGNE A
 			  DEPENDANCES	: LISTE;							--| LIGNES D
 			  SOUCHES		: LISTE;							--| LIGNES S
+			  EXIGE_UN_CORPS	: BOOLEAN		:= FALSE;				--| LIGNE X C
 			  VERDICT		: VERDICT_T	:= INCONNU;			--| CALCULE, JAMAIS ECRIT
 			  CAUSE		: CHAINE;						--| D'UN VERDICT MAUVAIS
 			  VISITEE		: BOOLEAN		:= FALSE;				--| PARCOURS DE FERMETURE_A_JOUR
@@ -54,6 +55,7 @@ is					---------
   PARENTES		: LISTE;									--| LIGNES L, DANS L'ORDRE DE RECHERCHE
   ATTENTE			: LISTE;									--| DEPENDANCES NOTEES PAR LIB_PHASE
   EN_COURS		: LISTE;									--| UNITES DE LA COMPILATION EN COURS
+  INCLUSIONS		: LISTE;									--| RESULTAT DE ORDONNER
   DERNIER_ORDRE		: NATURAL		:= 0;							--| PLUS GRANDE ESTAMPILLE DU CATALOGUE
   SOURCE_EN_COURS		: CHAINE;
   HACHAGE_1		: INTEGER		:= DEPART_1;						--| EMPREINTE DU SOURCE
@@ -371,6 +373,7 @@ is					---------
         elsif  LIGNE( 1 ) = 'N'  or else  LIGNE( 1 ) = 'G'  or else  LIGNE( 1 ) = 'F'
 	or else  LIGNE( 1 ) = 'H'  or else  LIGNE( 1 ) = 'E'  or else  LIGNE( 1 ) = 'A'
 	or else  LIGNE( 1 ) = 'T'  or else  LIGNE( 1 ) = 'S'  or else  LIGNE( 1 ) = 'D'
+	or else  LIGNE( 1 ) = 'X'
         then
 	if  COURANTE = null  then									--| INFORMATION D'UNITE AVANT TOUTE LIGNE U
 	  raise FORMAT_INCONNU;
@@ -383,6 +386,7 @@ is					---------
 	  when 'E'    => COURANTE.EMP_UNITE  := COPIE( ARGUMENT );
 	  when 'A'    => COURANTE.ETAT       := COPIE( ARGUMENT );
 	  when 'S'    => COURANTE.SOUCHES    := AVEC( COURANTE.SOUCHES, ARGUMENT, "" );
+	  when 'X'    => COURANTE.EXIGE_UN_CORPS := ARGUMENT = "C";
 	  when 'T'    =>
 	    COURANTE.ORDRE := INTEGER'VALUE( ARGUMENT );
 	    if  COURANTE.ORDRE > DERNIER_ORDRE  then
@@ -441,6 +445,9 @@ is					---------
         PUT_LINE( F, "S " & M.FICHIER.all );
         M := M.SUIVANT;
       end loop;
+      if  E.EXIGE_UN_CORPS  then
+        PUT_LINE( F, "X C" );
+      end if;
       E := E.SUIVANTE;
     end loop;
     CLOSE( F );
@@ -609,6 +616,7 @@ is					---------
     E.ORDRE       := DERNIER_ORDRE;
 
     E.SOUCHES     := null;
+    E.EXIGE_UN_CORPS := FALSE;
     E.DEPENDANCES := null;										--| CELLES QUE LIB_PHASE A CLOSES POUR CE FICHIER
     while  M /= null  loop
       if  M.UNITE /= null  and then  M.UNITE.all = FICHIER  then
@@ -617,13 +625,23 @@ is					---------
       M := M.SUIVANT;
     end loop;
 
-    if  GENRE'LENGTH > 0  and then  GENRE( GENRE'FIRST ) = 'S'  then					--| UNE SPECIFICATION COMPILEE RETIRE SON CORPS :
-      RETIRER_ENTREE( SANS_EXTENSION( FICHIER ) & ".BDY" );						--| LEUR .FINC COMMUN VIENT D'ETRE RECRIT SANS LUI
-    end if;
     OUBLIER_VERDICTS;
 
   end	NOTER_UNITE;
 	-----------
+
+
+			-----------------
+  procedure		NOTER_CORPS_EXIGE	( FICHIER :STRING )
+  is			-----------------
+    E	: ENTREE		:= CHERCHER( FICHIER );
+  begin
+    if  E /= null  then
+      E.EXIGE_UN_CORPS := TRUE;
+    end if;
+
+  end	NOTER_CORPS_EXIGE;
+	-----------------
 
 
 			------------
@@ -808,10 +826,11 @@ is					---------
         M := M.SUIVANT;
       end loop;
 
-      if  E.GENRE'LENGTH > 0  and then  E.GENRE( 1 ) = 'S'  then					--| LE CORPS D'UNE SPECIFICATION, S'IL EST AU CATALOGUE
-        S := CHERCHER( SANS_EXTENSION( FICHIER ) & ".BDY" );
-        if  S /= null  then
-	VISITER( S.FICHIER.all, FICHIER );
+      if  E.GENRE'LENGTH > 0  and then  E.GENRE( 1 ) = 'S'  then					--| LE CORPS D'UNE SPECIFICATION
+        if  E.EXIGE_UN_CORPS  then									--| EXIGE : IL DOIT ETRE LA ET A JOUR
+	VISITER( SANS_EXTENSION( FICHIER ) & ".BDY", FICHIER );
+        elsif  ETAT( SANS_EXTENSION( FICHIER ) & ".BDY" ) = A_JOUR  then				--| FACULTATIF : PRIS S'IL EST A JOUR, ECARTE SINON
+	VISITER( SANS_EXTENSION( FICHIER ) & ".BDY", FICHIER );					--| (LRM 10.3 ; ca3006d)
         end if;
       end if;
 
@@ -828,6 +847,118 @@ is					---------
 
   end	FERMETURE_A_JOUR;
 	----------------
+
+
+			--------
+  procedure		ORDONNER		( PRINCIPAL :STRING )
+  is			--------
+    E		: ENTREE		:= PREMIERE;
+
+    procedure	EMETTRE_UNITE	( FICHIER :STRING );
+
+		------------
+    procedure	DEPENDANCES_DE	( E :ENTREE )
+    is		------------
+      M	: LISTE		:= E.DEPENDANCES;							--| CE QUE L'UNITE NOMME, PUIS CE QUE NOMMENT SES SOUS-UNITES
+      S	: ENTREE;
+    begin
+      while  M /= null  loop
+        EMETTRE_UNITE( M.FICHIER.all );
+        M := M.SUIVANT;
+      end loop;
+      M := E.SOUCHES;
+      while  M /= null  loop
+        S := CHERCHER( M.FICHIER.all );
+        if  S /= null  and then  not S.VISITEE  then							--| UNE SOUS-UNITE EST CODEE DANS SON PARENT : PAS DE FICHIER A ELLE
+	  S.VISITEE := TRUE;
+	  DEPENDANCES_DE( S );
+        end if;
+        M := M.SUIVANT;
+      end loop;
+
+    end	DEPENDANCES_DE;
+	------------
+
+		-------
+    procedure	EMETTRE		( FICHIER :STRING )
+    is		-------
+      E	: ENTREE		:= CHERCHER( FICHIER );
+      SPEC	: ENTREE;
+    begin
+      if  E = null  or else  E.VISITEE  then								--| DEJA EMISE, OU EN COURS (CORPS QUI SE NOMMENT L'UN L'AUTRE)
+        return;
+      end if;
+      E.VISITEE := TRUE;
+      DEPENDANCES_DE( E );
+      if  SANS_EXTENSION( FICHIER ) = "_STANDRD"  then							--| INCLUS PAR LE FICHIER PRINCIPAL LUI-MEME
+        return;
+      elsif  FICHIER'LENGTH > 4  and then  FICHIER( FICHIER'LAST - 3 .. FICHIER'LAST ) = ".BDY"  then
+        SPEC := CHERCHER( SANS_EXTENSION( FICHIER ) & ".DCL" );
+        if  SPEC = null  or else  SPEC.GENRE.all /= "SG"  then						--| UN CORPS GENERIQUE N'A PAS DE CODE
+	  INCLUSIONS := AVEC( INCLUSIONS, FICHIER & ".FINC", "" );					--| <UNITE>.BDY.FINC
+        end if;
+      else
+        INCLUSIONS := AVEC( INCLUSIONS, SANS_EXTENSION( FICHIER ) & ".FINC", "" );
+      end if;
+
+    end	EMETTRE;
+	-------
+
+		-------------
+    procedure	EMETTRE_UNITE	( FICHIER :STRING )
+    is		-------------
+      E	: ENTREE		:= CHERCHER( FICHIER );							--| UNE SPECIFICATION, PUIS SON CORPS AU PLUS TOT
+    begin
+      EMETTRE( FICHIER );
+      if  E /= null  and then  E.GENRE'LENGTH > 0  and then  E.GENRE( 1 ) = 'S'
+        and then  ETAT( SANS_EXTENSION( FICHIER ) & ".BDY" ) = A_JOUR					--| UN CORPS FACULTATIF OBSOLETE EST ECARTE
+      then
+        EMETTRE( SANS_EXTENSION( FICHIER ) & ".BDY" );
+      end if;
+
+    end	EMETTRE_UNITE;
+	-------------
+
+  begin
+    INCLUSIONS := null;
+    while  E /= null  loop
+      E.VISITEE := FALSE;
+      E := E.SUIVANTE;
+    end loop;
+    EMETTRE_UNITE( PRINCIPAL );
+
+  end	ORDONNER;
+	--------
+
+
+			----------------
+  function		NOMBRE_A_INCLURE					return NATURAL
+  is			----------------
+    M	: LISTE		:= INCLUSIONS;
+    N	: NATURAL		:= 0;
+  begin
+    while  M /= null  loop
+      N := N + 1;
+      M := M.SUIVANT;
+    end loop;
+    return N;
+
+  end	NOMBRE_A_INCLURE;
+	----------------
+
+
+			---------
+  function		A_INCLURE		( RANG :POSITIVE )			return STRING
+  is			---------
+    M	: LISTE		:= INCLUSIONS;
+  begin
+    for  I in 2 .. RANG  loop
+      M := M.SUIVANT;
+    end loop;
+    return M.FICHIER( 1 .. M.FICHIER'LAST );
+
+  end	A_INCLURE;
+	---------
 
 
 			------
@@ -1017,6 +1148,7 @@ is					---------
         PUT_LINE( "Retiree : " & E.FICHIER.all );
         SUPPRIMER( E.FICHIER.all );
         SUPPRIMER( SANS_EXTENSION( E.FICHIER.all ) & ".FINC" );
+        SUPPRIMER( SANS_EXTENSION( E.FICHIER.all ) & ".BDY.FINC" );
         SUPPRIMER( SANS_EXTENSION( E.FICHIER.all ) & ".WFINC" );
         RETIRER_ENTREE( E.FICHIER.all );
       end if;

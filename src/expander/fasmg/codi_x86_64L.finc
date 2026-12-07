@@ -2027,6 +2027,65 @@ macro			SYS_CLOCK_GETTIME
 end macro
 
 
+;-----------------------------------------------------------------------
+; SYS_CTX_SAVE -- @blk → r		SYS_CTX_RESTORE -- @blk →
+;
+; Services machine 16 et 17 de LLIR_hardware_support V8 (§7 des fautes) :
+; changement de contexte entre taches. Bloc de 192 octets :
+;	+0  PC de reprise	+8  DSP (rbp)	+16 RSP (rsp)	+24 CFP (r13)
+;	+32 CSP (r14)	+40 DR		+48 LIM_DSP	+56 LIM_RSP
+;	+64 LIM_CSP	+72 + 8*i  DISPLAY[i], i = 0..14
+; SYS_CTX_SAVE range le contexte et empile 0. SYS_CTX_RESTORE restaure le
+; contexte, empile 1 et reprend apres le SYS_CTX_SAVE qui a rempli le bloc
+; (ou au PC d'un bloc fabrique par le run-time pour une tache neuve).
+; HP (r12) n'appartient pas au contexte. En x86-64, DR et les limites
+; n'existent pas : ranges a 0, non relus.
+; Detruisent RAX, RBX, RCX, RSI, RDI.
+;-----------------------------------------------------------------------
+
+;			------------
+macro			SYS_CTX_SAVE
+;			------------
+  local suite
+  POP_RDI								; rdi = @blk ; rbp = DSP apres retrait de @blk
+  db 0x48, 0x8D, 0x05						; lea rax, [rip + suite]	(PC suivant)
+  dd suite - $ - 4
+  db 0x48, 0x89, 0x07						; mov [rdi], rax		PC de reprise
+  db 0x48, 0x89, 0x6F, 0x08						; mov [rdi+8], rbp		DSP
+  db 0x48, 0x89, 0x67, 0x10						; mov [rdi+16], rsp		RSP
+  db 0x4C, 0x89, 0x6F, 0x18						; mov [rdi+24], r13		CFP
+  db 0x4C, 0x89, 0x77, 0x20						; mov [rdi+32], r14		CSP
+  db 0x31, 0xC0							; xor eax, eax
+  db 0x48, 0x89, 0x47, 0x28						; mov [rdi+40], rax		DR = 0
+  db 0x48, 0x89, 0x47, 0x30						; mov [rdi+48], rax		LIM_DSP
+  db 0x48, 0x89, 0x47, 0x38						; mov [rdi+56], rax		LIM_RSP
+  db 0x48, 0x89, 0x47, 0x40						; mov [rdi+64], rax		LIM_CSP
+  db 0x48, 0x8D, 0x7F, 0x48						; lea rdi, [rdi+72]		(destination : DISPLAY du bloc)
+  db 0x4C, 0x89, 0xFE						; mov rsi, r15		(source : le display)
+  db 0xB9, 0x0F, 0x00, 0x00, 0x00					; mov ecx, 15
+  db 0xF3, 0x48, 0xA5						; rep movsq			DISPLAY[0..14]
+  PUSH_RAX								; r = 0 (rax est reste nul)
+suite:
+end macro
+
+;			---------------
+macro			SYS_CTX_RESTORE
+;			---------------
+  POP_RBX								; rbx = @blk
+  db 0x48, 0x8D, 0x73, 0x48						; lea rsi, [rbx+72]		(source : DISPLAY du bloc)
+  db 0x4C, 0x89, 0xFF						; mov rdi, r15		(destination : le display)
+  db 0xB9, 0x0F, 0x00, 0x00, 0x00					; mov ecx, 15
+  db 0xF3, 0x48, 0xA5						; rep movsq			DISPLAY[0..14]
+  db 0x48, 0x8B, 0x6B, 0x08						; mov rbp, [rbx+8]		DSP
+  db 0x48, 0x8B, 0x63, 0x10						; mov rsp, [rbx+16]		RSP
+  db 0x4C, 0x8B, 0x6B, 0x18						; mov r13, [rbx+24]		CFP
+  db 0x4C, 0x8B, 0x73, 0x20						; mov r14, [rbx+32]		CSP
+  db 0xB8, 0x01, 0x00, 0x00, 0x00					; mov eax, 1
+  PUSH_RAX								; r = 1, sur la pile data restauree
+  db 0xFF, 0x23							; jmp qword [rbx]		PC de reprise
+end macro
+
+
 ;			------------
 macro			SYS_PUT_CHAR				; affiche un seul caractere sur stdout
 ;			------------

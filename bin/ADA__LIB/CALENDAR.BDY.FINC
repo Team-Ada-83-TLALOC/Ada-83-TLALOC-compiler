@@ -1,0 +1,1607 @@
+if ~ definite MACHINE_CODE
+include 'MACHINE_CODE.FINC'
+display 'including withed unit MACHINE_CODE.FINC', 10
+end if
+if ~ definite MACHINE_CODE
+include 'MACHINE_CODE.FINC'
+display 'including trans withed unit MACHINE_CODE.FINC', 10
+end if
+namespace CALENDAR
+
+ hexa_show 'var elab EPOCH_DIFF_S ', $
+VAR EPOCH_DIFF_S_disp, Q
+	LI	2208988800
+	SQ  0,	STANDARD.CALENDAR.EPOCH_DIFF_S_disp
+
+ hexa_show ' disp ', EPOCH_DIFF_S_disp
+ hexa_show 'var elab SCALE ', $
+VAR SCALE_disp, Q
+	LI	536870912
+	SQ  0,	STANDARD.CALENDAR.SCALE_disp
+
+ hexa_show ' disp ', SCALE_disp
+ hexa_show 'var elab DAYS_1900 ', $
+VAR DAYS_1900_disp, Q
+	LI	693901
+	SQ  0,	STANDARD.CALENDAR.DAYS_1900_disp
+
+ hexa_show ' disp ', DAYS_1900_disp
+ hexa_show 'var elab SECONDS_PER_DAY ', $
+VAR SECONDS_PER_DAY_disp, Q
+	LI	86400
+	SQ  0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
+
+ hexa_show ' disp ', SECONDS_PER_DAY_disp
+ hexa_show 'var elab NS_PER_SEC ', $
+VAR NS_PER_SEC_disp, Q
+	LI	1000000000
+	SQ  0,	STANDARD.CALENDAR.NS_PER_SEC_disp
+
+ hexa_show ' disp ', NS_PER_SEC_disp
+
+if defined DAYS_FROM_CIVIL_L2_
+PRO	DAYS_FROM_CIVIL_L2
+ hexa_show 'DAYS_FROM_CIVIL_L2 ', $
+PRMS
+	PRM Y_IN_ofs
+	PRM M_IN_ofs
+	PRM D_IN_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab Y ', $
+VAR Y_disp, Q
+
+ hexa_show ' disp ', Y_disp
+ hexa_show 'var elab M_ADJ ', $
+VAR M_ADJ_disp, Q
+
+ hexa_show ' disp ', M_ADJ_disp
+ hexa_show 'var elab ERA ', $
+VAR ERA_disp, Q
+
+ hexa_show ' disp ', ERA_disp
+ hexa_show 'var elab YOE ', $
+VAR YOE_disp, Q
+
+ hexa_show ' disp ', YOE_disp
+ hexa_show 'var elab DOY ', $
+VAR DOY_disp, Q
+
+ hexa_show ' disp ', DOY_disp
+ hexa_show 'var elab DOE ', $
+VAR DOE_disp, Q
+
+ hexa_show ' disp ', DOE_disp
+
+begin:
+
+	LQ  1,	-M_IN_ofs
+	LI	2
+	CLE
+	BF	L6
+	LQ  1,	-Y_IN_ofs
+	LI	1
+	SUB
+	SQ  1,	Y_disp
+	LQ  1,	-M_IN_ofs
+	LI	9
+	ADD
+	SQ  1,	M_ADJ_disp
+	BRA	L5
+L6:
+	LQ  1,	-Y_IN_ofs
+	SQ  1,	Y_disp
+	LQ  1,	-M_IN_ofs
+	LI	3
+	SUB
+	SQ  1,	M_ADJ_disp
+L5:
+
+	LQ 1,	Y_disp
+	LI	0
+	CGE
+	BF	L8
+	LQ 1,	Y_disp
+	LI	400
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	ERA_disp
+	BRA	L7
+L8:
+	LQ 1,	Y_disp
+	LI	399
+	SUB
+	LI	400
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	ERA_disp
+L7:
+	LQ 1,	Y_disp
+	LQ 1,	ERA_disp
+	LI	400
+	MUL
+	SUB
+	SQ  1,	YOE_disp
+	LI	153
+	LQ 1,	M_ADJ_disp
+	MUL
+	LI	2
+	ADD
+	LI	5
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	LQ  1,	-D_IN_ofs
+	ADD
+	LI	1
+	SUB
+	SQ  1,	DOY_disp
+	LQ 1,	YOE_disp
+	LI	365
+	MUL
+	LQ 1,	YOE_disp
+	LI	4
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	ADD
+	LQ 1,	YOE_disp
+	LI	100
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SUB
+	LQ 1,	DOY_disp
+	ADD
+	SQ  1,	DOE_disp
+	LQ 1,	ERA_disp
+	LI	146097
+	MUL
+	LQ 1,	DOE_disp
+	ADD
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+
+if defined CIVIL_FROM_DAYS_L9_
+PRO	CIVIL_FROM_DAYS_L9
+ hexa_show 'CIVIL_FROM_DAYS_L9 ', $
+PRMS
+	PRM DAYS_ofs
+	PRM Y_ofs
+	PRM M_ofs
+	PRM D_ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab ERA ', $
+VAR ERA_disp, Q
+
+ hexa_show ' disp ', ERA_disp
+ hexa_show 'var elab DOE ', $
+VAR DOE_disp, Q
+
+ hexa_show ' disp ', DOE_disp
+ hexa_show 'var elab YOE ', $
+VAR YOE_disp, Q
+
+ hexa_show ' disp ', YOE_disp
+ hexa_show 'var elab Y_OUT ', $
+VAR Y_OUT_disp, Q
+
+ hexa_show ' disp ', Y_OUT_disp
+ hexa_show 'var elab DOY ', $
+VAR DOY_disp, Q
+
+ hexa_show ' disp ', DOY_disp
+ hexa_show 'var elab MP ', $
+VAR MP_disp, Q
+
+ hexa_show ' disp ', MP_disp
+ hexa_show 'var elab M_OUT ', $
+VAR M_OUT_disp, Q
+
+ hexa_show ' disp ', M_OUT_disp
+ hexa_show 'var elab D_OUT ', $
+VAR D_OUT_disp, Q
+
+ hexa_show ' disp ', D_OUT_disp
+ hexa_show 'var elab TMP ', $
+VAR TMP_disp, Q
+
+ hexa_show ' disp ', TMP_disp
+
+begin:
+
+	LQ  1,	-DAYS_ofs
+	LI	0
+	CGE
+	BF	L13
+	LQ  1,	-DAYS_ofs
+	SQ  1,	TMP_disp
+	BRA	L12
+L13:
+	LQ  1,	-DAYS_ofs
+	LI	146096
+	SUB
+	SQ  1,	TMP_disp
+L12:
+	LQ 1,	TMP_disp
+	LI	146097
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	ERA_disp
+	LQ  1,	-DAYS_ofs
+	LQ 1,	ERA_disp
+	LI	146097
+	MUL
+	SUB
+	SQ  1,	DOE_disp
+	LQ 1,	DOE_disp
+	LQ 1,	DOE_disp
+	LI	1460
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SUB
+	LQ 1,	DOE_disp
+	LI	36524
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	ADD
+	LQ 1,	DOE_disp
+	LI	146096
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SUB
+	LI	365
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	YOE_disp
+	LQ 1,	YOE_disp
+	LQ 1,	ERA_disp
+	LI	400
+	MUL
+	ADD
+	SQ  1,	Y_OUT_disp
+	LQ 1,	DOE_disp
+	LI	365
+	LQ 1,	YOE_disp
+	MUL
+	LQ 1,	YOE_disp
+	LI	4
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	ADD
+	LQ 1,	YOE_disp
+	LI	100
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SUB
+	SUB
+	SQ  1,	DOY_disp
+	LI	5
+	LQ 1,	DOY_disp
+	MUL
+	LI	2
+	ADD
+	LI	153
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	MP_disp
+	LQ 1,	DOY_disp
+	LI	153
+	LQ 1,	MP_disp
+	MUL
+	LI	2
+	ADD
+	LI	5
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SUB
+	LI	1
+	ADD
+	SQ  1,	D_OUT_disp
+
+	LQ 1,	MP_disp
+	LI	10
+	CLT
+	BF	L15
+	LQ 1,	MP_disp
+	LI	3
+	ADD
+	SQ  1,	M_OUT_disp
+	BRA	L14
+L15:
+	LQ 1,	MP_disp
+	LI	9
+	SUB
+	SQ  1,	M_OUT_disp
+	LQ 1,	Y_OUT_disp
+	LI	1
+	ADD
+	SQ  1,	Y_OUT_disp
+L14:
+	LQ 1,	Y_OUT_disp
+	SIQ  1,	-Y_ofs
+	LQ 1,	M_OUT_disp
+	SIQ  1,	-M_ofs
+	LQ 1,	D_OUT_disp
+	SIQ  1,	-D_ofs
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.CLOCK_L2__elab
+
+if defined CLOCK_L2_
+PRO	CLOCK_L2
+ hexa_show 'CLOCK_L2 ', $
+PRMS
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR.CLOCK_L2__elab
+	BF	STANDARD.pe_raise_
+_LINUX_TIMEVAL = '_LINUX_TIMEVAL'
+namespace _LINUX_TIMEVAL
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	1, SIZ__
+	SA	1, use__info
+USEINFO 1, SEC, 	LA 0, STANDARD._LONG_INTEGER.use__info
+USEINFO 1, NANOSEC, 	LA 0, STANDARD._LONG_INTEGER.use__info
+virtual at 0
+STATOFS SEC, 8, 8
+STATOFS NANOSEC, 8, 8
+size = $
+end virtual
+	LI	 size*8
+	SD	1, SIZ__
+end namespace
+ hexa_show 'var elab LTV ', $
+VAR LTV_disp, Q
+VAR LTV__u, Q
+VAR LTV__dat, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.size
+	LVA	1, LTV__dat
+	SA	1, LTV_disp
+	LVA	1, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.SIZ__
+	SA	1, LTV__u
+
+ hexa_show ' disp ', LTV_disp
+ hexa_show 'var elab T ', $
+VAR T_disp, Q
+
+ hexa_show ' disp ', T_disp
+ hexa_show 'var elab NANOSEC_PART ', $
+VAR NANOSEC_PART_disp, Q
+
+ hexa_show ' disp ', NANOSEC_PART_disp
+
+if defined GETTIME_SYSCALL_L16_
+PRO	GETTIME_SYSCALL_L16
+ hexa_show 'GETTIME_SYSCALL_L16 ', $
+PRMS
+	PRM TV_ofs
+endPRMS
+ELB 2
+
+begin:
+	LIA 2 ,	-8
+	SYS_CLOCK_GETTIME
+ret_lbl:
+	UNLINKR 2
+	RTD	prm_siz
+excep:
+endPRO
+end if
+
+begin:
+	LVA  1,	STANDARD.CALENDAR.CLOCK_L2.LTV_disp
+	CALL	STANDARD.CALENDAR.CLOCK_L2. ,GETTIME_SYSCALL_L16
+	LIQ	1, STANDARD.CALENDAR.CLOCK_L2.LTV_disp, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.NANOSEC
+	CVTIF
+	LIF	1.0E-9
+	FMUL
+	LI	000536870912
+	CVTIF
+	FMUL
+	CVTFIR
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	NANOSEC_PART_disp
+	LIQ	1, STANDARD.CALENDAR.CLOCK_L2.LTV_disp, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.SEC
+	LQ 0,	STANDARD.CALENDAR.EPOCH_DIFF_S_disp
+	ADD
+	LI	000536870912
+	LI	 1
+	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ 1,	NANOSEC_PART_disp
+	ADD
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	T_disp
+	LQ 1,	T_disp
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD
+excep:
+endPRO
+end if
+
+if defined WHOLE_SECONDS_L21_
+PRO	WHOLE_SECONDS_L21
+ hexa_show 'WHOLE_SECONDS_L21 ', $
+PRMS
+	PRM DATE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+ hexa_show 'var elab D ', $
+VAR D_disp, Q
+	LA  1,	-DATE_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	D_disp
+
+ hexa_show ' disp ', D_disp
+
+begin:
+
+	LQ 1,	D_disp
+	LI	0
+	CEQ
+	BF	L25
+	LI	0
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	L24
+L25:
+	LQ 1,	D_disp
+	LI	268435456
+	SUB
+	LI	 1
+	LI	 536870912
+	CVTXI
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+L24:
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.YEAR_L3__elab
+
+if defined YEAR_L3_
+PRO	YEAR_L3
+ hexa_show 'YEAR_L3 ', $
+PRMS
+	PRM DATE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR.YEAR_L3__elab
+	BF	STANDARD.pe_raise_
+ hexa_show 'var elab SECONDS_TOTAL ', $
+VAR SECONDS_TOTAL_disp, Q
+	LI	0
+	LA  1,	-DATE_ofs
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
+	SQ  1,	SECONDS_TOTAL_disp
+
+ hexa_show ' disp ', SECONDS_TOTAL_disp
+ hexa_show 'var elab DAYS_FROM_1900 ', $
+VAR DAYS_FROM_1900_disp, Q
+	LQ 1,	SECONDS_TOTAL_disp
+	LQ 0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	DAYS_FROM_1900_disp
+
+ hexa_show ' disp ', DAYS_FROM_1900_disp
+ hexa_show 'var elab Y ', $
+VAR Y_disp, Q
+
+ hexa_show ' disp ', Y_disp
+ hexa_show 'var elab M ', $
+VAR M_disp, Q
+
+ hexa_show ' disp ', M_disp
+ hexa_show 'var elab D ', $
+VAR D_disp, Q
+
+ hexa_show ' disp ', D_disp
+
+begin:
+	LVA  1,	STANDARD.CALENDAR.YEAR_L3.D_disp
+VAR __CAL28, Q
+VAR __CPL28, Q
+	SA	1, __CAL28
+	LIQ	1, __CAL28, 0
+	SQ	1, __CPL28
+	LVA	1, __CPL28
+	LVA  1,	STANDARD.CALENDAR.YEAR_L3.M_disp
+VAR __CAL29, Q
+VAR __CPL29, Q
+	SA	1, __CAL29
+	LIQ	1, __CAL29, 0
+	SQ	1, __CPL29
+	LVA	1, __CPL29
+	LVA  1,	STANDARD.CALENDAR.YEAR_L3.Y_disp
+VAR __CAL30, Q
+VAR __CPL30, Q
+	SA	1, __CAL30
+	LIQ	1, __CAL30, 0
+	SQ	1, __CPL30
+	LVA	1, __CPL30
+	LQ 1,	DAYS_FROM_1900_disp
+	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
+	ADD
+	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L9
+	LQ	1, __CPL28
+	SIQ	1, __CAL28, 0
+	LQ	1, __CPL29
+	SIQ	1, __CAL29, 0
+	LQ	1, __CPL30
+	SIQ	1, __CAL30, 0
+	LQ 1,	Y_disp
+	DUP
+	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.MONTH_L4__elab
+
+if defined MONTH_L4_
+PRO	MONTH_L4
+ hexa_show 'MONTH_L4 ', $
+PRMS
+	PRM DATE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR.MONTH_L4__elab
+	BF	STANDARD.pe_raise_
+ hexa_show 'var elab SECONDS_TOTAL ', $
+VAR SECONDS_TOTAL_disp, Q
+	LI	0
+	LA  1,	-DATE_ofs
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
+	SQ  1,	SECONDS_TOTAL_disp
+
+ hexa_show ' disp ', SECONDS_TOTAL_disp
+ hexa_show 'var elab DAYS_FROM_1900 ', $
+VAR DAYS_FROM_1900_disp, Q
+	LQ 1,	SECONDS_TOTAL_disp
+	LQ 0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	DAYS_FROM_1900_disp
+
+ hexa_show ' disp ', DAYS_FROM_1900_disp
+ hexa_show 'var elab Y ', $
+VAR Y_disp, Q
+
+ hexa_show ' disp ', Y_disp
+ hexa_show 'var elab M ', $
+VAR M_disp, Q
+
+ hexa_show ' disp ', M_disp
+ hexa_show 'var elab D ', $
+VAR D_disp, Q
+
+ hexa_show ' disp ', D_disp
+
+begin:
+	LVA  1,	STANDARD.CALENDAR.MONTH_L4.D_disp
+VAR __CAL33, Q
+VAR __CPL33, Q
+	SA	1, __CAL33
+	LIQ	1, __CAL33, 0
+	SQ	1, __CPL33
+	LVA	1, __CPL33
+	LVA  1,	STANDARD.CALENDAR.MONTH_L4.M_disp
+VAR __CAL34, Q
+VAR __CPL34, Q
+	SA	1, __CAL34
+	LIQ	1, __CAL34, 0
+	SQ	1, __CPL34
+	LVA	1, __CPL34
+	LVA  1,	STANDARD.CALENDAR.MONTH_L4.Y_disp
+VAR __CAL35, Q
+VAR __CPL35, Q
+	SA	1, __CAL35
+	LIQ	1, __CAL35, 0
+	SQ	1, __CPL35
+	LVA	1, __CPL35
+	LQ 1,	DAYS_FROM_1900_disp
+	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
+	ADD
+	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L9
+	LQ	1, __CPL33
+	SIQ	1, __CAL33, 0
+	LQ	1, __CPL34
+	SIQ	1, __CAL34, 0
+	LQ	1, __CPL35
+	SIQ	1, __CAL35, 0
+	LQ 1,	M_disp
+	DUP
+	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.DAY_L5__elab
+
+if defined DAY_L5_
+PRO	DAY_L5
+ hexa_show 'DAY_L5 ', $
+PRMS
+	PRM DATE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR.DAY_L5__elab
+	BF	STANDARD.pe_raise_
+ hexa_show 'var elab SECONDS_TOTAL ', $
+VAR SECONDS_TOTAL_disp, Q
+	LI	0
+	LA  1,	-DATE_ofs
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
+	SQ  1,	SECONDS_TOTAL_disp
+
+ hexa_show ' disp ', SECONDS_TOTAL_disp
+ hexa_show 'var elab DAYS_FROM_1900 ', $
+VAR DAYS_FROM_1900_disp, Q
+	LQ 1,	SECONDS_TOTAL_disp
+	LQ 0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	DAYS_FROM_1900_disp
+
+ hexa_show ' disp ', DAYS_FROM_1900_disp
+ hexa_show 'var elab Y ', $
+VAR Y_disp, Q
+
+ hexa_show ' disp ', Y_disp
+ hexa_show 'var elab M ', $
+VAR M_disp, Q
+
+ hexa_show ' disp ', M_disp
+ hexa_show 'var elab D ', $
+VAR D_disp, Q
+
+ hexa_show ' disp ', D_disp
+
+begin:
+	LVA  1,	STANDARD.CALENDAR.DAY_L5.D_disp
+VAR __CAL38, Q
+VAR __CPL38, Q
+	SA	1, __CAL38
+	LIQ	1, __CAL38, 0
+	SQ	1, __CPL38
+	LVA	1, __CPL38
+	LVA  1,	STANDARD.CALENDAR.DAY_L5.M_disp
+VAR __CAL39, Q
+VAR __CPL39, Q
+	SA	1, __CAL39
+	LIQ	1, __CAL39, 0
+	SQ	1, __CPL39
+	LVA	1, __CPL39
+	LVA  1,	STANDARD.CALENDAR.DAY_L5.Y_disp
+VAR __CAL40, Q
+VAR __CPL40, Q
+	SA	1, __CAL40
+	LIQ	1, __CAL40, 0
+	SQ	1, __CPL40
+	LVA	1, __CPL40
+	LQ 1,	DAYS_FROM_1900_disp
+	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
+	ADD
+	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L9
+	LQ	1, __CPL38
+	SIQ	1, __CAL38, 0
+	LQ	1, __CPL39
+	SIQ	1, __CAL39, 0
+	LQ	1, __CPL40
+	SIQ	1, __CAL40, 0
+	LQ 1,	D_disp
+	DUP
+	LD	0, STANDARD.CALENDAR._DAY_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._DAY_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._DAY_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._DAY_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.SECONDS_L6__elab
+
+if defined SECONDS_L6_
+PRO	SECONDS_L6
+ hexa_show 'SECONDS_L6 ', $
+PRMS
+	PRM DATE_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR.SECONDS_L6__elab
+	BF	STANDARD.pe_raise_
+ hexa_show 'var elab SECONDS_TOTAL ', $
+VAR SECONDS_TOTAL_disp, Q
+	LI	0
+	LA  1,	-DATE_ofs
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
+	SQ  1,	SECONDS_TOTAL_disp
+
+ hexa_show ' disp ', SECONDS_TOTAL_disp
+ hexa_show 'var elab SEC_OF_DAY ', $
+VAR SEC_OF_DAY_disp, Q
+	LQ 1,	SECONDS_TOTAL_disp
+	LQ 0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	REMI
+	SQ  1,	SEC_OF_DAY_disp
+
+ hexa_show ' disp ', SEC_OF_DAY_disp
+ hexa_show 'var elab FRAC_PART ', $
+VAR FRAC_PART_disp, Q
+	LA  1,	-DATE_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ 1,	SECONDS_TOTAL_disp
+	LI	000536870912
+	LI	 1
+	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SUB
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	FRAC_PART_disp
+
+ hexa_show ' disp ', FRAC_PART_disp
+
+begin:
+	LQ 1,	SEC_OF_DAY_disp
+	LI	000536870912
+	LI	 1
+	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ 1,	FRAC_PART_disp
+	ADD
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.SPLIT_L7__elab
+
+if defined SPLIT_L7_
+PRO	SPLIT_L7
+ hexa_show 'SPLIT_L7 ', $
+PRMS
+	PRM DATE_ofs
+	PRM YEAR_ofs
+	PRM MONTH_ofs
+	PRM DAY_ofs
+	PRM SECONDS_ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR.SPLIT_L7__elab
+	BF	STANDARD.pe_raise_
+ hexa_show 'var elab SEC_TOTAL ', $
+VAR SEC_TOTAL_disp, Q
+	LI	0
+	LA  1,	-DATE_ofs
+	CALL	STANDARD.CALENDAR. ,WHOLE_SECONDS_L21
+	SQ  1,	SEC_TOTAL_disp
+
+ hexa_show ' disp ', SEC_TOTAL_disp
+ hexa_show 'var elab DAYS_FROM_1900 ', $
+VAR DAYS_FROM_1900_disp, Q
+	LQ 1,	SEC_TOTAL_disp
+	LQ 0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	DIV
+	SQ  1,	DAYS_FROM_1900_disp
+
+ hexa_show ' disp ', DAYS_FROM_1900_disp
+ hexa_show 'var elab SEC_OF_DAY ', $
+VAR SEC_OF_DAY_disp, Q
+	LQ 1,	SEC_TOTAL_disp
+	LQ 0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
+	DUP
+	LI	0
+	CEQ
+	BT	STANDARD.ne_raise_
+	REMI
+	SQ  1,	SEC_OF_DAY_disp
+
+ hexa_show ' disp ', SEC_OF_DAY_disp
+ hexa_show 'var elab FRAC_PART ', $
+VAR FRAC_PART_disp, Q
+	LA  1,	-DATE_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ 1,	SEC_TOTAL_disp
+	LI	000536870912
+	LI	 1
+	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SUB
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	FRAC_PART_disp
+
+ hexa_show ' disp ', FRAC_PART_disp
+ hexa_show 'var elab Y ', $
+VAR Y_disp, Q
+
+ hexa_show ' disp ', Y_disp
+ hexa_show 'var elab M ', $
+VAR M_disp, Q
+
+ hexa_show ' disp ', M_disp
+ hexa_show 'var elab D ', $
+VAR D_disp, Q
+
+ hexa_show ' disp ', D_disp
+
+begin:
+	LVA  1,	STANDARD.CALENDAR.SPLIT_L7.D_disp
+VAR __CAL45, Q
+VAR __CPL45, Q
+	SA	1, __CAL45
+	LIQ	1, __CAL45, 0
+	SQ	1, __CPL45
+	LVA	1, __CPL45
+	LVA  1,	STANDARD.CALENDAR.SPLIT_L7.M_disp
+VAR __CAL46, Q
+VAR __CPL46, Q
+	SA	1, __CAL46
+	LIQ	1, __CAL46, 0
+	SQ	1, __CPL46
+	LVA	1, __CPL46
+	LVA  1,	STANDARD.CALENDAR.SPLIT_L7.Y_disp
+VAR __CAL47, Q
+VAR __CPL47, Q
+	SA	1, __CAL47
+	LIQ	1, __CAL47, 0
+	SQ	1, __CPL47
+	LVA	1, __CPL47
+	LQ 1,	DAYS_FROM_1900_disp
+	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
+	ADD
+	CALL	STANDARD.CALENDAR. ,CIVIL_FROM_DAYS_L9
+	LQ	1, __CPL45
+	SIQ	1, __CAL45, 0
+	LQ	1, __CPL46
+	SIQ	1, __CAL46, 0
+	LQ	1, __CPL47
+	SIQ	1, __CAL47, 0
+	LQ 1,	Y_disp
+	DUP
+	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._YEAR_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SID  1,	-YEAR_ofs
+	LQ 1,	M_disp
+	DUP
+	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._MONTH_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SID  1,	-MONTH_ofs
+	LQ 1,	D_disp
+	DUP
+	LD	0, STANDARD.CALENDAR._DAY_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._DAY_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._DAY_NUMBER.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD.CALENDAR._DAY_NUMBER.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SID  1,	-DAY_ofs
+	LQ 1,	SEC_OF_DAY_disp
+	LI	000536870912
+	LI	 1
+	CVTIX
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ 1,	FRAC_PART_disp
+	ADD
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD.CALENDAR._DAY_DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SIQ  1,	-SECONDS_ofs
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR.TIME_OF_L8__elab
+
+if defined TIME_OF_L8_
+PRO	TIME_OF_L8
+ hexa_show 'TIME_OF_L8 ', $
+PRMS
+	PRM YEAR_ofs
+	PRM MONTH_ofs
+	PRM DAY_ofs
+	PRM SECONDS_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR.TIME_OF_L8__elab
+	BF	STANDARD.pe_raise_
+ hexa_show 'var elab DAYS_FROM_HINNANT ', $
+VAR DAYS_FROM_HINNANT_disp, Q
+	LI	0
+	LD  1,	-DAY_ofs
+	LD  1,	-MONTH_ofs
+	LD  1,	-YEAR_ofs
+	CALL	STANDARD.CALENDAR. ,DAYS_FROM_CIVIL_L2
+	SQ  1,	DAYS_FROM_HINNANT_disp
+
+ hexa_show ' disp ', DAYS_FROM_HINNANT_disp
+ hexa_show 'var elab DAYS_FROM_1900_LOCAL ', $
+VAR DAYS_FROM_1900_LOCAL_disp, Q
+	LQ 1,	DAYS_FROM_HINNANT_disp
+	LQ 0,	STANDARD.CALENDAR.DAYS_1900_disp
+	SUB
+	SQ  1,	DAYS_FROM_1900_LOCAL_disp
+
+ hexa_show ' disp ', DAYS_FROM_1900_LOCAL_disp
+
+begin:
+	LI	0
+	LQ  1,	-SECONDS_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ 1,	DAYS_FROM_1900_LOCAL_disp
+	LQ 0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
+	MUL
+	LI	000536870912
+	LI	 1
+	CVTIX
+	CALL	STANDARD.CALENDAR. ,_PLUS__L9
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._PLUS__L9__elab
+
+if defined _PLUS__L9_
+PRO	_PLUS__L9
+ hexa_show '_PLUS__L9 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR._PLUS__L9__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ  1,	-RIGHT_ofs
+	ADD
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._PLUS__L10__elab
+
+if defined _PLUS__L10_
+PRO	_PLUS__L10
+ hexa_show '_PLUS__L10 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR._PLUS__L10__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	LQ  1,	-LEFT_ofs
+	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	ADD
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._MINUS__L11__elab
+
+if defined _MINUS__L11_
+PRO	_MINUS__L11
+ hexa_show '_MINUS__L11 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR._MINUS__L11__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LQ  1,	-RIGHT_ofs
+	SUB
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._MINUS__L12__elab
+
+if defined _MINUS__L12_
+PRO	_MINUS__L12
+ hexa_show '_MINUS__L12 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR._MINUS__L12__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SUB
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._LT__L13__elab
+
+if defined _LT__L13_
+PRO	_LT__L13
+ hexa_show '_LT__L13 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR._LT__L13__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	CLT
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._LE__L14__elab
+
+if defined _LE__L14_
+PRO	_LE__L14
+ hexa_show '_LE__L14 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR._LE__L14__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	CLE
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._GT__L15__elab
+
+if defined _GT__L15_
+PRO	_GT__L15
+ hexa_show '_GT__L15 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR._GT__L15__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	CGT
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+	LI	1
+	SD	0, STANDARD.CALENDAR._GE__L16__elab
+
+if defined _GE__L16_
+PRO	_GE__L16
+ hexa_show '_GE__L16 ', $
+PRMS
+	PRM LEFT_ofs
+	PRM RIGHT_ofs
+	PRM result__ofs
+endPRMS
+ELB 1
+	LD	0, STANDARD.CALENDAR._GE__L16__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	LA  1,	-LEFT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	LA  1,	-RIGHT_ofs
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	CGE
+	SQ  1,	-result__ofs
+	BRA ret_lbl
+	BRA	STANDARD.pe_raise_
+ret_lbl:
+	UNLINKR 1
+	RTD	prm_siz-8
+excep:
+endPRO
+end if
+begin:
+end namespace 

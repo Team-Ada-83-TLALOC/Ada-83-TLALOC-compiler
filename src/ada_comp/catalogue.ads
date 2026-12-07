@@ -12,7 +12,7 @@
 		--	en premiere colonne. LE CATALOGUE FAIT FOI : un fichier DIANA sans entree
 		--	n'est pas dans la bibliotheque.
 		--
-		--	V 2			version du format (premiere ligne)
+		--	V 3			version du format (premiere ligne)
 		--	L chemin		bibliotheque parente, en lecture seule (0 a n lignes)
 		--	U fichier		ouvre une entree ; cle : nom du fichier DIANA
 		--	N nom			nom complet de l'unite (PARENT.S1.S2 pour une sous-unite)
@@ -26,6 +26,7 @@
 		--	A etat		J compilee, N jamais compilee (etape 3)
 		--	D fichier empreinte	dependance directe et l'empreinte qu'elle avait
 		--	S fichier		souche : sous-unite attendue par ce corps
+		--	X C			la specification exige un corps
 		--
 		--	Une lettre inconnue est ignoree a la lecture. Le paquetage ne depend
 		--	que de TEXT_IO : il s'emploie sans fichier d'arbre DIANA.
@@ -50,7 +51,7 @@ package					CATALOGUE
 is					---------
 
   NOM_DU_FICHIER		: constant STRING	:= "ADA__LIB.CAT";
-  VERSION_DU_FORMAT		: constant STRING	:= "2";
+  VERSION_DU_FORMAT		: constant STRING	:= "3";
 
   FORMAT_INCONNU		: exception;								--| VERSION OU LIGNE ILLISIBLE : BIBLIOTHEQUE A RECONSTRUIRE
 
@@ -76,7 +77,8 @@ is					---------
   procedure NOTER_EN_COURS		( FICHIER :STRING );						--| UNITE DE LA COMPILATION : SES DEPENDANTS SONT OBSOLETES
   procedure NOTER_DEPENDANCE		( DE :STRING );							--| DEPENDANCE DIRECTE DE L'UNITE EN COURS D'ANALYSE
   procedure CLORE_DEPENDANCES		( FICHIER :STRING );						--| LES DEPENDANCES NOTEES SONT CELLES DE FICHIER
-  procedure NOTER_UNITE		( FICHIER, NOM, GENRE :STRING );					--| CREE OU REMPLACE L'ENTREE ; UNE SPEC RETIRE SON CORPS
+  procedure NOTER_UNITE		( FICHIER, NOM, GENRE :STRING );					--| CREE OU REMPLACE L'ENTREE D'UNE UNITE A ECRIRE
+  procedure NOTER_CORPS_EXIGE	( FICHIER :STRING );						--| LA SPECIFICATION FICHIER DEMANDE UN CORPS (LRM 7.1)
   procedure NOTER_SOUCHE		( FICHIER, SOUCHE :STRING );					--| SOUS-UNITE ATTENDUE PAR LE CORPS FICHIER
   procedure FIXER_EMPREINTE		( FICHIER, EMPREINTE :STRING );					--| UNITE ECRITE : SON EMPREINTE, CELLES DE SES DEPENDANCES
 
@@ -91,6 +93,10 @@ is					---------
   function  NOMBRE_D_UNITES					return NATURAL;
   function  FERMETURE_A_JOUR		( PRINCIPAL :STRING )		return BOOLEAN;			--| BIND : PARCOURT LA FERMETURE DU FICHIER PRINCIPAL,
 												--| SIGNALE CE QUI MANQUE OU EST OBSOLETE
+  procedure ORDONNER			( PRINCIPAL :STRING );						--| BIND : LES .FINC DE LA FERMETURE, DANS L'ORDRE D'ELABORATION
+  function  NOMBRE_A_INCLURE					return NATURAL;
+  function  A_INCLURE		( RANG :POSITIVE )			return STRING;
+
 			--| COMMANDES
 
   procedure LISTER			( MOTIF :STRING := ""; DEPENDANCES :BOOLEAN := FALSE );	--| MOTIF : NOM D'UNITE OU DE FICHIER, VIDE = TOUT

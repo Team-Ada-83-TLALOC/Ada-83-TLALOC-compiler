@@ -357,6 +357,13 @@ CREER_LE_FICHIER_UNITE:
 			 NOM       => NOM_COMPLET( D( AS_SOURCE_NAME, UNITE ) ),
 			 GENRE     => GENRE );
       NOTER_LES_SOUCHES( UNITE );
+      if  GENRE = "SR"											--| LOT 111 : CORPS EXIGE (LRM 7.1)
+        or else  ( GENRE = "SP"  and then  D( AS_HEADER, UNITE ).TY = DN_PACKAGE_SPEC
+		   and then  ( DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S1, D( AS_HEADER, UNITE ) ) )
+			       or else  DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S2, D( AS_HEADER, UNITE ) ) ) ) )
+      then
+        CATALOGUE.NOTER_CORPS_EXIGE( PRINT_NAME( D( XD_LIB_NAME, COMP_UNIT ) ) );
+      end if;
     end if;
 
   end	NOTER_AU_CATALOGUE;

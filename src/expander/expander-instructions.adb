@@ -2141,6 +2141,7 @@ separate ( EXPANDER )
     AGGREG		: TREE		:= D( AS_EXP, CODE );
     NAMED_ASSOC_LIST	: SEQ_TYPE	:= LIST( D( AS_GENERAL_ASSOC_S, AGGREG ) );
     NAMED_ASSOC		: TREE;
+    CODE_OP_B		: TREE		:= TREE_VOID;							--| ASM_OP_B : l'opcode attend sa cible
   begin
 
     while  not IS_EMPTY( NAMED_ASSOC_LIST )  loop
@@ -2252,6 +2253,41 @@ separate ( EXPANDER )
 	      PUT_LINE( " ," & tab & '-' & PRINT_NAME( D( LX_NUMREP, NAMED_ASSOC ) ) );
 	    end;
 	  end if;
+	end if;
+
+				-- BRANCHEMENT OU ETIQUETTE LOCALE (MACHINE_CODE.ASM_OP_B)
+
+        elsif  OP_TYPE_STR = "ASM_OP_B"  then
+	POP( CHOICE_LIST, CHOICE_EXP );
+	if  PRINT_NAME( D( LX_SYMREP, D( AS_EXP, CHOICE_EXP ) ) ) = "OPCODE"  then
+	  CODE_OP_B := USED_OBJECT_ID;
+	end if;
+
+	if  PRINT_NAME( D( LX_SYMREP, D( AS_EXP, CHOICE_EXP ) ) ) = "CIBLE"  then
+	  declare
+	    OP	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, CODE_OP_B ) );
+	    NUM	:constant STRING	:= PRINT_NAME( D( LX_NUMREP, USED_OBJECT_ID ) );
+	  begin
+	    if  OP = "LBL"  then
+	      PUT_LINE( "MC" & NUM & ':' );								-- etiquette de l'espace de noms de la procedure
+	    elsif  NUM = "0"  then
+	      PUT_LINE( tab & OP & tab & "ret_lbl" );							-- sortie de la procedure
+	    else
+	      PUT_LINE( tab & OP & tab & "MC" & NUM );
+	    end if;
+	  end;
+	end if;
+
+				-- CELLULE DU NIVEAU 0 PARTAGEE AVEC LE RUN-TIME (MACHINE_CODE.ASM_OP_S)
+
+        elsif  OP_TYPE_STR = "ASM_OP_S"  then
+	POP( CHOICE_LIST, CHOICE_EXP );
+	if  PRINT_NAME( D( LX_SYMREP, D( AS_EXP, CHOICE_EXP ) ) ) = "OPCODE"  then
+	  PUT( tab & PRINT_NAME( D( LX_SYMREP, USED_OBJECT_ID ) ) );
+	end if;
+
+	if  PRINT_NAME( D( LX_SYMREP, D( AS_EXP, CHOICE_EXP ) ) ) = "CELLULE"  then
+	  PUT_LINE( tab & "0, STANDARD." & PRINT_NAME( D( LX_SYMREP, USED_OBJECT_ID ) ) & "_disp" );
 	end if;
 
         end if;

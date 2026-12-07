@@ -13,6 +13,7 @@ is					-----
   INT_LABEL	: LABEL_TYPE	:= 1;
   FS		: FILE_TYPE;
   FA		: FILE_TYPE;										--| lot 73 : fichier annexe (OUVRIR_ANNEXE)
+  FN		: FILE_TYPE;										--| lot 111 : fichier perdu (COUPER_SORTIE)
   NOM_UNITE	: STRING( 1 .. 512 );									--| lot 73 : nom du FINC sans .FINC
   NOM_UNITE_LEN	: NATURAL		:= 0;
   MAX_CORPS_NOTES	: constant	:= 256;									--| lot 65 : cf. NOTER_CORPS_GENERIQUE
@@ -81,7 +82,14 @@ is					-----
   is			--------------------
 
   begin
-    CREATE ( FS, OUT_FILE, FILE_NAME( FILE_NAME'FIRST .. FILE_NAME'LAST-4 ) & ".FINC" );				-- FASM INCLUDE
+    CORPS_SEPARE := FILE_NAME( FILE_NAME'LAST-3 .. FILE_NAME'LAST ) = ".BDY"					--| lot 111 : un corps a son fichier, <unite>.BDY.FINC ;
+		    and then  ( FILE_NAME'LENGTH < 12							--| STANDARD garde un seul fichier (le fichier principal
+			        or else  FILE_NAME( FILE_NAME'LAST-11 .. FILE_NAME'LAST ) /= "_STANDRD.BDY" );	--| l'inclut par son nom)
+    if  CORPS_SEPARE  then
+      CREATE ( FS, OUT_FILE, FILE_NAME & ".FINC" );
+    else
+      CREATE ( FS, OUT_FILE, FILE_NAME( FILE_NAME'FIRST .. FILE_NAME'LAST-4 ) & ".FINC" );				-- FASM INCLUDE
+    end if;
     NOM_UNITE_LEN := FILE_NAME'LENGTH - 4;
     NOM_UNITE( 1 .. NOM_UNITE_LEN ) := FILE_NAME( FILE_NAME'FIRST .. FILE_NAME'LAST-4 );
     SET_OUTPUT ( FS );										-- CODAGE SUR SORTIE STANDARD
@@ -108,6 +116,28 @@ is					-----
 
   end	CLOSE_OUTPUT_FILE;
 	-----------------
+
+
+			--^^^^^^^^^^^^^--
+  procedure		  COUPER_SORTIE
+  is			-----------------
+		--| Lot 111 : la sortie va dans un fichier perdu jusqu'a RETABLIR_SORTIE. Le codage se
+		--| fait tout de meme : etiquettes, niveaux et attributs CD_* restent ceux du .FINC.
+  begin
+    CREATE( FN, OUT_FILE, GET_LIB_PREFIX & "$$$.NUL" );
+    SET_OUTPUT( FN );
+  end	COUPER_SORTIE;
+	-------------
+
+
+			--^^^^^^^^^^^^^^^--
+  procedure		  RETABLIR_SORTIE
+  is			-------------------
+  begin
+    SET_OUTPUT( FS );
+    DELETE( FN );
+  end	RETABLIR_SORTIE;
+	---------------
 
 
 			--^^^^^^^^^^^^^--

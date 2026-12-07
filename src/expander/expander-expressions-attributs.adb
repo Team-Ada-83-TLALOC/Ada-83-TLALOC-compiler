@@ -524,7 +524,19 @@ is
 		------------
     procedure	CODE_ADDRESS
     is		------------
+      DEFN	: TREE	:= TREE_VOID;
     begin
+      if  RAW_PREFIX.TY = DN_USED_NAME_ID  then							--| P'ADDRESS, P sous-programme (LRM 13.7.2) :
+        DEFN := D( SM_DEFN, RAW_PREFIX );								--| adresse de son code, par LSPA comme un CALL
+      end if;
+      if  DEFN.TY = DN_PROCEDURE_ID  or else  DEFN.TY = DN_FUNCTION_ID  then
+        PUT( tab & "LSPA" & tab );
+        CODI.REGIONS_PATH( DEFN );
+        PUT_LINE( " ," & LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, DEFN ) ) ) & '_'
+		& LABEL_STR( LABEL_TYPE( DI( CD_LABEL, DEFN ) ) ) );
+        return;
+      end if;
+
       -- Cas général : ne pas utiliser PREFIX_NAME ici.
       -- Pour C3.Y'ADDRESS, RAW_PREFIX est encore le DN_SELECTED complet.
       CODE_OBJECT_ADDRESS( RAW_PREFIX );

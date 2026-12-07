@@ -36,6 +36,7 @@ rm -f ./ADA__LIB/ADA__LIB.CAT
 ./$AdaC sequential_io.ads
 ./$AdaC unchecked_conversion.ads
 ./$AdaC unchecked_deallocation.ads
+./$AdaC tasking.ads
 
 ./$AdaC _standrd.adb
 ./$AdaC calendar.adb
@@ -43,5 +44,6 @@ rm -f ./ADA__LIB/ADA__LIB.CAT
 ./$AdaC appels_systeme.adb
 ./$AdaC direct_io.adb
 ./$AdaC sequential_io.adb
+./$AdaC tasking.adb
 #./T1 ./ unchecked_conversion.adb W		intrinsèque expander ne pas compiler !
 #./T1 ./ unchecked_deallocation.adb W	A VOIR

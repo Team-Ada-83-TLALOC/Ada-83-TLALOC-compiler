@@ -712,6 +712,53 @@ is					---
 	--------------
 
 
+		----------------------
+  function	DECLS_EXIGENT_UN_CORPS	( DECL_S :TREE )		return BOOLEAN
+  is		----------------------
+		--| LOT 111 (DE GEN_SUBS.EXIGE_UN_CORPS, LOTS 70 ET 99) : UNE SUITE DE DECLARATIONS DEMANDE UN CORPS SI ELLE
+		--| DECLARE UN SOUS-PROGRAMME (NI RENOMME NI INSTANCE), UNE TACHE, UN SOUS-PROGRAMME GENERIQUE, OU UN
+		--| PAQUETAGE, GENERIQUE OU NON, QUI EN DEMANDE UN (LRM 7.1)
+    RESTE	: SEQ_TYPE;
+    DECL	: TREE;
+  begin
+    if  DECL_S.TY /= DN_DECL_S  then
+      return FALSE;
+    end if;
+    RESTE := LIST( DECL_S );
+    while  not IS_EMPTY( RESTE )  loop
+      POP( RESTE, DECL );
+      case DECL.TY is
+      when DN_SUBPROG_ENTRY_DECL =>
+        if  D( AS_UNIT_KIND, DECL ).TY not in CLASS_RENAME_INSTANT  then
+	  return TRUE;
+        end if;
+      when DN_TASK_DECL =>
+        return TRUE;
+      when DN_GENERIC_DECL =>									--| LOT 99 : PAQUETAGE GENERIQUE
+        if  D( AS_HEADER, DECL ).TY /= DN_PACKAGE_SPEC						--| SANS CORPS EXIGE (bc3205f)
+	  or else  DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S1, D( AS_HEADER, DECL ) ) )
+	  or else  DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S2, D( AS_HEADER, DECL ) ) )
+        then
+	  return TRUE;
+        end if;
+      when DN_PACKAGE_DECL =>
+        if  D( AS_UNIT_KIND, DECL ).TY not in CLASS_RENAME_INSTANT
+	  and then  D( AS_HEADER, DECL ).TY = DN_PACKAGE_SPEC
+	  and then  ( DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S1, D( AS_HEADER, DECL ) ) )
+		      or else  DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S2, D( AS_HEADER, DECL ) ) ) )
+        then
+	  return TRUE;
+        end if;
+      when others =>
+        null;
+      end case;
+    end loop;
+    return FALSE;
+
+  end	DECLS_EXIGENT_UN_CORPS;
+	----------------------
+
+
 		--------------
   function	NOM_DE_FICHIER		( NOM :STRING )		return STRING
   is		--------------

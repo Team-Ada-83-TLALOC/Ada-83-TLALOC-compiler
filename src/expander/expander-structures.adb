@@ -165,10 +165,33 @@ is
 
     CONTEXT_ELEM_SEQ	: SEQ_TYPE	:= LIST( CONTEXT_ELEM_S );
     CONTEXT_ELEM		: TREE;
+
+    function	NOM_ANCETRE					return STRING				--| lot 111 : unite de bibliotheque d'ou descend la sous-unite
+    is
+      NOM	: TREE;
+    begin
+      if  D( AS_ALL_DECL, THE_COMPILATION_UNIT ).TY /= DN_SUBUNIT  then
+        return "";
+      end if;
+      NOM := D( AS_NAME, D( AS_ALL_DECL, THE_COMPILATION_UNIT ) );
+      while  NOM.TY = DN_SELECTED  loop
+        NOM := D( AS_NAME, NOM );
+      end loop;
+      if  not A_ATTRIBUT( LX_SYMREP, NOM )  then
+        return "";
+      end if;
+      return PRINT_NAME( D( LX_SYMREP, NOM ) );
+    end	NOM_ANCETRE;
+
 		------------------
     procedure	INSERT_WITHED_UNIT  ( DEFN :TREE )
     is
     begin
+      if  D( AS_ALL_DECL, THE_COMPILATION_UNIT ).TY = DN_SUBUNIT						--| lot 111 : une sous-unite qui nomme son ancetre par with
+        and then  PRINT_NAME( D( LX_SYMREP, DEFN ) ) = NOM_ANCETRE					--| (ca1105b) : l'annexe n'inclut pas l'unite qui l'inclut
+      then
+        return;
+      end if;
       if  EMIT_INCLUDES
         and then  ( D( AS_ALL_DECL, THE_COMPILATION_UNIT ).TY = DN_SUBUNIT					--| lot 73 : annexe d'une sous-unite
 	        or else  D( SM_FIRST, D( AS_SOURCE_NAME, D( AS_ALL_DECL, THE_COMPILATION_UNIT ) ) ) /= DEFN )	--| lot 68 : corps qui withe sa
@@ -509,7 +532,9 @@ is
 
     else
       if  CAS_NORMAL  then
-	PUT_LINE( PACK_NAME & " = " & "'" & PACK_NAME & "'" );
+	if  not ( CODI.CORPS_SEPARE  and then  CODI.CUR_LEVEL = 0 )  then					--| lot 111 : le nom est defini par le .FINC de la specification
+	  PUT_LINE( PACK_NAME & " = " & "'" & PACK_NAME & "'" );
+	end if;
 	PUT( "namespace " & PACK_NAME );
 	CODI.OUVRIR_PAQUETAGE;									--| lot 94
 	if  CODI.DEBUG  then PUT( tab50 & ";---------- PACKAGE (BDY)" ); end if;
@@ -524,11 +549,17 @@ is
 	or else D( XD_REGION, PACK_ID ) = TREE_VOID							-- STANDARD
 	or else  EST_STANDARD_PREDEFINI( D( XD_REGION, PACK_ID ) ) )					-- Package librairie (lot 86)
       then
+	if  CODI.CORPS_SEPARE  and then  CODI.CUR_LEVEL = 0  then						--| lot 111 : la specification est recodee (etiquettes, CD_*),
+	  CODI.COUPER_SORTIE;										--| pas reecrite : elle est dans <unite>.FINC
+	end if;
 	PUT( "elab_spec:" );
 	if  CODI.DEBUG  then PUT_LINE( tab50 & ";    SPEC ELAB" ); end if;
 	NEW_LINE;
 
 	DECLARATIONS.CODE_PACKAGE_SPEC( D( SM_SPEC, PACK_ID ) );
+	if  CODI.CORPS_SEPARE  and then  CODI.CUR_LEVEL = 0  then
+	  CODI.RETABLIR_SORTIE;
+	end if;
 	DB( CD_COMPILED, PACK_ID, TRUE );
       end if;
       ENCLOSING_BODY := PACKAGE_BODY;

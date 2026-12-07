@@ -25,34 +25,42 @@ db 15, 14, "SYS_FILE_WRITE"
 db 16, 13, "SYS_FILE_READ"
 db 17, 14, "SYS_FILE_CLOSE"
 db 18, 15, "SYS_FILE_DELETE"
-db 19, 2, "DB"
-db 20, 2, "LI"
-db 21, 3, "LIF"
-db 22, 3, "LCA"
-db 23, 4, "LINK"
-db 24, 6, "UNLINK"
-db 25, 3, "LVA"
-db 26, 2, "LB"
-db 27, 2, "LW"
-db 28, 2, "LD"
-db 29, 2, "LQ"
-db 30, 2, "LA"
-db 31, 2, "SB"
-db 32, 2, "SW"
-db 33, 2, "SD"
-db 34, 2, "SQ"
-db 35, 2, "SA"
-db 36, 3, "LIB"
-db 37, 3, "LIW"
-db 38, 3, "LID"
-db 39, 3, "LIQ"
-db 40, 3, "LIA"
-db 41, 3, "SIB"
-db 42, 3, "SIW"
-db 43, 3, "SID"
-db 44, 3, "SIQ"
-db 45, 3, "SIA"
-END_BLOC_DEF 8, 0, 45
+db 19, 12, "SYS_CTX_SAVE"
+db 20, 15, "SYS_CTX_RESTORE"
+db 21, 4, "DROP"
+db 22, 3, "DUP"
+db 23, 2, "DB"
+db 24, 2, "LI"
+db 25, 3, "LIF"
+db 26, 3, "LCA"
+db 27, 4, "LINK"
+db 28, 6, "UNLINK"
+db 29, 3, "BRA"
+db 30, 2, "BT"
+db 31, 2, "BF"
+db 32, 3, "LBL"
+db 33, 3, "LVA"
+db 34, 2, "LB"
+db 35, 2, "LW"
+db 36, 2, "LD"
+db 37, 2, "LQ"
+db 38, 2, "LA"
+db 39, 2, "SB"
+db 40, 2, "SW"
+db 41, 2, "SD"
+db 42, 2, "SQ"
+db 43, 2, "SA"
+db 44, 3, "LIB"
+db 45, 3, "LIW"
+db 46, 3, "LID"
+db 47, 3, "LIQ"
+db 48, 3, "LIA"
+db 49, 3, "SIB"
+db 50, 3, "SIW"
+db 51, 3, "SID"
+db 52, 3, "SIQ"
+db 53, 3, "SIA"
+END_BLOC_DEF 8, 0, 53
 
 	LCA	SIZ
 	SA	0, use__info
@@ -69,7 +77,7 @@ VAR LST, D
 	SD	0, SIZ__
 	LI	0
 	SD	0, FST
-	LI	18
+	LI	22
 	SD	0, LST
 VAR IMAGES__d, Q
 VAR IMAGES__i, Q
@@ -93,9 +101,35 @@ VAR FST, D
 VAR LST, D
 	LI	8
 	SD	0, SIZ__
-	LI	19
+	LI	23
 	SD	0, FST
-	LI	24
+	LI	28
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.MACHINE_CODE._ASM_OPCODE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_ASM_OPCODE_B = '_ASM_OPCODE_B'
+namespace _ASM_OPCODE_B
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	29
+	SD	0, FST
+	LI	32
 	SD	0, LST
 VAR IMAGES__d, Q
 VAR IMAGES__i, Q
@@ -119,9 +153,9 @@ VAR FST, D
 VAR LST, D
 	LI	8
 	SD	0, SIZ__
-	LI	25
+	LI	33
 	SD	0, FST
-	LI	45
+	LI	53
 	SD	0, LST
 VAR IMAGES__d, Q
 VAR IMAGES__i, Q
@@ -145,9 +179,9 @@ VAR FST, D
 VAR LST, D
 	LI	8
 	SD	0, SIZ__
-	LI	36
+	LI	44
 	SD	0, FST
-	LI	45
+	LI	53
 	SD	0, LST
 VAR IMAGES__d, Q
 VAR IMAGES__i, Q
@@ -224,6 +258,49 @@ STATOFS OPCODE, 1, 1
 STATOFS LVL, 4, 4
 STATOFS DISP, 4, 4
 STATOFS OFS, 4, 4
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ASM_OP_B = '_ASM_OP_B'
+namespace _ASM_OP_B
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_B.use__info
+USEINFO 0, CIBLE, 	LA 0, STANDARD._NATURAL.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS CIBLE, 4, 4
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ASM_CELLULE = '_ASM_CELLULE'
+namespace _ASM_CELLULE
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 18, "EXCEPTIONS_TOP_CTX"
+db 1, 18, "EXCEPTIONS_CURRENT"
+END_BLOC_DEF 8, 0, 1
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+_ASM_OP_S = '_ASM_OP_S'
+namespace _ASM_OP_S
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_2.use__info
+USEINFO 0, CELLULE, 	LA 0, STANDARD.MACHINE_CODE._ASM_CELLULE.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS CELLULE, 1, 1
 size = $
 end virtual
 	LI	 size*8

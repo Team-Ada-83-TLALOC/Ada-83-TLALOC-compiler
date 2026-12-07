@@ -16,8 +16,9 @@ ICI	= os.path.dirname( os.path.abspath( __file__ ) )
 DEPOT	= os.path.dirname( ICI )
 
 PREDEFS	= [ "_standrd.ads", "system.ads", "machine_code.ads", "calendar.ads", "io_exceptions.ads", "appels_systeme.ads", "text_io.ads",
-	    "direct_io.ads", "sequential_io.ads", "unchecked_conversion.ads", "unchecked_deallocation.ads",
-	    "_standrd.adb", "calendar.adb", "text_io.adb", "appels_systeme.adb", "direct_io.adb", "sequential_io.adb", "unchecked_conversion.adb" ]
+	    "direct_io.ads", "sequential_io.ads", "unchecked_conversion.ads", "unchecked_deallocation.ads", "tasking.ads",
+	    "_standrd.adb", "calendar.adb", "text_io.adb", "appels_systeme.adb", "direct_io.adb", "sequential_io.adb", "unchecked_conversion.adb",
+	    "tasking.adb" ]							# lot T1 (tasking, etape 1)
 SUPPORT	= [ "repspec.ada", "repbody.ada" ]
 SUPPORT_OPT	= [ "checkfile.ada", "enumchek.ada", "lencheck.ada" ]
 SUPPORT_13	= [ "fcndecl.ada", "spprt13.ada" ]			# lot 72 : support des clauses d'adresse (cd5*)

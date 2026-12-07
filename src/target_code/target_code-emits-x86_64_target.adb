@@ -720,6 +720,8 @@ is					-------------
 --				SPECIFIQUE  L I N U X   X86-64
 
     elsif  M = "SYS_CLOCK_GETTIME"  then return  19;							--| clock_gettime(REALTIME, @timespec)
+    elsif  M = "SYS_CTX_SAVE"  then return  75;								--| POP_RDI (8) + lea (7) + 52 + PUSH_RAX (8)
+    elsif  M = "SYS_CTX_RESTORE"  then return  54;							--| POP_RBX (8) + 36 + PUSH_RAX (8) + jmp (2)
     elsif  M = "SYS_PUT_CHAR"  then return  18;
     elsif  M = "SYS_PUT_STR"  then return  31;								--| POP_RSI (8) + 23
     elsif  M = "SYS_GET_CHAR"  then return  91;
@@ -1688,6 +1690,39 @@ is					-------------
       B( 16#68# ); B( 16#E4# ); B( 16#00# ); B( 16#00# ); B( 16#00# );					--| push 228
       B( 16#58# );											--| pop rax
       B( 16#0F# ); B( 16#05# );									--| syscall
+
+    elsif  M = "SYS_CTX_SAVE"  then									--| service machine 16 (LLIR V8) : ( @blk -- 0 )
+      E_POP_RDI;											--| rdi = @blk
+      B( 16#48# ); B( 16#8D# ); B( 16#05# ); D32( 60 );						--| lea rax, [rip + 60] : PC suivant
+      B( 16#48# ); B( 16#89# ); B( 16#07# );								--| mov [rdi], rax		PC
+      B( 16#48# ); B( 16#89# ); B( 16#6F# ); B( 16#08# );						--| mov [rdi+8], rbp	DSP
+      B( 16#48# ); B( 16#89# ); B( 16#67# ); B( 16#10# );						--| mov [rdi+16], rsp	RSP
+      B( 16#4C# ); B( 16#89# ); B( 16#6F# ); B( 16#18# );						--| mov [rdi+24], r13	CFP
+      B( 16#4C# ); B( 16#89# ); B( 16#77# ); B( 16#20# );						--| mov [rdi+32], r14	CSP
+      B( 16#31# ); B( 16#C0# );									--| xor eax, eax
+      B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#28# );						--| mov [rdi+40], rax	DR
+      B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#30# );						--| mov [rdi+48], rax	LIM_DSP
+      B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#38# );						--| mov [rdi+56], rax	LIM_RSP
+      B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#40# );						--| mov [rdi+64], rax	LIM_CSP
+      B( 16#48# ); B( 16#8D# ); B( 16#7F# ); B( 16#48# );						--| lea rdi, [rdi+72]
+      B( 16#4C# ); B( 16#89# ); B( 16#FE# );								--| mov rsi, r15
+      B( 16#B9# ); B( 16#0F# ); B( 16#00# ); B( 16#00# ); B( 16#00# );					--| mov ecx, 15
+      B( 16#F3# ); B( 16#48# ); B( 16#A5# );								--| rep movsq		DISPLAY[0..14]
+      E_PUSH_RAX;											--| r = 0
+
+    elsif  M = "SYS_CTX_RESTORE"  then									--| service machine 17 (LLIR V8) : ( @blk -- ) puis 1
+      E_POP_RBX;											--| rbx = @blk
+      B( 16#48# ); B( 16#8D# ); B( 16#73# ); B( 16#48# );						--| lea rsi, [rbx+72]
+      B( 16#4C# ); B( 16#89# ); B( 16#FF# );								--| mov rdi, r15
+      B( 16#B9# ); B( 16#0F# ); B( 16#00# ); B( 16#00# ); B( 16#00# );					--| mov ecx, 15
+      B( 16#F3# ); B( 16#48# ); B( 16#A5# );								--| rep movsq		DISPLAY[0..14]
+      B( 16#48# ); B( 16#8B# ); B( 16#6B# ); B( 16#08# );						--| mov rbp, [rbx+8]	DSP
+      B( 16#48# ); B( 16#8B# ); B( 16#63# ); B( 16#10# );						--| mov rsp, [rbx+16]	RSP
+      B( 16#4C# ); B( 16#8B# ); B( 16#6B# ); B( 16#18# );						--| mov r13, [rbx+24]	CFP
+      B( 16#4C# ); B( 16#8B# ); B( 16#73# ); B( 16#20# );						--| mov r14, [rbx+32]	CSP
+      B( 16#B8# ); B( 16#01# ); B( 16#00# ); B( 16#00# ); B( 16#00# );					--| mov eax, 1
+      E_PUSH_RAX;											--| r = 1, sur la pile data restauree
+      B( 16#FF# ); B( 16#23# );									--| jmp qword [rbx]	PC de reprise
 
     elsif  M = "SYS_PUT_CHAR"  then									--| caractere au sommet, ecrit sur stdout, DROP
       B( 16#48# ); B( 16#89# ); B( 16#EE# );

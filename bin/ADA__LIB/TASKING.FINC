@@ -1,0 +1,38 @@
+if ~ definite SYSTEM
+include 'SYSTEM.FINC'
+display 'including withed unit SYSTEM.FINC', 10
+end if
+if ~ definite SYSTEM
+include 'SYSTEM.FINC'
+display 'including trans withed unit SYSTEM.FINC', 10
+end if
+TASKING = 'TASKING'
+namespace TASKING
+
+ hexa_show ' spec ', $
+
+VAR POINT_COURANT_L1__elab, D
+	LI	0
+	SD	0, POINT_COURANT_L1__elab
+
+VAR CREER_L2__elab, D
+	LI	0
+	SD	0, CREER_L2__elab
+
+VAR BASCULER_L3__elab, D
+	LI	0
+	SD	0, BASCULER_L3__elab
+_POINT = '_POINT'
+namespace _POINT
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+	LI	64
+	SD	0, SIZ__
+VAR DESIG__u, Q
+	LI	0
+	SA	0, DESIG__u
+end namespace
+; EXC_LBL	L4
+end namespace
