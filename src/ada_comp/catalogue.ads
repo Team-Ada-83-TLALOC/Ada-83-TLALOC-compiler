@@ -1,0 +1,105 @@
+------------------------------------------------------------------------------------------------------------------------
+-- SPDX-FileCopyrightText: 2026 VINCENT MORIN, UBO
+-- SPDX-License-Identifier: GPL-3.0-or-later
+------------------------------------------------------------------------------------------------------------------------
+--	1	2	3	4	5	6	7	8	9	0	1	2
+		--------------------------------------------------------------------------------
+		--	C A T A L O G U E   D E   B I B L I O T H E Q U E
+		--
+		--	Le catalogue decrit les unites d'une bibliotheque ADA__LIB : une entree
+		--	par unite ecrite par WRITE_LIB. Il vit dans le fichier texte ADA__LIB.CAT
+		--	du repertoire de la bibliotheque, une information par ligne, une lettre
+		--	en premiere colonne. LE CATALOGUE FAIT FOI : un fichier DIANA sans entree
+		--	n'est pas dans la bibliotheque.
+		--
+		--	V 2			version du format (premiere ligne)
+		--	L chemin		bibliotheque parente, en lecture seule (0 a n lignes)
+		--	U fichier		ouvre une entree ; cle : nom du fichier DIANA
+		--	N nom			nom complet de l'unite (PARENT.S1.S2 pour une sous-unite)
+		--	G genre		deux lettres : nature S spec, C corps, U sous-unite ;
+		--			sorte P paquetage, R sous-programme, G generique,
+		--			I instanciation, T tache
+		--	F source		fichier source, tel que donne a COMPILE
+		--	H empreinte	empreinte du texte source (fichier entier)
+		--	E empreinte	empreinte de l'unite : hachage du fichier DIANA ecrit
+		--	T numero		estampille : numero d'ordre de la compilation (information)
+		--	A etat		J compilee, N jamais compilee (etape 3)
+		--	D fichier empreinte	dependance directe et l'empreinte qu'elle avait
+		--	S fichier		souche : sous-unite attendue par ce corps
+		--
+		--	Une lettre inconnue est ignoree a la lecture. Le paquetage ne depend
+		--	que de TEXT_IO : il s'emploie sans fichier d'arbre DIANA.
+		--
+		--	VALIDITE (LOT 110). Une unite est A JOUR si chacune de ses dependances
+		--	directes est au catalogue, porte encore l'empreinte notee, n'est pas en
+		--	cours de compilation, et est elle-meme a jour. Sinon elle est OBSOLETE.
+		--	L'etat est calcule a la demande, jamais range.
+		--
+		--	Emploi par une compilation :
+		--	  OUVRIR, NOTER_SOURCE				(pilote)
+		--	  HACHER_LIGNE par ligne lue			(PAR_PHASE)
+		--	  NOTER_EN_COURS, NOTER_DEPENDANCE,
+		--	  CLORE_DEPENDANCES, par unite			(LIB_PHASE)
+		--	  NOTER_UNITE, NOTER_SOUCHE, par unite,
+		--	  puis COMMENCER_EMPREINTE, HACHER_MOT,
+		--	  FIXER_EMPREINTE par unite ecrite, ECRIRE	(WRITE_LIB)
+		---------------------------------------------------------------------------------
+
+					---------
+package					CATALOGUE
+is					---------
+
+  NOM_DU_FICHIER		: constant STRING	:= "ADA__LIB.CAT";
+  VERSION_DU_FORMAT		: constant STRING	:= "2";
+
+  FORMAT_INCONNU		: exception;								--| VERSION OU LIGNE ILLISIBLE : BIBLIOTHEQUE A RECONSTRUIRE
+
+  type ETAT_D_UNITE		is ( ABSENTE, A_JOUR, OBSOLETE );
+
+  procedure OUVRIR			( CHEMIN_BIBLIO :STRING );					--| LIT LE CATALOGUE (ABSENT : CATALOGUE VIDE)
+  procedure ECRIRE;										--| RECRIT LE CATALOGUE
+
+			--| EMPREINTE DU TEXTE SOURCE
+
+  procedure NOTER_SOURCE		( SOURCE :STRING );						--| SOURCE DE LA COMPILATION, EMPREINTE REMISE A ZERO
+  procedure HACHER_LIGNE		( LIGNE :STRING );						--| UNE LIGNE DU SOURCE, DANS L'ORDRE DE LECTURE
+  function  EMPREINTE_DU_SOURCE					return STRING;			--| DIX CHIFFRES DE BASE 32
+
+			--| EMPREINTE D'UNE UNITE : LES MOTS DE 16 BITS DE SON FICHIER DIANA
+
+  procedure COMMENCER_EMPREINTE;
+  procedure HACHER_MOT		( MOT :NATURAL );							--| 0 .. 65535
+  function  EMPREINTE_CALCULEE					return STRING;			--| DIX CHIFFRES DE BASE 32
+
+			--| UNE COMPILATION
+
+  procedure NOTER_EN_COURS		( FICHIER :STRING );						--| UNITE DE LA COMPILATION : SES DEPENDANTS SONT OBSOLETES
+  procedure NOTER_DEPENDANCE		( DE :STRING );							--| DEPENDANCE DIRECTE DE L'UNITE EN COURS D'ANALYSE
+  procedure CLORE_DEPENDANCES		( FICHIER :STRING );						--| LES DEPENDANCES NOTEES SONT CELLES DE FICHIER
+  procedure NOTER_UNITE		( FICHIER, NOM, GENRE :STRING );					--| CREE OU REMPLACE L'ENTREE ; UNE SPEC RETIRE SON CORPS
+  procedure NOTER_SOUCHE		( FICHIER, SOUCHE :STRING );					--| SOUS-UNITE ATTENDUE PAR LE CORPS FICHIER
+  procedure FIXER_EMPREINTE		( FICHIER, EMPREINTE :STRING );					--| UNITE ECRITE : SON EMPREINTE, CELLES DE SES DEPENDANCES
+
+			--| INTERROGATION
+
+  function  ETAT			( FICHIER :STRING )			return ETAT_D_UNITE;
+  function  EST_A_JOUR		( FICHIER :STRING )			return BOOLEAN;			--| ETAT = A_JOUR, SANS OPERATEUR A RENDRE VISIBLE
+  function  EST_OBSOLETE		( FICHIER :STRING )			return BOOLEAN;
+  function  CAUSE			( FICHIER :STRING )			return STRING;			--| D'UNE UNITE OBSOLETE : "Q.DCL WAS RECOMPILED"
+  function  GENRE			( FICHIER :STRING )			return STRING;			--| "" SI ABSENTE
+  function  CHEMIN_DE		( FICHIER :STRING )			return STRING;			--| REPERTOIRE OU LIRE CE FICHIER DE BIBLIOTHEQUE
+  function  NOMBRE_D_UNITES					return NATURAL;
+  function  FERMETURE_A_JOUR		( PRINCIPAL :STRING )		return BOOLEAN;			--| BIND : PARCOURT LA FERMETURE DU FICHIER PRINCIPAL,
+												--| SIGNALE CE QUI MANQUE OU EST OBSOLETE
+			--| COMMANDES
+
+  procedure LISTER			( MOTIF :STRING := ""; DEPENDANCES :BOOLEAN := FALSE );	--| MOTIF : NOM D'UNITE OU DE FICHIER, VIDE = TOUT
+  procedure RETIRER			( NOM :STRING );							--| L'UNITE NOM : SPEC, CORPS, SOUS-UNITES, ET LEURS FICHIERS
+
+  function  IMAGE			( N :INTEGER )			return STRING;			--| SANS LE BLANC DE TETE
+
+	---------
+end	CATALOGUE;
+	---------
+--	1	2	3	4	5	6	7	8	9	0	1	2
+------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,1039 @@
+------------------------------------------------------------------------------------------------------------------------
+-- SPDX-FileCopyrightText: 2026 VINCENT MORIN, UBO
+-- SPDX-License-Identifier: GPL-3.0-or-later
+------------------------------------------------------------------------------------------------------------------------
+--	1	2	3	4	5	6	7	8	9	0	1	2
+
+with TEXT_IO;
+use  TEXT_IO;
+					---------
+package body				CATALOGUE
+is					---------
+
+  type CHAINE		is access STRING;
+
+  type MAILLON;
+  type LISTE		is access MAILLON;
+  type MAILLON		is record								--| DEPENDANCE, SOUCHE, PARENTE, OU NOM EN COURS
+			  UNITE		: CHAINE;						--| DEPENDANCE EN ATTENTE : FICHIER DE L'UNITE DEPENDANTE (NUL TANT QUE NON CLOSE)
+			  FICHIER		: CHAINE;						--| FICHIER DESIGNE (PARENTE : SON CHEMIN)
+			  EMPREINTE	: CHAINE;						--| DEPENDANCE : EMPREINTE VUE A LA COMPILATION
+			  SUIVANT		: LISTE;
+			end record;
+
+  type VERDICT_T		is ( INCONNU, EN_VISITE, BON, MAUVAIS );					--| VALIDITE CALCULEE D'UNE ENTREE
+
+  type ENTREE_T;
+  type ENTREE		is access ENTREE_T;
+  type ENTREE_T		is record								--| UNE UNITE DE LA BIBLIOTHEQUE
+			  FICHIER		: CHAINE;						--| LIGNE U
+			  NOM		: CHAINE;						--| LIGNE N
+			  GENRE		: CHAINE;						--| LIGNE G
+			  SOURCE		: CHAINE;						--| LIGNE F
+			  EMP_SOURCE	: CHAINE;						--| LIGNE H
+			  EMP_UNITE	: CHAINE;						--| LIGNE E
+			  ORDRE		: NATURAL		:= 0;				--| LIGNE T
+			  ETAT		: CHAINE;						--| LIGNE A
+			  DEPENDANCES	: LISTE;							--| LIGNES D
+			  SOUCHES		: LISTE;							--| LIGNES S
+			  VERDICT		: VERDICT_T	:= INCONNU;			--| CALCULE, JAMAIS ECRIT
+			  CAUSE		: CHAINE;						--| D'UN VERDICT MAUVAIS
+			  VISITEE		: BOOLEAN		:= FALSE;				--| PARCOURS DE FERMETURE_A_JOUR
+			  SUIVANTE	: ENTREE;
+			end record;
+
+  MODULE_1		: constant INTEGER	:= 33_554_393;					--| DEUX NOMBRES PREMIERS SOUS 2**25 : LES PRODUITS
+  MODULE_2		: constant INTEGER	:= 33_554_383;					--| RESTENT SOUS 2**31 (MEME CALCUL PAR GNAT ET TLALOC)
+  DEPART_1		: constant INTEGER	:= 5381;
+  DEPART_2		: constant INTEGER	:= 1;
+  LARGEUR_MAXIMALE		: constant NATURAL	:= 40;						--| COLONNE DES FICHIERS DANS LISTER
+
+  CHEMIN			: CHAINE;									--| REPERTOIRE DE LA BIBLIOTHEQUE COURANTE
+  PREMIERE		: ENTREE;									--| LES ENTREES, DANS L'ORDRE DU FICHIER
+  DERNIERE		: ENTREE;
+  PARENTES		: LISTE;									--| LIGNES L, DANS L'ORDRE DE RECHERCHE
+  ATTENTE			: LISTE;									--| DEPENDANCES NOTEES PAR LIB_PHASE
+  EN_COURS		: LISTE;									--| UNITES DE LA COMPILATION EN COURS
+  DERNIER_ORDRE		: NATURAL		:= 0;							--| PLUS GRANDE ESTAMPILLE DU CATALOGUE
+  SOURCE_EN_COURS		: CHAINE;
+  HACHAGE_1		: INTEGER		:= DEPART_1;						--| EMPREINTE DU SOURCE
+  HACHAGE_2		: INTEGER		:= DEPART_2;
+  LIGNES_VIDES		: NATURAL		:= 0;							--| LIGNES VIDES LUES, PAS ENCORE HACHEES
+  UNITE_1			: INTEGER		:= DEPART_1;						--| EMPREINTE D'UNE UNITE
+  UNITE_2			: INTEGER		:= DEPART_2;
+
+
+			-----
+  function		COPIE		( S :STRING )			return CHAINE
+  is			-----
+    R	: CHAINE		:= new STRING( 1 .. S'LENGTH );						--| BORNES RAMENEES A 1
+  begin
+    R.all := S;
+    return R;
+
+  end	COPIE;
+	-----
+
+
+			-----
+  function		IMAGE		( N :INTEGER )			return STRING
+  is			-----
+    S	: constant STRING	:= INTEGER'IMAGE( N );
+  begin
+    if  N >= 0  then
+      return S( S'FIRST + 1 .. S'LAST );
+    end if;
+    return S;
+
+  end	IMAGE;
+	-----
+
+
+			----------
+  function		MAJUSCULES	( S :STRING )			return STRING
+  is			----------
+    R	: STRING( 1 .. S'LENGTH )	:= S;
+  begin
+    for  I in R'RANGE  loop
+      if  R( I ) in 'a' .. 'z'  then
+        R( I ) := CHARACTER'VAL( CHARACTER'POS( R( I ) ) - 32 );
+      end if;
+    end loop;
+    return R;
+
+  end	MAJUSCULES;
+	----------
+
+
+			-------
+  function		BASE_32		( N :INTEGER )			return STRING
+  is			-------
+    CHIFFRES	: constant STRING( 1 .. 32 )	:= "0123456789ABCDEFGHIJKLMNOPQRSTUV";
+    R		: STRING( 1 .. 5 );
+    V		: INTEGER			:= N;
+  begin
+    for  I in reverse R'RANGE  loop
+      R( I ) := CHIFFRES( V mod 32 + 1 );
+      V := V / 32;
+    end loop;
+    return R;
+
+  end	BASE_32;
+	-------
+
+
+			---------
+  function		SANS_EXTENSION	( FICHIER :STRING )			return STRING
+  is			--------------
+    K	: INTEGER		:= FICHIER'LAST;								--| P.DCL -> P ; P-S.SUB -> P-S
+  begin
+    while  K >= FICHIER'FIRST  and then  FICHIER( K ) /= '.'  loop
+      K := K - 1;
+    end loop;
+    if  K < FICHIER'FIRST  then
+      return FICHIER;
+    end if;
+    return FICHIER( FICHIER'FIRST .. K - 1 );
+
+  end	SANS_EXTENSION;
+	--------------
+
+
+			----
+  function		AVEC		( L :LISTE; FICHIER, EMPREINTE :STRING )	return LISTE
+  is			----
+    NEUF	: LISTE		:= new MAILLON;								--| L AUGMENTEE D'UN MAILLON EN QUEUE
+    M	: LISTE		:= L;
+  begin
+    NEUF.FICHIER   := COPIE( FICHIER );
+    NEUF.EMPREINTE := COPIE( EMPREINTE );
+    if  L = null  then
+      return NEUF;
+    end if;
+    while  M.SUIVANT /= null  loop
+      M := M.SUIVANT;
+    end loop;
+    M.SUIVANT := NEUF;
+    return L;
+
+  end	AVEC;
+	----
+
+
+			--------
+  function		CONTIENT		( L :LISTE; FICHIER :STRING )		return BOOLEAN
+  is			--------
+    M	: LISTE		:= L;
+  begin
+    while  M /= null  loop
+      if  M.FICHIER.all = FICHIER  then
+        return TRUE;
+      end if;
+      M := M.SUIVANT;
+    end loop;
+    return FALSE;
+
+  end	CONTIENT;
+	--------
+
+
+			--------
+  function		CHERCHER		( FICHIER :STRING )			return ENTREE
+  is			--------
+    E	: ENTREE		:= PREMIERE;
+  begin
+    while  E /= null  loop
+      if  E.FICHIER.all = FICHIER  then
+        return E;
+      end if;
+      E := E.SUIVANTE;
+    end loop;
+    return null;
+
+  end	CHERCHER;
+	--------
+
+
+			-------------
+  function		ENTREE_NEUVE	( FICHIER :STRING )			return ENTREE
+  is			-------------
+    E	: ENTREE		:= new ENTREE_T;								--| CHAINEE EN QUEUE, CHAMPS VIDES
+  begin
+    E.FICHIER    := COPIE( FICHIER );
+    E.NOM        := COPIE( "" );
+    E.GENRE      := COPIE( "" );
+    E.SOURCE     := COPIE( "" );
+    E.EMP_SOURCE := COPIE( "" );
+    E.EMP_UNITE  := COPIE( "" );
+    E.ETAT       := COPIE( "J" );
+    E.CAUSE      := COPIE( "" );
+    if  PREMIERE = null  then
+      PREMIERE := E;
+    else
+      DERNIERE.SUIVANTE := E;
+    end if;
+    DERNIERE := E;
+    return E;
+
+  end	ENTREE_NEUVE;
+	------------
+
+
+			--------------
+  procedure		RETIRER_ENTREE	( FICHIER :STRING )
+  is			--------------
+    E		: ENTREE		:= PREMIERE;
+    PRECEDENTE	: ENTREE;
+  begin
+    while  E /= null  loop
+      if  E.FICHIER.all = FICHIER  then
+        if  PRECEDENTE = null  then
+	PREMIERE := E.SUIVANTE;
+        else
+	PRECEDENTE.SUIVANTE := E.SUIVANTE;
+        end if;
+        if  DERNIERE = E  then
+	DERNIERE := PRECEDENTE;
+        end if;
+        return;
+      end if;
+      PRECEDENTE := E;
+      E := E.SUIVANTE;
+    end loop;
+
+  end	RETIRER_ENTREE;
+	--------------
+
+
+			----------------
+  procedure		OUBLIER_VERDICTS
+  is			----------------
+    E	: ENTREE		:= PREMIERE;								--| A CHAQUE CHANGEMENT DU CATALOGUE EN MEMOIRE
+  begin
+    while  E /= null  loop
+      E.VERDICT := INCONNU;
+      E := E.SUIVANTE;
+    end loop;
+
+  end	OUBLIER_VERDICTS;
+	----------------
+
+
+			-------
+  procedure		EVALUER		( E :ENTREE )
+  is			-------
+    M	: LISTE		:= E.DEPENDANCES;								--| LA REGLE DE VALIDITE ; POSE E.VERDICT ET E.CAUSE
+    D	: ENTREE;
+  begin
+    E.VERDICT := EN_VISITE;										--| GARDE CONTRE UN CYCLE DE DEPENDANCES
+    while  M /= null  loop
+      D := CHERCHER( M.FICHIER.all );
+      if  CONTIENT( EN_COURS, M.FICHIER.all )  then
+        E.VERDICT := MAUVAIS;
+        E.CAUSE   := COPIE( M.FICHIER.all & " IS BEING RECOMPILED" );
+        return;
+      elsif  D = null  then
+        E.VERDICT := MAUVAIS;
+        E.CAUSE   := COPIE( M.FICHIER.all & " IS NOT IN THE LIBRARY" );
+        return;
+      elsif  D.EMP_UNITE.all /= M.EMPREINTE.all  then
+        E.VERDICT := MAUVAIS;
+        E.CAUSE   := COPIE( M.FICHIER.all & " WAS RECOMPILED" );
+        return;
+      end if;
+      if  D.VERDICT = INCONNU  then
+        EVALUER( D );
+      end if;
+      if  D.VERDICT = MAUVAIS  then									--| OBSOLETE PAR UNE DEPENDANCE OBSOLETE : MEME CAUSE
+        E.VERDICT := MAUVAIS;
+        E.CAUSE   := D.CAUSE;
+        return;
+      end if;
+      M := M.SUIVANT;
+    end loop;
+    E.VERDICT := BON;
+
+  end	EVALUER;
+	-------
+
+
+			------
+  procedure		OUVRIR		( CHEMIN_BIBLIO :STRING )
+  is			------
+    F		: FILE_TYPE;
+    LIGNE		: STRING( 1 .. 1024 );
+    LONG		: NATURAL;
+    COURANTE	: ENTREE;
+    VERSION_LUE	: BOOLEAN		:= FALSE;
+
+		--------
+    function	ARGUMENT						return STRING
+    is		--------
+    begin
+      if  LONG < 3  then
+        return "";
+      end if;
+      return LIGNE( 3 .. LONG );
+
+    end	ARGUMENT;
+	--------
+
+		----------
+    procedure	DEPENDANCE	( A :STRING )
+    is		----------
+      K	: NATURAL		:= 0;									--| DERNIER BLANC : SEPARE LE FICHIER DE L'EMPREINTE
+    begin
+      for  I in A'RANGE  loop
+        if  A( I ) = ' '  then
+	K := I;
+        end if;
+      end loop;
+      if  K = 0  then
+        raise FORMAT_INCONNU;
+      end if;
+      COURANTE.DEPENDANCES := AVEC( COURANTE.DEPENDANCES, A( A'FIRST .. K - 1 ), A( K + 1 .. A'LAST ) );
+
+    end	DEPENDANCE;
+	----------
+
+  begin
+    CHEMIN        := COPIE( CHEMIN_BIBLIO );
+    PREMIERE      := null;
+    DERNIERE      := null;
+    PARENTES      := null;
+    ATTENTE       := null;
+    EN_COURS      := null;
+    DERNIER_ORDRE := 0;
+
+    begin
+      OPEN( F, IN_FILE, CHEMIN_BIBLIO & NOM_DU_FICHIER );
+    exception
+      when NAME_ERROR =>										--| PAS ENCORE DE CATALOGUE : BIBLIOTHEQUE VIDE
+        return;
+    end;
+
+    while  not END_OF_FILE( F )  loop
+      GET_LINE( F, LIGNE, LONG );
+      if  LONG >= 1  then
+
+        if  not VERSION_LUE  then									--| LA PREMIERE LIGNE DIT LA VERSION
+	if  LIGNE( 1 ) /= 'V'  or else  ARGUMENT /= VERSION_DU_FORMAT  then
+	  raise FORMAT_INCONNU;
+	end if;
+	VERSION_LUE := TRUE;
+
+        elsif  LIGNE( 1 ) = 'L'  then
+	PARENTES := AVEC( PARENTES, ARGUMENT, "" );
+
+        elsif  LIGNE( 1 ) = 'U'  then
+	COURANTE := ENTREE_NEUVE( ARGUMENT );
+
+        elsif  LIGNE( 1 ) = 'N'  or else  LIGNE( 1 ) = 'G'  or else  LIGNE( 1 ) = 'F'
+	or else  LIGNE( 1 ) = 'H'  or else  LIGNE( 1 ) = 'E'  or else  LIGNE( 1 ) = 'A'
+	or else  LIGNE( 1 ) = 'T'  or else  LIGNE( 1 ) = 'S'  or else  LIGNE( 1 ) = 'D'
+        then
+	if  COURANTE = null  then									--| INFORMATION D'UNITE AVANT TOUTE LIGNE U
+	  raise FORMAT_INCONNU;
+	end if;
+	case LIGNE( 1 ) is
+	  when 'N'    => COURANTE.NOM        := COPIE( ARGUMENT );
+	  when 'G'    => COURANTE.GENRE      := COPIE( ARGUMENT );
+	  when 'F'    => COURANTE.SOURCE     := COPIE( ARGUMENT );
+	  when 'H'    => COURANTE.EMP_SOURCE := COPIE( ARGUMENT );
+	  when 'E'    => COURANTE.EMP_UNITE  := COPIE( ARGUMENT );
+	  when 'A'    => COURANTE.ETAT       := COPIE( ARGUMENT );
+	  when 'S'    => COURANTE.SOUCHES    := AVEC( COURANTE.SOUCHES, ARGUMENT, "" );
+	  when 'T'    =>
+	    COURANTE.ORDRE := INTEGER'VALUE( ARGUMENT );
+	    if  COURANTE.ORDRE > DERNIER_ORDRE  then
+	      DERNIER_ORDRE := COURANTE.ORDRE;
+	    end if;
+	  when others => DEPENDANCE( ARGUMENT );
+	end case;
+
+        end if;											--| AUTRE LETTRE : IGNOREE
+      end if;
+    end loop;
+    CLOSE( F );
+
+  exception
+    when FORMAT_INCONNU | CONSTRAINT_ERROR =>
+      CLOSE( F );
+      PUT_LINE( "CATALOGUE : " & CHEMIN_BIBLIO & NOM_DU_FICHIER & " ILLISIBLE, BIBLIOTHEQUE A RECONSTRUIRE" );
+      raise FORMAT_INCONNU;
+
+  end	OUVRIR;
+	------
+
+
+			------
+  procedure		ECRIRE
+  is			------
+    F	: FILE_TYPE;
+    E	: ENTREE		:= PREMIERE;
+    M	: LISTE		:= PARENTES;
+  begin
+    if  CHEMIN = null  then										--| CATALOGUE JAMAIS OUVERT
+      return;
+    end if;
+    CREATE( F, OUT_FILE, CHEMIN.all & NOM_DU_FICHIER );
+    PUT_LINE( F, "V " & VERSION_DU_FORMAT );
+    while  M /= null  loop
+      PUT_LINE( F, "L " & M.FICHIER.all );
+      M := M.SUIVANT;
+    end loop;
+    while  E /= null  loop
+      PUT_LINE( F, "U " & E.FICHIER.all );
+      PUT_LINE( F, "N " & E.NOM.all );
+      PUT_LINE( F, "G " & E.GENRE.all );
+      PUT_LINE( F, "F " & E.SOURCE.all );
+      PUT_LINE( F, "H " & E.EMP_SOURCE.all );
+      PUT_LINE( F, "E " & E.EMP_UNITE.all );
+      PUT_LINE( F, "T " & IMAGE( E.ORDRE ) );
+      PUT_LINE( F, "A " & E.ETAT.all );
+      M := E.DEPENDANCES;
+      while  M /= null  loop
+        PUT_LINE( F, "D " & M.FICHIER.all & ' ' & M.EMPREINTE.all );
+        M := M.SUIVANT;
+      end loop;
+      M := E.SOUCHES;
+      while  M /= null  loop
+        PUT_LINE( F, "S " & M.FICHIER.all );
+        M := M.SUIVANT;
+      end loop;
+      E := E.SUIVANTE;
+    end loop;
+    CLOSE( F );
+
+  end	ECRIRE;
+	------
+
+
+			------------
+  procedure		NOTER_SOURCE	( SOURCE :STRING )
+  is			------------
+  begin
+    SOURCE_EN_COURS := COPIE( SOURCE );
+    HACHAGE_1 := DEPART_1;
+    HACHAGE_2 := DEPART_2;
+    LIGNES_VIDES := 0;
+
+  end	NOTER_SOURCE;
+	------------
+
+
+			------------
+  procedure		HACHER_LIGNE	( LIGNE :STRING )
+  is			------------
+    DERNIER	: INTEGER		:= LIGNE'LAST;
+
+		------
+    procedure	HACHER		( C :INTEGER )
+    is		------
+    begin
+      HACHAGE_1 := ( HACHAGE_1 * 33 + C )     mod MODULE_1;
+      HACHAGE_2 := ( HACHAGE_2 * 61 + C + 1 ) mod MODULE_2;
+
+    end	HACHER;
+	------
+
+  begin
+    if  LIGNE'LENGTH > 0  and then  LIGNE( LIGNE'LAST ) = ASCII.CR  then				--| CR LF ET LF DONNENT LA MEME EMPREINTE
+      DERNIER := DERNIER - 1;										--| (TEXT_IO DE GNAT REND LE CR, CELUI DE TLALOC NON)
+    end if;
+    if  DERNIER < LIGNE'FIRST  then									--| LIGNE VIDE : COMPTEE SI UNE LIGNE PLEINE LA SUIT,
+      LIGNES_VIDES := LIGNES_VIDES + 1;								--| LES LIGNES VIDES DE FIN DE FICHIER NE COMPTENT PAS
+      return;
+    end if;
+    for  I in 1 .. LIGNES_VIDES  loop
+      HACHER( 10 );
+    end loop;
+    LIGNES_VIDES := 0;
+    for  I in LIGNE'FIRST .. DERNIER  loop
+      HACHER( CHARACTER'POS( LIGNE( I ) ) );
+    end loop;
+    HACHER( 10 );											--| FIN DE LIGNE
+
+  end	HACHER_LIGNE;
+	------------
+
+
+			-------------------
+  function		EMPREINTE_DU_SOURCE					return STRING
+  is			-------------------
+  begin
+    return BASE_32( HACHAGE_1 ) & BASE_32( HACHAGE_2 );
+
+  end	EMPREINTE_DU_SOURCE;
+	-------------------
+
+
+			-------------------
+  procedure		COMMENCER_EMPREINTE
+  is			-------------------
+  begin
+    UNITE_1 := DEPART_1;
+    UNITE_2 := DEPART_2;
+
+  end	COMMENCER_EMPREINTE;
+	-------------------
+
+
+			----------
+  procedure		HACHER_MOT	( MOT :NATURAL )
+  is			----------
+  begin
+    UNITE_1 := ( UNITE_1 * 33 + MOT )     mod MODULE_1;							--| 33 * 2**25 + 2**16 < 2**31
+    UNITE_2 := ( UNITE_2 * 61 + MOT + 1 ) mod MODULE_2;							--| 61 * 2**25 + 2**16 < 2**31
+
+  end	HACHER_MOT;
+	----------
+
+
+			------------------
+  function		EMPREINTE_CALCULEE					return STRING
+  is			------------------
+  begin
+    return BASE_32( UNITE_1 ) & BASE_32( UNITE_2 );
+
+  end	EMPREINTE_CALCULEE;
+	------------------
+
+
+			--------------
+  procedure		NOTER_EN_COURS	( FICHIER :STRING )
+  is			--------------
+  begin
+    if  not CONTIENT( EN_COURS, FICHIER )  then
+      EN_COURS := AVEC( EN_COURS, FICHIER, "" );
+      OUBLIER_VERDICTS;
+    end if;
+
+  end	NOTER_EN_COURS;
+	--------------
+
+
+			----------------
+  procedure		NOTER_DEPENDANCE	( DE :STRING )
+  is			----------------
+    M	: LISTE		:= ATTENTE;
+  begin
+    while  M /= null  loop										--| DEJA NOTEE POUR L'UNITE EN COURS ?
+      if  M.UNITE = null  and then  M.FICHIER.all = DE  then
+        return;
+      end if;
+      M := M.SUIVANT;
+    end loop;
+    ATTENTE := AVEC( ATTENTE, DE, "" );
+
+  end	NOTER_DEPENDANCE;
+	----------------
+
+
+			-----------------
+  procedure		CLORE_DEPENDANCES	( FICHIER :STRING )
+  is			-----------------
+    M	: LISTE		:= ATTENTE;
+  begin
+    while  M /= null  loop
+      if  M.UNITE = null  then
+        M.UNITE := COPIE( FICHIER );
+      end if;
+      M := M.SUIVANT;
+    end loop;
+
+  end	CLORE_DEPENDANCES;
+	-----------------
+
+
+			-----------
+  procedure		NOTER_UNITE	( FICHIER, NOM, GENRE :STRING )
+  is			-----------
+    E	: ENTREE		:= CHERCHER( FICHIER );
+    M	: LISTE		:= ATTENTE;
+  begin
+    if  E = null  then
+      E := ENTREE_NEUVE( FICHIER );
+    end if;
+    E.NOM        := COPIE( NOM );
+    E.GENRE      := COPIE( GENRE );
+    E.EMP_UNITE  := COPIE( "" );									--| CONNUE A L'ECRITURE : FIXER_EMPREINTE
+    E.ETAT       := COPIE( "J" );
+    E.EMP_SOURCE := COPIE( EMPREINTE_DU_SOURCE );
+    if  SOURCE_EN_COURS = null  then
+      E.SOURCE := COPIE( "" );
+    else
+      E.SOURCE := COPIE( SOURCE_EN_COURS.all );
+    end if;
+    DERNIER_ORDRE := DERNIER_ORDRE + 1;									--| ESTAMPILLE : ORDRE DES COMPILATIONS
+    E.ORDRE       := DERNIER_ORDRE;
+
+    E.SOUCHES     := null;
+    E.DEPENDANCES := null;										--| CELLES QUE LIB_PHASE A CLOSES POUR CE FICHIER
+    while  M /= null  loop
+      if  M.UNITE /= null  and then  M.UNITE.all = FICHIER  then
+        E.DEPENDANCES := AVEC( E.DEPENDANCES, M.FICHIER.all, "" );
+      end if;
+      M := M.SUIVANT;
+    end loop;
+
+    if  GENRE'LENGTH > 0  and then  GENRE( GENRE'FIRST ) = 'S'  then					--| UNE SPECIFICATION COMPILEE RETIRE SON CORPS :
+      RETIRER_ENTREE( SANS_EXTENSION( FICHIER ) & ".BDY" );						--| LEUR .FINC COMMUN VIENT D'ETRE RECRIT SANS LUI
+    end if;
+    OUBLIER_VERDICTS;
+
+  end	NOTER_UNITE;
+	-----------
+
+
+			------------
+  procedure		NOTER_SOUCHE	( FICHIER, SOUCHE :STRING )
+  is			------------
+    E	: ENTREE		:= CHERCHER( FICHIER );
+  begin
+    if  E /= null  and then  not CONTIENT( E.SOUCHES, SOUCHE )  then
+      E.SOUCHES := AVEC( E.SOUCHES, SOUCHE, "" );
+    end if;
+
+  end	NOTER_SOUCHE;
+	------------
+
+
+			---------------
+  procedure		FIXER_EMPREINTE	( FICHIER, EMPREINTE :STRING )
+  is			---------------
+    E	: ENTREE		:= CHERCHER( FICHIER );
+    M	: LISTE;
+    D	: ENTREE;
+  begin
+    if  E = null  then
+      return;
+    end if;
+    E.EMP_UNITE := COPIE( EMPREINTE );
+    M := E.DEPENDANCES;											--| L'EMPREINTE QUE PORTE CHAQUE DEPENDANCE EN CE MOMENT
+    while  M /= null  loop										--| (UNE UNITE DE LA MEME COMPILATION EST ECRITE AVANT)
+      D := CHERCHER( M.FICHIER.all );
+      if  D = null  then
+        M.EMPREINTE := COPIE( "" );
+      else
+        M.EMPREINTE := D.EMP_UNITE;
+      end if;
+      M := M.SUIVANT;
+    end loop;
+    OUBLIER_VERDICTS;
+
+  end	FIXER_EMPREINTE;
+	---------------
+
+
+			----
+  function		ETAT		( FICHIER :STRING )			return ETAT_D_UNITE
+  is			----
+    E	: ENTREE		:= CHERCHER( FICHIER );
+  begin
+    if  CONTIENT( EN_COURS, FICHIER )  then								--| UNITE DE LA COMPILATION : ELLE EST EN MEMOIRE
+      return A_JOUR;
+    elsif  E = null  then
+      return ABSENTE;
+    end if;
+    if  E.VERDICT = INCONNU  then
+      EVALUER( E );
+    end if;
+    if  E.VERDICT = MAUVAIS  then
+      return OBSOLETE;
+    end if;
+    return A_JOUR;
+
+  end	ETAT;
+	----
+
+
+			----------
+  function		EST_A_JOUR	( FICHIER :STRING )			return BOOLEAN
+  is			----------
+  begin
+    return ETAT( FICHIER ) = A_JOUR;
+
+  end	EST_A_JOUR;
+	----------
+
+
+			------------
+  function		EST_OBSOLETE	( FICHIER :STRING )			return BOOLEAN
+  is			------------
+  begin
+    return ETAT( FICHIER ) = OBSOLETE;
+
+  end	EST_OBSOLETE;
+	------------
+
+
+			-----
+  function		CAUSE		( FICHIER :STRING )			return STRING
+  is			-----
+    E	: ENTREE		:= CHERCHER( FICHIER );
+  begin
+    if  ETAT( FICHIER ) /= OBSOLETE  then
+      return "";
+    end if;
+    return E.CAUSE( 1 .. E.CAUSE'LAST );
+
+  end	CAUSE;
+	-----
+
+
+			-----
+  function		GENRE		( FICHIER :STRING )			return STRING
+  is			-----
+    E	: ENTREE		:= CHERCHER( FICHIER );
+  begin
+    if  E = null  then
+      return "";
+    end if;
+    return E.GENRE( 1 .. E.GENRE'LAST );
+
+  end	GENRE;
+	-----
+
+
+			---------
+  function		CHEMIN_DE		( FICHIER :STRING )			return STRING
+  is			---------
+  begin
+    if  CHEMIN = null  then
+      return "";
+    end if;
+    return CHEMIN( 1 .. CHEMIN'LAST );								--| ETAPE 4 : CHERCHER AUSSI DANS LES PARENTES
+
+  end	CHEMIN_DE;
+	---------
+
+
+			----------------
+  function		NOMBRE_D_UNITES					return NATURAL
+  is			----------------
+    E	: ENTREE		:= PREMIERE;
+    N	: NATURAL		:= 0;
+  begin
+    while  E /= null  loop
+      N := N + 1;
+      E := E.SUIVANTE;
+    end loop;
+    return N;
+
+  end	NOMBRE_D_UNITES;
+	---------------
+
+
+			----------------
+  function		FERMETURE_A_JOUR	( PRINCIPAL :STRING )		return BOOLEAN
+  is			----------------
+    CORRECTE	: BOOLEAN		:= TRUE;
+    E		: ENTREE		:= PREMIERE;
+
+		-------
+    procedure	VISITER		( FICHIER :STRING; DEMANDEUR :STRING )
+    is		-------
+      E	: ENTREE		:= CHERCHER( FICHIER );
+      M	: LISTE;
+      S	: ENTREE;
+    begin
+      if  E = null  then
+        if  DEMANDEUR = ""  then
+	PUT_LINE( "BIND : " & FICHIER & " IS NOT IN THE LIBRARY" );
+        else
+	PUT_LINE( "BIND : " & FICHIER & " IS NOT IN THE LIBRARY - NEEDED BY " & DEMANDEUR );
+        end if;
+        CORRECTE := FALSE;
+        return;
+      elsif  E.VISITEE  then
+        return;
+      end if;
+      E.VISITEE := TRUE;
+      if  ETAT( FICHIER ) = OBSOLETE  then
+        PUT_LINE( "BIND : " & FICHIER & " IS OBSOLETE - " & CAUSE( FICHIER ) );
+        CORRECTE := FALSE;
+        return;
+      end if;
+
+      M := E.DEPENDANCES;										--| CE QUE L'UNITE NOMME
+      while  M /= null  loop
+        VISITER( M.FICHIER.all, FICHIER );
+        M := M.SUIVANT;
+      end loop;
+
+      M := E.SOUCHES;											--| LES SOUS-UNITES QU'ELLE ATTEND
+      while  M /= null  loop
+        VISITER( M.FICHIER.all, FICHIER );
+        M := M.SUIVANT;
+      end loop;
+
+      if  E.GENRE'LENGTH > 0  and then  E.GENRE( 1 ) = 'S'  then					--| LE CORPS D'UNE SPECIFICATION, S'IL EST AU CATALOGUE
+        S := CHERCHER( SANS_EXTENSION( FICHIER ) & ".BDY" );
+        if  S /= null  then
+	VISITER( S.FICHIER.all, FICHIER );
+        end if;
+      end if;
+
+    end	VISITER;
+	-------
+
+  begin
+    while  E /= null  loop
+      E.VISITEE := FALSE;
+      E := E.SUIVANTE;
+    end loop;
+    VISITER( PRINCIPAL, "" );
+    return CORRECTE;
+
+  end	FERMETURE_A_JOUR;
+	----------------
+
+
+			------
+  procedure		LISTER		( MOTIF :STRING := ""; DEPENDANCES :BOOLEAN := FALSE )
+  is			------
+    CHERCHE	: constant STRING	:= MAJUSCULES( MOTIF );
+    E		: ENTREE		:= PREMIERE;
+    M		: LISTE		:= PARENTES;
+    LARGEUR	: NATURAL		:= 0;
+    NOMBRE	: NATURAL		:= 0;
+
+		---------
+    function	CONVIENT		( E :ENTREE )			return BOOLEAN
+    is		---------
+    begin
+      return CHERCHE = ""
+	or else  CHERCHE = MAJUSCULES( E.NOM.all )
+	or else  CHERCHE = E.FICHIER.all
+	or else  CHERCHE = SANS_EXTENSION( E.FICHIER.all );
+
+    end	CONVIENT;
+	--------
+
+		-------
+    function	LIBELLE		( GENRE :STRING )			return STRING
+    is		-------
+
+		------
+      function	NATURE						return STRING
+      is		------
+      begin
+        case GENRE( GENRE'FIRST ) is
+	when 'S'    => return "specification";
+	when 'C'    => return "corps";
+	when 'U'    => return "sous-unite";
+	when others => return "?";
+        end case;
+
+      end	NATURE;
+	------
+
+		-----
+      function	SORTE						return STRING
+      is		-----
+      begin
+        case GENRE( GENRE'LAST ) is
+	when 'P'    => return "paquetage";
+	when 'R'    => return "sous-programme";
+	when 'G'    => return "generique";
+	when 'I'    => return "instance";
+	when 'T'    => return "tache";
+	when others => return "?";
+        end case;
+
+      end	SORTE;
+	-----
+
+    begin
+      if  GENRE'LENGTH /= 2  then
+        return GENRE;
+      end if;
+      return NATURE & ' ' & SORTE;
+
+    end	LIBELLE;
+	-------
+
+		-----
+    procedure	CADRE		( S :STRING; SUR :NATURAL )
+    is		-----
+    begin
+      PUT( S );
+      for  I in 1 .. SUR - S'LENGTH  loop								--| RIEN SI S DEPASSE
+        PUT( ' ' );
+      end loop;
+      PUT( "  " );
+
+    end	CADRE;
+	-----
+
+  begin
+    if  CHEMIN = null  then
+      PUT_LINE( "CATALOGUE NON OUVERT" );
+      return;
+    end if;
+
+    while  E /= null  loop										--| LARGEUR DE LA COLONNE DES FICHIERS
+      if  CONVIENT( E )  then
+        NOMBRE := NOMBRE + 1;
+        if  E.FICHIER'LENGTH > LARGEUR  then
+	LARGEUR := E.FICHIER'LENGTH;
+        end if;
+      end if;
+      E := E.SUIVANTE;
+    end loop;
+    if  LARGEUR > LARGEUR_MAXIMALE  then
+      LARGEUR := LARGEUR_MAXIMALE;
+    end if;
+
+    PUT_LINE( "Bibliotheque " & CHEMIN.all & " :" & INTEGER'IMAGE( NOMBRE_D_UNITES ) & " unite(s)" );
+    while  M /= null  loop
+      PUT_LINE( "Parente      " & M.FICHIER.all );
+      M := M.SUIVANT;
+    end loop;
+
+    E := PREMIERE;
+    while  E /= null  loop
+      if  CONVIENT( E )  then
+        CADRE( E.FICHIER.all, LARGEUR );
+        CADRE( IMAGE( E.ORDRE ), 5 );									--| ESTAMPILLE
+        if  ETAT( E.FICHIER.all ) = OBSOLETE  then
+	CADRE( "OBSOLETE", 8 );
+        else
+	CADRE( "a jour", 8 );
+        end if;
+        CADRE( LIBELLE( E.GENRE.all ), 28 );
+        PUT_LINE( E.SOURCE.all );
+        if  ETAT( E.FICHIER.all ) = OBSOLETE  then
+	PUT_LINE( "     obsolete : " & CAUSE( E.FICHIER.all ) );
+        end if;
+        if  DEPENDANCES  then
+	M := E.DEPENDANCES;
+	while  M /= null  loop
+	  PUT_LINE( "     depend de  " & M.FICHIER.all );
+	  M := M.SUIVANT;
+	end loop;
+	M := E.SOUCHES;
+	while  M /= null  loop
+	  PUT_LINE( "     attend     " & M.FICHIER.all );
+	  M := M.SUIVANT;
+	end loop;
+        end if;
+      end if;
+      E := E.SUIVANTE;
+    end loop;
+
+    if  CHERCHE /= ""  and then  NOMBRE = 0  then
+      PUT_LINE( "Aucune unite " & CHERCHE & " dans cette bibliotheque" );
+    end if;
+
+  end	LISTER;
+	------
+
+
+			-------
+  procedure		RETIRER		( NOM :STRING )
+  is			-------
+    CHERCHE	: constant STRING	:= MAJUSCULES( NOM );
+    E		: ENTREE		:= PREMIERE;
+    SUIVANTE	: ENTREE;
+    NOMBRE	: NATURAL		:= 0;
+
+		---------
+    function	CONCERNEE		( E :ENTREE )			return BOOLEAN
+    is		---------
+      N	: constant STRING	:= MAJUSCULES( E.NOM.all );						--| L'UNITE ELLE-MEME, OU UNE DE SES SOUS-UNITES
+    begin
+      return N = CHERCHE
+	or else  ( N'LENGTH > CHERCHE'LENGTH
+		 and then  N( 1 .. CHERCHE'LENGTH ) = CHERCHE
+		 and then  N( CHERCHE'LENGTH + 1 ) = '.' );
+
+    end	CONCERNEE;
+	---------
+
+		---------
+    procedure	SUPPRIMER		( FICHIER :STRING )
+    is		---------
+      F	: FILE_TYPE;
+    begin
+      OPEN( F, IN_FILE, CHEMIN.all & FICHIER );
+      DELETE( F );
+    exception
+      when others =>											--| FICHIER ABSENT : RIEN A FAIRE
+        null;
+
+    end	SUPPRIMER;
+	---------
+
+  begin
+    if  CHEMIN = null  or else  CHERCHE = ""  then
+      return;
+    end if;
+    while  E /= null  loop
+      SUIVANTE := E.SUIVANTE;
+      if  CONCERNEE( E )  then
+        NOMBRE := NOMBRE + 1;
+        PUT_LINE( "Retiree : " & E.FICHIER.all );
+        SUPPRIMER( E.FICHIER.all );
+        SUPPRIMER( SANS_EXTENSION( E.FICHIER.all ) & ".FINC" );
+        SUPPRIMER( SANS_EXTENSION( E.FICHIER.all ) & ".WFINC" );
+        RETIRER_ENTREE( E.FICHIER.all );
+      end if;
+      E := SUIVANTE;
+    end loop;
+    if  NOMBRE = 0  then
+      PUT_LINE( "Aucune unite " & CHERCHE & " dans cette bibliotheque" );
+    else
+      OUBLIER_VERDICTS;
+      ECRIRE;
+    end if;
+
+  end	RETIRER;
+	-------
+
+	---------
+end	CATALOGUE;
+	---------
+--	1	2	3	4	5	6	7	8	9	0	1	2
+------------------------------------------------------------------------------------------------------------------------

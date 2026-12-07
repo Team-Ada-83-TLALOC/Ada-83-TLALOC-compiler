@@ -234,7 +234,12 @@ CREER_LE_FICHIER_UNITE:
       NBR_PAGES	: NATURAL		:= NATURAL( LAST_BLOCK - FIRST_PAGE + 1 );				--| NOMBRE DE PAGES DE LA RECOPIE COMPACTEE
       POINTER	: TREE		:= (P, TY=> DN_VOID, PG=> FIRST_PAGE, LN=> 0);				--| FABRIQUER UN POINTEUR NON TYPE POUR TOUCHER LES PAGES
       INUTILE	: TREE;
+      PAGE	: A_SECTOR;									--| LOT 110 : EMPREINTE DE L'UNITE, SUR CE QUI EST ECRIT
+      type DOUBLET	is array( 1 .. 2 ) of SHORT;
+      DEUX	: DOUBLET;
+      function TO_DOUBLET	is new UNCHECKED_CONVERSION( TREE, DOUBLET );
     begin
+      CATALOGUE.COMMENCER_EMPREINTE;
       DI( XD_NBR_PAGES, COMP_UNIT, NBR_PAGES );								--| PORTER LE NOMBRE DE PAGES DANS LE NOEUD RACINE (DN_COMPILATION_UNIT) DE LA RECOPIE
 
 		------------------------
@@ -242,6 +247,12 @@ CREER_LE_FICHIER_UNITE:
       for  I in 1 .. NBR_PAGES  loop									--| STOCKER LES PAGES
         INUTILE := DABS( 0, POINTER );									--| TOUCHER LA PAGE POUR LA FORCER DANS UNE PAGE PHYSIQUE
         SEQ_IO.WRITE( LIB_FILE, PAG( ASSOC_PAGE( POINTER.PG ) ).DATA.all );					--| ECRIRE LA PAGE
+        PAGE := PAG( ASSOC_PAGE( POINTER.PG ) ).DATA;							--| LOT 110 : ET LA HACHER, DEUX MOTS DE 16 BITS PAR TREE
+        for  L in LINE_IDX  loop
+	  DEUX := TO_DOUBLET( PAGE( L ) );
+	  CATALOGUE.HACHER_MOT( ( INTEGER( DEUX( 1 ) ) + 65536 ) mod 65536 );
+	  CATALOGUE.HACHER_MOT( ( INTEGER( DEUX( 2 ) ) + 65536 ) mod 65536 );
+        end loop;
         POINTER.PG := POINTER.PG + 1;									--| PAGE SUIVANTE
       end loop	ECRIRE_LES_PAGES_D_UNITE;
 		------------------------
@@ -250,10 +261,106 @@ CREER_LE_FICHIER_UNITE:
 	-----------------------------
 
     SEQ_IO.CLOSE( LIB_FILE );
+    CATALOGUE.FIXER_EMPREINTE( PRINT_NAME( D( XD_LIB_NAME, COMP_UNIT ) ), CATALOGUE.EMPREINTE_CALCULEE );	--| LOT 110
     NEW_UNIT_SEQ := APPEND( NEW_UNIT_SEQ, COMP_UNIT );							--| AJOUTER A LA LISTE DES UNITES
 
   end	WRITE_UNIT;
 	----------
+
+
+				------------------
+  procedure			NOTER_AU_CATALOGUE	( COMP_UNIT :TREE )					--| LOT 109 : L'ENTREE D'UNE UNITE A ECRIRE
+				------------------
+  is
+    UNITE			: constant TREE	:= D( AS_ALL_DECL, COMP_UNIT );
+    GENRE			: STRING( 1 .. 2 )	:= "??";
+
+			-----------
+    function		NOM_COMPLET	( NOM :TREE )		return STRING
+    is			-----------
+    begin
+      if  NOM.TY = DN_SELECTED  then										--| SEPARATE( A.B.C )
+        return NOM_COMPLET( D( AS_NAME, NOM ) ) & '.' & NOM_COMPLET( D( AS_DESIGNATOR, NOM ) );
+      elsif  A_ATTRIBUT( LX_SYMREP, NOM )  then
+        return PRINT_NAME( D( LX_SYMREP, NOM ) );
+      end if;
+      return "?";
+
+    end	NOM_COMPLET;
+	-----------
+
+			-----
+    function		SORTE		( DECL :TREE; USUELLE :CHARACTER )	return CHARACTER
+    is			-----
+    begin
+      if  D( AS_UNIT_KIND, DECL ).TY = DN_INSTANTIATION  then
+        return 'I';
+      end if;
+      return USUELLE;
+
+    end	SORTE;
+	-----
+
+			-----------------
+    procedure		NOTER_LES_SOUCHES	( CORPS :TREE )						--| LOT 110 : LES SOUS-UNITES QUE CE CORPS ATTEND (LRM 10.2)
+    is			-----------------
+      FICHIER		:constant STRING	:= PRINT_NAME( D( XD_LIB_NAME, COMP_UNIT ) );
+      PREFIXE		:constant STRING	:= FICHIER( FICHIER'FIRST .. FICHIER'LAST - 4 );
+      ITEM_SEQ		: SEQ_TYPE;
+      ITEM		: TREE;
+    begin
+      if  CORPS.TY /= DN_SUBPROGRAM_BODY  and then  CORPS.TY /= DN_PACKAGE_BODY  and then  CORPS.TY /= DN_TASK_BODY  then
+        return;
+      elsif  D( AS_BODY, CORPS ).TY /= DN_BLOCK_BODY  then
+        return;
+      end if;
+      ITEM_SEQ := LIST( D( AS_ITEM_S, D( AS_BODY, CORPS ) ) );
+      while  not IS_EMPTY( ITEM_SEQ )  loop
+        POP( ITEM_SEQ, ITEM );
+        if  ( ITEM.TY = DN_SUBPROGRAM_BODY  or else  ITEM.TY = DN_PACKAGE_BODY  or else  ITEM.TY = DN_TASK_BODY )
+	  and then  D( AS_BODY, ITEM ).TY = DN_STUB
+        then
+	  CATALOGUE.NOTER_SOUCHE( FICHIER,
+				  NOM_DE_FICHIER( PREFIXE & '-' & PRINT_NAME( D( LX_SYMREP, D( AS_SOURCE_NAME, ITEM ) ) ) )
+				  & ".SUB" );
+        end if;
+      end loop;
+
+    end	NOTER_LES_SOUCHES;
+	-----------------
+
+  begin
+    case UNITE.TY is
+      when DN_PACKAGE_DECL		=> GENRE := 'S' & SORTE( UNITE, 'P' );
+      when DN_SUBPROG_ENTRY_DECL	=> GENRE := 'S' & SORTE( UNITE, 'R' );
+      when DN_GENERIC_DECL		=> GENRE := "SG";
+      when DN_PACKAGE_BODY		=> GENRE := "CP";
+      when DN_SUBPROGRAM_BODY		=> GENRE := "CR";
+      when DN_SUBUNIT		=>
+        case D( AS_SUBUNIT_BODY, UNITE ).TY is
+	  when DN_PACKAGE_BODY	=> GENRE := "UP";
+	  when DN_SUBPROGRAM_BODY	=> GENRE := "UR";
+	  when DN_TASK_BODY		=> GENRE := "UT";
+	  when others		=> null;
+        end case;
+      when others			=> null;
+    end case;
+
+    if  UNITE.TY = DN_SUBUNIT  then
+      CATALOGUE.NOTER_UNITE( FICHIER   => PRINT_NAME( D( XD_LIB_NAME, COMP_UNIT ) ),
+			 NOM       => NOM_COMPLET( D( AS_NAME, UNITE ) ) & '.'
+					& NOM_COMPLET( D( AS_SOURCE_NAME, D( AS_SUBUNIT_BODY, UNITE ) ) ),
+			 GENRE     => GENRE );
+      NOTER_LES_SOUCHES( D( AS_SUBUNIT_BODY, UNITE ) );
+    else
+      CATALOGUE.NOTER_UNITE( FICHIER   => PRINT_NAME( D( XD_LIB_NAME, COMP_UNIT ) ),
+			 NOM       => NOM_COMPLET( D( AS_SOURCE_NAME, UNITE ) ),
+			 GENRE     => GENRE );
+      NOTER_LES_SOUCHES( UNITE );
+    end if;
+
+  end	NOTER_AU_CATALOGUE;
+	------------------
 
 begin
   OPEN_IDL_TREE_FILE( IDL.LIB_PATH( 1.. LIB_PATH_LENGTH ) & "$$$.TMP" );
@@ -270,6 +377,20 @@ begin
     COMP_UNIT_SEQ		: SEQ_TYPE	:= LIST( D( AS_COMPLTN_UNIT_S, COMPILATION ) );			--| PUIS LA LISTE D UNITES DE COMPILATION
     COMP_UNIT		: TREE;
   begin
+				---------------------------
+				NOTE_LES_UNITES_AU_CATALOGUE:								--| LOT 109 : AVANT TOUTE RECOPIE, QUI MARQUE LES NOEUDS D'ORIGINE
+    declare													--| (SYMBOLES PARTAGES ENTRE LES UNITES D'UNE COMPILATION COMPRIS)
+      A_NOTER		: SEQ_TYPE	:= COMP_UNIT_SEQ;
+    begin
+      while  not IS_EMPTY( A_NOTER )  loop
+        POP( A_NOTER, COMP_UNIT );
+        if  D( AS_ALL_DECL, COMP_UNIT ).TY /= DN_VOID  then
+	  NOTER_AU_CATALOGUE( COMP_UNIT );
+        end if;
+      end loop;
+    end	NOTE_LES_UNITES_AU_CATALOGUE;
+	---------------------------
+
 				--------------------------------
 				TRAITE_LES_UNITES_DE_COMPILATION:
 
@@ -289,6 +410,7 @@ begin
     LIST( D( AS_COMPLTN_UNIT_S, COMPILATION ), NEW_UNIT_SEQ );						--| REMPLACER LA LISTE DES UNITES PAR CELLE DES COMPACTEES, SERA ECRIT A LA FERMETURE DU FICHIER ARBRE
   end;
 
+  CATALOGUE.ECRIRE;												--| LOT 109 : LES UNITES ECRITES SONT AU CATALOGUE
   DELETE_IDL_TREE_FILE;										--| LE FICHIER $$$.TMP EST ABIME PAR LE PROCESSUS DE MARQUAGE
 
 end	WRITE_LIB;

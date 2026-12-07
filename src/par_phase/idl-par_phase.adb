@@ -94,6 +94,7 @@ is
     begin
       LINE_COUNT := LINE_COUNT + 1;									--| ON VA PRENDRE UNE LIGNE DE PLUS
       GET_LINE( IFILE, SLINE.BDY, SLINE.LEN );
+      CATALOGUE.HACHER_LIGNE( SLINE.BDY( 1 .. SLINE.LEN ) );					--| LOT 109 : EMPREINTE DU TEXTE SOURCE
       if  LEX.LEX_DEBUG  then PUT( "Source Line={" ); PUT( SLINE.BDY( 1 .. SLINE.LEN ) ); PUT( '}' ); NEW_LINE; end if;
       LAST := SLINE.LEN;
       LEX.COL := 0;											--| POUR LE LEXEUR RETOUR COLONNE 0

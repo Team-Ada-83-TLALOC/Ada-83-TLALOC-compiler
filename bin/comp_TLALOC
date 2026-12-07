@@ -16,6 +16,11 @@ fi
 
 ./comp_PREDEFS $1
 #--------------------------------------------------
+#	CATALOGUE
+#--------------------------------------------------
+./$AdaC ../src/ada_comp/catalogue.ads
+./$AdaC ../src/ada_comp/catalogue.adb
+#--------------------------------------------------
 #	IDL
 #--------------------------------------------------
 ./$AdaC ../src/ada_comp/diana_node_attr_class_names.ads

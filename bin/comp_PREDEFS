@@ -23,6 +23,7 @@ rm -f ./ADA__LIB/*.DCL
 rm -f ./ADA__LIB/*.BDY
 rm -f ./ADA__LIB/*.SUB
 rm -f ./ADA__LIB/*.FINC
+rm -f ./ADA__LIB/ADA__LIB.CAT
 
 ./$AdaC _standrd.ads
 ./$AdaC system.ads

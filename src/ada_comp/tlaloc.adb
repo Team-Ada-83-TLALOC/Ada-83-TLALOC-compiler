@@ -23,6 +23,8 @@
 		-- TLALOC BIND    [/PROJECT=dir] unit			-- writes the fasmg main .fas
 		-- TLALOC DUMP    [/PROJECT=dir] [/FORMAT[=U|P|A]]	-- DIANA tree of $$$.TMP
 		-- TLALOC CODE    [/PROJECT=dir] [/TARGET_CPU=X86_64|ARM64|RISCV64] [/MAP] unit
+		-- TLALOC LIST    [/PROJECT=dir] [/DEPEND] [unit]	-- library catalogue ADA__LIB.CAT
+		-- TLALOC REMOVE  [/PROJECT=dir] unit			-- removes a unit, its body and subunits
 		--
 		-- /PROJECT : directory holding ADA__LIB, relative to the executable or
 		-- absolute, default "./". SOURCE is relative to the project or absolute.
@@ -31,7 +33,7 @@
 
 with TEXT_IO, CALENDAR;
 use  TEXT_IO, CALENDAR;
-with IDL, EXPANDER, TARGET_CODE, CLI;
+with IDL, EXPANDER, TARGET_CODE, CLI, CATALOGUE;
 
 					--==--
 		procedure			TLALOC
@@ -77,6 +79,13 @@ is
     ADD_QUALIFIER( "TARGET_CPU", "X86_64,ARM64,RISCV64", DEFAULT=> "X86_64" );
     ADD_QUALIFIER( "TARGET_OS", "LINUX,WINDOWS", DEFAULT=> "LINUX" );
     ADD_QUALIFIER( "MAP" );
+    ADD_PARAMETER( "UNIT" );
+
+    ADD_VERB( "LIST" );											--| lot 109 : library catalogue
+    ADD_QUALIFIER( "DEPEND" );
+    ADD_PARAMETER( "UNIT", REQUIRED=> FALSE );
+
+    ADD_VERB( "REMOVE" );											--| lot 110
     ADD_PARAMETER( "UNIT" );
 
     COMMAND_DEFINE.STOP;
@@ -166,6 +175,9 @@ is
     begin
       START_TIME := CLOCK;
 
+      CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );					--| lot 109 : the catalogue is read before, written by WRITE_LIB
+      CATALOGUE.NOTER_SOURCE( SOURCE );								--| source name as given, relative to the project
+
       IDL.PAR_PHASE( CHEMIN_TEXTE, NOM_TEXTE, IDL.LIB_PATH );
       if  PHASE /= SYNTAX  then
 	IDL.LIB_PHASE;
@@ -201,10 +213,43 @@ is
   procedure		DO_BIND
   is			-------
   begin
+    CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );						--| lot 110 : every unit the program needs must be in the
+    if  not CATALOGUE.FERMETURE_A_JOUR( IDL.NOM_DE_FICHIER( GET_VALUE( "UNIT" ) ) & ".DCL" )  then			--| library and up to date, otherwise nothing is written
+      PUT_LINE( "BIND : " & GET_VALUE( "UNIT" ) & " NOT BOUND" );
+      return;
+    end if;
     EXPANDER( GET_VALUE( "UNIT" ), GET_VALUE( "TARGET_CPU" ), GET_VALUE( "TARGET_OS" ) );				--| writes the fasmg main .fas
 
   end	DO_BIND;
 	-------
+
+
+			-------
+  procedure		DO_LIST
+  is			-------
+    -- Units of the library, from its catalogue ; /DEPEND adds their direct dependences.
+  begin
+    CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
+    if  STATUS_OF( "UNIT" ) = PRESENT  then
+      CATALOGUE.LISTER( MOTIF=> GET_VALUE( "UNIT" ), DEPENDANCES=> IS_PRESENT( "DEPEND" ) );
+    else
+      CATALOGUE.LISTER( DEPENDANCES=> IS_PRESENT( "DEPEND" ) );
+    end if;
+
+  end	DO_LIST;
+	-------
+
+
+			---------
+  procedure		DO_REMOVE
+  is			---------
+    -- Removes a unit from the library : declaration, body, subunits, and their files.
+  begin
+    CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
+    CATALOGUE.RETIRER( GET_VALUE( "UNIT" ) );
+
+  end	DO_REMOVE;
+	---------
 
 
 			-------
@@ -264,6 +309,8 @@ begin
     elsif VERB = "BIND"    then DO_BIND;
     elsif VERB = "DUMP"    then DO_DUMP;
     elsif VERB = "CODE"    then DO_CODE;
+    elsif VERB = "LIST"    then DO_LIST;
+    elsif VERB = "REMOVE"  then DO_REMOVE;
     end if;
   end;
 
@@ -271,6 +318,8 @@ exception
   when CLI.COMMAND_ERROR =>
     PUT_LINE( "TLALOC: " & CLI.ERROR_MESSAGE );
     CLI.COMMAND_DEFINE.SHOW_SYNTAX;
+  when CATALOGUE.FORMAT_INCONNU =>										--| lot 109 : message already printed by CATALOGUE.OUVRIR
+    null;
   when CLI.COMMAND_DEFINE.DEFINITION_ERROR =>
     PUT_LINE( "TLALOC: internal error in command definition : " & CLI.ERROR_MESSAGE );
 

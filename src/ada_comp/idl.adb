@@ -7,6 +7,7 @@
 with SYSTEM, UNCHECKED_CONVERSION;
 with TEXT_IO;
 use  TEXT_IO;
+with CATALOGUE;										--| LOT 109 : CATALOGUE DE BIBLIOTHEQUE, VU DES SOUS-UNITES
 					---
 	package body			IDL
 is					---
