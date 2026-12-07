@@ -1,0 +1,173 @@
+CAMPAGNE ACVC 1.11 -- TESTS C -- TLALOC
+=======================================
+
+Tests inventories : 2521    non lances : TASKING 284  NON_SUBSTITUE 0  RETIRE 74
+Tests lances      : 2163
+PASSED + N/A      : 2125  (98.2 % des lances)
+
+  PASSED            1879
+  NON_APPLICABLE      30
+  NA_REJET           216
+  FAILED              13
+  EXEC_EXCEPTION       2
+  EXEC_PLANTE          6
+  CODE_KO              6
+  COMPIL_ERREUR        3
+  TROU                 7
+  COMPIL_PLANTE        1
+
+PAR CHAPITRE
+------------
+          lanc   PASS   N/A N/A-R  FAIL X-EXC X-SIG  CODE C-ERR  TROU C-PLT   %ok
+c2          72     58     .    14     .     .     .     .     .     .     .   100
+c3         456    378     .    74     1     .     1     .     .     2     .    99
+c4         581    453     2   118     4     1     .     .     .     3     .    99
+c5         124    122     .     .     2     .     .     .     .     .     .    98
+c6          86     84     .     .     .     .     2     .     .     .     .    98
+c7          25     25     .     .     .     .     .     .     .     .     .   100
+c8         139    132     .     2     1     1     .     3     .     .     .    96
+c9          12      6     1     .     3     .     .     .     .     2     .    58
+ca          48     38     2     2     1     .     .     2     3     .     .    88
+cb          25     22     .     .     .     .     3     .     .     .     .    88
+cc          98     97     .     .     .     .     .     1     .     .     .    99
+cd         198    190     .     6     1     .     .     .     .     .     1    99
+ce         299    274    25     .     .     .     .     .     .     .     .   100
+
+PAR SECTION DU LRM (nom du test : c34xxxx -> 3.4)
+-------------------------------------------------
+          lanc   PASS   N/A N/A-R  FAIL X-EXC X-SIG  CODE C-ERR  TROU C-PLT   %ok
+2.3         15     15     .     .     .     .     .     .     .     .     .   100
+2.4         40     26     .    14     .     .     .     .     .     .     .   100
+2.5          4      4     .     .     .     .     .     .     .     .     .   100
+2.6          3      3     .     .     .     .     .     .     .     .     .   100
+2.7          2      2     .     .     .     .     .     .     .     .     .   100
+3.2         18     17     .     .     .     .     .     .     .     1     .    94
+3.4         61     61     .     .     .     .     .     .     .     .     .   100
+3.5        250    176     .    74     .     .     .     .     .     .     .   100
+3.6         33     31     .     .     1     .     .     .     .     1     .    94
+3.7         65     64     .     .     .     .     1     .     .     .     .    98
+3.8         20     20     .     .     .     .     .     .     .     .     .   100
+3.9          9      9     .     .     .     .     .     .     .     .     .   100
+4.1         53     52     .     .     .     1     .     .     .     .     .    98
+4.2         12     12     .     .     .     .     .     .     .     .     .   100
+4.3         51     50     .     .     1     .     .     .     .     .     .    98
+4.4          5      5     .     .     .     .     .     .     .     .     .   100
+4.5        344    237     2   103     2     .     .     .     .     .     .    99
+4.6         51     34     .    15     .     .     .     .     .     2     .    96
+4.7         12     12     .     .     .     .     .     .     .     .     .   100
+4.8         31     31     .     .     .     .     .     .     .     .     .   100
+4.9          9      9     .     .     .     .     .     .     .     .     .   100
+5.1          1      1     .     .     .     .     .     .     .     .     .   100
+5.2         53     51     .     .     2     .     .     .     .     .     .    96
+5.3          7      7     .     .     .     .     .     .     .     .     .   100
+5.4         23     23     .     .     .     .     .     .     .     .     .   100
+5.5         19     19     .     .     .     .     .     .     .     .     .   100
+5.6          1      1     .     .     .     .     .     .     .     .     .   100
+5.7          6      6     .     .     .     .     .     .     .     .     .   100
+5.8         11     11     .     .     .     .     .     .     .     .     .   100
+5.9          3      3     .     .     .     .     .     .     .     .     .   100
+6.1          4      4     .     .     .     .     .     .     .     .     .   100
+6.2          6      6     .     .     .     .     .     .     .     .     .   100
+6.3          1      1     .     .     .     .     .     .     .     .     .   100
+6.4         52     50     .     .     .     .     2     .     .     .     .    96
+6.5          3      3     .     .     .     .     .     .     .     .     .   100
+6.6          6      6     .     .     .     .     .     .     .     .     .   100
+6.7         14     14     .     .     .     .     .     .     .     .     .   100
+7.2          2      2     .     .     .     .     .     .     .     .     .   100
+7.3          1      1     .     .     .     .     .     .     .     .     .   100
+7.4         22     22     .     .     .     .     .     .     .     .     .   100
+8.3         35     34     .     .     .     .     .     1     .     .     .    97
+8.4          4      4     .     .     .     .     .     .     .     .     .   100
+8.5         12     12     .     .     .     .     .     .     .     .     .   100
+8.6         18     14     .     2     .     .     .     2     .     .     .    89
+8.7         70     68     .     .     1     1     .     .     .     .     .    97
+9.6         12      6     1     .     3     .     .     .     .     2     .    58
+10.1        23     21     .     .     .     .     .     1     1     .     .    91
+10.2        11      9     .     2     .     .     .     .     .     .     .   100
+10.3         7      2     2     .     1     .     .     .     2     .     .    57
+10.5         7      6     .     .     .     .     .     1     .     .     .    86
+11.1         8      5     .     .     .     .     3     .     .     .     .    62
+11.2         4      4     .     .     .     .     .     .     .     .     .   100
+11.3         3      3     .     .     .     .     .     .     .     .     .   100
+11.4         9      9     .     .     .     .     .     .     .     .     .   100
+11.7         1      1     .     .     .     .     .     .     .     .     .   100
+12.1        27     26     .     .     .     .     .     1     .     .     .    96
+12.2         1      1     .     .     .     .     .     .     .     .     .   100
+12.3        70     70     .     .     .     .     .     .     .     .     .   100
+13.1        39     38     .     .     .     .     .     .     .     .     1    97
+13.2        66     61     .     5     .     .     .     .     .     .     .   100
+13.3        20     20     .     .     .     .     .     .     .     .     .   100
+13.4         5      5     .     .     .     .     .     .     .     .     .   100
+13.5        44     44     .     .     .     .     .     .     .     .     .   100
+13.7        21     20     .     1     .     .     .     .     .     .     .   100
+14.2       120    103    17     .     .     .     .     .     .     .     .   100
+14.3       179    171     8     .     .     .     .     .     .     .     .   100
+13.a         3      2     .     .     1     .     .     .     .     .     .    67
+2.a          8      8     .     .     .     .     .     .     .     .     .   100
+4.a         13     11     .     .     1     .     .     .     .     1     .    85
+
+SITES TROU : 7 tests, 5 cles distinctes (Pareto)
+------------------------------------------------------------
+    2  TROU CODE_CONVERSION vers tableau : contrainte des composants non comparable
+       ex. c46043a c46044a
+    2  TROU CODE_DELAY
+       ex. c96001a c96008a
+    1  TROU CODE_INDEXED composant de sous-type anonyme a bornes non re-emissibles
+       ex. c32001b
+    1  TROU CODE_RANGE_ATTRIBUTE_BOUND prefixe non traite
+       ex. c36204a
+    1  TROU CODE_VALEUR_STATIQUE : valeur statique de plus de 160 chiffres
+       ex. c4a013b
+
+PLANTAGES DU COMPILATEUR (site T1) : 1 tests, 1 cles distinctes (Pareto)
+------------------------------------------------------------
+    1  PROGRAM_ERROR @ expander-represented_items.adb:465 «REPRESENTED_ITEMS.CODE_REPRESENTED_RECORD_DECL : representation trop generale _DERIVED_TYPE»
+       ex. cd1c04e
+
+REJETS A LA COMPILATION : 3 tests, 3 cles distinctes (Pareto)
+------------------------------------------------------------
+    1  ANOMALIE : CA1022A0.DCL (time stamp= 1031) PAS ANTERIEURE A CA1022A1.DCL (time stamp= 1029)
+       ex. ca1022a
+    1  ANOMALIE : CA3006C0.DCL (time stamp= 1030) PAS ANTERIEURE A CA3006C2.DCL (time stamp= 1029)
+       ex. ca3006c
+    1  NO DIRECTLY VISIBLE DECLARATION - <id>
+       ex. ca3009a
+
+EXCEPTIONS A L'EXECUTION : 2 tests, 1 cles distinctes (Pareto)
+------------------------------------------------------------
+    2  CONSTRAINT_ERROR
+       ex. c41106a c87b35b
+
+ECHECS SIGNALES PAR LES TESTS : 13 tests, 12 cles distinctes (Pareto)
+------------------------------------------------------------
+    2  UNABLE TO CAUSE UNDERFLOW, EVEN AFTER ALLOWING FOR MINIMUM
+       ex. c45524a c45524b
+    1  INCORRECT VALUE RETURNED BY 'LENGTH FOR ONE-DIM NULL ARRAY.
+       ex. c36202c
+    1  CASE A : EXCEPTION RAISED.
+       ex. c43215a
+    1  INCORRECT ACCURACY FOR A MAX_DIGITS VALUE OF 15.
+       ex. c4a011a
+    1  SLICE ASSIGNMENT NOT CORRECT (VALUES).
+       ex. c52103x
+    1  LHS ARRAY ALTERED  (12A).
+       ex. c52104x
+    1  CALLED F WRONG : DEFAULT #1.
+       ex. c87b37f
+    1  WRONG EXCEPTION RAISED - (D)1.
+       ex. c96005d
+    1  TIME_ERROR NOT RAISED - (E)1.
+       ex. c96005e
+    1  EXCEPTION NOT RAISED - 2/30 (A).
+       ex. c96007a
+    1  OLD OPTIONAL BODY USED.
+       ex. ca3006d
+    1  INCORRECT RESULT FROM ARRAY-INTEGER-ARRAY.
+       ex. cda201a
+
+ECHECS CODE : 6 tests, 2 cles distinctes (Pareto)
+------------------------------------------------------------
+    4  SYMBOL_FAULT
+       ex. c83027c c86002a c86002b cc1224a
+    2  USE_ERROR
+       ex. ca1105b ca5006a

@@ -44,5 +44,7 @@ listing_depot.txt
 # -----------------------------------------------------------
 # Repertoires tests acvc
 # -----------------------------------------------------------
-acvc_campagne/
+acvc_campagne/T1g.exe
+acvc_campagne/__pycache__
 acvc_campagne/run/
+acvc_campagne/camp*/
