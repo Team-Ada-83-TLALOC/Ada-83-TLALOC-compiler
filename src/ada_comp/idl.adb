@@ -812,6 +812,9 @@ is					---
   procedure	PAR_PHASE		( PATH_TEXTE, NOM_TEXTE, LIB_PATH :STRING ) is separate;
 
 		---------
+  procedure	SRC_PHASE		is separate;
+
+		---------
   procedure	LIB_PHASE		is separate;
 
 		---------

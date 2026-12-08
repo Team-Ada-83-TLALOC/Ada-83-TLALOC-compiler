@@ -24,6 +24,11 @@
 		-- TLALOC DUMP    [/PROJECT=dir] [/FORMAT[=U|P|A]]	-- DIANA tree of $$$.TMP
 		-- TLALOC CODE    [/PROJECT=dir] [/TARGET_CPU=X86_64|ARM64|RISCV64] [/MAP] unit
 		-- TLALOC LIST    [/PROJECT=dir] [/DEPEND] [unit]	-- library catalogue ADA__LIB.CAT
+		-- TLALOC LIST    [/PROJECT=dir] /SOURCE		-- the known sources and what is to compile
+		-- TLALOC LOAD    [/PROJECT=dir] [/REMOVE] source	-- makes a source known without compiling it
+		-- TLALOC MAKE    [/PROJECT=dir] [/LIST] [/NOCODE] [/TARGET_CPU=...] [/MAP] [unit]
+		--							-- compiles what the program needs, in order, binds, codes ;
+		--							-- without unit : every known source, no bind
 		-- TLALOC REMOVE  [/PROJECT=dir] unit			-- removes a unit, its body and subunits
 		-- TLALOC PARENT  [/PROJECT=dir] [/REMOVE] dir		-- declares the project dir as a parent library (read only)
 		-- TLALOC PROJECT dir					-- the project of the following orders
@@ -97,6 +102,7 @@ is
     ADD_VERB( "LIST" );											--| lot 109 : library catalogue
     ADD_QUALIFIER( "DEPEND" );
     ADD_QUALIFIER( "ALL" );											--| lot 112 : the units of the parent libraries too
+    ADD_QUALIFIER( "SOURCE" );										--| lot 114 : the known sources
     ADD_PARAMETER( "UNIT", REQUIRED=> FALSE );
 
     ADD_VERB( "REMOVE" );											--| lot 110
@@ -113,6 +119,18 @@ is
     ADD_QUALIFIER( "OFF" );
 
     ADD_VERB( "EXIT" );
+
+    ADD_VERB( "LOAD" );											--| lot 114 : the builder
+    ADD_QUALIFIER( "REMOVE" );
+    ADD_PARAMETER( "SOURCE" );
+
+    ADD_VERB( "MAKE" );
+    ADD_QUALIFIER( "LIST" );
+    ADD_QUALIFIER( "CODE", NEGATABLE=> TRUE );
+    ADD_QUALIFIER( "TARGET_CPU", "X86_64,ARM64,RISCV64", DEFAULT=> "X86_64" );
+    ADD_QUALIFIER( "TARGET_OS", "LINUX,WINDOWS", DEFAULT=> "LINUX" );
+    ADD_QUALIFIER( "MAP" );
+    ADD_PARAMETER( "UNIT", REQUIRED=> FALSE );
 
     COMMAND_DEFINE.STOP;
 
@@ -168,29 +186,18 @@ is
 	-------
 
 
-			----------
-  procedure		DO_COMPILE
-  is			----------
+			--------------
+  procedure		PROCESS_SOURCE	( SOURCE :STRING; PHASE :STOP_PHASE_KIND; LOAD_ONLY :BOOLEAN := FALSE )
+  is			--------------
+    -- One source through the phases, up to PHASE. LOAD_ONLY : the syntax analysis and the
+    -- survey of its units, written to the catalogue ; nothing is compiled.
 
-    SOURCE	:constant STRING := GET_VALUE( "SOURCE" );
-    PHASE		: STOP_PHASE_KIND := WRITELIB;
     SEPARATOR	: NATURAL := SOURCE'FIRST - 1;		-- last '/' of SOURCE, or before it
 
     START_TIME, END_TIME	: CALENDAR.TIME;
 
   begin
-    if  STATUS_OF( "STOP_PHASE" ) = PRESENT  then
-
---      PHASE := STOP_PHASE_KIND'VALUE( GET_VALUE( "STOP_PHASE" ) );		-- A VOIR EXPANDER NE PREND PAS CECI
-  if  GET_VALUE( "STOP_PHASE" ) = "SYNTAX"  then PHASE := SYNTAX;
-  elsif GET_VALUE( "STOP_PHASE" ) = "LIB"  then PHASE := LIB;
-  elsif GET_VALUE( "STOP_PHASE" ) = "SEMANTICS"  then PHASE := SEMANTICS;
-  elsif GET_VALUE( "STOP_PHASE" ) = "EXPAND"  then PHASE := EXPAND;
-  elsif GET_VALUE( "STOP_PHASE" ) = "WRITELIB"  then PHASE := WRITELIB;
-  end if;
-
-
-    end if;
+    IDL.NB_ERREURS := 0;
 
     for  I in SOURCE'RANGE  loop
       if  SOURCE( I ) = '/'  then
@@ -220,7 +227,8 @@ is
       CATALOGUE.NOTER_SOURCE( SOURCE );								--| source name as given, relative to the project
 
       IDL.PAR_PHASE( CHEMIN_TEXTE, NOM_TEXTE, IDL.LIB_PATH );
-      if  PHASE /= SYNTAX  then
+      IDL.SRC_PHASE;											--| lot 114 : what the source provides and names, for MAKE
+      if  PHASE /= SYNTAX  and then  not LOAD_ONLY  then
 	IDL.LIB_PHASE;
 	if  PHASE /= LIB  then
 	  IDL.SEM_PHASE;
@@ -232,12 +240,22 @@ is
 
       IDL.ERR_PHASE( CHEMIN_TEXTE & NOM_TEXTE );
 
-      if  PHASE = WRITELIB  then									--| kills $$$.TMP
+      if  LOAD_ONLY  then										--| lot 114 : the catalogue keeps what the source says
+	if  IDL.NB_ERREURS = 0  then
+	  CATALOGUE.ECRIRE;
+	end if;
+      elsif  PHASE = WRITELIB  then									--| kills $$$.TMP
 	IDL.WRITE_LIB;
       end if;
 
       END_TIME := CLOCK;
-      PUT_LINE( " ..... Ok" & INTEGER'IMAGE( INTEGER( 1000 * (END_TIME - START_TIME) ) ) & " msec" );
+      if  IDL.NB_ERREURS /= 0  then									--| lot 114 : no more Ok after errors
+	PUT_LINE( " ....." & INTEGER'IMAGE( IDL.NB_ERREURS ) & " error(s)" );
+      elsif  LOAD_ONLY  then
+	PUT_LINE( " ..... loaded" );
+      else
+	PUT_LINE( " ..... Ok" & INTEGER'IMAGE( INTEGER( 1000 * (END_TIME - START_TIME) ) ) & " msec" );
+      end if;
 
     exception
       when NAME_ERROR =>
@@ -246,8 +264,49 @@ is
     end	SEPARE_PATH_NOM_EXECUTE;
 	-----------------------
 
+  end	PROCESS_SOURCE;
+	--------------
+
+
+			----------
+  procedure		DO_COMPILE
+  is			----------
+    PHASE		: STOP_PHASE_KIND := WRITELIB;
+  begin
+    if  STATUS_OF( "STOP_PHASE" ) = PRESENT  then
+
+--      PHASE := STOP_PHASE_KIND'VALUE( GET_VALUE( "STOP_PHASE" ) );		-- A VOIR EXPANDER NE PREND PAS CECI
+  if  GET_VALUE( "STOP_PHASE" ) = "SYNTAX"  then PHASE := SYNTAX;
+  elsif GET_VALUE( "STOP_PHASE" ) = "LIB"  then PHASE := LIB;
+  elsif GET_VALUE( "STOP_PHASE" ) = "SEMANTICS"  then PHASE := SEMANTICS;
+  elsif GET_VALUE( "STOP_PHASE" ) = "EXPAND"  then PHASE := EXPAND;
+  elsif GET_VALUE( "STOP_PHASE" ) = "WRITELIB"  then PHASE := WRITELIB;
+  end if;
+
+
+    end if;
+
+    PROCESS_SOURCE( GET_VALUE( "SOURCE" ), PHASE );
+
   end	DO_COMPILE;
 	----------
+
+
+			-------
+  procedure		DO_LOAD
+  is			-------
+    -- Makes a source known to the library : its units, the units its WITH clauses name, its
+    -- stubs. /REMOVE forgets it. MAKE then finds the order of the compilations.
+  begin
+    if  IS_PRESENT( "REMOVE" )  then
+      CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
+      CATALOGUE.SOURCES.OUBLIER( GET_VALUE( "SOURCE" ) );
+    else
+      PROCESS_SOURCE( GET_VALUE( "SOURCE" ), SYNTAX, LOAD_ONLY=> TRUE );
+    end if;
+
+  end	DO_LOAD;
+	-------
 
 
 			-------
@@ -271,7 +330,9 @@ is
     -- Units of the library, from its catalogue ; /DEPEND adds their direct dependences.
   begin
     CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
-    if  STATUS_OF( "UNIT" ) = PRESENT  then
+    if  IS_PRESENT( "SOURCE" )  then										--| lot 114
+      CATALOGUE.SOURCES.LISTER;
+    elsif  STATUS_OF( "UNIT" ) = PRESENT  then
       CATALOGUE.LISTER( MOTIF=> GET_VALUE( "UNIT" ), DEPENDANCES=> IS_PRESENT( "DEPEND" ), TOUTES=> IS_PRESENT( "ALL" ) );
     else
       CATALOGUE.LISTER( DEPENDANCES=> IS_PRESENT( "DEPEND" ), TOUTES=> IS_PRESENT( "ALL" ) );
@@ -351,6 +412,128 @@ is
 	-------
 
 
+			---------
+  function		MAIN_NAME					return STRING
+  is			---------
+    -- The unit given to MAKE, in upper case as the library names it ; "" if none.
+  begin
+    if  STATUS_OF( "UNIT" ) /= PRESENT  then
+      return "";
+    end if;
+    declare
+      NAME	: STRING( 1 .. GET_VALUE( "UNIT" )'LENGTH )	:= GET_VALUE( "UNIT" );
+    begin
+      for  I in NAME'RANGE  loop
+	if  NAME( I ) in 'a' .. 'z'  then
+	  NAME( I ) := CHARACTER'VAL( CHARACTER'POS( NAME( I ) ) - 32 );
+	end if;
+      end loop;
+      return NAME;
+    end;
+
+  end	MAIN_NAME;
+	---------
+
+
+			-------
+  procedure		DO_MAKE
+  is			-------
+    -- Lot 114. Brings the program MAIN up to date : the sources it needs, from the surveys of
+    -- the catalogue, in an order which respects their dependences ; each one is compiled if
+    -- one of its units is missing, comes from another text, or is obsolete. Then BIND and CODE.
+    -- The need is judged just before each compilation : a specification recompiled to the
+    -- same unit leaves its dependents alone. Without MAIN : every known source, no BIND.
+
+    MAIN		: constant STRING	:= MAIN_NAME;
+    CPU		: constant STRING	:= GET_VALUE( "TARGET_CPU" );
+    OS		: constant STRING	:= GET_VALUE( "TARGET_OS" );
+    LIST_ONLY	: constant BOOLEAN	:= IS_PRESENT( "LIST" );
+    WITH_CODE	: constant BOOLEAN	:= STATUS_OF( "CODE" ) /= NEGATED;
+    WITH_MAP	: constant BOOLEAN	:= IS_PRESENT( "MAP" );
+    CHANGED	: BOOLEAN;
+    COUNT		: NATURAL		:= 0;
+
+    procedure OPEN_CATALOGUE is
+    begin
+      CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
+    end OPEN_CATALOGUE;
+
+  begin
+    CATALOGUE.SOURCES.COMMENCER_CONSTRUCTION;
+
+    loop												--| 1. the needed sources ; a text which has changed is
+      OPEN_CATALOGUE;										--| surveyed again, and that may change what is needed
+      if  not CATALOGUE.SOURCES.PREPARER( MAIN )  then
+	PUT_LINE( "MAKE : " & MAIN & " NOT MADE" );
+	return;
+      end if;
+      CHANGED := FALSE;
+      for  I in 1 .. CATALOGUE.SOURCES.NOMBRE_A_CONSTRUIRE  loop
+	declare
+	  SOURCE	: constant STRING	:= CATALOGUE.SOURCES.A_CONSTRUIRE( I );
+	begin
+	  if  CATALOGUE.SOURCES.EST_MODIFIE( SOURCE )  then
+	    PROCESS_SOURCE( SOURCE, SYNTAX, LOAD_ONLY=> TRUE );
+	    OPEN_CATALOGUE;
+	    if  CATALOGUE.SOURCES.EST_MODIFIE( SOURCE )  then						--| syntax errors, or no such file
+	      PUT_LINE( "MAKE : " & SOURCE & " NOT LOADED - " & MAIN & " NOT MADE" );
+	      return;
+	    end if;
+	    CHANGED := TRUE;
+	  end if;
+	end;
+      end loop;
+      exit when  not CHANGED;
+    end loop;
+
+    if  LIST_ONLY  then										--| what MAKE would compile, as far as one can tell
+      for  I in 1 .. CATALOGUE.SOURCES.NOMBRE_A_CONSTRUIRE  loop						--| before compiling
+	if  CATALOGUE.SOURCES.EST_A_COMPILER( CATALOGUE.SOURCES.A_CONSTRUIRE( I ) )  then
+	  PUT_LINE( CATALOGUE.SOURCES.A_CONSTRUIRE( I ) & "  " & CATALOGUE.SOURCES.MOTIF );
+	  COUNT := COUNT + 1;
+	end if;
+      end loop;
+      PUT_LINE( "MAKE :" & INTEGER'IMAGE( COUNT ) & " SOURCE(S) TO COMPILE OUT OF"
+		& INTEGER'IMAGE( CATALOGUE.SOURCES.NOMBRE_A_CONSTRUIRE ) & " ; THEIR DEPENDENTS MAY FOLLOW" );
+      return;
+    end if;
+
+    for  I in 1 .. CATALOGUE.SOURCES.NOMBRE_A_CONSTRUIRE  loop						--| 2. the compilations, in order
+      declare
+	SOURCE	: constant STRING	:= CATALOGUE.SOURCES.A_CONSTRUIRE( I );
+      begin
+	OPEN_CATALOGUE;
+	if  CATALOGUE.SOURCES.EST_A_COMPILER( SOURCE )  then
+	  PROCESS_SOURCE( SOURCE, WRITELIB );
+	  COUNT := COUNT + 1;
+	  OPEN_CATALOGUE;
+	  if  CATALOGUE.SOURCES.EST_A_COMPILER( SOURCE )  then						--| the catalogue is the witness
+	    PUT_LINE( "MAKE : " & SOURCE & " NOT COMPILED - " & MAIN & " NOT MADE" );
+	    return;
+	  end if;
+	end if;
+      end;
+    end loop;
+    PUT_LINE( "MAKE :" & INTEGER'IMAGE( COUNT ) & " SOURCE(S) COMPILED OUT OF"
+	      & INTEGER'IMAGE( CATALOGUE.SOURCES.NOMBRE_A_CONSTRUIRE ) );
+
+    if  MAIN = ""  then										--| a library, no program
+      return;
+    end if;
+    OPEN_CATALOGUE;											--| 3. BIND, then CODE
+    if  not CATALOGUE.FERMETURE_A_JOUR( IDL.NOM_DE_FICHIER( MAIN ) & ".DCL" )  then
+      PUT_LINE( "MAKE : " & MAIN & " NOT BOUND" );
+      return;
+    end if;
+    EXPANDER( MAIN, CPU, OS );
+    if  WITH_CODE  then
+      TARGET_CODE( CPU_NAME=> CPU, OS_NAME=> OS, UNIT_NAME=> MAIN, MAP=> WITH_MAP );
+    end if;
+
+  end	DO_MAKE;
+	-------
+
+
 			-------
   procedure		DO_HELP
   is			-------
@@ -423,6 +606,8 @@ begin
 	  elsif VERB = "PROJECT" then DO_PROJECT;
 	  elsif VERB = "PROMPT"  then WITH_PROMPT := not IS_PRESENT( "OFF" );
 	  elsif VERB = "EXIT"    then SESSION_ENDED := TRUE;
+	  elsif VERB = "LOAD"    then DO_LOAD;
+	  elsif VERB = "MAKE"    then DO_MAKE;
 	  end if;
 	end;
 

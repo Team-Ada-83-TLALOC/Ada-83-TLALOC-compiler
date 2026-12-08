@@ -18,6 +18,7 @@ is
 begin
   OPEN_IDL_TREE_FILE ( IDL.LIB_PATH( 1..LIB_PATH_LENGTH ) & "$$$.TMP" );
   ERR_COUNT := DI( XD_ERR_COUNT, TREE_ROOT );
+  NB_ERREURS := ERR_COUNT;										--| LOT 114 : LE PILOTE LE LIT
   if  ERR_COUNT = 0 then goto CLOSE_IDL_FILE;
   else NEW_LINE;
   end if;

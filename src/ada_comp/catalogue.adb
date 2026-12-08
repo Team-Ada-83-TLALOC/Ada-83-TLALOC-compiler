@@ -68,6 +68,7 @@ is					---------
   LIGNES_VIDES		: NATURAL		:= 0;							--| LIGNES VIDES LUES, PAS ENCORE HACHEES
   UNITE_1			: INTEGER		:= DEPART_1;						--| EMPREINTE D'UNE UNITE
   UNITE_2			: INTEGER		:= DEPART_2;
+  SORTIE			: FILE_TYPE;									--| LOT 114 : LE CATALOGUE EN COURS D'ECRITURE (ECRIRE, SOURCES)
 
 
 			-----
@@ -351,6 +352,11 @@ is					---------
 	-----------
 
 
+			-------
+  package body		SOURCES		is separate;						--| LOT 114 : CATALOGUE-SOURCES.ADB
+			-------
+
+
 			------
   procedure		OUVRIR		( CHEMIN_BIBLIO :STRING )
   is			------
@@ -364,6 +370,7 @@ is					---------
       LONG	: NATURAL;
       COURANTE	: ENTREE;
       VERSION_LUE	: BOOLEAN		:= FALSE;
+      DANS_UN_SOURCE	: BOOLEAN		:= FALSE;							--| LOT 114 : DANS UNE SECTION P
       LIENS	: LISTE;									--| LIGNES L DE CE CATALOGUE
       M		: LISTE;
 
@@ -419,7 +426,9 @@ is					---------
 	if  LONG >= 1  then
 
 	  if  not VERSION_LUE  then								--| LA PREMIERE LIGNE DIT LA VERSION
-	    if  LIGNE( 1 ) /= 'V'  or else  ARGUMENT /= VERSION_DU_FORMAT  then
+	    if  LIGNE( 1 ) /= 'V'
+	      or else  ( ARGUMENT /= VERSION_DU_FORMAT  and then  ARGUMENT /= VERSION_PRECEDENTE )
+	    then
 	      raise FORMAT_INCONNU;
 	    end if;
 	    VERSION_LUE := TRUE;
@@ -430,7 +439,14 @@ is					---------
 	      PARENTES := AVEC( PARENTES, AVEC_BARRE( ARGUMENT ), "" );
 	    end if;
 
+	  elsif  LIGNE( 1 ) = 'P'  or else  ( DANS_UN_SOURCE  and then  LIGNE( 1 ) /= 'U' )  then			--| LOT 114 : UN SOURCE CONNU ; CEUX
+	    DANS_UN_SOURCE := TRUE;									--| D'UNE PARENTE NE SERVENT PAS ICI
+	    if  LOCALE  then
+	      SOURCES.LIRE_LIGNE( LIGNE( 1 ), ARGUMENT );
+	    end if;
+
 	  elsif  LIGNE( 1 ) = 'U'  then
+	    DANS_UN_SOURCE   := FALSE;
 	    COURANTE         := ENTREE_NEUVE( ARGUMENT, LOCALE );
 	    COURANTE.BIBLIO  := COPIE( REPERTOIRE );
 	    COURANTE.PREFIXE := COPIE( PREFIXE );
@@ -496,6 +512,7 @@ is					---------
     EN_COURS        := null;
     INCLUSIONS      := null;
     DERNIER_ORDRE   := 0;
+    SOURCES.VIDER;
     LIRE( CHEMIN_BIBLIO, "", TRUE );
 
   end	OUVRIR;
@@ -505,44 +522,44 @@ is					---------
 			------
   procedure		ECRIRE
   is			------
-    F	: FILE_TYPE;
     E	: ENTREE		:= PREMIERE;
     M	: LISTE		:= PARENTES;
   begin
     if  CHEMIN = null  then										--| CATALOGUE JAMAIS OUVERT
       return;
     end if;
-    CREATE( F, OUT_FILE, CHEMIN.all & NOM_DU_FICHIER );
-    PUT_LINE( F, "V " & VERSION_DU_FORMAT );
+    CREATE( SORTIE, OUT_FILE, CHEMIN.all & NOM_DU_FICHIER );
+    PUT_LINE( SORTIE, "V " & VERSION_DU_FORMAT );
     while  M /= null  loop
-      PUT_LINE( F, "L " & M.FICHIER.all );
+      PUT_LINE( SORTIE, "L " & M.FICHIER.all );
       M := M.SUIVANT;
     end loop;
     while  E /= null  and then  E.LOCALE  loop							--| LOT 112 : LES UNITES DES PARENTES SONT DANS LEUR CATALOGUE
-      PUT_LINE( F, "U " & E.FICHIER.all );
-      PUT_LINE( F, "N " & E.NOM.all );
-      PUT_LINE( F, "G " & E.GENRE.all );
-      PUT_LINE( F, "F " & E.SOURCE.all );
-      PUT_LINE( F, "H " & E.EMP_SOURCE.all );
-      PUT_LINE( F, "E " & E.EMP_UNITE.all );
-      PUT_LINE( F, "T " & IMAGE( E.ORDRE ) );
-      PUT_LINE( F, "A " & E.ETAT.all );
+      PUT_LINE( SORTIE, "U " & E.FICHIER.all );
+      PUT_LINE( SORTIE, "N " & E.NOM.all );
+      PUT_LINE( SORTIE, "G " & E.GENRE.all );
+      PUT_LINE( SORTIE, "F " & E.SOURCE.all );
+      PUT_LINE( SORTIE, "H " & E.EMP_SOURCE.all );
+      PUT_LINE( SORTIE, "E " & E.EMP_UNITE.all );
+      PUT_LINE( SORTIE, "T " & IMAGE( E.ORDRE ) );
+      PUT_LINE( SORTIE, "A " & E.ETAT.all );
       M := E.DEPENDANCES;
       while  M /= null  loop
-        PUT_LINE( F, "D " & M.FICHIER.all & ' ' & M.EMPREINTE.all );
+        PUT_LINE( SORTIE, "D " & M.FICHIER.all & ' ' & M.EMPREINTE.all );
         M := M.SUIVANT;
       end loop;
       M := E.SOUCHES;
       while  M /= null  loop
-        PUT_LINE( F, "S " & M.FICHIER.all );
+        PUT_LINE( SORTIE, "S " & M.FICHIER.all );
         M := M.SUIVANT;
       end loop;
       if  E.EXIGE_UN_CORPS  then
-        PUT_LINE( F, "X C" );
+        PUT_LINE( SORTIE, "X C" );
       end if;
       E := E.SUIVANTE;
     end loop;
-    CLOSE( F );
+    SOURCES.ECRIRE_SECTION;										--| LOT 114 : LES SOURCES CONNUS
+    CLOSE( SORTIE );
 
   end	ECRIRE;
 	------

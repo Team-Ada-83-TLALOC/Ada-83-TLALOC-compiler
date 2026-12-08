@@ -380,25 +380,43 @@ VAR PAR_PHASE_L14__elab, D
 	LI	0
 	SD	0, PAR_PHASE_L14__elab
 
-VAR LIB_PHASE_L15__elab, D
+VAR SRC_PHASE_L15__elab, D
 	LI	0
-	SD	0, LIB_PHASE_L15__elab
+	SD	0, SRC_PHASE_L15__elab
 
-VAR SEM_PHASE_L16__elab, D
+VAR LIB_PHASE_L16__elab, D
 	LI	0
-	SD	0, SEM_PHASE_L16__elab
+	SD	0, LIB_PHASE_L16__elab
 
-VAR ERR_PHASE_L17__elab, D
+VAR SEM_PHASE_L17__elab, D
 	LI	0
-	SD	0, ERR_PHASE_L17__elab
+	SD	0, SEM_PHASE_L17__elab
 
-VAR WRITE_LIB_L18__elab, D
+VAR ERR_PHASE_L18__elab, D
 	LI	0
-	SD	0, WRITE_LIB_L18__elab
+	SD	0, ERR_PHASE_L18__elab
 
-VAR PRETTY_DIANA_L19__elab, D
+VAR WRITE_LIB_L19__elab, D
 	LI	0
-	SD	0, PRETTY_DIANA_L19__elab
+	SD	0, WRITE_LIB_L19__elab
+
+VAR PRETTY_DIANA_L20__elab, D
+	LI	0
+	SD	0, PRETTY_DIANA_L20__elab
+ hexa_show 'var elab NB_ERREURS ', $
+VAR NB_ERREURS_disp, D
+	LI	0
+	DUP
+	LD	0, STANDARD._NATURAL.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._NATURAL.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD  0,	STANDARD.IDL.NB_ERREURS_disp
+
+ hexa_show ' disp ', NB_ERREURS_disp
 _SHORT = '_SHORT'
 namespace _SHORT
 VAR use__info, Q
@@ -672,102 +690,102 @@ end virtual
 	SD	0, SIZ__
 end namespace
 
-VAR MAKE_L20__elab, D
+VAR MAKE_L21__elab, D
 	LI	0
-	SD	0, MAKE_L20__elab
-
-VAR D_L21__elab, D
-	LI	0
-	SD	0, D_L21__elab
+	SD	0, MAKE_L21__elab
 
 VAR D_L22__elab, D
 	LI	0
 	SD	0, D_L22__elab
 
-VAR A_ATTRIBUT_L23__elab, D
+VAR D_L23__elab, D
 	LI	0
-	SD	0, A_ATTRIBUT_L23__elab
+	SD	0, D_L23__elab
 
-VAR DB_L24__elab, D
+VAR A_ATTRIBUT_L24__elab, D
 	LI	0
-	SD	0, DB_L24__elab
+	SD	0, A_ATTRIBUT_L24__elab
 
 VAR DB_L25__elab, D
 	LI	0
 	SD	0, DB_L25__elab
 
-VAR DI_L26__elab, D
+VAR DB_L26__elab, D
 	LI	0
-	SD	0, DI_L26__elab
+	SD	0, DB_L26__elab
 
 VAR DI_L27__elab, D
 	LI	0
 	SD	0, DI_L27__elab
 
-VAR LIST_L28__elab, D
+VAR DI_L28__elab, D
 	LI	0
-	SD	0, LIST_L28__elab
+	SD	0, DI_L28__elab
 
-VAR IS_EMPTY_L29__elab, D
+VAR LIST_L29__elab, D
 	LI	0
-	SD	0, IS_EMPTY_L29__elab
+	SD	0, LIST_L29__elab
 
-VAR POP_L30__elab, D
+VAR IS_EMPTY_L30__elab, D
 	LI	0
-	SD	0, POP_L30__elab
+	SD	0, IS_EMPTY_L30__elab
 
-VAR PRINT_NAME_L31__elab, D
+VAR POP_L31__elab, D
 	LI	0
-	SD	0, PRINT_NAME_L31__elab
+	SD	0, POP_L31__elab
 
-VAR PRINT_NUM_L32__elab, D
+VAR PRINT_NAME_L32__elab, D
 	LI	0
-	SD	0, PRINT_NUM_L32__elab
+	SD	0, PRINT_NAME_L32__elab
 
-VAR NODE_IMAGE_L33__elab, D
+VAR PRINT_NUM_L33__elab, D
 	LI	0
-	SD	0, NODE_IMAGE_L33__elab
+	SD	0, PRINT_NUM_L33__elab
 
-VAR ATTR_IMAGE_L34__elab, D
+VAR NODE_IMAGE_L34__elab, D
 	LI	0
-	SD	0, ATTR_IMAGE_L34__elab
+	SD	0, NODE_IMAGE_L34__elab
 
-VAR GET_LIB_PREFIX_L35__elab, D
+VAR ATTR_IMAGE_L35__elab, D
 	LI	0
-	SD	0, GET_LIB_PREFIX_L35__elab
+	SD	0, ATTR_IMAGE_L35__elab
 
-VAR NOM_DE_FICHIER_L36__elab, D
+VAR GET_LIB_PREFIX_L36__elab, D
 	LI	0
-	SD	0, NOM_DE_FICHIER_L36__elab
+	SD	0, GET_LIB_PREFIX_L36__elab
 
-VAR DECLS_EXIGENT_UN_CORPS_L37__elab, D
+VAR NOM_DE_FICHIER_L37__elab, D
 	LI	0
-	SD	0, DECLS_EXIGENT_UN_CORPS_L37__elab
+	SD	0, NOM_DE_FICHIER_L37__elab
 
-VAR ANONYMOUS_NAME_AT_L38__elab, D
+VAR DECLS_EXIGENT_UN_CORPS_L38__elab, D
 	LI	0
-	SD	0, ANONYMOUS_NAME_AT_L38__elab
+	SD	0, DECLS_EXIGENT_UN_CORPS_L38__elab
 
-VAR DEBUG_STOP_L39__elab, D
+VAR ANONYMOUS_NAME_AT_L39__elab, D
 	LI	0
-	SD	0, DEBUG_STOP_L39__elab
+	SD	0, ANONYMOUS_NAME_AT_L39__elab
+
+VAR DEBUG_STOP_L40__elab, D
+	LI	0
+	SD	0, DEBUG_STOP_L40__elab
 PRINT_NOD = 'PRINT_NOD'
 namespace PRINT_NOD
 
  hexa_show ' spec ', $
 
-VAR PRINT_TREE_L40__elab, D
+VAR PRINT_TREE_L41__elab, D
 	LI	0
-	SD	0, PRINT_TREE_L40__elab
+	SD	0, PRINT_TREE_L41__elab
 
-VAR L_PRINT_TREE_L41__elab, D
+VAR L_PRINT_TREE_L42__elab, D
 	LI	0
-	SD	0, L_PRINT_TREE_L41__elab
+	SD	0, L_PRINT_TREE_L42__elab
 
-VAR PRINT_NODE_L42__elab, D
+VAR PRINT_NODE_L43__elab, D
 	LI	0
-	SD	0, PRINT_NODE_L42__elab
-; EXC_LBL	L43
-end namespace
+	SD	0, PRINT_NODE_L43__elab
 ; EXC_LBL	L44
+end namespace
+; EXC_LBL	L45
 end namespace

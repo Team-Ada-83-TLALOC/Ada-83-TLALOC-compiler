@@ -12,7 +12,7 @@
 		--	en premiere colonne. LE CATALOGUE FAIT FOI : un fichier DIANA sans entree
 		--	n'est pas dans la bibliotheque.
 		--
-		--	V 3			version du format (premiere ligne)
+		--	V 4			version du format (premiere ligne) ; V 3 se lit encore
 		--	L chemin		bibliotheque parente, en lecture seule (0 a n lignes) :
 		--				repertoire de son projet, absolu ou relatif au projet courant
 		--	U fichier		ouvre une entree ; cle : nom du fichier DIANA
@@ -28,6 +28,13 @@
 		--	D fichier empreinte	dependance directe et l'empreinte qu'elle avait
 		--	S fichier		souche : sous-unite attendue par ce corps
 		--	X C			la specification exige un corps
+		--
+		--	Lot 114, apres les unites, une section par source connu (releve) :
+		--	P source		ouvre la section ; le fichier source, relatif au projet
+		--	H empreinte	empreinte de son texte au moment du releve
+		--	O nature nom	unite qu'il fournit : S specification, C corps, U sous-unite
+		--	W nom		unite nommee par une clause WITH
+		--	B nom		sous-unite annoncee par une souche
 		--
 		--	Une lettre inconnue est ignoree a la lecture. Le paquetage ne depend
 		--	que de TEXT_IO : il s'emploie sans fichier d'arbre DIANA.
@@ -56,7 +63,8 @@ package					CATALOGUE
 is					---------
 
   NOM_DU_FICHIER		: constant STRING	:= "ADA__LIB.CAT";
-  VERSION_DU_FORMAT		: constant STRING	:= "3";
+  VERSION_DU_FORMAT		: constant STRING	:= "4";					--| LOT 114 : SECTIONS P
+  VERSION_PRECEDENTE	: constant STRING	:= "3";					--| LUE AUSSI : LE MEME FORMAT SANS SECTION P
 
   FORMAT_INCONNU		: exception;								--| VERSION OU LIGNE ILLISIBLE : BIBLIOTHEQUE A RECONSTRUIRE
 
@@ -113,6 +121,50 @@ is					---------
   procedure RETIRER			( NOM :STRING );							--| L'UNITE NOM : SPEC, CORPS, SOUS-UNITES, ET LEURS FICHIERS
 
   function  IMAGE			( N :INTEGER )			return STRING;			--| SANS LE BLANC DE TETE
+
+
+			-------
+  package			SOURCES
+  is			-------
+		--| LOT 114. LES SOURCES CONNUS DE LA BIBLIOTHEQUE COURANTE ET L'ORDRE DE LEUR
+		--| COMPILATION (ORDRES LOAD ET MAKE). VOIR LE CORPS, CATALOGUE-SOURCES.ADB.
+
+			--| RELEVE D'UN SOURCE, APRES NOTER_SOURCE ET L'ANALYSE SYNTAXIQUE (SRC_PHASE)
+
+    procedure COMMENCER_RELEVE;									--| CREE OU REMPLACE LE RELEVE DU SOURCE EN COURS
+    procedure NOTER_FOURNIE		( NATURE :CHARACTER; NOM :STRING );				--| UNITE DU SOURCE : 'S', 'C' OU 'U' ET SON NOM COMPLET
+    procedure NOTER_BESOIN		( NOM :STRING );							--| UNITE NOMMEE PAR UNE CLAUSE WITH
+    procedure NOTER_ATTENDUE		( NOM :STRING );							--| SOUS-UNITE ANNONCEE PAR UNE SOUCHE (NOM COMPLET)
+
+			--| INTERROGATION
+
+    function  NOMBRE							return NATURAL;
+    function  EST_CONNU		( SOURCE :STRING )			return BOOLEAN;
+    function  EST_MODIFIE		( SOURCE :STRING )			return BOOLEAN;			--| LE TEXTE N'EST PLUS CELUI DU RELEVE (IL EST RELU)
+    function  EST_A_COMPILER		( SOURCE :STRING )			return BOOLEAN;			--| UNE DE SES UNITES N'EST PAS COMPILEE DEPUIS CE TEXTE,
+    function  MOTIF							return STRING;			--| OU EST OBSOLETE ; MOTIF DIT POURQUOI
+
+			--| ORDRE MAKE
+
+    procedure COMMENCER_CONSTRUCTION;								--| LES TEXTES SERONT RELUS, UNE FOIS CHACUN
+    function  PREPARER		( PRINCIPAL :STRING )		return BOOLEAN;			--| SOURCES UTILES AU PRINCIPAL, ORDONNES ; FAUX : ERREUR DITE
+    function  NOMBRE_A_CONSTRUIRE					return NATURAL;
+    function  A_CONSTRUIRE		( RANG :POSITIVE )			return STRING;			--| LE RESULTAT SURVIT A OUVRIR
+
+			--| COMMANDES
+
+    procedure LISTER;										--| LES SOURCES, LEURS UNITES, CE QUI EST A COMPILER
+    procedure OUBLIER			( SOURCE :STRING );						--| RETIRE UN SOURCE CONNU (SES UNITES COMPILEES RESTENT)
+
+			--| RESERVE AU CATALOGUE : LECTURE ET ECRITURE DES SECTIONS P
+
+    procedure VIDER;
+    procedure LIRE_LIGNE		( LETTRE :CHARACTER; ARGUMENT :STRING );
+    procedure ECRIRE_SECTION;
+
+	-------
+  end	SOURCES;
+	-------
 
 	---------
 end	CATALOGUE;

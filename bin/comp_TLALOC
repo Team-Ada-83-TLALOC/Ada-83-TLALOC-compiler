@@ -20,6 +20,7 @@ fi
 #--------------------------------------------------
 ./$AdaC ../src/ada_comp/catalogue.ads
 ./$AdaC ../src/ada_comp/catalogue.adb
+./$AdaC ../src/ada_comp/catalogue-sources.adb
 #--------------------------------------------------
 #	IDL
 #--------------------------------------------------
@@ -45,6 +46,7 @@ fi
 #--------------------------------------------------
 #	LIB_PHASE
 #--------------------------------------------------
+./$AdaC ../src/ada_comp/idl-src_phase.adb
 ./$AdaC ../src/ada_comp/idl-lib_phase.adb
 #--------------------------------------------------
 #	SEM_PHASE
@@ -166,17 +168,17 @@ then
   ./T1 BIND TLALOC
   [ -f ./ADA__LIB/TLALOC.X86_64LFAS ] || exit 1
 
-  rm -f T2f.exe
-  echo "          ----------------------"
-  echo "          Assemble T2 with fasmg"
-  echo "          ----------------------"
-  cd ./ADA__LIB
+  # rm -f T2f.exe
+  # echo "          ----------------------"
+  # echo "          Assemble T2 with fasmg"
+  # echo "          ----------------------"
+  # cd ./ADA__LIB
 
   # lot 70 : TLALOC demande 21 passes (20 au lot 69) ; -p ne fixe qu'un maximum
-  ./fasmg -p50 ./TLALOC.X86_64LFAS ./T2f.exe || exit 1
-  chmod u+x ./T2f.exe
-  mv ./T2f.exe ../
-  cd ..
+  # ./fasmg -p50 ./TLALOC.X86_64LFAS ./T2f.exe || exit 1
+  # chmod u+x ./T2f.exe
+  # mv ./T2f.exe ../
+  # cd ..
 
   echo "          ----------------------------"
   echo "          Assemble T2 with TARGET_CODE"
@@ -196,15 +198,15 @@ else
   ./T2 BIND TLALOC
   [ -f ./ADA__LIB/TLALOC.X86_64LFAS ] || exit 1
 
-  echo "          ----------------------"
-  echo "          Assemble T3 with fasmg"
-  echo "          ----------------------"
-  cd ./ADA__LIB
+  # echo "          ----------------------"
+  # echo "          Assemble T3 with fasmg"
+  # echo "          ----------------------"
+  # cd ./ADA__LIB
 
-  ./fasmg -p50 ./TLALOC.X86_64LFAS ./T3f.exe || exit 1
-  chmod u+x ./T3f.exe
-  mv ./T3f.exe ../
-  cd ..
+  # ./fasmg -p50 ./TLALOC.X86_64LFAS ./T3f.exe || exit 1
+  # chmod u+x ./T3f.exe
+  # mv ./T3f.exe ../
+  # cd ..
 
   echo "          ----------------------------"
   echo "          Assemble T3 with TARGET_CODE"
