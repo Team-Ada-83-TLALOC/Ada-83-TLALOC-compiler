@@ -31,6 +31,7 @@ is
     CODI.ENCLOSING_BODY := TREE_VOID;
     THE_COMPILATION_UNIT := COMPILATION_UNIT;
     CODI.UNITE_COURANTE  := COMPILATION_UNIT;								--| tasking E1
+    TACHES.NOUVELLE_UNITE;										--| tasking E4
 
     if  UNIT_ALL_DECL.TY = DN_SUBUNIT  then
 			--| Lot 73 : le FINC d'une sous-unite est inclus DANS le corps de son parent
@@ -145,8 +146,15 @@ is
 	  end if;
 	end;
 
+        elsif  SUB_BODY.TY = DN_TASK_BODY  then							--| tasking E4 : corps de tache separe ; le niveau
+	if  FIRST_DECL_ID.TY = DN_TYPE_ID  then								--| de sa declaration est sur sa specification
+	  CODI.CUR_LEVEL := DI( CD_LEVEL, CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, FIRST_DECL_ID ) ) );
+	else
+	  CODI.CUR_LEVEL := DI( CD_LEVEL, CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FIRST_DECL_ID ) ) );
+	end if;
+
        else
-	CODI.TROU( "CODE_COMPILATION_UNIT subunit non couvert", SUB_BODY );			-- task body separe : hors corpus, refus bruyant
+	CODI.TROU( "CODE_COMPILATION_UNIT subunit non couvert", SUB_BODY );			-- refus bruyant
         end if;
         CODE_SUBUNIT_BODY( SUB_BODY );
       end;

@@ -1904,9 +1904,8 @@ is
         end;
       end if;											--| suit l'acces contraint vers sa base)
 
-      if  TYPE_SPEC.TY /= DN_TASK_SPEC  and then  TACHES.CONTIENT_DES_TACHES( TYPE_SPEC )  then		--| tasking E2 : pas encore
-        CODI.TROU( "objet compose de taches (tasking : lot E4)", VC_NAME );
-      end if;
+      TACHES.DECLARER_UN_OBJET( VC_NAME );								--| tasking E4 : ses composants taches iront
+												--| sur la liste d'activation de sa region
 
       case TYPE_SPEC.TY is
       when DN_ENUMERATION		=> TYPE_SYMREP := D( XD_SOURCE_NAME, TYPE_SPEC );
@@ -3102,6 +3101,9 @@ is
       end;
     end if;
 
+    if  UNIT_KIND.TY /= DN_INSTANTIATION  or else  INSTANCE_COPIEE  then				--| tasking E4 : taches d'un paquetage sans
+      TACHES.FIN_DE_SPEC( PACK_ID, D( SM_SPEC, PACK_ID ) );						--| corps exige
+    end if;
     if  CAS_NORMAL  then
       PUT_LINE( "end namespace" );
       CODI.FERMER_PAQUETAGE;
@@ -4614,7 +4616,7 @@ is
         CODE_INIT_IMPLICITE( ELEM, CUR );
       end if;
     elsif  CODI.EST_ACCES( ELEM )  then								--| lot 87 : composant d'acces <- null
-      PUT_LINE( tab & "LI" & tab & "0" );
+      TACHES.VALEUR_INITIALE( ELEM );									--| tasking E4 : composant tache <- une tache
       PUT_LINE( tab & "SIQ" & tab & LVL_STR & ", " & CUR & ", 0" );
     elsif  ELEM.TY = DN_CONSTRAINED_ARRAY  then
       declare
@@ -4872,7 +4874,7 @@ is
         and then  not REPRESENTED_ITEMS.HAS_COMPONENT_REP( COMP_ID )
       then
         ADR_COMPOSANT( COMP_STR );
-        PUT_LINE( tab & "LI" & tab & "0" );
+        TACHES.VALEUR_INITIALE( C_TYPE );								--| tasking E4 : composant tache <- une tache
         PUT_LINE( tab & "S" & OPER_SIZ_CHAR( COMP_TYPE ) );
 
       elsif  ( C_TYPE.TY = DN_CONSTRAINED_RECORD  or else  C_TYPE.TY = DN_RECORD )

@@ -820,8 +820,11 @@ is
     SAUVE	: constant TREE	:= COLLECTION;
   begin
     COLLECTION := D( SM_EXP_TYPE, SUBTYPE_ALLOCATOR );
-    if  TACHES.CONTIENT_DES_TACHES( D( SM_DESIG_TYPE, SUBTYPE_ALLOCATOR ) )  then			--| tasking E2 : pas encore
-      CODI.TROU( "allocateur de tache (tasking : lot E4)", SUBTYPE_ALLOCATOR );
+    if  TACHES.CONTIENT_DES_TACHES( D( SM_DESIG_TYPE, SUBTYPE_ALLOCATOR ) )  then			--| tasking E4 : les taches de l'objet alloue
+      TACHES.DEBUT_D_ALLOCATEUR( SUBTYPE_ALLOCATOR );							--| sont creees puis activees (LRM 9.3(6))
+      ALLOCATEURS.SUBTYPE_ALLOCATOR( SUBTYPE_ALLOCATOR );
+      TACHES.FIN_D_ALLOCATEUR( SUBTYPE_ALLOCATOR );
+      return;
     end if;
     ALLOCATEURS.SUBTYPE_ALLOCATOR( SUBTYPE_ALLOCATOR );
     COLLECTION := SAUVE;

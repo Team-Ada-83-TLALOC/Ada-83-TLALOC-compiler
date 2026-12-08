@@ -798,16 +798,10 @@ is
 			-- 1.3 CREATION ET ACTIVATION
 
 			-----------
-  procedure		CREER_TACHE	( T	:out TACHE;
-				  PATRON	:PATRON_DE_TACHE;
-				  LISTE	:in out LISTE_D_ACTIVATION )
-  is			-----------
-    B	: TACHE;
-    P	: POINT;
-    E	: ACCES_ENTREES;
-    TAILLE	: NATURAL	:= PATRON.TAILLE;
+  function		POINT_DE_TACHE	( TAILLE_DEMANDEE :NATURAL )		return POINT		-- le point d'une tache qui se cree, pas encore
+  is			--------------								-- photographie
+    TAILLE	: NATURAL	:= TAILLE_DEMANDEE;
   begin
-    ENTRER_NOYAU;
     if  TAILLE = 0  then
       TAILLE := TAILLE_PAR_DEFAUT;
     elsif  TAILLE < TAILLE_MINIMALE  then								-- 'STORAGE_SIZE trop petit pour les reserves
@@ -815,8 +809,22 @@ is
     else
       TAILLE := ( TAILLE + 63 ) / 64 * 64;
     end if;
-    P := NOUVEAU_POINT( TAILLE );
-    PHOTOGRAPHIER( P.CTX'ADDRESS );									-- le display du createur
+    return  NOUVEAU_POINT( TAILLE );
+
+  end	POINT_DE_TACHE;
+	--------------
+
+
+			---------
+  function		FABRIQUER		( P			:POINT;
+				  PATRON			:PATRON_DE_TACHE;
+				  ADRESSE_DU_PATRON	:SYSTEM.ADDRESS;
+				  MAITRE			:TACHE;
+				  NIVEAU			:NATURAL )	return TACHE
+  is			---------
+    B	: TACHE;
+    E	: ACCES_ENTREES;
+  begin
     PREPARER( P, PATRON.CORPS );
 
     B := new BLOC_DE_CONTROLE;
@@ -831,9 +839,9 @@ is
     B.ENTREE_APPELEE := 0;
     B.ATTENDUS    := 0;
     B.ECHEC	      := FALSE;
-    B.MAITRE      := COURANTE;
-    B.NIVEAU_MAITRE := COURANTE.PROFONDEUR;
-    B.FRERE	      := COURANTE.FILLES;
+    B.MAITRE      := MAITRE;
+    B.NIVEAU_MAITRE := NIVEAU;
+    B.FRERE	      := MAITRE.FILLES;
     B.FILLES      := null;
     B.PROFONDEUR  := 0;
     B.ACTIVATRICE := null;
@@ -845,7 +853,7 @@ is
     B.ERREUR      := FALSE;
     B.EN_SERVICE  := FALSE;
     B.EXCEPTION_RECUE := 0;
-    B.PATRON      := PATRON'ADDRESS;
+    B.PATRON      := ADRESSE_DU_PATRON;
     B.DESIGNEES   := null;
     B.DESIGNEE_SUIVANTE := null;
     B.EN_HORLOGE  := FALSE;
@@ -860,18 +868,84 @@ is
       end loop;
       B.ENTREES := E;
     end if;
-    COURANTE.FILLES := B;
+    MAITRE.FILLES := B;
+    return  B;
 
-    if  LISTE.PREMIERE = null  then
-      LISTE.PREMIERE := B;
-    else
-      LISTE.DERNIERE.A_ACTIVER := B;
-    end if;
-    LISTE.DERNIERE := B;
-    T := B;
+  end	FABRIQUER;
+	---------
+
+
+		-- Les trois points d'entree de la creation appellent eux-memes PHOTOGRAPHIER : le display
+		-- photographie doit etre celui de leur appelant, le createur.
+
+
+			-----------
+  procedure		CREER_TACHE	( T	:out TACHE;
+				  PATRON	:PATRON_DE_TACHE;
+				  LISTE	:in out LISTE_D_ACTIVATION )
+  is			-----------
+    B	: TACHE;
+    P	: POINT;
+  begin
+    ENTRER_NOYAU;
+    P := POINT_DE_TACHE( PATRON.TAILLE );
+    PHOTOGRAPHIER( P.CTX'ADDRESS );									-- le display du createur
+    B := FABRIQUER( P, PATRON, PATRON'ADDRESS, COURANTE, COURANTE.PROFONDEUR );
+    B.A_ACTIVER := LISTE;										-- en tete : ACTIVER retourne la chaine
+    LISTE := B;
+    T     := B;
 
   end	CREER_TACHE;
 	-----------
+
+
+			--------------
+  function		NOUVELLE_TACHE	( PATRON	:PATRON_DE_TACHE;
+				  LISTE	:LISTE_D_ACTIVATION )			return TACHE
+  is			--------------
+    B	: TACHE;
+    P	: POINT;
+  begin
+    ENTRER_NOYAU;
+    P := POINT_DE_TACHE( PATRON.TAILLE );
+    PHOTOGRAPHIER( P.CTX'ADDRESS );
+    B := FABRIQUER( P, PATRON, PATRON'ADDRESS, COURANTE, COURANTE.PROFONDEUR );
+    B.A_ACTIVER := LISTE;
+    return  B;
+
+  end	NOUVELLE_TACHE;
+	--------------
+
+
+			-----------------
+  function		NOUVELLE_TACHE_DE	( PATRON	:PATRON_DE_TACHE;
+				  LISTE	:LISTE_D_ACTIVATION;
+				  MAITRE	:TACHE;
+				  NIVEAU	:NATURAL )			return TACHE
+  is			-----------------
+    B	: TACHE;
+    P	: POINT;
+  begin
+    ENTRER_NOYAU;
+    P := POINT_DE_TACHE( PATRON.TAILLE );
+    PHOTOGRAPHIER( P.CTX'ADDRESS );
+    B := FABRIQUER( P, PATRON, PATRON'ADDRESS, MAITRE, NIVEAU );
+    B.A_ACTIVER := LISTE;
+    return  B;
+
+  end	NOUVELLE_TACHE_DE;
+	-----------------
+
+
+			----------------
+  function		NIVEAU_DE_MAITRE					return NATURAL
+  is			----------------
+  begin
+    return  COURANTE.PROFONDEUR;
+  end	NIVEAU_DE_MAITRE;
+	----------------
+
+
 
 
 			-------
@@ -879,12 +953,19 @@ is
   is			-------
     MOI	: TACHE	:= COURANTE;
     T, S	: TACHE;
+    PREC	: TACHE;
     SANS_CORPS	: BOOLEAN	:= FALSE;
   begin
     ENTRER_NOYAU;
-    T := LISTE.PREMIERE;
-    LISTE.PREMIERE := null;
-    LISTE.DERNIERE := null;
+    S := LISTE;											-- la chaine va de la derniere creee a la
+    LISTE := null;											-- premiere : la retourner
+    T := null;
+    while  S /= null  loop
+      PREC := S.A_ACTIVER;
+      S.A_ACTIVER := T;
+      T := S;
+      S := PREC;
+    end loop;
     MOI.ECHEC := FALSE;
     while  T /= null  loop
       S := T.A_ACTIVER;

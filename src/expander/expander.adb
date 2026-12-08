@@ -596,6 +596,15 @@ is
     procedure CODE_ATTRIBUT		( ATTRIBUTE :TREE );						--| 'CALLABLE, 'TERMINATED, 'COUNT, 'STORAGE_SIZE
     function  EST_ATTRIBUT_TACHE	( ATTRIBUTE :TREE )		return BOOLEAN;			--| un de ceux-la
 
+				--| lot E4
+    procedure NOUVELLE_UNITE;									--| debut d'une unite de compilation
+    procedure DECLARER_UN_OBJET	( VC_NAME :TREE );						--| l'objet qui se declare
+    procedure VALEUR_INITIALE		( T :TREE );							--| composant acces : null ; tache : une tache neuve
+    procedure FIN_DE_SPEC		( PACK_ID, PACKAGE_SPEC :TREE );				--| activation sans corps de paquetage
+    procedure CODE_TYPE_ACCES		( TYPE_ID :TREE );						--| maitre d'un type acces a des taches
+    procedure DEBUT_D_ALLOCATEUR	( ALLOCATOR :TREE );
+    procedure FIN_D_ALLOCATEUR	( ALLOCATOR :TREE );
+
 				--| lot E3
     procedure CODE_APPEL_BORNE	( STM :TREE );							--| appel conditionnel ou temporise
     procedure CODE_SELECTIVE_WAIT	( SELECTIVE_WAIT :TREE );

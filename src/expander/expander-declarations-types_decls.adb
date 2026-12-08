@@ -201,6 +201,8 @@ is
 	        );
     end if;
 
+    TACHES.CODE_TYPE_ACCES( TYPE_NAME );								--| tasking E4 : maitre d'un type acces a des taches
+
   end	  CODE_TYPE_DECL;
 	--==============--
 

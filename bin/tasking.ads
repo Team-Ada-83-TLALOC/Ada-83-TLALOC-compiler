@@ -26,7 +26,7 @@ is
 			-- 1. LES TACHES
 
   type TACHE		is private;								-- valeur d'un objet tache
-  type LISTE_D_ACTIVATION	is private;								-- taches creees ensemble, activees ensemble
+  subtype LISTE_D_ACTIVATION	is TACHE;								-- taches creees ensemble, activees ensemble
 
   type PATRON_DE_TACHE	is record									-- elabore avec le type tache
 			  CORPS	: SYSTEM.ADDRESS;							-- procedure sans parametre, qui finit par ACHEVER
@@ -49,6 +49,16 @@ is
   procedure CREER_TACHE	( T	:out TACHE;
 			  PATRON	:PATRON_DE_TACHE;
 			  LISTE	:in out LISTE_D_ACTIVATION );
+			-- Les memes pour l'expanseur : la tache creee est aussi la nouvelle tete de la liste.
+			-- NOUVELLE_TACHE_DE : tache creee par un allocateur, dont le maitre est celui du type
+			-- acces (LRM 9.4), releve a l'elaboration de ce type par MOI et NIVEAU_DE_MAITRE.
+  function  NOUVELLE_TACHE	( PATRON	:PATRON_DE_TACHE;
+			  LISTE	:LISTE_D_ACTIVATION )			return TACHE;
+  function  NOUVELLE_TACHE_DE	( PATRON	:PATRON_DE_TACHE;
+			  LISTE	:LISTE_D_ACTIVATION;
+			  MAITRE	:TACHE;
+			  NIVEAU	:NATURAL )			return TACHE;
+  function  NIVEAU_DE_MAITRE						return NATURAL;
   procedure ACTIVER		( LISTE	:in out LISTE_D_ACTIVATION );					-- leve TASKING_ERROR si une activation echoue
 
 			-- Enveloppe d'un corps de tache : apres ses declarations, sur exception non traitee, a la fin.
@@ -123,10 +133,6 @@ private
   type BLOC_DE_CONTROLE;
   type TACHE		is access BLOC_DE_CONTROLE;
 
-  type LISTE_D_ACTIVATION	is record
-			  PREMIERE	: TACHE;
-			  DERNIERE	: TACHE;
-			end record;
 
 end	TASKING;
 	-------
