@@ -19,6 +19,7 @@ is
 			-- Lot N3 : alternative TERMINATE, avortement, exception dans un corps d'accept.
 			-- Lot E1 : parametres scalaires seulement (les appels sont emis par l'expanseur).
 
+  TAILLE_MINIMALE	:constant		:= 32_768;							-- plancher de 'STORAGE_SIZE
   TAILLE_PAR_DEFAUT		:constant	:= 131_072;						-- octets : piles et co-pile d'une tache
 
 
@@ -94,6 +95,8 @@ is
   procedure AVORTER;
 
   procedure ATTENDRE		( DELAI	:DURATION );							-- delay (LRM 9.6)
+  function  SANS_DELAI						return DURATION;		-- SANS_FIN, pour l'expanseur
+  procedure FIXER_PRIORITE	( PRIORITE :SYSTEM.PRIORITY );					-- pragma PRIORITY du programme principal
 
 			-- Attributs (LRM 9.9)
   function  APPELABLE	( T	:TACHE )				return BOOLEAN;		-- T'CALLABLE

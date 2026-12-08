@@ -197,7 +197,8 @@ separate ( EXPANDER )
   procedure		CODE_TERMINATE		( ADA_TERMINATE :TREE )
   is			--------------
   begin
-    CODI.TROU( "CODE_TERMINATE (tasking hors perimetre)", ADA_TERMINATE );					--| vague 3 : corps vide, l'instruction etait avalee
+    null;												--| tasking E3 : une alternative TERMINATE n'a pas de code a
+												--| elle, TASKING.SELECTIONNER n'en revient pas
 
   end	CODE_TERMINATE;
 	--------------
@@ -206,7 +207,7 @@ separate ( EXPANDER )
   procedure		CODE_ABORT		( ADA_ABORT :TREE )
   is			----------
   begin
-    CODI.TROU( "CODE_ABORT (tasking hors perimetre)", ADA_ABORT );					--| vague 3 : corps vide, l'instruction etait avalee
+    TACHES.CODE_ABORT( ADA_ABORT );									--| tasking E3
 
   end	CODE_ABORT;
 	----------
@@ -251,7 +252,7 @@ separate ( EXPANDER )
   procedure		CODE_SELECT_ALTERNATIVE	( SELECT_ALTERNATIVE :TREE )
   is			-----------------------
   begin
-    CODI.TROU( "CODE_SELECT_ALTERNATIVE (tasking hors perimetre)", SELECT_ALTERNATIVE );			--| vague 3 : corps vide, l'instruction etait avalee
+    CODI.TROU( "CODE_SELECT_ALTERNATIVE : les alternatives sont expansees par TACHES.CODE_SELECTIVE_WAIT", SELECT_ALTERNATIVE );
 
   end	CODE_SELECT_ALTERNATIVE;
 	-----------------------
@@ -306,7 +307,7 @@ separate ( EXPANDER )
   procedure		CODE_SELECTIVE_WAIT		( SELECTIVE_WAIT :TREE )
   is			-------------------
   begin
-    CODI.TROU( "CODE_SELECTIVE_WAIT (tasking hors perimetre)", SELECTIVE_WAIT );				--| vague 3 : corps vide, l'instruction etait avalee
+    TACHES.CODE_SELECTIVE_WAIT( SELECTIVE_WAIT );							--| tasking E3
 
   end	CODE_SELECTIVE_WAIT;
 	-------------------
@@ -570,7 +571,7 @@ separate ( EXPANDER )
   procedure		CODE_COND_ENTRY		( COND_ENTRY :TREE )
   is			---------------
   begin
-    CODI.TROU( "CODE_COND_ENTRY (tasking hors perimetre)", COND_ENTRY );					--| vague 3 : corps vide, l'instruction etait avalee
+    TACHES.CODE_APPEL_BORNE( COND_ENTRY );								--| tasking E3
   end	CODE_COND_ENTRY;
 	---------------
 
@@ -579,7 +580,7 @@ separate ( EXPANDER )
   procedure		CODE_TIMED_ENTRY		( TIMED_ENTRY :TREE )
   is			----------------
   begin
-    CODI.TROU( "CODE_TIMED_ENTRY (tasking hors perimetre)", TIMED_ENTRY );					--| vague 3 : corps vide, l'instruction etait avalee
+    TACHES.CODE_APPEL_BORNE( TIMED_ENTRY );								--| tasking E3
   end	CODE_TIMED_ENTRY;
 	----------------
 
@@ -688,6 +689,9 @@ separate ( EXPANDER )
   is			---------------
     NAME_ID	: TREE	:= D( AS_NAME, ENTRY_CALL );
   begin
+    if  NAME_ID.TY = DN_INDEXED  then									--| tasking E3 : entree d'une famille
+      NAME_ID := D( AS_NAME, NAME_ID );
+    end if;
     while  NAME_ID.TY = DN_SELECTED  loop
       NAME_ID := D( AS_DESIGNATOR, NAME_ID );
     end loop;
@@ -1875,6 +1879,9 @@ separate ( EXPANDER )
   procedure		CODE_DELAY		( ADA_DELAY :TREE )
   is			----------
   begin
+    if  TACHES.DELAI_DEJA_COMPTE( ADA_DELAY )  then							--| tasking E3 : le DELAY d'un select n'est pas
+      return;											--| une instruction
+    end if;
     EXPRESSIONS.CODE_EXP( D( AS_EXP, ADA_DELAY ) );							--| tasking E1 : TASKING.ATTENDRE( D ), LRM 9.6
     CODI.APPEL_NOYAU( "ATTENDRE" );
 

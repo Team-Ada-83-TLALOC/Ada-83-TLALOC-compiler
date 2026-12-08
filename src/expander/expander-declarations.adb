@@ -2143,7 +2143,7 @@ is
 			--| au site.  Au premier temoin 'SIZE : verifier que CD_IMPL_SIZE
 			--| reflete bien la clause, sinon rouvrir.  Restes n 117 :
 			--| TYPE_SIZE scalaire ignore CD_IMPL_SIZE (arbitrage vague 2).
-        null;											--| INTENTIONNEL (cf. ci-dessus)
+        TACHES.CODE_CLAUSE_DE_LONGUEUR( NAMED_REP );							--| tasking E3 : 'STORAGE_SIZE d'un type tache
       end if;
     else
       CODI.TROU( "CODE_NAMED_REP", NAMED_REP );								--| vague 4 : dispatch muet
@@ -3127,7 +3127,8 @@ is
     if  USE_PRAGMA.TY = DN_USE  then
       null;											--| INTENTIONNEL : use = visibilite, aucun code
     elsif  USE_PRAGMA.TY = DN_PRAGMA  then
-      null;											--| INTENTIONNEL (partiel) : cf. CODE_STM_PRAGMA --
+      TACHES.CODE_PRAGMA( USE_PRAGMA );									--| tasking E3 : PRIORITY du programme principal
+												--| le reste INTENTIONNEL (partiel) : cf. CODE_STM_PRAGMA --
 												--| trier ICI si un pragma declaratif devient signifiant
     else
       CODI.TROU( "CODE_USE_PRAGMA", USE_PRAGMA );								--| vague 4 : dispatch muet

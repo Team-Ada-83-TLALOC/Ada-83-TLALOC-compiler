@@ -58,6 +58,16 @@ separate ( EXPANDER )
   NIVEAU_ACCEPT	: array( 1 .. 32 ) of LEVEL_NUM;						--| niveau du cadre de l'accept
   FIN_ACCEPT	: array( 1 .. 32 ) of LABEL_TYPE;						--| ou saute un RETURN
 
+			-- LOT E3 : SELECT
+
+  INDICE_D_APPEL	: TREE		:= TREE_VOID;							--| appel d'entree en cours : indice de famille
+  APPEL_BORNE	: BOOLEAN		:= FALSE;							--| appel conditionnel ou temporise en cours
+  DELAI_D_APPEL	: TREE		:= TREE_VOID;							--| son DELAY ; vide : appel conditionnel
+  SAUT_D_APPEL	: LABEL_TYPE	:= 0;								--| ou aller si l'appel n'est pas accepte
+  ACCEPT_PRIS	: TREE		:= TREE_VOID;							--| accept d'une alternative : appel deja pris
+  CELLULE_PRISE	: LABEL_TYPE	:= 0;								--| par SELECTIONNER, parametres dans sla__<n>
+  DELAI_COMPTE	: TREE		:= TREE_VOID;							--| DELAY d'une alternative : deja attendu
+
 
 			--------
   function		NOM_TACHE		( ID :TREE )				return STRING
@@ -135,34 +145,55 @@ separate ( EXPANDER )
 	--------
 
 
-			----------------
-  function		NUMERO_D_ENTREE	( ENTRY_ID :TREE )				return NATURAL		--| rang de l'entree dans sa specification
-  is			---------------
+			--------
+  function		EST_FAMILLE	( DECL :TREE )				return BOOLEAN		--| DECL : declaration d'entree
+  is			-----------
+  begin
+    return  D( AS_DISCRETE_RANGE, D( AS_HEADER, DECL ) ) /= TREE_VOID
+	    and then  D( AS_DISCRETE_RANGE, D( AS_HEADER, DECL ) ) /= TREE_NIL;
+  end	EST_FAMILLE;
+	-----------
+
+
+		--| Numerotation des entrees d'une tache : les entrees simples d'abord, de 1 a S, dans l'ordre de
+		--| la specification (numeros statiques) ; puis les familles, dont les bornes peuvent ne pas etre
+		--| statiques : la famille de rang K occupe les numeros BASE_K + 1 .. BASE_K + longueur.
+
+
+			---------------
+  procedure		RANG_D_ENTREE	( ENTRY_ID :TREE; SIMPLE, FAMILLE :out NATURAL )		--| rang parmi les simples, ou parmi les
+  is			-------------								--| familles ; l'autre est nul
     DECL_S	: SEQ_TYPE	:= LIST( D( SM_DECL_S, SPEC_DE( D( XD_REGION, ENTRY_ID ) ) ) );
     DECL		: TREE;
-    N		: NATURAL		:= 0;
+    NS, NF	: NATURAL		:= 0;
   begin
     while  not IS_EMPTY( DECL_S )  loop
       POP( DECL_S, DECL );
       if  DECL.TY = DN_SUBPROG_ENTRY_DECL  and then  D( AS_HEADER, DECL ).TY = DN_ENTRY  then
-        if  D( AS_DISCRETE_RANGE, D( AS_HEADER, DECL ) ) /= TREE_VOID  then
-	CODI.TROU( "famille d'entrees (tasking : lot E3)", DECL );
+        if  EST_FAMILLE( DECL )  then
+	NF := NF + 1;
+        else
+	NS := NS + 1;
         end if;
-        N := N + 1;
         if  D( AS_SOURCE_NAME, DECL ) = ENTRY_ID  then
-	return  N;
+	if  EST_FAMILLE( DECL )  then
+	  SIMPLE := 0;  FAMILLE := NF;
+	else
+	  SIMPLE := NS;  FAMILLE := 0;
+	end if;
+	return;
         end if;
       end if;
     end loop;
-    CODI.TROU( "NUMERO_D_ENTREE : entree introuvable", ENTRY_ID );
-    return  0;
+    CODI.TROU( "RANG_D_ENTREE : entree introuvable", ENTRY_ID );
+    SIMPLE := 0;  FAMILLE := 0;
 
-  end	NUMERO_D_ENTREE;
-	---------------
+  end	RANG_D_ENTREE;
+	-------------
 
 
 			----------------
-  function		NOMBRE_D_ENTREES	( TASK_SPEC :TREE )				return NATURAL
+  function		NOMBRE_D_ENTREES	( TASK_SPEC :TREE; FAMILLES :BOOLEAN )	return NATURAL		--| simples, ou familles
   is			----------------
     DECL_S	: SEQ_TYPE	:= LIST( D( SM_DECL_S, TASK_SPEC ) );
     DECL		: TREE;
@@ -170,10 +201,9 @@ separate ( EXPANDER )
   begin
     while  not IS_EMPTY( DECL_S )  loop
       POP( DECL_S, DECL );
-      if  DECL.TY = DN_SUBPROG_ENTRY_DECL  and then  D( AS_HEADER, DECL ).TY = DN_ENTRY  then
-        if  D( AS_DISCRETE_RANGE, D( AS_HEADER, DECL ) ) /= TREE_VOID  then
-	CODI.TROU( "famille d'entrees (tasking : lot E3)", DECL );
-        end if;
+      if  DECL.TY = DN_SUBPROG_ENTRY_DECL  and then  D( AS_HEADER, DECL ).TY = DN_ENTRY
+	and then  EST_FAMILLE( DECL ) = FAMILLES
+      then
         N := N + 1;
       end if;
     end loop;
@@ -181,6 +211,75 @@ separate ( EXPANDER )
 
   end	NOMBRE_D_ENTREES;
 	----------------
+
+
+			---------------
+  procedure		CELLULE_FAMILLE	( ID :TREE; K :NATURAL; QUOI :STRING )				--| "niveau, chemin" d'une cellule de la
+  is			---------------								--| famille K de la tache ou du type ID
+  begin
+    PUT( IMAGE( DI( CD_LEVEL, SPEC_DE( ID ) ) ) & ", " );
+    REGIONS_PATH( ID );
+    PUT_LINE( LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, ID ) ) ) & "__f" & IMAGE( K ) & '_' & QUOI );
+
+  end	CELLULE_FAMILLE;
+	---------------
+
+
+			---------------
+  procedure		NOMMER_L_ENTREE	( NOM :TREE; ENTRY_ID, INDICE :out TREE )			--| NOM : E, T.E, E (I), T.E (I)
+  is			---------------
+    N		: TREE	:= NOM;
+    L		: SEQ_TYPE;
+    I		: TREE	:= TREE_VOID;
+  begin
+    if  N.TY = DN_INDEXED  then
+      L := LIST( D( AS_EXP_S, N ) );
+      POP( L, I );
+      N := D( AS_NAME, N );
+    elsif  N.TY = DN_FUNCTION_CALL  then								--| prefixe d'attribut : E (I)'COUNT
+      L := LIST( D( AS_GENERAL_ASSOC_S, N ) );
+      POP( L, I );
+      N := D( AS_NAME, N );
+    end if;
+    while  N.TY = DN_SELECTED  loop
+      N := D( AS_DESIGNATOR, N );
+    end loop;
+    ENTRY_ID := D( SM_DEFN, N );
+    INDICE   := I;
+
+  end	NOMMER_L_ENTREE;
+	---------------
+
+
+			--------------
+  procedure		EMPILER_NUMERO	( ENTRY_ID, INDICE :TREE )					--| le numero de l'entree, sur la pile
+  is			--------------
+    TACHE_ID	: TREE	:= D( XD_REGION, ENTRY_ID );
+    NS, NF	: NATURAL;
+  begin
+    RANG_D_ENTREE( ENTRY_ID, NS, NF );
+    if  NF = 0  then
+      PUT_LINE( tab & "LI" & tab & IMAGE( NS ) );
+      return;
+    end if;
+    EXPRESSIONS.CODE_EXP( INDICE );									--| LRM 9.5(13) : indice hors de la famille,
+    PUT_LINE( tab & "DUP" );										--| CONSTRAINT_ERROR
+    PUT( tab & "LD" & tab );  CELLULE_FAMILLE( TACHE_ID, NF, "first" );
+    PUT_LINE( tab & "CLT" );
+    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+    PUT_LINE( tab & "DUP" );
+    PUT( tab & "LD" & tab );  CELLULE_FAMILLE( TACHE_ID, NF, "last" );
+    PUT_LINE( tab & "CGT" );
+    PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+    PUT( tab & "LD" & tab );  CELLULE_FAMILLE( TACHE_ID, NF, "first" );
+    PUT_LINE( tab & "SUB" );
+    PUT( tab & "LD" & tab );  CELLULE_FAMILLE( TACHE_ID, NF, "base" );
+    PUT_LINE( tab & "ADD" );
+    PUT_LINE( tab & "LI" & tab & "1" );
+    PUT_LINE( tab & "ADD" );
+
+  end	EMPILER_NUMERO;
+	--------------
 
 
 			----------------
@@ -346,9 +445,77 @@ separate ( EXPANDER )
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & P & "_disp" );
     PUT_LINE( tab & "LI" & tab & "0" );									--| corps pas encore elabore
     PUT_LINE( tab & "SIA" & tab & LVL_STR & ", " & P & "_disp, " & PATRON & "CORPS" );
-    PUT_LINE( tab & "LI" & tab & IMAGE( NOMBRE_D_ENTREES( TASK_SPEC ) ) );
+    if  NOMBRE_D_ENTREES( TASK_SPEC, FAMILLES => TRUE ) = 0  then
+      PUT_LINE( tab & "LI" & tab & IMAGE( NOMBRE_D_ENTREES( TASK_SPEC, FAMILLES => FALSE ) ) );
+    else												--| familles : bornes evaluees ici (LRM 9.5(5))
+      declare
+        DECL_S	: SEQ_TYPE	:= LIST( D( SM_DECL_S, TASK_SPEC ) );
+        DECL	: TREE;
+        K	: NATURAL		:= 0;
+        NB	:constant STRING	:= LVL_STR & ", " & NOM & "__nb";
+      begin
+        PUT_LINE( "VAR " & NOM & "__nb, D" );
+        PUT_LINE( tab & "LI" & tab & IMAGE( NOMBRE_D_ENTREES( TASK_SPEC, FAMILLES => FALSE ) ) );
+        PUT_LINE( tab & "SD" & tab & NB );
+        while  not IS_EMPTY( DECL_S )  loop
+	POP( DECL_S, DECL );
+	if  DECL.TY = DN_SUBPROG_ENTRY_DECL  and then  D( AS_HEADER, DECL ).TY = DN_ENTRY
+	    and then  EST_FAMILLE( DECL )
+	then
+	  K := K + 1;
+	  declare
+	    F	:constant STRING	:= NOM & "__f" & IMAGE( K ) & '_';
+	    R	: TREE		:= D( AS_DISCRETE_RANGE, D( AS_HEADER, DECL ) );
+	  begin
+	    PUT_LINE( "VAR " & F & "first, D" );
+	    PUT_LINE( "VAR " & F & "last, D" );
+	    PUT_LINE( "VAR " & F & "base, D" );
+	    EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( R, IS_LAST => FALSE );
+	    PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & F & "first" );
+	    EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( R, IS_LAST => TRUE );
+	    PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & F & "last" );
+	    PUT_LINE( tab & "LD" & tab & NB );
+	    PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & F & "base" );
+	    PUT_LINE( tab & "LD" & tab & LVL_STR & ", " & F & "last" );
+	    PUT_LINE( tab & "LD" & tab & LVL_STR & ", " & F & "first" );
+	    PUT_LINE( tab & "SUB" );
+	    PUT_LINE( tab & "LI" & tab & "1" );
+	    PUT_LINE( tab & "ADD" );
+	    PUT_LINE( tab & "CLAMP0" );								--| famille vide
+	    PUT_LINE( tab & "LD" & tab & NB );
+	    PUT_LINE( tab & "ADD" );
+	    PUT_LINE( tab & "SD" & tab & NB );
+	  end;
+	end if;
+        end loop;
+        PUT_LINE( tab & "LD" & tab & NB );
+      end;
+    end if;
     PUT_LINE( tab & "SID" & tab & LVL_STR & ", " & P & "_disp, " & PATRON & "ENTREES" );
-    PUT_LINE( tab & "LI" & tab & IMAGE( PRIORITE_PAR_DEFAUT ) );
+
+    declare												--| pragma PRIORITY (LRM 9.8)
+      DECL_S	: SEQ_TYPE	:= LIST( D( SM_DECL_S, TASK_SPEC ) );
+      DECL	: TREE;
+      ARG_S	: SEQ_TYPE;
+      ARG		: TREE		:= TREE_VOID;
+    begin
+      while  not IS_EMPTY( DECL_S )  loop
+        POP( DECL_S, DECL );
+        if  DECL.TY = DN_PRAGMA
+	  and then  PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, DECL ) ) ) = "PRIORITY"
+        then
+	ARG_S := LIST( D( AS_GENERAL_ASSOC_S, DECL ) );
+	if  not IS_EMPTY( ARG_S )  then
+	  POP( ARG_S, ARG );
+	end if;
+        end if;
+      end loop;
+      if  ARG = TREE_VOID  then
+        PUT_LINE( tab & "LI" & tab & IMAGE( PRIORITE_PAR_DEFAUT ) );
+      else
+        EXPRESSIONS.CODE_EXP( ARG );
+      end if;
+    end;
     PUT_LINE( tab & "SID" & tab & LVL_STR & ", " & P & "_disp, " & PATRON & "PRIORITE" );
     PUT_LINE( tab & "LI" & tab & "0" );									--| taille par defaut
     PUT_LINE( tab & "SID" & tab & LVL_STR & ", " & P & "_disp, " & PATRON & "TAILLE" );
@@ -582,8 +749,14 @@ separate ( EXPANDER )
   is			---------------------
     NOM		: TREE	:= D( AS_NAME, ENTRY_CALL );
   begin
-    if  NOM.TY = DN_INDEXED  then
-      CODI.TROU( "appel d'une entree de famille (tasking : lot E3)", ENTRY_CALL );
+    INDICE_D_APPEL := TREE_VOID;
+    if  NOM.TY = DN_INDEXED  then									--| T.E (I)
+      declare
+        L	: SEQ_TYPE	:= LIST( D( AS_EXP_S, NOM ) );
+      begin
+        POP( L, INDICE_D_APPEL );
+      end;
+      NOM := D( AS_NAME, NOM );
     end if;
     if  NOM.TY = DN_SELECTED
         and then  not ( D( AS_NAME, NOM ).TY in CLASS_DESIGNATOR
@@ -603,23 +776,252 @@ separate ( EXPANDER )
   procedure		APPELER_ENTREE	( ENTRY_ID :TREE )						--| a la place du CALL : les parametres sont
   is			--------------								--| empiles, sur la valeur de la tache
     N		:constant NATURAL	:= NOMBRE_DE_FORMELS( ENTRY_ID );
+    NUM		:constant STRING	:= NEW_LABEL;
+    BORNE		:constant BOOLEAN	:= APPEL_BORNE;
+    DELAI		: TREE		:= DELAI_D_APPEL;
+    INDICE	: TREE		:= INDICE_D_APPEL;
+    HORS		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );						--| niveau de l'instruction
   begin
-    PUT_LINE( "namespace" & tab & "APPEL__" & NEW_LABEL );
+    APPEL_BORNE := FALSE;										--| ne vaut que pour cet appel
+    if  BORNE  then
+      PUT_LINE( "VAR rdv__" & NUM & ", Q" );								--| l'appel a-t-il ete accepte
+    end if;
+    PUT_LINE( "namespace" & tab & "APPEL__" & NUM );
     INC_LEVEL;
     PUT_LINE( "ELB" & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );						--| cadre vide : sa base est le sommet de la
-    PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", 0" );					--| zone des parametres
-    PUT_LINE( tab & "LI" & tab & IMAGE( NUMERO_D_ENTREE( ENTRY_ID ) ) );
+    if  BORNE  then											--| zone des parametres
+      PUT_LINE( tab & "LVA" & tab & HORS & ", rdv__" & NUM );						--| ACCEPTEE
+      if  DELAI = TREE_VOID  then
+        PUT_LINE( tab & "LI" & tab & "0" );								--| DELAI : conditionnel
+      else
+        EXPRESSIONS.CODE_EXP( D( AS_EXP, DELAI ) );							--| temporise
+      end if;
+    end if;
+    PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", 0" );					--| PARAMETRES
+    EMPILER_NUMERO( ENTRY_ID, INDICE );									--| ENTREE
     PUT_LINE( tab & "LQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & IMAGE( 8 * ( N + 1 ) ) );		--| la tache, sous les parametres
-    CODI.APPEL_NOYAU( "APPELER" );
+    if  BORNE  then
+      CODI.APPEL_NOYAU( "APPELER_AVANT" );
+    else
+      CODI.APPEL_NOYAU( "APPELER" );
+    end if;
     PUT_LINE( tab & "UNLINKR" & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );
     DEC_LEVEL;
     PUT_LINE( "endPRO" );
     for  I in 1 .. N + 1  loop										--| ce qu'un appele rend par RTD
       PUT_LINE( tab & "DROP" );
     end loop;
+    if  BORNE  then											--| pas de rendez-vous : ni recopies au retour,
+      PUT_LINE( tab & "LB" & tab & HORS & ", rdv__" & NUM );						--| ni suite
+      PUT_LINE( tab & "BF" & tab & LABEL_STR( SAUT_D_APPEL ) );
+    end if;
 
   end	APPELER_ENTREE;
 	--------------
+
+
+			---------------
+  procedure		CODE_APPEL_BORNE	( STM :TREE )							--| appel conditionnel (LRM 9.7.2) ou
+  is			----------------							--| temporise (9.7.3)
+    SAUT		:constant LABEL_TYPE	:= NEW_LABEL;
+    FIN		:constant STRING	:= NEW_LABEL;
+    AUTRE_S	: SEQ_TYPE	:= LIST( D( AS_STM_S2, STM ) );
+    PREMIER	: TREE;
+  begin
+    APPEL_BORNE   := TRUE;
+    SAUT_D_APPEL  := SAUT;
+    DELAI_D_APPEL := TREE_VOID;
+    if  STM.TY = DN_TIMED_ENTRY  then									--| or delay D; ...
+      POP( AUTRE_S, PREMIER );
+      DELAI_D_APPEL := PREMIER;
+      DELAI_COMPTE  := PREMIER;										--| ce DELAY n'est pas une instruction
+    end if;
+    INSTRUCTIONS.CODE_STM_S( D( AS_STM_S1, STM ) );							--| l'appel, puis sa suite
+    PUT_LINE( tab & "BRA" & tab & FIN );
+    PUT_LINE( LABEL_STR( SAUT ) & ':' );
+    INSTRUCTIONS.CODE_STM_S( D( AS_STM_S2, STM ) );							--| else, ou la suite du delay
+    PUT_LINE( FIN & ':' );
+
+  end	CODE_APPEL_BORNE;
+	----------------
+
+
+			----------
+  function		DELAI_DEJA_COMPTE	( ADA_DELAY :TREE )			return BOOLEAN		--| DELAY d'un select : pas d'attente ici
+  is			-----------------
+  begin
+    return  ADA_DELAY = DELAI_COMPTE;
+  end	DELAI_DEJA_COMPTE;
+	-----------------
+
+
+			-------------------
+  procedure		CODE_SELECTIVE_WAIT	( SELECTIVE_WAIT :TREE )					--| LRM 9.7.1
+  is			-------------------
+    LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    NUM		:constant LABEL_TYPE	:= NEW_LABEL;
+    N_STR		:constant STRING	:= LABEL_STR( NUM );
+    CHOISIE	:constant STRING	:= LVL_STR & ", slc__" & N_STR;						--| rang de l'accept choisi, ou 0
+    ADRESSE	:constant STRING	:= LVL_STR & ", sla__" & N_STR;						--| parametres de l'appelant
+    DELAI		:constant STRING	:= LVL_STR & ", sld__" & N_STR;						--| le plus court DELAY ouvert
+    RANG_DELAI	:constant STRING	:= LVL_STR & ", slr__" & N_STR;						--| et son rang
+    TERMINAISON	:constant STRING	:= LVL_STR & ", slt__" & N_STR;						--| un TERMINATE est ouvert
+    FIN		:constant STRING	:= "slf_" & N_STR;
+    A_ELSE	:constant BOOLEAN	:= not IS_EMPTY( LIST( D( AS_STM_S, SELECTIVE_WAIT ) ) );
+    ALT_S		: SEQ_TYPE;
+    ALT		: TREE;
+    STM_S		: SEQ_TYPE;
+    PREMIER	: TREE;
+    RANG		: NATURAL;
+    ENTRY_ID	: TREE;
+    INDICE	: TREE;
+  begin
+    PUT_LINE( "VAR slc__" & N_STR & ", Q" );
+    PUT_LINE( "VAR sla__" & N_STR & ", Q" );
+    PUT_LINE( "VAR sld__" & N_STR & ", Q" );
+    PUT_LINE( "VAR slr__" & N_STR & ", Q" );
+    PUT_LINE( "VAR slt__" & N_STR & ", Q" );
+    PUT_LINE( tab & "LI" & tab & "0" );									--| pas de DELAY ouvert pour l'instant
+    CODI.APPEL_NOYAU( "SANS_DELAI" );
+    PUT_LINE( tab & "SQ" & tab & DELAI );
+    PUT_LINE( tab & "LI" & tab & "0" );
+    PUT_LINE( tab & "SQ" & tab & RANG_DELAI );
+    PUT_LINE( tab & "LI" & tab & "0" );
+    PUT_LINE( tab & "SQ" & tab & TERMINAISON );
+
+				--| 1. les gardes ; pour chaque alternative ouverte, son entree ou son delai
+    ALT_S := LIST( D( AS_TEST_CLAUSE_ELEM_S, SELECTIVE_WAIT ) );
+    RANG  := 0;
+    while  not IS_EMPTY( ALT_S )  loop
+      POP( ALT_S, ALT );
+      if  ALT.TY = DN_SELECT_ALTERNATIVE  then
+        RANG  := RANG + 1;
+        STM_S := LIST( D( AS_STM_S, ALT ) );
+        POP( STM_S, PREMIER );
+        declare
+	SUIVANTE	:constant STRING	:= "sls_" & N_STR & '_' & IMAGE( RANG );
+        begin
+	if  D( AS_EXP, ALT ) /= TREE_VOID  and then  D( AS_EXP, ALT ) /= TREE_NIL  then		--| when G =>
+	  EXPRESSIONS.CODE_EXP( D( AS_EXP, ALT ) );
+	  PUT_LINE( tab & "BF" & tab & SUIVANTE );
+	end if;
+	if  PREMIER.TY = DN_ACCEPT  then
+	  NOMMER_L_ENTREE( D( AS_NAME, PREMIER ), ENTRY_ID, INDICE );
+	  EMPILER_NUMERO( ENTRY_ID, INDICE );								--| ENTREE
+	  PUT_LINE( tab & "LI" & tab & IMAGE( RANG ) );							--| RANG
+	  CODI.APPEL_NOYAU( "OUVRIR" );
+	elsif  PREMIER.TY = DN_DELAY  then
+	  EXPRESSIONS.CODE_EXP( D( AS_EXP, PREMIER ) );							--| le plus court l'emporte
+	  PUT_LINE( tab & "DUP" );
+	  PUT_LINE( tab & "LQ" & tab & DELAI );
+	  PUT_LINE( tab & "CLT" );
+	  PUT_LINE( tab & "BF" & tab & SUIVANTE & 'd' );
+	  PUT_LINE( tab & "SQ" & tab & DELAI );
+	  PUT_LINE( tab & "LI" & tab & IMAGE( RANG ) );
+	  PUT_LINE( tab & "SQ" & tab & RANG_DELAI );
+	  PUT_LINE( tab & "BRA" & tab & SUIVANTE );
+	  PUT_LINE( SUIVANTE & "d:" );
+	  PUT_LINE( tab & "DROP" );
+	else												--| terminate
+	  PUT_LINE( tab & "LI" & tab & "1" );
+	  PUT_LINE( tab & "SQ" & tab & TERMINAISON );
+	end if;
+	PUT_LINE( SUIVANTE & ':' );
+        end;
+      end if;
+    end loop;
+
+				--| 2. TASKING.SELECTIONNER( DELAI, TERMINAISON, CHOISIE, PARAMETRES )
+    PUT_LINE( tab & "LVA" & tab & ADRESSE );
+    PUT_LINE( tab & "LVA" & tab & CHOISIE );
+    PUT_LINE( tab & "LQ" & tab & TERMINAISON );
+    if  A_ELSE  then
+      PUT_LINE( tab & "LI" & tab & "0" );								--| else : ne pas attendre
+    else
+      PUT_LINE( tab & "LQ" & tab & DELAI );
+    end if;
+    CODI.APPEL_NOYAU( "SELECTIONNER" );
+
+				--| 3. l'alternative choisie
+    ALT_S := LIST( D( AS_TEST_CLAUSE_ELEM_S, SELECTIVE_WAIT ) );
+    RANG  := 0;
+    while  not IS_EMPTY( ALT_S )  loop									--| un accept, par son rang
+      POP( ALT_S, ALT );
+      if  ALT.TY = DN_SELECT_ALTERNATIVE  then
+        RANG  := RANG + 1;
+        STM_S := LIST( D( AS_STM_S, ALT ) );
+        POP( STM_S, PREMIER );
+        if  PREMIER.TY = DN_ACCEPT  then
+	PUT_LINE( tab & "LD" & tab & CHOISIE );
+	PUT_LINE( tab & "LI" & tab & IMAGE( RANG ) );
+	PUT_LINE( tab & "CEQ" );
+	PUT_LINE( tab & "BT" & tab & "sla_" & N_STR & '_' & IMAGE( RANG ) );
+        end if;
+      end if;
+    end loop;
+    if  not A_ELSE  then										--| sinon le delay echu, par son rang
+      ALT_S := LIST( D( AS_TEST_CLAUSE_ELEM_S, SELECTIVE_WAIT ) );
+      RANG  := 0;
+      while  not IS_EMPTY( ALT_S )  loop
+        POP( ALT_S, ALT );
+        if  ALT.TY = DN_SELECT_ALTERNATIVE  then
+	RANG  := RANG + 1;
+	STM_S := LIST( D( AS_STM_S, ALT ) );
+	POP( STM_S, PREMIER );
+	if  PREMIER.TY = DN_DELAY  then
+	  PUT_LINE( tab & "LQ" & tab & RANG_DELAI );
+	  PUT_LINE( tab & "LI" & tab & IMAGE( RANG ) );
+	  PUT_LINE( tab & "CEQ" );
+	  PUT_LINE( tab & "BT" & tab & "sla_" & N_STR & '_' & IMAGE( RANG ) );
+	end if;
+        end if;
+      end loop;
+    end if;
+    INSTRUCTIONS.CODE_STM_S( D( AS_STM_S, SELECTIVE_WAIT ) );						--| sinon la partie else
+    PUT_LINE( tab & "BRA" & tab & FIN );
+
+    ALT_S := LIST( D( AS_TEST_CLAUSE_ELEM_S, SELECTIVE_WAIT ) );
+    RANG  := 0;
+    while  not IS_EMPTY( ALT_S )  loop
+      POP( ALT_S, ALT );
+      if  ALT.TY = DN_SELECT_ALTERNATIVE  then
+        RANG  := RANG + 1;
+        STM_S := LIST( D( AS_STM_S, ALT ) );
+        POP( STM_S, PREMIER );
+        if  PREMIER.TY /= DN_TERMINATE  then
+	PUT_LINE( "sla_" & N_STR & '_' & IMAGE( RANG ) & ':' );
+	if  PREMIER.TY = DN_ACCEPT  then								--| l'appel est deja pris
+	  ACCEPT_PRIS   := PREMIER;
+	  CELLULE_PRISE := NUM;
+	else
+	  DELAI_COMPTE  := PREMIER;									--| le delai est deja ecoule
+	end if;
+	INSTRUCTIONS.CODE_STM_S( D( AS_STM_S, ALT ) );
+	PUT_LINE( tab & "BRA" & tab & FIN );
+        end if;
+      end if;
+    end loop;
+    PUT_LINE( FIN & ':' );
+
+  end	CODE_SELECTIVE_WAIT;
+	-------------------
+
+
+			----------
+  procedure		CODE_ABORT	( ADA_ABORT :TREE )						--| LRM 9.10
+  is			----------
+    NOM_S		: SEQ_TYPE	:= LIST( D( AS_NAME_S, ADA_ABORT ) );
+    NOM		: TREE;
+  begin
+    while  not IS_EMPTY( NOM_S )  loop
+      POP( NOM_S, NOM );
+      EXPRESSIONS.CODE_EXP( NOM );
+      CODI.APPEL_NOYAU( "DESIGNER" );
+    end loop;
+    CODI.APPEL_NOYAU( "AVORTER" );
+
+  end	CODE_ABORT;
+	----------
 
 
 			-----------
@@ -627,6 +1029,7 @@ separate ( EXPANDER )
   is			-----------
     NOM		: TREE		:= D( AS_NAME, ADA_ACCEPT );
     ENTRY_ID	: TREE;
+    INDICE	: TREE;
     LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
     NUM		:constant LABEL_TYPE	:= NEW_LABEL;
     N_STR		:constant STRING	:= LABEL_STR( NUM );
@@ -635,19 +1038,19 @@ separate ( EXPANDER )
     N		: NATURAL;
     SAVE_NO_PRM	: BOOLEAN		:= CODI.NO_SUBP_PARAMS;
   begin
-    if  NOM.TY = DN_INDEXED  then
-      CODI.TROU( "accept d'une entree de famille (tasking : lot E3)", ADA_ACCEPT );
-    end if;
-    while  NOM.TY = DN_SELECTED  loop
-      NOM := D( AS_DESIGNATOR, NOM );
-    end loop;
-    ENTRY_ID := D( SM_DEFN, NOM );
-    N	     := NOMBRE_DE_FORMELS( ENTRY_ID );
+    NOMMER_L_ENTREE( NOM, ENTRY_ID, INDICE );
+    N := NOMBRE_DE_FORMELS( ENTRY_ID );
 
     PUT_LINE( "VAR " & ADR & ", Q" );
-    PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & ADR );						--| PARAMETRES
-    PUT_LINE( tab & "LI" & tab & IMAGE( NUMERO_D_ENTREE( ENTRY_ID ) ) );					--| ENTREE
-    CODI.APPEL_NOYAU( "ACCEPTER" );
+    if  ADA_ACCEPT = ACCEPT_PRIS  then									--| alternative d'un select : l'appel est pris
+      ACCEPT_PRIS := TREE_VOID;
+      PUT_LINE( tab & "LQ" & tab & LVL_STR & ", sla__" & LABEL_STR( CELLULE_PRISE ) );
+      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", " & ADR );
+    else
+      PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & ADR );						--| PARAMETRES
+      EMPILER_NUMERO( ENTRY_ID, INDICE );								--| ENTREE
+      CODI.APPEL_NOYAU( "ACCEPTER" );
+    end if;
 
     if  IS_EMPTY( LIST( D( AS_STM_S, ADA_ACCEPT ) ) )  then						--| accept sans corps
       CODI.APPEL_NOYAU( "FIN_DE_RENDEZ_VOUS" );
@@ -747,20 +1150,128 @@ separate ( EXPANDER )
 
 
 			-------------
+  function		TYPE_TACHE_DE	( NOM :TREE )				return TREE		--| DN_TASK_SPEC d'un nom de type tache ou
+  is			-------------								--| d'objet tache ; TREE_VOID sinon
+    TS	: TREE	:= TREE_VOID;
+  begin
+    if  NOM.TY in CLASS_DESIGNATOR  and then  D( SM_DEFN, NOM ).TY = DN_TYPE_ID  then
+      TS := D( SM_TYPE_SPEC, D( SM_DEFN, NOM ) );
+    elsif  NOM.TY in CLASS_DESIGNATOR  and then  D( SM_DEFN, NOM ).TY in CLASS_OBJECT_NAME  then
+      TS := D( SM_OBJ_TYPE, D( SM_DEFN, NOM ) );
+    elsif  NOM.TY in CLASS_NAME_EXP  then
+      TS := D( SM_EXP_TYPE, NOM );
+    end if;
+    if  TS = TREE_VOID  or else  TS = TREE_NIL  then
+      return  TREE_VOID;
+    end if;
+    TS := CODI.FULL_TYPE_VIEW( TS );
+    if  TS.TY /= DN_TASK_SPEC  then
+      return  TREE_VOID;
+    end if;
+    return  TS;
+
+  end	TYPE_TACHE_DE;
+	-------------
+
+
+			-----------------
+  function		EST_ATTRIBUT_TACHE	( ATTRIBUTE :TREE )			return BOOLEAN
+  is			------------------
+    NOM_ATTR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, ATTRIBUTE ) ) );
+  begin
+    if  NOM_ATTR = "CALLABLE"  or else  NOM_ATTR = "TERMINATED"  or else  NOM_ATTR = "COUNT"  then
+      return  TRUE;
+    end if;
+    return  NOM_ATTR = "STORAGE_SIZE"  and then  TYPE_TACHE_DE( D( AS_NAME, ATTRIBUTE ) ) /= TREE_VOID;
+
+  end	EST_ATTRIBUT_TACHE;
+	------------------
+
+
+			------------------------
+  procedure		CODE_CLAUSE_DE_LONGUEUR	( NAMED_REP :TREE )					--| for T'STORAGE_SIZE use E; (LRM 13.2)
+  is			-----------------------
+    ATTR		: TREE	:= D( AS_NAME, NAMED_REP );
+    TS		: TREE;
+    ID		: TREE;
+  begin
+    if  ATTR.TY /= DN_ATTRIBUTE
+        or else  PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, ATTR ) ) ) /= "STORAGE_SIZE"
+    then
+      return;
+    end if;
+    TS := TYPE_TACHE_DE( D( AS_NAME, ATTR ) );
+    if  TS = TREE_VOID  then
+      return;
+    end if;
+    ID := D( XD_SOURCE_NAME, TS );
+    EXPRESSIONS.CODE_EXP( D( AS_EXP, NAMED_REP ) );							--| evaluee ici, rangee dans le patron
+    PUT_LINE( tab & "CLAMP0" );
+    PUT( tab & "SID" & tab & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );
+    REGIONS_PATH( ID );
+    PUT_LINE( NOM_TACHE( ID ) & "__patron_disp, " & PATRON & "TAILLE" );
+
+  end	CODE_CLAUSE_DE_LONGUEUR;
+	-----------------------
+
+
+			-----------
+  procedure		CODE_PRAGMA	( ADA_PRAGMA :TREE )						--| pragma PRIORITY du programme principal
+  is			-----------								--| (LRM 9.8) ; sans effet sans le noyau
+    ARG_S		: SEQ_TYPE;
+    ARG		: TREE;
+  begin
+    if  PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, ADA_PRAGMA ) ) ) /= "PRIORITY"
+        or else  CODI.ENCLOSING_BODY = TREE_VOID
+        or else  CODI.ENCLOSING_BODY.TY /= DN_SUBPROGRAM_BODY
+        or else  CODI.CUR_LEVEL /= 1
+        or else  not CODI.NOYAU_PRESENT
+    then
+      return;
+    end if;
+    ARG_S := LIST( D( AS_GENERAL_ASSOC_S, ADA_PRAGMA ) );
+    if  not IS_EMPTY( ARG_S )  then
+      POP( ARG_S, ARG );
+      EXPRESSIONS.CODE_EXP( ARG );
+      CODI.APPEL_NOYAU( "FIXER_PRIORITE" );
+    end if;
+
+  end	CODE_PRAGMA;
+	-----------
+
+
+			-------------
   procedure		CODE_ATTRIBUT	( ATTRIBUTE :TREE )
   is			-------------
     NOM_ATTR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, ATTRIBUTE ) ) );
     PREFIXE	: TREE		:= D( AS_NAME, ATTRIBUTE );
   begin
+    if  NOM_ATTR = "STORAGE_SIZE"  then									--| LRM 13.7.2 : la taille du patron
+      declare
+        TS	: TREE	:= TYPE_TACHE_DE( PREFIXE );
+        ID	: TREE	:= D( XD_SOURCE_NAME, TS );
+        OK	:constant STRING	:= NEW_LABEL;
+      begin
+        PUT( tab & "LID" & tab & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );
+        REGIONS_PATH( ID );
+        PUT_LINE( NOM_TACHE( ID ) & "__patron_disp, " & PATRON & "TAILLE" );
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "BT" & tab & OK );
+        PUT_LINE( tab & "DROP" );
+        PUT_LINE( tab & "LI" & tab & "131072" );								--| TASKING.TAILLE_PAR_DEFAUT
+        PUT_LINE( OK & ':' );
+      end;
+      return;
+    end if;
+
     PUT_LINE( tab & "LI" & tab & "0" );									--| place du resultat
     if  NOM_ATTR = "COUNT"  then
-      if  PREFIXE.TY = DN_INDEXED  then
-        CODI.TROU( "E (I)'COUNT (tasking : lot E3)", ATTRIBUTE );
-      end if;
-      while  PREFIXE.TY = DN_SELECTED  loop
-        PREFIXE := D( AS_DESIGNATOR, PREFIXE );
-      end loop;
-      PUT_LINE( tab & "LI" & tab & IMAGE( NUMERO_D_ENTREE( D( SM_DEFN, PREFIXE ) ) ) );
+      declare
+        ENTRY_ID, INDICE	: TREE;
+      begin
+        NOMMER_L_ENTREE( PREFIXE, ENTRY_ID, INDICE );
+        EMPILER_NUMERO( ENTRY_ID, INDICE );
+      end;
       CODI.APPEL_NOYAU( "NOMBRE_D_APPELANTS" );
 
     else

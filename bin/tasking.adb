@@ -810,6 +810,10 @@ is
     ENTRER_NOYAU;
     if  TAILLE = 0  then
       TAILLE := TAILLE_PAR_DEFAUT;
+    elsif  TAILLE < TAILLE_MINIMALE  then								-- 'STORAGE_SIZE trop petit pour les reserves
+      TAILLE := TAILLE_MINIMALE;									-- des trois piles
+    else
+      TAILLE := ( TAILLE + 63 ) / 64 * 64;
     end if;
     P := NOUVEAU_POINT( TAILLE );
     PHOTOGRAPHIER( P.CTX'ADDRESS );									-- le display du createur
@@ -1423,6 +1427,30 @@ is
 
 
 			-- 1.6 DELAY ET ATTRIBUTS
+
+			----------
+  function		SANS_DELAI					return DURATION
+  is			----------
+  begin
+    return  SANS_FIN;
+  end	SANS_DELAI;
+	----------
+
+
+			--------------
+  procedure		FIXER_PRIORITE	( PRIORITE :SYSTEM.PRIORITY )
+  is			--------------
+    MOI	: TACHE	:= COURANTE;
+  begin
+    ENTRER_NOYAU;
+    MOI.PRIORITE := PRIORITE;
+    METTRE_CHAUDE( MOI );										-- une tache chaude plus prioritaire passe
+    PASSER_LA_MAIN;
+    SORTIR_NOYAU;
+
+  end	FIXER_PRIORITE;
+	--------------
+
 
 			--------
   procedure		ATTENDRE		( DELAI :DURATION )

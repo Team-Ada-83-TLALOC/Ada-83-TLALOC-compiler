@@ -40,6 +40,7 @@ is
     procedure TROU ( SITE :STRING; NOEUD :TREE := TREE_VOID );
 
     UNITE_COURANTE			: TREE		:= TREE_VOID;					--| tasking E1 : l'unite de compilation en cours d'expansion
+    function  NOYAU_PRESENT					return BOOLEAN;				--| tasking E3 : TASKING est dans la fermeture de l'unite
     procedure APPEL_NOYAU ( NOM :STRING );								--| tasking E1 : CALL d'un sous-programme du paquetage TASKING,
 												--| ses parametres deja empiles (premier parametre en dernier)
 
@@ -592,7 +593,16 @@ is
     function  DANS_UN_ACCEPT						return BOOLEAN;
     procedure CODE_RETURN_D_ACCEPT;
 
-    procedure CODE_ATTRIBUT		( ATTRIBUTE :TREE );						--| 'CALLABLE, 'TERMINATED, 'COUNT
+    procedure CODE_ATTRIBUT		( ATTRIBUTE :TREE );						--| 'CALLABLE, 'TERMINATED, 'COUNT, 'STORAGE_SIZE
+    function  EST_ATTRIBUT_TACHE	( ATTRIBUTE :TREE )		return BOOLEAN;			--| un de ceux-la
+
+				--| lot E3
+    procedure CODE_APPEL_BORNE	( STM :TREE );							--| appel conditionnel ou temporise
+    procedure CODE_SELECTIVE_WAIT	( SELECTIVE_WAIT :TREE );
+    function  DELAI_DEJA_COMPTE	( ADA_DELAY :TREE )		return BOOLEAN;			--| DELAY d'un select, pas une instruction
+    procedure CODE_ABORT		( ADA_ABORT :TREE );
+    procedure CODE_CLAUSE_DE_LONGUEUR	( NAMED_REP :TREE );						--| for T'STORAGE_SIZE use E;
+    procedure CODE_PRAGMA		( ADA_PRAGMA :TREE );						--| PRIORITY du programme principal
     function  CONTIENT_DES_TACHES	( T :TREE )			return BOOLEAN;			--| type tache, ou composite qui en contient
 
 	------

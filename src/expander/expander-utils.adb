@@ -31,6 +31,28 @@ is					-----
   NB_SANS_TEST		: NATURAL	:= 0;								--| d'elaboration (ELABORATION_SANS_TEST)
 
 
+			-------------
+  function		  NOYAU_PRESENT					return BOOLEAN
+  is			-------------
+    TW_SEQ	: SEQ_TYPE	:= LIST( UNITE_COURANTE );
+    TW		: TREE;
+    DECL		: TREE;
+  begin
+    while  not IS_EMPTY( TW_SEQ )  loop
+      POP( TW_SEQ, TW );
+      DECL := D( AS_ALL_DECL, D( TW_COMP_UNIT, TW ) );
+      if  DECL.TY = DN_PACKAGE_DECL
+	and then  PRINT_NAME( D( LX_SYMREP, D( AS_SOURCE_NAME, DECL ) ) ) = "TASKING"
+      then
+        return  TRUE;
+      end if;
+    end loop;
+    return  FALSE;
+
+  end	  NOYAU_PRESENT;
+	-------------
+
+
 			-----------
   procedure		  APPEL_NOYAU		( NOM :STRING )
   is			-----------

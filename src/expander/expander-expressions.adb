@@ -637,9 +637,8 @@ is
 
         elsif  NAME_VAL.TY = DN_ATTRIBUTE  then
 	declare											--| tasking E2 : attributs de taches (LRM 9.9)
-	  NOM_ATTR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, NAME_VAL ) ) );
 	begin
-	  if  NOM_ATTR = "CALLABLE"  or else  NOM_ATTR = "TERMINATED"  or else  NOM_ATTR = "COUNT"  then
+	  if  TACHES.EST_ATTRIBUT_TACHE( NAME_VAL )  then
 	    TACHES.CODE_ATTRIBUT( NAME_VAL );
 	  else
 	    ATTRIBUTS.CODE_ATTRIBUTE( NAME_VAL );
