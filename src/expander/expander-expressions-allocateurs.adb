@@ -820,6 +820,9 @@ is
     SAUVE	: constant TREE	:= COLLECTION;
   begin
     COLLECTION := D( SM_EXP_TYPE, SUBTYPE_ALLOCATOR );
+    if  TACHES.CONTIENT_DES_TACHES( D( SM_DESIG_TYPE, SUBTYPE_ALLOCATOR ) )  then			--| tasking E2 : pas encore
+      CODI.TROU( "allocateur de tache (tasking : lot E4)", SUBTYPE_ALLOCATOR );
+    end if;
     ALLOCATEURS.SUBTYPE_ALLOCATOR( SUBTYPE_ALLOCATOR );
     COLLECTION := SAUVE;
   end	CODE_SUBTYPE_ALLOCATOR;

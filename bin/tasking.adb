@@ -70,6 +70,8 @@ is
 			  PREMIER	: TACHE;
 			  DERNIER	: TACHE;
 			  OUVERTE	: BOOLEAN;							-- la tache attend un appel sur cette entree
+			  RANG	: NATURAL;							-- de son alternative dans l'attente selective
+												-- en preparation ; 0 : elle n'y figure pas
 			end record;
   type TABLE_D_ENTREES	is array( POSITIVE range <> ) of FILE_D_ENTREE;
   type ACCES_ENTREES	is access TABLE_D_ENTREES;
@@ -103,6 +105,10 @@ is
 			  ERREUR		: BOOLEAN;						-- TASKING_ERROR a lever au reveil
 			  EN_SERVICE	: BOOLEAN;						-- appelante : son rendez-vous est en cours
 			  EXCEPTION_RECUE	: SYSTEM.ADDRESS;					-- exception du corps d'accept, a lever au reveil
+			  PATRON		: SYSTEM.ADDRESS;					-- le patron de son type : l'adresse de son corps
+												-- n'y est lue qu'a l'activation (LRM 3.9)
+			  DESIGNEES	: TACHE;							-- taches nommees par son ABORT en preparation
+			  DESIGNEE_SUIVANTE	: TACHE;
 
 			  ECHEANCE	: DURATION;
 			  EN_HORLOGE	: BOOLEAN;
@@ -835,6 +841,9 @@ is
     B.ERREUR      := FALSE;
     B.EN_SERVICE  := FALSE;
     B.EXCEPTION_RECUE := 0;
+    B.PATRON      := PATRON'ADDRESS;
+    B.DESIGNEES   := null;
+    B.DESIGNEE_SUIVANTE := null;
     B.EN_HORLOGE  := FALSE;
     B.HORLOGE_SUIVANTE := null;
     if  PATRON.ENTREES > 0  then
@@ -843,6 +852,7 @@ is
         E( I ).PREMIER := null;
         E( I ).DERNIER := null;
         E( I ).OUVERTE := FALSE;
+        E( I ).RANG    := 0;
       end loop;
       B.ENTREES := E;
     end if;
@@ -865,6 +875,7 @@ is
   is			-------
     MOI	: TACHE	:= COURANTE;
     T, S	: TACHE;
+    SANS_CORPS	: BOOLEAN	:= FALSE;
   begin
     ENTRER_NOYAU;
     T := LISTE.PREMIERE;
@@ -875,10 +886,24 @@ is
       S := T.A_ACTIVER;
       T.A_ACTIVER := null;
       if  T.STATUT = NON_ACTIVEE  then
-        T.STATUT      := EN_ACTIVATION;
-        T.ACTIVATRICE := MOI;
-        MOI.ATTENDUS  := MOI.ATTENDUS + 1;
-        RECHAUFFER( T, AUCUN );
+        declare
+          P	: PATRON_DE_TACHE;
+          for P use at T.PATRON;
+        begin
+          if  P.CORPS = 0  then									-- corps pas encore elabore (LRM 3.9(8)) :
+            SANS_CORPS  := TRUE;									-- la tache ne s'executera pas
+            T.STATUT    := TERMINEE;
+            T.FROIDE    := FALSE;
+            REFUSER_LES_APPELANTS( T );
+            RENDRE_LE_POINT( T );
+          else
+            T.PT.CTX( PC ) := LONG_INTEGER( P.CORPS );
+            T.STATUT      := EN_ACTIVATION;
+            T.ACTIVATRICE := MOI;
+            MOI.ATTENDUS  := MOI.ATTENDUS + 1;
+            RECHAUFFER( T, AUCUN );
+          end if;
+        end;
       end if;
       T := S;
     end loop;
@@ -887,6 +912,10 @@ is
       REFROIDIR( ATTEND_ACTIVATIONS );
     end loop;
 
+    if  SANS_CORPS  then
+      MOI.ECHEC := FALSE;
+      raise PROGRAM_ERROR;
+    end if;
     if  MOI.ECHEC  then
       MOI.ECHEC := FALSE;
       raise TASKING_ERROR;										-- LRM 9.3(7)
@@ -1184,9 +1213,22 @@ is
 	--------
 
 
+			------
+  procedure		OUVRIR		( RANG	:POSITIVE;					-- une alternative ACCEPT ouverte de l'attente
+				  ENTREE	:POSITIVE )					-- selective qui se prepare
+  is			------
+    E	: ACCES_ENTREES	:= COURANTE.ENTREES;
+  begin
+    if  E( ENTREE ).RANG = 0  then									-- deux alternatives pour la meme entree : la
+      E( ENTREE ).RANG := RANG;										-- premiere (le choix est libre, LRM 9.7.1(6))
+    end if;
+
+  end	OUVRIR;
+	------
+
+
 			------------
-  procedure		SELECTIONNER	( CHOIX		:ALTERNATIVES;
-				  DELAI		:DURATION;
+  procedure		SELECTIONNER	( DELAI		:DURATION;
 				  TERMINAISON	:BOOLEAN;
 				  CHOISIE		:out NATURAL;
 				  PARAMETRES	:out SYSTEM.ADDRESS )
@@ -1196,50 +1238,58 @@ is
     UNE_OUVERTE	: BOOLEAN;
     PREMIER_TOUR	: BOOLEAN		:= TRUE;
     ECHEANCE	: DURATION;
+    RESULTAT	: NATURAL		:= 0;
+    ADRESSE		: SYSTEM.ADDRESS	:= 0;
 
-    procedure	OUVRIR	( OUVERTE :BOOLEAN )
-    is
+    procedure	GUETTER	( OUVERTE :BOOLEAN )							-- les entrees des alternatives ouvertes
+    is											-- attendent, ou n'attendent plus, un appel
     begin
-      for  I in CHOIX'RANGE  loop
-        if  CHOIX( I ).OUVERTE  then
-          E( CHOIX( I ).ENTREE ).OUVERTE := OUVERTE;
+      for  I in 1 .. MOI.NB_ENTREES  loop
+        if  E( I ).RANG /= 0  then
+          E( I ).OUVERTE := OUVERTE;
         end if;
       end loop;
-    end	OUVRIR;
+    end	GUETTER;
+
+    procedure	CLORE											-- l'attente selective est finie
+    is
+    begin
+      for  I in 1 .. MOI.NB_ENTREES  loop
+        E( I ).RANG := 0;
+      end loop;
+    end	CLORE;
 
   begin
+    ENTRER_NOYAU;
     loop
       UNE_OUVERTE := FALSE;
-      for  I in CHOIX'RANGE  loop									-- un appelant attend deja : le premier dans
-        if  CHOIX( I ).OUVERTE  then									-- l'ordre des alternatives (le choix est libre,
-          UNE_OUVERTE := TRUE;										-- LRM 9.7.1(6))
-          if  E( CHOIX( I ).ENTREE ).PREMIER /= null  then
-            PRENDRE( CHOIX( I ).ENTREE, PARAMETRES );
-            CHOISIE := I;
-            return;
+      for  I in 1 .. MOI.NB_ENTREES  loop								-- un appelant attend deja : la premiere entree
+        if  E( I ).RANG /= 0  then									-- dans l'ordre de leur declaration (le choix
+          UNE_OUVERTE := TRUE;										-- est libre, LRM 9.7.1(6))
+          if  E( I ).PREMIER /= null  then
+            RESULTAT := E( I ).RANG;
+            PRENDRE( I, ADRESSE );
+            exit;
           end if;
         end if;
       end loop;
+      exit when  RESULTAT /= 0;
 
       if  DELAI = SANS_FIN  then									-- ni DELAY ni ELSE
         if  not UNE_OUVERTE  and then  not TERMINAISON  then
           raise PROGRAM_ERROR;										-- LRM 9.7.1(11)
         end if;
-        OUVRIR( TRUE );
+        GUETTER( TRUE );
         if  TERMINAISON  then										-- LRM 9.7.1(10) : le maitre qui attend ses
           PREVENIR_MAITRES( MOI );									-- dependantes peut desormais la terminer ;
           REFROIDIR( EN_SELECTION_TERMINATE );								-- elle ne revient alors pas
         else
           REFROIDIR( EN_SELECTION );
         end if;
-        OUVRIR( FALSE );
+        GUETTER( FALSE );
 
       elsif  DELAI <= 0.0  then										-- ELSE, ou DELAY nul ou negatif
-        if  not PREMIER_TOUR  then
-          CHOISIE    := 0;
-          PARAMETRES := 0;
-          return;
-        end if;
+        exit when  not PREMIER_TOUR;
         METTRE_CHAUDE( MOI );										-- point de synchronisation : un appelant chaud
         PASSER_LA_MAIN;											-- de meme priorite peut arriver
 
@@ -1247,51 +1297,27 @@ is
         if  PREMIER_TOUR  then
           ECHEANCE := HEURE + DELAI;
         end if;
-        OUVRIR( TRUE );
+        GUETTER( TRUE );
         METTRE_HORLOGE( MOI, ECHEANCE );
         REFROIDIR( EN_SELECTION );
-        OUVRIR( FALSE );
-        if  MOI.EVENEMENT = ECHEANCE_ATTEINTE  then
-          CHOISIE    := 0;
-          PARAMETRES := 0;
-          return;
-        end if;
+        GUETTER( FALSE );
+        exit when  MOI.EVENEMENT = ECHEANCE_ATTEINTE;
       end if;
       PREMIER_TOUR := FALSE;
     end loop;
 
+    CLORE;
+    CHOISIE    := RESULTAT;
+    PARAMETRES := ADRESSE;
+    SORTIR_NOYAU;
+
+  exception
+    when PROGRAM_ERROR =>
+      CLORE;
+      raise;
+
   end	SELECTIONNER;
 	------------
-
-
-			-----------------
-  procedure		ATTENDRE_UN_APPEL	( CHOIX		:ALTERNATIVES;
-				  DELAI		:DURATION;
-				  CHOISIE		:out NATURAL;
-				  PARAMETRES	:out SYSTEM.ADDRESS )
-  is			-----------------
-  begin
-    ENTRER_NOYAU;
-    SELECTIONNER( CHOIX, DELAI, FALSE, CHOISIE, PARAMETRES );
-    SORTIR_NOYAU;
-
-  end	ATTENDRE_UN_APPEL;
-	-----------------
-
-
-			-----------------------------
-  procedure		ATTENDRE_UN_APPEL_OU_TERMINER	( CHOIX		:ALTERNATIVES;
-					  TERMINAISON	:BOOLEAN;
-					  CHOISIE		:out NATURAL;
-					  PARAMETRES	:out SYSTEM.ADDRESS )
-  is			-----------------------------
-  begin
-    ENTRER_NOYAU;
-    SELECTIONNER( CHOIX, SANS_FIN, TERMINAISON, CHOISIE, PARAMETRES );
-    SORTIR_NOYAU;
-
-  end	ATTENDRE_UN_APPEL_OU_TERMINER;
-	-----------------------------
 
 
 			----------------
@@ -1341,14 +1367,39 @@ is
 	-------------------------------
 
 
+			--------
+  procedure		DESIGNER		( T :TACHE )						-- une tache nommee par l'instruction ABORT
+  is			--------								-- qui se prepare
+    MOI	: TACHE	:= COURANTE;
+    D	: TACHE	:= MOI.DESIGNEES;
+  begin
+    while  D /= null  loop										-- nommee deux fois
+      if  D = T  then
+        return;
+      end if;
+      D := D.DESIGNEE_SUIVANTE;
+    end loop;
+    T.DESIGNEE_SUIVANTE := MOI.DESIGNEES;
+    MOI.DESIGNEES       := T;
+
+  end	DESIGNER;
+	--------
+
+
 			-------
-  procedure		AVORTER		( LISTE :LISTE_DE_TACHES )
+  procedure		AVORTER									-- toutes les taches designees (LRM 9.10)
   is			-------
     MOI	: TACHE	:= COURANTE;
+    T, S	: TACHE;
   begin
     ENTRER_NOYAU;
-    for  I in LISTE'RANGE  loop
-      TUER( LISTE( I ) );
+    T := MOI.DESIGNEES;
+    MOI.DESIGNEES := null;
+    while  T /= null  loop
+      S := T.DESIGNEE_SUIVANTE;
+      T.DESIGNEE_SUIVANTE := null;
+      TUER( T );
+      T := S;
     end loop;
     if  MOI.STATUT = TERMINEE  or else  MOI.STATUT = ANORMALE  then					-- elle s'est avortee elle-meme, ou un de
       PASSER_LA_MAIN;											-- ses maitres : ne revient pas
@@ -1357,6 +1408,18 @@ is
 
   end	AVORTER;
 	-------
+
+
+			----------------
+  procedure		FIN_DU_PROGRAMME								-- apres le retour du programme principal : les
+  is			----------------							-- taches des paquetages de bibliotheque (LRM 9.4)
+  begin
+    ENTRER_NOYAU;
+    ATTENDRE_DEPENDANTES( 0, ATTEND_DEPENDANTES );
+    SORTIR_NOYAU;
+
+  end	FIN_DU_PROGRAMME;
+	----------------
 
 
 			-- 1.6 DELAY ET ATTRIBUTS
@@ -1447,6 +1510,9 @@ begin
   COURANTE.ERREUR      := FALSE;
   COURANTE.EN_SERVICE  := FALSE;
   COURANTE.EXCEPTION_RECUE := 0;
+  COURANTE.PATRON      := 0;
+  COURANTE.DESIGNEES   := null;
+  COURANTE.DESIGNEE_SUIVANTE := null;
   COURANTE.EN_HORLOGE  := FALSE;
   COURANTE.HORLOGE_SUIVANTE := null;
 

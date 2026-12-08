@@ -40,3 +40,5 @@ mv ./run/RAPPORT.txt ./run/RAPPORT_serie_C.txt
 mv ./run/resultats.tsv ./run/resultats_serie_C.tsv
 
 cd ..
+
+

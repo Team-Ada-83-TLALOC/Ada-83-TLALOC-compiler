@@ -1072,6 +1072,25 @@ if debug_lib then put_line( "with_for_one_comp_unit INCLUDES_PARENTS : unit_body
     LIST( FILE_SYM, SINGLETON( COMP_UNIT ) );
 
     PROCESS_WITH_CLAUSES( COMP_UNIT );							--| TRAITER LES WITH EXPLICITES EN CLAUSE POUR L UNITE
+
+				---------------------------
+				WITH_IMPLICITE_DU_NOYAU:						--| TASKING E1 : UN SOURCE QUI EMPLOIE TASK, DELAY, SELECT,
+    declare											--| ACCEPT OU ABORT DEPEND DU NOYAU TASKING, COMME TOUTE
+      NOYAU		: TREE;								--| UNITE DEPEND DE _STANDRD. LE NOM TASKING N'EST PAS RENDU
+    begin											--| VISIBLE : SEUL L'EXPANSEUR S'EN SERT
+      if  TASKING_VU  then
+        NOYAU := LOAD_UNIT( "TASKING", ".DCL" );
+        if  NOYAU = TREE_VOID  then
+	ERROR( D( LX_SRCPOS, COMP_UNIT ),
+	       ABSENCE( "TASKING", ".DCL", "TASKING RUN-TIME NOT FOUND - TASKING" ) );
+        elsif  NOYAU /= COMP_UNIT  then
+	INTEGRER_EN_FERMETURE_DES_WITH( NOYAU );
+        end if;
+      end if;
+
+    end		WITH_IMPLICITE_DU_NOYAU;
+		---------------------------
+
     CHARGER_CORPS_GENERIQUES( COMP_UNIT );						--| LOT 68 : CORPS DES GENERIQUES DE BIBLIOTHEQUE
 
     LIST( COMP_UNIT, TRANS_WITH_SEQ );

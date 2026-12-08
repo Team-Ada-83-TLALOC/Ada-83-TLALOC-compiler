@@ -100,7 +100,7 @@ procedure TACHES6 is
             begin
               TASKING.FIN_D_ACTIVATION (TRUE);
               loop
-                TASKING.ATTENDRE_UN_APPEL_OU_TERMINER ((1 => (1, TRUE)), TRUE, K, A);
+                TASKING.OUVRIR (1, 1);  TASKING.SELECTIONNER (TASKING.SANS_FIN, TRUE, K, A);
                 TASKING.FIN_DE_RENDEZ_VOUS;
               end loop;
             exception when others => TASKING.EXCEPTION_NON_TRAITEE;
@@ -113,7 +113,7 @@ procedure TACHES6 is
           TASKING.ACTIVER (LISTE_S);
           TASKING.FIN_D_ACTIVATION (TRUE);
           loop
-            TASKING.ATTENDRE_UN_APPEL_OU_TERMINER ((1 => (1, TRUE)), TRUE, K, A);
+            TASKING.OUVRIR (1, 1);  TASKING.SELECTIONNER (TASKING.SANS_FIN, TRUE, K, A);
             SERVIS := SERVIS + 1;
             TASKING.APPELER (SOUS_SERVEUR, 1, A);					-- le sous-serveur sert aussi
             TASKING.FIN_DE_RENDEZ_VOUS;
@@ -238,7 +238,7 @@ procedure TACHES6 is
       begin
         TASKING.FIN_D_ACTIVATION (TRUE);
         NOTER ('k');
-        TASKING.AVORTER ((1 => TASKING.MOI));					-- abort SUICIDAIRE;
+        TASKING.DESIGNER (TASKING.MOI);  TASKING.AVORTER;					-- abort SUICIDAIRE;
         NOTER ('!');
       exception when others => NOTER ('!');  TASKING.EXCEPTION_NON_TRAITEE;
       end;
@@ -258,7 +258,7 @@ procedure TACHES6 is
 
     if  not TASKING.TERMINEE (SUICIDAIRE)  then  FAILED ("SUICIDAIRE NON TERMINEE");  end if;
 
-    TASKING.AVORTER ((DORMEUSE, CLIENTE, MERE));					-- abort DORMEUSE, CLIENTE, MERE;
+    TASKING.DESIGNER (DORMEUSE);  TASKING.DESIGNER (CLIENTE);  TASKING.DESIGNER (MERE);  TASKING.AVORTER;					-- abort DORMEUSE, CLIENTE, MERE;
     if  not TASKING.TERMINEE (DORMEUSE)  or  TASKING.APPELABLE (DORMEUSE)  then
       FAILED ("DORMEUSE NON TERMINEE");
     end if;
@@ -274,7 +274,7 @@ procedure TACHES6 is
     if  not TASKING.TERMINEE (CLIENTE)  then  FAILED ("CLIENTE NON TERMINEE APRES SON RENDEZ-VOUS");  end if;
     NOTER ('b');
 
-    TASKING.AVORTER ((1 => SERVEUR));							-- EN_FILE recoit TASKING_ERROR
+    TASKING.DESIGNER (SERVEUR);  TASKING.AVORTER;							-- EN_FILE recoit TASKING_ERROR
     begin
       TASKING.APPELER (SERVEUR, 1, LG'ADDRESS);
       FAILED ("APPEL D'UNE TACHE AVORTEE SANS TASKING_ERROR");

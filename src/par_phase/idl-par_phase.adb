@@ -153,6 +153,11 @@ is
         ERROR( SOURCEPOS, "LITTERAL NUMERIQUE MAL FORME - " & SLINE.BDY( F_COL .. E_COL ) );
       end if;
     end if;
+    if  LTYPE = LT_TASK  or else  LTYPE = LT_DELAY  or else  LTYPE = LT_SELECT				--| TASKING E1 : CE SOURCE A BESOIN DU NOYAU
+        or else  LTYPE = LT_ACCEPT  or else  LTYPE = LT_ABORT
+    then
+      TASKING_VU := TRUE;
+    end if;
     TOKENSYM := LTYPE;										--| TYPE DU LEXEME
 
   end	GET_TOKEN;
@@ -777,6 +782,7 @@ begin
 
   begin
     LTYPE	    := LT_END_MARK;										--| INITIALISER A LIGNE VIDE
+    TASKING_VU := FALSE;										--| TASKING E1 : PAS ENCORE DE MOT RESERVE DES TACHES
     SOURCEPOS := TREE_VOID;										--| INITIALISER LA POSITION SOURCE A VIDE
     GET_TOKEN;											--| ALLER CHERCHER UN LEXEME
 

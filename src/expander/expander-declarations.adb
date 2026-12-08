@@ -1904,6 +1904,10 @@ is
         end;
       end if;											--| suit l'acces contraint vers sa base)
 
+      if  TYPE_SPEC.TY /= DN_TASK_SPEC  and then  TACHES.CONTIENT_DES_TACHES( TYPE_SPEC )  then		--| tasking E2 : pas encore
+        CODI.TROU( "objet compose de taches (tasking : lot E4)", VC_NAME );
+      end if;
+
       case TYPE_SPEC.TY is
       when DN_ENUMERATION		=> TYPE_SYMREP := D( XD_SOURCE_NAME, TYPE_SPEC );
 				   COMPILE_VC_NAME_ENUMERATION(	VC_NAME, TYPE_SPEC );
@@ -1911,6 +1915,7 @@ is
       when DN_FIXED			=> COMPILE_VC_NAME_FIXED(		VC_NAME );
       when DN_FLOAT			=> COMPILE_VC_NAME_FLOAT(		VC_NAME );
       when DN_ACCESS | DN_CONSTRAINED_ACCESS		=> COMPILE_ACCESS_VAR(		VC_NAME, TYPE_SPEC );
+      when DN_TASK_SPEC		=> TACHES.CODE_TASK_VAR(		VC_NAME, TYPE_SPEC );			--| tasking E2
       when DN_CONSTRAINED_RECORD
 	| DN_RECORD		=> COMPILE_RECORD_VAR(		VC_NAME, TYPE_SPEC );
       when DN_CONSTRAINED_ARRAY
@@ -1939,7 +1944,7 @@ is
   procedure		CODE_TASK_DECL	( TASK_DECL :TREE )
   is			--------------
   begin
-    CODI.TROU( "CODE_TASK_DECL (tasking hors perimetre)", TASK_DECL );					--| vague 4 : corps vide, la declaration etait avalee
+    TACHES.CODE_TASK_DECL( TASK_DECL );									--| tasking E2
 
   end	CODE_TASK_DECL;
 	--------------

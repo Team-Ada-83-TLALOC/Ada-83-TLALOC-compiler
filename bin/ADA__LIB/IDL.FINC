@@ -359,6 +359,12 @@ __CTVL9:
 	BLKMOV
 
  hexa_show ' disp ', DEFAULT_LIB_PATH_disp
+ hexa_show 'var elab TASKING_VU ', $
+VAR TASKING_VU_disp, B
+	LI	0
+	SB  0,	STANDARD.IDL.TASKING_VU_disp
+
+ hexa_show ' disp ', TASKING_VU_disp
 
 VAR CREATE_IDL_TREE_FILE_L10__elab, D
 	LI	0

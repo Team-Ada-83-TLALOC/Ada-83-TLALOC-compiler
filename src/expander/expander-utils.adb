@@ -31,6 +31,48 @@ is					-----
   NB_SANS_TEST		: NATURAL	:= 0;								--| d'elaboration (ELABORATION_SANS_TEST)
 
 
+			-----------
+  procedure		  APPEL_NOYAU		( NOM :STRING )
+  is			-----------
+
+	-- Tasking E1. Emet "CALL STANDARD.TASKING. ,<NOM>_<Ln>". Le paquetage TASKING est dans
+	-- la fermeture des with de l'unite (with implicite pose par LIB_PHASE) ; l'etiquette
+	-- est lue sur le sous-programme, dans l'arbre de sa specification : rien n'est cable
+	-- ici. Les sous-programmes visibles de TASKING ne sont pas surcharges.
+
+    TW_SEQ	: SEQ_TYPE	:= LIST( UNITE_COURANTE );
+    TW		: TREE;
+    DECL_SEQ	: SEQ_TYPE;
+    DECL		: TREE;
+    ID		: TREE;
+  begin
+    while  not IS_EMPTY( TW_SEQ )  loop
+      POP( TW_SEQ, TW );
+      DECL := D( AS_ALL_DECL, D( TW_COMP_UNIT, TW ) );
+      if  DECL.TY = DN_PACKAGE_DECL
+	and then  PRINT_NAME( D( LX_SYMREP, D( AS_SOURCE_NAME, DECL ) ) ) = "TASKING"
+      then
+        DECL_SEQ := LIST( D( AS_DECL_S1, D( AS_HEADER, DECL ) ) );
+        while  not IS_EMPTY( DECL_SEQ )  loop
+	POP( DECL_SEQ, DECL );
+	if  DECL.TY = DN_SUBPROG_ENTRY_DECL  then
+	  ID := D( AS_SOURCE_NAME, DECL );
+	  if  PRINT_NAME( D( LX_SYMREP, ID ) ) = NOM  then
+	    PUT( tab & "CALL" & tab );
+	    REGIONS_PATH( ID );
+	    PUT_LINE( " ," & NOM & '_' & LABEL_STR( LABEL_TYPE( DI( CD_LABEL, ID ) ) ) );
+	    return;
+	  end if;
+	end if;
+        end loop;
+      end if;
+    end loop;
+    TROU( "APPEL_NOYAU : TASKING." & NOM & " introuvable" );
+
+  end	  APPEL_NOYAU;
+	-----------
+
+
 			--^^^^--
   procedure		  TROU			( SITE :STRING; NOEUD :TREE := TREE_VOID )
   is			--------
@@ -262,7 +304,7 @@ is					-----
 
   begin
     case TYPE_SPEC.TY is
-    when DN_ACCESS | DN_CONSTRAINED_ACCESS			=> return ADDR_SIZE;
+    when DN_ACCESS | DN_CONSTRAINED_ACCESS | DN_TASK_SPEC	=> return ADDR_SIZE;				--| tasking E2
     when DN_RECORD
 	=> return ( DI( CD_IMPL_SIZE, TYPE_SPEC ) + STORAGE_UNIT - 1 ) / STORAGE_UNIT;
     when DN_CONSTRAINED_RECORD
@@ -639,7 +681,8 @@ is					-----
 	-- une adresse).  Les attributs de representation (CD_LEVEL, CD_IMPL_SIZE)
 	-- vivent sur la base : passer par FULL_TYPE_VIEW pour les lire.
   begin
-    return  T.TY = DN_ACCESS  or else  T.TY = DN_CONSTRAINED_ACCESS;
+    return  T.TY = DN_ACCESS  or else  T.TY = DN_CONSTRAINED_ACCESS
+	    or else  T.TY = DN_TASK_SPEC;								--| tasking E2 : un objet tache est un mot,
   end	EST_ACCES;
 	---------
 
@@ -742,7 +785,7 @@ is					-----
 
       begin
         case TYPE_SPEC.TY is
-        when DN_ACCESS | DN_CONSTRAINED_ACCESS =>
+        when DN_ACCESS | DN_CONSTRAINED_ACCESS | DN_TASK_SPEC =>						--| tasking E2
 	return 'A';
 
         when DN_ENUMERATION =>
@@ -1328,9 +1371,13 @@ end	SUBPROGRAM_ORIGIN;
 		-- pas de corps ; il vaut NOT ( "=" ).  Rend l'origine de ce
 		-- "=" (SM_EQUAL) ; DEFN inchange dans tout autre cas.  A
 		-- l'appelant d'emettre la negation.
-    UD	: TREE	:= D( SM_UNIT_DESC, DEFN );
+    UD	: TREE;
 
   begin
+    if  DEFN.TY not in CLASS_SUBPROG_NAME  then								--| tasking E2 : une entree n'a pas de
+      return  DEFN;											--| SM_UNIT_DESC
+    end if;
+    UD := D( SM_UNIT_DESC, DEFN );
     if  UD /= TREE_VOID  and then  UD /= TREE_NIL  and then  UD.TY = DN_IMPLICIT_NOT_EQ  then
       return  SUBPROGRAM_ORIGIN( D( SM_EQUAL, UD ) );
     end if;

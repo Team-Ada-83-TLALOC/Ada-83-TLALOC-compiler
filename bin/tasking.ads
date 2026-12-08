@@ -17,6 +17,7 @@ is
 			-- Lot N1 : creation, activation, maitres, terminaison, delay, appel d'entree et accept.
 			-- Lot N2 : attente selective, appels conditionnels et temporises, priorites.
 			-- Lot N3 : alternative TERMINATE, avortement, exception dans un corps d'accept.
+			-- Lot E1 : parametres scalaires seulement (les appels sont emis par l'expanseur).
 
   TAILLE_PAR_DEFAUT		:constant	:= 131_072;						-- octets : piles et co-pile d'une tache
 
@@ -34,6 +35,11 @@ is
 			end record;
 
   SANS_FIN		:constant DURATION	:= DURATION'LAST;
+
+			-- Appelee par le programme lie (BIND), apres le retour du programme principal : attend
+			-- les taches des paquetages de bibliotheque. Doit rester le PREMIER sous-programme
+			-- declare ici : BIND l'appelle par son etiquette, FIN_DU_PROGRAMME_L1.
+  procedure FIN_DU_PROGRAMME;
 
   function  MOI								return TACHE;		-- la tache qui s'execute
 
@@ -69,33 +75,23 @@ is
 			  DELAI		:DURATION;
 			  ACCEPTEE	:out BOOLEAN );						-- FALSE : l'appel est annule
 
-			-- Attente selective (LRM 9.7.1). Une alternative ACCEPT par element, sa garde deja evaluee.
+			-- Attente selective (LRM 9.7.1). D'abord OUVRIR pour chaque alternative ACCEPT dont la
+			-- garde est vraie, RANG etant son rang dans l'instruction ; puis SELECTIONNER.
 			-- DELAI : SANS_FIN s'il n'y a ni DELAY ouvert ni ELSE ; 0.0 pour ELSE ; sinon le plus
-			-- court des DELAY ouverts. CHOISIE : rang de l'alternative acceptee dans CHOIX, ou 0 si
-			-- c'est le DELAY ou le ELSE. PROGRAM_ERROR si rien n'est ouvert.
-  type ALTERNATIVE		is record
-			  ENTREE	: POSITIVE;
-			  OUVERTE	: BOOLEAN;
-			end record;
-  type ALTERNATIVES		is array( POSITIVE range <> ) of ALTERNATIVE;
-
-  procedure ATTENDRE_UN_APPEL	( CHOIX		:ALTERNATIVES;
-			  DELAI		:DURATION;
-			  CHOISIE		:out NATURAL;
-			  PARAMETRES	:out SYSTEM.ADDRESS );
-
-			-- Attente selective avec alternative TERMINATE (ni DELAY ni ELSE, LRM 9.7.1(3)).
-			-- TERMINAISON : la garde de l'alternative TERMINATE. Ne revient pas si la tache termine.
-  procedure ATTENDRE_UN_APPEL_OU_TERMINER
-			( CHOIX		:ALTERNATIVES;
+			-- court des DELAY ouverts. TERMINAISON : une alternative TERMINATE est ouverte (la
+			-- tache peut alors terminer, et SELECTIONNER ne revient pas). CHOISIE : rang de
+			-- l'alternative acceptee, ou 0 si c'est le DELAY ou le ELSE. PROGRAM_ERROR si rien
+			-- n'est ouvert.
+  procedure OUVRIR		( RANG		:POSITIVE;
+			  ENTREE		:POSITIVE );
+  procedure SELECTIONNER	( DELAI		:DURATION;
 			  TERMINAISON	:BOOLEAN;
 			  CHOISIE		:out NATURAL;
 			  PARAMETRES	:out SYSTEM.ADDRESS );
 
-			-- Avortement (LRM 9.10) : toutes les taches d'une meme instruction ABORT.
-  type LISTE_DE_TACHES	is array( POSITIVE range <> ) of TACHE;
-
-  procedure AVORTER		( LISTE	:LISTE_DE_TACHES );
+			-- Avortement (LRM 9.10) : DESIGNER pour chaque tache nommee, puis AVORTER.
+  procedure DESIGNER	( T	:TACHE );
+  procedure AVORTER;
 
   procedure ATTENDRE		( DELAI	:DURATION );							-- delay (LRM 9.6)
 

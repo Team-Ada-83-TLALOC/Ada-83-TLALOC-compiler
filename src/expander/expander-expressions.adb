@@ -636,7 +636,15 @@ is
 	CODE_SELECTED( NAME_VAL );
 
         elsif  NAME_VAL.TY = DN_ATTRIBUTE  then
-	ATTRIBUTS.CODE_ATTRIBUTE( NAME_VAL );
+	declare											--| tasking E2 : attributs de taches (LRM 9.9)
+	  NOM_ATTR	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, NAME_VAL ) ) );
+	begin
+	  if  NOM_ATTR = "CALLABLE"  or else  NOM_ATTR = "TERMINATED"  or else  NOM_ATTR = "COUNT"  then
+	    TACHES.CODE_ATTRIBUT( NAME_VAL );
+	  else
+	    ATTRIBUTS.CODE_ATTRIBUTE( NAME_VAL );
+	  end if;
+	end;
 
         elsif  NAME_VAL.TY = DN_FUNCTION_CALL  then
 	APPELS.CODE_FUNCTION_CALL( NAME_VAL );
@@ -2585,6 +2593,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
     case VC_TYPE.TY is
 
     when DN_INTEGER | DN_ACCESS | DN_CONSTRAINED_ACCESS | DN_ENUMERATION | DN_FLOAT | DN_FIXED
+	| DN_TASK_SPEC											--| tasking E2 : objet tache
     =>
       LOAD_MEM( VC_ID );
 

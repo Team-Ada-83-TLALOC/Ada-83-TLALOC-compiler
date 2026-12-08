@@ -41,6 +41,7 @@ LOAD ../src/expander/expander-expressions.adb
 LOAD ../src/expander/expander-instructions.adb
 LOAD ../src/expander/expander-represented_items.adb
 LOAD ../src/expander/expander-structures.adb
+LOAD ../src/expander/expander-taches.adb
 LOAD ../src/expander/expander-utils.adb
 LOAD ../src/expander/expander.adb
 LOAD ../src/expander/expander.ads

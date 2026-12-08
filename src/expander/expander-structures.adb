@@ -30,6 +30,7 @@ is
     CODI.CUR_LEVEL	    := 0;
     CODI.ENCLOSING_BODY := TREE_VOID;
     THE_COMPILATION_UNIT := COMPILATION_UNIT;
+    CODI.UNITE_COURANTE  := COMPILATION_UNIT;								--| tasking E1
 
     if  UNIT_ALL_DECL.TY = DN_SUBUNIT  then
 			--| Lot 73 : le FINC d'une sous-unite est inclus DANS le corps de son parent
@@ -659,12 +660,16 @@ is
       DECL_A_VERIFIER := TREE_VOID;
     end if;
 
+    TACHES.OUVRIR_REGION( BLOCK_BODY, IS_PACK_BODY );							--| tasking E2 : maitre (LRM 9.4)
+
     declare
       SAVE_ENCLOSING	: TREE	:= ENCLOSING_BODY;
     begin
       CODE_ITEM_S( D( AS_ITEM_S, BLOCK_BODY ) );
       ENCLOSING_BODY := SAVE_ENCLOSING;
     end;
+
+    TACHES.ACTIVER_REGION( BLOCK_BODY );								--| tasking E2 : activation (LRM 9.3)
 
     if  ENCLOSING_BODY.TY = DN_SUBPROGRAM_BODY  then
 
@@ -747,6 +752,8 @@ is
       end if;
     end;
 
+    TACHES.FERMER_REGION;										--| tasking E2 : sortie du maitre
+
   end	CODE_BLOCK_BODY;
 	---------------
 
@@ -777,7 +784,7 @@ is
   procedure		CODE_TASK_BODY ( TASK_BODY :TREE )
   is
   begin
-    CODI.TROU( "CODE_TASK_BODY (tasking hors perimetre)", TASK_BODY );					--| vague 4 : corps vide, le corps de tache etait avale
+    TACHES.CODE_TASK_BODY( TASK_BODY );									--| tasking E2
 
   end	CODE_TASK_BODY;
 	--------------

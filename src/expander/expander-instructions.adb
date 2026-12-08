@@ -149,6 +149,7 @@ separate ( EXPANDER )
 	  PUT_LINE( LABEL_STR( CODI.GOTO_PENDING( I ).LBL_G ) & ':' );
 	  for  L in reverse CODI.CUR_LEVEL + 1 .. CODI.GOTO_PENDING( I ).LEVEL  loop
 	    if  CODI.GOTO_PENDING( I ).CTX( L )  then  CODI.EXC_POP;  end if;
+	    if  CODI.GOTO_PENDING( I ).MTR( L )  then  TACHES.SORTIE_DE_MAITRE;  end if;		--| tasking E2
 	    PUT_LINE( tab & "UNLINKR" & LEVEL_NUM'IMAGE( L ) );
 	  end loop;
 	  PUT_LINE( tab & "BRA" & tab & LX_STR );
@@ -187,7 +188,7 @@ separate ( EXPANDER )
   procedure		CODE_ACCEPT		( ADA_ACCEPT :TREE )
   is			-----------
   begin
-    CODI.TROU( "CODE_ACCEPT (tasking hors perimetre)", ADA_ACCEPT );						--| vague 3 : corps vide, l'instruction etait avalee
+    TACHES.CODE_ACCEPT( ADA_ACCEPT );									--| tasking E2
 
   end	CODE_ACCEPT;
 	-----------
@@ -623,6 +624,7 @@ separate ( EXPANDER )
       if  CODI.GOTO_LABELS( E ).DEFINED  then						-- GOTO ARRIERE : deniveler ICI, forme de
         for  L in reverse CODI.GOTO_LABELS( E ).LEVEL + 1 .. CODI.CUR_LEVEL  loop			-- CODE_EXIT (pieges n 69 et 34)
 	if  CODI.HANDLER_CTX_AT( L )  then  CODI.EXC_POP;  end if;				-- pop des blocs proteges traverses
+	if  CODI.MAITRE_AT( L )  then  TACHES.SORTIE_DE_MAITRE;  end if;				--| tasking E2
 	PUT_LINE( tab & "UNLINK" & LEVEL_NUM'IMAGE( L ) );
         end loop;
         PUT_LINE( tab & "BRA" & tab & LABEL_STR( CODI.GOTO_LABELS( E ).LBL ) );
@@ -638,6 +640,7 @@ separate ( EXPANDER )
         CODI.GOTO_PENDING( CODI.GOTO_PEND_TOP ).LEVEL  := CODI.CUR_LEVEL;
         for  L in LEVEL_NUM  loop								-- PHOTO des contextes au site du goto
 	CODI.GOTO_PENDING( CODI.GOTO_PEND_TOP ).CTX( L ) := CODI.HANDLER_CTX_AT( L );		-- (miroir du principe d'EXC_MACH : les
+	CODI.GOTO_PENDING( CODI.GOTO_PEND_TOP ).MTR( L ) := CODI.MAITRE_AT( L );			--| tasking E2
         end loop;										-- blocs seront refermes a l'etiquette)
         PUT_LINE( tab & "BRA" & tab & LABEL_STR( CODI.GOTO_PENDING( CODI.GOTO_PEND_TOP ).LBL_G ) );
       end if;
@@ -683,8 +686,13 @@ separate ( EXPANDER )
 			---------------
   procedure		CODE_ENTRY_CALL	( ENTRY_CALL :TREE )
   is			---------------
+    NAME_ID	: TREE	:= D( AS_NAME, ENTRY_CALL );
   begin
-    CODI.TROU( "CODE_ENTRY_CALL (tasking hors perimetre)", ENTRY_CALL );					--| vague 3 : corps vide, l'appel etait avale
+    while  NAME_ID.TY = DN_SELECTED  loop
+      NAME_ID := D( AS_DESIGNATOR, NAME_ID );
+    end loop;
+    TACHES.EMPILER_TACHE_APPELEE( ENTRY_CALL );								--| tasking E2 : la tache, puis les parametres
+    CODE_PROCEDURE_CALL( ENTRY_CALL, NAME_ID );								--| comme pour une procedure
   end	CODE_ENTRY_CALL;
 	---------------
 
@@ -719,10 +727,12 @@ separate ( EXPANDER )
     NORM_ACT_PRM_S  : SEQ_TYPE	:= LIST( D( SM_NORMALIZED_PARAM_S, PROCEDURE_CALL ) );
 
     ORIGINE	: TREE		:= SUBPROGRAM_ORIGIN( D( SM_DEFN, USED_NAME_ID ) );
-    NEGATION	:constant BOOLEAN	:= D( SM_UNIT_DESC, ORIGINE ).TY = DN_IMPLICIT_NOT_EQ;		--| "/=" implicite : appel du "=", puis NOT
+    EST_ENTREE	:constant BOOLEAN	:= ORIGINE.TY = DN_ENTRY_ID;					--| tasking E2 : appel d'entree
+    NEGATION	:constant BOOLEAN	:= not EST_ENTREE
+				   and then  D( SM_UNIT_DESC, ORIGINE ).TY = DN_IMPLICIT_NOT_EQ;	--| "/=" implicite : appel du "=", puis NOT
     PROC_ID	: TREE		:= ORIGINE_EGALITE( ORIGINE );
     SUB_NAME	:constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, PROC_ID ) ) );
-    LBL		: LABEL_TYPE	:= LABEL_TYPE( DI( CD_LABEL, PROC_ID ) );
+    LBL		: LABEL_TYPE	:= 0;
 
     SPEC_PRM_GRP_S  : SEQ_TYPE	:= LIST( D( AS_PARAM_S, D( SM_SPEC, PROC_ID) ) );
     FRM_PRM_GRP	: TREE;
@@ -1461,9 +1471,14 @@ separate ( EXPANDER )
 
     end if;
 
-    PUT( tab & "CALL" & tab );
-    CODI.REGIONS_PATH( PROC_ID );
-    PUT_LINE( " ," & SUB_NAME & '_' & LABEL_STR( LBL ) );
+    if  EST_ENTREE  then										--| tasking E2 : TASKING.APPELER
+      TACHES.APPELER_ENTREE( PROC_ID );
+    else
+      LBL := LABEL_TYPE( DI( CD_LABEL, PROC_ID ) );
+      PUT( tab & "CALL" & tab );
+      CODI.REGIONS_PATH( PROC_ID );
+      PUT_LINE( " ," & SUB_NAME & '_' & LABEL_STR( LBL ) );
+    end if;
 
     if  NEGATION  then										--| "/=" implicite : NOT du resultat booleen
       PUT_LINE( tab & "LI" & tab & "1" );								--| du "=" (LRM 6.7)
@@ -1555,6 +1570,10 @@ separate ( EXPANDER )
   procedure			CODE_RETURN		( ADA_RETURN :TREE )
   is				-----------
   begin
+    if  TACHES.DANS_UN_ACCEPT  then									--| tasking E2 : RETURN termine l'accept
+      TACHES.CODE_RETURN_D_ACCEPT;									--| (LRM 5.8)
+      return;
+    end if;
     declare
       EXP			: TREE		:= D( AS_EXP, ADA_RETURN );
       BLOCK_BODY		: TREE		:= D( AS_BODY, CODI.ENCLOSING_BODY );
@@ -1835,10 +1854,14 @@ separate ( EXPANDER )
 		-- (contexte deja depile) : rien n'est emis pour ce bloc-la.
       for  L in reverse LEVEL_NUM( ENCLOSING_LEVEL + 1 ) .. CODI.CUR_LEVEL  loop
         if  CODI.HANDLER_CTX_AT( L )  then  CODI.EXC_POP;  end if;
+        if  CODI.MAITRE_AT( L )  then  TACHES.SORTIE_DE_MAITRE;  end if;					--| tasking E2
         PUT_LINE( tab & "UNLINK" & LEVEL_NUM'IMAGE( L ) );
       end loop;
       if  CODI.HANDLER_CTX_AT( LEVEL_NUM( ENCLOSING_LEVEL ) )  then						-- return depuis le corps protege de la
         CODI.EXC_POP;										-- procedure elle-meme (son UNLINK est a ret_lbl)
+      end if;
+      if  CODI.MAITRE_AT( LEVEL_NUM( ENCLOSING_LEVEL ) )  then						--| tasking E2 : le sous-programme est un maitre
+        TACHES.SORTIE_DE_MAITRE;
       end if;
 
       PUT_LINE( tab & "BRA ret_lbl" );
@@ -1852,7 +1875,8 @@ separate ( EXPANDER )
   procedure		CODE_DELAY		( ADA_DELAY :TREE )
   is			----------
   begin
-    CODI.TROU( "CODE_DELAY", ADA_DELAY );								--| vague 3 : corps vide, l'instruction etait avalee
+    EXPRESSIONS.CODE_EXP( D( AS_EXP, ADA_DELAY ) );							--| tasking E1 : TASKING.ATTENDRE( D ), LRM 9.6
+    CODI.APPEL_NOYAU( "ATTENDRE" );
 
   end	CODE_DELAY;
 	----------
@@ -3115,6 +3139,7 @@ separate ( EXPANDER )
       if  EXP = TREE_VOID  then
         for  L in reverse EXITED_LOOP_LEVEL + 1 .. CODI.CUR_LEVEL  loop					-- UNLINK par NIVEAU (bug compte-comme-niveau
 	if  CODI.HANDLER_CTX_AT( L )  then  CODI.EXC_POP;  end if;						-- corrige) + pop des blocs proteges traverses
+	if  CODI.MAITRE_AT( L )  then  TACHES.SORTIE_DE_MAITRE;  end if;					--| tasking E2
 	PUT_LINE( tab & "UNLINKR" & LEVEL_NUM'IMAGE( L ) );						-- n 163 : les blocs quittes rendent leur co-pile
         end loop;
         PUT_LINE( tab & "BRA" & tab & LABEL_STR( AFTER_LOOP_LABEL ) );
@@ -3129,6 +3154,7 @@ separate ( EXPANDER )
 
 	  for  L in reverse EXITED_LOOP_LEVEL + 1 .. CODI.CUR_LEVEL  loop
 	    if  CODI.HANDLER_CTX_AT( L )  then  CODI.EXC_POP;  end if;
+	    if  CODI.MAITRE_AT( L )  then  TACHES.SORTIE_DE_MAITRE;  end if;				--| tasking E2
 	    PUT_LINE( tab & "UNLINKR" & LEVEL_NUM'IMAGE( L ) );
 	  end loop;
 

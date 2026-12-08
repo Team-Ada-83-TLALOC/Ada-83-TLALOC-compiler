@@ -39,6 +39,10 @@ is
 
     procedure TROU ( SITE :STRING; NOEUD :TREE := TREE_VOID );
 
+    UNITE_COURANTE			: TREE		:= TREE_VOID;					--| tasking E1 : l'unite de compilation en cours d'expansion
+    procedure APPEL_NOYAU ( NOM :STRING );								--| tasking E1 : CALL d'un sous-programme du paquetage TASKING,
+												--| ses parametres deja empiles (premier parametre en dernier)
+
     tab				: CHARACTER	renames ASCII.HT;
 
     MAX_INSTR			: constant		:= 10_000;				--| NB MAX D'INSTRUCTIONS
@@ -78,6 +82,8 @@ is
 
 --| PILIER 11 : contexte de reprise empile au niveau L.  VRAI pendant la generation des stms proteges SEULEMENT (jamais pendant les handlers : deja depile, LRM 11.4.1).
     HANDLER_CTX_AT			: array( LEVEL_NUM ) of BOOLEAN	:= ( others => FALSE );
+    MAITRE_AT			: array( LEVEL_NUM ) of BOOLEAN	:= ( others => FALSE );			--| tasking E2 : le bloc de niveau L est un maitre (LRM 9.4) ;
+												--| son contexte de reprise est empile SOUS celui de ses handlers
     HANDLER_LVL			: INTEGER			:= -1;					--| PILIER 11 : handler INNERMOST en cours de
     HANDLER_CTX_SUF			: LABEL_TYPE		:= 0;					--| generation -- niveau et suffixe (numero du label de dispatch) du contexte associe.
     CHECKS_ENABLED			: BOOLEAN			:= TRUE;					--| PILIER CHECKS : commutateur global d'emission.
@@ -113,6 +119,7 @@ is
 			  LBL_G		: LABEL_TYPE;						--| etiquette du raccord propre a ce goto
 			  LEVEL		: LEVEL_NUM;						--| niveau du SITE du goto
 			  CTX		: LVL_SET;						--| photo de HANDLER_CTX_AT au site du goto
+			  MTR		: LVL_SET;						--| tasking E2 : photo de MAITRE_AT
 			end record;
 
     GOTO_PENDING			: array( 1 .. MAX_GOTO_LABELS ) of GOTO_PEND_REC;
@@ -565,6 +572,33 @@ is
   end	INSTRUCTIONS;
 	------------
 
+				------
+	package			TACHES								--| tasking E2 : expansion des taches (LRM 9)
+				------
+  is
+
+    procedure CODE_TASK_DECL		( TASK_DECL :TREE );						--| type tache, tache simple
+    procedure CODE_TASK_VAR		( VC_NAME, TASK_SPEC :TREE );					--| objet d'un type tache
+    procedure CODE_TASK_BODY		( TASK_BODY :TREE );
+
+    procedure OUVRIR_REGION		( BLOCK_BODY :TREE; IS_PACK_BODY :BOOLEAN );			--| CODE_BLOCK_BODY : avant les declarations,
+    procedure ACTIVER_REGION		( BLOCK_BODY :TREE );						--| apres elles, a la fin du bloc
+    procedure FERMER_REGION;
+    procedure SORTIE_DE_MAITRE;									--| RETURN, EXIT, GOTO a travers un maitre
+
+    procedure EMPILER_TACHE_APPELEE	( ENTRY_CALL :TREE );						--| CODE_PROCEDURE_CALL : avant les parametres,
+    procedure APPELER_ENTREE		( ENTRY_ID :TREE );						--| a la place du CALL
+    procedure CODE_ACCEPT		( ADA_ACCEPT :TREE );
+    function  DANS_UN_ACCEPT						return BOOLEAN;
+    procedure CODE_RETURN_D_ACCEPT;
+
+    procedure CODE_ATTRIBUT		( ATTRIBUTE :TREE );						--| 'CALLABLE, 'TERMINATED, 'COUNT
+    function  CONTIENT_DES_TACHES	( T :TREE )			return BOOLEAN;			--| type tache, ou composite qui en contient
+
+	------
+  end	TACHES;
+	------
+
   package body EXPRESSIONS  is separate;
 
 
@@ -595,6 +629,7 @@ is
   package body DECLARATIONS  is separate;								--| lot 64 : apres STRUCTURES (instances copiees)
   package body STRUCTURES    is separate;
   package body INSTRUCTIONS  is separate;
+  package body TACHES        is separate;								--| tasking E2
 
 
 
@@ -814,6 +849,17 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	  PUT_LINE( "include '" & CATALOGUE.A_INCLURE( I ) & "'" );
 	end loop;
 	PUT_LINE( tab & "CALL" & tab & "STANDARD., " & NOM_FAS & "_L1" );
+	for  I in 1 .. CATALOGUE.NOMBRE_A_INCLURE  loop							--| tasking E1 : le noyau est dans la fermeture :
+	  declare											--| les taches des paquetages de bibliotheque sont
+	    NOM	:constant STRING	:= CATALOGUE.A_INCLURE( I );					--| attendues (LRM 9.4). FIN_DU_PROGRAMME est le
+	  begin											--| premier sous-programme de TASKING, d'ou L1
+	    if  NOM'LENGTH >= 12  and then  NOM( NOM'LAST - 11 .. NOM'LAST ) = "TASKING.FINC"
+	        and then  ( NOM'LENGTH = 12  or else  NOM( NOM'LAST - 12 ) = '/' )
+	    then
+	      PUT_LINE( tab & "CALL" & tab & "STANDARD.TASKING. ,FIN_DU_PROGRAMME_L1" );
+	    end if;
+	  end;
+	end loop;
 	PUT_LINE( tab & "SYS_EXIT" );
 
     -- PILIER 11 EXCEPTIONS : region inatteignable (apres SYS_EXIT)						-- deroulage + sentinelle

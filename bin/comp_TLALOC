@@ -115,6 +115,7 @@ fi
 ./$AdaC ../src/expander/expander-represented_items.adb
 ./$AdaC ../src/expander/expander-instructions.adb
 ./$AdaC ../src/expander/expander-structures.adb
+./$AdaC ../src/expander/expander-taches.adb
 #--------------------------------------------------
 #	CLI
 #--------------------------------------------------
