@@ -89,9 +89,13 @@ VAR FIN_DE_RENDEZ_VOUS_L11__elab, D
 	LI	0
 	SD	0, FIN_DE_RENDEZ_VOUS_L11__elab
 
-VAR APPELER_AVANT_L12__elab, D
+VAR FIN_DE_RENDEZ_VOUS_EN_EXCEPTION_L12__elab, D
 	LI	0
-	SD	0, APPELER_AVANT_L12__elab
+	SD	0, FIN_DE_RENDEZ_VOUS_EN_EXCEPTION_L12__elab
+
+VAR APPELER_AVANT_L13__elab, D
+	LI	0
+	SD	0, APPELER_AVANT_L13__elab
 _ALTERNATIVE = '_ALTERNATIVE'
 namespace _ALTERNATIVE
 VAR use__info, Q
@@ -127,37 +131,63 @@ LST_1 = $
   end virtual
 end namespace
 
-VAR ATTENDRE_UN_APPEL_L13__elab, D
+VAR ATTENDRE_UN_APPEL_L14__elab, D
 	LI	0
-	SD	0, ATTENDRE_UN_APPEL_L13__elab
+	SD	0, ATTENDRE_UN_APPEL_L14__elab
 
-VAR ATTENDRE_L14__elab, D
+VAR ATTENDRE_UN_APPEL_OU_TERMINER_L15__elab, D
 	LI	0
-	SD	0, ATTENDRE_L14__elab
+	SD	0, ATTENDRE_UN_APPEL_OU_TERMINER_L15__elab
+_LISTE_DE_TACHES = '_LISTE_DE_TACHES'
+namespace _LISTE_DE_TACHES
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+	LI	1
+	NEG
+	SD	0, SIZ__
+  virtual at 4
+COMP_SIZ = $
+	rd 1 
+FST_1 = $
+	rd 1 
+LST_1 = $
+	rd 1 
+  end virtual
+end namespace
 
-VAR APPELABLE_L15__elab, D
+VAR AVORTER_L16__elab, D
 	LI	0
-	SD	0, APPELABLE_L15__elab
+	SD	0, AVORTER_L16__elab
 
-VAR TERMINEE_L16__elab, D
+VAR ATTENDRE_L17__elab, D
 	LI	0
-	SD	0, TERMINEE_L16__elab
+	SD	0, ATTENDRE_L17__elab
 
-VAR NOMBRE_D_APPELANTS_L17__elab, D
+VAR APPELABLE_L18__elab, D
 	LI	0
-	SD	0, NOMBRE_D_APPELANTS_L17__elab
+	SD	0, APPELABLE_L18__elab
 
-VAR POINT_COURANT_L18__elab, D
+VAR TERMINEE_L19__elab, D
 	LI	0
-	SD	0, POINT_COURANT_L18__elab
+	SD	0, TERMINEE_L19__elab
 
-VAR CREER_L19__elab, D
+VAR NOMBRE_D_APPELANTS_L20__elab, D
 	LI	0
-	SD	0, CREER_L19__elab
+	SD	0, NOMBRE_D_APPELANTS_L20__elab
 
-VAR BASCULER_L20__elab, D
+VAR POINT_COURANT_L21__elab, D
 	LI	0
-	SD	0, BASCULER_L20__elab
+	SD	0, POINT_COURANT_L21__elab
+
+VAR CREER_L22__elab, D
+	LI	0
+	SD	0, CREER_L22__elab
+
+VAR BASCULER_L23__elab, D
+	LI	0
+	SD	0, BASCULER_L23__elab
 _POINT = '_POINT'
 namespace _POINT
 VAR use__info, Q
@@ -198,5 +228,5 @@ end virtual
 	LI	 size*8
 	SD	0, SIZ__
 end namespace
-; EXC_LBL	L21
+; EXC_LBL	L24
 end namespace

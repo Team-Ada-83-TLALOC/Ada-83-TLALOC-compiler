@@ -56,9 +56,11 @@ is
 			     ATTEND_ACTIVATIONS,							-- a active des taches, attend qu'elles aient fini
 			     APPELANTE,								-- a appele une entree
 			     EN_SELECTION,								-- attend un appel sur une entree ouverte
+			     EN_SELECTION_TERMINATE,							-- de meme, avec une alternative TERMINATE ouverte
 			     EN_DELAI,
 			     ATTEND_DEPENDANTES,							-- quitte une construction maitresse
 			     ACHEVEE,									-- corps fini, attend ses dependantes
+			     ANORMALE,									-- avortee, pas encore terminee
 			     TERMINEE );
 
   type EVENEMENT_DE_TACHE	is ( AUCUN, ACTIVATIONS_FINIES, APPEL_RECU, FIN_DU_RENDEZ_VOUS, ERREUR_DE_TACHE,
@@ -99,6 +101,8 @@ is
 			  SERVEUR		: TACHE;							-- appelante en file : la tache et l'entree appelees
 			  ENTREE_APPELEE	: NATURAL;
 			  ERREUR		: BOOLEAN;						-- TASKING_ERROR a lever au reveil
+			  EN_SERVICE	: BOOLEAN;						-- appelante : son rendez-vous est en cours
+			  EXCEPTION_RECUE	: SYSTEM.ADDRESS;					-- exception du corps d'accept, a lever au reveil
 
 			  ECHEANCE	: DURATION;
 			  EN_HORLOGE	: BOOLEAN;
@@ -155,6 +159,29 @@ is
 
   end	COMMUTER;
 	--------
+
+
+		--------------
+  procedure	LIRE_EXCEPTION	( DANS :SYSTEM.ADDRESS )						-- identite de l'exception en cours de la tache
+  is		--------------
+  begin
+    ASM_OP_S'( OPCODE=> LA, CELLULE=> EXCEPTIONS_CURRENT );
+    ASM_OP_3'( OPCODE=> SIA, LVL=> 1, DISP=> -8, OFS=> 0 );
+
+  end	LIRE_EXCEPTION;
+	--------------
+
+
+		-----
+  procedure	LEVER	( IDENTITE :SYSTEM.ADDRESS )							-- RAISE d'une exception connue par son identite
+  is		-----
+  begin
+    ASM_OP_2'( OPCODE=> LA, LVL=> 1, OFS=> -8 );
+    ASM_OP_S'( OPCODE=> SA, CELLULE=> EXCEPTIONS_CURRENT );
+    ASM_OP_R'( OPCODE=> BRA, ETIQUETTE=> EXC_RAISE );
+
+  end	LEVER;
+	-----
 
 
 		-----
@@ -542,6 +569,226 @@ is
 	---
 
 
+			-- 1.2 bis FIN DE VIE : TERMINAISON PAR LE MAITRE, AVORTEMENT
+
+  procedure	TUER		( T :TACHE );								-- corps plus bas
+
+
+			-----
+  function		FINIE		( T :TACHE )				return BOOLEAN		-- ne peut plus accepter d'appel
+  is			-----
+  begin
+    return  T.STATUT = ACHEVEE  or else  T.STATUT = TERMINEE  or else  T.STATUT = ANORMALE;
+  end	FINIE;
+	-----
+
+
+			----------------
+  procedure		PREVENIR_MAITRES	( T :TACHE )						-- T vient de terminer, ou d'attendre sur un
+  is			----------------							-- TERMINATE : le premier ancetre qui attend ses
+    A	: TACHE	:= T.MAITRE;									-- dependantes doit refaire ses comptes
+  begin
+    while  A /= null  and then  A.FROIDE  and then  A.STATUT = EN_SELECTION_TERMINATE  loop
+      A := A.MAITRE;
+    end loop;
+    if  A /= null  and then  A.FROIDE
+        and then  ( A.STATUT = ATTEND_DEPENDANTES  or else  A.STATUT = ACHEVEE )  then
+      RECHAUFFER( A, DEPENDANTES_FINIES );
+    end if;
+
+  end	PREVENIR_MAITRES;
+	----------------
+
+
+			--------------
+  procedure		FIN_D_ANORMALE	( C :TACHE )							-- le rendez-vous d'une cliente avortee est fini :
+  is			--------------								-- son ancetre anormal le plus lointain est
+    A	: TACHE	:= C;										-- avorte de nouveau (Rosen, ch. IV, 7.3)
+  begin
+    while  A.MAITRE /= null  and then  A.MAITRE.STATUT = ANORMALE  loop
+      A := A.MAITRE;
+    end loop;
+    TUER( A );
+
+  end	FIN_D_ANORMALE;
+	--------------
+
+
+			---------------------
+  procedure		REFUSER_LES_APPELANTS	( T :TACHE )						-- T n'acceptera plus : TASKING_ERROR chez ses
+  is			---------------------							-- appelants, en file ou en cours de service
+    E	: ACCES_ENTREES	:= T.ENTREES;
+    C, S	: TACHE;
+  begin
+    for  I in 1 .. T.NB_ENTREES  loop									-- LRM 9.5(16)
+      C := E( I ).PREMIER;
+      E( I ).PREMIER := null;
+      E( I ).DERNIER := null;
+      E( I ).OUVERTE := FALSE;
+      while  C /= null  loop
+        S := C.SUIVANT;
+        C.SUIVANT := null;
+        C.SERVEUR := null;
+        C.ERREUR  := TRUE;
+        RECHAUFFER( C, ERREUR_DE_TACHE );
+        C := S;
+      end loop;
+    end loop;
+
+    C := T.SERVIS;											-- LRM 11.5(3)
+    T.SERVIS := null;
+    while  C /= null  loop
+      S := C.SERVI_SUIVANT;
+      C.SERVI_SUIVANT := null;
+      C.EN_SERVICE    := FALSE;
+      if  C.STATUT = ANORMALE  then
+        FIN_D_ANORMALE( C );
+      else
+        C.ERREUR := TRUE;
+        RECHAUFFER( C, ERREUR_DE_TACHE );
+      end if;
+      C := S;
+    end loop;
+
+  end	REFUSER_LES_APPELANTS;
+	---------------------
+
+
+			--------------
+  procedure		RETIRER_CHAUDE	( T :TACHE )							-- T quitte la file chaude ou elle attend
+  is			--------------
+    F, AVANT	: TACHE;
+  begin
+    for  R in RANG_DE_PRIORITE  loop
+      F     := PREMIERE_CHAUDE( R );
+      AVANT := null;
+      while  F /= null  loop
+        if  F = T  then
+          if  AVANT = null  then  PREMIERE_CHAUDE( R ) := T.SUIVANT;  else  AVANT.SUIVANT := T.SUIVANT;  end if;
+          if  DERNIERE_CHAUDE( R ) = T  then
+            DERNIERE_CHAUDE( R ) := AVANT;
+          end if;
+          T.SUIVANT := null;
+          return;
+        end if;
+        AVANT := F;
+        F     := F.SUIVANT;
+      end loop;
+    end loop;
+
+  end	RETIRER_CHAUDE;
+	--------------
+
+
+			---------------
+  procedure		RENDRE_LE_POINT	( T :TACHE )							-- T est terminee
+  is			---------------
+  begin
+    if  T.PT /= null  then
+      if  T = COURANTE  then										-- on est encore sur sa pile : rendue par la
+        T.PT.SUIVANT := A_RENDRE;									-- tache qui reprendra la main
+        A_RENDRE     := T.PT;
+      else
+        T.PT.SUIVANT := LIBRES;
+        LIBRES       := T.PT;
+      end if;
+      T.PT := null;
+    end if;
+
+  end	RENDRE_LE_POINT;
+	---------------
+
+
+			----------
+  function		TERMINABLE	( T :TACHE )				return BOOLEAN		-- attend sur un TERMINATE ouvert, et toutes
+  is			----------								-- ses dependantes sont terminees ou terminables
+    F	: TACHE	:= T.FILLES;									-- (LRM 9.4(8))
+  begin
+    if  not T.FROIDE  or else  T.STATUT /= EN_SELECTION_TERMINATE  then
+      return  FALSE;
+    end if;
+    while  F /= null  loop
+      if  F.STATUT /= TERMINEE  and then  not TERMINABLE( F )  then
+        return  FALSE;
+      end if;
+      F := F.FRERE;
+    end loop;
+    return  TRUE;
+
+  end	TERMINABLE;
+	----------
+
+
+			----------------------
+  procedure		TERMINER_PAR_LE_MAITRE	( T :TACHE )						-- T est terminable et son maitre s'en va
+  is			----------------------
+    F	: TACHE	:= T.FILLES;
+  begin
+    while  F /= null  loop
+      if  F.STATUT /= TERMINEE  then
+        TERMINER_PAR_LE_MAITRE( F );
+      end if;
+      F := F.FRERE;
+    end loop;
+    T.STATUT := TERMINEE;
+    T.FROIDE := FALSE;
+    REFUSER_LES_APPELANTS( T );
+    RENDRE_LE_POINT( T );
+
+  end	TERMINER_PAR_LE_MAITRE;
+	----------------------
+
+
+			----
+  procedure		TUER		( T :TACHE )							-- avortement (LRM 9.10), algorithme de Rosen.
+  is			----									-- [N] la victime peut etre prise ailleurs
+    F	: TACHE;
+    A	: TACHE;
+    VIVANTE	: BOOLEAN	:= T.EN_SERVICE;								-- cliente d'un rendez-vous en cours
+  begin
+    if  T.STATUT = TERMINEE  then
+      return;
+    end if;
+
+    F := T.FILLES;											-- 1. ses dependantes
+    while  F /= null  loop
+      TUER( F );
+      if  F.STATUT /= TERMINEE  then
+        VIVANTE := TRUE;
+      end if;
+      F := F.FRERE;
+    end loop;
+
+    RETIRER_CHAUDE( T );										-- 2. elle quitte toutes ses chaines
+    RETIRER_HORLOGE( T );
+    if  T.SERVEUR /= null  then
+      RETIRER_DE_FILE( T );
+    end if;
+    T.FROIDE := FALSE;											-- plus rien ne la rechauffera
+
+    A := T.ACTIVATRICE;											-- avortee pendant son activation : celle qui
+    if  A /= null  then											-- l'active ne l'attend plus ; pas de TASKING_ERROR,
+      T.ACTIVATRICE := null;										-- LRM 9.3(3) ne le prevoit que pour une exception
+      A.ATTENDUS    := A.ATTENDUS - 1;
+      if  A.ATTENDUS = 0  and then  A.FROIDE  and then  A.STATUT = ATTEND_ACTIVATIONS  then
+        RECHAUFFER( A, ACTIVATIONS_FINIES );
+      end if;
+    end if;
+
+    REFUSER_LES_APPELANTS( T );										-- 3. ses appelants
+
+    if  VIVANTE  then											-- 4. anormale tant qu'un rendez-vous ou elle est
+      T.STATUT := ANORMALE;										-- cliente, ou une de ses dependantes, n'est pas fini
+    else
+      T.STATUT := TERMINEE;
+      RENDRE_LE_POINT( T );
+      PREVENIR_MAITRES( T );
+    end if;
+
+  end	TUER;
+	----
+
+
 			-- 1.3 CREATION ET ACTIVATION
 
 			-----------
@@ -586,6 +833,8 @@ is
     B.SERVIS      := null;
     B.SERVI_SUIVANT := null;
     B.ERREUR      := FALSE;
+    B.EN_SERVICE  := FALSE;
+    B.EXCEPTION_RECUE := 0;
     B.EN_HORLOGE  := FALSE;
     B.HORLOGE_SUIVANTE := null;
     if  PATRON.ENTREES > 0  then
@@ -700,10 +949,9 @@ is
           if  F.STATUT = NON_ACTIVEE  then								-- jamais activee : terminee (LRM 9.3(4))
             F.STATUT    := TERMINEE;
             F.FROIDE    := FALSE;
-            F.PT.SUIVANT := LIBRES;
-            LIBRES      := F.PT;
-            F.PT	    := null;
-          elsif  F.STATUT /= TERMINEE  then
+            REFUSER_LES_APPELANTS( F );
+            RENDRE_LE_POINT( F );
+          elsif  F.STATUT /= TERMINEE  and then  not TERMINABLE( F )  then
             VIVANTE := TRUE;
           end if;
         end if;
@@ -713,10 +961,13 @@ is
       REFROIDIR( STATUT );										-- rechauffee par chaque dependante qui termine
     end loop;
 
-    F := MOI.FILLES;											-- les dependantes de ce rang sortent de la chaine
-    AVANT := null;
-    while  F /= null  loop
+    F := MOI.FILLES;											-- celles qui restent attendent sur un TERMINATE :
+    AVANT := null;											-- elles terminent (LRM 9.4(8)) ; toutes sortent
+    while  F /= null  loop										-- de la chaine
       if  F.NIVEAU_MAITRE >= NIVEAU  then
+        if  F.STATUT /= TERMINEE  then
+          TERMINER_PAR_LE_MAITRE( F );
+        end if;
         if  AVANT = null  then  MOI.FILLES := F.FRERE;  else  AVANT.FRERE := F.FRERE;  end if;
       else
         AVANT := F;
@@ -755,39 +1006,18 @@ is
   procedure		ACHEVER									-- fin du corps de tache ; ne revient pas
   is			-------
     T	: TACHE	:= COURANTE;
-    E	: ACCES_ENTREES	:= T.ENTREES;
-    C, S	: TACHE;
-    M	: TACHE;
   begin
     ENTRER_NOYAU;
     T.STATUT := ACHEVEE;
 
-    for  I in 1 .. T.NB_ENTREES  loop									-- les appelants en file : TASKING_ERROR (LRM 9.5(16))
-      C := E( I ).PREMIER;
-      E( I ).PREMIER := null;
-      E( I ).DERNIER := null;
-      while  C /= null  loop
-        S := C.SUIVANT;
-        C.SUIVANT := null;
-        C.SERVEUR := null;
-        C.ERREUR  := TRUE;
-        RECHAUFFER( C, ERREUR_DE_TACHE );
-        C := S;
-      end loop;
-    end loop;
+    REFUSER_LES_APPELANTS( T );										-- LRM 9.5(16)
 
     ATTENDRE_DEPENDANTES( 0, ACHEVEE );								-- toutes ses dependantes (LRM 9.4(6))
 
     T.STATUT := TERMINEE;
-    M := T.MAITRE;
-    if  M.FROIDE  and then  ( M.STATUT = ATTEND_DEPENDANTES  or else  M.STATUT = ACHEVEE )  then
-      RECHAUFFER( M, DEPENDANTES_FINIES );
-    end if;
-
-    T.PT.SUIVANT := A_RENDRE;										-- la pile sera rendue par la tache qui reprend la main
-    A_RENDRE     := T.PT;
-    T.PT	     := null;
-    T.FROIDE     := FALSE;
+    T.FROIDE := FALSE;
+    PREVENIR_MAITRES( T );
+    RENDRE_LE_POINT( T );										-- la pile sera rendue par la tache qui reprend la main
     PASSER_LA_MAIN;											-- ne revient pas
 
   end	ACHEVER;
@@ -801,7 +1031,8 @@ is
   is			------------
     E	: ACCES_ENTREES	:= T.ENTREES;
   begin
-    return  T.FROIDE  and then  T.STATUT = EN_SELECTION  and then  E( ENTREE ).OUVERTE;
+    return  T.FROIDE  and then  ( T.STATUT = EN_SELECTION  or else  T.STATUT = EN_SELECTION_TERMINATE )
+	    and then  E( ENTREE ).OUVERTE;
 
   end	SERVEUR_PRET;
 	------------
@@ -818,6 +1049,7 @@ is
     RETIRER_DE_FILE( C );
     RETIRER_HORLOGE( C );										-- appel temporise : le rendez-vous a commence
     C.SERVI_SUIVANT  := MOI.SERVIS;									-- des accept peuvent s'emboiter
+    C.EN_SERVICE     := TRUE;
     MOI.SERVIS       := C;
     C.PRIORITE_AVANT := MOI.PRIORITE;
     if  C.PRIORITE > MOI.PRIORITE  then								-- LRM 9.8(5) : la plus haute des deux priorites
@@ -829,6 +1061,26 @@ is
 	-------
 
 
+			-------------
+  procedure		SUITE_D_APPEL								-- l'appelante est reprise apres son rendez-vous :
+  is			-------------								-- l'exception due est levee ici, chez elle
+    MOI		: TACHE	:= COURANTE;
+    IDENTITE	: SYSTEM.ADDRESS;
+  begin
+    if  MOI.ERREUR  then										-- le serveur a fini ou a ete avorte
+      MOI.ERREUR := FALSE;
+      raise TASKING_ERROR;
+    end if;
+    if  MOI.EXCEPTION_RECUE /= 0  then									-- exception du corps de l'accept (LRM 11.5(4))
+      IDENTITE := MOI.EXCEPTION_RECUE;
+      MOI.EXCEPTION_RECUE := 0;
+      LEVER( IDENTITE );
+    end if;
+
+  end	SUITE_D_APPEL;
+	-------------
+
+
 			-------
   procedure		APPELER		( T		:TACHE;
 				  ENTREE		:POSITIVE;
@@ -837,7 +1089,7 @@ is
     MOI	: TACHE		:= COURANTE;
   begin
     ENTRER_NOYAU;
-    if  T.STATUT = ACHEVEE  or else  T.STATUT = TERMINEE  then
+    if  FINIE( T )  then
       raise TASKING_ERROR;										-- LRM 9.5(16)
     end if;
 
@@ -850,10 +1102,7 @@ is
 
     REFROIDIR( APPELANTE );										-- jusqu'a la fin du rendez-vous
 
-    if  MOI.ERREUR  then
-      MOI.ERREUR := FALSE;
-      raise TASKING_ERROR;
-    end if;
+    SUITE_D_APPEL;
     SORTIR_NOYAU;
 
   end	APPELER;
@@ -870,7 +1119,7 @@ is
     MOI	: TACHE		:= COURANTE;
   begin
     ENTRER_NOYAU;
-    if  T.STATUT = ACHEVEE  or else  T.STATUT = TERMINEE  then
+    if  FINIE( T )  then
       raise TASKING_ERROR;
     end if;
     MOI.PARAMETRES := PARAMETRES;
@@ -880,7 +1129,7 @@ is
       if  not SERVEUR_PRET( T, ENTREE )  then								-- point de synchronisation : les taches chaudes
         METTRE_CHAUDE( MOI );										-- de meme priorite passent, le serveur peut
         PASSER_LA_MAIN;											-- atteindre son accept
-        if  T.STATUT = ACHEVEE  or else  T.STATUT = TERMINEE  then
+        if  FINIE( T )  then
           raise TASKING_ERROR;
         end if;
       end if;
@@ -907,10 +1156,7 @@ is
       end if;
     end if;
 
-    if  MOI.ERREUR  then
-      MOI.ERREUR := FALSE;
-      raise TASKING_ERROR;
-    end if;
+    SUITE_D_APPEL;
     ACCEPTEE := TRUE;
     SORTIR_NOYAU;
 
@@ -938,12 +1184,13 @@ is
 	--------
 
 
-			-----------------
-  procedure		ATTENDRE_UN_APPEL	( CHOIX		:ALTERNATIVES;
+			------------
+  procedure		SELECTIONNER	( CHOIX		:ALTERNATIVES;
 				  DELAI		:DURATION;
+				  TERMINAISON	:BOOLEAN;
 				  CHOISIE		:out NATURAL;
 				  PARAMETRES	:out SYSTEM.ADDRESS )
-  is			-----------------
+  is			------------
     MOI		: TACHE		:= COURANTE;
     E		: ACCES_ENTREES	:= MOI.ENTREES;
     UNE_OUVERTE	: BOOLEAN;
@@ -961,7 +1208,6 @@ is
     end	OUVRIR;
 
   begin
-    ENTRER_NOYAU;
     loop
       UNE_OUVERTE := FALSE;
       for  I in CHOIX'RANGE  loop									-- un appelant attend deja : le premier dans
@@ -970,25 +1216,28 @@ is
           if  E( CHOIX( I ).ENTREE ).PREMIER /= null  then
             PRENDRE( CHOIX( I ).ENTREE, PARAMETRES );
             CHOISIE := I;
-            SORTIR_NOYAU;
             return;
           end if;
         end if;
       end loop;
 
       if  DELAI = SANS_FIN  then									-- ni DELAY ni ELSE
-        if  not UNE_OUVERTE  then
+        if  not UNE_OUVERTE  and then  not TERMINAISON  then
           raise PROGRAM_ERROR;										-- LRM 9.7.1(11)
         end if;
         OUVRIR( TRUE );
-        REFROIDIR( EN_SELECTION );
+        if  TERMINAISON  then										-- LRM 9.7.1(10) : le maitre qui attend ses
+          PREVENIR_MAITRES( MOI );									-- dependantes peut desormais la terminer ;
+          REFROIDIR( EN_SELECTION_TERMINATE );								-- elle ne revient alors pas
+        else
+          REFROIDIR( EN_SELECTION );
+        end if;
         OUVRIR( FALSE );
 
       elsif  DELAI <= 0.0  then										-- ELSE, ou DELAY nul ou negatif
         if  not PREMIER_TOUR  then
           CHOISIE    := 0;
           PARAMETRES := 0;
-          SORTIR_NOYAU;
           return;
         end if;
         METTRE_CHAUDE( MOI );										-- point de synchronisation : un appelant chaud
@@ -1005,32 +1254,109 @@ is
         if  MOI.EVENEMENT = ECHEANCE_ATTEINTE  then
           CHOISIE    := 0;
           PARAMETRES := 0;
-          SORTIR_NOYAU;
           return;
         end if;
       end if;
       PREMIER_TOUR := FALSE;
     end loop;
 
+  end	SELECTIONNER;
+	------------
+
+
+			-----------------
+  procedure		ATTENDRE_UN_APPEL	( CHOIX		:ALTERNATIVES;
+				  DELAI		:DURATION;
+				  CHOISIE		:out NATURAL;
+				  PARAMETRES	:out SYSTEM.ADDRESS )
+  is			-----------------
+  begin
+    ENTRER_NOYAU;
+    SELECTIONNER( CHOIX, DELAI, FALSE, CHOISIE, PARAMETRES );
+    SORTIR_NOYAU;
+
   end	ATTENDRE_UN_APPEL;
 	-----------------
+
+
+			-----------------------------
+  procedure		ATTENDRE_UN_APPEL_OU_TERMINER	( CHOIX		:ALTERNATIVES;
+					  TERMINAISON	:BOOLEAN;
+					  CHOISIE		:out NATURAL;
+					  PARAMETRES	:out SYSTEM.ADDRESS )
+  is			-----------------------------
+  begin
+    ENTRER_NOYAU;
+    SELECTIONNER( CHOIX, SANS_FIN, TERMINAISON, CHOISIE, PARAMETRES );
+    SORTIR_NOYAU;
+
+  end	ATTENDRE_UN_APPEL_OU_TERMINER;
+	-----------------------------
+
+
+			----------------
+  procedure		RENDRE_L_APPELANT	( IDENTITE :SYSTEM.ADDRESS )					-- fin du rendez-vous le plus interne
+  is			----------------
+    MOI	: TACHE	:= COURANTE;
+    C	: TACHE	:= MOI.SERVIS;
+  begin
+    MOI.SERVIS      := C.SERVI_SUIVANT;
+    C.SERVI_SUIVANT := null;
+    C.EN_SERVICE    := FALSE;
+    MOI.PRIORITE    := C.PRIORITE_AVANT;								-- le serveur retrouve sa priorite
+    if  C.STATUT = ANORMALE  then									-- cliente avortee pendant le rendez-vous
+      FIN_D_ANORMALE( C );
+    else
+      C.EXCEPTION_RECUE := IDENTITE;
+      RECHAUFFER( C, FIN_DU_RENDEZ_VOUS );
+    end if;
+
+  end	RENDRE_L_APPELANT;
+	----------------
 
 
 			------------------
   procedure		FIN_DE_RENDEZ_VOUS
   is			------------------
-    MOI	: TACHE	:= COURANTE;
-    C	: TACHE	:= MOI.SERVIS;
   begin
     ENTRER_NOYAU;
-    MOI.SERVIS      := C.SERVI_SUIVANT;
-    C.SERVI_SUIVANT := null;
-    MOI.PRIORITE    := C.PRIORITE_AVANT;								-- le serveur retrouve sa priorite
-    RECHAUFFER( C, FIN_DU_RENDEZ_VOUS );
+    RENDRE_L_APPELANT( 0 );
     SORTIR_NOYAU;
 
   end	FIN_DE_RENDEZ_VOUS;
 	------------------
+
+
+			-------------------------------
+  procedure		FIN_DE_RENDEZ_VOUS_EN_EXCEPTION						-- dans le traite-exception qui enveloppe le corps
+  is			-------------------------------						-- d'un accept ; suivie de RAISE (LRM 11.5(4))
+    IDENTITE	: SYSTEM.ADDRESS;
+  begin
+    LIRE_EXCEPTION( IDENTITE'ADDRESS );									-- avant toute autre operation du noyau
+    ENTRER_NOYAU;
+    RENDRE_L_APPELANT( IDENTITE );
+    SORTIR_NOYAU;
+
+  end	FIN_DE_RENDEZ_VOUS_EN_EXCEPTION;
+	-------------------------------
+
+
+			-------
+  procedure		AVORTER		( LISTE :LISTE_DE_TACHES )
+  is			-------
+    MOI	: TACHE	:= COURANTE;
+  begin
+    ENTRER_NOYAU;
+    for  I in LISTE'RANGE  loop
+      TUER( LISTE( I ) );
+    end loop;
+    if  MOI.STATUT = TERMINEE  or else  MOI.STATUT = ANORMALE  then					-- elle s'est avortee elle-meme, ou un de
+      PASSER_LA_MAIN;											-- ses maitres : ne revient pas
+    end if;
+    SORTIR_NOYAU;
+
+  end	AVORTER;
+	-------
 
 
 			-- 1.6 DELAY ET ATTRIBUTS
@@ -1058,7 +1384,7 @@ is
   function		APPELABLE		( T :TACHE )				return BOOLEAN
   is			---------
   begin
-    return  T.STATUT /= ACHEVEE  and then  T.STATUT /= TERMINEE;
+    return  not FINIE( T );
   end	APPELABLE;
 	---------
 
@@ -1119,6 +1445,8 @@ begin
   COURANTE.SERVIS      := null;
   COURANTE.SERVI_SUIVANT := null;
   COURANTE.ERREUR      := FALSE;
+  COURANTE.EN_SERVICE  := FALSE;
+  COURANTE.EXCEPTION_RECUE := 0;
   COURANTE.EN_HORLOGE  := FALSE;
   COURANTE.HORLOGE_SUIVANTE := null;
 

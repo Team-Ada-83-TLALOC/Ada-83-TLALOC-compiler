@@ -307,5 +307,34 @@ end virtual
 	LI	 size*8
 	SD	0, SIZ__
 end namespace
+_ASM_ETIQUETTE = '_ASM_ETIQUETTE'
+namespace _ASM_ETIQUETTE
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 9, "EXC_RAISE"
+db 1, 8, "CE_RAISE"
+db 2, 8, "NE_RAISE"
+db 3, 8, "PE_RAISE"
+END_BLOC_DEF 8, 0, 3
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+_ASM_OP_R = '_ASM_OP_R'
+namespace _ASM_OP_R
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_B.use__info
+USEINFO 0, ETIQUETTE, 	LA 0, STANDARD.MACHINE_CODE._ASM_ETIQUETTE.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS ETIQUETTE, 1, 1
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
 ; EXC_LBL	L1
 end namespace

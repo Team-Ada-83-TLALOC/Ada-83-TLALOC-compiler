@@ -2290,6 +2290,30 @@ separate ( EXPANDER )
 	  PUT_LINE( tab & "0, STANDARD." & PRINT_NAME( D( LX_SYMREP, USED_OBJECT_ID ) ) & "_disp" );
 	end if;
 
+				-- BRANCHEMENT VERS UNE ETIQUETTE DU RUN-TIME (MACHINE_CODE.ASM_OP_R)
+
+        elsif  OP_TYPE_STR = "ASM_OP_R"  then
+	POP( CHOICE_LIST, CHOICE_EXP );
+	if  PRINT_NAME( D( LX_SYMREP, D( AS_EXP, CHOICE_EXP ) ) ) = "OPCODE"  then
+	  PUT( tab & PRINT_NAME( D( LX_SYMREP, USED_OBJECT_ID ) ) );
+	end if;
+
+	if  PRINT_NAME( D( LX_SYMREP, D( AS_EXP, CHOICE_EXP ) ) ) = "ETIQUETTE"  then
+	  declare
+	    LITTERAL	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, USED_OBJECT_ID ) );		-- EXC_RAISE : STANDARD.exc_raise_
+	    NOM		: STRING( LITTERAL'RANGE );
+	  begin
+	    for  I in LITTERAL'RANGE  loop
+	      if  LITTERAL( I ) in 'A' .. 'Z'  then
+	        NOM( I ) := CHARACTER'VAL( CHARACTER'POS( LITTERAL( I ) ) + 32 );
+	      else
+	        NOM( I ) := LITTERAL( I );
+	      end if;
+	    end loop;
+	    PUT_LINE( tab & "STANDARD." & NOM & '_' );
+	  end;
+	end if;
+
         end if;
 
       end;

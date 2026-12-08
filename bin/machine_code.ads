@@ -63,6 +63,15 @@ is
 			  CELLULE	: ASM_CELLULE;
 			end record;
 
+			-- Branchement vers une etiquette du run-time : EXC_RAISE designe STANDARD.exc_raise_, ou
+			-- arrive tout RAISE une fois l'identite de l'exception rangee dans EXCEPTIONS_CURRENT.
+  type ASM_ETIQUETTE	is (EXC_RAISE, CE_RAISE, NE_RAISE, PE_RAISE);
+
+  type ASM_OP_R		is record
+			  OPCODE	  : ASM_OPCODE_B;
+			  ETIQUETTE : ASM_ETIQUETTE;
+			end record;
+
 
 end	MACHINE_CODE;
 	------------

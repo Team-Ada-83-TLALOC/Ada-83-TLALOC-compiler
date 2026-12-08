@@ -16,6 +16,7 @@ is
 			--
 			-- Lot N1 : creation, activation, maitres, terminaison, delay, appel d'entree et accept.
 			-- Lot N2 : attente selective, appels conditionnels et temporises, priorites.
+			-- Lot N3 : alternative TERMINATE, avortement, exception dans un corps d'accept.
 
   TAILLE_PAR_DEFAUT		:constant	:= 131_072;						-- octets : piles et co-pile d'une tache
 
@@ -59,7 +60,8 @@ is
   procedure ACCEPTER		( ENTREE		:POSITIVE;
 			  PARAMETRES	:out SYSTEM.ADDRESS );
   procedure FIN_DE_RENDEZ_VOUS;
-
+  procedure FIN_DE_RENDEZ_VOUS_EN_EXCEPTION;								-- dans le traite-exception OTHERS qui enveloppe le
+												-- corps d'un accept ; suivie de RAISE (LRM 11.5)
 			-- Appel conditionnel ou temporise (LRM 9.7.2, 9.7.3). DELAI <= 0.0 : appel conditionnel.
   procedure APPELER_AVANT	( T		:TACHE;
 			  ENTREE		:POSITIVE;
@@ -81,6 +83,19 @@ is
 			  DELAI		:DURATION;
 			  CHOISIE		:out NATURAL;
 			  PARAMETRES	:out SYSTEM.ADDRESS );
+
+			-- Attente selective avec alternative TERMINATE (ni DELAY ni ELSE, LRM 9.7.1(3)).
+			-- TERMINAISON : la garde de l'alternative TERMINATE. Ne revient pas si la tache termine.
+  procedure ATTENDRE_UN_APPEL_OU_TERMINER
+			( CHOIX		:ALTERNATIVES;
+			  TERMINAISON	:BOOLEAN;
+			  CHOISIE		:out NATURAL;
+			  PARAMETRES	:out SYSTEM.ADDRESS );
+
+			-- Avortement (LRM 9.10) : toutes les taches d'une meme instruction ABORT.
+  type LISTE_DE_TACHES	is array( POSITIVE range <> ) of TACHE;
+
+  procedure AVORTER		( LISTE	:LISTE_DE_TACHES );
 
   procedure ATTENDRE		( DELAI	:DURATION );							-- delay (LRM 9.6)
 
