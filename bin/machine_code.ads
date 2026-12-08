@@ -11,7 +11,7 @@ is
 			    SYS_FILE_WRITE, SYS_FILE_READ, SYS_FILE_CLOSE, SYS_FILE_DELETE,
 			    SYS_CTX_SAVE,	SYS_CTX_RESTORE,						-- services machine 16 et 17 (LLIR V8)
 			    DROP,	DUP,
-			    DB,	LI,	LIF,	LCA,	LINK,	UNLINK,
+			    DB,	LI,	LIF,	LCA,	SYS_EXIT,	LINK,	UNLINK,
 			    BRA,	BT,	BF,	LBL,							-- branchements et pose d'une etiquette locale
 			    LVA,
 			    LB,	LW,	LD,	LQ,	LA,

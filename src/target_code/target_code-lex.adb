@@ -48,6 +48,12 @@ is					---
 
   DEPTH_MAX		: constant	:= 64;
   FILES			: array ( 1 .. DEPTH_MAX ) of FILE_TYPE;
+  DIR_MAX			: constant	:= 1024;							--| lot 112 : repertoire de chaque fichier de la pile ; un
+  type DIR_TYPE		is record									--| include relatif se lit depuis le repertoire du fichier
+			  TXT	: STRING( 1 .. DIR_MAX );						--| qui inclut (regle de fasmg), un include absolu tel quel :
+			  LEN	: NATURAL	:= 0;							--| les unites d'une bibliotheque parente
+			end record;
+  DIRS			: array ( 1 .. DEPTH_MAX ) of DIR_TYPE;
   FTOP			: NATURAL	:= 0;
 
 		--  ligne courante
@@ -656,12 +662,31 @@ is					---
 
       FTOP := FTOP + 1;
 
+      if  LINE( F2 ) = '/'  then									--| lot 112 : chemin absolu
+        DIRS( FTOP ).LEN := 0;
+      else											--| relatif au repertoire du fichier qui inclut
+        DIRS( FTOP ) := DIRS( FTOP - 1 );
+      end if;
+
+      declare
+        BASE	: constant NATURAL	:= DIRS( FTOP ).LEN;
+        K	: NATURAL		:= L2 - 1;							--| dernier '/' du nom : fin de son repertoire
       begin
-        OPEN( FILES( FTOP ), IN_FILE, IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) & LINE( F2 .. L2 - 1 ) );		--| repertoire LIB_PATH
+        while  K >= F2  and then  LINE( K ) /= '/'  loop
+	  K := K - 1;
+        end loop;
+        if  BASE + ( L2 - F2 ) > DIR_MAX  then
+	  FAULT( "chemin d'include trop long" );
+        end if;
+        if  K >= F2  then
+	  DIRS( FTOP ).TXT( BASE + 1 .. BASE + K - F2 + 1 ) := LINE( F2 .. K );
+	  DIRS( FTOP ).LEN := BASE + K - F2 + 1;
+        end if;
+        OPEN( FILES( FTOP ), IN_FILE, DIRS( FTOP ).TXT( 1 .. BASE ) & LINE( F2 .. L2 - 1 ) );
       exception
         when NAME_ERROR =>
-	FTOP := FTOP - 1;
-	FAULT( "include introuvable : " & IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) & LINE( F2 .. L2 - 1 ) );
+	  FTOP := FTOP - 1;
+	  FAULT( "include introuvable : " & DIRS( FTOP + 1 ).TXT( 1 .. BASE ) & LINE( F2 .. L2 - 1 ) );
       end;
       return;
     end if;
@@ -801,6 +826,8 @@ is					---
   is			------
   begin
     FTOP := 1;
+    DIRS( 1 ).LEN := IDL.LIB_PATH_LENGTH;								--| lot 112
+    DIRS( 1 ).TXT( 1 .. IDL.LIB_PATH_LENGTH ) := IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH );
 
     begin
       OPEN( FILES( 1 ), IN_FILE, IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) & FAS_NAME );

@@ -10,18 +10,154 @@ TASKING = 'TASKING'
 namespace TASKING
 
  hexa_show ' spec ', $
+_PATRON_DE_TACHE = '_PATRON_DE_TACHE'
+namespace _PATRON_DE_TACHE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, CORPS, 	LA 0, STANDARD.__ADDRESS.use__info
+USEINFO 0, ENTREES, 	LA 0, STANDARD._NATURAL.use__info
+USEINFO 0, PRIORITE, 	LA 0, STANDARD.SYSTEM._PRIORITY.use__info
+USEINFO 0, TAILLE, 	LA 0, STANDARD._NATURAL.use__info
+virtual at 0
+STATOFS CORPS, 8, 8
+STATOFS ENTREES, 4, 4
+STATOFS PRIORITE, 4, 4
+STATOFS TAILLE, 4, 4
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+ hexa_show 'var elab SANS_FIN ', $
+VAR SANS_FIN_disp, Q
+	LQ	0, STANDARD._DURATION.LST
+	DUP
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SQ  0,	STANDARD.TASKING.SANS_FIN_disp
 
-VAR POINT_COURANT_L1__elab, D
-	LI	0
-	SD	0, POINT_COURANT_L1__elab
+ hexa_show ' disp ', SANS_FIN_disp
 
-VAR CREER_L2__elab, D
+VAR MOI_L1__elab, D
 	LI	0
-	SD	0, CREER_L2__elab
+	SD	0, MOI_L1__elab
 
-VAR BASCULER_L3__elab, D
+VAR CREER_TACHE_L2__elab, D
 	LI	0
-	SD	0, BASCULER_L3__elab
+	SD	0, CREER_TACHE_L2__elab
+
+VAR ACTIVER_L3__elab, D
+	LI	0
+	SD	0, ACTIVER_L3__elab
+
+VAR FIN_D_ACTIVATION_L4__elab, D
+	LI	0
+	SD	0, FIN_D_ACTIVATION_L4__elab
+
+VAR EXCEPTION_NON_TRAITEE_L5__elab, D
+	LI	0
+	SD	0, EXCEPTION_NON_TRAITEE_L5__elab
+
+VAR ACHEVER_L6__elab, D
+	LI	0
+	SD	0, ACHEVER_L6__elab
+
+VAR ENTRER_MAITRE_L7__elab, D
+	LI	0
+	SD	0, ENTRER_MAITRE_L7__elab
+
+VAR QUITTER_MAITRE_L8__elab, D
+	LI	0
+	SD	0, QUITTER_MAITRE_L8__elab
+
+VAR APPELER_L9__elab, D
+	LI	0
+	SD	0, APPELER_L9__elab
+
+VAR ACCEPTER_L10__elab, D
+	LI	0
+	SD	0, ACCEPTER_L10__elab
+
+VAR FIN_DE_RENDEZ_VOUS_L11__elab, D
+	LI	0
+	SD	0, FIN_DE_RENDEZ_VOUS_L11__elab
+
+VAR APPELER_AVANT_L12__elab, D
+	LI	0
+	SD	0, APPELER_AVANT_L12__elab
+_ALTERNATIVE = '_ALTERNATIVE'
+namespace _ALTERNATIVE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, ENTREE, 	LA 0, STANDARD._POSITIVE.use__info
+USEINFO 0, OUVERTE, 	LA 0, STANDARD._BOOLEAN.use__info
+virtual at 0
+STATOFS ENTREE, 4, 4
+STATOFS OUVERTE, 1, 1
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ALTERNATIVES = '_ALTERNATIVES'
+namespace _ALTERNATIVES
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+	LI	1
+	NEG
+	SD	0, SIZ__
+  virtual at 4
+COMP_SIZ = $
+	rd 1 
+FST_1 = $
+	rd 1 
+LST_1 = $
+	rd 1 
+  end virtual
+end namespace
+
+VAR ATTENDRE_UN_APPEL_L13__elab, D
+	LI	0
+	SD	0, ATTENDRE_UN_APPEL_L13__elab
+
+VAR ATTENDRE_L14__elab, D
+	LI	0
+	SD	0, ATTENDRE_L14__elab
+
+VAR APPELABLE_L15__elab, D
+	LI	0
+	SD	0, APPELABLE_L15__elab
+
+VAR TERMINEE_L16__elab, D
+	LI	0
+	SD	0, TERMINEE_L16__elab
+
+VAR NOMBRE_D_APPELANTS_L17__elab, D
+	LI	0
+	SD	0, NOMBRE_D_APPELANTS_L17__elab
+
+VAR POINT_COURANT_L18__elab, D
+	LI	0
+	SD	0, POINT_COURANT_L18__elab
+
+VAR CREER_L19__elab, D
+	LI	0
+	SD	0, CREER_L19__elab
+
+VAR BASCULER_L20__elab, D
+	LI	0
+	SD	0, BASCULER_L20__elab
 _POINT = '_POINT'
 namespace _POINT
 VAR use__info, Q
@@ -34,5 +170,33 @@ VAR DESIG__u, Q
 	LI	0
 	SA	0, DESIG__u
 end namespace
-; EXC_LBL	L4
+_TACHE = '_TACHE'
+namespace _TACHE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+	LI	64
+	SD	0, SIZ__
+VAR DESIG__u, Q
+	LI	0
+	SA	0, DESIG__u
+end namespace
+_LISTE_D_ACTIVATION = '_LISTE_D_ACTIVATION'
+namespace _LISTE_D_ACTIVATION
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, PREMIERE, 	LA 0, STANDARD.TASKING._TACHE.use__info
+USEINFO 0, DERNIERE, 	LA 0, STANDARD.TASKING._TACHE.use__info
+virtual at 0
+STATOFS PREMIERE, 8, 8
+STATOFS DERNIERE, 8, 8
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+; EXC_LBL	L21
 end namespace

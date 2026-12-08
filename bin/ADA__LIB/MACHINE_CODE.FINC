@@ -33,34 +33,35 @@ db 23, 2, "DB"
 db 24, 2, "LI"
 db 25, 3, "LIF"
 db 26, 3, "LCA"
-db 27, 4, "LINK"
-db 28, 6, "UNLINK"
-db 29, 3, "BRA"
-db 30, 2, "BT"
-db 31, 2, "BF"
-db 32, 3, "LBL"
-db 33, 3, "LVA"
-db 34, 2, "LB"
-db 35, 2, "LW"
-db 36, 2, "LD"
-db 37, 2, "LQ"
-db 38, 2, "LA"
-db 39, 2, "SB"
-db 40, 2, "SW"
-db 41, 2, "SD"
-db 42, 2, "SQ"
-db 43, 2, "SA"
-db 44, 3, "LIB"
-db 45, 3, "LIW"
-db 46, 3, "LID"
-db 47, 3, "LIQ"
-db 48, 3, "LIA"
-db 49, 3, "SIB"
-db 50, 3, "SIW"
-db 51, 3, "SID"
-db 52, 3, "SIQ"
-db 53, 3, "SIA"
-END_BLOC_DEF 8, 0, 53
+db 27, 8, "SYS_EXIT"
+db 28, 4, "LINK"
+db 29, 6, "UNLINK"
+db 30, 3, "BRA"
+db 31, 2, "BT"
+db 32, 2, "BF"
+db 33, 3, "LBL"
+db 34, 3, "LVA"
+db 35, 2, "LB"
+db 36, 2, "LW"
+db 37, 2, "LD"
+db 38, 2, "LQ"
+db 39, 2, "LA"
+db 40, 2, "SB"
+db 41, 2, "SW"
+db 42, 2, "SD"
+db 43, 2, "SQ"
+db 44, 2, "SA"
+db 45, 3, "LIB"
+db 46, 3, "LIW"
+db 47, 3, "LID"
+db 48, 3, "LIQ"
+db 49, 3, "LIA"
+db 50, 3, "SIB"
+db 51, 3, "SIW"
+db 52, 3, "SID"
+db 53, 3, "SIQ"
+db 54, 3, "SIA"
+END_BLOC_DEF 8, 0, 54
 
 	LCA	SIZ
 	SA	0, use__info
@@ -103,7 +104,7 @@ VAR LST, D
 	SD	0, SIZ__
 	LI	23
 	SD	0, FST
-	LI	28
+	LI	29
 	SD	0, LST
 VAR IMAGES__d, Q
 VAR IMAGES__i, Q
@@ -127,9 +128,9 @@ VAR FST, D
 VAR LST, D
 	LI	8
 	SD	0, SIZ__
-	LI	29
+	LI	30
 	SD	0, FST
-	LI	32
+	LI	33
 	SD	0, LST
 VAR IMAGES__d, Q
 VAR IMAGES__i, Q
@@ -153,9 +154,9 @@ VAR FST, D
 VAR LST, D
 	LI	8
 	SD	0, SIZ__
-	LI	33
+	LI	34
 	SD	0, FST
-	LI	53
+	LI	54
 	SD	0, LST
 VAR IMAGES__d, Q
 VAR IMAGES__i, Q
@@ -179,9 +180,9 @@ VAR FST, D
 VAR LST, D
 	LI	8
 	SD	0, SIZ__
-	LI	44
+	LI	45
 	SD	0, FST
-	LI	53
+	LI	54
 	SD	0, LST
 VAR IMAGES__d, Q
 VAR IMAGES__i, Q

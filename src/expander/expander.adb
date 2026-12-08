@@ -800,7 +800,7 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 
 	PUT_LINE( tab & "LINK" & tab & "0, loc_siz" );
 
-	PUT_LINE( "include '_STANDRD.FINC'" );
+	PUT_LINE( "include '" & CATALOGUE.PREFIXE_DE( "_STANDRD.DCL" ) & "_STANDRD.FINC'" );			--| lot 112 : la ou est le runtime, bibliotheque parente comprise
 
    -- PILIER 11 EXCEPTIONS : contexte-sentinelle en fond de la pile des contextes de reprise
 	PUT_LINE( tab & "EXC_MACH" & tab & "0, EXC_CTX0__dat" );						-- photo niveau 0 (NXT_LVL=1 : FP(0))

@@ -679,8 +679,11 @@ is					-------
 
   begin
     if  ETATS( FILE.SLOT ).ID = -1  then										-- standard console input
-      ASM_OP_2'( OPCODE => La, LVL => 1, OFS => -16 );							-- push @ITEM : charge l'adresse destination (out param GET level 1 offset -16)
-      ASM_OP_0'( OPCODE => SYS_GET_CHAR );								-- get console char
+      BYTES_READ := READ_SYSTEM_CALL( 0 );								-- lot 113 : un octet du descripteur 0, et sa fin
+      if  BYTES_READ <= 0  then									-- se voit (tube, fichier redirige, ^D)
+        ETATS( FILE.SLOT ).FIN_PHYSIQUE := TRUE;
+        ITEM := ASCII.NUL;
+      end if;
 
     elsif  ETATS( FILE.SLOT ).ID > MAX_BUF_ID  then									-- descripteur hors table : ancien chemin
       BYTES_READ := READ_SYSTEM_CALL( ETATS( FILE.SLOT ).ID );								-- general file
@@ -2029,10 +2032,23 @@ is					-------
   begin
     if  ETATS( FILE.SLOT ).IS_OPENED = FALSE  then raise STATUS_ERROR; end if;
     if  ETATS( FILE.SLOT ).MODE /= IN_FILE  then raise MODE_ERROR; end if;
-    if  ETATS( FILE.SLOT ).ID = -1  then										-- standard console input : utiliser SYS_GET_STR (mode canonique avec echo)
-      ASM_OP_2'( OPCODE => La, LVL => 1, OFS => -24 );							-- push @LAST  (adresse du parametre out LAST)
-      ASM_OP_2'( OPCODE => La, LVL => 1, OFS => -16 );							-- push @ITEM descripteur (adresse du parametre out ITEM = descripteur string)
-      ASM_OP_0'( OPCODE => SYS_GET_STR );								-- lit une ligne stdin avec echo, stocke longueur dans LAST
+    if  ETATS( FILE.SLOT ).ID = -1  then										-- entree standard. Lot 113 : octet par octet jusqu'a LF, sans
+      DERNIER := ITEM'FIRST - 1;									-- regarder au-dela (au clavier ce serait attendre la ligne
+      loop											-- suivante). SYS_GET_STR rendait d'un coup tout le bloc lu,
+        exit when  POS > ITEM'LAST;								-- plusieurs lignes si l'entree est un tube ou un fichier.
+        LIRE_PHYSIQUE( FILE, CH );
+        if  ETATS( FILE.SLOT ).FIN_PHYSIQUE  then
+	  if  DERNIER < ITEM'FIRST  then raise END_ERROR; end if;					-- fin de l'entree, rien lu (LRM 14.3.6)
+	  exit;
+        end if;
+        exit when  CH = ASCII.LF;
+        if  CH /= ASCII.CR  then
+	  ITEM( POS ) := CH;
+	  DERNIER := POS;
+	  POS := POS + 1;
+        end if;
+      end loop;
+      LAST := DERNIER;
     else
       DERNIER := ITEM'FIRST - 1;									-- chaine nulle : rien lu, pas d'END_ERROR
       loop

@@ -40,6 +40,9 @@ is					---------
 			  VERDICT		: VERDICT_T	:= INCONNU;			--| CALCULE, JAMAIS ECRIT
 			  CAUSE		: CHAINE;						--| D'UN VERDICT MAUVAIS
 			  VISITEE		: BOOLEAN		:= FALSE;				--| PARCOURS DE FERMETURE_A_JOUR
+			  LOCALE		: BOOLEAN		:= TRUE;				--| LOT 112 : DE LA BIBLIOTHEQUE COURANTE, SINON D'UNE PARENTE
+			  BIBLIO		: CHAINE;							--| REPERTOIRE DE SA BIBLIOTHEQUE, POUR LIRE SES FICHIERS
+			  PREFIXE		: CHAINE;							--| LE MEME VU DU REPERTOIRE COURANT, POUR UN INCLUDE ("" SI LOCALE)
 			  SUIVANTE	: ENTREE;
 			end record;
 
@@ -48,11 +51,13 @@ is					---------
   DEPART_1		: constant INTEGER	:= 5381;
   DEPART_2		: constant INTEGER	:= 1;
   LARGEUR_MAXIMALE		: constant NATURAL	:= 40;						--| COLONNE DES FICHIERS DANS LISTER
+  NOM_DU_REPERTOIRE	: constant STRING	:= "ADA__LIB/";					--| LOT 112 : SOUS LE REPERTOIRE DU PROJET D'UNE PARENTE
 
   CHEMIN			: CHAINE;									--| REPERTOIRE DE LA BIBLIOTHEQUE COURANTE
   PREMIERE		: ENTREE;									--| LES ENTREES, DANS L'ORDRE DU FICHIER
   DERNIERE		: ENTREE;
-  PARENTES		: LISTE;									--| LIGNES L, DANS L'ORDRE DE RECHERCHE
+  DERNIERE_LOCALE		: ENTREE;									--| LOT 112 : LES ENTREES LOCALES PRECEDENT CELLES DES PARENTES
+  PARENTES		: LISTE;									--| LIGNES L DU CATALOGUE COURANT, DANS L'ORDRE DE RECHERCHE
   ATTENTE			: LISTE;									--| DEPENDANCES NOTEES PAR LIB_PHASE
   EN_COURS		: LISTE;									--| UNITES DE LA COMPILATION EN COURS
   INCLUSIONS		: LISTE;									--| RESULTAT DE ORDONNER
@@ -182,7 +187,7 @@ is					---------
 			--------
   function		CHERCHER		( FICHIER :STRING )			return ENTREE
   is			--------
-    E	: ENTREE		:= PREMIERE;
+    E	: ENTREE		:= PREMIERE;								--| LA PREMIERE DANS L'ORDRE DE RECHERCHE : COURANTE, PUIS PARENTES
   begin
     while  E /= null  loop
       if  E.FICHIER.all = FICHIER  then
@@ -196,11 +201,25 @@ is					---------
 	--------
 
 
-			-------------
-  function		ENTREE_NEUVE	( FICHIER :STRING )			return ENTREE
-  is			-------------
-    E	: ENTREE		:= new ENTREE_T;								--| CHAINEE EN QUEUE, CHAMPS VIDES
+			---------------
+  function		CHERCHER_LOCALE	( FICHIER :STRING )			return ENTREE
+  is			---------------
+    E	: ENTREE		:= CHERCHER( FICHIER );
   begin
+    if  E /= null  and then  E.LOCALE  then							--| LES LOCALES SONT EN TETE
+      return E;
+    end if;
+    return null;
+
+  end	CHERCHER_LOCALE;
+	---------------
+
+
+			-------------
+  function		ENTREE_NEUVE	( FICHIER :STRING; LOCALE :BOOLEAN := TRUE )	return ENTREE
+  is			-------------
+    E	: ENTREE		:= new ENTREE_T;								--| CHAMPS VIDES ; LOCALE : APRES LA DERNIERE LOCALE,
+  begin												--| SINON EN QUEUE
     E.FICHIER    := COPIE( FICHIER );
     E.NOM        := COPIE( "" );
     E.GENRE      := COPIE( "" );
@@ -209,12 +228,29 @@ is					---------
     E.EMP_UNITE  := COPIE( "" );
     E.ETAT       := COPIE( "J" );
     E.CAUSE      := COPIE( "" );
-    if  PREMIERE = null  then
-      PREMIERE := E;
+    E.LOCALE     := LOCALE;
+    E.BIBLIO     := CHEMIN;
+    E.PREFIXE    := COPIE( "" );
+    if  LOCALE  then
+      if  DERNIERE_LOCALE = null  then
+        E.SUIVANTE := PREMIERE;
+        PREMIERE   := E;
+      else
+        E.SUIVANTE := DERNIERE_LOCALE.SUIVANTE;
+        DERNIERE_LOCALE.SUIVANTE := E;
+      end if;
+      if  E.SUIVANTE = null  then
+        DERNIERE := E;
+      end if;
+      DERNIERE_LOCALE := E;
     else
-      DERNIERE.SUIVANTE := E;
+      if  PREMIERE = null  then
+        PREMIERE := E;
+      else
+        DERNIERE.SUIVANTE := E;
+      end if;
+      DERNIERE := E;
     end if;
-    DERNIERE := E;
     return E;
 
   end	ENTREE_NEUVE;
@@ -224,10 +260,10 @@ is					---------
 			--------------
   procedure		RETIRER_ENTREE	( FICHIER :STRING )
   is			--------------
-    E		: ENTREE		:= PREMIERE;
+    E		: ENTREE		:= PREMIERE;							--| UNE ENTREE LOCALE SEULEMENT
     PRECEDENTE	: ENTREE;
   begin
-    while  E /= null  loop
+    while  E /= null  and then  E.LOCALE  loop
       if  E.FICHIER.all = FICHIER  then
         if  PRECEDENTE = null  then
 	PREMIERE := E.SUIVANTE;
@@ -236,6 +272,9 @@ is					---------
         end if;
         if  DERNIERE = E  then
 	DERNIERE := PRECEDENTE;
+        end if;
+        if  DERNIERE_LOCALE = E  then
+	DERNIERE_LOCALE := PRECEDENTE;
         end if;
         return;
       end if;
@@ -299,112 +338,165 @@ is					---------
 	-------
 
 
+			-----------
+  function		AVEC_BARRE	( S :STRING )			return STRING
+  is			-----------
+  begin
+    if  S'LENGTH > 0  and then  S( S'LAST ) /= '/'  then
+      return S & '/';
+    end if;
+    return S;
+
+  end	AVEC_BARRE;
+	-----------
+
+
 			------
   procedure		OUVRIR		( CHEMIN_BIBLIO :STRING )
   is			------
-    F		: FILE_TYPE;
-    LIGNE		: STRING( 1 .. 1024 );
-    LONG		: NATURAL;
-    COURANTE	: ENTREE;
-    VERSION_LUE	: BOOLEAN		:= FALSE;
+    DEJA_LUS	: LISTE;									--| REPERTOIRES DEJA LUS : UNE PARENTE NOMMEE DEUX FOIS, UN CYCLE
+
+		----
+    procedure	LIRE		( REPERTOIRE, PREFIXE :STRING; LOCALE :BOOLEAN )
+    is		----
+      F		: FILE_TYPE;
+      LIGNE	: STRING( 1 .. 1024 );
+      LONG	: NATURAL;
+      COURANTE	: ENTREE;
+      VERSION_LUE	: BOOLEAN		:= FALSE;
+      LIENS	: LISTE;									--| LIGNES L DE CE CATALOGUE
+      M		: LISTE;
 
 		--------
-    function	ARGUMENT						return STRING
-    is		--------
-    begin
-      if  LONG < 3  then
-        return "";
-      end if;
-      return LIGNE( 3 .. LONG );
+      function	ARGUMENT						return STRING
+      is		--------
+      begin
+        if  LONG < 3  then
+	return "";
+        end if;
+        return LIGNE( 3 .. LONG );
 
-    end	ARGUMENT;
+      end	ARGUMENT;
 	--------
 
 		----------
-    procedure	DEPENDANCE	( A :STRING )
-    is		----------
-      K	: NATURAL		:= 0;									--| DERNIER BLANC : SEPARE LE FICHIER DE L'EMPREINTE
-    begin
-      for  I in A'RANGE  loop
-        if  A( I ) = ' '  then
-	K := I;
+      procedure	DEPENDANCE	( A :STRING )
+      is		----------
+        K	: NATURAL		:= 0;								--| DERNIER BLANC : SEPARE LE FICHIER DE L'EMPREINTE
+      begin
+        for  I in A'RANGE  loop
+	if  A( I ) = ' '  then
+	  K := I;
+	end if;
+        end loop;
+        if  K = 0  then
+	raise FORMAT_INCONNU;
         end if;
-      end loop;
-      if  K = 0  then
-        raise FORMAT_INCONNU;
-      end if;
-      COURANTE.DEPENDANCES := AVEC( COURANTE.DEPENDANCES, A( A'FIRST .. K - 1 ), A( K + 1 .. A'LAST ) );
+        COURANTE.DEPENDANCES := AVEC( COURANTE.DEPENDANCES, A( A'FIRST .. K - 1 ), A( K + 1 .. A'LAST ) );
 
-    end	DEPENDANCE;
+      end	DEPENDANCE;
 	----------
 
-  begin
-    CHEMIN        := COPIE( CHEMIN_BIBLIO );
-    PREMIERE      := null;
-    DERNIERE      := null;
-    PARENTES      := null;
-    ATTENTE       := null;
-    EN_COURS      := null;
-    DERNIER_ORDRE := 0;
-
     begin
-      OPEN( F, IN_FILE, CHEMIN_BIBLIO & NOM_DU_FICHIER );
-    exception
-      when NAME_ERROR =>										--| PAS ENCORE DE CATALOGUE : BIBLIOTHEQUE VIDE
+      if  CONTIENT( DEJA_LUS, REPERTOIRE )  then
         return;
-    end;
-
-    while  not END_OF_FILE( F )  loop
-      GET_LINE( F, LIGNE, LONG );
-      if  LONG >= 1  then
-
-        if  not VERSION_LUE  then									--| LA PREMIERE LIGNE DIT LA VERSION
-	if  LIGNE( 1 ) /= 'V'  or else  ARGUMENT /= VERSION_DU_FORMAT  then
-	  raise FORMAT_INCONNU;
-	end if;
-	VERSION_LUE := TRUE;
-
-        elsif  LIGNE( 1 ) = 'L'  then
-	PARENTES := AVEC( PARENTES, ARGUMENT, "" );
-
-        elsif  LIGNE( 1 ) = 'U'  then
-	COURANTE := ENTREE_NEUVE( ARGUMENT );
-
-        elsif  LIGNE( 1 ) = 'N'  or else  LIGNE( 1 ) = 'G'  or else  LIGNE( 1 ) = 'F'
-	or else  LIGNE( 1 ) = 'H'  or else  LIGNE( 1 ) = 'E'  or else  LIGNE( 1 ) = 'A'
-	or else  LIGNE( 1 ) = 'T'  or else  LIGNE( 1 ) = 'S'  or else  LIGNE( 1 ) = 'D'
-	or else  LIGNE( 1 ) = 'X'
-        then
-	if  COURANTE = null  then									--| INFORMATION D'UNITE AVANT TOUTE LIGNE U
-	  raise FORMAT_INCONNU;
-	end if;
-	case LIGNE( 1 ) is
-	  when 'N'    => COURANTE.NOM        := COPIE( ARGUMENT );
-	  when 'G'    => COURANTE.GENRE      := COPIE( ARGUMENT );
-	  when 'F'    => COURANTE.SOURCE     := COPIE( ARGUMENT );
-	  when 'H'    => COURANTE.EMP_SOURCE := COPIE( ARGUMENT );
-	  when 'E'    => COURANTE.EMP_UNITE  := COPIE( ARGUMENT );
-	  when 'A'    => COURANTE.ETAT       := COPIE( ARGUMENT );
-	  when 'S'    => COURANTE.SOUCHES    := AVEC( COURANTE.SOUCHES, ARGUMENT, "" );
-	  when 'X'    => COURANTE.EXIGE_UN_CORPS := ARGUMENT = "C";
-	  when 'T'    =>
-	    COURANTE.ORDRE := INTEGER'VALUE( ARGUMENT );
-	    if  COURANTE.ORDRE > DERNIER_ORDRE  then
-	      DERNIER_ORDRE := COURANTE.ORDRE;
-	    end if;
-	  when others => DEPENDANCE( ARGUMENT );
-	end case;
-
-        end if;											--| AUTRE LETTRE : IGNOREE
       end if;
-    end loop;
-    CLOSE( F );
+      DEJA_LUS := AVEC( DEJA_LUS, REPERTOIRE, "" );
 
-  exception
-    when FORMAT_INCONNU | CONSTRAINT_ERROR =>
+      begin
+        OPEN( F, IN_FILE, REPERTOIRE & NOM_DU_FICHIER );
+      exception
+        when NAME_ERROR =>									--| COURANTE : PAS ENCORE DE CATALOGUE, BIBLIOTHEQUE VIDE
+	if  not LOCALE  then
+	  PUT_LINE( "CATALOGUE : PARENT LIBRARY " & REPERTOIRE & " HAS NO CATALOGUE" );
+	end if;
+	return;
+      end;
+
+      begin
+        while  not END_OF_FILE( F )  loop
+	GET_LINE( F, LIGNE, LONG );
+	if  LONG >= 1  then
+
+	  if  not VERSION_LUE  then								--| LA PREMIERE LIGNE DIT LA VERSION
+	    if  LIGNE( 1 ) /= 'V'  or else  ARGUMENT /= VERSION_DU_FORMAT  then
+	      raise FORMAT_INCONNU;
+	    end if;
+	    VERSION_LUE := TRUE;
+
+	  elsif  LIGNE( 1 ) = 'L'  then
+	    LIENS := AVEC( LIENS, AVEC_BARRE( ARGUMENT ), "" );
+	    if  LOCALE  then
+	      PARENTES := AVEC( PARENTES, AVEC_BARRE( ARGUMENT ), "" );
+	    end if;
+
+	  elsif  LIGNE( 1 ) = 'U'  then
+	    COURANTE         := ENTREE_NEUVE( ARGUMENT, LOCALE );
+	    COURANTE.BIBLIO  := COPIE( REPERTOIRE );
+	    COURANTE.PREFIXE := COPIE( PREFIXE );
+
+	  elsif  LIGNE( 1 ) = 'N'  or else  LIGNE( 1 ) = 'G'  or else  LIGNE( 1 ) = 'F'
+	    or else  LIGNE( 1 ) = 'H'  or else  LIGNE( 1 ) = 'E'  or else  LIGNE( 1 ) = 'A'
+	    or else  LIGNE( 1 ) = 'T'  or else  LIGNE( 1 ) = 'S'  or else  LIGNE( 1 ) = 'D'
+	    or else  LIGNE( 1 ) = 'X'
+	  then
+	    if  COURANTE = null  then								--| INFORMATION D'UNITE AVANT TOUTE LIGNE U
+	      raise FORMAT_INCONNU;
+	    end if;
+	    case LIGNE( 1 ) is
+	      when 'N'    => COURANTE.NOM        := COPIE( ARGUMENT );
+	      when 'G'    => COURANTE.GENRE      := COPIE( ARGUMENT );
+	      when 'F'    => COURANTE.SOURCE     := COPIE( ARGUMENT );
+	      when 'H'    => COURANTE.EMP_SOURCE := COPIE( ARGUMENT );
+	      when 'E'    => COURANTE.EMP_UNITE  := COPIE( ARGUMENT );
+	      when 'A'    => COURANTE.ETAT       := COPIE( ARGUMENT );
+	      when 'S'    => COURANTE.SOUCHES    := AVEC( COURANTE.SOUCHES, ARGUMENT, "" );
+	      when 'X'    => COURANTE.EXIGE_UN_CORPS := ARGUMENT = "C";
+	      when 'T'    =>
+	        COURANTE.ORDRE := INTEGER'VALUE( ARGUMENT );
+	        if  LOCALE  and then  COURANTE.ORDRE > DERNIER_ORDRE  then
+		DERNIER_ORDRE := COURANTE.ORDRE;
+	        end if;
+	      when others => DEPENDANCE( ARGUMENT );
+	    end case;
+
+	  end if;										--| AUTRE LETTRE : IGNOREE
+	end if;
+        end loop;
+      exception
+        when FORMAT_INCONNU | CONSTRAINT_ERROR =>
+	CLOSE( F );
+	PUT_LINE( "CATALOGUE : " & REPERTOIRE & NOM_DU_FICHIER & " ILLISIBLE, BIBLIOTHEQUE A RECONSTRUIRE" );
+	raise FORMAT_INCONNU;
+      end;
       CLOSE( F );
-      PUT_LINE( "CATALOGUE : " & CHEMIN_BIBLIO & NOM_DU_FICHIER & " ILLISIBLE, BIBLIOTHEQUE A RECONSTRUIRE" );
-      raise FORMAT_INCONNU;
+
+      M := LIENS;										--| LES PARENTES DE CE CATALOGUE, DANS L'ORDRE, EN PROFONDEUR
+      while  M /= null  loop
+        if  M.FICHIER'LENGTH > 0  and then  M.FICHIER( 1 ) = '/'  then				--| CHEMIN ABSOLU DU PROJET PARENT
+	LIRE( M.FICHIER.all & NOM_DU_REPERTOIRE,
+	      M.FICHIER.all & NOM_DU_REPERTOIRE, FALSE );
+        else											--| RELATIF AU REPERTOIRE DU PROJET, UN CRAN AU-DESSUS
+	LIRE( REPERTOIRE & "../" & M.FICHIER.all & NOM_DU_REPERTOIRE,
+	      PREFIXE    & "../" & M.FICHIER.all & NOM_DU_REPERTOIRE, FALSE );
+        end if;
+        M := M.SUIVANT;
+      end loop;
+
+    end	LIRE;
+	----
+
+  begin
+    CHEMIN          := COPIE( CHEMIN_BIBLIO );
+    PREMIERE        := null;
+    DERNIERE        := null;
+    DERNIERE_LOCALE := null;
+    PARENTES        := null;
+    ATTENTE         := null;
+    EN_COURS        := null;
+    INCLUSIONS      := null;
+    DERNIER_ORDRE   := 0;
+    LIRE( CHEMIN_BIBLIO, "", TRUE );
 
   end	OUVRIR;
 	------
@@ -426,7 +518,7 @@ is					---------
       PUT_LINE( F, "L " & M.FICHIER.all );
       M := M.SUIVANT;
     end loop;
-    while  E /= null  loop
+    while  E /= null  and then  E.LOCALE  loop							--| LOT 112 : LES UNITES DES PARENTES SONT DANS LEUR CATALOGUE
       PUT_LINE( F, "U " & E.FICHIER.all );
       PUT_LINE( F, "N " & E.NOM.all );
       PUT_LINE( F, "G " & E.GENRE.all );
@@ -596,7 +688,7 @@ is					---------
 			-----------
   procedure		NOTER_UNITE	( FICHIER, NOM, GENRE :STRING )
   is			-----------
-    E	: ENTREE		:= CHERCHER( FICHIER );
+    E	: ENTREE		:= CHERCHER_LOCALE( FICHIER );
     M	: LISTE		:= ATTENTE;
   begin
     if  E = null  then
@@ -757,14 +849,48 @@ is					---------
 			---------
   function		CHEMIN_DE		( FICHIER :STRING )			return STRING
   is			---------
+    E	: ENTREE		:= CHERCHER( FICHIER );
   begin
     if  CHEMIN = null  then
       return "";
+    elsif  E = null  then
+      return CHEMIN( 1 .. CHEMIN'LAST );
     end if;
-    return CHEMIN( 1 .. CHEMIN'LAST );								--| ETAPE 4 : CHERCHER AUSSI DANS LES PARENTES
+    return E.BIBLIO( 1 .. E.BIBLIO'LAST );							--| LOT 112 : LE REPERTOIRE DE SA BIBLIOTHEQUE
 
   end	CHEMIN_DE;
 	---------
+
+
+			----------
+  function		PREFIXE_DE	( FICHIER :STRING )			return STRING
+  is			----------
+    E	: ENTREE		:= CHERCHER( FICHIER );
+  begin
+    if  E = null  then
+      return "";
+    end if;
+    return E.PREFIXE( 1 .. E.PREFIXE'LAST );
+
+  end	PREFIXE_DE;
+	----------
+
+
+			----------
+  function		PARENTE_DE	( FICHIER :STRING )			return STRING
+  is			----------
+    E	: ENTREE		:= PREMIERE;
+  begin
+    while  E /= null  loop
+      if  not E.LOCALE  and then  E.FICHIER.all = FICHIER  then
+        return E.BIBLIO( 1 .. E.BIBLIO'LAST );
+      end if;
+      E := E.SUIVANTE;
+    end loop;
+    return "";
+
+  end	PARENTE_DE;
+	----------
 
 
 			----------------
@@ -773,7 +899,7 @@ is					---------
     E	: ENTREE		:= PREMIERE;
     N	: NATURAL		:= 0;
   begin
-    while  E /= null  loop
+    while  E /= null  and then  E.LOCALE  loop
       N := N + 1;
       E := E.SUIVANTE;
     end loop;
@@ -895,10 +1021,10 @@ is					---------
       elsif  FICHIER'LENGTH > 4  and then  FICHIER( FICHIER'LAST - 3 .. FICHIER'LAST ) = ".BDY"  then
         SPEC := CHERCHER( SANS_EXTENSION( FICHIER ) & ".DCL" );
         if  SPEC = null  or else  SPEC.GENRE.all /= "SG"  then						--| UN CORPS GENERIQUE N'A PAS DE CODE
-	  INCLUSIONS := AVEC( INCLUSIONS, FICHIER & ".FINC", "" );					--| <UNITE>.BDY.FINC
+	  INCLUSIONS := AVEC( INCLUSIONS, E.PREFIXE.all & FICHIER & ".FINC", "" );					--| <UNITE>.BDY.FINC
         end if;
       else
-        INCLUSIONS := AVEC( INCLUSIONS, SANS_EXTENSION( FICHIER ) & ".FINC", "" );
+        INCLUSIONS := AVEC( INCLUSIONS, E.PREFIXE.all & SANS_EXTENSION( FICHIER ) & ".FINC", "" );
       end if;
 
     end	EMETTRE;
@@ -961,8 +1087,65 @@ is					---------
 	---------
 
 
+			---------------
+  procedure		AJOUTER_PARENTE	( PROJET :STRING )
+  is			---------------
+    P	: constant STRING	:= AVEC_BARRE( PROJET );
+    F	: FILE_TYPE;
+  begin
+    if  CHEMIN = null  or else  P = ""  then
+      return;
+    elsif  CONTIENT( PARENTES, P )  then
+      PUT_LINE( "PARENT LIBRARY " & P & " ALREADY DECLARED" );
+      return;
+    end if;
+    begin											--| SON CATALOGUE DOIT EXISTER
+      if  P( 1 ) = '/'  then
+        OPEN( F, IN_FILE, P & NOM_DU_REPERTOIRE & NOM_DU_FICHIER );
+      else
+        OPEN( F, IN_FILE, CHEMIN.all & "../" & P & NOM_DU_REPERTOIRE & NOM_DU_FICHIER );
+      end if;
+      CLOSE( F );
+    exception
+      when NAME_ERROR =>
+        PUT_LINE( "PARENT LIBRARY " & P & " HAS NO CATALOGUE - NOT ADDED" );
+        return;
+    end;
+    PARENTES := AVEC( PARENTES, P, "" );
+    ECRIRE;
+    PUT_LINE( "Parente ajoutee : " & P );
+
+  end	AJOUTER_PARENTE;
+	---------------
+
+
+			---------------
+  procedure		RETIRER_PARENTE	( PROJET :STRING )
+  is			---------------
+    P	: constant STRING	:= AVEC_BARRE( PROJET );
+    M	: LISTE		:= PARENTES;
+    RESTE	: LISTE;
+  begin
+    if  CHEMIN = null  or else  not CONTIENT( PARENTES, P )  then
+      PUT_LINE( "PARENT LIBRARY " & P & " NOT DECLARED" );
+      return;
+    end if;
+    while  M /= null  loop
+      if  M.FICHIER.all /= P  then
+        RESTE := AVEC( RESTE, M.FICHIER.all, "" );
+      end if;
+      M := M.SUIVANT;
+    end loop;
+    PARENTES := RESTE;
+    ECRIRE;
+    PUT_LINE( "Parente retiree : " & P );
+
+  end	RETIRER_PARENTE;
+	---------------
+
+
 			------
-  procedure		LISTER		( MOTIF :STRING := ""; DEPENDANCES :BOOLEAN := FALSE )
+  procedure		LISTER		( MOTIF :STRING := ""; DEPENDANCES :BOOLEAN := FALSE; TOUTES :BOOLEAN := FALSE )
   is			------
     CHERCHE	: constant STRING	:= MAJUSCULES( MOTIF );
     E		: ENTREE		:= PREMIERE;
@@ -974,6 +1157,9 @@ is					---------
     function	CONVIENT		( E :ENTREE )			return BOOLEAN
     is		---------
     begin
+      if  not E.LOCALE  and then  not TOUTES  then							--| LOT 112 : LES PARENTES SUR DEMANDE
+        return FALSE;
+      end if;
       return CHERCHE = ""
 	or else  CHERCHE = MAJUSCULES( E.NOM.all )
 	or else  CHERCHE = E.FICHIER.all
@@ -1074,7 +1260,11 @@ is					---------
 	CADRE( "a jour", 8 );
         end if;
         CADRE( LIBELLE( E.GENRE.all ), 28 );
-        PUT_LINE( E.SOURCE.all );
+        if  E.LOCALE  then
+	PUT_LINE( E.SOURCE.all );
+        else
+	PUT_LINE( E.SOURCE.all & "  [" & E.BIBLIO.all & "]" );
+        end if;
         if  ETAT( E.FICHIER.all ) = OBSOLETE  then
 	PUT_LINE( "     obsolete : " & CAUSE( E.FICHIER.all ) );
         end if;
@@ -1143,7 +1333,7 @@ is					---------
     end if;
     while  E /= null  loop
       SUIVANTE := E.SUIVANTE;
-      if  CONCERNEE( E )  then
+      if  E.LOCALE  and then  CONCERNEE( E )  then
         NOMBRE := NOMBRE + 1;
         PUT_LINE( "Retiree : " & E.FICHIER.all );
         SUPPRIMER( E.FICHIER.all );

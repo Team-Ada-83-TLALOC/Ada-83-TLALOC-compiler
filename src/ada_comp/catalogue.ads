@@ -13,7 +13,8 @@
 		--	n'est pas dans la bibliotheque.
 		--
 		--	V 3			version du format (premiere ligne)
-		--	L chemin		bibliotheque parente, en lecture seule (0 a n lignes)
+		--	L chemin		bibliotheque parente, en lecture seule (0 a n lignes) :
+		--				repertoire de son projet, absolu ou relatif au projet courant
 		--	U fichier		ouvre une entree ; cle : nom du fichier DIANA
 		--	N nom			nom complet de l'unite (PARENT.S1.S2 pour une sous-unite)
 		--	G genre		deux lettres : nature S spec, C corps, U sous-unite ;
@@ -30,6 +31,10 @@
 		--
 		--	Une lettre inconnue est ignoree a la lecture. Le paquetage ne depend
 		--	que de TEXT_IO : il s'emploie sans fichier d'arbre DIANA.
+		--
+		--	PARENTES (LOT 112). Une unite est cherchee dans la bibliotheque courante,
+		--	puis dans ses parentes dans l'ordre des lignes L, en profondeur. On n'ecrit
+		--	que dans la courante ; une unite d'une parente ne peut pas y etre masquee.
 		--
 		--	VALIDITE (LOT 110). Une unite est A JOUR si chacune de ses dependances
 		--	directes est au catalogue, porte encore l'empreinte notee, n'est pas en
@@ -90,6 +95,8 @@ is					---------
   function  CAUSE			( FICHIER :STRING )			return STRING;			--| D'UNE UNITE OBSOLETE : "Q.DCL WAS RECOMPILED"
   function  GENRE			( FICHIER :STRING )			return STRING;			--| "" SI ABSENTE
   function  CHEMIN_DE		( FICHIER :STRING )			return STRING;			--| REPERTOIRE OU LIRE CE FICHIER DE BIBLIOTHEQUE
+  function  PREFIXE_DE		( FICHIER :STRING )			return STRING;			--| LE MEME VU DU REPERTOIRE COURANT ("" SI LOCALE)
+  function  PARENTE_DE		( FICHIER :STRING )			return STRING;			--| LA PARENTE QUI A DEJA CETTE UNITE, "" SINON
   function  NOMBRE_D_UNITES					return NATURAL;
   function  FERMETURE_A_JOUR		( PRINCIPAL :STRING )		return BOOLEAN;			--| BIND : PARCOURT LA FERMETURE DU FICHIER PRINCIPAL,
 												--| SIGNALE CE QUI MANQUE OU EST OBSOLETE
@@ -99,7 +106,10 @@ is					---------
 
 			--| COMMANDES
 
-  procedure LISTER			( MOTIF :STRING := ""; DEPENDANCES :BOOLEAN := FALSE );	--| MOTIF : NOM D'UNITE OU DE FICHIER, VIDE = TOUT
+  procedure LISTER			( MOTIF :STRING := ""; DEPENDANCES :BOOLEAN := FALSE;	--| MOTIF : NOM D'UNITE OU DE FICHIER, VIDE = TOUT
+				  TOUTES :BOOLEAN := FALSE );					--| TOUTES : AUSSI LES UNITES DES PARENTES
+  procedure AJOUTER_PARENTE		( PROJET :STRING );						--| REPERTOIRE D'UN PROJET (CELUI QUI CONTIENT ADA__LIB),
+  procedure RETIRER_PARENTE		( PROJET :STRING );						--| ABSOLU OU RELATIF AU REPERTOIRE DU PROJET COURANT
   procedure RETIRER			( NOM :STRING );							--| L'UNITE NOM : SPEC, CORPS, SOUS-UNITES, ET LEURS FICHIERS
 
   function  IMAGE			( N :INTEGER )			return STRING;			--| SANS LE BLANC DE TETE

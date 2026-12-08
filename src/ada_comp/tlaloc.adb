@@ -25,6 +25,14 @@
 		-- TLALOC CODE    [/PROJECT=dir] [/TARGET_CPU=X86_64|ARM64|RISCV64] [/MAP] unit
 		-- TLALOC LIST    [/PROJECT=dir] [/DEPEND] [unit]	-- library catalogue ADA__LIB.CAT
 		-- TLALOC REMOVE  [/PROJECT=dir] unit			-- removes a unit, its body and subunits
+		-- TLALOC PARENT  [/PROJECT=dir] [/REMOVE] dir		-- declares the project dir as a parent library (read only)
+		-- TLALOC PROJECT dir					-- the project of the following orders
+		-- TLALOC PROMPT  [/OFF]				-- writes a prompt before each order
+		-- TLALOC EXIT
+		--
+		-- Lot 113 : orders are read on the standard input, one per line, until EXIT or the end
+		-- of the input. An empty line or a line starting with -- is skipped. An order which
+		-- fails ends the order, not the session.
 		--
 		-- /PROJECT : directory holding ADA__LIB, relative to the executable or
 		-- absolute, default "./". SOURCE is relative to the project or absolute.
@@ -48,6 +56,11 @@ is
   CMD			: STRING( 1..512 );
   CMD_LENGTH		: NATURAL;
 
+  SESSION_PROJECT		: STRING( 1..512 );							--| lot 113 : project of the orders without /PROJECT
+  SESSION_PROJECT_LENGTH	: NATURAL		:= 0;
+  WITH_PROMPT		: BOOLEAN		:= FALSE;
+  SESSION_ENDED		: BOOLEAN		:= FALSE;
+
 
 			---------------
   procedure		DEFINE_LANGUAGE
@@ -56,7 +69,7 @@ is
     use COMMAND_DEFINE;
   begin
     COMMAND_DEFINE.START( TOOL_NAME=> "TLALOC" );
-    ADD_FREE_VALUE_QUALIFIER( "PROJECT", DEFAULT=> "./" );
+    ADD_FREE_VALUE_QUALIFIER( "PROJECT" );									--| lot 113 : no default here, the session holds it
 
     ADD_VERB( "HELP" );
     ADD_PARAMETER( "VERB", REQUIRED=> FALSE );
@@ -83,10 +96,23 @@ is
 
     ADD_VERB( "LIST" );											--| lot 109 : library catalogue
     ADD_QUALIFIER( "DEPEND" );
+    ADD_QUALIFIER( "ALL" );											--| lot 112 : the units of the parent libraries too
     ADD_PARAMETER( "UNIT", REQUIRED=> FALSE );
 
     ADD_VERB( "REMOVE" );											--| lot 110
     ADD_PARAMETER( "UNIT" );
+
+    ADD_VERB( "PARENT" );											--| lot 112 : parent libraries
+    ADD_QUALIFIER( "REMOVE" );
+    ADD_PARAMETER( "DIR" );
+
+    ADD_VERB( "PROJECT" );											--| lot 113 : orders of the session
+    ADD_PARAMETER( "DIR" );
+
+    ADD_VERB( "PROMPT" );
+    ADD_QUALIFIER( "OFF" );
+
+    ADD_VERB( "EXIT" );
 
     COMMAND_DEFINE.STOP;
 
@@ -94,12 +120,27 @@ is
 	---------------
 
 
+			-------------
+  function		ORDER_PROJECT				return STRING
+  is			-------------
+    -- Lot 113 : /PROJECT of the order, otherwise the project of the session.
+  begin
+    if  IS_PRESENT( "PROJECT" )  then
+      return GET_VALUE( "PROJECT" );
+    else
+      return SESSION_PROJECT( 1 .. SESSION_PROJECT_LENGTH );
+    end if;
+
+  end	ORDER_PROJECT;
+	-------------
+
+
 			-----------
   procedure		SET_PROJECT
   is			-----------
-    -- /PROJECT (or its default) into IDL.PROJECT_PATH, with a trailing '/',
+    -- The project of the order into IDL.PROJECT_PATH, with a trailing '/',
     -- then IDL.LIB_PATH.
-    P	: constant STRING := GET_VALUE( "PROJECT" );
+    P	: constant STRING := ORDER_PROJECT;
   begin
     IDL.PROJECT_PATH_LENGTH := P'LENGTH;
     IDL.PROJECT_PATH( 1 .. P'LENGTH ) := P;
@@ -231,13 +272,47 @@ is
   begin
     CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
     if  STATUS_OF( "UNIT" ) = PRESENT  then
-      CATALOGUE.LISTER( MOTIF=> GET_VALUE( "UNIT" ), DEPENDANCES=> IS_PRESENT( "DEPEND" ) );
+      CATALOGUE.LISTER( MOTIF=> GET_VALUE( "UNIT" ), DEPENDANCES=> IS_PRESENT( "DEPEND" ), TOUTES=> IS_PRESENT( "ALL" ) );
     else
-      CATALOGUE.LISTER( DEPENDANCES=> IS_PRESENT( "DEPEND" ) );
+      CATALOGUE.LISTER( DEPENDANCES=> IS_PRESENT( "DEPEND" ), TOUTES=> IS_PRESENT( "ALL" ) );
     end if;
 
   end	DO_LIST;
 	-------
+
+
+			---------
+  procedure		DO_PARENT
+  is			---------
+    -- Declares, or with /REMOVE forgets, a parent library : the directory of another project, absolute
+    -- or relative to this project. Its units are read, never written.
+  begin
+    CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
+    if  IS_PRESENT( "REMOVE" )  then
+      CATALOGUE.RETIRER_PARENTE( GET_VALUE( "DIR" ) );
+    else
+      CATALOGUE.AJOUTER_PARENTE( GET_VALUE( "DIR" ) );
+    end if;
+
+  end	DO_PARENT;
+	---------
+
+
+			----------
+  procedure		DO_PROJECT
+  is			----------
+    -- The project of the following orders ; /PROJECT on an order still holds for that order.
+    DIR	: constant STRING := GET_VALUE( "DIR" );
+  begin
+    if  DIR'LENGTH >= SESSION_PROJECT'LENGTH  then
+      PUT_LINE( "TLALOC: project name too long" );
+      return;
+    end if;
+    SESSION_PROJECT_LENGTH := DIR'LENGTH;
+    SESSION_PROJECT( 1 .. DIR'LENGTH ) := DIR;
+
+  end	DO_PROJECT;
+	----------
 
 
 			---------
@@ -294,32 +369,75 @@ is
 	-------
 
 
+			----------
+  function		IS_SKIPPED	( LINE :STRING )		return BOOLEAN
+  is			----------
+    -- An empty line, or a comment line.
+  begin
+    for  I in LINE'RANGE  loop
+      if  LINE( I ) /= ' '  and then  LINE( I ) /= ASCII.HT  and then  LINE( I ) /= ASCII.CR  then
+	return  I < LINE'LAST  and then  LINE( I ) = '-'  and then  LINE( I + 1 ) = '-';
+      end if;
+    end loop;
+    return TRUE;
+
+  end	IS_SKIPPED;
+	----------
+
+
 begin
   DEFINE_LANGUAGE;
+  SESSION_PROJECT_LENGTH := 2;
+  SESSION_PROJECT( 1 .. 2 ) := "./";
 
-  GET_LINE( CMD, CMD_LENGTH );
-  CLI.PARSE_COMMAND_FROM_VERB( CMD( 1 .. CMD_LENGTH ) );
-  SET_PROJECT;
+  while  not SESSION_ENDED  loop										--| lot 113 : the session, one order per line
 
-  declare
-    VERB	: constant STRING := GET_VERB;
-  begin
-    if    VERB = "HELP"    then DO_HELP;
-    elsif VERB = "COMPILE" then DO_COMPILE;
-    elsif VERB = "BIND"    then DO_BIND;
-    elsif VERB = "DUMP"    then DO_DUMP;
-    elsif VERB = "CODE"    then DO_CODE;
-    elsif VERB = "LIST"    then DO_LIST;
-    elsif VERB = "REMOVE"  then DO_REMOVE;
+    if  WITH_PROMPT  then
+      PUT( "TLALOC> " );
     end if;
-  end;
+
+    begin
+      GET_LINE( CMD, CMD_LENGTH );
+    exception
+      when END_ERROR =>											--| end of the input : end of the session
+	SESSION_ENDED := TRUE;
+	CMD_LENGTH := 0;
+    end;
+
+    if  not IS_SKIPPED( CMD( 1 .. CMD_LENGTH ) )  then
+      begin
+	CLI.PARSE_COMMAND_FROM_VERB( CMD( 1 .. CMD_LENGTH ) );
+	SET_PROJECT;
+
+	declare
+	  VERB	: constant STRING := GET_VERB;
+	begin
+	  if    VERB = "HELP"    then DO_HELP;
+	  elsif VERB = "COMPILE" then DO_COMPILE;
+	  elsif VERB = "BIND"    then DO_BIND;
+	  elsif VERB = "DUMP"    then DO_DUMP;
+	  elsif VERB = "CODE"    then DO_CODE;
+	  elsif VERB = "LIST"    then DO_LIST;
+	  elsif VERB = "REMOVE"  then DO_REMOVE;
+	  elsif VERB = "PARENT"  then DO_PARENT;
+	  elsif VERB = "PROJECT" then DO_PROJECT;
+	  elsif VERB = "PROMPT"  then WITH_PROMPT := not IS_PRESENT( "OFF" );
+	  elsif VERB = "EXIT"    then SESSION_ENDED := TRUE;
+	  end if;
+	end;
+
+      exception												--| the order fails, the session goes on. Any other
+	when CLI.COMMAND_ERROR =>									--| exception ends the session as before : its site
+	  PUT_LINE( "TLALOC: " & CLI.ERROR_MESSAGE );							--| must stay visible
+	  CLI.COMMAND_DEFINE.SHOW_SYNTAX;
+	when CATALOGUE.FORMAT_INCONNU =>								--| lot 109 : message already printed by CATALOGUE.OUVRIR
+	  null;
+      end;
+    end if;
+
+  end loop;
 
 exception
-  when CLI.COMMAND_ERROR =>
-    PUT_LINE( "TLALOC: " & CLI.ERROR_MESSAGE );
-    CLI.COMMAND_DEFINE.SHOW_SYNTAX;
-  when CATALOGUE.FORMAT_INCONNU =>										--| lot 109 : message already printed by CATALOGUE.OUVRIR
-    null;
   when CLI.COMMAND_DEFINE.DEFINITION_ERROR =>
     PUT_LINE( "TLALOC: internal error in command definition : " & CLI.ERROR_MESSAGE );
 
