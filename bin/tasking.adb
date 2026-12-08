@@ -452,6 +452,7 @@ is
           RETIRER_DE_FILE( T );
         end if;
         RECHAUFFER( T, ECHEANCE_ATTEINTE );								-- la retire de la chaine
+        RETIRER_HORLOGE( T );										-- meme si elle n'etait pas froide
       end loop;
     end if;
 
@@ -967,6 +968,20 @@ is
       S := PREC;
     end loop;
     MOI.ECHEC := FALSE;
+    S := T;												-- lot E5 : un corps pas encore elabore
+    while  S /= null  loop										-- (LRM 3.9(8)) : PROGRAM_ERROR, et aucune
+      if  S.STATUT = NON_ACTIVEE  then									-- tache de la liste n'est activee (c39008c)
+        declare
+          P	: PATRON_DE_TACHE;
+          for P use at S.PATRON;
+        begin
+          if  P.CORPS = 0  then
+            SANS_CORPS := TRUE;
+          end if;
+        end;
+      end if;
+      S := S.A_ACTIVER;
+    end loop;
     while  T /= null  loop
       S := T.A_ACTIVER;
       T.A_ACTIVER := null;
@@ -975,8 +990,7 @@ is
           P	: PATRON_DE_TACHE;
           for P use at T.PATRON;
         begin
-          if  P.CORPS = 0  then									-- corps pas encore elabore (LRM 3.9(8)) :
-            SANS_CORPS  := TRUE;									-- la tache ne s'executera pas
+          if  SANS_CORPS  then									-- la tache ne s'executera pas
             T.STATUT    := TERMINEE;
             T.FROIDE    := FALSE;
             REFUSER_LES_APPELANTS( T );

@@ -1994,6 +1994,21 @@ is
 	    PUT_LINE( tab & "LA" & tab & ", 8" );
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "__u" );
 
+	  elsif  ( SRC_TYPE.TY = DN_ARRAY  or else  SRC_TYPE.TY = DN_CONSTRAINED_ARRAY )		--| tasking E5 (c85005e, c85006a) : tableau
+	    and then  not ( NAME.TY = DN_USED_OBJECT_ID						--| designe par un nom quelconque (P.all, R.C,
+			and then  ( D( SM_DEFN, NAME ).TY = DN_VARIABLE_ID				--| A (I), F (X)) : ses bornes sont celles de
+				  or else  D( SM_DEFN, NAME ).TY = DN_CONSTANT_ID			--| l'objet, dans le doublet de l'operande, non
+				  or else  D( SM_DEFN, NAME ).TY in CLASS_PARAM_NAME ) )		--| celles du type qui le nomme
+	  then
+	    PUT_LINE( "VAR " & SRC_STR & "_disp, Q" );
+	    PUT_LINE( "VAR " & SRC_STR & "__u, Q" );
+	    EXPRESSIONS.CODE_ARRAY_OPERAND( NAME, SRC_STR & "__ren", D( SM_OBJ_TYPE, SOURCE_NAME ) );
+	    PUT_LINE( tab & "DUP" );
+	    PUT_LINE( tab & "LA" );
+	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "_disp" );
+	    PUT_LINE( tab & "LA" & tab & ", 8" );
+	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "__u" );
+
 	  else
 	    PUT_LINE( "VAR " & SRC_STR & "_disp, Q" );
 
@@ -3017,6 +3032,10 @@ is
 
     CODI.NO_SUBP_PARAMS := SAVE_NO_SUB_PARAM;
     CODI.OUTPUT_CODE := SAVE_OUTPUT_CODE;
+
+    if  D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ).TY = DN_RENAMES_UNIT  and then  SAVE_OUTPUT_CODE  then	--| tasking E5 : procedure P renames T.E; la tache
+      TACHES.CODE_RENOMMAGE_D_ENTREE( SUBPROG_ENTRY_DECL );						--| et l'indice sont evalues ici (LRM 8.5)
+    end if;
 
    end	  CODE_SUBPROG_ENTRY_DECL;
 	--=======================--

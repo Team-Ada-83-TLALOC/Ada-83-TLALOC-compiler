@@ -677,8 +677,6 @@ is
       ENCLOSING_BODY := SAVE_ENCLOSING;
     end;
 
-    TACHES.ACTIVER_REGION( BLOCK_BODY );								--| tasking E2 : activation (LRM 9.3)
-
     if  ENCLOSING_BODY.TY = DN_SUBPROGRAM_BODY  then
 
       if  CODI.DEBUG  then PUT( tab50 & ";    end elab" ); end if;
@@ -727,6 +725,9 @@ is
         end;
       end if;
 
+      TACHES.ACTIVER_REGION( BLOCK_BODY );								--| tasking E2 : activation (LRM 9.3). Lot E5 : apres
+												--| le BEGIN, sous les traite-exceptions du bloc, qui
+												--| recoivent TASKING_ERROR (LRM 9.3(3))
       INSTRUCTIONS.CODE_STM_S( D( AS_STM_S, BLOCK_BODY ) );
       if  EST_CORPS_DE_FONCTION  then								--| lot 84 (LRM 6.5) : fin du corps d'une
         LEVER_PROGRAM_ERROR;									--| fonction atteinte sans RETURN

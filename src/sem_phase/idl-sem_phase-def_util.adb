@@ -679,8 +679,9 @@ package body DEF_UTIL is
       return GET_BASE_TYPE (D (AS_NAME, HEADER));
     elsif SOURCE_NAME.TY in CLASS_OBJECT_NAME then
       return GET_BASE_TYPE (D (SM_OBJ_TYPE, D (XD_SOURCE_NAME, DEF)));
-    elsif SOURCE_NAME.TY in CLASS_TYPE_SPEC then
-      if GET_BASE_TYPE (SOURCE_NAME).TY /= DN_TASK_SPEC then
+    elsif SOURCE_NAME.TY in CLASS_TYPE_NAME then							--| tasking E5 : un nom (CLASS_TYPE_SPEC ne
+      if GET_BASE_TYPE (SOURCE_NAME).TY /= DN_TASK_SPEC then						--| pouvait jamais etre vrai) : type tache nomme
+											--| dans son corps (LRM 9.1(4))
         Put_Line ("!! NON TASK TYPE NAME IN CALL TO GET_DEF_EXP_TYPE");
         raise Program_Error;
       end if;

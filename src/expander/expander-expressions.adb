@@ -260,7 +260,8 @@ is
 
     procedure CODE_AGGREGATE		( AGGREGATE, TYPE_SPEC :TREE;
 					  DST_SLICE_RANGE :TREE := TREE_VOID );
-    procedure CODE_AGGREGATE_INFO		( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING );		--| lot 93
+    procedure CODE_AGGREGATE_INFO		( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING;		--| lot 93
+					  PATRON :BOOLEAN := TRUE );
     procedure CODE_ARRAY_AGGREGATE_OPERAND	( AGG : TREE; ANON : STRING; CONTEXT_TYPE :TREE;
 					  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );
     procedure CODE_AGREGAT_TABLEAU_DYNAMIQUE	( AGG, ARR_TYPE :TREE;  DATA_VAR, FST_VAR, LST_VAR, PAS_VAR :STRING );
@@ -445,10 +446,11 @@ is
   end	CODE_AGGREGATE;
 
 			-------------------
-  procedure		CODE_AGGREGATE_INFO	( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING )	--| lot 93
+  procedure		CODE_AGGREGATE_INFO	( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING;	--| lot 93
+					  PATRON :BOOLEAN := TRUE )
   is			-------------------
   begin
-    AGREGATS.CODE_AGGREGATE_INFO( AGGREGATE, TYPE_SPEC, INFO );
+    AGREGATS.CODE_AGGREGATE_INFO( AGGREGATE, TYPE_SPEC, INFO, PATRON );
   end	CODE_AGGREGATE_INFO;
 
 			------------------------------
@@ -897,6 +899,12 @@ is
 	end;
         end if;
 
+      elsif DEFN.TY = DN_VARIABLE_ID then								--| tasking E5 : le nom d'une tache simple,
+        CODE_VC_ID( DEFN );										--| dans son corps (T.E, ABORT T, P( T ))
+
+      elsif DEFN.TY in CLASS_TYPE_NAME then								--| celui d'un type tache, dans son corps :
+        TACHES.CODE_NOM_D_UNITE( DEFN );								--| la tache qui l'execute (LRM 9.1(4))
+
       else
         TROU( "CODE_USED_NAME_ID", DEFN );
       end if;
@@ -975,6 +983,8 @@ is
 	  REGIONS_PATH( DEFN );
 	  PUT_LINE( PRINT_NAME( D( LX_SYMREP, DEFN ) ) );
 	end if;
+
+    when CLASS_TYPE_NAME			=> TACHES.CODE_NOM_D_UNITE( DEFN );				--| tasking E5 : type tache nomme dans son corps
 
     when others => PUT_LINE( "; CODE_USED_OBJECT_ID : " & NODE_NAME'IMAGE( DEFN.TY ) & " pas gere !" );
 	raise PROGRAM_ERROR;
@@ -1894,6 +1904,9 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
       end if;
     end if;
   end;
+        elsif  DESIGNATOR_DEFN.TY = DN_ITERATION_ID  and then  IS_SOURCE  then				--| tasking E5 (c41307d) : L.I, parametre de la
+	CODE_USED_OBJECT_ID( DESIGNATOR );								--| boucle L ; rien n'etait empile
+
         else
 	PUT_LINE( "; CODE_SELECTED.RECURSE_SELECTED DESIGNATOR.TY PAS FAIT: " & NODE_NAME'IMAGE( DESIGNATOR_DEFN.TY	) );
         end if;
@@ -2020,6 +2033,10 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	PUT( tab & "LA" & tab & IMAGE( DEFN_LVL ) & ", " );
 	REGIONS_PATH( DEFN );
 	PUT_LINE( DEFN_STR & "_disp" );
+
+        elsif  DEFN.TY = DN_ITERATION_ID  then								--| tasking E5 (c85004b) : X : T renames I,
+	PUT_LINE( tab & "LVA" & tab & IMAGE( DEFN_LVL ) & ", " & DEFN_STR					--| I parametre de boucle : sa cellule, du
+		  & LABEL_STR( LABEL_TYPE( DI( CD_OFFSET, DEFN ) ) ) & "_disp" );				--| cadre de la boucle
 
         elsif  DEFN.TY in CLASS_PARAM_NAME  then
         -- Paramètre scalaire in : adresse de la copie locale.

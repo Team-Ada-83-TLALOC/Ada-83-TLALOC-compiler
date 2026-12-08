@@ -1,4 +1,4 @@
-# Campagne ACVC 1.11 pour TLALOC (tests C, hors tasking)
+# Campagne ACVC 1.11 pour TLALOC (tests C, tasking compris)
 
 `campagne_acvc.py` compile, lie, code et exécute les tests C de l'ACVC 1.11. Il écrit un verdict par test, puis
 agrège les résultats par chapitre, par section du LRM et par site de défaut. Les tests C s'auto-vérifient
@@ -40,6 +40,8 @@ Options utiles de `lance` :
 | `--verdicts COMPIL_PLANTE,TROU` | ne relancer que les tests ayant ces verdicts (après une correction) |
 | `--refaire` | ignorer `resultats.tsv` et tout relancer |
 | `--garder` | conserver les répertoires de travail (FINC, .fas, exécutables) |
+| `--tasking oui\|non\|seuls` | tests du tasking : lancés avec les autres (défaut), écartés avec le verdict `TASKING`, ou lancés seuls |
+| `--delai-exec-tasking 400` | délai d'exécution, en secondes, d'un test du tasking (seize tests demandent de 60 à 240 s) |
 
 `lance` reprend là où il s'est arrêté : les tests déjà présents dans `run/resultats.tsv` sont sautés.
 
@@ -62,7 +64,7 @@ Options utiles de `lance` :
 | COMPIL_PLANTE | le compilateur lève hors TROU ; le détail donne le site T1 |
 | BIND_KO, CODE_KO | échec du lieur ou de TARGET_CODE |
 | EXEC_EXCEPTION, EXEC_PLANTE, EXEC_DELAI | exception non rattrapée, signal, délai dépassé à l'exécution |
-| TASKING, RETIRE, NON_SUBSTITUE | non lancés : tasking, retiré par l'AVO (wdrwn83.txt), `.tst` ou dépendance à SPPRT13 (MACROSUB requis) |
+| TASKING, RETIRE, NON_SUBSTITUE | non lancés : tasking (sous `--tasking non` seulement), retiré par l'AVO (wdrwn83.txt), `.tst` ou dépendance à SPPRT13 (MACROSUB requis) |
 
 Le filtre tasking est textuel, hors commentaires : `task`, `accept`, `select`, `abort`, `entry`, `terminate`,
 `'CALLABLE`, `'TERMINATED`, `'COUNT`.

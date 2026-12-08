@@ -286,6 +286,23 @@ is
     PUT_LINE( tab & "LI" & tab & IMAGE( H ) );
     PUT_LINE( tab & "ADD" );									-- @donnees
 
+    if  TACHES.CONTIENT_DES_TACHES( DESIG )  and then  not DECLARATIONS.EST_TABLEAU_DYNAMIQUE( DESIG )  then	--| tasking E5 (LRM 4.8, c85006e) :
+      declare											--| new T (1 .. N), composants taches
+        OBJ	:constant STRING	:= "__INI" & NEW_LABEL;						--| crees (les autres restent a zero)
+        LEN	:constant STRING	:= OBJ & "_L";
+      begin
+        PUT_LINE( "VAR " & OBJ & ", Q" );
+        PUT_LINE( "VAR " & LEN & ", Q" );
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "SA" & tab & LVL & ", " & OBJ );
+        PUT_LINE( tab & "LD" & tab & LVL & ", __ASIZ" & N );
+        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+        PUT_LINE( tab & "DIV" );
+        PUT_LINE( tab & "SA" & tab & LVL & ", " & LEN );
+        DECLARATIONS.CODE_INIT_IMPLICITE_TABLEAU( DESIG, OBJ, LEN );
+      end;
+    end if;
+
   end	ALLOUER_EN_TETE_CONTRAINT;
 	-------------------------
 
@@ -729,8 +746,32 @@ is
         PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
         PUT_LINE( tab & "DIV" );
         ALLOUER;
+        if  TACHES.CONTIENT_DES_TACHES( DESIG_TYPE )							--| tasking E5 (LRM 4.8) : les taches composantes
+	and then  not DECLARATIONS.EST_TABLEAU_DYNAMIQUE( DESIG_TYPE )				--| sont creees
+        then
+	declare
+	  OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
+	  LEN	:constant STRING	:= OBJ & "_L";
+	begin
+	  PUT_LINE( "VAR " & OBJ & ", Q" );
+	  PUT_LINE( "VAR " & LEN & ", Q" );
+	  PUT_LINE( tab & "DUP" );								-- @donnees (reste : valeur d'acces)
+	  PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & OBJ );
+	  PUT_LINE( tab & "LD" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & NOM & ".SIZ__" );
+	  PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+	  PUT_LINE( tab & "DIV" );
+	  PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & LEN );
+	  DECLARATIONS.CODE_INIT_IMPLICITE_TABLEAU( DESIG_TYPE, OBJ, LEN );
+	end;
+        end if;
         D( CD_LEVEL, DESIG_TYPE, TREE_VIRGIN );							--| a refaire a chaque codage du noeud
       end;
+
+    elsif  DESIG_TYPE.TY = DN_ENUMERATION  then							--| tasking E5 (c87b41a) : NEW CHARACTER, NEW E :
+												--| un type enumere n'a pas de cellule SIZ__ ;
+												--| taille d'un composant
+      PUT_LINE( tab & "LI" & tab & IMAGE( ( COMP_SIZE_BITS( DESIG_TYPE ) + CODI.STORAGE_UNIT - 1 ) / CODI.STORAGE_UNIT ) );
+      ALLOUER;
 
     else
       PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );

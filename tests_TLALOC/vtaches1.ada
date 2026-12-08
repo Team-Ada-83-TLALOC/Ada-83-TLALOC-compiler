@@ -262,10 +262,11 @@ procedure VTACHES1 is
     begin
       NOTER ('!');
     exception
-      when others =>  NOTER ('!');
+      when TASKING_ERROR =>  NOTER ('T');					-- LRM 9.3(3) : levee apres le BEGIN du bloc,
+      when others =>  NOTER ('!');						-- donc traitee par le bloc lui-meme
     end;
   exception
-    when TASKING_ERROR =>  NOTER ('T');
+    when others =>  NOTER ('?');
   end ECHECS;
 
 begin

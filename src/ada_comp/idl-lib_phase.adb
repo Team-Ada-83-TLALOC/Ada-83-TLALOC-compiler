@@ -867,7 +867,8 @@ TRAITE_ELEMENT_DE_CONTEXTE:
       RESTE := LIST( D( AS_ITEM_S, D( AS_BODY, ALL_DECL ) ) );
       while  not IS_EMPTY( RESTE )  loop
         POP( RESTE, ITEM );
-        if  ( ITEM.TY = DN_SUBPROGRAM_BODY  or else  ITEM.TY = DN_PACKAGE_BODY )
+        if  ( ITEM.TY = DN_SUBPROGRAM_BODY  or else  ITEM.TY = DN_PACKAGE_BODY
+	    or else  ( ITEM.TY = DN_TASK_BODY  and then  TOUTES ) )					--| tasking E5 : task body T is separate;
           and then  D( AS_BODY, ITEM ).TY = DN_STUB
           and then  ( TOUTES  or else  D( SM_FIRST, D( AS_SOURCE_NAME, ITEM ) ).TY = DN_GENERIC_ID )
         then

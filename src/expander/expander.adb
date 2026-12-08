@@ -41,6 +41,8 @@ is
 
     UNITE_COURANTE			: TREE		:= TREE_VOID;					--| tasking E1 : l'unite de compilation en cours d'expansion
     function  NOYAU_PRESENT					return BOOLEAN;				--| tasking E3 : TASKING est dans la fermeture de l'unite
+    procedure NOTER_BLOC_D_ACCEPT	( BLOCK_ID :TREE; PREFIXE :STRING );					--| tasking E5 : bloc du corps d'un accept, et le
+    procedure OUBLIER_BLOCS_D_ACCEPT;										--| prefixe "ACCEPT__n." que REGIONS_PATH lui donne
     procedure APPEL_NOYAU ( NOM :STRING );								--| tasking E1 : CALL d'un sous-programme du paquetage TASKING,
 												--| ses parametres deja empiles (premier parametre en dernier)
 
@@ -348,7 +350,8 @@ is
 					  DISCRET :BOOLEAN := FALSE;
 					  OCTETS_PERMIS :BOOLEAN := FALSE );				--| lot 48 : resultat dans le type de base (LRM 4.5, 3.5.5)
     procedure CODE_AGGREGATE			( AGGREGATE, TYPE_SPEC	:TREE; DST_SLICE_RANGE :TREE := TREE_VOID );
-    procedure CODE_AGGREGATE_INFO		( AGGREGATE, TYPE_SPEC	:TREE; INFO :STRING );		--| lot 93 : bornes lues dans le patron INFO
+    procedure CODE_AGGREGATE_INFO		( AGGREGATE, TYPE_SPEC	:TREE; INFO :STRING;		--| lot 93 : bornes lues dans le patron INFO
+					  PATRON :BOOLEAN := TRUE );				--| E5 : FALSE, INFO = bornes d'un objet
     procedure CODE_OBJECT_ADDRESS		( NAME :TREE );
     procedure CODE_COMPOSITE_DATA_ADDRESS	( EXP :TREE );
     procedure CODE_DOUBLET_DYNAMIQUE		( SELECTED :TREE; ANON :STRING );				--| option B : R.A dynamique -> @doublet {donnees, descripteur}
@@ -613,6 +616,14 @@ is
     procedure CODE_CLAUSE_DE_LONGUEUR	( NAMED_REP :TREE );						--| for T'STORAGE_SIZE use E;
     procedure CODE_PRAGMA		( ADA_PRAGMA :TREE );						--| PRIORITY du programme principal
     function  CONTIENT_DES_TACHES	( T :TREE )			return BOOLEAN;			--| type tache, ou composite qui en contient
+
+				--| lot E5
+    procedure CODE_NOM_D_UNITE	( DEFN :TREE );							--| le nom d'un type tache, dans son corps
+    procedure CODE_TYPE_DERIVE	( TYPE_ID :TREE );						--| type NT is new T; : son descripteur de type
+    procedure CODE_RENOMMAGE_D_ENTREE	( SUBPROG_ENTRY_DECL :TREE );					--| procedure P renames T.E;
+    procedure EMPILER_TACHE_RENOMMEE	( PROC_ID :TREE );						--| appel de P : la tache, avant les parametres
+    procedure DEBUT_DE_BLOC		( BLOCK_ID :TREE );						--| CODE_BLOCK : un bloc du corps d'un accept est
+    procedure FIN_DE_BLOC;										--| dans le namespace du cadre de l'accept
 
 	------
   end	TACHES;

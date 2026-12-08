@@ -540,7 +540,9 @@ separate ( EXPANDER )
   begin
     PUT_LINE( "namespace" & tab &  PROC_LBL );
     INC_LEVEL;
+    TACHES.DEBUT_DE_BLOC( LOOP_NAME_ID );								--| tasking E5 : bloc d'un corps d'accept
     STRUCTURES.CODE_BLOCK_BODY( D( AS_BLOCK_BODY, BLOCK ) );
+    TACHES.FIN_DE_BLOC;
     PUT_LINE( tab & "UNLINKR" & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );						-- RESTAURER LE DISPLAY, LA PILE ET LA CO-PILE APRES LE BLOC (n 163)
     DEC_LEVEL;
     PUT_LINE( "endPRO" );										-- POUR CALCUL DU LOC_SIZ AVANT FERMETURE DU NAMESPACE
@@ -611,6 +613,9 @@ separate ( EXPANDER )
     TARGET	: TREE	:= D( AS_NAME, ADA_GOTO );
 
   begin
+    while  TARGET.TY = DN_SELECTED  loop								--| tasking E5 (c41307d) : GOTO P.L, nom developpe
+      TARGET := D( AS_DESIGNATOR, TARGET );
+    end loop;
     if  TARGET.TY /= DN_LABEL_ID  then
       TARGET := D( SM_DEFN, TARGET );							-- forme du dump GOTO_DUMP :
     end if;										-- DN_USED_NAME_ID -> SM_DEFN -> DN_LABEL_ID
@@ -713,6 +718,11 @@ separate ( EXPANDER )
     end loop;
 
     if  CALL_STM.TY = DN_PROCEDURE_CALL  then
+        if  NAME_ID.TY in CLASS_DESIGNATOR								--| tasking E5 : procedure qui renomme une entree :
+	  and then  SUBPROGRAM_ORIGIN( D( SM_DEFN, NAME_ID ) ).TY = DN_ENTRY_ID			--| la tache relevee au renommage, puis les
+        then												--| parametres
+	TACHES.EMPILER_TACHE_RENOMMEE( D( SM_DEFN, NAME_ID ) );
+        end if;
         CODE_PROCEDURE_CALL ( CALL_STM, NAME_ID );
 
     elsif  CALL_STM.TY = DN_ENTRY_CALL  then
@@ -1210,6 +1220,9 @@ separate ( EXPANDER )
 												--| rvalue empilee = protocole attendu.
 												--| Temoins : numarg_test +
 												--| TARGET_CODE.EMITS ( Q64( ENTRY_PT ) ).
+	  elsif  DEFN.TY in CLASS_TYPE_NAME  then							--| tasking E5 : type tache nomme dans son corps,
+	    TACHES.CODE_NOM_D_UNITE( DEFN );								--| la tache qui l'execute (LRM 9.1(4))
+
 	  else
 			--| Vague 3, DECOUVERTE (etait liste vague 5, mais c'est une
 			--| frontiere d'appel) : demi-bruyant, l'actuel n'etait PAS
@@ -2825,6 +2838,7 @@ separate ( EXPANDER )
         declare
 	NAME_TYPE : TREE		:= D( SM_EXP_TYPE, DST_NAME );
 	DEFN	: TREE		:= D( SM_DEFN, DST_NAME );
+	BORNES	: LABEL_TYPE	:= 0;								--| tasking E5 : bloc des bornes de l'objet
 
 			-----------------
 	function		SOUS_TYPE_CONTROLE	return TREE
@@ -2848,6 +2862,110 @@ separate ( EXPANDER )
 	  return  T;
 	end	SOUS_TYPE_CONTROLE;
 		-----------------
+
+			--------
+	function		A_OTHERS		( AGG :TREE )	return BOOLEAN
+	is		--------
+	    -- Tasking E5 : l'agregat, ou un de ses sous-agregats, a-t-il un choix OTHERS ?  Lui seul
+	    -- demande les bornes de l'objet ; sans lui l'agregat a les siennes (c64105e : tableaux nuls).
+	  SEQ, CHOIX	: SEQ_TYPE;
+	  X, C	: TREE;
+	begin
+	  if  AGG.TY /= DN_AGGREGATE  then
+	    return  FALSE;
+	  end if;
+	  SEQ := LIST( D( AS_GENERAL_ASSOC_S, AGG ) );
+	  while  not IS_EMPTY( SEQ )  loop
+	    POP( SEQ, X );
+	    if  X.TY = DN_NAMED  then
+	      CHOIX := LIST( D( AS_CHOICE_S, X ) );
+	      while  not IS_EMPTY( CHOIX )  loop
+	        POP( CHOIX, C );
+	        if  C.TY = DN_CHOICE_OTHERS  then
+		return  TRUE;
+	        end if;
+	      end loop;
+	      X := D( AS_EXP, X );
+	    end if;
+	    if  A_OTHERS( X )  then
+	      return  TRUE;
+	    end if;
+	  end loop;
+	  return  FALSE;
+	end	A_OTHERS;
+		--------
+
+			----------------
+	procedure		PREPARER_BORNES
+	is		----------------
+	    -- Tasking E5 (LRM 4.3.2, c85006a) : agregat affecte a un objet d'un type tableau NON
+	    -- contraint (formel, renommage) : ses bornes sont celles de l'objet, relevees ici dans
+	    -- un bloc local, lu par l'agregat (OTHERS, controle des longueurs).
+	  LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	  IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, NAME_TYPE ) );
+	  IDX	: TREE;
+	  N	: NATURAL		:= 0;
+	begin
+	  while  not IS_EMPTY( IDX_S )  loop
+	    POP( IDX_S, IDX );
+	    N := N + 1;
+	  end loop;
+	  BORNES := NEW_LABEL;
+	  declare
+	    B	:constant STRING	:= "__BOA" & LABEL_STR( BORNES );
+	    P	:constant STRING	:= B & "_p";
+
+	    procedure	CHAMP	( SOURCE, CIBLE :STRING )
+	    is
+	    begin
+	      PUT( tab & "LID" & tab & LVL & ", " & P & ", " );
+	      REGIONS_PATH( D( XD_SOURCE_NAME, NAME_TYPE ) );
+	      PUT_LINE( CODI.TYPE_INFO_STR( NAME_TYPE ) & '.' & SOURCE );
+	      PUT_LINE( tab & "SD" & tab & LVL & ", " & B & '.' & CIBLE );
+	    end	CHAMP;
+
+	  begin
+	    PUT_LINE( "namespace " & B );
+	    PUT_LINE( "  VAR SIZ__, D" );
+	    PUT_LINE( "  VAR _COMP_SIZ, D" );
+	    for  K in 1 .. N  loop
+	      PUT_LINE( "  VAR _FST_" & IMAGE( K ) & ", D" );
+	      PUT_LINE( "  VAR _LST_" & IMAGE( K ) & ", D" );
+	    end loop;
+	    PUT_LINE( "end namespace" );
+	    PUT_LINE( "VAR " & P & ", Q" );
+	    if  DEFN.TY in CLASS_PARAM_NAME  then							-- @info : seconde moitie du doublet
+	      PUT_LINE( tab & "LVA" & tab & IMAGE( DI( CD_LEVEL, DEFN ) )
+		      & ", -" & PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );
+	      PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
+	    else
+	      PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, DEFN ) ) & ", " );
+	      CODI.REGIONS_PATH( DEFN );
+	      PUT_LINE( PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "__u" );
+	    end if;
+	    PUT_LINE( tab & "SA" & tab & LVL & ", " & P );
+	    PUT_LINE( tab & "LID" & tab & LVL & ", " & P & ", 0" );
+	    PUT_LINE( tab & "SD" & tab & LVL & ", " & B & ".SIZ__" );
+	    CHAMP( "COMP_SIZ", "_COMP_SIZ" );
+	    for  K in 1 .. N  loop
+	      CHAMP( "FST_" & IMAGE( K ), "_FST_" & IMAGE( K ) );
+	      CHAMP( "LST_" & IMAGE( K ), "_LST_" & IMAGE( K ) );
+	    end loop;
+	  end;
+	end	PREPARER_BORNES;
+		----------------
+
+			------------------
+	procedure		AGREGAT_DE_L_OBJET							--| @DST sur la pile
+	is		------------------
+	begin
+	  if  BORNES /= 0  then
+	    EXPRESSIONS.CODE_AGGREGATE_INFO( SRC_EXP, NAME_TYPE, "__BOA" & LABEL_STR( BORNES ), PATRON => FALSE );
+	  else
+	    EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, NAME_TYPE );
+	  end if;
+	end	AGREGAT_DE_L_OBJET;
+		------------------
 
         begin
 				-- Resolve private to full type -- regle unique de percage (suit
@@ -2882,6 +3000,13 @@ separate ( EXPANDER )
 
 	elsif  NAME_TYPE.TY = DN_ARRAY  or  NAME_TYPE.TY = DN_CONSTRAINED_ARRAY  then				-- OBJET ASSIGNE TABLEAU
 
+	  if  SRC_EXP.TY = DN_AGGREGATE  and then  NAME_TYPE.TY = DN_ARRAY				--| tasking E5 : objet d'un type non contraint
+	    and then  ( DEFN.TY in CLASS_PARAM_NAME  or else  DEFN.TY in CLASS_VC_NAME )
+	    and then  A_OTHERS( SRC_EXP )
+	  then
+	    PREPARER_BORNES;
+	  end if;
+
 	  if  SRC_EXP.TY = DN_AGGREGATE  and then  REFERENCE_OBJET( SRC_EXP, DEFN )  then		--| lot 88 (LRM 5.2) : l'agregat lit la
 	    declare											--| destination -- construit dans un
 	      TMP	:constant STRING	:= "__TAT" & NEW_LABEL;						--| temporaire de la co-pile, puis copie
@@ -2909,7 +3034,7 @@ separate ( EXPANDER )
 	      PUT_LINE( tab & "CO_VAR" );
 	      PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP );
 	      PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
-	      EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, NAME_TYPE );
+	      AGREGAT_DE_L_OBJET;
 	      if  DEFN.TY in CLASS_PARAM_NAME  then
 	        CODI.LOAD_MEM( DEFN );
 	        PUT_LINE( tab & "LA" );
@@ -2928,7 +3053,7 @@ separate ( EXPANDER )
 	    else											--| symbole introuvable, c64109)
 	      CODE_OBJECT( DEFN );									-- @DST (data) — chemin valide, inchange
 	    end if;
-	    EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, NAME_TYPE );
+	    AGREGAT_DE_L_OBJET;
 
 	  elsif  ( ( SRC_EXP.TY = DN_INDEXED  or else  SRC_EXP.TY = DN_SELECTED )		--| composant tableau inline dont l'info
 		    and then  not CODI.EST_SELECTION_DYNAMIQUE( SRC_EXP )			--| n'est pas disponible (lot 58 : sinon
@@ -3099,7 +3224,34 @@ separate ( EXPANDER )
 		--------------------------
 
       elsif  DST_NAME.TY = DN_SLICE  then								-- AFFECTATION A UNE TRANCHE
-        if  SRC_EXP.TY = DN_AGGREGATE  then
+        if  SRC_EXP.TY = DN_AGGREGATE  and then  D( AS_NAME, DST_NAME ).TY = DN_USED_OBJECT_ID	--| tasking E5 (LRM 5.2, c85006c) : l'agregat lit
+	and then  REFERENCE_OBJET( SRC_EXP, D( SM_DEFN, D( AS_NAME, DST_NAME ) ) )		--| l'objet de la tranche : construit dans un
+        then										--| temporaire de la co-pile, puis copie
+	declare
+	  N	:constant STRING	:= NEW_LABEL;
+	  LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+	  TMP	:constant STRING	:= "__TAS" & N;
+	  DST	:constant STRING	:= "__TAD" & N;
+	  LEN	:constant STRING	:= "__TAL" & N;
+	begin
+	  PUT_LINE( "VAR " & TMP & ", Q" );
+	  PUT_LINE( "VAR " & DST & ", Q" );
+	  PUT_LINE( "VAR " & LEN & ", Q" );
+	  EXPRESSIONS.CODE_SLICE( DST_NAME );							-- @donnees, octets
+	  PUT_LINE( tab & "SA" & tab & LVL & ", " & LEN );
+	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DST );
+	  PUT_LINE( tab & "LA" & tab & LVL & ", " & LEN );
+	  PUT_LINE( tab & "CO_VAR" );
+	  PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP );
+	  PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
+	  EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, D( SM_EXP_TYPE, DST_NAME ), D( AS_DISCRETE_RANGE, DST_NAME ) );
+	  PUT_LINE( tab & "LA" & tab & LVL & ", " & DST );
+	  PUT_LINE( tab & "LA" & tab & LVL & ", " & LEN );
+	  PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
+	  PUT_LINE( tab & "BLKMOV" );
+	end;
+
+        elsif  SRC_EXP.TY = DN_AGGREGATE  then
 	EXPRESSIONS.CODE_SLICE( DST_NAME );
 	PUT_LINE( tab & "DROP" );
 	EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, D( SM_EXP_TYPE, DST_NAME ), D( AS_DISCRETE_RANGE, DST_NAME ) );

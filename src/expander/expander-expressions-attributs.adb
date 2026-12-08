@@ -1072,6 +1072,10 @@ is
 		NUM_DIM := DI( SM_VALUE, DIM_EXP );
 	        end if;
 
+	        CODE_EXP( PREFIX_NAME );								--| tasking E5 (LRM 4.1(10), c41401a) : prefixe
+	        CONTROLE_ACCES_NUL;									--| d'acces, dereference implicite :
+	        PUT_LINE( tab & "DROP" );								--| CONSTRAINT_ERROR s'il est nul
+
 	        PUT( tab & "LD" & tab & IMAGE( TYPE_LVL ) & ", " );
 	        REGIONS_PATH( TYPE_NAME );
 	        PUT( TYPE_STR );
@@ -1479,6 +1483,10 @@ is
 	        NUM_DIM := DI( SM_VALUE, DIM_EXP );
 	      end if;
 
+	      CODE_EXP( PREFIX_NAME );								--| tasking E5 (LRM 4.1(10), c41401a) : prefixe
+	      CONTROLE_ACCES_NUL;									--| d'acces nul, CONSTRAINT_ERROR
+	      PUT_LINE( tab & "DROP" );
+
 	      PUT( tab & "LD" & tab & IMAGE( TYPE_LVL ) & ", " );
 	      REGIONS_PATH( TYPE_NAME );
 	      PUT_LINE( TYPE_STR & "._LST_" & IMAGE( NUM_DIM ) );
@@ -1579,6 +1587,12 @@ is
 
       elsif  PREFIX_DEFN.TY in CLASS_OBJECT_NAME  then
         TYPE_SPEC := D( SM_OBJ_TYPE, PREFIX_DEFN );
+
+      elsif  PREFIX_NAME.TY = DN_ALL  then								--| tasking E5 (c87b26b) : P.ALL'SIZE, F.ALL'SIZE :
+        CODE_EXP( D( AS_NAME, PREFIX_NAME ) );								--| le prefixe est evalue (appel, acces nul),
+        CONTROLE_ACCES_NUL;										--| la taille est celle du sous-type designe
+        PUT_LINE( tab & "DROP" );
+        TYPE_SPEC := D( SM_EXP_TYPE, PREFIX_NAME );
 
       else
         TROU( "'SIZE prefixe non traite", PREFIX_DEFN );							--| vague 5 : TYPE_SPEC resterait indefini

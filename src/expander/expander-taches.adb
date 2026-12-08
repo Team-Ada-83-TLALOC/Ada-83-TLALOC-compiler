@@ -68,6 +68,13 @@ separate ( EXPANDER )
   PAQUETAGES	: array( 1 .. MAX_PAQUETAGES ) of LISTE_DE_PAQUETAGE;
   NB_PAQUETAGES	: NATURAL		:= 0;
 
+			--| Lot E5. LRM 9.3(2) : le corps implicite d'un paquetage sans corps, declare dans une
+			--| partie declarative, est a la fin de cette partie : ses taches y sont activees.
+  MAX_DIFFERES	:constant		:= 64;
+  DIFFERE_REGION	: array( 1 .. MAX_DIFFERES ) of NATURAL;					--| rang de la region ou il est declare
+  DIFFERE_PAQUET	: array( 1 .. MAX_DIFFERES ) of NATURAL;					--| son rang dans PAQUETAGES
+  NB_DIFFERES	: NATURAL		:= 0;
+
   OBJET_EN_COURS	: TREE		:= TREE_VOID;							--| l'objet en cours de declaration
   ALLOCATEUR	: LABEL_TYPE	:= 0;								--| liste de l'allocateur en cours ; 0 : aucun
   NIVEAU_ALLOC	: LEVEL_NUM	:= 0;
@@ -76,12 +83,19 @@ separate ( EXPANDER )
 			-- LES ACCEPT
 
   NB_ACCEPTS	: NATURAL		:= 0;								--| profondeur des accept en expansion
+  BASE_ACCEPTS	: NATURAL		:= 0;								--| lot E5 : ceux des corps de taches englobants
   NIVEAU_ACCEPT	: array( 1 .. 32 ) of LEVEL_NUM;						--| niveau du cadre de l'accept
   FIN_ACCEPT	: array( 1 .. 32 ) of LABEL_TYPE;						--| ou saute un RETURN
+  NUM_ACCEPT	: array( 1 .. 32 ) of LABEL_TYPE;						--| lot E5 : numero du namespace ACCEPT__<n>
+  BLOCS_OUVERTS	: array( 1 .. 32 ) of NATURAL;							--| blocs en expansion dans le corps de l'accept
 
 			-- LOT E3 : SELECT
 
   INDICE_D_APPEL	: TREE		:= TREE_VOID;							--| appel d'entree en cours : indice de famille
+  RENOMMAGE_D_APPEL	: TREE		:= TREE_VOID;						--| lot E5 : appel par une procedure qui renomme
+											--| l'entree : son numero est dans ren__<n>_num
+  NUMERO_D_APPEL	: LABEL_TYPE	:= 0;								--| lot E5 : cellule nmr__<n> ou son numero est
+											--| deja calcule ; 0 : entree simple
   APPEL_BORNE	: BOOLEAN		:= FALSE;							--| appel conditionnel ou temporise en cours
   DELAI_D_APPEL	: TREE		:= TREE_VOID;							--| son DELAY ; vide : appel conditionnel
   SAUT_D_APPEL	: LABEL_TYPE	:= 0;								--| ou aller si l'appel n'est pas accepte
@@ -103,7 +117,7 @@ separate ( EXPANDER )
   function		NOM_REGION	( ID :TREE )				return STRING		--| namespace du corps : comme REGIONS_PATH
   is			----------
   begin
-    if  ID.TY = DN_TYPE_ID  then
+    if  ID.TY in CLASS_TYPE_NAME  then
       return  '_' & NOM_TACHE( ID );
     end if;
     return  NOM_TACHE( ID );
@@ -112,17 +126,51 @@ separate ( EXPANDER )
 	----------
 
 
-			----------
-  function		SPEC_DE		( ID :TREE )				return TREE		--| le DN_TASK_SPEC d'un type tache ou
-  is			-------										--| d'une tache simple
+			-----------
+  function		SPEC_PROPRE	( ID :TREE )				return TREE		--| le DN_TASK_SPEC d'un type tache (declare,
+  is			-----------								--| prive ou derive) ou d'une tache simple
   begin
-    if  ID.TY = DN_TYPE_ID  then
-      return  CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, ID ) );
+    if  ID.TY in CLASS_TYPE_NAME  then									--| lot E5 : aussi le type prive que complete
+      return  CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, ID ) );						--| un type tache
     end if;
     return  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, ID ) );
 
+  end	SPEC_PROPRE;
+	-----------
+
+
+			-------
+  function		RACINE		( TASK_SPEC :TREE )			return TREE		--| lot E5 : le type tache declare dont derive
+  is			------										--| TASK_SPEC ; lui seul a un patron et un corps
+    R	: TREE	:= TASK_SPEC;
+  begin
+    while  R.TY = DN_TASK_SPEC  and then  D( SM_DERIVED, R ) /= TREE_VOID  and then  D( SM_DERIVED, R ) /= TREE_NIL  loop
+      R := CODI.FULL_TYPE_VIEW( D( SM_DERIVED, R ) );
+    end loop;
+    return  R;
+
+  end	RACINE;
+	------
+
+
+			-------
+  function		SPEC_DE		( ID :TREE )				return TREE		--| celui qui porte le patron
+  is			-------
+  begin
+    return  RACINE( SPEC_PROPRE( ID ) );
+
   end	SPEC_DE;
 	-------
+
+
+			-----------
+  function		ID_PORTEUR	( ID :TREE )				return TREE		--| lot E5 : le type declare, ou la tache simple,
+  is			----------								--| dont le nom prefixe le patron et les cellules
+  begin
+    return  D( XD_SOURCE_NAME, SPEC_DE( ID ) );
+
+  end	ID_PORTEUR;
+	----------
 
 
 			------------
@@ -184,7 +232,7 @@ separate ( EXPANDER )
 			---------------
   procedure		RANG_D_ENTREE	( ENTRY_ID :TREE; SIMPLE, FAMILLE :out NATURAL )		--| rang parmi les simples, ou parmi les
   is			-------------								--| familles ; l'autre est nul
-    DECL_S	: SEQ_TYPE	:= LIST( D( SM_DECL_S, SPEC_DE( D( XD_REGION, ENTRY_ID ) ) ) );
+    DECL_S	: SEQ_TYPE	:= LIST( D( SM_DECL_S, SPEC_PROPRE( D( XD_REGION, ENTRY_ID ) ) ) );		--| un type derive a ses copies
     DECL		: TREE;
     NS, NF	: NATURAL		:= 0;
   begin
@@ -275,7 +323,7 @@ separate ( EXPANDER )
 			--------------
   procedure		EMPILER_NUMERO	( ENTRY_ID, INDICE :TREE )					--| le numero de l'entree, sur la pile
   is			--------------
-    TACHE_ID	: TREE	:= D( XD_REGION, ENTRY_ID );
+    TACHE_ID	: TREE	:= ID_PORTEUR( D( XD_REGION, ENTRY_ID ) );
     NS, NF	: NATURAL;
   begin
     RANG_D_ENTREE( ENTRY_ID, NS, NF );
@@ -457,17 +505,16 @@ separate ( EXPANDER )
 
 
 			----------------
-  procedure		CELLULE_DE_LISTE	( OP :STRING )							--| emet OP sur la liste d'activation ou va
-  is			----------------							--| la tache qui se cree ; la cree au besoin
-    PACK_ID	: TREE	:= PAQUETAGE_DE( OBJET_EN_COURS );
-    I		: NATURAL;
+  procedure		ASSURER_LA_LISTE								--| lot E5 : cree au besoin la liste d'activation
+  is			----------------							--| ou ira une tache de l'objet en cours. Appelee
+    PACK_ID	: TREE	:= PAQUETAGE_DE( OBJET_EN_COURS );						--| AVANT le code de l'objet : pas dans la boucle
+    I		: NATURAL;										--| qui initialise un tableau de taches
   begin
-    if  ALLOCATEUR /= 0  then										--| 1. allocateur
-      PUT_LINE( tab & OP & tab & IMAGE( NIVEAU_ALLOC ) & ", alc__" & LABEL_STR( ALLOCATEUR ) );
+    if  ALLOCATEUR /= 0  then										--| 1. allocateur : DEBUT_D_ALLOCATEUR l'a creee
+      null;
 
     elsif  PACK_ID /= TREE_VOID  then									--| 2. objet d'un paquetage
-      I := RANG_DU_PAQUETAGE( PACK_ID );
-      if  I = 0  then
+      if  RANG_DU_PAQUETAGE( PACK_ID ) = 0  then
         if  NB_PAQUETAGES = MAX_PAQUETAGES  then
 	CODI.TROU( "TACHES : trop de paquetages a taches dans l'unite", PACK_ID );
         end if;
@@ -478,8 +525,6 @@ separate ( EXPANDER )
         PUT_LINE( tab & "LI" & tab & "0" );
         PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", act__liste" );
       end if;
-      PUT( tab & OP & tab );
-      CELLULE_DE_PAQUETAGE( I );
 
     else												--| 3. bloc, sous-programme, corps de tache
       if  NB_REGIONS = 0  then
@@ -492,6 +537,26 @@ separate ( EXPANDER )
         PUT_LINE( tab & "SQ" & tab & IMAGE( REGIONS( NB_REGIONS ).NIVEAU )
 		  & ", act__" & LABEL_STR( REGIONS( NB_REGIONS ).LISTE ) );
       end if;
+    end if;
+
+  end	ASSURER_LA_LISTE;
+	----------------
+
+
+			----------------
+  procedure		CELLULE_DE_LISTE	( OP :STRING )							--| emet OP sur la liste d'activation ou va
+  is			----------------							--| la tache qui se cree
+    PACK_ID	: TREE	:= PAQUETAGE_DE( OBJET_EN_COURS );
+  begin
+    ASSURER_LA_LISTE;
+    if  ALLOCATEUR /= 0  then
+      PUT_LINE( tab & OP & tab & IMAGE( NIVEAU_ALLOC ) & ", alc__" & LABEL_STR( ALLOCATEUR ) );
+
+    elsif  PACK_ID /= TREE_VOID  then
+      PUT( tab & OP & tab );
+      CELLULE_DE_PAQUETAGE( RANG_DU_PAQUETAGE( PACK_ID ) );
+
+    else
       PUT_LINE( tab & OP & tab & IMAGE( REGIONS( NB_REGIONS ).NIVEAU )
 		& ", act__" & LABEL_STR( REGIONS( NB_REGIONS ).LISTE ) );
     end if;
@@ -503,7 +568,7 @@ separate ( EXPANDER )
 			----------------------
   procedure		EMPILER_NOUVELLE_TACHE	( TASK_SPEC :TREE )					--| cree une tache du type ; sa valeur reste
   is			----------------------							--| sur la pile
-    TACHE_ID	: TREE	:= D( XD_SOURCE_NAME, TASK_SPEC );
+    TACHE_ID	: TREE	:= D( XD_SOURCE_NAME, RACINE( TASK_SPEC ) );
   begin
     PUT_LINE( tab & "LI" & tab & "0" );									--| place du resultat
     if  ALLOCATEUR /= 0  then										--| LRM 9.4 : le maitre est celui du type acces
@@ -553,6 +618,12 @@ separate ( EXPANDER )
   is			-----------------
   begin
     OBJET_EN_COURS := VC_NAME;
+    if  ALLOCATEUR = 0  and then  CODI.NOYAU_PRESENT							--| lot E5 : la liste d'activation existe avant
+        and then  CONTIENT_DES_TACHES( D( SM_OBJ_TYPE, VC_NAME ) )					--| le code de l'objet (tableau de taches : la
+    then												--| creation est dans une boucle)
+      ASSURER_LA_LISTE;
+    end if;
+
   end	DECLARER_UN_OBJET;
 	-----------------
 
@@ -569,6 +640,56 @@ separate ( EXPANDER )
 	-----
 
 
+			-----------------
+  function		PRIORITE_STATIQUE	( ARG :TREE )				return INTEGER		--| lot E5. LRM 9.8(1), 2.8(9) : l'argument de
+  is			-----------------							--| PRIORITY est statique et dans SYSTEM.PRIORITY,
+    V	: TREE	:= CODI.VALEUR_OU_VIDE( ARG );								--| sinon le pragma est ignore, sans evaluation :
+    N	: INTEGER;											--| -1
+  begin
+    if  V = TREE_VOID  or else  V.PT /= HI  or else  V.NOTY /= DN_NUM_VAL  then
+      return  -1;
+    end if;
+    N := DI( SM_VALUE, ARG );
+    if  N not in 0 .. 10  then										--| SYSTEM.PRIORITY
+      return  -1;
+    end if;
+    return  N;
+
+  end	PRIORITE_STATIQUE;
+	-----------------
+
+
+			-------------------
+  procedure		DESCRIPTEUR_DE_TYPE	( NOM :STRING )							--| comme pour un type acces : lu par les
+  is			-------------------							--| composites et les acces qui nomment ce type
+    LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+  begin
+    PUT_LINE( '_' & NOM & " = '_" & NOM & "'" );
+    PUT_LINE( "namespace _" & NOM );
+    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR SIZ__, D" );
+    PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );
+    PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
+    PUT_LINE( tab & "LI" & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
+    PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
+    PUT_LINE( "end namespace" );
+
+  end	DESCRIPTEUR_DE_TYPE;
+	-------------------
+
+
+			----------------
+  procedure		CODE_TYPE_DERIVE	( TYPE_ID :TREE )							--| lot E5 : type NT is new T; T type tache.
+  is			----------------							--| Le patron et le corps sont ceux de T
+  begin
+    DI( CD_LEVEL, D( SM_TYPE_SPEC, TYPE_ID ), INTEGER( CODI.CUR_LEVEL ) );
+    DB( CD_COMPILED, D( SM_TYPE_SPEC, TYPE_ID ), TRUE );
+    DESCRIPTEUR_DE_TYPE( NOM_TACHE( TYPE_ID ) );
+
+  end	CODE_TYPE_DERIVE;
+	----------------
+
+
 			--------------
   procedure		CODE_TASK_DECL	( TASK_DECL :TREE )
   is			--------------
@@ -581,16 +702,8 @@ separate ( EXPANDER )
     DI( CD_LEVEL, TASK_SPEC, INTEGER( CODI.CUR_LEVEL ) );
     DB( CD_COMPILED, TASK_SPEC, TRUE );
 
-    if  ID.TY = DN_TYPE_ID  then										--| le descripteur de type, comme pour un type
-      PUT_LINE( '_' & NOM & " = '_" & NOM & "'" );							--| acces : lu par les composites et les acces
-      PUT_LINE( "namespace _" & NOM );									--| qui nomment ce type. Meme namespace que le
-      PUT_LINE( "VAR use__info, Q" );									--| corps de la tache
-      PUT_LINE( "VAR SIZ__, D" );
-      PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );
-      PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
-      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
-      PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
-      PUT_LINE( "end namespace" );
+    if  ID.TY = DN_TYPE_ID  then										--| le descripteur de type : meme namespace que le
+      DESCRIPTEUR_DE_TYPE( NOM );									--| corps de la tache
     end if;
 
     PUT_LINE( "VAR " & P & "_disp, Q" );								--| le patron
@@ -628,6 +741,8 @@ separate ( EXPANDER )
 	    PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & F & "first" );
 	    EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( R, IS_LAST => TRUE );
 	    PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & F & "last" );
+	    DECLARATIONS.CONTROLER_INTERVALLE_DISCRET( R, "LD", LVL_STR & ", " & F & "first",		--| lot E5 : MARQUE range L .. R, bornes dans
+						   LVL_STR & ", " & F & "last" );		--| la marque (LRM 3.3.2, 9.5(5))
 	    PUT_LINE( tab & "LD" & tab & NB );
 	    PUT_LINE( tab & "SD" & tab & LVL_STR & ", " & F & "base" );
 	    PUT_LINE( tab & "LD" & tab & LVL_STR & ", " & F & "last" );
@@ -664,10 +779,10 @@ separate ( EXPANDER )
 	end if;
         end if;
       end loop;
-      if  ARG = TREE_VOID  then
+      if  ARG = TREE_VOID  or else  PRIORITE_STATIQUE( ARG ) < 0  then
         PUT_LINE( tab & "LI" & tab & IMAGE( PRIORITE_PAR_DEFAUT ) );
       else
-        EXPRESSIONS.CODE_EXP( ARG );
+        PUT_LINE( tab & "LI" & tab & IMAGE( PRIORITE_STATIQUE( ARG ) ) );
       end if;
     end;
     PUT_LINE( tab & "SID" & tab & LVL_STR & ", " & P & "_disp, " & PATRON & "PRIORITE" );
@@ -721,7 +836,7 @@ separate ( EXPANDER )
     RGN			:constant STRING	:= NOM_REGION( ID );
     SAVE_ENCLOSING		: TREE		:= CODI.ENCLOSING_BODY;
     SAVE_CORPS		: TREE		:= CORPS_EN_COURS;
-    SAVE_NB_ACCEPTS		: NATURAL		:= NB_ACCEPTS;
+    SAVE_BASE_ACCEPTS	: NATURAL		:= BASE_ACCEPTS;
     SAVE_GOTO_BASE		: GOTO_LBL_IDX	:= CODI.GOTO_BODY_BASE;
     SAVE_GOTO_TOP		: GOTO_LBL_IDX	:= CODI.GOTO_LBL_TOP;
     SAVE_GOTO_PEND_BASE	: GOTO_LBL_IDX	:= CODI.GOTO_PEND_BASE;
@@ -751,7 +866,7 @@ separate ( EXPANDER )
     PUT_LINE( "PRO" & tab & RGN );
     CODI.ENCLOSING_BODY := TASK_BODY;
     CORPS_EN_COURS      := D( AS_BODY, TASK_BODY );
-    NB_ACCEPTS	    := 0;
+    BASE_ACCEPTS	    := NB_ACCEPTS;									--| lot E5 : les accept ouverts sont a d'autres
     STRUCTURES.CODE_BLOCK_BODY( D( AS_BODY, TASK_BODY ) );
     PUT_LINE( "ret_lbl:" );
     PUT_LINE( tab & "UNLINKR" & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );
@@ -765,7 +880,7 @@ separate ( EXPANDER )
     CODI.GOTO_PEND_BASE  := SAVE_GOTO_PEND_BASE;
     CODI.ENCLOSING_BODY  := SAVE_ENCLOSING;
     CORPS_EN_COURS       := SAVE_CORPS;
-    NB_ACCEPTS	     := SAVE_NB_ACCEPTS;
+    BASE_ACCEPTS	     := SAVE_BASE_ACCEPTS;
 
 				--| l'enveloppe : point d'entree de la tache
     NEW_LINE;
@@ -798,6 +913,30 @@ separate ( EXPANDER )
 
   end	CODE_TASK_BODY;
 	--------------
+
+
+
+			----------------
+  procedure		CODE_NOM_D_UNITE	( DEFN :TREE )							--| lot E5. LRM 9.1(4) : dans le corps d'une unite
+  is			----------------							--| tache, son nom designe la tache qui execute
+    TS	: TREE	:= TREE_VOID;										--| ce corps
+  begin
+    if  DEFN.TY in CLASS_TYPE_NAME  then
+      TS := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, DEFN ) );
+    end if;
+    if  TS = TREE_VOID  or else  TS.TY /= DN_TASK_SPEC  then
+      CODI.TROU( "CODE_NOM_D_UNITE : nom de type en position d'objet", DEFN );
+    end if;
+    declare												--| la cellule moi__ du cadre de ce corps : le
+      ID	: TREE	:= D( XD_SOURCE_NAME, RACINE( TS ) );							--| nom peut venir d'une tache interieure, qui
+    begin												--| n'est pas celle-la
+      PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, RACINE( TS ) ) + 1 ) & ", " );
+      REGIONS_PATH( ID );
+      PUT_LINE( NOM_REGION( ID ) & ".moi__" );
+    end;
+
+  end	CODE_NOM_D_UNITE;
+	----------------
 
 
 
@@ -873,6 +1012,12 @@ separate ( EXPANDER )
 	    and then  BLOCK_BODY /= CORPS_EN_COURS							--| dependent des taches ; le corps d'une
 	    and then  CODI.ENCLOSING_BODY /= TREE_VOID							--| tache attend les siennes dans ACHEVER
 	    and then  DECLARE_DES_TACHES( D( AS_ITEM_S, BLOCK_BODY ) );
+    if  BLOCK_BODY = CORPS_EN_COURS  then								--| lot E5 : corps de tache : la tache qui
+      PUT_LINE( "VAR moi__, Q" );									--| l'execute, pour CODE_NOM_D_UNITE
+      PUT_LINE( tab & "LI" & tab & "0" );
+      CODI.APPEL_NOYAU( "MOI" );
+      PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", moi__" );
+    end if;
     if  MAITRE  then
       REGIONS( NB_REGIONS ).CTX := NEW_LABEL;
       CODI.APPEL_NOYAU( "ENTRER_MAITRE" );
@@ -889,6 +1034,20 @@ separate ( EXPANDER )
   procedure		ACTIVER_REGION	( BLOCK_BODY :TREE )						--| apres la partie declarative (LRM 9.3)
   is			--------------
   begin
+    if  BLOCK_BODY = CORPS_EN_COURS  then								--| corps de tache : son activation est finie
+      PUT_LINE( tab & "LI" & tab & "1" );								--| (LRM 9.3(2)), avant celle des taches qu'il
+      CODI.APPEL_NOYAU( "FIN_D_ACTIVATION" );								--| declare : lot E5
+    end if;
+    for  K in 1 .. NB_DIFFERES  loop									--| les paquetages sans corps de cette partie
+      if  DIFFERE_REGION( K ) = NB_REGIONS  then							--| declarative, dans l'ordre
+        PUT( tab & "LVA" & tab );
+        CELLULE_DE_PAQUETAGE( DIFFERE_PAQUET( K ) );
+        CODI.APPEL_NOYAU( "ACTIVER" );
+      end if;
+    end loop;
+    while  NB_DIFFERES > 0  and then  DIFFERE_REGION( NB_DIFFERES ) >= NB_REGIONS  loop
+      NB_DIFFERES := NB_DIFFERES - 1;
+    end loop;
     if  REGIONS( NB_REGIONS ).PAQUET  then								--| corps de paquetage : les taches de sa
       declare											--| specification et les siennes
         I	: NATURAL	:= RANG_DU_PAQUETAGE( REGIONS( NB_REGIONS ).PACK_ID );
@@ -903,10 +1062,6 @@ separate ( EXPANDER )
       PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", act__"
 		& LABEL_STR( REGIONS( NB_REGIONS ).LISTE ) );
       CODI.APPEL_NOYAU( "ACTIVER" );
-    end if;
-    if  BLOCK_BODY = CORPS_EN_COURS  then								--| corps de tache : son activation est finie
-      PUT_LINE( tab & "LI" & tab & "1" );
-      CODI.APPEL_NOYAU( "FIN_D_ACTIVATION" );
     end if;
 
   end	ACTIVER_REGION;
@@ -954,14 +1109,45 @@ separate ( EXPANDER )
   procedure		FIN_DE_SPEC	( PACK_ID, PACKAGE_SPEC :TREE )					--| fin de la specification d'un paquetage :
   is			-----------								--| sans corps exige, ses taches sont activees
     I	: NATURAL	:= RANG_DU_PAQUETAGE( PACK_ID );							--| ici (LRM 9.3(2))
+
+    function	CORPS_DANS_LA_REGION				return BOOLEAN			--| lot E5 : un corps, meme facultatif, suit dans
+    is											--| la meme partie declarative : c'est a son
+      ITEM_S	: SEQ_TYPE;									--| BEGIN que les taches sont activees
+      ITEM	: TREE;
+    begin
+      if  NB_REGIONS = 0  or else  D( XD_REGION, PACK_ID ).TY = DN_PACKAGE_ID  then			--| paquetage de bibliotheque, ou emboite dans
+        return  FALSE;										--| une specification
+      end if;
+      ITEM_S := LIST( D( AS_ITEM_S, REGIONS( NB_REGIONS ).CLE ) );
+      while  not IS_EMPTY( ITEM_S )  loop
+        POP( ITEM_S, ITEM );
+        if  ITEM.TY = DN_PACKAGE_BODY  and then  D( SM_FIRST, D( AS_SOURCE_NAME, ITEM ) ) = PACK_ID
+	  and then  D( AS_BODY, ITEM ).TY = DN_BLOCK_BODY
+        then
+	return  TRUE;
+        end if;
+      end loop;
+      return  FALSE;
+    end	CORPS_DANS_LA_REGION;
+
   begin
     if  I /= 0  and then  PACKAGE_SPEC /= TREE_VOID  and then  PACKAGE_SPEC.TY = DN_PACKAGE_SPEC
+        and then  not CORPS_DANS_LA_REGION
         and then  not IDL.DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S1, PACKAGE_SPEC ) )				--| la regle du lot 111 (LRM 7.1)
         and then  not IDL.DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S2, PACKAGE_SPEC ) )
     then
-      PUT( tab & "LVA" & tab );
-      CELLULE_DE_PAQUETAGE( I );
-      CODI.APPEL_NOYAU( "ACTIVER" );
+      if  NB_REGIONS > 0  and then  D( XD_REGION, PACK_ID ).TY /= DN_PACKAGE_ID  then			--| lot E5 : dans une partie declarative, a la
+        if  NB_DIFFERES = MAX_DIFFERES  then								--| fin de celle-ci (LRM 9.3(2))
+	CODI.TROU( "TACHES.FIN_DE_SPEC : trop de paquetages sans corps", PACK_ID );
+        end if;
+        NB_DIFFERES := NB_DIFFERES + 1;
+        DIFFERE_REGION( NB_DIFFERES ) := NB_REGIONS;
+        DIFFERE_PAQUET( NB_DIFFERES ) := I;
+      else
+        PUT( tab & "LVA" & tab );
+        CELLULE_DE_PAQUETAGE( I );
+        CODI.APPEL_NOYAU( "ACTIVER" );
+      end if;
     end if;
 
   end	FIN_DE_SPEC;
@@ -975,6 +1161,9 @@ separate ( EXPANDER )
     NB_PAQUETAGES  := 0;
     NB_REGIONS     := 0;
     NB_ACCEPTS     := 0;
+    BASE_ACCEPTS   := 0;
+    NB_DIFFERES    := 0;
+    CODI.OUBLIER_BLOCS_D_ACCEPT;
     OBJET_EN_COURS := TREE_VOID;
     ALLOCATEUR     := 0;
     CORPS_EN_COURS := TREE_VOID;
@@ -1071,7 +1260,8 @@ separate ( EXPANDER )
     T	: TREE;
   begin
     EXPRESSIONS.CODE_EXP( NOM );
-    if  NOM.TY in CLASS_NAME_EXP  or else  NOM.TY in CLASS_DESIGNATOR  then
+    if  NOM.TY in CLASS_NAME_EXP  or else  NOM.TY = DN_USED_OBJECT_ID  then				--| lot E5 : un DN_USED_NAME_ID (le nom de l'unite
+												--| dans son corps) n'a pas de SM_EXP_TYPE
       T := D( SM_EXP_TYPE, NOM );
       if  T /= TREE_VOID  and then  T /= TREE_NIL  then
         T := CODI.FULL_TYPE_VIEW( T );
@@ -1090,17 +1280,11 @@ separate ( EXPANDER )
 
 
 			---------------------
-  procedure		EMPILER_TACHE_APPELEE	( ENTRY_CALL :TREE )					--| avant les parametres de l'appel
-  is			---------------------
-    NOM		: TREE	:= D( AS_NAME, ENTRY_CALL );
+  procedure		EMPILER_TACHE_DU_NOM	( NOM_D_ENTREE :TREE )					--| la tache que designe un nom d'entree :
+  is			--------------------							--| E, T.E, E (I), T.E (I)
+    NOM		: TREE	:= NOM_D_ENTREE;
   begin
-    INDICE_D_APPEL := TREE_VOID;
-    if  NOM.TY = DN_INDEXED  then									--| T.E (I)
-      declare
-        L	: SEQ_TYPE	:= LIST( D( AS_EXP_S, NOM ) );
-      begin
-        POP( L, INDICE_D_APPEL );
-      end;
+    if  NOM.TY = DN_INDEXED  then
       NOM := D( AS_NAME, NOM );
     end if;
     if  NOM.TY = DN_SELECTED
@@ -1108,13 +1292,154 @@ separate ( EXPANDER )
 		    and then  D( SM_DEFN, D( AS_NAME, NOM ) ).TY not in CLASS_OBJECT_NAME )
     then
       EMPILER_TACHE( D( AS_NAME, NOM ) );								--| T.E : la valeur de T
-    else
-      PUT_LINE( tab & "LI" & tab & "0" );								--| E, ou TYPE.E, dans le corps : elle-meme
-      CODI.APPEL_NOYAU( "MOI" );
+    else												--| E, ou TYPE.E : la tache dont le corps englobe
+      declare											--| le nom, qui n'est pas toujours l'appelante
+        ENTRY_ID, INDICE	: TREE;									--| (lot E5 : appel depuis une tache interieure)
+        PORTEUR		: TREE;
+      begin
+        NOMMER_L_ENTREE( NOM_D_ENTREE, ENTRY_ID, INDICE );
+        PORTEUR := D( XD_REGION, ENTRY_ID );
+        if  PORTEUR.TY in CLASS_TYPE_NAME  then
+	CODE_NOM_D_UNITE( PORTEUR );
+        else												--| tache simple : sa variable
+	PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, PORTEUR ) ) & ", " );
+	REGIONS_PATH( PORTEUR );
+	PUT_LINE( PRINT_NAME( D( LX_SYMREP, PORTEUR ) ) & "_disp" );
+        end if;
+      end;
+    end if;
+
+  end	EMPILER_TACHE_DU_NOM;
+	--------------------
+
+
+			---------------------
+  procedure		EMPILER_TACHE_APPELEE	( ENTRY_CALL :TREE )					--| avant les parametres de l'appel
+  is			---------------------
+    NOM		: TREE	:= D( AS_NAME, ENTRY_CALL );
+  begin
+    INDICE_D_APPEL    := TREE_VOID;
+    RENOMMAGE_D_APPEL := TREE_VOID;
+    if  NOM.TY = DN_INDEXED  then									--| T.E (I)
+      declare
+        L	: SEQ_TYPE	:= LIST( D( AS_EXP_S, NOM ) );
+      begin
+        POP( L, INDICE_D_APPEL );
+      end;
+    end if;
+    EMPILER_TACHE_DU_NOM( NOM );
+
+    NUMERO_D_APPEL := 0;
+    if  INDICE_D_APPEL /= TREE_VOID  then								--| lot E5. LRM 9.5(10) : l'indice de la famille
+      declare											--| est evalue avant les parametres
+        ENTRY_ID, INDICE	: TREE;
+      begin
+        NOMMER_L_ENTREE( D( AS_NAME, ENTRY_CALL ), ENTRY_ID, INDICE );
+        NUMERO_D_APPEL := NEW_LABEL;
+        PUT_LINE( "VAR nmr__" & LABEL_STR( NUMERO_D_APPEL ) & ", Q" );
+        EMPILER_NUMERO( ENTRY_ID, INDICE );
+        PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", nmr__" & LABEL_STR( NUMERO_D_APPEL ) );
+      end;
     end if;
 
   end	EMPILER_TACHE_APPELEE;
 	---------------------
+
+
+			--| Lot E5. Procedure qui renomme une entree (LRM 8.5) : procedure P renames T.E (I);
+			--| La tache et l'indice sont evalues a l'elaboration du renommage, et ranges dans deux
+			--| cellules du cadre : ren__<n>_tsk, ren__<n>_num, <n> etant l'etiquette de P.
+
+
+			------------------
+  function		RENOMMAGE_D_ENTREE	( DEFN :TREE )				return TREE		--| la procedure qui renomme directement une
+  is			------------------							--| entree, en suivant les renommages depuis
+    R		: TREE	:= DEFN;									--| DEFN ; TREE_VOID sinon
+    UD, NOM	: TREE;
+  begin
+    loop
+      if  R.TY not in CLASS_SUBPROG_NAME  then
+        return  TREE_VOID;
+      end if;
+      UD := D( SM_UNIT_DESC, R );
+      if  UD = TREE_VOID  or else  UD = TREE_NIL  or else  UD.TY /= DN_RENAMES_UNIT  then
+        return  TREE_VOID;
+      end if;
+      NOM := D( AS_NAME, UD );
+      if  NOM.TY = DN_INDEXED  then
+        NOM := D( AS_NAME, NOM );
+      end if;
+      while  NOM.TY = DN_SELECTED  loop
+        NOM := D( AS_DESIGNATOR, NOM );
+      end loop;
+      if  NOM.TY not in CLASS_DESIGNATOR  then
+        return  TREE_VOID;
+      end if;
+      if  D( SM_DEFN, NOM ).TY = DN_ENTRY_ID  then
+        return  R;
+      end if;
+      R := D( SM_DEFN, NOM );
+    end loop;
+
+  end	RENOMMAGE_D_ENTREE;
+	------------------
+
+
+			--------------------
+  procedure		CELLULE_DE_RENOMMAGE	( PROC_ID :TREE; QUOI :STRING )				--| LQ de la cellule tsk ou num de PROC_ID
+  is			--------------------
+  begin
+    PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, PROC_ID ) - 1 ) & ", " );
+    REGIONS_PATH( PROC_ID );
+    PUT_LINE( "ren__" & LABEL_STR( LABEL_TYPE( DI( CD_LABEL, PROC_ID ) ) ) & '_' & QUOI );
+
+  end	CELLULE_DE_RENOMMAGE;
+	--------------------
+
+
+			-----------------------
+  procedure		CODE_RENOMMAGE_D_ENTREE	( SUBPROG_ENTRY_DECL :TREE )
+  is			-----------------------
+    PROC_ID	: TREE		:= D( AS_SOURCE_NAME, SUBPROG_ENTRY_DECL );
+    NOM		: TREE		:= D( AS_NAME, D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL ) );
+    LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+    ENTRY_ID	: TREE;
+    INDICE	: TREE;
+  begin
+    if  RENOMMAGE_D_ENTREE( PROC_ID ) /= PROC_ID  then							--| pas une entree, ou le renommage d'un renommage
+      return;
+    end if;
+    declare
+      CELLULE	:constant STRING	:= "ren__" & LABEL_STR( LABEL_TYPE( DI( CD_LABEL, PROC_ID ) ) ) & '_';
+    begin
+      NOMMER_L_ENTREE( NOM, ENTRY_ID, INDICE );
+      PUT_LINE( "VAR " & CELLULE & "tsk, Q" );
+      PUT_LINE( "VAR " & CELLULE & "num, Q" );
+      EMPILER_TACHE_DU_NOM( NOM );
+      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", " & CELLULE & "tsk" );
+      EMPILER_NUMERO( ENTRY_ID, INDICE );
+      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", " & CELLULE & "num" );
+    end;
+
+  end	CODE_RENOMMAGE_D_ENTREE;
+	-----------------------
+
+
+			----------------------
+  procedure		EMPILER_TACHE_RENOMMEE	( PROC_ID :TREE )					--| avant les parametres de l'appel de PROC_ID
+  is			----------------------
+    P	: TREE	:= RENOMMAGE_D_ENTREE( PROC_ID );
+  begin
+    if  P = TREE_VOID  then
+      CODI.TROU( "EMPILER_TACHE_RENOMMEE : entree renommee introuvable", PROC_ID );
+    end if;
+    INDICE_D_APPEL    := TREE_VOID;
+    NUMERO_D_APPEL    := 0;
+    RENOMMAGE_D_APPEL := P;
+    CELLULE_DE_RENOMMAGE( P, "tsk" );
+
+  end	EMPILER_TACHE_RENOMMEE;
+	----------------------
 
 
 			--------------
@@ -1125,9 +1450,13 @@ separate ( EXPANDER )
     BORNE		:constant BOOLEAN	:= APPEL_BORNE;
     DELAI		: TREE		:= DELAI_D_APPEL;
     INDICE	: TREE		:= INDICE_D_APPEL;
+    NUMERO	:constant LABEL_TYPE	:= NUMERO_D_APPEL;
+    RENOMMAGE	: TREE		:= RENOMMAGE_D_APPEL;
     HORS		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );						--| niveau de l'instruction
   begin
-    APPEL_BORNE := FALSE;										--| ne vaut que pour cet appel
+    APPEL_BORNE       := FALSE;									--| ne valent que pour cet appel
+    NUMERO_D_APPEL    := 0;
+    RENOMMAGE_D_APPEL := TREE_VOID;
     if  BORNE  then
       PUT_LINE( "VAR rdv__" & NUM & ", Q" );								--| l'appel a-t-il ete accepte
     end if;
@@ -1143,7 +1472,13 @@ separate ( EXPANDER )
       end if;
     end if;
     PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", 0" );					--| PARAMETRES
-    EMPILER_NUMERO( ENTRY_ID, INDICE );									--| ENTREE
+    if  RENOMMAGE /= TREE_VOID  then									--| ENTREE
+      CELLULE_DE_RENOMMAGE( RENOMMAGE, "num" );
+    elsif  NUMERO /= 0  then
+      PUT_LINE( tab & "LQ" & tab & HORS & ", nmr__" & LABEL_STR( NUMERO ) );
+    else
+      EMPILER_NUMERO( ENTRY_ID, INDICE );
+    end if;
     PUT_LINE( tab & "LQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & IMAGE( 8 * ( N + 1 ) ) );		--| la tache, sous les parametres
     if  BORNE  then
       CODI.APPEL_NOYAU( "APPELER_AVANT" );
@@ -1433,6 +1768,8 @@ separate ( EXPANDER )
     NB_ACCEPTS := NB_ACCEPTS + 1;
     NIVEAU_ACCEPT( NB_ACCEPTS ) := CODI.CUR_LEVEL;
     FIN_ACCEPT( NB_ACCEPTS )    := NEW_LABEL;
+    NUM_ACCEPT( NB_ACCEPTS )    := NUM;
+    BLOCS_OUVERTS( NB_ACCEPTS ) := 0;
 
     EMPILER_CTX( CTX, "acd_" & N_STR );									--| LRM 11.5 : une exception du corps est
     CODI.HANDLER_CTX_AT( CODI.CUR_LEVEL ) := TRUE;							--| aussi levee chez l'appelant
@@ -1466,10 +1803,53 @@ separate ( EXPANDER )
   function		DANS_UN_ACCEPT					return BOOLEAN
   is			--------------
   begin
-    return  NB_ACCEPTS > 0										--| pas dans un sous-programme declare par
+    return  NB_ACCEPTS > BASE_ACCEPTS									--| pas dans un sous-programme declare par
 	    and then  CODI.ENCLOSING_BODY.TY = DN_TASK_BODY;						--| un bloc du corps de l'accept
   end	DANS_UN_ACCEPT;
 	--------------
+
+
+			-------------
+  procedure		DEBUT_DE_BLOC	( BLOCK_ID :TREE )						--| lot E5
+  is			-------------
+    P	: STRING( 1 .. 96 );
+    L	: NATURAL	:= 0;
+  begin
+    if  NB_ACCEPTS = BASE_ACCEPTS  then
+      return;
+    end if;
+    if  BLOCS_OUVERTS( NB_ACCEPTS ) = 0  then								--| directement dans le corps de l'accept
+      for  K in reverse BASE_ACCEPTS + 1 .. NB_ACCEPTS  loop						--| et de ceux qui l'emboitent sans bloc
+        exit when  BLOCS_OUVERTS( K ) /= 0;
+        declare
+	NOM	:constant STRING	:= "ACCEPT__" & LABEL_STR( NUM_ACCEPT( K ) ) & '.';
+        begin
+	if  NOM'LENGTH + L > P'LENGTH  then
+	  CODI.TROU( "TACHES.DEBUT_DE_BLOC : trop d'accept emboites", BLOCK_ID );
+	end if;
+	P( NOM'LENGTH + 1 .. NOM'LENGTH + L ) := P( 1 .. L );
+	P( 1 .. NOM'LENGTH ) := NOM;
+	L := L + NOM'LENGTH;
+        end;
+      end loop;
+      CODI.NOTER_BLOC_D_ACCEPT( BLOCK_ID, P( 1 .. L ) );
+    end if;
+    BLOCS_OUVERTS( NB_ACCEPTS ) := BLOCS_OUVERTS( NB_ACCEPTS ) + 1;
+
+  end	DEBUT_DE_BLOC;
+	-------------
+
+
+			-----------
+  procedure		FIN_DE_BLOC
+  is			-----------
+  begin
+    if  NB_ACCEPTS > BASE_ACCEPTS  then
+      BLOCS_OUVERTS( NB_ACCEPTS ) := BLOCS_OUVERTS( NB_ACCEPTS ) - 1;
+    end if;
+
+  end	FIN_DE_BLOC;
+	-----------
 
 
 			--------------------
@@ -1499,7 +1879,13 @@ separate ( EXPANDER )
   is			-------------								--| d'objet tache ; TREE_VOID sinon
     TS	: TREE	:= TREE_VOID;
   begin
-    if  NOM.TY in CLASS_DESIGNATOR  and then  D( SM_DEFN, NOM ).TY = DN_TYPE_ID  then
+    if  NOM.TY = DN_ATTRIBUTE  then									--| lot E5 : T'BASE
+      if  PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, NOM ) ) ) = "BASE"  then
+        return  TYPE_TACHE_DE( D( AS_NAME, NOM ) );
+      end if;
+      return  TREE_VOID;
+    end if;
+    if  NOM.TY in CLASS_DESIGNATOR  and then  D( SM_DEFN, NOM ).TY in CLASS_TYPE_NAME  then
       TS := D( SM_TYPE_SPEC, D( SM_DEFN, NOM ) );
     elsif  NOM.TY in CLASS_DESIGNATOR  and then  D( SM_DEFN, NOM ).TY in CLASS_OBJECT_NAME  then
       TS := D( SM_OBJ_TYPE, D( SM_DEFN, NOM ) );
@@ -1513,7 +1899,7 @@ separate ( EXPANDER )
     if  TS.TY /= DN_TASK_SPEC  then
       return  TREE_VOID;
     end if;
-    return  TS;
+    return  RACINE( TS );
 
   end	TYPE_TACHE_DE;
 	-------------
@@ -1527,7 +1913,13 @@ separate ( EXPANDER )
     if  NOM_ATTR = "CALLABLE"  or else  NOM_ATTR = "TERMINATED"  or else  NOM_ATTR = "COUNT"  then
       return  TRUE;
     end if;
-    return  NOM_ATTR = "STORAGE_SIZE"  and then  TYPE_TACHE_DE( D( AS_NAME, ATTRIBUTE ) ) /= TREE_VOID;
+    if  NOM_ATTR = "ADDRESS"  then									--| lot E5 : T'ADDRESS, T unite tache (LRM 13.7.2)
+      return  D( AS_NAME, ATTRIBUTE ).TY in CLASS_DESIGNATOR
+	      and then  D( SM_DEFN, D( AS_NAME, ATTRIBUTE ) ).TY in CLASS_TYPE_NAME
+	      and then  TYPE_TACHE_DE( D( AS_NAME, ATTRIBUTE ) ) /= TREE_VOID;
+    end if;
+    return  ( NOM_ATTR = "STORAGE_SIZE"  or else  NOM_ATTR = "SIZE" )					--| T'SIZE, X'SIZE : un mot
+	    and then  TYPE_TACHE_DE( D( AS_NAME, ATTRIBUTE ) ) /= TREE_VOID;
 
   end	EST_ATTRIBUT_TACHE;
 	------------------
@@ -1577,8 +1969,10 @@ separate ( EXPANDER )
     ARG_S := LIST( D( AS_GENERAL_ASSOC_S, ADA_PRAGMA ) );
     if  not IS_EMPTY( ARG_S )  then
       POP( ARG_S, ARG );
-      EXPRESSIONS.CODE_EXP( ARG );
-      CODI.APPEL_NOYAU( "FIXER_PRIORITE" );
+      if  PRIORITE_STATIQUE( ARG ) >= 0  then
+        PUT_LINE( tab & "LI" & tab & IMAGE( PRIORITE_STATIQUE( ARG ) ) );
+        CODI.APPEL_NOYAU( "FIXER_PRIORITE" );
+      end if;
     end if;
 
   end	CODE_PRAGMA;
@@ -1609,6 +2003,16 @@ separate ( EXPANDER )
       return;
     end if;
 
+    if  NOM_ATTR = "SIZE"  then										--| lot E5 : la valeur d'une tache est un mot
+      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
+      return;
+    end if;
+
+    if  NOM_ATTR = "ADDRESS"  then									--| l'adresse d'une unite tache : celle du patron
+      ADRESSE_PATRON( D( XD_SOURCE_NAME, TYPE_TACHE_DE( PREFIXE ) ) );					--| de son type
+      return;
+    end if;
+
     PUT_LINE( tab & "LI" & tab & "0" );									--| place du resultat
     if  NOM_ATTR = "COUNT"  then
       declare
@@ -1620,9 +2024,8 @@ separate ( EXPANDER )
       CODI.APPEL_NOYAU( "NOMBRE_D_APPELANTS" );
 
     else
-      if  PREFIXE.TY in CLASS_DESIGNATOR  and then  D( SM_DEFN, PREFIXE ).TY not in CLASS_OBJECT_NAME  then	--| nom du type, dans son corps : elle-meme
-        PUT_LINE( tab & "LI" & tab & "0" );
-        CODI.APPEL_NOYAU( "MOI" );
+      if  PREFIXE.TY in CLASS_DESIGNATOR  and then  D( SM_DEFN, PREFIXE ).TY not in CLASS_OBJECT_NAME  then	--| nom du type, dans son corps
+        CODE_NOM_D_UNITE( D( SM_DEFN, PREFIXE ) );
       else
         EMPILER_TACHE( PREFIXE );
       end if;

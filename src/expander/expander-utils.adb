@@ -19,6 +19,20 @@ is					-----
   MAX_CORPS_NOTES	: constant	:= 256;									--| lot 65 : cf. NOTER_CORPS_GENERIQUE
   CORPS_GENERIQUES_NOTES	: array( 1 .. MAX_CORPS_NOTES ) of TREE;
   NB_CORPS_NOTES		: NATURAL	:= 0;
+
+			--| Tasking E5. Le cadre d'un accept est un namespace ACCEPT__<n> que l'arbre ne connait
+			--| pas : un bloc declare directement dans le corps d'un accept est note ici, avec le
+			--| prefixe a inserer devant son nom (des accept peuvent s'emboiter sans bloc).
+
+  type BLOC_D_ACCEPT	is record
+			  BLOCK_ID	: TREE;
+			  PREFIXE		: STRING( 1 .. 96 );
+			  LONGUEUR	: NATURAL;
+			end record;
+  MAX_BLOCS_D_ACCEPT	:constant		:= 256;
+  BLOCS_D_ACCEPT	: array( 1 .. MAX_BLOCS_D_ACCEPT ) of BLOC_D_ACCEPT;
+  NB_BLOCS_D_ACCEPT	: NATURAL		:= 0;
+
   MAX_ANONYMES		: constant	:= 4096;									--| lot 66 : cf. NOTER_SOUS_TYPE_ANONYME
   ANONYMES_SPEC		: array( 1 .. MAX_ANONYMES ) of TREE;
   ANONYMES_OBJET		: array( 1 .. MAX_ANONYMES ) of TREE;
@@ -1370,6 +1384,9 @@ is					-----
 	declare
 	  NAME	: TREE	:= D( AS_NAME, UD );
 	begin
+	  if  NAME.TY = DN_INDEXED  then								--| tasking E5 : entree d'une famille, T.F (I)
+	    NAME := D( AS_NAME, NAME );
+	  end if;
 	  while  NAME.TY = DN_SELECTED  loop
 	    NAME := D( AS_DESIGNATOR, NAME );
 	  end loop;
@@ -1529,6 +1546,32 @@ end	SUBPROGRAM_ORIGIN;
 	--=====--
 
 
+			-------------------
+  procedure		NOTER_BLOC_D_ACCEPT	( BLOCK_ID :TREE; PREFIXE :STRING )
+  is			-------------------
+  begin
+    if  NB_BLOCS_D_ACCEPT = MAX_BLOCS_D_ACCEPT  or else  PREFIXE'LENGTH > 96  then
+      TROU( "NOTER_BLOC_D_ACCEPT : trop de blocs dans des accept, ou d'accept emboites", BLOCK_ID );
+    end if;
+    NB_BLOCS_D_ACCEPT := NB_BLOCS_D_ACCEPT + 1;
+    BLOCS_D_ACCEPT( NB_BLOCS_D_ACCEPT ).BLOCK_ID := BLOCK_ID;
+    BLOCS_D_ACCEPT( NB_BLOCS_D_ACCEPT ).LONGUEUR := PREFIXE'LENGTH;
+    BLOCS_D_ACCEPT( NB_BLOCS_D_ACCEPT ).PREFIXE( 1 .. PREFIXE'LENGTH ) := PREFIXE;
+
+  end	NOTER_BLOC_D_ACCEPT;
+	-------------------
+
+
+			----------------------
+  procedure		OUBLIER_BLOCS_D_ACCEPT
+  is			----------------------
+  begin
+    NB_BLOCS_D_ACCEPT := 0;
+
+  end	OUBLIER_BLOCS_D_ACCEPT;
+	----------------------
+
+
 			--^^^^^^^^^^^^--
   procedure		  REGIONS_PATH		( ID : TREE; WITH_DOT :BOOLEAN := TRUE )
   is			----------------
@@ -1549,6 +1592,15 @@ end	SUBPROGRAM_ORIGIN;
       or else REGION.TY = DN_L_PRIVATE_TYPE_ID
       then
         PUT( '_' );
+      end if;
+
+      if  REGION.TY = DN_BLOCK_LOOP_ID  then								--| tasking E5 : un bloc du corps d'un accept
+        for  I in reverse 1 .. NB_BLOCS_D_ACCEPT  loop							--| est dans le namespace du cadre de l'accept
+	if  BLOCS_D_ACCEPT( I ).BLOCK_ID = REGION  then
+	  PUT( BLOCS_D_ACCEPT( I ).PREFIXE( 1 .. BLOCS_D_ACCEPT( I ).LONGUEUR ) );
+	  exit;
+	end if;
+        end loop;
       end if;
 
       PUT( RGN_NAME );

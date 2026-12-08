@@ -194,6 +194,9 @@ is
 		& PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) ) & " (deferred to full type)" );
       end if;
 
+    elsif  TYPE_SPEC.TY = DN_TASK_SPEC  then								--| tasking E5 : type derive d'un type tache
+      TACHES.CODE_TYPE_DERIVE( TYPE_NAME );
+
     else
       PUT_LINE( "; EXPANDER.DECLARATIONS.CODE_TYPE_DECL : TYPE_SPEC.TY ("
 		& NODE_NAME'IMAGE( TYPE_SPEC.TY ) & " NON FAIT POUR ) "

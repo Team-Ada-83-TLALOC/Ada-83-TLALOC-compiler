@@ -194,7 +194,7 @@ def cmd_prepare( a ):
 		prepare_base( os.path.join( c, "t1_bin" ), exe, os.path.join( c, "base_t1" ), a.acvc )
 
 
-def inventaire( acvc, chapitres, motif, serie = 'c' ):
+def inventaire( acvc, chapitres, motif, serie = 'c', tasking = 'oui' ):
 	retires = set()
 	for l in open( os.path.join( acvc, "wdrwn83.txt" ), errors = 'replace' ):
 		m = RE_RETIRE.match( l.strip() )
@@ -221,11 +221,13 @@ def inventaire( acvc, chapitres, motif, serie = 'c' ):
 		if nom in retires:
 			t[ 'statut' ] = 'RETIRE'
 		elif any( RE_TASKING.search( code_sans_commentaires( x ) ) for x in textes ):
-			t[ 'statut' ] = 'TASKING'
+			t[ 'tasking' ] = True						# lot E5 : lance, avec son propre delai d'execution
+			if tasking == 'non':  t[ 'statut' ] = 'TASKING'
 		elif any( p.endswith( '.tst' ) and macros_manquantes( x ) for ( _, _, p ), x in zip( t[ 'fichiers' ], textes ) ) \
 		     or any( re.search( r'\bWITH\s+SPPRT13', x, re.I ) for x in textes ) and macros_manquantes( SPPRT13_TST ):
 			t[ 'statut' ] = 'NON_SUBSTITUE'
 		t[ 'principal' ] = unite_principale( t, textes )
+		if tasking == 'seuls' and not t.get( 'tasking' ):  continue		# lot E5 : le seul chapitre 9 (et ses voisins)
 		res.append( t )
 	return res
 
@@ -381,7 +383,8 @@ def lance_un( a, t, garder = False, exec_dir = None ):
 			else:
 				patch_memsz( x, a.reserve_test )
 				os.chmod( x, 0o755 )
-				verdict, detail = execute( x, exec_dir or w, a.delai_exec, journal )
+				delai = a.delai_exec_tasking if t.get( 'tasking' ) else a.delai_exec
+				verdict, detail = execute( x, exec_dir or w, delai, journal )
 	duree = time.time() - t0
 	with open( os.path.join( c, "journaux", t[ 'nom' ] + ".log" ), "w" ) as h:
 		h.write( "\n".join( journal ) )
@@ -443,7 +446,7 @@ def cmd_lance( a ):
 	c = os.path.abspath( a.campagne )
 	verifie_base( c, a )
 	for d in ( "travail", "journaux" ):  os.makedirs( os.path.join( c, d ), exist_ok = True )
-	tests = inventaire( a.acvc, a.chapitres.split( ',' ) if a.chapitres else None, a.motif, a.serie )
+	tests = inventaire( a.acvc, a.chapitres.split( ',' ) if a.chapitres else None, a.motif, a.serie, a.tasking )
 	fres = os.path.join( c, "resultats.tsv" )
 	deja = {}
 	if os.path.exists( fres ) and not a.refaire:
@@ -587,6 +590,9 @@ def main():
 	p.add_argument( "--jobs", type = int, default = os.cpu_count() or 1 )
 	p.add_argument( "--delai-compil", type = int, default = 60 )
 	p.add_argument( "--delai-exec", type = int, default = 20 )
+	p.add_argument( "--delai-exec-tasking", type = int, default = 400, help = "lot E5 : tests a taches (DELAY, attentes)" )
+	p.add_argument( "--tasking", default = "oui", choices = [ "oui", "non", "seuls" ],
+			help = "lot E5 : oui = tests a taches lances (defaut) ; non = verdict TASKING, non lances ; seuls = eux seuls" )
 	p.add_argument( "--reserve-test", type = int, default = 1 << 30 )
 	p.add_argument( "--garder", action = "store_true" )
 	p.add_argument( "--refaire", action = "store_true" )

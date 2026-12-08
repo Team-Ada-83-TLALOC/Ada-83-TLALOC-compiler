@@ -176,8 +176,8 @@ is
     NOM		: TREE;
     G		: ACCES_GREFFE	:= GREFFES;
   begin
-    if ( ITEM.TY /= DN_SUBPROGRAM_BODY and then ITEM.TY /= DN_PACKAGE_BODY )
-      or else D( AS_BODY, ITEM ).TY /= DN_STUB
+    if ( ITEM.TY /= DN_SUBPROGRAM_BODY and then ITEM.TY /= DN_PACKAGE_BODY and then ITEM.TY /= DN_TASK_BODY )	--| TASKING E5 : AUSSI UN
+      or else D( AS_BODY, ITEM ).TY /= DN_STUB									--| CORPS DE TACHE
     then
       return TREE_VOID;
     end if;
@@ -254,6 +254,7 @@ is
   begin
     if A_SPEC( N_SPEC( NODE.TY ).NS_FIRST_A + RANG - 1 ).ATTR = SM_BASE_TYPE
       and then  VALEUR.TY in CLASS_TYPE_SPEC  and then  VALEUR.TY /= DN_INCOMPLETE
+      and then  A_ATTRIBUT( SM_BASE_TYPE, VALEUR )							--| TASKING E5 : PAS UN TYPE TACHE (cc1207b)
       and then  D( SM_BASE_TYPE, VALEUR ) /= TREE_VOID
       and then  D( SM_BASE_TYPE, VALEUR ) /= VALEUR
       and then  D( SM_BASE_TYPE, VALEUR ) /= ANCIEN
@@ -1139,7 +1140,7 @@ is
     RESTE := LIST( D( AS_ITEM_S, BLOC ) );
     while not IS_EMPTY( RESTE ) loop
       POP( RESTE, ITEM );
-      if ( ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY )
+      if ( ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY or else ITEM.TY = DN_TASK_BODY )
 	and then D( AS_BODY, ITEM ).TY = DN_STUB
 	and then D( SM_FIRST, D( AS_SOURCE_NAME, ITEM ) ).TY /= DN_GENERIC_ID
       then
@@ -1498,7 +1499,9 @@ is
         then
 	  NOTER_UN_CORPS( UNITE, ITEM, INTEGER( UNITE.PG ) * 129,
 			  ( INTEGER( UNITE.PG ) + DI( XD_NBR_PAGES, UNITE ) ) * 129 - 1 );
-	elsif ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY then			--| LOT 78 : SOUS-UNITE D'UN CORPS GENERIQUE,
+	elsif ITEM.TY = DN_SUBPROGRAM_BODY or else ITEM.TY = DN_PACKAGE_BODY				--| LOT 78 : SOUS-UNITE D'UN CORPS GENERIQUE,
+	  or else ITEM.TY = DN_TASK_BODY								--| TASKING E5 : CORPS DE TACHE COMPRIS
+	then
 	  declare										--| GREFFEE A LA PLACE DE SA SOUCHE
 	    PREMIER	: constant TREE	:= D( SM_FIRST, D( AS_SOURCE_NAME, ITEM ) );
 	    DEB	: constant INTEGER	:= INTEGER( UNITE.PG ) * 129;

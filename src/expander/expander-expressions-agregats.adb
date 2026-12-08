@@ -563,8 +563,11 @@ is
 
 
 				-------------------
-  procedure			CODE_AGGREGATE_INFO	( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING )
+  procedure			CODE_AGGREGATE_INFO	( AGGREGATE, TYPE_SPEC :TREE;  INFO :STRING;
+							  PATRON :BOOLEAN := TRUE )
   is				-------------------
+	--| Tasking E5 (c85006a) : PATRON faux, INFO porte les bornes d'un OBJET d'un type non contraint
+	--| (formel, renommage), cible de l'affectation de l'agregat.
 	--| Lot 93 (LRM 3.2.1, c32107a) : agregat valeur initiale d'un objet de sous-type
 	--| anonyme (A : ARRAY (1 .. H) OF T := (...)) -- bornes lues dans le patron local
 	--| INFO deja elabore (contrainte applicable), pas reevaluees (H une seule fois).
@@ -577,7 +580,7 @@ is
     C.INFO_VAR( 1 .. INFO'LENGTH ) := INFO;
     C.INFO_LEN := INFO'LENGTH;
     C.INFO_CTX := TRUE;
-    C.INFO_PATRON := TRUE;
+    C.INFO_PATRON := PATRON;
     CODE_AGGREGATE_CTX( AGGREGATE, TYPE_SPEC, TREE_VOID, C );
   end	CODE_AGGREGATE_INFO;
 	-------------------

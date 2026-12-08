@@ -774,6 +774,9 @@ is
 	  CODE_RANGE_CHECK( D( SM_EXP_TYPE, CONVERSION ) );						--| vue complete, est la base ; c46054a)
 	end if;
 
+        when DN_TASK_SPEC =>										--| tasking E5 : entre un type tache et son derive,
+	null;											--| identite sur la valeur (LRM 4.6)
+
         when others =>
 	TROU( "CODE_CONVERSION cible non faite", TARGET_TYPE );						--| vague 5 : l'exemple du briefing, valeur laissee
         end case;
@@ -1193,6 +1196,13 @@ is
   begin
     if  TS.TY = DN_PRIVATE  or else  TS.TY = DN_L_PRIVATE  or else  TS.TY = DN_INCOMPLETE  then
       TS := FULL_TYPE_VIEW( TS );									--| vue complete (pas un sous-type d'acces)
+    end if;
+
+    if  TS.TY = DN_TASK_SPEC  then									--| tasking E5 : marque d'un type tache, toujours
+      CODE_EXP( EXP );											--| vrai ; l'operande est evalue
+      PUT_LINE( tab & "DROP" );
+      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( BOOLEAN'POS( OP.TY /= DN_NOT_IN ) ) );
+      return;
     end if;
 
     if  TS.TY = DN_CONSTRAINED_ACCESS  or else  TS.TY = DN_CONSTRAINED_RECORD
