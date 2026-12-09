@@ -369,8 +369,18 @@ is					-----------
         else
 	return ".X86_64FAS";
         end if;
-      when ARM64   => return ".ARM64FAS";
-      when RISCV64 => return ".RISCV64FAS";
+      when ARM64   =>
+        if  OS_NAME = "LINUX"  then
+	return ".ARM64LFAS";
+        else
+	return ".ARM64FAS";
+        end if;
+      when RISCV64 =>
+        if  OS_NAME = "LINUX"  then
+	return ".RISCV64LFAS";
+        else
+	return ".RISCV64FAS";
+        end if;
     end case;
 
   end	FAS_EXT;
