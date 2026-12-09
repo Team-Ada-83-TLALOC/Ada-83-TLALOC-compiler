@@ -375,6 +375,7 @@ is
 					  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );			--| LRM 4.3.2 : CONTEXT_TYPE contraint fournit les bornes
     procedure CONTROLE_CONVERSION_TABLEAU	( SRC_EXP, SRC_TYPE, TARGET_TYPE :TREE;
 					  DOUBLET_GARANTI :BOOLEAN := FALSE );				--| LRM 4.6 ; lot 41 : return (LRM 5.8)
+    procedure CONVERTIR_SCALAIRE		( SRC_BRUT, TARGET_TYPE :TREE );				--| sommet de pile converti, sans contrôle (LRM 4.6)
     procedure CODE_DISCRETE_RANGE_BOUND		( DISCRETE_RANGE :TREE; IS_LAST :BOOLEAN );
     procedure BORNES_CHOIX			( CH :TREE;  BAS, HAUT :out INTEGER;  OK :out BOOLEAN );		--| bornes statiques d'un choix de variante (lot 24)
     procedure CODE_RANGE_CHECK		( TYPE_SPEC	:TREE );					--| PILIER CHECKS : gamme scalaire, valeur au

@@ -755,6 +755,7 @@ separate ( EXPANDER )
     MAX_COPIES	:constant	:= 64;									--| LRM 6.2 : scalaires et acces out / in out PAR
     type T_COPIE	is record									--| COPIE, cote appelant (note conception_copie_
 		  FRM, ACT	: TREE;								--| parametres) : l'appele recoit l'adresse d'une
+		  V_TYPE		: TREE;								--| actuel T (V) d'un autre type : type de V, sinon vide
 		  LBL		: LABEL_TYPE;							--| cellule __CP<n> ; __CA<n> garde l'adresse de
 		end record;									--| l'actuel pour la recopie au retour normal
     COPIES	: array( 1 .. MAX_COPIES ) of T_COPIE;
@@ -896,6 +897,7 @@ separate ( EXPANDER )
       ACT_PRM	: TREE;
       FRM_PRM_ID	: TREE;
       COPIE	: BOOLEAN	:= FALSE;							--| actuel passe par COPIE (cellule __CP<n>)
+      V_TYPE	: TREE	:= TREE_VOID;								--| T (V) scalaire d'un autre type : type de V
 
 		------------------------------
       procedure	WRAP_COMPOSITE_ACTUAL_DOUBLET		( FRM_PRM_ID, ACT_PRM :TREE )
@@ -972,6 +974,17 @@ separate ( EXPANDER )
 		= CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, D( AS_EXP, ACT_PRM ) ) ) ) )
 	and then  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY in CLASS_SCALAR
         then
+	ACT_PRM := D( AS_EXP, ACT_PRM );
+        end if;
+
+        if  FRM_PRM_ID.TY /= DN_IN_ID								--| LRM 6.4.1 : out / in out, T (V) entre
+	and then  ACT_PRM.TY = DN_CONVERSION							--| types scalaires DIFFERENTS (entiers
+	and then  D( SM_EXP_TYPE, D( AS_EXP, ACT_PRM ) ) /= TREE_VOID				--| distincts, entier / réel...) : V passe
+	and then  CODI.FULL_TYPE_VIEW( D( SM_OBJ_TYPE, FRM_PRM_ID ) ).TY in CLASS_SCALAR		--| par copie ; la valeur est convertie
+	and then  CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, D( AS_EXP, ACT_PRM ) ) ).TY in CLASS_SCALAR	--| vers le formel avant l'appel (in out),
+	and then  COPIE_PAR_VALEUR( FRM_PRM_ID, D( AS_EXP, ACT_PRM ) )				--| vers V au retour (c64103a, b, c95084a)
+        then
+	V_TYPE  := CODI.FULL_TYPE_VIEW( D( SM_EXP_TYPE, D( AS_EXP, ACT_PRM ) ) );
 	ACT_PRM := D( AS_EXP, ACT_PRM );
         end if;
 
@@ -1406,15 +1419,23 @@ separate ( EXPANDER )
 	begin
 	  COPIE := TRUE;
 	  NB_COPIES := NB_COPIES + 1;
-	  COPIES( NB_COPIES ) := ( FRM_PRM_ID, ACT_PRM, LBL );
+	  COPIES( NB_COPIES ) := ( FRM_PRM_ID, ACT_PRM, V_TYPE, LBL );
 	  PUT_LINE( "VAR " & CA & ", Q" );
 	  PUT_LINE( "VAR " & CP & ", " & OPER_SIZ_CHAR( F_TYPE ) );
 	  PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & CA );					-- @actuel
-	  PUT_LINE( tab & OPER_LOADI_STR( F_TYPE ) & tab & LVL_STR & ", " & CA & ", 0" );		-- valeur de l'actuel
-	  if  FRM_PRM_ID.TY = DN_IN_OUT_ID  then
-	    EXPRESSIONS.CODE_RANGE_CHECK( VUE_CONTROLE( F_TYPE ) );			-- avant l'appel : sous-type du formel
+	  if  V_TYPE = TREE_VOID  then
+	    PUT_LINE( tab & OPER_LOADI_STR( F_TYPE ) & tab & LVL_STR & ", " & CA & ", 0" );		-- valeur de l'actuel
+	    if  FRM_PRM_ID.TY = DN_IN_OUT_ID  then
+	      EXPRESSIONS.CODE_RANGE_CHECK( VUE_CONTROLE( F_TYPE ) );			-- avant l'appel : sous-type du formel
+	    end if;
+	    PUT_LINE( tab & 'S' & OPER_SIZ_CHAR( F_TYPE ) & tab & LVL_STR & ", " & CP );
+
+	  elsif  FRM_PRM_ID.TY = DN_IN_OUT_ID  then							--| T (V) : valeur de V convertie vers le formel.
+	    PUT_LINE( tab & OPER_LOADI_STR( V_TYPE ) & tab & LVL_STR & ", " & CA & ", 0" );		--| En mode out, V n'est pas lu : sa valeur peut
+	    EXPRESSIONS.CONVERTIR_SCALAIRE( V_TYPE, CODI.FULL_TYPE_VIEW( F_TYPE ) );			--| ne pas être convertible, et la cellule reste
+	    EXPRESSIONS.CODE_RANGE_CHECK( VUE_CONTROLE( F_TYPE ) );					--| indéfinie (LRM 6.4.1)
+	    PUT_LINE( tab & 'S' & OPER_SIZ_CHAR( F_TYPE ) & tab & LVL_STR & ", " & CP );
 	  end if;
-	  PUT_LINE( tab & 'S' & OPER_SIZ_CHAR( F_TYPE ) & tab & LVL_STR & ", " & CP );
 	  PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & CP );					-- @copie, passee a l'appele
 	end;
         end if;
@@ -1511,6 +1532,10 @@ separate ( EXPANDER )
         F_TYPE	: TREE		:= D( SM_OBJ_TYPE, COPIES( K ).FRM );
       begin
         PUT_LINE( tab & OPER_LOAD_STR( F_TYPE ) & tab & LVL_STR & ", __CP" & LABEL_STR( COPIES( K ).LBL ) );
+        if  COPIES( K ).V_TYPE /= TREE_VOID  then								--| T (V) : conversion inverse vers le type de V,
+          EXPRESSIONS.CONVERTIR_SCALAIRE( F_TYPE, COPIES( K ).V_TYPE );					--| puis contrôle contre le sous-type de V
+          F_TYPE := COPIES( K ).V_TYPE;									--| et rangement à la taille de V
+        end if;
         EXPRESSIONS.CODE_RANGE_CHECK( SOUS_TYPE_ACTUEL( COPIES( K ).ACT ) );
         PUT_LINE( tab & "SI" & OPER_SIZ_CHAR( F_TYPE ) & tab & LVL_STR & ", __CA" & LABEL_STR( COPIES( K ).LBL ) & ", 0" );
       end;

@@ -372,6 +372,156 @@ is
 	---------------------------
 
 
+			------------------
+  procedure		CONVERTIR_SCALAIRE	( SRC_BRUT, TARGET_TYPE :TREE )
+  is			------------------
+		--| Convertit la valeur scalaire au sommet de la pile, du type SRC_BRUT à la représentation de
+		--| TARGET_TYPE (vue complète).  Sans contrôle de gamme : à la charge de l'appelant.
+		--| Extrait de CODE_CONVERSION pour la recopie des actuels convertis (LRM 6.4.1).
+    SRC_TYPE	: TREE		:= FULL_TYPE_VIEW( SRC_BRUT );
+
+  begin
+    case  TARGET_TYPE.TY  is
+  when DN_INTEGER | DN_ENUMERATION =>
+				--------------
+				INTEGER_TARGET:
+    begin
+      if  SRC_TYPE.TY = DN_FLOAT  or else  SRC_TYPE.TY = DN_UNIVERSAL_REAL  then			-- Verifier si la source est flottante (conversion float -> entier) ;
+												--| lot 94 : litteral reel non plie (copie d'instance, cc1227a)
+        PUT_LINE( tab & "CVTFIR" );								-- double -> entier ARRONDI au plus proche (LRM 4.6(7) ; mi-chemin :
+												--| pair, admis par 4.6(7)) ; CVTFI tronquait (c46012a..k)
+
+      elsif  SRC_TYPE.TY = DN_FIXED  then
+
+				------------
+				FIXED_TO_INT:
+        begin
+	  declare
+		SMALL_VAL : TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
+		NUMER	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
+		DENOM	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, SMALL_VAL ) ) );
+	  begin
+		PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( NUMER ) );
+		PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( DENOM ) );
+		PUT_LINE( tab & "CVTXI" );
+	  end;
+
+        end		FIXED_TO_INT;
+			------------
+      end if;
+
+    end	INTEGER_TARGET;
+		--------------
+
+  when DN_FLOAT =>										-- Cible FLOAT
+			------------
+			FLOAT_TARGET:
+    begin
+      if  SRC_TYPE.TY /= DN_FLOAT  and  SRC_TYPE.TY /= DN_UNIVERSAL_REAL  then				-- Si la source n'est pas deja flottante, convertir entier -> float
+
+        if  SRC_TYPE.TY = DN_FIXED  then								-- Source FIXED
+				--------------
+				FIXED_TO_FLOAT:
+	begin
+					-------------------------
+					FIXED_TO_FLOAT_USUAL:
+		declare
+		  SOURCE_SMALL	: TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
+		  NUMER_SMALL	: LONG_INTEGER
+				  := LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SOURCE_SMALL ) ) );
+		  DENOM_SMALL	: LONG_INTEGER
+				  := LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, SOURCE_SMALL ) ) );
+		begin
+		  PUT_LINE( tab & "CVTIF" );								-- La mantisse fixed est deja au sommet de la pile.
+
+		  if  NUMER_SMALL /= 1  then
+		    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, SOURCE_SMALL ) ) );
+		    PUT_LINE( tab & "CVTIF" );
+		    PUT_LINE( tab & "FMUL" );
+		  end if;
+
+		  if DENOM_SMALL /= 1 then
+		    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, SOURCE_SMALL ) ) );
+		    PUT_LINE( tab & "CVTIF" );
+		    PUT_LINE( tab & "FDIV" );
+		  end if;
+		end	FIXED_TO_FLOAT_USUAL;
+			--------------------
+	end FIXED_TO_FLOAT;
+		--------------
+
+
+        else
+	PUT( tab &	"CVTIF" );								-- conversion entier signe 64 -> double IEEE 754
+	if  CODI.DEBUG  then
+	  PUT( TAB50 & "; CODE_CONVERSION FLOAT TARGET FROM " & NODE_NAME'IMAGE( SRC_TYPE.TY ) );
+	end if;
+	NEW_LINE;
+        end if;
+      end if;
+			-- float->float :	no-op, meme representation IEEE 754 double
+    end	FLOAT_TARGET;
+		------------
+
+  when DN_FIXED =>										-- Cible FIXED
+				------------
+				FIXED_TARGET:
+    declare
+      SRC_TYPE	: TREE	:= SRC_BRUT;									-- la vue non percée, comme avant
+      TARGET_SMALL	: TREE	:= D( CD_IMPL_SMALL, TARGET_TYPE );
+
+    begin
+        if  SRC_TYPE.TY = DN_INTEGER  or  SRC_TYPE.TY = DN_UNIVERSAL_INTEGER  then			-- INTEGER deja empile (lot 67 : FIX (3),
+	PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );				-- litteral universel ; il restait non converti)
+	PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );				-- NUMER
+	PUT_LINE( tab & "CVTIX" );
+
+        elsif  SRC_TYPE.TY = DN_FLOAT  or  SRC_TYPE.TY = DN_UNIVERSAL_REAL  then				-- LONG_FLOAT deja empile
+				--------------------
+				FLOAT_TO_FIXED_USUAL:
+	declare
+	  NUMER_SMALL : LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );
+	  DENOM_SMALL : LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );
+
+	begin
+	  if  DENOM_SMALL /= 1  then
+		PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );
+		PUT_LINE( tab & "CVTIF" );
+		PUT_LINE( tab & "FMUL" );
+	  end if;
+
+	  if  NUMER_SMALL /= 1  then
+		PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );
+		PUT_LINE( tab & "CVTIF" );
+		PUT_LINE( tab & "FDIV" );
+	  end if;
+
+	  PUT_LINE( tab & "CVTFIR" );
+
+        end	FLOAT_TO_FIXED_USUAL;
+		--------------------
+
+        elsif  SRC_TYPE.TY = DN_FIXED  and then  TARGET_TYPE /= SRC_TYPE  then
+	declare										-- rX deja empile
+	  use ENTIERS_EXACTS;
+	  SS	: TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
+	begin										--| lot 43 : termes exacts
+	  FIXES.EMIT_FIXED_RESCALE( PRODUIT( FIXES.TERME_SMALL( SS, TRUE ), FIXES.TERME_SMALL( TARGET_SMALL, FALSE ) ),
+			    PRODUIT( FIXES.TERME_SMALL( SS, FALSE ), FIXES.TERME_SMALL( TARGET_SMALL, TRUE ) ) );		-- identite si rationnels reduits egaux
+	end;
+        end if;
+												-- A COMPLETER pour FIXED vers FIXED
+    end	FIXED_TARGET;
+		------------
+
+    when others =>
+      null;
+    end case;
+
+  end	CONVERTIR_SCALAIRE;
+	------------------
+
+
 			---------------
   procedure		CODE_CONVERSION		( CONVERSION :TREE )
   is			---------------
@@ -471,137 +621,8 @@ is
 
       if  TARGET_TYPE.TY in CLASS_TYPE_SPEC  then
         case  TARGET_TYPE.TY  is
-        when DN_INTEGER | DN_ENUMERATION =>
-				--------------
-				INTEGER_TARGET:
-	begin
-	  if  SRC_TYPE.TY = DN_FLOAT  or else  SRC_TYPE.TY = DN_UNIVERSAL_REAL  then			-- Verifier si la source est flottante (conversion float -> entier) ;
-												--| lot 94 : litteral reel non plie (copie d'instance, cc1227a)
-	    PUT_LINE( tab & "CVTFIR" );								-- double -> entier ARRONDI au plus proche (LRM 4.6(7) ; mi-chemin :
-												--| pair, admis par 4.6(7)) ; CVTFI tronquait (c46012a..k)
-
-	  elsif  SRC_TYPE.TY = DN_FIXED  then
-
-				------------
-				FIXED_TO_INT:
-	    begin
-	        declare
-		SMALL_VAL : TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
-		NUMER	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
-		DENOM	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, SMALL_VAL ) ) );
-	        begin
-		PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( NUMER ) );
-		PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( DENOM ) );
-		PUT_LINE( tab & "CVTXI" );
-	        end;
-
-	    end		FIXED_TO_INT;
-			------------
-	  end if;
-
-	end	INTEGER_TARGET;
-		--------------
-
-        when DN_FLOAT =>										-- Cible FLOAT
-			------------
-			FLOAT_TARGET:
-	begin
-	  if  SRC_TYPE.TY /= DN_FLOAT  and  SRC_TYPE.TY /= DN_UNIVERSAL_REAL  then				-- Si la source n'est pas deja flottante, convertir entier -> float
-
-	    if  SRC_TYPE.TY = DN_FIXED  then								-- Source FIXED
-				--------------
-				FIXED_TO_FLOAT:
-	      begin
-					-------------------------
-					FIXED_TO_FLOAT_USUAL:
-		declare
-		  SOURCE_SMALL	: TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
-		  NUMER_SMALL	: LONG_INTEGER
-				  := LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SOURCE_SMALL ) ) );
-		  DENOM_SMALL	: LONG_INTEGER
-				  := LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, SOURCE_SMALL ) ) );
-		begin
-		  PUT_LINE( tab & "CVTIF" );								-- La mantisse fixed est deja au sommet de la pile.
-
-		  if  NUMER_SMALL /= 1  then
-		    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, SOURCE_SMALL ) ) );
-		    PUT_LINE( tab & "CVTIF" );
-		    PUT_LINE( tab & "FMUL" );
-		  end if;
-
-		  if DENOM_SMALL /= 1 then
-		    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, SOURCE_SMALL ) ) );
-		    PUT_LINE( tab & "CVTIF" );
-		    PUT_LINE( tab & "FDIV" );
-		  end if;
-		end	FIXED_TO_FLOAT_USUAL;
-			--------------------
-	      end FIXED_TO_FLOAT;
-		--------------
-
-
-	    else
-	      PUT( tab &	"CVTIF" );								-- conversion entier signe 64 -> double IEEE 754
-	      if  CODI.DEBUG  then
-	        PUT( TAB50 & "; CODE_CONVERSION FLOAT TARGET FROM " & NODE_NAME'IMAGE( SRC_TYPE.TY ) );
-	      end if;
-	      NEW_LINE;
-	    end if;
-	  end if;
-			-- float->float :	no-op, meme representation IEEE 754 double
-	end	FLOAT_TARGET;
-		------------
-
-        when DN_FIXED =>										-- Cible FIXED
-				------------
-				FIXED_TARGET:
-	declare
-	  SRC_TYPE	: TREE	:= D( SM_EXP_TYPE, SRC_EXP );
-	  TARGET_SMALL	: TREE	:= D( CD_IMPL_SMALL, TARGET_TYPE );
-
-	begin
-	    if  SRC_TYPE.TY = DN_INTEGER  or  SRC_TYPE.TY = DN_UNIVERSAL_INTEGER  then			-- INTEGER deja empile (lot 67 : FIX (3),
-	      PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );				-- litteral universel ; il restait non converti)
-	      PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );				-- NUMER
-	      PUT_LINE( tab & "CVTIX" );
-
-	    elsif  SRC_TYPE.TY = DN_FLOAT  or  SRC_TYPE.TY = DN_UNIVERSAL_REAL  then				-- LONG_FLOAT deja empile
-				--------------------
-				FLOAT_TO_FIXED_USUAL:
-	      declare
-	        NUMER_SMALL : LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );
-	        DENOM_SMALL : LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );
-
-	      begin
-	        if  DENOM_SMALL /= 1  then
-		PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );
-		PUT_LINE( tab & "CVTIF" );
-		PUT_LINE( tab & "FMUL" );
-	        end if;
-
-	        if  NUMER_SMALL /= 1  then
-		PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );
-		PUT_LINE( tab & "CVTIF" );
-		PUT_LINE( tab & "FDIV" );
-	        end if;
-
-	        PUT_LINE( tab & "CVTFIR" );
-
-	    end	FLOAT_TO_FIXED_USUAL;
-		--------------------
-
-	    elsif  SRC_TYPE.TY = DN_FIXED  and then  TARGET_TYPE /= SRC_TYPE  then
-	      declare										-- rX deja empile
-	        use ENTIERS_EXACTS;
-	        SS	: TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
-	      begin										--| lot 43 : termes exacts
-	        FIXES.EMIT_FIXED_RESCALE( PRODUIT( FIXES.TERME_SMALL( SS, TRUE ), FIXES.TERME_SMALL( TARGET_SMALL, FALSE ) ),
-			    PRODUIT( FIXES.TERME_SMALL( SS, FALSE ), FIXES.TERME_SMALL( TARGET_SMALL, TRUE ) ) );		-- identite si rationnels reduits egaux
-	      end;
-	    end if;
-												-- A COMPLETER pour FIXED vers FIXED
-	end	FIXED_TARGET;
-		------------
+        when DN_INTEGER | DN_ENUMERATION | DN_FLOAT | DN_FIXED =>						--| sorti en procédure : sert aussi à la recopie
+	  CONVERTIR_SCALAIRE( D( SM_EXP_TYPE, SRC_EXP ), TARGET_TYPE );					--| des actuels convertis (LRM 6.4.1)
 
         when DN_RECORD | DN_CONSTRAINED_RECORD =>
 			--| INTENTIONNEL (chantier C1, recensement auto-compilation du
