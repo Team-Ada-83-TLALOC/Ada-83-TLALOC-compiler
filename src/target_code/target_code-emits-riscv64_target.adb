@@ -1451,7 +1451,6 @@ is					--------------
         DD( 16#00C28067# );								--| BRA : jalr zero, t0, +0xc
         DD( 16#FFF00513# );								--| li a0, -1
         E_PUSH_RAX;									--| PUSH_RAX
-        E_PUSH_RAX;									--| PUSH_RAX
       end;
 
 --			S Y S T E M E

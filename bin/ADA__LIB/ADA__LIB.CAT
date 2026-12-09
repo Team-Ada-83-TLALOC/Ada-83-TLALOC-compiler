@@ -1224,8 +1224,8 @@ U TARGET_CODE-EMITS-RISCV64_TARGET.SUB
 N TARGET_CODE.EMITS.RISCV64_TARGET
 G UP
 F ../src/target_code/target_code-emits-riscv64_target.adb
-H ENVNNFMCHH
-E VK2L8003EE
+H UEIF62VDKK
+E 0VV81EF9ON
 T 105
 A J
 D _STANDRD.DCL S2K49L1U7E
@@ -1700,7 +1700,7 @@ P ../src/target_code/target_code-emits-arm64_target.adb
 H 4OR4MPSBLC
 O U TARGET_CODE.EMITS.ARM64_TARGET
 P ../src/target_code/target_code-emits-riscv64_target.adb
-H ENVNNFMCHH
+H UEIF62VDKK
 O U TARGET_CODE.EMITS.RISCV64_TARGET
 P ../src/ada_comp/tlaloc.ads
 H FEVBL8JQG9
