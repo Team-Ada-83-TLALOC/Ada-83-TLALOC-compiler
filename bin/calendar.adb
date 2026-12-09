@@ -14,6 +14,21 @@ is					--------
   DAYS_1900	:constant LONG_INTEGER	:= 693_901;						-- Décalage en jours : 1900-01-01 depuis l'epoch Hinnant (0000-03-01)
   SECONDS_PER_DAY	:constant LONG_INTEGER	:= 86_400;
   NS_PER_SEC	:constant LONG_INTEGER	:= 1_000_000_000;
+  FIRST_SECOND	:constant LONG_INTEGER	:= 365 * SECONDS_PER_DAY;					-- 1901-01-01 00:00:00 (1900 n'est pas bissextile)
+  END_SECOND	:constant LONG_INTEGER	:= 73_049 * SECONDS_PER_DAY;					-- 2100-01-01 00:00:00 : 200 ans, dont 49 bissextiles (1904 .. 2096)
+
+
+			-------
+  function		CHECKED		( T :DURATION )			return TIME			-- LRM 9.6 : TIME_ERROR si l'année du résultat sort de YEAR_NUMBER
+  is			-------
+  begin
+    if  T < DURATION( FIRST_SECOND )  or else  T >= DURATION( END_SECOND )  then
+      raise TIME_ERROR;
+    end if;
+    return  TIME( T );
+
+  end	CHECKED;
+	-------
 
 
 			--------------
@@ -224,9 +239,22 @@ is					--------
     DAYS_FROM_HINNANT	: LONG_INTEGER
 			  := DAYS_FROM_CIVIL( LONG_INTEGER( YEAR ), LONG_INTEGER( MONTH ), LONG_INTEGER( DAY ) );
     DAYS_FROM_1900_LOCAL	: LONG_INTEGER	:= DAYS_FROM_HINNANT - DAYS_1900;
+    DAYS_IN_MONTH		: DAY_NUMBER	:= 31;
 
   begin
-    return TIME( DAYS_FROM_1900_LOCAL * SECONDS_PER_DAY ) + SECONDS;
+    if  MONTH = 4  or  MONTH = 6  or  MONTH = 9  or  MONTH = 11  then
+      DAYS_IN_MONTH := 30;
+    elsif  MONTH = 2  then
+      if  YEAR mod 4 = 0  then									-- suffit de 1901 à 2099 (2000 est bissextile)
+        DAYS_IN_MONTH := 29;
+      else
+        DAYS_IN_MONTH := 28;
+      end if;
+    end if;
+    if  DAY > DAYS_IN_MONTH  then									-- LRM 9.6 : les paramètres ne forment pas une date
+      raise TIME_ERROR;
+    end if;
+    return  CHECKED( DURATION( DAYS_FROM_1900_LOCAL * SECONDS_PER_DAY ) + SECONDS );			-- 2099-12-31 à 86_400.0 s : année 2100, TIME_ERROR
 
   end	TIME_OF;
 	-------
@@ -236,7 +264,11 @@ is					--------
   function		"+"		( LEFT :TIME; RIGHT :DURATION )	return TIME
   is			---
   begin
-    return  TIME( DURATION( LEFT ) + RIGHT );
+    return  CHECKED( DURATION( LEFT ) + RIGHT );
+
+  exception
+    when CONSTRAINT_ERROR | NUMERIC_ERROR =>								-- débordement de DURATION
+      raise TIME_ERROR;
 
   end	"+";
 	---
@@ -246,7 +278,11 @@ is					--------
   function		"+"		( LEFT :DURATION; RIGHT :TIME )	return TIME
   is			---
   begin
-    return  TIME( LEFT + DURATION( RIGHT ) );
+    return  CHECKED( LEFT + DURATION( RIGHT ) );
+
+  exception
+    when CONSTRAINT_ERROR | NUMERIC_ERROR =>								-- débordement de DURATION
+      raise TIME_ERROR;
 
   end	"+";
 	---
@@ -256,7 +292,11 @@ is					--------
   function		"-"		( LEFT :TIME; RIGHT :DURATION )	return TIME
   is			---
   begin
-    return  TIME( DURATION( LEFT ) - RIGHT );
+    return  CHECKED( DURATION( LEFT ) - RIGHT );
+
+  exception
+    when CONSTRAINT_ERROR | NUMERIC_ERROR =>								-- débordement de DURATION
+      raise TIME_ERROR;
 
   end	"-";
 	---
@@ -267,6 +307,10 @@ is					--------
   is			---
   begin
     return  DURATION( LEFT ) - DURATION( RIGHT );
+
+  exception
+    when CONSTRAINT_ERROR | NUMERIC_ERROR =>								-- débordement de DURATION
+      raise TIME_ERROR;
 
   end	"-";
 	---
