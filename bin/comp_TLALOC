@@ -14,12 +14,14 @@ then
   ulimit -s 1048576
   ./T1.exe < make_TLALOC_commands
   mv ../PROJECTS/tlaloc/ADA__LIB/TLALOC.x86exe ./T2.exe
+  chmod u+x ./T2.exe
 else
   echo "          -----------------------------------------------------------"
   echo "          Compile TLALOC with TLALOC (T2) génère TLALOC.x86exe aka T3"
   echo "          -----------------------------------------------------------"
   ./T2.exe < make_TLALOC_commands
   mv ../PROJECTS/tlaloc/ADA__LIB/TLALOC.x86exe ./TLALOC.x86exe
+  chmod u+x ./TLALOC.x86exe
 fi
 
 finC=$(date +%s)
