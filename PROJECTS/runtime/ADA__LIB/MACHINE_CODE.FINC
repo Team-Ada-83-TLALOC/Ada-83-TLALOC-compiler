@@ -1,0 +1,340 @@
+MACHINE_CODE = 'MACHINE_CODE'
+namespace MACHINE_CODE
+
+ hexa_show ' spec ', $
+_ASM_OPCODE = '_ASM_OPCODE'
+namespace _ASM_OPCODE
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 2, "ET"
+db 1, 2, "OU"
+db 2, 3, "NON"
+db 3, 3, "OUX"
+db 4, 7, "SYSCALL"
+db 5, 17, "SYS_CLOCK_GETTIME"
+db 6, 12, "SYS_PUT_CHAR"
+db 7, 11, "SYS_PUT_STR"
+db 8, 12, "SYS_GET_CHAR"
+db 9, 11, "SYS_GET_STR"
+db 10, 15, "SYS_FILE_CREATE"
+db 11, 13, "SYS_FILE_OPEN"
+db 12, 16, "SYS_FILE_SET_POS"
+db 13, 16, "SYS_FILE_GET_POS"
+db 14, 17, "SYS_FILE_GET_SIZE"
+db 15, 14, "SYS_FILE_WRITE"
+db 16, 13, "SYS_FILE_READ"
+db 17, 14, "SYS_FILE_CLOSE"
+db 18, 15, "SYS_FILE_DELETE"
+db 19, 12, "SYS_CTX_SAVE"
+db 20, 15, "SYS_CTX_RESTORE"
+db 21, 4, "DROP"
+db 22, 3, "DUP"
+db 23, 2, "DB"
+db 24, 2, "LI"
+db 25, 3, "LIF"
+db 26, 3, "LCA"
+db 27, 8, "SYS_EXIT"
+db 28, 4, "LINK"
+db 29, 6, "UNLINK"
+db 30, 3, "BRA"
+db 31, 2, "BT"
+db 32, 2, "BF"
+db 33, 3, "LBL"
+db 34, 3, "LVA"
+db 35, 2, "LB"
+db 36, 2, "LW"
+db 37, 2, "LD"
+db 38, 2, "LQ"
+db 39, 2, "LA"
+db 40, 2, "SB"
+db 41, 2, "SW"
+db 42, 2, "SD"
+db 43, 2, "SQ"
+db 44, 2, "SA"
+db 45, 3, "LIB"
+db 46, 3, "LIW"
+db 47, 3, "LID"
+db 48, 3, "LIQ"
+db 49, 3, "LIA"
+db 50, 3, "SIB"
+db 51, 3, "SIW"
+db 52, 3, "SID"
+db 53, 3, "SIQ"
+db 54, 3, "SIA"
+END_BLOC_DEF 8, 0, 54
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+_ASM_OPCODE_0 = '_ASM_OPCODE_0'
+namespace _ASM_OPCODE_0
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	0
+	SD	0, FST
+	LI	22
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.MACHINE_CODE._ASM_OPCODE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_ASM_OPCODE_1 = '_ASM_OPCODE_1'
+namespace _ASM_OPCODE_1
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	23
+	SD	0, FST
+	LI	29
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.MACHINE_CODE._ASM_OPCODE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_ASM_OPCODE_B = '_ASM_OPCODE_B'
+namespace _ASM_OPCODE_B
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	30
+	SD	0, FST
+	LI	33
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.MACHINE_CODE._ASM_OPCODE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_ASM_OPCODE_2 = '_ASM_OPCODE_2'
+namespace _ASM_OPCODE_2
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	34
+	SD	0, FST
+	LI	54
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.MACHINE_CODE._ASM_OPCODE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_ASM_OPCODE_3 = '_ASM_OPCODE_3'
+namespace _ASM_OPCODE_3
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	45
+	SD	0, FST
+	LI	54
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.MACHINE_CODE._ASM_OPCODE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_ASM_OP_0 = '_ASM_OP_0'
+namespace _ASM_OP_0
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_0.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ASM_OP_1 = '_ASM_OP_1'
+namespace _ASM_OP_1
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_1.use__info
+USEINFO 0, VAL, 	LA 0, STANDARD._INTEGER.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS VAL, 4, 4
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ASM_OP_2 = '_ASM_OP_2'
+namespace _ASM_OP_2
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_2.use__info
+USEINFO 0, LVL, 	LA 0, STANDARD._NATURAL.use__info
+USEINFO 0, OFS, 	LA 0, STANDARD._INTEGER.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS LVL, 4, 4
+STATOFS OFS, 4, 4
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ASM_OP_3 = '_ASM_OP_3'
+namespace _ASM_OP_3
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_2.use__info
+USEINFO 0, LVL, 	LA 0, STANDARD._NATURAL.use__info
+USEINFO 0, DISP, 	LA 0, STANDARD._INTEGER.use__info
+USEINFO 0, OFS, 	LA 0, STANDARD._INTEGER.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS LVL, 4, 4
+STATOFS DISP, 4, 4
+STATOFS OFS, 4, 4
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ASM_OP_B = '_ASM_OP_B'
+namespace _ASM_OP_B
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_B.use__info
+USEINFO 0, CIBLE, 	LA 0, STANDARD._NATURAL.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS CIBLE, 4, 4
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ASM_CELLULE = '_ASM_CELLULE'
+namespace _ASM_CELLULE
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 18, "EXCEPTIONS_TOP_CTX"
+db 1, 18, "EXCEPTIONS_CURRENT"
+END_BLOC_DEF 8, 0, 1
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+_ASM_OP_S = '_ASM_OP_S'
+namespace _ASM_OP_S
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_2.use__info
+USEINFO 0, CELLULE, 	LA 0, STANDARD.MACHINE_CODE._ASM_CELLULE.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS CELLULE, 1, 1
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+_ASM_ETIQUETTE = '_ASM_ETIQUETTE'
+namespace _ASM_ETIQUETTE
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 9, "EXC_RAISE"
+db 1, 8, "CE_RAISE"
+db 2, 8, "NE_RAISE"
+db 3, 8, "PE_RAISE"
+END_BLOC_DEF 8, 0, 3
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+_ASM_OP_R = '_ASM_OP_R'
+namespace _ASM_OP_R
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, OPCODE, 	LA 0, STANDARD.MACHINE_CODE._ASM_OPCODE_B.use__info
+USEINFO 0, ETIQUETTE, 	LA 0, STANDARD.MACHINE_CODE._ASM_ETIQUETTE.use__info
+virtual at 0
+STATOFS OPCODE, 1, 1
+STATOFS ETIQUETTE, 1, 1
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+; EXC_LBL	L1
+end namespace

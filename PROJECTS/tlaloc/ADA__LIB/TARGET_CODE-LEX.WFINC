@@ -1,0 +1,4 @@
+if ~ definite IDL
+include 'IDL.FINC'
+display 'including withed unit IDL.FINC', 10
+end if

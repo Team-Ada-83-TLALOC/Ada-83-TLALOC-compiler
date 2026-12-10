@@ -1,0 +1,13 @@
+if ~ definite LEX
+include 'LEX.FINC'
+display 'including withed unit LEX.FINC', 10
+end if
+if ~ definite GRMR_OPS
+include 'GRMR_OPS.FINC'
+display 'including withed unit GRMR_OPS.FINC', 10
+end if
+if ~ definite GRMR_TBL
+include 'GRMR_TBL.FINC'
+display 'including withed unit GRMR_TBL.FINC', 10
+end if
+include 'IDL-PAR_PHASE-SET_DFLT.WFINC'

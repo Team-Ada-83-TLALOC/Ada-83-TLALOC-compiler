@@ -1,0 +1,102 @@
+CLI = 'CLI'
+namespace CLI
+
+ hexa_show ' spec ', $
+COMMAND_DEFINE = 'COMMAND_DEFINE'
+namespace COMMAND_DEFINE
+
+ hexa_show ' spec ', $
+
+VAR START_L1__elab, D
+	LI	0
+	SD	0, START_L1__elab
+
+VAR ADD_VERB_L2__elab, D
+	LI	0
+	SD	0, ADD_VERB_L2__elab
+
+VAR ADD_PARAMETER_L3__elab, D
+	LI	0
+	SD	0, ADD_PARAMETER_L3__elab
+
+VAR ADD_QUALIFIER_L4__elab, D
+	LI	0
+	SD	0, ADD_QUALIFIER_L4__elab
+
+VAR ADD_QUALIFIER_L5__elab, D
+	LI	0
+	SD	0, ADD_QUALIFIER_L5__elab
+
+VAR ADD_FREE_VALUE_QUALIFIER_L6__elab, D
+	LI	0
+	SD	0, ADD_FREE_VALUE_QUALIFIER_L6__elab
+
+VAR STOP_L7__elab, D
+	LI	0
+	SD	0, STOP_L7__elab
+
+VAR SHOW_SYNTAX_L8__elab, D
+	LI	0
+	SD	0, SHOW_SYNTAX_L8__elab
+STR DEFINITION_ERROR__exc, "DEFINITION_ERROR"
+; EXC_LBL	L9
+end namespace
+
+VAR PARSE_COMMAND_L10__elab, D
+	LI	0
+	SD	0, PARSE_COMMAND_L10__elab
+
+VAR PARSE_COMMAND_FROM_VERB_L11__elab, D
+	LI	0
+	SD	0, PARSE_COMMAND_FROM_VERB_L11__elab
+STR COMMAND_ERROR__exc, "COMMAND_ERROR"
+
+VAR ERROR_MESSAGE_L12__elab, D
+	LI	0
+	SD	0, ERROR_MESSAGE_L12__elab
+COMMAND_ACCESS = 'COMMAND_ACCESS'
+namespace COMMAND_ACCESS
+
+ hexa_show ' spec ', $
+_QUALIFIER_STATUS = '_QUALIFIER_STATUS'
+namespace _QUALIFIER_STATUS
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 6, "ABSENT"
+db 1, 7, "PRESENT"
+db 2, 7, "NEGATED"
+END_BLOC_DEF 8, 0, 2
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+
+VAR TOOL_NAME_L13__elab, D
+	LI	0
+	SD	0, TOOL_NAME_L13__elab
+
+VAR GET_VERB_L14__elab, D
+	LI	0
+	SD	0, GET_VERB_L14__elab
+
+VAR IS_PRESENT_L15__elab, D
+	LI	0
+	SD	0, IS_PRESENT_L15__elab
+
+VAR STATUS_OF_L16__elab, D
+	LI	0
+	SD	0, STATUS_OF_L16__elab
+
+VAR VALUE_COUNT_L17__elab, D
+	LI	0
+	SD	0, VALUE_COUNT_L17__elab
+
+VAR GET_VALUE_L18__elab, D
+	LI	0
+	SD	0, GET_VALUE_L18__elab
+STR NO_SUCH_NAME__exc, "NO_SUCH_NAME"
+STR NO_VALUE__exc, "NO_VALUE"
+; EXC_LBL	L19
+end namespace
+; EXC_LBL	L20
+end namespace

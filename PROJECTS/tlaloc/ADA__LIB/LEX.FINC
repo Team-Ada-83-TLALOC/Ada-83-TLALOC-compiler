@@ -1,0 +1,330 @@
+LEX = 'LEX'
+namespace LEX
+
+ hexa_show ' spec ', $
+_LEX_TYPE = '_LEX_TYPE'
+namespace _LEX_TYPE
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 8, "LT_ERROR"
+db 1, 8, "LT_ABORT"
+db 2, 6, "LT_ABS"
+db 3, 9, "LT_ACCEPT"
+db 4, 9, "LT_ACCESS"
+db 5, 6, "LT_ALL"
+db 6, 6, "LT_AND"
+db 7, 8, "LT_ARRAY"
+db 8, 5, "LT_AT"
+db 9, 8, "LT_BEGIN"
+db 10, 7, "LT_BODY"
+db 11, 7, "LT_CASE"
+db 12, 11, "LT_CONSTANT"
+db 13, 10, "LT_DECLARE"
+db 14, 8, "LT_DELAY"
+db 15, 8, "LT_DELTA"
+db 16, 9, "LT_DIGITS"
+db 17, 5, "LT_DO"
+db 18, 7, "LT_ELSE"
+db 19, 8, "LT_ELSIF"
+db 20, 6, "LT_END"
+db 21, 8, "LT_ENTRY"
+db 22, 12, "LT_EXCEPTION"
+db 23, 7, "LT_EXIT"
+db 24, 6, "LT_FOR"
+db 25, 11, "LT_FUNCTION"
+db 26, 10, "LT_GENERIC"
+db 27, 7, "LT_GOTO"
+db 28, 5, "LT_IF"
+db 29, 5, "LT_IN"
+db 30, 5, "LT_IS"
+db 31, 10, "LT_LIMITED"
+db 32, 7, "LT_LOOP"
+db 33, 6, "LT_MOD"
+db 34, 6, "LT_NEW"
+db 35, 6, "LT_NOT"
+db 36, 7, "LT_NULL"
+db 37, 5, "LT_OF"
+db 38, 5, "LT_OR"
+db 39, 9, "LT_OTHERS"
+db 40, 6, "LT_OUT"
+db 41, 10, "LT_PACKAGE"
+db 42, 9, "LT_PRAGMA"
+db 43, 10, "LT_PRIVATE"
+db 44, 12, "LT_PROCEDURE"
+db 45, 8, "LT_RAISE"
+db 46, 8, "LT_RANGE"
+db 47, 9, "LT_RECORD"
+db 48, 6, "LT_REM"
+db 49, 10, "LT_RENAMES"
+db 50, 9, "LT_RETURN"
+db 51, 10, "LT_REVERSE"
+db 52, 9, "LT_SELECT"
+db 53, 11, "LT_SEPARATE"
+db 54, 10, "LT_SUBTYPE"
+db 55, 7, "LT_TASK"
+db 56, 12, "LT_TERMINATE"
+db 57, 7, "LT_THEN"
+db 58, 7, "LT_TYPE"
+db 59, 6, "LT_USE"
+db 60, 7, "LT_WHEN"
+db 61, 8, "LT_WHILE"
+db 62, 7, "LT_WITH"
+db 63, 6, "LT_XOR"
+db 64, 12, "LT_AMPERSAND"
+db 65, 13, "LT_APOSTROPHE"
+db 66, 13, "LT_LEFT_PAREN"
+db 67, 14, "LT_RIGHT_PAREN"
+db 68, 7, "LT_STAR"
+db 69, 7, "LT_PLUS"
+db 70, 8, "LT_COMMA"
+db 71, 9, "LT_HYPHEN"
+db 72, 9, "LT_PERIOD"
+db 73, 8, "LT_SLASH"
+db 74, 8, "LT_COLON"
+db 75, 12, "LT_SEMICOLON"
+db 76, 12, "LT_LESS_THAN"
+db 77, 8, "LT_EQUAL"
+db 78, 15, "LT_GREATER_THAN"
+db 79, 15, "LT_VERTICAL_BAR"
+db 80, 8, "LT_ARROW"
+db 81, 13, "LT_DOUBLE_DOT"
+db 82, 14, "LT_DOUBLE_STAR"
+db 83, 10, "LT_BECOMES"
+db 84, 12, "LT_NOT_EQUAL"
+db 85, 16, "LT_GREATER_EQUAL"
+db 86, 13, "LT_LESS_EQUAL"
+db 87, 13, "LT_LEFT_LABEL"
+db 88, 14, "LT_RIGHT_LABEL"
+db 89, 6, "LT_BOX"
+db 90, 13, "LT_IDENTIFIER"
+db 91, 14, "LT_NUMERIC_LIT"
+db 92, 13, "LT_STRING_LIT"
+db 93, 11, "LT_CHAR_LIT"
+db 94, 11, "LT_END_MARK"
+END_BLOC_DEF 8, 0, 94
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+_LT_RESERVED = '_LT_RESERVED'
+namespace _LT_RESERVED
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	1
+	SD	0, FST
+	LI	63
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.LEX._LEX_TYPE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_LT_SYMBOL = '_LT_SYMBOL'
+namespace _LT_SYMBOL
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	64
+	SD	0, FST
+	LI	89
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.LEX._LEX_TYPE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_LT_TERMINAL = '_LT_TERMINAL'
+namespace _LT_TERMINAL
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	1
+	SD	0, FST
+	LI	89
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.LEX._LEX_TYPE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_LT_WITH_SEMANTICS = '_LT_WITH_SEMANTICS'
+namespace _LT_WITH_SEMANTICS
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	90
+	SD	0, FST
+	LI	93
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.LEX._LEX_TYPE.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+ hexa_show 'var elab MAX_STRING ', $
+VAR MAX_STRING_disp, D
+	LI	255
+	DUP
+	LD	0, STANDARD._POSITIVE.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LD	0, STANDARD._POSITIVE.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD  0,	STANDARD.LEX.MAX_STRING_disp
+
+ hexa_show ' disp ', MAX_STRING_disp
+_LINE_OF_SOURCE = '_LINE_OF_SOURCE'
+namespace _LINE_OF_SOURCE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, LEN, 	LA 0, STANDARD._NATURAL.use__info
+_BDY__type = '_BDY__type'
+ namespace _BDY__type
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR _COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	LI	8
+	SD	0, _COMP_SIZ
+	LD	0, _COMP_SIZ
+	LI	1
+	SD	0, _FST_1
+	LD 0,	STANDARD.LEX.MAX_STRING_disp
+	SD	0, _LST_1
+	LD	0, _LST_1
+	LD	0, _FST_1
+	SUB
+	INC
+	CLAMP0
+	MUL
+	SD	0, SIZ__
+  virtual at 4
+COMP_SIZ = $
+	rd 1 
+FST_1 = $
+	rd 1 
+LST_1 = $
+	rd 1 
+  end virtual
+end namespace
+USEINFO 0, BDY, 	LA 0, _BDY__type.use__info
+virtual at 0
+STATOFS LEN, 4, 4
+STATOFS BDY, 255, 1
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+ hexa_show 'var elab SLINE ', $
+VAR SLINE_disp, Q
+VAR SLINE__u, Q
+VAR SLINE__dat, STANDARD.LEX._LINE_OF_SOURCE.size
+	LVA	0, SLINE__dat
+	SA	0, SLINE_disp
+	LVA	0, STANDARD.LEX._LINE_OF_SOURCE.SIZ__
+	SA	0, SLINE__u
+
+ hexa_show ' disp ', SLINE_disp
+ hexa_show 'var elab LAST ', $
+VAR LAST_disp, D
+
+ hexa_show ' disp ', LAST_disp
+ hexa_show 'var elab COL ', $
+VAR COL_disp, D
+
+ hexa_show ' disp ', COL_disp
+ hexa_show 'var elab F_COL ', $
+VAR F_COL_disp, D
+
+ hexa_show ' disp ', F_COL_disp
+ hexa_show 'var elab E_COL ', $
+VAR E_COL_disp, D
+
+ hexa_show ' disp ', E_COL_disp
+ hexa_show 'var elab LTYPE ', $
+VAR LTYPE_disp, B
+
+ hexa_show ' disp ', LTYPE_disp
+ hexa_show 'var elab LEX_DEBUG ', $
+VAR LEX_DEBUG_disp, B
+	LI	0
+	SB  0,	STANDARD.LEX.LEX_DEBUG_disp
+
+ hexa_show ' disp ', LEX_DEBUG_disp
+
+VAR LEX_SCAN_L1__elab, D
+	LI	0
+	SD	0, LEX_SCAN_L1__elab
+
+VAR TOKEN_STRING_L2__elab, D
+	LI	0
+	SD	0, TOKEN_STRING_L2__elab
+ hexa_show 'var elab NOMBRE_FAUTIF ', $
+VAR NOMBRE_FAUTIF_disp, B
+	LI	0
+	SB  0,	STANDARD.LEX.NOMBRE_FAUTIF_disp
+
+ hexa_show ' disp ', NOMBRE_FAUTIF_disp
+
+VAR LEX_IMAGE_L3__elab, D
+	LI	0
+	SD	0, LEX_IMAGE_L3__elab
+; EXC_LBL	L4
+end namespace

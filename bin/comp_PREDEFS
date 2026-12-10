@@ -1,49 +1,66 @@
 #!/bin/bash
 
-# le diana.bin est incompatible entre T1 (TLALOC T1.exe construit par gnat) et TLALOC.x86exe construit par TLALOC
-# il est recontruit à partir de diana.tbl qui doit être dans le répertoire de l'exécutable
-rm ./diana.bin
-
-printf 'P ./ADA__LIB/\nT 1\n' > ./ADA__LIB/ADA__LIB.CTL
+PROJECT_DIR="../PROJECTS/runtime"
+# Chemin relatif à PROJECT_DIR
+PREDEFS_SRC_DIR="../../src/runtime"
 
 if [ "${1:-}" = "T1" ]
 then
-  AdaC="T1 COMPILE "
+  AdaL="T1 LOAD /PROJECT=$PROJECT_DIR"
+  AdaC="T1 COMPILE /PROJECT=$PROJECT_DIR"
   echo "          ----------------------------"
   echo "          Compile PREDEF UNITS with T1"
   echo "          ----------------------------"
 else
-  AdaC="T2 COMPILE "
+  AdaL="T2 LOAD /PROJECT=$PROJECT_DIR"
+  AdaC="T2 COMPILE /PROJECT="$PROJECT_DIR
   echo "          -------------------------------------"
   echo "          Compile PREDEF UNITS with TLALOC (T2)"
   echo "          -------------------------------------"
 fi
 
-rm -f ./ADA__LIB/*.DCL
-rm -f ./ADA__LIB/*.BDY
-rm -f ./ADA__LIB/*.SUB
-rm -f ./ADA__LIB/*.FINC
-rm -f ./ADA__LIB/ADA__LIB.CAT
+./$AdaL $PREDEFS_SRC_DIR/_standrd.ads
+./$AdaL $PREDEFS_SRC_DIR/system.ads
+./$AdaL $PREDEFS_SRC_DIR/machine_code.ads
+./$AdaL $PREDEFS_SRC_DIR/calendar.ads
+./$AdaL $PREDEFS_SRC_DIR/io_exceptions.ads
+./$AdaL $PREDEFS_SRC_DIR/appels_systeme.ads
+./$AdaL $PREDEFS_SRC_DIR/text_io.ads
+./$AdaL $PREDEFS_SRC_DIR/direct_io.ads
+./$AdaL $PREDEFS_SRC_DIR/sequential_io.ads
+./$AdaL $PREDEFS_SRC_DIR/unchecked_conversion.ads
+./$AdaL $PREDEFS_SRC_DIR/unchecked_deallocation.ads
+./$AdaL $PREDEFS_SRC_DIR/tasking.ads
 
-./$AdaC _standrd.ads
-./$AdaC system.ads
-./$AdaC machine_code.ads
-./$AdaC calendar.ads
-./$AdaC io_exceptions.ads
-./$AdaC appels_systeme.ads
-./$AdaC text_io.ads
-./$AdaC direct_io.ads
-./$AdaC sequential_io.ads
-./$AdaC unchecked_conversion.ads
-./$AdaC unchecked_deallocation.ads
-./$AdaC tasking.ads
+./$AdaL $PREDEFS_SRC_DIR/_standrd.adb
+./$AdaL $PREDEFS_SRC_DIR/calendar.adb
+./$AdaL $PREDEFS_SRC_DIR/text_io.adb
+./$AdaL $PREDEFS_SRC_DIR/appels_systeme.adb
+./$AdaL $PREDEFS_SRC_DIR/direct_io.adb
+./$AdaL $PREDEFS_SRC_DIR/sequential_io.adb
+./$AdaL $PREDEFS_SRC_DIR/tasking.adb
 
-./$AdaC _standrd.adb
-./$AdaC calendar.adb
-./$AdaC text_io.adb
-./$AdaC appels_systeme.adb
-./$AdaC direct_io.adb
-./$AdaC sequential_io.adb
-./$AdaC tasking.adb
+
+
+./$AdaC $PREDEFS_SRC_DIR/_standrd.ads
+./$AdaC $PREDEFS_SRC_DIR/system.ads
+./$AdaC $PREDEFS_SRC_DIR/machine_code.ads
+./$AdaC $PREDEFS_SRC_DIR/calendar.ads
+./$AdaC $PREDEFS_SRC_DIR/io_exceptions.ads
+./$AdaC $PREDEFS_SRC_DIR/appels_systeme.ads
+./$AdaC $PREDEFS_SRC_DIR/text_io.ads
+./$AdaC $PREDEFS_SRC_DIR/direct_io.ads
+./$AdaC $PREDEFS_SRC_DIR/sequential_io.ads
+./$AdaC $PREDEFS_SRC_DIR/unchecked_conversion.ads
+./$AdaC $PREDEFS_SRC_DIR/unchecked_deallocation.ads
+./$AdaC $PREDEFS_SRC_DIR/tasking.ads
+
+./$AdaC $PREDEFS_SRC_DIR/_standrd.adb
+./$AdaC $PREDEFS_SRC_DIR/calendar.adb
+./$AdaC $PREDEFS_SRC_DIR/text_io.adb
+./$AdaC $PREDEFS_SRC_DIR/appels_systeme.adb
+./$AdaC $PREDEFS_SRC_DIR/direct_io.adb
+./$AdaC $PREDEFS_SRC_DIR/sequential_io.adb
+./$AdaC $PREDEFS_SRC_DIR/tasking.adb
 #./T1 ./ unchecked_conversion.adb W		intrinsèque expander ne pas compiler !
 #./T1 ./ unchecked_deallocation.adb W	A VOIR

@@ -1,3 +1,0 @@
-			-------------
-procedure			LIS_CARACTERE;
-			-------------

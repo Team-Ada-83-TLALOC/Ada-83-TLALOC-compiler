@@ -1,0 +1,4 @@
+if ~ definite DIRECT_IO
+include 'DIRECT_IO.FINC'
+display 'including withed unit DIRECT_IO.FINC', 10
+end if

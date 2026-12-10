@@ -1,149 +1,26 @@
 #!/bin/bash
 debutC=$(date +%s)
 
+./comp_PREDEFS $1
+
+# Retirer le diana.bin incompatible entre TLALOC et gnat, régeneré avec diana.tbl
+rm -f diana.bin
+
 if [ "${1:-}" = "T1" ]
 then
   echo "          ---------------------------------------------------"
   echo "          Compile TLALOC with T1 (gnat made TLALOC) génère T2"
   echo "          ---------------------------------------------------"
-  AdaC="T1 COMPILE "
+  ulimit -s 1048576
+  ./T1.exe < make_TLALOC_commands
+  mv ../PROJECTS/tlaloc/ADA__LIB/TLALOC.x86exe ./T2.exe
 else
   echo "          -----------------------------------------------------------"
   echo "          Compile TLALOC with TLALOC (T2) génère TLALOC.x86exe aka T3"
   echo "          -----------------------------------------------------------"
-  AdaC="T2 COMPILE "
+  ./T2.exe < make_TLALOC_commands
+  mv ../PROJECTS/tlaloc/ADA__LIB/TLALOC.x86exe ./TLALOC.x86exe
 fi
-
-./comp_PREDEFS $1
-#--------------------------------------------------
-#	CATALOGUE
-#--------------------------------------------------
-./$AdaC ../src/ada_comp/catalogue.ads
-./$AdaC ../src/ada_comp/catalogue.adb
-./$AdaC ../src/ada_comp/catalogue-sources.adb
-#--------------------------------------------------
-#	IDL
-#--------------------------------------------------
-./$AdaC ../src/ada_comp/diana_node_attr_class_names.ads
-./$AdaC ../src/ada_comp/idl.ads
-./$AdaC ../src/ada_comp/idl.adb
-
-./$AdaC ../src/communs/idl-page_man.adb
-./$AdaC ../src/communs/idl-idl_tbl.adb
-./$AdaC ../src/communs/idl-idl_man.adb
-./$AdaC ../src/communs/idl-print_nod.adb
-./$AdaC ../src/pretty/idl-pretty_diana.adb
-#--------------------------------------------------
-#	PAR_PHASE
-#--------------------------------------------------
-./$AdaC ../src/par_phase/grmr_tbl.ads
-./$AdaC ../src/par_phase/grmr_ops.ads
-./$AdaC ../src/par_phase/grmr_ops.adb
-./$AdaC ../src/par_phase/lex.ads
-./$AdaC ../src/par_phase/lex.adb
-./$AdaC ../src/par_phase/idl-par_phase.adb
-./$AdaC ../src/par_phase/idl-par_phase-set_dflt.adb
-#--------------------------------------------------
-#	LIB_PHASE
-#--------------------------------------------------
-./$AdaC ../src/ada_comp/idl-src_phase.adb
-./$AdaC ../src/ada_comp/idl-lib_phase.adb
-#--------------------------------------------------
-#	SEM_PHASE
-#--------------------------------------------------
-./$AdaC ../src/sem_phase/idl-sem_phase.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-aggreso.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-att_walk.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-chk_stat.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-def_util.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-def_walk.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-derived.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-eval_num.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-exp_type.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-expreso.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-fix_pre.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-fix_with.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-gen_subs.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-hom_unit.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-instant.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-make_nod.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-newsnam.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-nod_walk.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-pra_walk.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-pre_fcns.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-red_subp.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-rep_clau.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-req_util.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-sem_glob.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-set_util.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-stm_walk.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-uarith.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-univ_ops.adb
-./$AdaC ../src/sem_phase/idl-sem_phase-vis_util.adb
-#--------------------------------------------------
-#	ERR_PHASE
-#--------------------------------------------------
-./$AdaC ../src/ada_comp/idl-err_phase.adb
-#--------------------------------------------------
-#	WRITE_LIB
-#--------------------------------------------------
-./$AdaC ../src/ada_comp/idl-write_lib.adb
-#--------------------------------------------------
-#	EXPANDER
-#--------------------------------------------------
-./$AdaC ../src/expander/expander.ads
-./$AdaC ../src/expander/expander.adb
-./$AdaC ../src/expander/expander-utils.adb
-
-./$AdaC ../src/expander/expander-expressions.adb
-./$AdaC ../src/expander/expander-expressions-attributs.adb
-./$AdaC ../src/expander/expander-expressions-fixes.adb
-./$AdaC ../src/expander/expander-expressions-controles.adb
-./$AdaC ../src/expander/expander-expressions-agregats.adb
-./$AdaC ../src/expander/expander-expressions-agregats-code_array_aggregate.adb
-./$AdaC ../src/expander/expander-expressions-agregats-code_array_aggregate_operand.adb
-./$AdaC ../src/expander/expander-expressions-composites.adb
-./$AdaC ../src/expander/expander-expressions-composites-code_record_equality.adb
-./$AdaC ../src/expander/expander-expressions-conversions.adb
-./$AdaC ../src/expander/expander-expressions-appels.adb
-./$AdaC ../src/expander/expander-expressions-allocateurs.adb
-./$AdaC ../src/expander/expander-expressions-code_indexed.adb
-
-./$AdaC ../src/expander/expander-declarations.adb
-./$AdaC ../src/expander/expander-declarations-types_decls.adb
-
-./$AdaC ../src/expander/expander-represented_items.adb
-./$AdaC ../src/expander/expander-instructions.adb
-./$AdaC ../src/expander/expander-structures.adb
-./$AdaC ../src/expander/expander-taches.adb
-#--------------------------------------------------
-#	CLI
-#--------------------------------------------------
-./$AdaC ../src/cli/cli.ads
-./$AdaC ../src/cli/cli.adb
-./$AdaC ../src/cli/cli-command_define.adb
-./$AdaC ../src/cli/cli-command_access.adb
-#--------------------------------------------------
-#	TARGET_CODE
-#--------------------------------------------------
-./$AdaC ../src/target_code/target_code.adb
-./$AdaC ../src/target_code/target_code-lex.adb
-./$AdaC ../src/target_code/target_code-symbols.adb
-./$AdaC ../src/target_code/target_code-ir.adb
-./$AdaC ../src/target_code/target_code-passes.adb
-./$AdaC ../src/target_code/target_code-emits.adb
-./$AdaC ../src/target_code/target_code-emits-x86_64_target.adb
-./$AdaC ../src/target_code/target_code-emits-arm64_target.adb
-./$AdaC ../src/target_code/target_code-emits-riscv64_target.adb
-#--------------------------------------------------
-#	ADA_COMP
-#--------------------------------------------------
-./$AdaC ../src/ada_comp/tlaloc.ads
-./$AdaC ../src/ada_comp/tlaloc.adb
-
-# lot 75 : TLALOC.X86_64LFAS est produit par BIND, sans ajout manuel.
-# Les with des sous-unites arrivent par leurs annexes .WFINC (lot 73).
-
 
 finC=$(date +%s)
 dureeC=$((finC - debutC))
@@ -154,77 +31,3 @@ secondesC=$((dureeC % 60))
 
 printf "Durée de compilation : %02dh %02dmin %02dsec\n" $heuresC $minutesC $secondesC
 
-
-
-debutA=$(date +%s)
-
-if [ "${1:-}" = "T1" ]
-then
-  # ceci pour la pile de gnat
-  ulimit -s 1048576
-  echo "          --------------------"
-  echo "          Bind TLALOC with T1"
-  echo "          --------------------"
-  rm -f ./ADA__LIB/TLALOC.X86_64LFAS
-  ./T1 BIND TLALOC
-  [ -f ./ADA__LIB/TLALOC.X86_64LFAS ] || exit 1
-
-  # rm -f T2f.exe
-  # echo "          ----------------------"
-  # echo "          Assemble T2 with fasmg"
-  # echo "          ----------------------"
-  # cd ./ADA__LIB
-
-  # lot 70 : TLALOC demande 21 passes (20 au lot 69) ; -p ne fixe qu'un maximum
-  # ./fasmg -p50 ./TLALOC.X86_64LFAS ./T2f.exe || exit 1
-  # chmod u+x ./T2f.exe
-  # mv ./T2f.exe ../
-  # cd ..
-
-  echo "          ----------------------------"
-  echo "          Assemble T2 with TARGET_CODE"
-  echo "          ----------------------------"
-  rm -f T2.exe
-  ./T1 CODE /TARGET_CPU=X86_64 TLALOC
-  cd ./ADA__LIB
-  chmod u+x ./TLALOC.x86exe
-  mv ./TLALOC.x86exe ../T2.exe
-
-else
-
-  echo "          --------------------"
-  echo "          Bind TLALOC with T2"
-  echo "          --------------------"
-  rm -f ./ADA__LIB/TLALOC.X86_64LFAS
-  ./T2 BIND TLALOC
-  [ -f ./ADA__LIB/TLALOC.X86_64LFAS ] || exit 1
-
-  # echo "          ----------------------"
-  # echo "          Assemble T3 with fasmg"
-  # echo "          ----------------------"
-  # cd ./ADA__LIB
-
-  # ./fasmg -p50 ./TLALOC.X86_64LFAS ./T3f.exe || exit 1
-  # chmod u+x ./T3f.exe
-  # mv ./T3f.exe ../
-  # cd ..
-
-  echo "          ----------------------------"
-  echo "          Assemble T3 with TARGET_CODE"
-  echo "          ----------------------------"
-  ./T2 CODE /TARGET_CPU=X86_64 TLALOC
-  cd ./ADA__LIB
-  chmod u+x ./TLALOC.x86exe
-  mv ./TLALOC.x86exe ../
-fi
-
-
-
-finA=$(date +%s)
-dureeA=$((finA - debutA))
-
-heuresA=$((dureeA / 3600))
-minutesA=$(((dureeA % 3600) / 60))
-secondesA=$((dureeA % 60))
-
-printf "Durée d assemblage : %02dh %02dmin %02dsec\n" $heuresA $minutesA $secondesA

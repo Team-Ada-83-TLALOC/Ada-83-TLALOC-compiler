@@ -1,3 +1,0 @@
-			---------
-procedure			FILE_TEST;
-			---------

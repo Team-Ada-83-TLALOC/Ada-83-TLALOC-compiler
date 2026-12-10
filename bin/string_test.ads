@@ -1,3 +1,0 @@
-			-----------
-procedure			STRING_TEST;
-			-----------

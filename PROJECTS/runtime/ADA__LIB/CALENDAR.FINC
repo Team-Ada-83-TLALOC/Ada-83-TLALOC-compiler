@@ -1,0 +1,176 @@
+CALENDAR = 'CALENDAR'
+namespace CALENDAR
+
+ hexa_show ' spec ', $
+_YEAR_NUMBER = '_YEAR_NUMBER'
+namespace _YEAR_NUMBER
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	32
+	SD	0, SIZ__
+	LI	1901
+	SD	0, FST
+	LI	2099
+	SD	0, LST
+VAR PARENT__u, Q
+	LA	0, STANDARD._INTEGER.use__info
+	SA	0, PARENT__u
+end namespace
+_MONTH_NUMBER = '_MONTH_NUMBER'
+namespace _MONTH_NUMBER
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	32
+	SD	0, SIZ__
+	LI	1
+	SD	0, FST
+	LI	12
+	SD	0, LST
+VAR PARENT__u, Q
+	LA	0, STANDARD._INTEGER.use__info
+	SA	0, PARENT__u
+end namespace
+_DAY_NUMBER = '_DAY_NUMBER'
+namespace _DAY_NUMBER
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	32
+	SD	0, SIZ__
+	LI	1
+	SD	0, FST
+	LI	31
+	SD	0, LST
+VAR PARENT__u, Q
+	LA	0, STANDARD._INTEGER.use__info
+	SA	0, PARENT__u
+end namespace
+_DAY_DURATION = '_DAY_DURATION'
+namespace _DAY_DURATION
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+	LI	64
+	SD	0, SIZ__
+VAR FST, Q
+VAR LST, Q
+	LI	0
+	SQ	0, FST
+	LI	46385646796800
+	SQ	0, LST
+VAR NUMER, Q
+VAR DENOM, Q
+	LI	1
+	SQ	0, NUMER
+	LI	536870912
+	SQ	0, DENOM
+end namespace
+	LQ	0, _DAY_DURATION.FST
+	LQ	0, _DAY_DURATION.LST
+	CGT
+	BT	L1
+	LQ	0, _DAY_DURATION.FST
+	LQ	0, STANDARD._DURATION.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	LQ	0, _DAY_DURATION.LST
+	LQ	0, STANDARD._DURATION.LST
+	CGT
+	BT	STANDARD.ce_raise_
+L1:
+
+VAR CLOCK_L2__elab, D
+	LI	0
+	SD	0, CLOCK_L2__elab
+
+VAR YEAR_L3__elab, D
+	LI	0
+	SD	0, YEAR_L3__elab
+
+VAR MONTH_L4__elab, D
+	LI	0
+	SD	0, MONTH_L4__elab
+
+VAR DAY_L5__elab, D
+	LI	0
+	SD	0, DAY_L5__elab
+
+VAR SECONDS_L6__elab, D
+	LI	0
+	SD	0, SECONDS_L6__elab
+
+VAR SPLIT_L7__elab, D
+	LI	0
+	SD	0, SPLIT_L7__elab
+
+VAR TIME_OF_L8__elab, D
+	LI	0
+	SD	0, TIME_OF_L8__elab
+
+VAR _PLUS__L9__elab, D
+	LI	0
+	SD	0, _PLUS__L9__elab
+
+VAR _PLUS__L10__elab, D
+	LI	0
+	SD	0, _PLUS__L10__elab
+
+VAR _MINUS__L11__elab, D
+	LI	0
+	SD	0, _MINUS__L11__elab
+
+VAR _MINUS__L12__elab, D
+	LI	0
+	SD	0, _MINUS__L12__elab
+
+VAR _LT__L13__elab, D
+	LI	0
+	SD	0, _LT__L13__elab
+
+VAR _LE__L14__elab, D
+	LI	0
+	SD	0, _LE__L14__elab
+
+VAR _GT__L15__elab, D
+	LI	0
+	SD	0, _GT__L15__elab
+
+VAR _GE__L16__elab, D
+	LI	0
+	SD	0, _GE__L16__elab
+STR TIME_ERROR__exc, "TIME_ERROR"
+_TIME = '_TIME'
+namespace _TIME
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+	LI	64
+	SD	0, SIZ__
+VAR FST, Q
+VAR LST, Q
+	LI	-9223372036854775808
+	SQ	0, FST
+	LI	9223372036317904896
+	SQ	0, LST
+VAR NUMER, Q
+VAR DENOM, Q
+	LI	1
+	SQ	0, NUMER
+	LI	536870912
+	SQ	0, DENOM
+end namespace
+; EXC_LBL	L17
+end namespace

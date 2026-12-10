@@ -1,3 +1,0 @@
-			-----------
-procedure			CARPOS_TEST;
-			-----------

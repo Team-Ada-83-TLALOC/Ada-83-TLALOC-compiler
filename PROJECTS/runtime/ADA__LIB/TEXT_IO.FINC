@@ -1,0 +1,422 @@
+if ~ definite IO_EXCEPTIONS
+include 'IO_EXCEPTIONS.FINC'
+display 'including withed unit IO_EXCEPTIONS.FINC', 10
+end if
+if ~ definite IO_EXCEPTIONS
+include 'IO_EXCEPTIONS.FINC'
+display 'including trans withed unit IO_EXCEPTIONS.FINC', 10
+end if
+TEXT_IO = 'TEXT_IO'
+namespace TEXT_IO
+
+ hexa_show ' spec ', $
+_FILE_MODE = '_FILE_MODE'
+namespace _FILE_MODE
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 7, "IN_FILE"
+db 1, 8, "OUT_FILE"
+END_BLOC_DEF 8, 0, 1
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+_COUNT = '_COUNT'
+namespace _COUNT
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	32
+	SD	0, SIZ__
+	LI	0
+	SD	0, FST
+	LI	002147483647
+	SD	0, LST
+end namespace
+_POSITIVE_COUNT = '_POSITIVE_COUNT'
+namespace _POSITIVE_COUNT
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	32
+	SD	0, SIZ__
+	LI	1
+	SD	0, FST
+	LI	002147483647
+	SD	0, LST
+VAR PARENT__u, Q
+	LA	0, STANDARD.TEXT_IO._COUNT.use__info
+	SA	0, PARENT__u
+end namespace
+	ULD	0, _POSITIVE_COUNT.FST
+	ULD	0, _POSITIVE_COUNT.LST
+	CGT
+	BT	L1
+	ULD	0, _POSITIVE_COUNT.FST
+	ULD	0, STANDARD.TEXT_IO._COUNT.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	ULD	0, _POSITIVE_COUNT.LST
+	ULD	0, STANDARD.TEXT_IO._COUNT.LST
+	CGT
+	BT	STANDARD.ce_raise_
+L1:
+ hexa_show 'var elab UNBOUNDED ', $
+VAR UNBOUNDED_disp, D
+	LI	0
+	DUP
+	ULD	0, STANDARD.TEXT_IO._COUNT.FST
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	ULD	0, STANDARD.TEXT_IO._COUNT.LST
+	CGT
+	BT	STANDARD.ce_raise_
+	SD  0,	STANDARD.TEXT_IO.UNBOUNDED_disp
+
+ hexa_show ' disp ', UNBOUNDED_disp
+_FIELD = '_FIELD'
+namespace _FIELD
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	32
+	SD	0, SIZ__
+	LI	0
+	SD	0, FST
+	LI	002147483647
+	SD	0, LST
+VAR PARENT__u, Q
+	LA	0, STANDARD._INTEGER.use__info
+	SA	0, PARENT__u
+end namespace
+_NUMBER_BASE = '_NUMBER_BASE'
+namespace _NUMBER_BASE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	32
+	SD	0, SIZ__
+	LI	2
+	SD	0, FST
+	LI	16
+	SD	0, LST
+VAR PARENT__u, Q
+	LA	0, STANDARD._INTEGER.use__info
+	SA	0, PARENT__u
+end namespace
+_TYPE_SET = '_TYPE_SET'
+namespace _TYPE_SET
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 10, "LOWER_CASE"
+db 1, 10, "UPPER_CASE"
+END_BLOC_DEF 8, 0, 1
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+
+VAR CREATE_L2__elab, D
+	LI	0
+	SD	0, CREATE_L2__elab
+
+VAR OPEN_L3__elab, D
+	LI	0
+	SD	0, OPEN_L3__elab
+
+VAR CLOSE_L4__elab, D
+	LI	0
+	SD	0, CLOSE_L4__elab
+
+VAR DELETE_L5__elab, D
+	LI	0
+	SD	0, DELETE_L5__elab
+
+VAR RESET_L6__elab, D
+	LI	0
+	SD	0, RESET_L6__elab
+
+VAR RESET_L7__elab, D
+	LI	0
+	SD	0, RESET_L7__elab
+
+VAR MODE_L8__elab, D
+	LI	0
+	SD	0, MODE_L8__elab
+
+VAR NAME_L9__elab, D
+	LI	0
+	SD	0, NAME_L9__elab
+
+VAR FORM_L10__elab, D
+	LI	0
+	SD	0, FORM_L10__elab
+
+VAR IS_OPEN_L11__elab, D
+	LI	0
+	SD	0, IS_OPEN_L11__elab
+
+VAR SET_INPUT_L12__elab, D
+	LI	0
+	SD	0, SET_INPUT_L12__elab
+
+VAR SET_OUTPUT_L13__elab, D
+	LI	0
+	SD	0, SET_OUTPUT_L13__elab
+
+VAR STANDARD_INPUT_L14__elab, D
+	LI	0
+	SD	0, STANDARD_INPUT_L14__elab
+
+VAR STANDARD_OUTPUT_L15__elab, D
+	LI	0
+	SD	0, STANDARD_OUTPUT_L15__elab
+
+VAR CURRENT_INPUT_L16__elab, D
+	LI	0
+	SD	0, CURRENT_INPUT_L16__elab
+
+VAR CURRENT_OUTPUT_L17__elab, D
+	LI	0
+	SD	0, CURRENT_OUTPUT_L17__elab
+
+VAR SET_LINE_LENGTH_L18__elab, D
+	LI	0
+	SD	0, SET_LINE_LENGTH_L18__elab
+
+VAR SET_LINE_LENGTH_L19__elab, D
+	LI	0
+	SD	0, SET_LINE_LENGTH_L19__elab
+
+VAR SET_PAGE_LENGTH_L20__elab, D
+	LI	0
+	SD	0, SET_PAGE_LENGTH_L20__elab
+
+VAR SET_PAGE_LENGTH_L21__elab, D
+	LI	0
+	SD	0, SET_PAGE_LENGTH_L21__elab
+
+VAR LINE_LENGTH_L22__elab, D
+	LI	0
+	SD	0, LINE_LENGTH_L22__elab
+
+VAR LINE_LENGTH_L23__elab, D
+	LI	0
+	SD	0, LINE_LENGTH_L23__elab
+
+VAR PAGE_LENGTH_L24__elab, D
+	LI	0
+	SD	0, PAGE_LENGTH_L24__elab
+
+VAR PAGE_LENGTH_L25__elab, D
+	LI	0
+	SD	0, PAGE_LENGTH_L25__elab
+
+VAR NEW_LINE_L26__elab, D
+	LI	0
+	SD	0, NEW_LINE_L26__elab
+
+VAR NEW_LINE_L27__elab, D
+	LI	0
+	SD	0, NEW_LINE_L27__elab
+
+VAR SKIP_LINE_L28__elab, D
+	LI	0
+	SD	0, SKIP_LINE_L28__elab
+
+VAR SKIP_LINE_L29__elab, D
+	LI	0
+	SD	0, SKIP_LINE_L29__elab
+
+VAR END_OF_LINE_L30__elab, D
+	LI	0
+	SD	0, END_OF_LINE_L30__elab
+
+VAR END_OF_LINE_L31__elab, D
+	LI	0
+	SD	0, END_OF_LINE_L31__elab
+
+VAR NEW_PAGE_L32__elab, D
+	LI	0
+	SD	0, NEW_PAGE_L32__elab
+
+VAR NEW_PAGE_L33__elab, D
+	LI	0
+	SD	0, NEW_PAGE_L33__elab
+
+VAR SKIP_PAGE_L34__elab, D
+	LI	0
+	SD	0, SKIP_PAGE_L34__elab
+
+VAR SKIP_PAGE_L35__elab, D
+	LI	0
+	SD	0, SKIP_PAGE_L35__elab
+
+VAR END_OF_PAGE_L36__elab, D
+	LI	0
+	SD	0, END_OF_PAGE_L36__elab
+
+VAR END_OF_PAGE_L37__elab, D
+	LI	0
+	SD	0, END_OF_PAGE_L37__elab
+
+VAR END_OF_FILE_L38__elab, D
+	LI	0
+	SD	0, END_OF_FILE_L38__elab
+
+VAR END_OF_FILE_L39__elab, D
+	LI	0
+	SD	0, END_OF_FILE_L39__elab
+
+VAR SET_COL_L40__elab, D
+	LI	0
+	SD	0, SET_COL_L40__elab
+
+VAR SET_COL_L41__elab, D
+	LI	0
+	SD	0, SET_COL_L41__elab
+
+VAR SET_LINE_L42__elab, D
+	LI	0
+	SD	0, SET_LINE_L42__elab
+
+VAR SET_LINE_L43__elab, D
+	LI	0
+	SD	0, SET_LINE_L43__elab
+
+VAR COL_L44__elab, D
+	LI	0
+	SD	0, COL_L44__elab
+
+VAR COL_L45__elab, D
+	LI	0
+	SD	0, COL_L45__elab
+
+VAR LINE_L46__elab, D
+	LI	0
+	SD	0, LINE_L46__elab
+
+VAR LINE_L47__elab, D
+	LI	0
+	SD	0, LINE_L47__elab
+
+VAR PAGE_L48__elab, D
+	LI	0
+	SD	0, PAGE_L48__elab
+
+VAR PAGE_L49__elab, D
+	LI	0
+	SD	0, PAGE_L49__elab
+
+VAR GET_L50__elab, D
+	LI	0
+	SD	0, GET_L50__elab
+
+VAR GET_L51__elab, D
+	LI	0
+	SD	0, GET_L51__elab
+
+VAR PUT_L52__elab, D
+	LI	0
+	SD	0, PUT_L52__elab
+
+VAR PUT_L53__elab, D
+	LI	0
+	SD	0, PUT_L53__elab
+
+VAR GET_L54__elab, D
+	LI	0
+	SD	0, GET_L54__elab
+
+VAR GET_L55__elab, D
+	LI	0
+	SD	0, GET_L55__elab
+
+VAR PUT_L56__elab, D
+	LI	0
+	SD	0, PUT_L56__elab
+
+VAR PUT_L57__elab, D
+	LI	0
+	SD	0, PUT_L57__elab
+
+VAR GET_LINE_L58__elab, D
+	LI	0
+	SD	0, GET_LINE_L58__elab
+
+VAR GET_LINE_L59__elab, D
+	LI	0
+	SD	0, GET_LINE_L59__elab
+
+VAR PUT_LINE_L60__elab, D
+	LI	0
+	SD	0, PUT_LINE_L60__elab
+
+VAR PUT_LINE_L61__elab, D
+	LI	0
+	SD	0, PUT_LINE_L61__elab
+INTEGER_IO = 'INTEGER_IO'
+FLOAT_IO = 'FLOAT_IO'
+FIXED_IO = 'FIXED_IO'
+ENUMERATION_IO = 'ENUMERATION_IO'
+_FILE_NAME_BUFFER = '_FILE_NAME_BUFFER'
+namespace _FILE_NAME_BUFFER
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR _COMP_SIZ, D
+VAR _FST_1, D
+VAR _LST_1, D
+	LI	8
+	SD	0, _COMP_SIZ
+	LD	0, _COMP_SIZ
+	LI	1
+	SD	0, _FST_1
+	LI	1024
+	SD	0, _LST_1
+	LD	0, _LST_1
+	LD	0, _FST_1
+	SUB
+	INC
+	CLAMP0
+	MUL
+	SD	0, SIZ__
+  virtual at 4
+COMP_SIZ = $
+	rd 1 
+FST_1 = $
+	rd 1 
+LST_1 = $
+	rd 1 
+  end virtual
+end namespace
+_FILE_TYPE = '_FILE_TYPE'
+namespace _FILE_TYPE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+USEINFO 0, SLOT, 	LA 0, STANDARD._INTEGER.use__info
+virtual at 0
+STATOFS SLOT, 4, 4
+size = $
+end virtual
+	LI	 size*8
+	SD	0, SIZ__
+end namespace
+; EXC_LBL	L86
+end namespace

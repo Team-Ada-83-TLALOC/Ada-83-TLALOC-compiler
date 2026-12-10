@@ -1,3 +1,0 @@
-			----------
-procedure			ARRAY_TEST;
-			----------

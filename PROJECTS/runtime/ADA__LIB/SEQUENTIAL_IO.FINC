@@ -1,0 +1,9 @@
+if ~ definite IO_EXCEPTIONS
+include 'IO_EXCEPTIONS.FINC'
+display 'including withed unit IO_EXCEPTIONS.FINC', 10
+end if
+if ~ definite IO_EXCEPTIONS
+include 'IO_EXCEPTIONS.FINC'
+display 'including trans withed unit IO_EXCEPTIONS.FINC', 10
+end if
+SEQUENTIAL_IO = 'SEQUENTIAL_IO'

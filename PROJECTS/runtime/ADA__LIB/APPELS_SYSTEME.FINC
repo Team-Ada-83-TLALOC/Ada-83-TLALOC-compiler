@@ -1,0 +1,70 @@
+if ~ definite SYSTEM
+include 'SYSTEM.FINC'
+display 'including withed unit SYSTEM.FINC', 10
+end if
+if ~ definite SYSTEM
+include 'SYSTEM.FINC'
+display 'including trans withed unit SYSTEM.FINC', 10
+end if
+APPELS_SYSTEME = 'APPELS_SYSTEME'
+namespace APPELS_SYSTEME
+
+ hexa_show ' spec ', $
+
+VAR CREER_L1__elab, D
+	LI	0
+	SD	0, CREER_L1__elab
+
+VAR OUVRIR_L2__elab, D
+	LI	0
+	SD	0, OUVRIR_L2__elab
+
+VAR FERMER_L3__elab, D
+	LI	0
+	SD	0, FERMER_L3__elab
+
+VAR DETRUIRE_L4__elab, D
+	LI	0
+	SD	0, DETRUIRE_L4__elab
+
+VAR POSITIONNER_L5__elab, D
+	LI	0
+	SD	0, POSITIONNER_L5__elab
+
+VAR POSITION_L6__elab, D
+	LI	0
+	SD	0, POSITION_L6__elab
+
+VAR TAILLE_L7__elab, D
+	LI	0
+	SD	0, TAILLE_L7__elab
+
+VAR LIRE_L8__elab, D
+	LI	0
+	SD	0, LIRE_L8__elab
+
+VAR ECRIRE_L9__elab, D
+	LI	0
+	SD	0, ECRIRE_L9__elab
+
+VAR NOM_TEMPORAIRE_L10__elab, D
+	LI	0
+	SD	0, NOM_TEMPORAIRE_L10__elab
+
+VAR LIRE_DOUBLE_L11__elab, D
+	LI	0
+	SD	0, LIRE_DOUBLE_L11__elab
+
+VAR ECRIRE_DOUBLE_L12__elab, D
+	LI	0
+	SD	0, ECRIRE_DOUBLE_L12__elab
+
+VAR EN_SIMPLE_L13__elab, D
+	LI	0
+	SD	0, EN_SIMPLE_L13__elab
+
+VAR DE_SIMPLE_L14__elab, D
+	LI	0
+	SD	0, DE_SIMPLE_L14__elab
+; EXC_LBL	L15
+end namespace

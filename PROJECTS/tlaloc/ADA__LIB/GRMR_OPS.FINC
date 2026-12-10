@@ -1,0 +1,259 @@
+GRMR_OPS = 'GRMR_OPS'
+namespace GRMR_OPS
+
+ hexa_show ' spec ', $
+_GRMR_OP = '_GRMR_OP'
+namespace _GRMR_OP
+VAR use__info, Q
+BEGIN_BLOC_DEF
+db 0, 7, "G_ERROR"
+db 1, 3, "N_0"
+db 2, 5, "N_DEF"
+db 3, 3, "N_1"
+db 4, 3, "N_2"
+db 5, 4, "N_N2"
+db 6, 4, "N_V2"
+db 7, 3, "N_3"
+db 8, 4, "N_N3"
+db 9, 4, "N_V3"
+db 10, 3, "N_L"
+db 11, 7, "G_INFIX"
+db 12, 7, "G_UNARY"
+db 13, 11, "G_LX_SYMREP"
+db 14, 11, "G_LX_NUMREP"
+db 15, 12, "G_LX_DEFAULT"
+db 16, 16, "G_NOT_LX_DEFAULT"
+db 17, 5, "G_NIL"
+db 18, 8, "G_INSERT"
+db 19, 8, "G_APPEND"
+db 20, 5, "G_CAT"
+db 21, 6, "G_VOID"
+db 22, 6, "G_LIST"
+db 23, 8, "G_EXCH_1"
+db 24, 8, "G_EXCH_2"
+db 25, 12, "G_CHECK_NAME"
+db 26, 17, "G_CHECK_SUBP_NAME"
+db 27, 19, "G_CHECK_ACCEPT_NAME"
+END_BLOC_DEF 8, 0, 27
+
+	LCA	SIZ
+	SA	0, use__info
+end namespace
+_GRMR_OP_NODE = '_GRMR_OP_NODE'
+namespace _GRMR_OP_NODE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	1
+	SD	0, FST
+	LI	10
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.GRMR_OPS._GRMR_OP.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_GRMR_OP_NULLARY = '_GRMR_OP_NULLARY'
+namespace _GRMR_OP_NULLARY
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	1
+	SD	0, FST
+	LI	2
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.GRMR_OPS._GRMR_OP.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_GRMR_OP_UNARY = '_GRMR_OP_UNARY'
+namespace _GRMR_OP_UNARY
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	3
+	SD	0, FST
+	LI	3
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.GRMR_OPS._GRMR_OP.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_GRMR_OP_BINARY = '_GRMR_OP_BINARY'
+namespace _GRMR_OP_BINARY
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	4
+	SD	0, FST
+	LI	6
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.GRMR_OPS._GRMR_OP.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_GRMR_OP_TERNARY = '_GRMR_OP_TERNARY'
+namespace _GRMR_OP_TERNARY
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	7
+	SD	0, FST
+	LI	9
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.GRMR_OPS._GRMR_OP.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_GRMR_OP_ARBITRARY = '_GRMR_OP_ARBITRARY'
+namespace _GRMR_OP_ARBITRARY
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	10
+	SD	0, FST
+	LI	10
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.GRMR_OPS._GRMR_OP.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_GRMR_OP_QUOTE = '_GRMR_OP_QUOTE'
+namespace _GRMR_OP_QUOTE
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	11
+	SD	0, FST
+	LI	12
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.GRMR_OPS._GRMR_OP.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+_GRMR_OP_NOARG = '_GRMR_OP_NOARG'
+namespace _GRMR_OP_NOARG
+VAR use__info, Q
+VAR SIZ__, D
+	LVA	0, SIZ__
+	SA	0, use__info
+VAR FST, D
+VAR LST, D
+	LI	8
+	SD	0, SIZ__
+	LI	13
+	SD	0, FST
+	LI	 27
+	SD	0, LST
+VAR IMAGES__d, Q
+VAR IMAGES__i, Q
+VAR PARENT__u, Q
+	LA 0	, STANDARD.GRMR_OPS._GRMR_OP.use__info
+	SA	0, PARENT__u
+	LA	0, PARENT__u
+	LA  ,  16
+	SA	0, IMAGES__d
+	LA	0, PARENT__u
+	LA  ,  24
+	SA	0, IMAGES__i
+end namespace
+
+VAR GRMR_OP_VALUE_L1__elab, D
+	LI	0
+	SD	0, GRMR_OP_VALUE_L1__elab
+
+VAR GRMR_OP_IMAGE_L2__elab, D
+	LI	0
+	SD	0, GRMR_OP_IMAGE_L2__elab
+; EXC_LBL	L3
+end namespace
