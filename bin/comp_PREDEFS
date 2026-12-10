@@ -1,4 +1,5 @@
 #!/bin/bash
+rm -f diana.bin
 
 PROJECT_DIR="../PROJECTS/runtime"
 # Chemin relatif à PROJECT_DIR
