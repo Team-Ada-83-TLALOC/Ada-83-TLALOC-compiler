@@ -186,6 +186,7 @@ CHAMPS	= [ 'test', 'chap', 'tasking', 'verdict', 'detail', 'duree', 'manques', '
 
 def cmd_lance( a ):
 	c = os.path.abspath( a.campagne )
+	K.verifie_base( c, a, avec_t1 = False )					# 11/12 : base vide ou perimee -> tout en COMPIL_PLANTE
 	os.makedirs( os.path.join( c, "journaux_b" ), exist_ok = True )
 	fres = os.path.join( c, "resultats_b.tsv" )
 	lignes = {}
@@ -271,6 +272,7 @@ def main():
 	p.add_argument( "--jobs", type = int, default = os.cpu_count() or 1 )
 	p.add_argument( "--delai-compil", type = int, default = 60 )
 	p.add_argument( "--refaire", action = "store_true" )
+	p.add_argument( "--base-perimee-ok", action = "store_true", help = "lancer meme si l'executable est plus recent que la base" )
 	p = sp.add_parser( "rapport" )
 	p.add_argument( "--top", type = int, default = 400 )
 	a = ap.parse_args()

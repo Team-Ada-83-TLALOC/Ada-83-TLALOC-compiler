@@ -22,22 +22,23 @@ python3 campagne_acvc.py prepare --t1 ./T1g.exe
 echo "SERIE A\n"
 python3 campagne_acvc.py --serie a lance --jobs 8
 python3 campagne_acvc.py --serie a rapport
-mv ./run/RAPPORT.txt ./run/RAPPORT_serie_A.txt
-mv ./run/resultats.tsv ./run/resultats_serie_A.tsv
+mv ./run/RAPPORT.txt ./RAPPORT_serie_A.txt
+cp ./run/resultats.tsv ./resultats_serie_A.tsv
 
 # SERIE B
 echo "SERIE B\n"
 python3 campagne_acvc.py --campagne camp_99 prepare --tlaloc T1g.exe
 python3 b_campagne.py --campagne camp_99 lance --jobs 8
 python3 b_campagne.py --campagne camp_99 rapport
-mv ./camp_99/RAPPORT.txt ./run/RAPPORT_serie_B.txt
+mv ./camp_99/RAPPORT_B.txt ./RAPPORT_serie_B.txt
+cp ./camp_99/resultats_b.tsv ./resultats_serie_B.tsv
 
 # SERIE C
 echo "SERIE C\n"
 python3 campagne_acvc.py lance --jobs 8
 python3 campagne_acvc.py rapport
-mv ./run/RAPPORT.txt ./run/RAPPORT_serie_C.txt
-mv ./run/resultats.tsv ./run/resultats_serie_C.tsv
+mv ./run/RAPPORT.txt ./RAPPORT_serie_C.txt
+cp ./run/resultats.tsv ./resultats_serie_C.tsv
 
 cd ..
 

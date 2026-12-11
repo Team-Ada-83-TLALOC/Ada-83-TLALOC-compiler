@@ -13,8 +13,8 @@
 import argparse, collections, concurrent.futures, csv, os, re, shutil, struct, subprocess, sys, time
 
 ICI	= os.path.dirname( os.path.abspath( __file__ ) )
-DEPOT	= os.path.dirname( "../" )
-RUNTIME	= os.path.dirname( "../src/runtime/" )
+DEPOT	= os.path.dirname( ICI )						# 11/12 : ancre sur le script, plus sur le repertoire courant
+RUNTIME	= os.path.join( DEPOT, "src", "runtime" )				# sources du runtime (PROJECTS/runtime en est la bibliotheque)
 
 PREDEFS	= [ "_standrd.ads", "system.ads", "machine_code.ads", "calendar.ads", "io_exceptions.ads", "appels_systeme.ads", "text_io.ads",
 	    "direct_io.ads", "sequential_io.ads", "unchecked_conversion.ads", "unchecked_deallocation.ads", "tasking.ads",
@@ -23,6 +23,7 @@ PREDEFS	= [ "_standrd.ads", "system.ads", "machine_code.ads", "calendar.ads", "i
 SUPPORT	= [ "repspec.ada", "repbody.ada" ]
 SUPPORT_OPT	= [ "checkfile.ada", "enumchek.ada", "lencheck.ada" ]
 SUPPORT_13	= [ "fcndecl.ada", "spprt13.ada" ]			# lot 72 : support des clauses d'adresse (cd5*)
+BASE_MINIMALE	= [ "ADA__LIB.CAT", "_STANDRD.DCL", "TEXT_IO.BDY", "TASKING.BDY", "REPORT.BDY" ]	# 11/12 : verifie_base
 
 RE_FICHIER	= re.compile( r'^(c[0-9a-e](?:\d{4}|[0-9a-z]\d{3}|\d[a-z]\d{2})[a-z])(\d|[a-z])?(m)?\.(ada|dep|tst)$' )
 def re_fichier( serie ):								# lot 94 : series C et A (meme protocole REPORT)
@@ -158,6 +159,11 @@ def exe_de( exe_dir, suffixes ):
 	return cand[ 0 ]
 
 def prepare_base( exe_dir, exe, base, acvc ):
+	manquants = [ p for p in [ os.path.join( RUNTIME, f ) for f in PREDEFS ]
+				 + [ os.path.join( acvc, "support", f ) for f in SUPPORT + SUPPORT_OPT + [ "spprt13sp.tst" ] ]
+		      if not os.path.exists( p ) ]
+	if manquants:								# 11/12 : rien n'est touche tant qu'il manque un source
+		sys.exit( "SOURCES INTROUVABLES, base non preparee :\n  " + "\n  ".join( manquants ) )
 	if os.path.exists( base ):  shutil.rmtree( base )
 	os.makedirs( os.path.join( base, "ADA__LIB" ) )
 	with open( os.path.join( base, "ADA__LIB", "ADA__LIB.CTL" ), "w", newline = '' ) as h:
@@ -428,16 +434,22 @@ def execute( x, w, delai, journal ):
 	if p.returncode < 0:							return "EXEC_PLANTE", "signal %d" % -p.returncode
 	return "INCOMPLET", "rc=%d" % p.returncode
 
-def verifie_base( c, a ):
+def verifie_base( c, a, avec_t1 = True ):
 	"""La base (predefinis, TEXT_IO...) doit avoir ete compilee par l'executable de la campagne : un
 	executable remplace apres prepare (rebuild_t1m.sh) laisse une base PERIMEE, dont le code n'est pas
 	celui du compilateur mesure -- regressions invisibles (TEXT_IO, 24/11)."""
 	for bin_, base, suff in ( ( "tlaloc_bin", "base_tlaloc", ( ".x86exe", ".exe" ) ), ( "t1_bin", "base_t1", ( ".exe", ) ) ):
 		exe_dir = os.path.join( c, bin_ )
+		if bin_ == "t1_bin" and not avec_t1:  continue				# 11/12 : la serie B ne rejoue pas T1
+		if bin_ == "tlaloc_bin" and not os.path.isdir( exe_dir ):
+			sys.exit( "CAMPAGNE NON PREPAREE : %s absent -- lancer d'abord prepare" % exe_dir )
 		if not os.path.isdir( exe_dir ):  continue					# pas de rejeu T1 : rien a verifier
 		exe = os.path.join( exe_dir, exe_de( exe_dir, suff ) )
 		lib = os.path.join( c, base, "ADA__LIB" )
 		finc = [ os.path.join( lib, f ) for f in os.listdir( lib ) if f.endswith( ".FINC" ) ] if os.path.isdir( lib ) else []
+		absents = [ u for u in BASE_MINIMALE if not os.path.exists( os.path.join( lib, u ) ) ]
+		if absents:								# 11/12 : prepare interrompu -> base incomplete,
+			sys.exit( "BASE INCOMPLETE : %s, manquent %s -- refaire prepare" % ( base, " ".join( absents ) ) )	# tout echouerait
 		if not finc or os.path.getmtime( exe ) > min( os.path.getmtime( f ) for f in finc ) + 1:
 			msg = "BASE PERIMEE OU ABSENTE : %s / %s -- refaire prepare" % ( exe, base )	# 24/11 : rejeu T1 sur base_t1 perimee ->
 			if a.base_perimee_ok:  print( "ATTENTION " + msg )			# tous les plantages localises a lib_phase:960
