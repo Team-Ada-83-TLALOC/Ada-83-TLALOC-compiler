@@ -309,7 +309,10 @@ is
 	  if  PREFIX_DEFN.TY in CLASS_PARAM_NAME  then
 	    PUT_LINE( tab & "LVA" & tab & IMAGE( ARRAY_LVL ) & ", -" & PREFIX_STR & "_ofs" );
 	    PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
-	    PUT( tab & "LD"  & tab & ", " & TYPE_STR & "." );
+	    PUT( tab & "LD"  & tab & ", " );
+	    REGIONS_PATH( TYPE_NAME );								--| lot Booch A11 : chemin complet, comme pour
+	    PUT( TYPE_STR & "." );								--| FIRST / LAST (lot 77) : corps d'un generique
+											--| copie hors de l'espace du type du formel
 
 	  elsif  PREFIX_DEFN.TY in CLASS_VC_NAME  then
 	    PUT( tab & "LID" & tab & IMAGE( ARRAY_LVL ) & ", " );

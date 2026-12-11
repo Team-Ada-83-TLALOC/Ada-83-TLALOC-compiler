@@ -1094,14 +1094,18 @@ is
 	end if;
         end;
 
+        declare										--| lot Booch A11 : vue complete du type du prefixe
+	TYPE_PREFIXE	: TREE	:= CODI.VUE_COMPLETE( D( SM_EXP_TYPE, PREFIX_NAME ) );		--| (type prive dont le corps voit le tableau) ;
+        begin										--| sans elle, aucune borne n'etait empilee
+
         if  PREFIX_DEFN.TY not in CLASS_PARAM_NAME							--| formel : voie du doublet ci-dessous (c64109d)
-        and then  ( ( D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_CONSTRAINED_ARRAY )				-- UNE VARIABLE TABLEAU
-	or ( D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_ARRAY  and  D( SM_DEFN, PREFIX_NAME ).TY = DN_CONSTANT_ID )
-	or ( D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_ARRAY  and  D( SM_DEFN, PREFIX_NAME ).TY = DN_VARIABLE_ID ) )	-- variable non contrainte (SC : STRING := "..") : __u -> descripteur local a bornes reelles
+        and then  ( ( TYPE_PREFIXE.TY = DN_CONSTRAINED_ARRAY )				-- UNE VARIABLE TABLEAU
+	or ( TYPE_PREFIXE.TY = DN_ARRAY  and  D( SM_DEFN, PREFIX_NAME ).TY = DN_CONSTANT_ID )
+	or ( TYPE_PREFIXE.TY = DN_ARRAY  and  D( SM_DEFN, PREFIX_NAME ).TY = DN_VARIABLE_ID ) )	-- variable non contrainte (SC : STRING := "..") : __u -> descripteur local a bornes reelles
         then
 	declare
 	  ARRAY_LVL	: INTEGER		:= PREFIX_LVL;
-	  PREFIX_TYPE	: TREE		:= D( SM_EXP_TYPE, PREFIX_NAME );
+	  PREFIX_TYPE	: TREE		:= TYPE_PREFIXE;
 	  TYPE_STR	:constant STRING	:= TYPE_INFO_STR( PREFIX_TYPE );
 	  DIM_EXP		: TREE		:= D( AS_EXP, ATTRIBUTE );
 	  NUM_DIM		: INTEGER		:= 1;
@@ -1125,14 +1129,14 @@ is
 
 	end;
 
-        elsif  ( D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_ARRAY
-	       or  D( SM_EXP_TYPE, PREFIX_NAME ).TY = DN_CONSTRAINED_ARRAY )
+        elsif  ( TYPE_PREFIXE.TY = DN_ARRAY
+	       or  TYPE_PREFIXE.TY = DN_CONSTRAINED_ARRAY )
 	and  PREFIX_DEFN.TY in CLASS_PARAM_NAME
         then
 	-- Parametre array : acces useinfo via le doublet
 	declare
 	  ARRAY_LVL	: INTEGER		:= PREFIX_LVL;
-	  PREFIX_TYPE	: TREE		:= D( SM_EXP_TYPE, PREFIX_NAME );
+	  PREFIX_TYPE	: TREE		:= TYPE_PREFIXE;
 	  TYPE_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, PREFIX_TYPE	) ) );
 	  DIM_EXP		: TREE		:= D( AS_EXP, ATTRIBUTE );
 	  NUM_DIM		: INTEGER		:= 1;
@@ -1154,6 +1158,7 @@ is
 	end;
 
         end if;
+        end;
 
       elsif  PREFIX_NAME.TY = DN_USED_NAME_ID  then							-- UN NOM DE TYPE
         if  PREFIX_DEFN.TY in CLASS_TYPE_NAME  then
