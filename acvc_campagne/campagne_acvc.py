@@ -13,11 +13,12 @@
 import argparse, collections, concurrent.futures, csv, os, re, shutil, struct, subprocess, sys, time
 
 ICI	= os.path.dirname( os.path.abspath( __file__ ) )
-DEPOT	= os.path.dirname( ICI )
+DEPOT	= os.path.dirname( "../" )
+RUNTIME	= os.path.dirname( "../src/runtime/" )
 
 PREDEFS	= [ "_standrd.ads", "system.ads", "machine_code.ads", "calendar.ads", "io_exceptions.ads", "appels_systeme.ads", "text_io.ads",
 	    "direct_io.ads", "sequential_io.ads", "unchecked_conversion.ads", "unchecked_deallocation.ads", "tasking.ads",
-	    "_standrd.adb", "calendar.adb", "text_io.adb", "appels_systeme.adb", "direct_io.adb", "sequential_io.adb", "unchecked_conversion.adb",
+	    "_standrd.adb", "calendar.adb", "text_io.adb", "appels_systeme.adb", "direct_io.adb", "sequential_io.adb",
 	    "tasking.adb" ]							# lot T1 (tasking, etape 1)
 SUPPORT	= [ "repspec.ada", "repbody.ada" ]
 SUPPORT_OPT	= [ "checkfile.ada", "enumchek.ada", "lencheck.ada" ]
@@ -162,7 +163,7 @@ def prepare_base( exe_dir, exe, base, acvc ):
 	with open( os.path.join( base, "ADA__LIB", "ADA__LIB.CTL" ), "w", newline = '' ) as h:
 		h.write( "P ./ADA__LIB/\r\nT 1000\r\n" )
 	for f in PREDEFS:
-		shutil.copy( os.path.join( DEPOT, "bin", f ), base )
+		shutil.copy( os.path.join( RUNTIME, f ), base )
 	for f in SUPPORT:
 		shutil.copy( os.path.join( acvc, "support", f ), base )
 	for f in SUPPORT_OPT:

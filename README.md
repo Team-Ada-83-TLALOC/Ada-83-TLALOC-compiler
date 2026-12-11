@@ -1,18 +1,10 @@
+<p align="center">
+  <img src="tlaloc_logo.png" alt="logo" width="300">
+</p>
+
 # TLALOC - Ada 83 Compiler
 
-```
-                            |
-                         \\ | //
-                       \\ u ^ u //                 /-------_______------\
-                     \ )Y|Y|Y|Y|Y( /               |  T  h e            |
-                       / /o o o\ \                 |  L  o n e s o m e  |
-                      \|H|H|H|H|H|/                |  A  d a            |
-                     G))  Q   Q  ((G               |  L  o v i n g      |
-                      / \   "   / \                |  O  l't i m e r's  |
-                     /_/  \V¨V/  \_\               |  C  o m p i l e r  |
-                         \vvvvv/                   \-------______-------/
-                       \ooooooooo/
-```
+TLALOC is a full Ada 83 compiler, itself written in Ada 83, autohosted, whose aim is preserving the original Ada heritage by implementing the full MIL-STD standard using modern development tools.
 
 **Preserving the legacy of Ada 83 (MIL-STD-1815A-1983)**
 
@@ -27,7 +19,6 @@ Ada 83 powered some of the most critical systems in computing history:
 - **Defense**: Military embedded systems worldwide
 - **Industrial**: Real-time control systems
 
-TLALOC is an experimental compiler whose aim is preserving this heritage by implementing the full Ada 83 standard using modern development tools.
 
 ---
 
@@ -36,7 +27,7 @@ TLALOC is an experimental compiler whose aim is preserving this heritage by impl
 - **Full Ada 83 Compliance**: Implements MIL-STD-1815A-1983 standard
 - **DIANA 86 Representation**: Descriptive Intermediate Attributed Notation for Ada
 - **Self Hosted**: Compiles and builts itself
-- **Modern Bootstrap Toolchain**: Built with GNAT 13.3.0, generates text FASM assembly
+- **Modern Bootstrap Toolchain**: Initially built with GNAT 13.3.0, can generate text FASM assembly or direct code for 3 processor types.
 - **Separate Compilation**: Full library management with `.DCL`, `.BDY`, `.SUB` files
 - **Debug-Friendly**: Multiple well separated compilation phases with inspection options
 - **Portable Stack Machine Backend**: LLIR (Low Level Intermediate Representation) with code generation for x86-64/Linux, AArch64/Linux, risc-V64/Linux.
@@ -73,79 +64,8 @@ Source Code (.ada)
 
 ## Quick Start
 
-### Prerequisites
+Please read quickstart.pdf
 
-- **Linux on x86** (Ubuntu 24.04 or compatible)
-- **GNAT** 13.3+ (Ada compiler for building TLALOC)
-- **FASM** (Flat Assembler - g.kd3c or compatible)
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler.git
-cd Ada-83-TLALOC-compiler
-# make a build directory if not already present
-mkdir ./build
-# Recompile the compiler with gnat / fasmg to obtain T1.exe (gnat made TLALOC)
-./make_T1
-# Recompile the compiler with T1 to obtain TLALOC.x86exe (TLALOC made TLALOC)
-cd ./bin
-./comp_TLALOC
-```
-
-### First Program Use
-
-Go to **bin** directory
-```bash
-# Compile and create a .FINC macro text in ./ADA__LIB with command :
-
-./TLALOC COMPILE dis_bonjour.adb
-
-# Create a .fas macro header file in ./ADA__LIB also.
-
-./TLALOC BIND DIS_BONJOUR
-
-# create an ELF64 executable file in ADA__LIB.
-
-./TLALOC CODE DIS_BONJOUR
-
-# Launch DIS_BONJOUR executable
-
-./ADA__LIB/DIS_BONJOUR.x86exe
-
-# The program displays **" Bonjour "**.
-
-# Hope it works on your computer...
-```
-
-## Compilation verbs and qualifiers
-
-TLALOC uses a DCL like CLI :
-
-<pre>
-TLALOC HELP [verb]
-TLALOC COMPILE [/PROJECT=dir] [/STOP_PHASE[=SYNTAX|LIB|SEMANTICS|EXPAND|WRITELIB]] source
-TLALOC BIND    [/PROJECT=dir] unit
-TLALOC CODE    [/PROJECT=dir] [/TARGET=X86_64|ARM64|RISCV64] [/MAP] unit
-
-TLALOC DUMP    [/PROJECT=dir] [/FORMAT[=PRETTY/UGLY|ALLTREE]]
-</pre>
-
-/PROJECT_DIR has default "./" .
-The /STOP_PHASE default is WRITELIB which kills the DIANA $$$.TMP work file, DUMP then cannot operate. To dump a DIANA tree, stop must be no later than EXPAND phase.
-/TARGET defaults at X86_64
-
-### Example: Debugging Semantic Analysis
-
-Stop after semantic phase and inspect DIANA tree
-```bash
-# Compile with stop after sem phase
-./TLALOC COMPILE /STOP_PHASE=SEMANTICS my_program.ada /PROJECT=my_project
-
-# Dump DIANA tree in $$$_TREE.TXT
-./TLALOC DUMP  /FORMAT=ALLTREE  my_program.ada /PROJECT=my_project
-```
 
 ---
 
@@ -301,7 +221,7 @@ TLALOC preserves this heritage by providing a working implementation of the orig
 - **Jelle Hermsen**: Ada 83 Memory website collaboration
 - **Ada Community**: For keeping the Ada legacy alive
 - **Historical Compilers**: DEC Ada, Verdix Ada, Alsys Adaworld, Ada/Ed, Ada-minus - inspirations for this work
-- **Current Compiler**: GNAT with -gnat83 flag
+- **Starter Compiler**: GNAT with -gnat83 flag
 
 ---
 
@@ -311,11 +231,6 @@ TLALOC preserves this heritage by providing a working implementation of the orig
 
 Repository
 - **GitHub**: [https://https://github.com/Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler](https://https://github.com/Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler)
-
-Historical repository (heavy)
-- **Framagit**: [https://framagit.org/VMo/ada-83-compiler-tools](https://framagit.org/VMo/ada-83-compiler-tools)
-
-
 
 ---
 
@@ -336,14 +251,29 @@ See directory [LICENSES](LICENSES) and files for details.
 ---
 
 
-**TLALOC** - *The Lonesome Ada Loving Ol'timer Compiler*
+**TLALOC** - *The Lonesome Ada Loving Ol'timers Compiler*
 
 *Preserving 1980s software engineering excellence for future generations*
 
-**[Explore the Code](https://git.sr.ht/~vincent_morin/Ada_83_TLALOC)** • **[Read the Docs](https://ada83.org/wiki/)** • **[Try Examples](examples/)**
+**[Explore the Code](https://https://github.com/Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler))** 
 
 ---
 
-Made with ❤️ for Ada and software heritage preservation
+Made by _one_ person with ❤️ and AI help (Claude and ChatGPT) for Ada and software heritage preservation
 
 ---
+
+
+```
+                            |
+                         \\ | //
+                       \\ u ^ u //                 /-------_______------\
+                     \ )Y|Y|Y|Y|Y( /               |  T  h e            |
+                       / /o o o\ \                 |  L  o n e s o m e  |
+                      \|H|H|H|H|H|/                |  A  d a            |
+                     G))  Q   Q  ((G               |  L  o v i n g      |
+                      / \   "   / \                |  O  l't i m e r's  |
+                     /_/  \V¨V/  \_\               |  C  o m p i l e r  |
+                         \vvvvv/                   \-------______-------/
+                       \ooooooooo/
+```
