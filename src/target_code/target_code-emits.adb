@@ -325,8 +325,8 @@ is					-----
 		     ENTRY_POINT		=> 16#400078#,
 		     PAD_BYTE		=> 16#90#,						--| nop
 		     CALL_FRAME		=> 8,
-		     MEMSZ_RESERVE		=> 16 * 1024 * 1024 * 1024,					--| TAILLE_COPILE 16 Gio (codi_x86_64)
-		     PROLOGUE_SIZE		=> 82,
+		     MEMSZ_RESERVE		=> 0,							--| co-pile obtenue par mmap dans l'amorcage
+		     PROLOGUE_SIZE		=> 103,
 		     BRA_SIZE		=> 5 );							--| E9 rel32
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;

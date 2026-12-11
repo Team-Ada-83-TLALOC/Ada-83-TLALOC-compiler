@@ -2384,7 +2384,8 @@ Elf64_Phdr:
 	p_vaddr		dq 0x00400078
 	p_paddr		dq 0
 	p_filesz		dq ASM_SIZE				; juste le necessaire code/constantes dans le fichier
-	p_memsz		dq ASM_SIZE + TAILLE_COPILE			; TAILLE_COPILE au dessus du code et des constantes (pour la co-pile)
+;	p_memsz		dq ASM_SIZE + TAILLE_COPILE			; TAILLE_COPILE au dessus du code et des constantes (pour la co-pile)
+	p_memsz		dq ASM_SIZE				; comme p_filesz : la co-pile est obtenue par mmap dans l'amorcage
 	p_align		dq 4096
 
 
@@ -2410,6 +2411,17 @@ TAILLE_TAS = 64*1024*1024						; TAS = 64 Mo
   db 0x4C, 0x8D, 0xA0						; lea r12, [rax + TAILLE_TAS]		(r12 = fin de zone = haut du tas descendant)
   dd TAILLE_TAS
 
+;		RESERVER LA CO-PILE (mmap anonyme de TAILLE_COPILE, MAP_NORESERVE ; rdx, r8, r9 conserves par le syscall)
+
+  db 0xBF								; mov edi, adresse souhaitee	(au dessus de l'image, le noyau peut en choisir une autre)
+  dd ((0x00400078 + ASM_SIZE)/65536 + 1)*65536
+  db 0x48, 0xBE							; mov rsi, TAILLE_COPILE
+  dq TAILLE_COPILE
+  db 0x41, 0xBA, 0x22, 0x40, 0x00, 0x00					; mov r10d, 0x4022		(MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE)
+  db 0x6A, 0x09							; push 9
+  db 0x58								; pop rax			(rax = 9 = sys_mmap)
+  db 0x0F, 0x05							; syscall			(rax = bas de la co-pile)
+
 ;		METTRE EN PLACE LA PILE MONTANTE
 
   db 0x48, 0x8D, 0xA4, 0x24, 0x00, 0x00, 0xC0, 0xFF			; lea rsp, [rsp - 4*1024*1024]	(caler rsp a 4 Mo sous le depart)
@@ -2419,8 +2431,7 @@ TAILLE_TAS = 64*1024*1024						; TAS = 64 Mo
 
 ;		METTRE EN PLACE LA CO-PILE
 
-  db 0x4C, 0x8D, 0x34, 0x25						; lea r14, [0x00400078 + 8*((ASM_SIZE+7)/8)]	(bas de la co-pile, ou pile-tas au dessus du code et des constantes)
-  dd 0x00400078 + 8*((ASM_SIZE+7)/8)
+  db 0x49, 0x89, 0xC6						; mov r14, rax			(bas de la co-pile, rendu par mmap)
   db 0x4D, 0x89, 0x36						; mov [r14], r14			(empiler le premier "frame" de co-pile)
   db 0x4D, 0x89, 0xF5						; mov r13, r14			(R13 est le "frame pointer" de co-pile)
   db 0x4D, 0x8D, 0x76, 0x08						; lea r14, [r14 + 8]		(monter le haut de co-pile sur le premier lieu libre)

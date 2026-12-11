@@ -1905,21 +1905,34 @@ is					-------------
   is			--------
 
     T0			: constant INTEGER := TOP;
-    COPILE_BASE		: constant SYMBOLS.VALUE_TYPE
-			:= ENTRY_PT + 8 * ( ( ASM + 7 ) / 8 );
+
+    COPILE_SIZE		: constant SYMBOLS.VALUE_TYPE
+			:= 16 * 1024 * 1024 * 1024;					--| TAILLE_COPILE 16 Gio
+    COPILE_HINT		: constant SYMBOLS.VALUE_TYPE
+			:= ( ( ENTRY_PT + ASM ) / 65536 + 1 ) * 65536;			--| adresse souhaitee : au dessus de l'image
+
   begin
     B( 16#48# ); B( 16#31# ); B( 16#C0# );				--| xor rax, rax
+
     --  tas : mmap anonyme 64 Mo
     B( 16#48# ); B( 16#31# ); B( 16#FF# );				--| xor rdi, rdi
     B( 16#BE# );  D32( HEAP_SIZE );					--| mov esi, TAILLE_TAS
     B( 16#6A# ); B( 16#03# );  B( 16#5A# );				--| push 3 ; pop rdx
-    B( 16#41# ); B( 16#BA# ); B( 16#22# ); B( 0 ); B( 0 ); B( 0 );	--| mov r10d, 0x22
+    B( 16#41# ); B( 16#BA# ); B( 16#22# ); B( 0 ); B( 0 ); B( 0 );		--| mov r10d, 0x22
     B( 16#49# ); B( 16#C7# ); B( 16#C0# );
     B( 16#FF# ); B( 16#FF# ); B( 16#FF# ); B( 16#FF# );			--| mov r8, -1
     B( 16#45# ); B( 16#31# ); B( 16#C9# );				--| xor r9d, r9d
     B( 16#6A# ); B( 16#09# );  B( 16#58# );				--| push 9 ; pop rax
     B( 16#0F# ); B( 16#05# );						--| syscall
     B( 16#4C# ); B( 16#8D# ); B( 16#A0# );  D32( HEAP_SIZE );		--| lea r12, [rax + TAILLE_TAS]
+
+    --  co-pile : mmap anonyme 16 Gio, MAP_NORESERVE (rdx = 3, r8 = -1, r9 = 0 conserves par le syscall)
+    B( 16#BF# );  D32( INTEGER( COPILE_HINT ) );				--| mov edi, adresse souhaitee
+    B( 16#48# ); B( 16#BE# );  Q64( COPILE_SIZE );			--| mov rsi, TAILLE_COPILE
+    B( 16#41# ); B( 16#BA# ); B( 16#22# ); B( 16#40# ); B( 0 ); B( 0 );	--| mov r10d, 0x4022  (PRIVATE + ANONYMOUS + NORESERVE)
+    B( 16#6A# ); B( 16#09# );  B( 16#58# );				--| push 9 ; pop rax
+    B( 16#0F# ); B( 16#05# );						--| syscall  (rax = base de la co-pile)
+
     --  pile montante + display
     B( 16#48# ); B( 16#8D# ); B( 16#A4# ); B( 16#24# );
     B( 16#00# ); B( 16#00# ); B( 16#C0# ); B( 16#FF# );			--| lea rsp, [rsp - 4 Mo]
@@ -1927,9 +1940,9 @@ is					-------------
     B( 16#48# ); B( 16#8D# ); B( 16#AC# ); B( 16#24# );
     B( 16#00# ); B( 16#01# ); B( 16#00# ); B( 16#00# );			--| lea rbp, [rsp + 8*32]
     B( 16#49# ); B( 16#89# ); B( 16#2F# );				--| mov [r15], rbp
+
     --  co-pile
-    B( 16#4C# ); B( 16#8D# ); B( 16#34# ); B( 16#25# );
-    D32( INTEGER( COPILE_BASE ) );					--| lea r14, [ENTRY + 8*((ASM_SIZE+7)/8)]
+    B( 16#49# ); B( 16#89# ); B( 16#C6# );				--| mov r14, rax  (base rendue par mmap)
     B( 16#4D# ); B( 16#89# ); B( 16#36# );				--| mov [r14], r14
     B( 16#4D# ); B( 16#89# ); B( 16#F5# );				--| mov r13, r14
     B( 16#4D# ); B( 16#8D# ); B( 16#76# ); B( 16#08# );			--| lea r14, [r14 + 8]
