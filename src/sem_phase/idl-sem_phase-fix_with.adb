@@ -218,6 +218,16 @@ is
 		    DEF := MAKE_DEF_FOR_ID ( FIRST_NAME,
 				        REGION_DEF, IN_SPEC);
 		    MAKE_DEF_VISIBLE ( DEF, D ( SM_SPEC, SOURCE_NAME ) );
+		    if FIRST_NAME.TY = DN_OPERATOR_ID and then D ( XD_NOT_EQUAL, FIRST_NAME ) /= TREE_VOID then			--| "/=" IMPLICITE D'UN "=" (LRM 6.7) :
+		       declare									--| IL N'EST DANS AUCUNE LISTE DE
+		          NOT_EQUAL	: constant TREE	:= D ( XD_NOT_EQUAL, FIRST_NAME );			--| DECLARATIONS, SA DEFINITION EST
+		       begin										--| REFAITE AVEC CELLE DU "="
+		          if D ( LX_SYMREP, NOT_EQUAL ).TY /= DN_SYMBOL_REP then
+		             D ( LX_SYMREP, NOT_EQUAL, STORE_SYM ( D ( LX_SYMREP, NOT_EQUAL ) ) );
+		          end if;
+		          MAKE_DEF_VISIBLE ( MAKE_DEF_FOR_ID ( NOT_EQUAL, REGION_DEF, IN_SPEC ), D ( SM_SPEC, SOURCE_NAME ) );
+		       end;
+		    end if;
 		 end if;
 	        when DN_TYPE_ID | DN_PACKAGE_ID =>
 		 FIRST_NAME := D ( SM_FIRST, SOURCE_NAME);

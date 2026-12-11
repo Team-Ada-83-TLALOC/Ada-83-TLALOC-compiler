@@ -438,9 +438,9 @@ U IDL-SEM_PHASE-FIX_WITH.SUB
 N IDL.SEM_PHASE.FIX_WITH
 G UP
 F ../../src/sem_phase/idl-sem_phase-fix_with.adb
-H EHAHKD938K
-E TP91HIGV44
-T 37
+H VBLG0686DD
+E UOG150DOMN
+T 94
 A J
 D _STANDRD.DCL S2K49L1U7E
 D IDL.BDY FE1404MJG3
@@ -1323,7 +1323,7 @@ H I4B22LM1CR
 O U IDL.SEM_PHASE.FIX_PRE
 W TEXT_IO
 P ../../src/sem_phase/idl-sem_phase-fix_with.adb
-H EHAHKD938K
+H VBLG0686DD
 O U IDL.SEM_PHASE.FIX_WITH
 P ../../src/sem_phase/idl-sem_phase-gen_subs.adb
 H 4I1R3TM8AO
