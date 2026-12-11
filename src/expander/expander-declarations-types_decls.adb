@@ -2299,7 +2299,7 @@ is
 	  ID_S := LIST( D( AS_SOURCE_NAME_S, DECL ) );
 	  while  not IS_EMPTY( ID_S )  loop
 	    POP( ID_S, ID );
-	    T := D( SM_OBJ_TYPE, ID );
+	    T := CODI.TYPE_DU_COMPOSANT( ID );							--| lot Booch A9 : aussi a travers un type prive
 	    if  T.TY = DN_CONSTRAINED_ARRAY
 	      and then  not CODI.EST_COMPOSANT_DISCR( ID )
 	      and then  STATIC_TYPE_SIZE_BITS( T ) = 0

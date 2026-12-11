@@ -1960,6 +1960,28 @@ end	SUBPROGRAM_ORIGIN;
 	---------------------
 
 
+		--^^^^^^^^^^^^^^^^^--
+  function	  TYPE_DU_COMPOSANT	( COMP_ID :TREE )	return TREE
+  is		-----------------
+	-- Lot Booch A9 (LRM 7.4.1) : le sous-type d'un composant, tel que la
+	-- representation de l'article doit le voir.  Un composant d'un type PRIVE
+	-- dont la vue complete est un tableau contraint (C : P.MAP, MAP prive)
+	-- est range comme ce tableau : memes bornes, meme patron _MAP.  Tout
+	-- autre sous-type est rendu tel quel.
+    T		: TREE	:= D( SM_OBJ_TYPE, COMP_ID );
+    V		: TREE;
+  begin
+    if  T.TY = DN_PRIVATE  or else  T.TY = DN_L_PRIVATE  then
+      V := FULL_TYPE_VIEW( T );
+      if  V.TY = DN_CONSTRAINED_ARRAY  then
+        return  V;
+      end if;
+    end if;
+    return  T;
+  end	TYPE_DU_COMPOSANT;
+	-----------------
+
+
 		--^^^^^^^^^^^^^^^^^^^^^^^--
   function	  EST_COMPOSANT_REGULIER	( COMP_ID :TREE )	return BOOLEAN
   is		----------------------
@@ -1973,7 +1995,7 @@ end	SUBPROGRAM_ORIGIN;
     if  COMP_ID.TY /= DN_COMPONENT_ID  then
       return  FALSE;
     end if;
-    T := D( SM_OBJ_TYPE, COMP_ID );
+    T := TYPE_DU_COMPOSANT( COMP_ID );								--| lot Booch A9
     return  T.TY = DN_CONSTRAINED_ARRAY  and then  MARQUE_ALIGNEMENT( T ) = 2;
   end	EST_COMPOSANT_REGULIER;
 	----------------------
@@ -2060,7 +2082,7 @@ end	SUBPROGRAM_ORIGIN;
   function	  DESC_DIMS	( COMP_ID :TREE )	return NATURAL
   is		---------
 	-- Lot 55 : nombre de dimensions du sous-type tableau d'un composant dynamique.
-    IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, D( SM_OBJ_TYPE, COMP_ID ) ) );
+    IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, TYPE_DU_COMPOSANT( COMP_ID ) ) );			--| lot Booch A9
     IDX		: TREE;
     N		: NATURAL		:= 0;
   begin

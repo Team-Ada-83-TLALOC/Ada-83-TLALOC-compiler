@@ -240,6 +240,7 @@ is
     function  CONTIENT_DISCRIMINANT	( EXP :TREE )			return BOOLEAN;			--| EXP reference un discriminant (bornes, LRM 3.7.1)
     function  MARQUE_ALIGNEMENT	( T :TREE )			return INTEGER;			--| CD_ALIGNMENT si pose (entier), sinon -1
     function  EST_COMPOSANT_DISCR	( COMP_ID :TREE )			return BOOLEAN;			--| bornes dependant d'un discriminant
+    function  TYPE_DU_COMPOSANT	( COMP_ID :TREE )			return TREE;			--| lot Booch A9 : SM_OBJ_TYPE, vu a travers un type prive
     function  EST_COMPOSANT_REGULIER	( COMP_ID :TREE )			return BOOLEAN;			--| bornes non statiques elaborees au TYPE (marque)
     function  EST_COMPOSANT_DYNAMIQUE	( COMP_ID :TREE )			return BOOLEAN;			--| composant tableau contraint par un discriminant
     function  EST_RECORD_DYNAMIQUE	( REC_TYPE :TREE )			return BOOLEAN;			--| record (vue quelconque) a composant(s) dynamique(s)

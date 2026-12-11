@@ -3523,7 +3523,7 @@ is
     is		------------
 	-- Lot 55 : N dimensions -- descripteur a la disposition d'un patron de type
 	-- tableau (CODI.DESC_FST, DESC_LST, DESC_SIZ_K), suivi de OFS.
-      COMP_TYPE		: TREE		:= D( SM_OBJ_TYPE, COMP_ID );
+      COMP_TYPE		: TREE		:= CODI.TYPE_DU_COMPOSANT( COMP_ID );				--| lot Booch A9
       IDX_S		: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, COMP_TYPE ) );
       IDX			: TREE;
       IDX_B_S		: SEQ_TYPE	:= LIST( D( SM_INDEX_S, CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, COMP_TYPE ) ) ) );
@@ -3890,7 +3890,7 @@ is
 	  while  not IS_EMPTY( ID_S )  loop
 	    POP( ID_S, ID );
 	    if  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( ID )
-	      or else  ( CODI.EST_COMPOSANT_DYNAMIQUE( ID )  and then  EST_TABLEAU_DYNAMIQUE( D( SM_OBJ_TYPE, ID ) ) )	--| lot 54
+	      or else  ( CODI.EST_COMPOSANT_DYNAMIQUE( ID )  and then  EST_TABLEAU_DYNAMIQUE( CODI.TYPE_DU_COMPOSANT( ID ) ) )	--| lot 54
 	    then
 	      return  TRUE;
 	    end if;
@@ -3970,7 +3970,7 @@ is
 	-- Chaque composant devient un objet valide, copie du gabarit fabrique avec le type
 	-- tableau (CODE_UNCONSTRAINED_ARRAY_DECL), comme pour les objets du lot 27 ;
 	-- longueur et pas lus dans le descripteur.
-      COMP_TYPE		: TREE		:= D( SM_OBJ_TYPE, COMP_ID );
+      COMP_TYPE		: TREE		:= CODI.TYPE_DU_COMPOSANT( COMP_ID );				--| lot Booch A9
       BASE		: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, COMP_TYPE ) );
       CELL		:constant STRING	:= "__CTP" & NEW_LABEL;
 
@@ -4033,7 +4033,7 @@ is
 	    POP( ID_S, ID );
 	    if  CODI.EST_COMPOSANT_RECORD_DYNAMIQUE( ID )  then
 	      UN_RECORD( ID );
-	    elsif  CODI.EST_COMPOSANT_DYNAMIQUE( ID )  and then  EST_TABLEAU_DYNAMIQUE( D( SM_OBJ_TYPE, ID ) )  then
+	    elsif  CODI.EST_COMPOSANT_DYNAMIQUE( ID )  and then  EST_TABLEAU_DYNAMIQUE( CODI.TYPE_DU_COMPOSANT( ID ) )  then
 	      UN_TABLEAU( ID );								--| lot 54
 	    end if;
 	  end loop;
