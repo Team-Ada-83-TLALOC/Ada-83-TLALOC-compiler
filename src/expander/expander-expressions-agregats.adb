@@ -1538,6 +1538,23 @@ SCAN_IDS:
 	-------------------------------
 
 
+			---------------------------
+  procedure		CODE_AGREGAT_AU_DESCRIPTEUR	( AGG, COMP_ID :TREE;  DESC :STRING )
+  is			---------------------------
+	-- Lot Booch A10 (LRM 4.3.2, 5.2) : R.C := (OTHERS => ...), C composant dynamique
+	-- (option B).  Pile = adresse a remplir (les donnees du composant, ou un
+	-- temporaire de meme taille) ; DESC = cellule qui contient @descripteur du
+	-- composant COMP_ID.  L'agregat est ecrit aux bornes du DESCRIPTEUR, celles
+	-- de la destination : pas de glissement.  Consomme l'adresse.
+    C		: CONTEXTE_AGREGAT	:= SANS_CONTEXTE;
+  begin
+    C.DESC_VAR( 1 .. DESC'LENGTH ) := DESC;
+    C.DESC_LEN := DESC'LENGTH;
+    CODE_AGGREGATE_CTX( AGG, D( SM_OBJ_TYPE, COMP_ID ), TREE_VOID, C );
+  end	CODE_AGREGAT_AU_DESCRIPTEUR;
+	---------------------------
+
+
 	--------
 end	AGREGATS;
 	--------

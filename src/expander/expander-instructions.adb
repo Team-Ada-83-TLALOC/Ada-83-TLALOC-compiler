@@ -2442,6 +2442,59 @@ separate ( EXPANDER )
 	---------------
 
 
+			--------
+  function		A_OTHERS		( AGG :TREE )	return BOOLEAN
+  is			--------
+	--| Tasking E5 : l'agregat, ou un de ses sous-agregats, a-t-il un choix OTHERS ?  Lui seul
+	--| demande les bornes de l'objet ; sans lui l'agregat a les siennes (c64105e : tableaux nuls).
+	--| Lot Booch A10 : remontee au niveau du paquetage (aussi pour un composant dynamique).
+    SEQ, CHOIX	: SEQ_TYPE;
+    X, C		: TREE;
+  begin
+    if  AGG.TY /= DN_AGGREGATE  then
+      return  FALSE;
+    end if;
+    SEQ := LIST( D( AS_GENERAL_ASSOC_S, AGG ) );
+    while  not IS_EMPTY( SEQ )  loop
+      POP( SEQ, X );
+      if  X.TY = DN_NAMED  then
+        CHOIX := LIST( D( AS_CHOICE_S, X ) );
+        while  not IS_EMPTY( CHOIX )  loop
+	POP( CHOIX, C );
+	if  C.TY = DN_CHOICE_OTHERS  then
+	  return  TRUE;
+	end if;
+        end loop;
+        X := D( AS_EXP, X );
+      end if;
+      if  A_OTHERS( X )  then
+        return  TRUE;
+      end if;
+    end loop;
+    return  FALSE;
+  end	A_OTHERS;
+	--------
+
+
+			------------------
+  function		LIT_LA_DESTINATION	( SRC_EXP, DST_NAME :TREE )	return BOOLEAN
+  is			------------------
+	--| Lot Booch A10 (LRM 5.2) : la valeur SRC_EXP nomme-t-elle l'objet dont DST_NAME
+	--| (R.C, T (I).C, R.C (L .. H)...) est une partie ?  Reponse prudente : TRUE si la
+	--| racine de la destination n'est pas un simple nom d'objet (P.all.C, F (X).C).
+    RACINE	: TREE	:= DST_NAME;
+  begin
+    while  RACINE.TY = DN_SELECTED  or else  RACINE.TY = DN_INDEXED  or else  RACINE.TY = DN_SLICE  loop
+      RACINE := D( AS_NAME, RACINE );
+    end loop;
+    if  RACINE.TY /= DN_USED_OBJECT_ID  then
+      return  TRUE;
+    end if;
+    return  REFERENCE_OBJET( SRC_EXP, D( SM_DEFN, RACINE ) );
+  end	LIT_LA_DESTINATION;
+	------------------
+
+
 			---------------
   function		RECORD_CONTROLE	( REC_TYPE :TREE;  SOUS_TYPE_CONTRAINT :BOOLEAN )	return BOOLEAN
   is			---------------
@@ -2697,6 +2750,31 @@ separate ( EXPANDER )
 	      end;
 	      return;
 	    end if;
+	    if  A_OTHERS( SRC_EXP )  then								--| lot Booch A10 (LRM 4.3.2) : OTHERS prend
+	      declare										--| les bornes de la destination, lues
+	        COMP_ID	: TREE		:= D( SM_DEFN, D( AS_DESIGNATOR, DST_NAME ) );		--| dans son descripteur ; ni glissement
+	        TMP	:constant STRING	:= "__AFT" & NEW_LABEL;				--| ni controle de longueur
+	      begin
+	        if  LIT_LA_DESTINATION( SRC_EXP, DST_NAME )  then					--| LRM 5.2 : l'agregat lit l'objet --
+		PUT_LINE( "VAR " & TMP & ", Q" );						--| construit dans un temporaire de la
+		PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );	--| co-pile, puis copie (comme le lot 88)
+		PUT_LINE( tab & "LI" & tab & "3" );
+		PUT_LINE( tab & "SAR" );
+		PUT_LINE( tab & "CO_VAR" );
+		PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP );
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
+		EXPRESSIONS.CODE_AGREGAT_AU_DESCRIPTEUR( SRC_EXP, COMP_ID, DESC );
+		PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );
+		PUT_LINE( tab & "LI" & tab & "3" );
+		PUT_LINE( tab & "SAR" );							-- LEN
+		PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );				-- @SRC
+		PUT_LINE( tab & "BLKMOV" );
+	        else
+		EXPRESSIONS.CODE_AGREGAT_AU_DESCRIPTEUR( SRC_EXP, COMP_ID, DESC );		-- @DST consommee
+	        end if;
+	      end;
+	      return;
+	    end if;
 	    PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );
 	    PUT_LINE( tab & "LI" & tab & "3" );
 	    PUT_LINE( tab & "SAR" );									-- LEN
@@ -2887,38 +2965,6 @@ separate ( EXPANDER )
 	  return  T;
 	end	SOUS_TYPE_CONTROLE;
 		-----------------
-
-			--------
-	function		A_OTHERS		( AGG :TREE )	return BOOLEAN
-	is		--------
-	    -- Tasking E5 : l'agregat, ou un de ses sous-agregats, a-t-il un choix OTHERS ?  Lui seul
-	    -- demande les bornes de l'objet ; sans lui l'agregat a les siennes (c64105e : tableaux nuls).
-	  SEQ, CHOIX	: SEQ_TYPE;
-	  X, C	: TREE;
-	begin
-	  if  AGG.TY /= DN_AGGREGATE  then
-	    return  FALSE;
-	  end if;
-	  SEQ := LIST( D( AS_GENERAL_ASSOC_S, AGG ) );
-	  while  not IS_EMPTY( SEQ )  loop
-	    POP( SEQ, X );
-	    if  X.TY = DN_NAMED  then
-	      CHOIX := LIST( D( AS_CHOICE_S, X ) );
-	      while  not IS_EMPTY( CHOIX )  loop
-	        POP( CHOIX, C );
-	        if  C.TY = DN_CHOICE_OTHERS  then
-		return  TRUE;
-	        end if;
-	      end loop;
-	      X := D( AS_EXP, X );
-	    end if;
-	    if  A_OTHERS( X )  then
-	      return  TRUE;
-	    end if;
-	  end loop;
-	  return  FALSE;
-	end	A_OTHERS;
-		--------
 
 			----------------
 	procedure		PREPARER_BORNES

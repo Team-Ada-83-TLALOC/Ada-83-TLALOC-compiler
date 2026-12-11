@@ -1072,7 +1072,11 @@ is
 		NUM_DIM := DI( SM_VALUE, DIM_EXP );
 	        end if;
 
+	        if  RAW_PREFIX.TY = DN_SELECTED  then							--| lot Booch A13 : R.P'LAST, P composant
+		CODE_EXP( RAW_PREFIX );								--| d'acces -- le nom entier, pas le seul
+	        else										--| composant (CODE_USED_OBJECT_ID levait)
 	        CODE_EXP( PREFIX_NAME );								--| tasking E5 (LRM 4.1(10), c41401a) : prefixe
+	        end if;
 	        CONTROLE_ACCES_NUL;									--| d'acces, dereference implicite :
 	        PUT_LINE( tab & "DROP" );								--| CONSTRAINT_ERROR s'il est nul
 

@@ -266,6 +266,7 @@ is
 					  CONTRAINTE_APPLICABLE :BOOLEAN := FALSE );
     procedure CODE_AGREGAT_TABLEAU_DYNAMIQUE	( AGG, ARR_TYPE :TREE;  DATA_VAR, FST_VAR, LST_VAR, PAS_VAR :STRING );
     procedure CODE_VALEUR_COMPOSANT_DYNAMIQUE	( COMP_ID, VALEUR :TREE;  SANS_GLISSEMENT :BOOLEAN := FALSE );
+    procedure CODE_AGREGAT_AU_DESCRIPTEUR	( AGG, COMP_ID :TREE;  DESC :STRING );			--| lot Booch A10
     procedure BORNES_CHOIX		( CH :TREE;  BAS, HAUT :out INTEGER;  OK :out BOOLEAN );
     function  NB_DIMENSIONS_DE		( T :TREE )		return NATURAL;
 
@@ -467,6 +468,13 @@ is
   begin
     AGREGATS.CODE_VALEUR_COMPOSANT_DYNAMIQUE( COMP_ID, VALEUR, SANS_GLISSEMENT );
   end	CODE_VALEUR_COMPOSANT_DYNAMIQUE;
+
+			---------------------------
+  procedure		CODE_AGREGAT_AU_DESCRIPTEUR	( AGG, COMP_ID :TREE;  DESC :STRING )		--| lot Booch A10
+  is			---------------------------
+  begin
+    AGREGATS.CODE_AGREGAT_AU_DESCRIPTEUR( AGG, COMP_ID, DESC );
+  end	CODE_AGREGAT_AU_DESCRIPTEUR;
 
 			------------
   procedure		BORNES_CHOIX	( CH :TREE;  BAS, HAUT :out INTEGER;  OK :out BOOLEAN )
@@ -1970,6 +1978,9 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
 	CONTROLE_ACCES_NUL;									--| lot 86
         else											--| (dereference implicite, 4.1.3) ; RECURSE en
 	RECURSE_SELECTED( NAME ) ;								--| laissait l'@ du slot H (X.H.A (I) : accsel1)
+	if  IS_SOURCE  and then  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) ) )  then	--| lot Booch A13 (LRM 4.1.3) : X.H.C lu, H
+	  CONTROLE_ACCES_NUL;									--| d'acces -- sa valeur est en pile :
+	end if;											--| CONSTRAINT_ERROR si elle est nulle
         end if;
         PROCESS_DESIGNATOR;
 
