@@ -1705,18 +1705,36 @@ is
 		& '-' & PRINT_NAME( D(LX_SYMREP, NAME ) ) & "_ofs" );
 	    end if;
 
-	    if  ( DESIG_TYPE.TY in CLASS_SCALAR
+	    if  CODI.CHECKS_ENABLED								--| P.C, P formel d'acces : sa valeur,
+	      and then  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, D( SM_DEFN, NAME ) ) ) )	--| controlee non nulle (LRM 4.1.3),
+	    then										--| puis le composant, comme pour un
+	      PUT_LINE( tab & "LA" & tab & ", 0" );						--| objet d'acces (lot 86)
+	      CONTROLE_ACCES_NUL;
+	      CONTROLE_VARIANTE( DESIGNATOR_DEFN );
+	      if  ( DESIG_TYPE.TY in CLASS_SCALAR
 			  or else CODI.EST_ACCES( DESIG_TYPE ) )
 			  and  IS_SOURCE  then
-	      PUT( tab & OPER_LOADI_STR( DESIG_TYPE ) );
+	        PUT( tab & OPER_LOAD_STR( DESIG_TYPE ) & tab & ", " );
+	      else
+	        PUT( tab & "LVA" & tab & ", " );
+	      end if;
+	      REGIONS_PATH( DESIGNATOR_DEFN );
+	      PUT_LINE( DESIGNATOR_STR );
 
 	    else
-	      PUT( tab & "LIVA " );
-	    end	if;
+	      if  ( DESIG_TYPE.TY in CLASS_SCALAR
+			  or else CODI.EST_ACCES( DESIG_TYPE ) )
+			  and  IS_SOURCE  then
+	        PUT( tab & OPER_LOADI_STR( DESIG_TYPE ) );
 
-	    PUT( tab & ", 0, " );
-	    REGIONS_PATH( DESIGNATOR_DEFN );
-	    PUT_LINE( DESIGNATOR_STR );
+	      else
+	        PUT( tab & "LIVA " );
+	      end	if;
+
+	      PUT( tab & ", 0, " );
+	      REGIONS_PATH( DESIGNATOR_DEFN );
+	      PUT_LINE( DESIGNATOR_STR );
+	    end if;
 
 	  elsif  CODI.EST_INDIRECT( D( SM_DEFN, NAME ) )
 	    and then  CODI.EST_ACCES( FULL_TYPE_VIEW( D( SM_OBJ_TYPE, D( SM_DEFN, NAME ) ) ) )

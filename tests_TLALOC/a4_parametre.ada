@@ -1,0 +1,21 @@
+with TEXT_IO;
+procedure A4_PARAMETRE is
+	function F (P : in STRING) return INTEGER is
+		type TAB is array (P'RANGE) of NATURAL;
+		T : TAB;
+		procedure PRE (U : in TAB) is
+		begin
+			TEXT_IO.PUT_LINE ("  DANS PRE" & INTEGER'IMAGE (U'FIRST) & INTEGER'IMAGE (U'LAST));
+		end PRE;
+	begin
+		TEXT_IO.PUT_LINE ("  BORNES" & INTEGER'IMAGE (T'FIRST) & INTEGER'IMAGE (T'LAST) & INTEGER'IMAGE (T'LENGTH));
+		PRE (T);
+		TEXT_IO.PUT_LINE ("  APRES PRE");
+		return 1;
+	end F;
+begin
+	TEXT_IO.PUT_LINE ("A4_PARAMETRE :" & INTEGER'IMAGE (F ("ABC")));
+exception
+	when CONSTRAINT_ERROR => TEXT_IO.PUT_LINE ("A4_PARAMETRE : CONSTRAINT_ERROR");
+	when others => TEXT_IO.PUT_LINE ("A4_PARAMETRE : AUTRE");
+end A4_PARAMETRE;

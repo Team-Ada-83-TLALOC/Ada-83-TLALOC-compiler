@@ -97,6 +97,37 @@ is
     LIB_FILE		: SEQ_IO.FILE_TYPE;
 
 
+				---------------
+    function			INSTANCE_MODELE		( T : TREE ) return BOOLEAN
+				---------------
+    is
+--|	UNE INSTANCIATION FAITE DANS UN CORPS GENERIQUE EST UN MODELE : SON CORPS D'INSTANCE (XD_BODY, COPIE DU CORPS DU
+--|	GENERIQUE INSTANCIE) EST RECOPIE AVEC LE CORPS ENGLOBANT A CHAQUE INSTANCIATION DE CELUI-CI.  IL DOIT DONC ETRE
+--|	ECRIT DANS LE .BDY, SINON L'INSTANCE FAITE DEPUIS UNE AUTRE COMPILATION N'A QUE LA SPECIFICATION DE L'INSTANCE
+--|	INTERNE.  ON LE RECONNAIT A SES REGIONS ENGLOBANTES : L'UNE EST UN GENERIQUE.  UNITE CORPS SEULEMENT
+      UNITE		: constant TREE	:= D( AS_ALL_DECL, COMP_UNIT_ARG );
+      REGION		: TREE;
+    begin
+      if  UNITE.TY /= DN_SUBPROGRAM_BODY  and then  UNITE.TY /= DN_PACKAGE_BODY  and then  UNITE.TY /= DN_SUBUNIT  then
+        return FALSE;
+      end if;
+      if  T.TY not in CLASS_SUBPROG_PACK_NAME  or else  D( SM_UNIT_DESC, T ).TY /= DN_INSTANTIATION  then
+        return FALSE;
+      end if;
+      REGION := D( XD_REGION, T );
+      while  REGION.PT = P  and then  REGION.PG /= 0  and then  REGION.TY in CLASS_NON_TASK_NAME  loop
+        if  REGION.TY = DN_GENERIC_ID  then
+	  return TRUE;
+        end if;
+        REGION := D( XD_REGION, REGION );
+      end loop;
+      return FALSE;
+
+    end	INSTANCE_MODELE;
+	---------------
+
+
+
 				-----------------------
     function			RECOPIE_POUR_COMPACTION	( T : TREE ) return TREE
 				-----------------------
@@ -165,7 +196,9 @@ is
 	  case  T.TY  is										--| QUELQUES AJUSTEMENTS SUIVANT TYPE DE NOEUD
 	  when CLASS_NON_TASK_NAME | DN_TASK_SPEC =>
 	    D( XD_STUB, T, TREE_VOID );
-	    D( XD_BODY, T, TREE_VOID );
+	    if  not INSTANCE_MODELE( T )  then							--| LE CORPS COPIE D'UNE INSTANCE FAITE DANS UN
+	      D( XD_BODY, T, TREE_VOID );								--| CORPS GENERIQUE S'ECRIT AVEC CE CORPS
+	    end if;
 	    if  T.TY = DN_GENERIC_ID  then
 	      D( SM_BODY, T, TREE_VOID );								--| CORPS GENERIQUE : LIEN PROPRE A LA COMPILATION
 	    end if;

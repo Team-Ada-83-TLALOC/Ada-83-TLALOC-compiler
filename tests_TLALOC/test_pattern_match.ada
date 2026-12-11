@@ -1,0 +1,96 @@
+with TEXT_IO;
+with PATTERN_MATCH_SIMPLE, PATTERN_MATCH_KNUTH_MORRIS_PRATT, PATTERN_MATCH_BOYER_MOORE;
+procedure TEST_PATTERN_MATCH is
+	-- B04 : LES TROIS RECHERCHES DE MOTIF SUR STRING, CONTRE UNE RECHERCHE NAIVE DE REFERENCE.
+	-- TEXTES ET MOTIFS PSEUDO-ALEATOIRES SUR UN PETIT ALPHABET ; GRAINE FIXE.
+	package SIMPLE is new PATTERN_MATCH_SIMPLE (CHARACTER, POSITIVE, STRING, "=");
+	package KMP is new PATTERN_MATCH_KNUTH_MORRIS_PRATT (CHARACTER, POSITIVE, STRING, "=");
+	package BM is new PATTERN_MATCH_BOYER_MOORE (CHARACTER, POSITIVE, STRING, "=");
+	ABSENT		: constant NATURAL	:= 0;
+	GRAINE		: NATURAL		:= 1987;
+	ECARTS		: NATURAL		:= 0;
+	ESSAIS		: NATURAL		:= 0;
+	TROUVES		: NATURAL		:= 0;
+
+	function HASARD (N : POSITIVE) return NATURAL is				-- DANS 0 .. N - 1
+	begin
+		GRAINE := (GRAINE * 421 + 54_773) mod 259_200;
+		return GRAINE / 7 mod N;
+	end HASARD;
+
+	function REFERENCE (MOTIF, TEXTE : STRING) return NATURAL is
+	begin
+		for I in TEXTE'FIRST .. TEXTE'LAST - MOTIF'LENGTH + 1 loop
+			if TEXTE (I .. I + MOTIF'LENGTH - 1) = MOTIF then
+				return I;
+			end if;
+		end loop;
+		return ABSENT;
+	end REFERENCE;
+
+	procedure COMPARER (MOTIF, TEXTE : STRING) is
+		ATTENDU		: constant NATURAL	:= REFERENCE (MOTIF, TEXTE);
+		R		: NATURAL;
+		procedure VOIR (NOM : STRING) is
+		begin
+			if R /= ATTENDU then
+				ECARTS := ECARTS + 1;
+				TEXT_IO.PUT_LINE ("ECART " & NOM & " : MOTIF """ & MOTIF & """ TEXTE """ & TEXTE & """ ATTENDU"
+					& NATURAL'IMAGE (ATTENDU) & " OBTENU" & NATURAL'IMAGE (R));
+			end if;
+		end VOIR;
+	begin
+		ESSAIS := ESSAIS + 1;
+		if ATTENDU /= ABSENT then
+			TROUVES := TROUVES + 1;
+		end if;
+		begin
+			R := SIMPLE.LOCATION_OF (MOTIF, TEXTE);
+		exception
+			when SIMPLE.PATTERN_NOT_FOUND => R := ABSENT;
+		end;
+		VOIR ("SIMPLE");
+		begin
+			R := KMP.LOCATION_OF (MOTIF, TEXTE);
+		exception
+			when KMP.PATTERN_NOT_FOUND => R := ABSENT;
+		end;
+		VOIR ("KMP");
+		declare
+			MOTIF_1	: constant STRING (1 .. MOTIF'LENGTH) := MOTIF;		-- BOYER-MOORE : MOTIF RAMENE A LA BORNE 1
+		begin
+			R := BM.LOCATION_OF (MOTIF_1, TEXTE);
+		exception
+			when BM.PATTERN_NOT_FOUND => R := ABSENT;
+		end;
+		VOIR ("BOYER_MOORE");
+	end COMPARER;
+begin
+	COMPARER ("ABC", "XXABCXX");
+	COMPARER ("ABC", "ABC");
+	COMPARER ("ABC", "XXXXABC");
+	COMPARER ("ABC", "ABXABYAB");
+	COMPARER ("AAB", "AAAAAAB");
+	COMPARER ("ABCD", "ABC");
+	for N in 1 .. 2000 loop
+		declare
+			TEXTE	: STRING (5 .. 5 + HASARD (30));
+			MOTIF	: STRING (2 .. 2 + HASARD (4));
+		begin
+			for I in TEXTE'RANGE loop
+				TEXTE (I) := CHARACTER'VAL (CHARACTER'POS ('A') + HASARD (3));
+			end loop;
+			for I in MOTIF'RANGE loop
+				MOTIF (I) := CHARACTER'VAL (CHARACTER'POS ('A') + HASARD (3));
+			end loop;
+			COMPARER (MOTIF, TEXTE);
+		end;
+	end loop;
+	TEXT_IO.PUT_LINE ("ESSAIS" & NATURAL'IMAGE (ESSAIS) & ", MOTIF PRESENT" & NATURAL'IMAGE (TROUVES)
+		& ", ECARTS" & NATURAL'IMAGE (ECARTS));
+	if ECARTS = 0 then
+		TEXT_IO.PUT_LINE ("BOOCH PATTERN_MATCH OK");
+	else
+		TEXT_IO.PUT_LINE ("BOOCH PATTERN_MATCH KO");
+	end if;
+end TEST_PATTERN_MATCH;
