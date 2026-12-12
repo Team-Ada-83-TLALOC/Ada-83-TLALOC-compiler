@@ -227,6 +227,13 @@ is
     IDX_S		: SEQ_TYPE	:= LIST( D( SM_INDEX_SUBTYPE_S, DESIG ) );
     IDX		: TREE;
     NB		: NATURAL		:= 0;
+    COMP_TYPE	: TREE		:= CODI.FULL_TYPE_VIEW( D( SM_COMP_TYPE, ARR ) );
+    ARTICLES_DYN	: BOOLEAN		:= DECLARATIONS.EST_TABLEAU_DYNAMIQUE( ARR );			--| lot Booch A18 : element de taille non
+    TABLEAUX_DYN	: BOOLEAN		:= COMP_BITS = 0  and then  not ARTICLES_DYN			--| statique -- article dynamique (option B)
+				   and then  COMP_TYPE.TY = DN_CONSTRAINED_ARRAY			--| ou tableau a bornes non statiques.  Le
+				   and then  not ( D( CD_LEVEL, COMP_TYPE ).PT = P			--| pas de la compilation vaut alors 0 : on
+					         and then  D( CD_LEVEL, COMP_TYPE ).TY = DN_VIRGIN );	--| allouait l'en-tete seul, COMP_SIZ = 0
+    PAS		:constant STRING	:= "__APAS" & N;						--| pas en bits, lu une fois
 
     function	V	( NOM :STRING; K :NATURAL )	return STRING
     is
@@ -234,9 +241,34 @@ is
       return "__A" & NOM & N & '_' & IMAGE( K );
     end	V;
 
+    function	LE_PAS	return STRING								-- ligne LLIR qui empile le pas (bits)
+    is
+    begin
+      if  ARTICLES_DYN  or else  TABLEAUX_DYN  then
+        return tab & "LD" & tab & LVL & ", " & PAS;
+      else
+        return tab & "LI" & tab & IMAGE( COMP_BITS );
+      end if;
+    end	LE_PAS;
+
   begin
     PUT_LINE( "VAR " & BASE & ", Q" );
     PUT_LINE( "VAR __ASIZ" & N & ", D" );
+    if  ARTICLES_DYN  then									--| _PAS du type tableau, fabrique avec lui
+      PUT_LINE( "VAR " & PAS & ", D" );								--| (lot 54, GABARIT_ET_PAS)
+      PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, ARR ) ) & ", " );
+      REGIONS_PATH( D( XD_SOURCE_NAME, ARR ) );
+      PUT_LINE( TYPE_INFO_STR( ARR ) & "._PAS" );
+      PUT_LINE( tab & "SD" & tab & LVL & ", " & PAS );
+    elsif  TABLEAUX_DYN  then									--| taille du patron de l'element (lot 82)
+      PUT_LINE( "VAR " & PAS & ", D" );
+      PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, COMP_TYPE ) ) & ", " );
+      REGIONS_PATH( D( XD_SOURCE_NAME, COMP_TYPE ) );
+      PUT_LINE( TYPE_INFO_STR( COMP_TYPE ) & ".SIZ__" );
+      PUT_LINE( tab & "SD" & tab & LVL & ", " & PAS );
+    elsif  COMP_BITS = 0  then
+      CODI.TROU( "ALLOUER_EN_TETE_CONTRAINT : element de taille inconnue", DESIG );
+    end if;
     while  not IS_EMPTY( IDX_S )  loop								-- bornes, une evaluation
       POP( IDX_S, IDX );
       NB := NB + 1;
@@ -250,7 +282,7 @@ is
       COMPATIBILITE_INDICES( ARR, NB, "", V( "F", NB ), V( "L", NB ) );
     end loop;
 
-    PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );						-- pas de la derniere dimension
+    PUT_LINE( LE_PAS );										-- pas de la derniere dimension
     for  K in reverse 1 .. NB  loop
       if  K < NB  then
         PUT_LINE( tab & "DUP" );
@@ -273,7 +305,7 @@ is
     PUT_LINE( tab & "SA" & tab & LVL & ", " & BASE );
 
     ECRIRE_EN_TETE( BASE, ARR, "SIZ", tab & "LD" & tab & LVL & ", __ASIZ" & N );
-    ECRIRE_EN_TETE( BASE, ARR, "COMP_SIZ", tab & "LI" & tab & IMAGE( COMP_BITS ) );
+    ECRIRE_EN_TETE( BASE, ARR, "COMP_SIZ", LE_PAS );
     for  K in 1 .. NB  loop
       ECRIRE_EN_TETE( BASE, ARR, "FST_" & IMAGE( K ), tab & "LD" & tab & LVL & ", " & V( "F", K ) );
       ECRIRE_EN_TETE( BASE, ARR, "LST_" & IMAGE( K ), tab & "LD" & tab & LVL & ", " & V( "L", K ) );
@@ -300,6 +332,38 @@ is
         PUT_LINE( tab & "DIV" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & LEN );
         DECLARATIONS.CODE_INIT_IMPLICITE_TABLEAU( DESIG, OBJ, LEN );
+      end;
+    elsif  ARTICLES_DYN  then									--| lot Booch A18 (LRM 4.8) : chaque element
+      declare											--| recoit une copie du gabarit (descripteurs
+        OBJ	:constant STRING	:= "__INI" & NEW_LABEL;						--| poses) puis ses valeurs implicites, comme
+        LEN	:constant STRING	:= OBJ & "_L";							--| pour new S, S contraint nomme (lot 27)
+        PASO	:constant STRING	:= OBJ & "_P";
+        GAB	:constant STRING	:= OBJ & "_G";
+      begin
+        PUT_LINE( "VAR " & OBJ & ", Q" );
+        PUT_LINE( "VAR " & LEN & ", Q" );
+        PUT_LINE( "VAR " & PASO & ", Q" );
+        PUT_LINE( "VAR " & GAB & ", Q" );
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "SA" & tab & LVL & ", " & OBJ );
+        PUT_LINE( tab & "LD" & tab & LVL & ", __ASIZ" & N );
+        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+        PUT_LINE( tab & "DIV" );
+        PUT_LINE( tab & "SA" & tab & LVL & ", " & LEN );
+        PUT_LINE( tab & "LD" & tab & LVL & ", " & PAS );
+        PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+        PUT_LINE( tab & "DIV" );
+        PUT_LINE( tab & "SA" & tab & LVL & ", " & PASO );
+        if  DECLARATIONS.ELEMENT_TABLEAU( ARR ).TY = DN_CONSTRAINED_RECORD  then
+	PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, ARR ) ) & ", " );				-- gabarit du type
+	REGIONS_PATH( D( XD_SOURCE_NAME, ARR ) );
+	PUT_LINE( TYPE_INFO_STR( ARR ) & "._GABARIT" );
+        else
+	DECLARATIONS.CODE_OBJET_DYNAMIQUE( DECLARATIONS.ELEMENT_TABLEAU( ARR ), ( TREE_NIL, TREE_NIL ),
+					 SUR_LE_TAS => FALSE, MUTABLE => TRUE, INITIALISER => TRUE );	-- gabarit aux defauts
+        end if;
+        PUT_LINE( tab & "SA" & tab & LVL & ", " & GAB );
+        DECLARATIONS.CODE_INIT_IMPLICITE_TABLEAU( DESIG, OBJ, LEN, PASO, GAB );
       end;
     end if;
 

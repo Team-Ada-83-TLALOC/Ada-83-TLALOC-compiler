@@ -2607,13 +2607,15 @@ separate ( EXPANDER )
 											--| deja modifies.  Composant, element de
 											--| tableau, objet designe -- l'objet entier et
 											--| la tranche le font deja (lots 88, A14).
-        ARTICLE	: BOOLEAN		:= TYP.TY = DN_RECORD  and then  not CODI.EST_RECORD_DYNAMIQUE( TYP );
-        DYNAMIQUE	: BOOLEAN		:= TYP.TY = DN_RECORD  and then  CODI.EST_RECORD_DYNAMIQUE( TYP )		-- sans discriminant :
-					   and then  IS_EMPTY( LIST( D( SM_DISCRIMINANT_S, TYP ) ) );	-- la taille ne change pas
         N		:constant STRING	:= NEW_LABEL;
         LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
         TMP		:constant STRING	:= "__TCS" & N;
         DST		:constant STRING	:= "__TCD" & N;
+        ARTICLE	: BOOLEAN		:= TYP.TY = DN_RECORD  and then  not CODI.EST_RECORD_DYNAMIQUE( TYP );
+        DYNAMIQUE	: BOOLEAN		:= TYP.TY = DN_RECORD  and then  CODI.EST_RECORD_DYNAMIQUE( TYP );
+        MUTABLE	: BOOLEAN		:= DYNAMIQUE  and then  CODI.A_DISCRIMINANTS_PAR_DEFAUT( TYP );	--| lot Booch A12b : l'objet peut changer
+        LEN		:constant STRING	:= "__TCL" & N;						--| de discriminants, donc de longueur
+        MAX		:constant STRING	:= "__TCM" & N;						--| -- temporaire a la taille MAXIMALE
         TABLEAU	: BOOLEAN		:= TYP.TY = DN_CONSTRAINED_ARRAY
 					   and then  ( D( XD_SOURCE_NAME, TYP ).TY = DN_TYPE_ID
 						     or else  D( XD_SOURCE_NAME, TYP ).TY = DN_SUBTYPE_ID );
@@ -2626,10 +2628,8 @@ separate ( EXPANDER )
 	  PUT( tab & "LI" & tab );
 	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
 	  PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TYP ) ) ) & ".size" );
-	elsif  DYNAMIQUE  then									-- option B : __TAILLE de l'objet
-	  PUT( tab & "LID" & tab & LVL & ", " & DST & ", " );
-	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
-	  PUT_LINE( CODI.TYPE_INFO_STR( TYP ) & ".__TAILLE" );
+	elsif  DYNAMIQUE  then									-- option B : cellule LEN (voir plus bas)
+	  PUT_LINE( tab & "LA" & tab & LVL & ", " & LEN );
 	else
 	  PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, TYP ) ) & ", " );
 	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
@@ -2645,6 +2645,29 @@ separate ( EXPANDER )
 	PUT_LINE( "VAR " & TMP & ", Q" );
 	PUT_LINE( "VAR " & DST & ", Q" );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & DST );
+	if  DYNAMIQUE  then									--| option B : __TAILLE de l'objet ; objet
+	  PUT_LINE( "VAR " & LEN & ", Q" );							--| MUTABLE (lot A12b) : taille maximale du
+	  PUT( tab & "LID" & tab & LVL & ", " & DST & ", " );					--| type, celle de sa place
+	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
+	  PUT_LINE( CODI.TYPE_INFO_STR( TYP ) & ".__TAILLE" );
+	  PUT_LINE( tab & "SA" & tab & LVL & ", " & LEN );
+	  if  MUTABLE  then
+	    declare
+	      FIGE	:constant STRING	:= LABEL_STR( NEW_LABEL );
+	    begin
+	      DECLARATIONS.CODE_TAILLE_MAX( TYP, MAX );
+	      PUT( tab & "LID" & tab & LVL & ", " & DST & ", " );
+	      CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
+	      PUT_LINE( CODI.TYPE_INFO_STR( TYP ) & ".__MUTABLE" );
+	      PUT_LINE( tab & "LI" & tab & "0" );
+	      PUT_LINE( tab & "CEQ" );
+	      PUT_LINE( tab & "BT" & tab & FIGE );						-- objet contraint : meme longueur
+	      PUT_LINE( tab & "LD" & tab & LVL & ", " & MAX );
+	      PUT_LINE( tab & "SA" & tab & LVL & ", " & LEN );
+	      PUT_LINE( FIGE & ':' );
+	    end;
+	  end if;
+	end if;
 	LONGUEUR;
 	PUT_LINE( tab & "CO_VAR" );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP );
@@ -3336,6 +3359,9 @@ separate ( EXPANDER )
 		PUT_LINE( tab & "LVA" & tab & LVL & ", " & TMP & "__dat" );
 		PUT_LINE( tab & "BLKMOV" );							-- @DST LEN @SRC
 	      end;
+
+	    elsif  SRC_EXP.TY = DN_AGGREGATE  and then  CODI.EST_RECORD_DYNAMIQUE( REC_TYPE )  then		--| lot Booch A12b : objet entier, article
+	      AGREGAT_A_L_ADRESSE( CODI.FULL_TYPE_VIEW( REC_TYPE ) );					--| dynamique -- temporaire si l'agregat le lit
 
 	    elsif  SRC_EXP.TY = DN_AGGREGATE  then
 	      EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, REC_TYPE );
