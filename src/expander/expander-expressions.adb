@@ -1234,6 +1234,25 @@ is
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & DESC );
         CODI.DESC_VERS_DONNEES( D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ) );			-- @data du composant
+        if  CODI.CHECKS_ENABLED  then							--| lot Booch A15 (LRM 4.1.2) : tranche NON
+	declare										--| vide dans les bornes du composant, lues
+	  VIDE	:constant STRING	:= LABEL_STR( NEW_LABEL );				--| dans son descripteur ; sans ce controle
+	begin										--| l'affectation ecrivait hors du tableau
+	  CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => TRUE );
+	  CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
+	  PUT_LINE( tab & "CLT" );
+	  PUT_LINE( tab & "BT" & tab & VIDE );
+	  CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
+	  PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
+	  PUT_LINE( tab & "CLT" );
+	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	  CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => TRUE );
+	  PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_LST( 1, 1 ) ) );
+	  PUT_LINE( tab & "CGT" );
+	  PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	  PUT_LINE( VIDE & ':' );
+	end;
+        end if;
         CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );						-- FIRST(tranche)
         PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
         PUT_LINE( tab & "SUB" );
@@ -1290,17 +1309,44 @@ is
 	    PFX_NAME	: TREE	:= D( XD_SOURCE_NAME, PFX_TYPE );
 	    IS_ANON	: BOOLEAN	:= D( SM_TYPE_SPEC, PFX_NAME ) /= PFX_TYPE;
 	    TYPE_LVL	: INTEGER	:= DI( CD_LEVEL, PFX_TYPE );
-	  begin
-	    CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );				-- FIRST(tranche)
 
-	    PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );		-- FIRST(prefixe)
-	    if  IS_ANON  then
-	      REGIONS_PATH( SEL_DEFN );
-	      PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, SEL_DEFN ) ) & "__type._FST_1" );
-	    else
-	      REGIONS_PATH( PFX_NAME );
-	      PUT_LINE( TYPE_INFO_STR( PFX_TYPE ) & "._FST_1" );
+			--------------
+	    procedure	BORNE_COMPOSANT	( CHAMP :STRING )					--| borne du composant, lue dans son
+	    is		--------------							--| bloc info elabore
+	    begin
+	      PUT( tab & "LD" & tab & INTEGER'IMAGE( TYPE_LVL ) & ", " );
+	      if  IS_ANON  then
+	        REGIONS_PATH( SEL_DEFN );
+	        PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, SEL_DEFN ) ) & "__type." & CHAMP );
+	      else
+	        REGIONS_PATH( PFX_NAME );
+	        PUT_LINE( TYPE_INFO_STR( PFX_TYPE ) & "." & CHAMP );
+	      end if;
+	    end	BORNE_COMPOSANT;
+		--------------
+
+	  begin
+	    if  CODI.CHECKS_ENABLED  then							--| lot Booch A15 (LRM 4.1.2) : tranche NON
+	      declare									--| vide dans les bornes du composant
+	        VIDE	:constant STRING	:= LABEL_STR( NEW_LABEL );
+	      begin
+	        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => TRUE );
+	        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
+	        PUT_LINE( tab & "CLT" );
+	        PUT_LINE( tab & "BT" & tab & VIDE );
+	        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
+	        BORNE_COMPOSANT( "_FST_1" );
+	        PUT_LINE( tab & "CLT" );
+	        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	        CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => TRUE );
+	        BORNE_COMPOSANT( "_LST_1" );
+	        PUT_LINE( tab & "CGT" );
+	        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+	        PUT_LINE( VIDE & ':' );
+	      end;
 	    end if;
+	    CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );				-- FIRST(tranche)
+	    BORNE_COMPOSANT( "_FST_1" );							-- FIRST(prefixe)
 
 	    PUT_LINE( tab & "SUB" );
 	    PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );

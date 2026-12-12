@@ -3295,9 +3295,10 @@ separate ( EXPANDER )
 		--------------------------
 
       elsif  DST_NAME.TY = DN_SLICE  then								-- AFFECTATION A UNE TRANCHE
-        if  SRC_EXP.TY = DN_AGGREGATE  and then  D( AS_NAME, DST_NAME ).TY = DN_USED_OBJECT_ID	--| tasking E5 (LRM 5.2, c85006c) : l'agregat lit
-	and then  REFERENCE_OBJET( SRC_EXP, D( SM_DEFN, D( AS_NAME, DST_NAME ) ) )		--| l'objet de la tranche : construit dans un
-        then										--| temporaire de la co-pile, puis copie
+        if  SRC_EXP.TY = DN_AGGREGATE  and then  LIT_LA_DESTINATION( SRC_EXP, DST_NAME )		--| tasking E5 (LRM 5.2, c85006c) : l'agregat lit
+        then										--| l'objet de la tranche : construit dans un
+											--| temporaire de la co-pile, puis copie ; lot
+											--| Booch A14 : aussi la tranche d'un composant
 	declare
 	  N	:constant STRING	:= NEW_LABEL;
 	  LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
@@ -3343,9 +3344,8 @@ separate ( EXPANDER )
 	  PUT_LINE( tab & "LA" & tab & "-1, 8" );
 	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DIC );
 	  EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, D( SM_EXP_TYPE, DST_NAME ), DD, DIC,
-			RECOUVREMENT => D( AS_NAME, DST_NAME ).TY = DN_USED_OBJECT_ID			--| lot 88 : tranches d'un meme objet
-					and then  REFERENCE_OBJET( SRC_EXP,
-						D( SM_DEFN, D( AS_NAME, DST_NAME ) ) ) );
+			RECOUVREMENT => LIT_LA_DESTINATION( SRC_EXP, DST_NAME ) );			--| lot 88 : tranches d'un meme objet ; lot
+											--| Booch A14 : aussi R.A (L .. H) := R.A (..)
 	end;
         end if;
 

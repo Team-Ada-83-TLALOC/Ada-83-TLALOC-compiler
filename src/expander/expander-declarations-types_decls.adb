@@ -1890,6 +1890,8 @@ is
         return 0;
       end if;
 
+      COMP_SIZE := ( ( COMP_SIZE + CODI.STORAGE_UNIT - 1 ) / CODI.STORAGE_UNIT ) * CODI.STORAGE_UNIT;	--| lot Booch A16 : un element occupe des octets
+													--| entiers (piege n 10 ; BOOLEAN : 1 bit, pas 8)
       TOTAL := COMP_SIZE;
       IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, ARR_SPEC ) );
 
