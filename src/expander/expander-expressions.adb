@@ -1157,6 +1157,47 @@ is
     SLICE_ARRAY_TYPE	: TREE	:= SLICE_TYPE;
     SLICE_COMP_TYPE		: TREE;
     COMP_SIZE		: INTEGER;
+    PAS_DYN		: BOOLEAN		:= FALSE;					--| lot Booch A17 : element de taille non statique
+    PAS_LBL		: LABEL_TYPE;							--| -- son pas (bits) est lu a l'execution et garde
+											--| dans la cellule __PAS<n>
+		-------
+    function	NOM_PAS	return STRING
+    is		-------
+    begin
+      return  "__PAS" & LABEL_STR( PAS_LBL );
+    end	NOM_PAS;
+	-------
+
+		----------
+    procedure	RANGER_PAS								--| pile : pas en bits, lu au bloc info du prefixe ;
+    is		----------								--| le range et laisse le pas en octets
+    begin
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & NOM_PAS );
+      PUT_LINE( tab & "LI" & tab & "3" );
+      PUT_LINE( tab & "SAR" );
+    end	RANGER_PAS;
+	----------
+
+		-----------
+    procedure	EMPILER_PAS	( EN_BITS :BOOLEAN )					--| le pas d'un element, apres le calcul d'adresse
+    is		-----------
+    begin
+      if  not PAS_DYN  then
+        if  EN_BITS  then
+	PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE ) );
+        else
+	PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        end if;
+      else
+        PUT_LINE( tab & "LD" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & NOM_PAS );
+        if  not EN_BITS  then
+	PUT_LINE( tab & "LI" & tab & "3" );
+	PUT_LINE( tab & "SAR" );
+        end if;
+      end if;
+    end	EMPILER_PAS;
+	-----------
 
 		----------------
     function	OBJET_DU_PREFIXE	return TREE					--| lot 59 : objet designe par un nom simple
@@ -1193,6 +1234,11 @@ is
 
     SLICE_COMP_TYPE := D( SM_COMP_TYPE, SLICE_ARRAY_TYPE );
     COMP_SIZE := COMP_SIZE_BITS( SLICE_COMP_TYPE );
+    if  COMP_SIZE = 0  then									--| lot Booch A17 : article ou tableau de taille
+      PAS_DYN := TRUE;										--| non statique ; avec le pas 0 de la compilation,
+      PAS_LBL := NEW_LABEL;									--| toute tranche designait le premier element
+      PUT_LINE( "VAR " & NOM_PAS & ", D" );
+    end if;
 
     if  PREFIXE_ACCES_TABLEAU( NAME ) /= TREE_VOID  then					--| Q1b : X(L..H), X.all(L..H) --
       declare										--| FIRST(prefixe) lu dans l'en-tete
@@ -1219,7 +1265,12 @@ is
         CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
         CHAMP_EN_TETE( INF, ARR, "FST_1" );
         PUT_LINE( tab & "SUB" );
-        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        if  PAS_DYN  then
+          CHAMP_EN_TETE( INF, ARR, "COMP_SIZ" );
+          RANGER_PAS;
+        else
+          PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        end if;
         PUT_LINE( tab & "MUL" );
         PUT_LINE( tab & "ADD" );
       end;
@@ -1256,7 +1307,14 @@ is
         CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );						-- FIRST(tranche)
         PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
         PUT_LINE( tab & "SUB" );
-        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        if  PAS_DYN  then
+          PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_COMP_SIZ ) );		-- pas en octets
+          PUT_LINE( tab & "LI" & tab & "3" );
+          PUT_LINE( tab & "SHL" );									-- la cellule le garde en bits
+          RANGER_PAS;
+        else
+          PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        end if;
         PUT_LINE( tab & "MUL" );
         PUT_LINE( tab & "ADD" );
       end;
@@ -1283,6 +1341,9 @@ is
         POP( IDX_S, IDX );
         CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST => FALSE );				-- FIRST(prefixe)
         PUT_LINE( tab & "SUB" );
+        if  PAS_DYN  then									--| lot Booch A17 : ce prefixe n'a pas de bloc
+	TROU( "CODE_SLICE pas non statique", NAME );						--| info ou lire le pas -- bruyant, pas faux
+        end if;
         PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
         PUT_LINE( tab & "MUL" );
         PUT_LINE( tab & "ADD" );
@@ -1349,7 +1410,12 @@ is
 	    BORNE_COMPOSANT( "_FST_1" );							-- FIRST(prefixe)
 
 	    PUT_LINE( tab & "SUB" );
-	    PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+	    if  PAS_DYN  then
+	      BORNE_COMPOSANT( "_COMP_SIZ" );
+	      RANGER_PAS;
+	    else
+	      PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+	    end if;
 	    PUT_LINE( tab & "MUL" );
 	    PUT_LINE( tab & "ADD" );
 	  end;
@@ -1458,7 +1524,12 @@ is
         end if;
 
         PUT_LINE( tab & "SUB" );
-        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        if  PAS_DYN  then
+          BORNE_PREFIXE( ".COMP_SIZ" );
+          RANGER_PAS;
+        else
+          PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        end if;
         PUT_LINE( tab & "MUL" );
         PUT_LINE( tab & "ADD" );
       end;
@@ -1495,6 +1566,9 @@ is
 				   IS_LAST => FALSE );
 
         PUT_LINE( tab & "SUB" );
+        if  PAS_DYN  then									--| lot Booch A17 : ce prefixe n'a pas de bloc
+	TROU( "CODE_SLICE pas non statique", NAME );						--| info ou lire le pas -- bruyant, pas faux
+        end if;
         PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
         PUT_LINE( tab & "MUL" );
         PUT_LINE( tab & "ADD" );
@@ -1519,7 +1593,14 @@ is
         PUT_LINE( tab & "LA" & tab & "-1, 8" );								-- @info du prefixe
         PUT_LINE( tab & "LD" & tab & ", 8" );								-- FIRST(prefixe)
         PUT_LINE( tab & "SUB" );
-        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        if  PAS_DYN  then
+          PUT_LINE( tab & "LA" & tab & LVL & ", " & PFX );
+          PUT_LINE( tab & "LA" & tab & "-1, 8" );								-- @info du prefixe
+          PUT_LINE( tab & "LD" & tab & ", 4" );								-- COMP_SIZ (bits)
+          RANGER_PAS;
+        else
+          PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+        end if;
         PUT_LINE( tab & "MUL" );
         PUT_LINE( tab & "ADD" );
       end;
@@ -1535,7 +1616,7 @@ is
       PUT_LINE( tab & "SUB" );
       PUT_LINE( tab & "INC" );
       PUT_LINE( tab & "CLAMP0" );
-      PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );
+      EMPILER_PAS( EN_BITS => FALSE );
       PUT_LINE( tab & "MUL" );
 
     else
@@ -1557,7 +1638,7 @@ is
         PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL )  & ", " & ANON_NAME & "_disp" );
         PUT_LINE( tab & "LVA" &  tab & IMAGE( CODI.CUR_LEVEL )  & ", SIZ__" );
         PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL )  & ", " & ANON_NAME & "__u" );
-        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE ) );							-- En bits
+        EMPILER_PAS( EN_BITS => TRUE );								-- En bits
         PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", COMP_SIZ" );
         CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );
         PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", _FST_1" );
@@ -1569,7 +1650,7 @@ is
         PUT_LINE( tab & "SUB" );
         PUT_LINE( tab & "INC" );
         PUT_LINE( tab & "CLAMP0" );
-        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE ) );							-- En bits
+        EMPILER_PAS( EN_BITS => TRUE );								-- En bits
         PUT_LINE( tab & "MUL" );
         PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", SIZ__" );
 

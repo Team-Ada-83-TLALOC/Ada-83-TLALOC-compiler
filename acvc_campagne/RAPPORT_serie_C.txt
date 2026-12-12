@@ -3,12 +3,12 @@ CAMPAGNE ACVC 1.11 -- TESTS C -- TLALOC
 
 Tests inventories : 2671    non lances : TASKING 0  NON_SUBSTITUE 2  RETIRE 81
 Tests lances      : 2588
-PASSED + N/A      : 2560  (98.9 % des lances)
+PASSED + N/A      : 2555  (98.7 % des lances)
 
-  PASSED            2312
+  PASSED            2307
   NON_APPLICABLE      30
   NA_REJET           218
-  FAILED               9
+  FAILED              14
   EXEC_EXCEPTION       2
   EXEC_PLANTE          5
   CODE_KO              5
@@ -37,7 +37,7 @@ c4         592    464     2   118     4     1     .     .     .     3     .    9
 c5         126    124     .     .     2     .     .     .     .     .     .    98
 c6          88     88     .     .     .     .     .     .     .     .     .   100
 c7          29     29     .     .     .     .     .     .     .     .     .   100
-c8         161    154     .     2     1     1     .     3     .     .     .    97
+c8         161    149     .     2     6     1     .     3     .     .     .    94
 c9         205    204     1     .     .     .     .     .     .     .     .   100
 ca          50     45     2     2     .     .     .     .     1     .     .    98
 cb          31     27     .     .     .     .     4     .     .     .     .    87
@@ -96,7 +96,7 @@ PAR SECTION DU LRM (nom du test : c34xxxx -> 3.4)
 7.4         31     31     .     .     .     .     .     .     .     .     .   100
 8.3         53     52     .     .     .     .     .     1     .     .     .    98
 8.4          4      4     .     .     .     .     .     .     .     .     .   100
-8.5         30     30     .     .     .     .     .     .     .     .     .   100
+8.5         30     25     .     .     5     .     .     .     .     .     .    83
 8.6         18     14     .     2     .     .     .     2     .     .     .    89
 8.7         76     74     .     .     1     1     .     .     .     .     .    97
 9.1          6      6     .     .     .     .     .     .     .     .     .   100
@@ -162,8 +162,10 @@ EXCEPTIONS A L'EXECUTION : 2 tests, 1 cles distinctes (Pareto)
     2  CONSTRAINT_ERROR
        ex. c41106a c87b35b
 
-ECHECS SIGNALES PAR LES TESTS : 9 tests, 8 cles distinctes (Pareto)
+ECHECS SIGNALES PAR LES TESTS : 14 tests, 9 cles distinctes (Pareto)
 ------------------------------------------------------------
+    5  INCORRECT VALUE OF XRA1 (5).
+       ex. c85006a c85006b c85006c c85006d c85006e
     2  UNABLE TO CAUSE UNDERFLOW, EVEN AFTER ALLOWING FOR MINIMUM
        ex. c45524a c45524b
     1  INCORRECT VALUE RETURNED BY 'LENGTH FOR ONE-DIM NULL ARRAY.

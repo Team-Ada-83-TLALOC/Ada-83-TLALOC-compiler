@@ -1,0 +1,25 @@
+graphe 1 forme 1 99 : 1 6 3 2 7 4 5
+graphe 1 forme 1 2 : 1 6
+graphe 1 forme 2 99 : 1 6 3 2 7 4 5
+graphe 1 forme 2 2 : 1 6*4
+graphe 1 forme 3 99 : 1 6 3 2 7 4 5
+graphe 1 forme 3 2 : 1 6
+graphe 1 forme 4 99 : 1 6 3 2 7 4 5
+graphe 1 forme 4 2 : 1 6*4
+graphe 2 forme 1 99 : 1
+graphe 2 forme 1 2 : 1
+graphe 2 forme 2 99 : 1*2*3*4*5*7*6
+graphe 2 forme 2 2 : 1*2
+graphe 2 forme 3 99 : 1 6 3
+graphe 2 forme 3 2 : 1 6
+graphe 2 forme 4 99 : 1 6 3*2*4*5*7
+graphe 2 forme 4 2 : 1 6*2
+graphe 3 forme 1 99 : 1 2 3 4 5 6 7
+graphe 3 forme 1 2 : 1 2
+graphe 3 forme 2 99 : 1 2 3 4 5 6 7
+graphe 3 forme 2 2 : 1 2
+graphe 3 forme 3 99 : 1 2 3 4 5 6 7
+graphe 3 forme 3 2 : 1 2
+graphe 3 forme 4 99 : 1 2 3 4 5 6 7
+graphe 3 forme 4 2 : 1 2
+G07 FIN

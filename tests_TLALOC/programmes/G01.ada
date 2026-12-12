@@ -1,0 +1,135 @@
+with TEXT_IO, Graph_Search_Unbounded_Managed;
+procedure G01 is
+	-- B04 : Graph_Search_Unbounded_Managed
+	N : constant := 7;
+	subtype SOMMET is INTEGER range 1 .. N;
+	type MATRICES is array (1 .. 3, SOMMET, SOMMET) of BOOLEAN;
+	ARC : MATRICES := (others => (others => (others => FALSE)));
+	COURANT : INTEGER := 1;							-- le graphe parcouru
+	type ITERATEUR is
+		record
+			SUR_ARCS : BOOLEAN := FALSE;
+			ORIGINE  : INTEGER := 0;
+			POS      : INTEGER := N + 1;
+		end record;
+	LIGNE : STRING (1 .. 60);
+	LONG  : NATURAL := 0;
+	VUS   : NATURAL := 0;
+	LIMITE : NATURAL := 99;							-- Continue devient faux au sommet de ce rang
+
+	procedure DIRE (TEXTE : in STRING) is
+	begin
+		TEXT_IO.PUT_LINE (TEXTE);
+	end DIRE;
+
+	procedure AVANCER (I : in out ITERATEUR) is
+	begin
+		loop
+			I.POS := I.POS + 1;
+			exit when I.POS > N or else not I.SUR_ARCS or else ARC (COURANT, I.ORIGINE, I.POS);
+		end loop;
+	end AVANCER;
+
+	procedure SOMMETS_DE (I : in out ITERATEUR; G : in INTEGER) is
+	begin
+		COURANT := G;
+		I := (SUR_ARCS => FALSE, ORIGINE => 0, POS => 0);
+		AVANCER (I);
+	end SOMMETS_DE;
+
+	procedure ARCS_DE (I : in out ITERATEUR; V : in INTEGER) is
+	begin
+		I := (SUR_ARCS => TRUE, ORIGINE => V, POS => 0);
+		AVANCER (I);
+	end ARCS_DE;
+
+	function VALEUR (I : in ITERATEUR) return INTEGER is
+	begin
+		return I.POS;
+	end VALEUR;
+
+	function FINI (I : in ITERATEUR) return BOOLEAN is
+	begin
+		return I.POS > N;
+	end FINI;
+
+	function NB_SOMMETS (G : in INTEGER) return NATURAL is
+	begin
+		return N;
+	end NB_SOMMETS;
+
+	function NB_ARCS (V : in INTEGER) return NATURAL is
+		K : NATURAL := 0;
+	begin
+		for J in SOMMET loop
+			if ARC (COURANT, V, J) then
+				K := K + 1;
+			end if;
+		end loop;
+		return K;
+	end NB_ARCS;
+
+	procedure NOTER (V : in INTEGER; MARQUE : in CHARACTER; CONTINUER : out BOOLEAN) is
+	begin
+		LONG := LONG + 1;
+		LIGNE (LONG) := MARQUE;
+		LONG := LONG + 1;
+		LIGNE (LONG) := CHARACTER'VAL (48 + V);
+		VUS := VUS + 1;
+		CONTINUER := VUS < LIMITE;
+	end NOTER;
+
+	procedure VISITER (V : in INTEGER; CONTINUER : out BOOLEAN) is
+	begin
+		NOTER (V, ' ', CONTINUER);
+	end VISITER;
+
+	procedure CYCLIQUE (V : in INTEGER; CONTINUER : out BOOLEAN) is
+	begin
+		NOTER (V, '*', CONTINUER);
+	end CYCLIQUE;
+
+	procedure GARNIR is								-- 1 : sans circuit ; 2 : circuit 2-4-5 et boucles
+	begin										-- sur 3 et 6 ; 3 : aucun arc
+		ARC (1, 1, 2) := TRUE; ARC (1, 1, 3) := TRUE; ARC (1, 2, 4) := TRUE; ARC (1, 3, 4) := TRUE;
+		ARC (1, 4, 5) := TRUE; ARC (1, 6, 5) := TRUE; ARC (1, 2, 7) := TRUE;
+		ARC (2, 1, 2) := TRUE; ARC (2, 1, 3) := TRUE; ARC (2, 2, 4) := TRUE; ARC (2, 4, 5) := TRUE;
+		ARC (2, 5, 2) := TRUE; ARC (2, 3, 3) := TRUE; ARC (2, 6, 6) := TRUE; ARC (2, 5, 7) := TRUE;
+	end GARNIR;
+
+	package RECH is new Graph_Search_Unbounded_Managed
+		(Vertex => INTEGER, Iterator => ITERATEUR, Initialize => ARCS_DE, Get_Next => AVANCER,
+		 Value_Of => VALEUR, Is_Done => FINI);
+	procedure PROFONDEUR is new RECH.Traverse_Depth_First (VISITER);
+	procedure LARGEUR is new RECH.Traverse_Breadth_First (VISITER);
+
+	procedure ESSAI (G : in INTEGER; V : in INTEGER; EN_LARGEUR : in BOOLEAN; JUSQUA : in NATURAL) is
+	begin
+		COURANT := G; LONG := 0; VUS := 0; LIMITE := JUSQUA;
+		begin
+			if EN_LARGEUR then
+				LARGEUR (V);
+			else
+				PROFONDEUR (V);
+			end if;
+			DIRE ("graphe" & INTEGER'IMAGE (G) & " depuis" & INTEGER'IMAGE (V) & " " & BOOLEAN'IMAGE (EN_LARGEUR)
+				& INTEGER'IMAGE (JUSQUA) & " :" & LIGNE (1 .. LONG));
+		exception
+			when CONSTRAINT_ERROR | NUMERIC_ERROR => DIRE ("graphe" & INTEGER'IMAGE (G) & " depuis" & INTEGER'IMAGE (V) & " exception CE");
+			when others => DIRE ("graphe" & INTEGER'IMAGE (G) & " depuis" & INTEGER'IMAGE (V) & " exception AUTRE");
+		end;
+	end ESSAI;
+begin
+	GARNIR;
+	for G in 1 .. 3 loop
+		for V in SOMMET loop
+			ESSAI (G, V, FALSE, 99);
+			ESSAI (G, V, TRUE, 99);
+		end loop;
+		ESSAI (G, 1, FALSE, 3);
+		ESSAI (G, 1, TRUE, 3);
+		ESSAI (G, 1, FALSE, 1);
+		ESSAI (G, 1, TRUE, 1);
+	end loop;
+	DIRE ("G01 FIN");
+end G01;

@@ -1,0 +1,19 @@
+ 1 longueur 0
+ 2 Read exception TIMEOUT, longueur 0
+ 3 Write 10, longueur 1
+ 4 Write 20, longueur 2
+ 5 Read 10, longueur 1
+ 6 Write 30, longueur 2
+ 7 Write 40, longueur 3
+ 8 Write 50, longueur 4
+ 9 Write 60, longueur 5
+ 10 Write 70, longueur 6
+ 11 Read 20, longueur 5
+ 12 Read 30, longueur 4
+ 13 Read 40, longueur 3
+ 14 Read 50, longueur 2
+ 15 Read 60, longueur 1
+ 16 Read 70, longueur 0
+ 17 Read exception TIMEOUT, longueur 0
+ 18 vingt valeurs en ordre, somme 2097130, longueur 0
+T04 FIN

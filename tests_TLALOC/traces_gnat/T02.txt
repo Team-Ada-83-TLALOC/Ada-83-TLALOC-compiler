@@ -1,0 +1,9 @@
+1 deux lectures ouvertes
+2 lectures fermees
+3 ecriture ouverte
+4 lecteur en attente, etat 0
+5 lecteur fini, etat 11
+6 redacteur en attente, etat 11
+7 redacteur fini, etat 111
+8 trois redacteurs, etat 201
+T02 FIN

@@ -1,0 +1,9 @@
+1 deux cellules neuves, distinctes TRUE, valeurs 0 0
+2 Free : pointeur nul TRUE, liberations 1, valeur-1
+3 New_Item reprend la cellule rendue TRUE, suivant nul TRUE
+4 Free d'un pointeur nul, liberations 1
+5 Free d'une liste de trois, liberations 4, pointeur nul TRUE
+6 deux reprises, distinctes TRUE, distinctes de D TRUE
+7 encore deux, distinctes TRUE, suivants nuls TRUE
+8 liberations 5
+T06 FIN

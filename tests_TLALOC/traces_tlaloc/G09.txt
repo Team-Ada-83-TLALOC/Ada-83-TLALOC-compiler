@@ -1,0 +1,22 @@
+graphe 1 sommet 1 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 1 sommet 2 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 1 sommet 3 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 1 sommet 4 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 1 sommet 5 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 1 sommet 6 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 1 sommet 7 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 2 sommet 1 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 2 sommet 2 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 2 sommet 3 Is_Terminal FALSE Has_Self_Loop TRUE
+graphe 2 sommet 4 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 2 sommet 5 Is_Terminal FALSE Has_Self_Loop FALSE
+graphe 2 sommet 6 Is_Terminal FALSE Has_Self_Loop TRUE
+graphe 2 sommet 7 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 3 sommet 1 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 3 sommet 2 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 3 sommet 3 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 3 sommet 4 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 3 sommet 5 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 3 sommet 6 Is_Terminal TRUE Has_Self_Loop FALSE
+graphe 3 sommet 7 Is_Terminal TRUE Has_Self_Loop FALSE
+G09 FIN

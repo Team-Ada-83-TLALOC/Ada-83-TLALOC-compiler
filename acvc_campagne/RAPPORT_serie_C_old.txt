@@ -1,0 +1,187 @@
+CAMPAGNE ACVC 1.11 -- TESTS C -- TLALOC
+=======================================
+
+Tests inventories : 2671    non lances : TASKING 0  NON_SUBSTITUE 2  RETIRE 81
+Tests lances      : 2588
+PASSED + N/A      : 2560  (98.9 % des lances)
+
+  PASSED            2312
+  NON_APPLICABLE      30
+  NA_REJET           218
+  FAILED               9
+  EXEC_EXCEPTION       2
+  EXEC_PLANTE          5
+  CODE_KO              5
+  COMPIL_ERREUR        1
+  TROU                 5
+  COMPIL_PLANTE        1
+
+PAR CHAPITRE
+------------
+          lanc   PASS   N/A N/A-R  FAIL X-EXC X-SIG  CODE C-ERR  TROU C-PLT   %ok
+a2          25     25     .     .     .     .     .     .     .     .     .   100
+a3          26     26     .     .     .     .     .     .     .     .     .   100
+a5           4      4     .     .     .     .     .     .     .     .     .   100
+a6           2      2     .     .     .     .     .     .     .     .     .   100
+a7          11     11     .     .     .     .     .     .     .     .     .   100
+a8          20     20     .     .     .     .     .     .     .     .     .   100
+a9          13     13     .     .     .     .     .     .     .     .     .   100
+aa           3      3     .     .     .     .     .     .     .     .     .   100
+ab           1      1     .     .     .     .     .     .     .     .     .   100
+ac           4      4     .     .     .     .     .     .     .     .     .   100
+ad          18     18     .     .     .     .     .     .     .     .     .   100
+ae          14     12     .     2     .     .     .     .     .     .     .   100
+c2          72     58     .    14     .     .     .     .     .     .     .   100
+c3         471    393     .    74     1     .     1     .     .     2     .    99
+c4         592    464     2   118     4     1     .     .     .     3     .    99
+c5         126    124     .     .     2     .     .     .     .     .     .    98
+c6          88     88     .     .     .     .     .     .     .     .     .   100
+c7          29     29     .     .     .     .     .     .     .     .     .   100
+c8         161    154     .     2     1     1     .     3     .     .     .    97
+c9         205    204     1     .     .     .     .     .     .     .     .   100
+ca          50     45     2     2     .     .     .     .     1     .     .    98
+cb          31     27     .     .     .     .     4     .     .     .     .    87
+cc         108    106     .     .     .     .     .     2     .     .     .    98
+cd         215    207     .     6     1     .     .     .     .     .     1    99
+ce         299    274    25     .     .     .     .     .     .     .     .   100
+
+PAR SECTION DU LRM (nom du test : c34xxxx -> 3.4)
+-------------------------------------------------
+          lanc   PASS   N/A N/A-R  FAIL X-EXC X-SIG  CODE C-ERR  TROU C-PLT   %ok
+2.1          1      1     .     .     .     .     .     .     .     .     .   100
+2.2          6      6     .     .     .     .     .     .     .     .     .   100
+2.3         15     15     .     .     .     .     .     .     .     .     .   100
+2.4         40     26     .    14     .     .     .     .     .     .     .   100
+2.5          4      4     .     .     .     .     .     .     .     .     .   100
+2.6          5      5     .     .     .     .     .     .     .     .     .   100
+2.7          4      4     .     .     .     .     .     .     .     .     .   100
+2.8          2      2     .     .     .     .     .     .     .     .     .   100
+2.9         11     11     .     .     .     .     .     .     .     .     .   100
+3.2         21     20     .     .     .     .     .     .     .     1     .    95
+3.3          1      1     .     .     .     .     .     .     .     .     .   100
+3.4         67     67     .     .     .     .     .     .     .     .     .   100
+3.5        261    187     .    74     .     .     .     .     .     .     .   100
+3.6         34     32     .     .     1     .     .     .     .     1     .    94
+3.7         67     66     .     .     .     .     1     .     .     .     .    99
+3.8         27     27     .     .     .     .     .     .     .     .     .   100
+3.9         19     19     .     .     .     .     .     .     .     .     .   100
+4.1         59     58     .     .     .     1     .     .     .     .     .    98
+4.2         13     13     .     .     .     .     .     .     .     .     .   100
+4.3         52     51     .     .     1     .     .     .     .     .     .    98
+4.4          5      5     .     .     .     .     .     .     .     .     .   100
+4.5        346    239     2   103     2     .     .     .     .     .     .    99
+4.6         52     35     .    15     .     .     .     .     .     2     .    96
+4.7         12     12     .     .     .     .     .     .     .     .     .   100
+4.8         31     31     .     .     .     .     .     .     .     .     .   100
+4.9          9      9     .     .     .     .     .     .     .     .     .   100
+5.1          2      2     .     .     .     .     .     .     .     .     .   100
+5.2         53     51     .     .     2     .     .     .     .     .     .    96
+5.3          7      7     .     .     .     .     .     .     .     .     .   100
+5.4         24     24     .     .     .     .     .     .     .     .     .   100
+5.5         22     22     .     .     .     .     .     .     .     .     .   100
+5.6          1      1     .     .     .     .     .     .     .     .     .   100
+5.7          6      6     .     .     .     .     .     .     .     .     .   100
+5.8         11     11     .     .     .     .     .     .     .     .     .   100
+5.9          4      4     .     .     .     .     .     .     .     .     .   100
+6.1          4      4     .     .     .     .     .     .     .     .     .   100
+6.2          7      7     .     .     .     .     .     .     .     .     .   100
+6.3          2      2     .     .     .     .     .     .     .     .     .   100
+6.4         54     54     .     .     .     .     .     .     .     .     .   100
+6.5          3      3     .     .     .     .     .     .     .     .     .   100
+6.6          6      6     .     .     .     .     .     .     .     .     .   100
+6.7         14     14     .     .     .     .     .     .     .     .     .   100
+7.1          2      2     .     .     .     .     .     .     .     .     .   100
+7.2          3      3     .     .     .     .     .     .     .     .     .   100
+7.3          4      4     .     .     .     .     .     .     .     .     .   100
+7.4         31     31     .     .     .     .     .     .     .     .     .   100
+8.3         53     52     .     .     .     .     .     1     .     .     .    98
+8.4          4      4     .     .     .     .     .     .     .     .     .   100
+8.5         30     30     .     .     .     .     .     .     .     .     .   100
+8.6         18     14     .     2     .     .     .     2     .     .     .    89
+8.7         76     74     .     .     1     1     .     .     .     .     .    97
+9.1          6      6     .     .     .     .     .     .     .     .     .   100
+9.2          5      5     .     .     .     .     .     .     .     .     .   100
+9.3         20     20     .     .     .     .     .     .     .     .     .   100
+9.4         28     28     .     .     .     .     .     .     .     .     .   100
+9.5         78     78     .     .     .     .     .     .     .     .     .   100
+9.6         12     11     1     .     .     .     .     .     .     .     .   100
+9.7         43     43     .     .     .     .     .     .     .     .     .   100
+9.8          4      4     .     .     .     .     .     .     .     .     .   100
+9.9          4      4     .     .     .     .     .     .     .     .     .   100
+10.1        23     23     .     .     .     .     .     .     .     .     .   100
+10.2        13     11     .     2     .     .     .     .     .     .     .   100
+10.3         8      5     2     .     .     .     .     .     1     .     .    88
+10.5         9      9     .     .     .     .     .     .     .     .     .   100
+11.1         9      5     .     .     .     .     4     .     .     .     .    56
+11.2         4      4     .     .     .     .     .     .     .     .     .   100
+11.3         3      3     .     .     .     .     .     .     .     .     .   100
+11.4        10     10     .     .     .     .     .     .     .     .     .   100
+11.5         3      3     .     .     .     .     .     .     .     .     .   100
+11.7         3      3     .     .     .     .     .     .     .     .     .   100
+12.1        32     30     .     .     .     .     .     2     .     .     .    94
+12.2         1      1     .     .     .     .     .     .     .     .     .   100
+12.3        79     79     .     .     .     .     .     .     .     .     .   100
+13.1        48     47     .     .     .     .     .     .     .     .     1    98
+13.2        75     70     .     5     .     .     .     .     .     .     .   100
+13.3        20     20     .     .     .     .     .     .     .     .     .   100
+13.4         5      5     .     .     .     .     .     .     .     .     .   100
+13.5        45     45     .     .     .     .     .     .     .     .     .   100
+13.7        33     32     .     1     .     .     .     .     .     .     .   100
+13.9         2      2     .     .     .     .     .     .     .     .     .   100
+14.2       130    111    17     2     .     .     .     .     .     .     .   100
+14.3       183    175     8     .     .     .     .     .     .     .     .   100
+13.a         5      4     .     .     1     .     .     .     .     .     .    80
+2.a          9      9     .     .     .     .     .     .     .     .     .   100
+4.a         13     11     .     .     1     .     .     .     .     1     .    85
+9.a         15     15     .     .     .     .     .     .     .     .     .   100
+9.b          3      3     .     .     .     .     .     .     .     .     .   100
+
+SITES TROU : 5 tests, 4 cles distinctes (Pareto)
+------------------------------------------------------------
+    2  TROU CODE_CONVERSION vers tableau : contrainte des composants non comparable
+       ex. c46043a c46044a
+    1  TROU CODE_INDEXED composant de sous-type anonyme a bornes non re-emissibles
+       ex. c32001b
+    1  TROU CODE_RANGE_ATTRIBUTE_BOUND prefixe non traite
+       ex. c36204a
+    1  TROU CODE_VALEUR_STATIQUE : valeur statique de plus de 160 chiffres
+       ex. c4a013b
+
+PLANTAGES DU COMPILATEUR (site T1) : 1 tests, 1 cles distinctes (Pareto)
+------------------------------------------------------------
+    1  PROGRAM_ERROR @ expander-represented_items.adb:465 «REPRESENTED_ITEMS.CODE_REPRESENTED_RECORD_DECL : representation trop generale _DERIVED_TYPE»
+       ex. cd1c04e
+
+REJETS A LA COMPILATION : 1 tests, 1 cles distinctes (Pareto)
+------------------------------------------------------------
+    1  NO DIRECTLY VISIBLE DECLARATION - <id>
+       ex. ca3009a
+
+EXCEPTIONS A L'EXECUTION : 2 tests, 1 cles distinctes (Pareto)
+------------------------------------------------------------
+    2  CONSTRAINT_ERROR
+       ex. c41106a c87b35b
+
+ECHECS SIGNALES PAR LES TESTS : 9 tests, 8 cles distinctes (Pareto)
+------------------------------------------------------------
+    2  UNABLE TO CAUSE UNDERFLOW, EVEN AFTER ALLOWING FOR MINIMUM
+       ex. c45524a c45524b
+    1  INCORRECT VALUE RETURNED BY 'LENGTH FOR ONE-DIM NULL ARRAY.
+       ex. c36202c
+    1  CASE A : EXCEPTION RAISED.
+       ex. c43215a
+    1  INCORRECT ACCURACY FOR A MAX_DIGITS VALUE OF 15.
+       ex. c4a011a
+    1  SLICE ASSIGNMENT NOT CORRECT (VALUES).
+       ex. c52103x
+    1  LHS ARRAY ALTERED  (12A).
+       ex. c52104x
+    1  CALLED F WRONG : DEFAULT #1.
+       ex. c87b37f
+    1  INCORRECT RESULT FROM ARRAY-INTEGER-ARRAY.
+       ex. cda201a
+
+ECHECS CODE : 5 tests, 1 cles distinctes (Pareto)
+------------------------------------------------------------
+    5  SYMBOL_FAULT
+       ex. c83027c c86002a c86002b cc1207b cc1224a

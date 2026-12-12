@@ -1,0 +1,55 @@
+graphe 1 depuis 1 FALSE 99 : 1 3 4 5 2 7
+graphe 1 depuis 1 TRUE 99 : 1 2 3 4 7 5
+graphe 1 depuis 2 FALSE 99 : 2 7 4 5
+graphe 1 depuis 2 TRUE 99 : 2 4 7 5
+graphe 1 depuis 3 FALSE 99 : 3 4 5
+graphe 1 depuis 3 TRUE 99 : 3 4 5
+graphe 1 depuis 4 FALSE 99 : 4 5
+graphe 1 depuis 4 TRUE 99 : 4 5
+graphe 1 depuis 5 FALSE 99 : 5
+graphe 1 depuis 5 TRUE 99 : 5
+graphe 1 depuis 6 FALSE 99 : 6 5
+graphe 1 depuis 6 TRUE 99 : 6 5
+graphe 1 depuis 7 FALSE 99 : 7
+graphe 1 depuis 7 TRUE 99 : 7
+graphe 1 depuis 1 FALSE 3 : 1 3 4
+graphe 1 depuis 1 TRUE 3 : 1 2 3
+graphe 1 depuis 1 FALSE 1 : 1
+graphe 1 depuis 1 TRUE 1 : 1
+graphe 2 depuis 1 FALSE 99 : 1 3 2 4 5 7
+graphe 2 depuis 1 TRUE 99 : 1 2 3 4 5 7
+graphe 2 depuis 2 FALSE 99 : 2 4 5 7
+graphe 2 depuis 2 TRUE 99 : 2 4 5 7
+graphe 2 depuis 3 FALSE 99 : 3
+graphe 2 depuis 3 TRUE 99 : 3
+graphe 2 depuis 4 FALSE 99 : 4 5 7 2
+graphe 2 depuis 4 TRUE 99 : 4 5 2 7
+graphe 2 depuis 5 FALSE 99 : 5 7 2 4
+graphe 2 depuis 5 TRUE 99 : 5 2 7 4
+graphe 2 depuis 6 FALSE 99 : 6
+graphe 2 depuis 6 TRUE 99 : 6
+graphe 2 depuis 7 FALSE 99 : 7
+graphe 2 depuis 7 TRUE 99 : 7
+graphe 2 depuis 1 FALSE 3 : 1 3 2
+graphe 2 depuis 1 TRUE 3 : 1 2 3
+graphe 2 depuis 1 FALSE 1 : 1
+graphe 2 depuis 1 TRUE 1 : 1
+graphe 3 depuis 1 FALSE 99 : 1
+graphe 3 depuis 1 TRUE 99 : 1
+graphe 3 depuis 2 FALSE 99 : 2
+graphe 3 depuis 2 TRUE 99 : 2
+graphe 3 depuis 3 FALSE 99 : 3
+graphe 3 depuis 3 TRUE 99 : 3
+graphe 3 depuis 4 FALSE 99 : 4
+graphe 3 depuis 4 TRUE 99 : 4
+graphe 3 depuis 5 FALSE 99 : 5
+graphe 3 depuis 5 TRUE 99 : 5
+graphe 3 depuis 6 FALSE 99 : 6
+graphe 3 depuis 6 TRUE 99 : 6
+graphe 3 depuis 7 FALSE 99 : 7
+graphe 3 depuis 7 TRUE 99 : 7
+graphe 3 depuis 1 FALSE 3 : 1
+graphe 3 depuis 1 TRUE 3 : 1
+graphe 3 depuis 1 FALSE 1 : 1
+graphe 3 depuis 1 TRUE 1 : 1
+G01 FIN

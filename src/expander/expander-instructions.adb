@@ -2598,6 +2598,74 @@ separate ( EXPANDER )
   begin
     declare
 
+		-------------------
+      procedure	AGREGAT_A_L_ADRESSE	( TYP :TREE )						--| lot Booch A12 (LRM 5.2) : @DST sur la pile.
+      is		-------------------							--| Un agregat qui lit l'objet de sa destination
+											--| (X.Q := (X.Q.B, X.Q.A);) est construit dans
+											--| un temporaire de la co-pile puis copie ;
+											--| ecrit en place, il lisait des composants
+											--| deja modifies.  Composant, element de
+											--| tableau, objet designe -- l'objet entier et
+											--| la tranche le font deja (lots 88, A14).
+        ARTICLE	: BOOLEAN		:= TYP.TY = DN_RECORD  and then  not CODI.EST_RECORD_DYNAMIQUE( TYP );
+        DYNAMIQUE	: BOOLEAN		:= TYP.TY = DN_RECORD  and then  CODI.EST_RECORD_DYNAMIQUE( TYP )		-- sans discriminant :
+					   and then  IS_EMPTY( LIST( D( SM_DISCRIMINANT_S, TYP ) ) );	-- la taille ne change pas
+        N		:constant STRING	:= NEW_LABEL;
+        LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+        TMP		:constant STRING	:= "__TCS" & N;
+        DST		:constant STRING	:= "__TCD" & N;
+        TABLEAU	: BOOLEAN		:= TYP.TY = DN_CONSTRAINED_ARRAY
+					   and then  ( D( XD_SOURCE_NAME, TYP ).TY = DN_TYPE_ID
+						     or else  D( XD_SOURCE_NAME, TYP ).TY = DN_SUBTYPE_ID );
+
+		--------
+        procedure	LONGUEUR								-- octets de la destination
+        is	--------
+        begin
+	if  ARTICLE  then
+	  PUT( tab & "LI" & tab );
+	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
+	  PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, TYP ) ) ) & ".size" );
+	elsif  DYNAMIQUE  then									-- option B : __TAILLE de l'objet
+	  PUT( tab & "LID" & tab & LVL & ", " & DST & ", " );
+	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
+	  PUT_LINE( CODI.TYPE_INFO_STR( TYP ) & ".__TAILLE" );
+	else
+	  PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, TYP ) ) & ", " );
+	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
+	  PUT_LINE( CODI.TYPE_INFO_STR( TYP ) & ".SIZ__" );						-- SIZ (bits)
+	  PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
+	  PUT_LINE( tab & "DIV" );
+	end if;
+        end	LONGUEUR;
+	--------
+
+      begin
+        if  ( ARTICLE  or else  DYNAMIQUE  or else  TABLEAU )  and then  LIT_LA_DESTINATION( SRC_EXP, DST_NAME )  then
+	PUT_LINE( "VAR " & TMP & ", Q" );
+	PUT_LINE( "VAR " & DST & ", Q" );
+	PUT_LINE( tab & "SA" & tab & LVL & ", " & DST );
+	LONGUEUR;
+	PUT_LINE( tab & "CO_VAR" );
+	PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP );
+	if  DYNAMIQUE  then									-- le temporaire part d'une copie de l'objet :
+	  PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );					-- ses descripteurs (OFS relatifs) y sont
+	  LONGUEUR;										-- valides avant que l'agregat s'y ecrive
+	  PUT_LINE( tab & "LA" & tab & LVL & ", " & DST );
+	  PUT_LINE( tab & "BLKMOV" );
+	end if;
+	PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
+	EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, TYP );
+	PUT_LINE( tab & "LA" & tab & LVL & ", " & DST );
+	LONGUEUR;
+	PUT_LINE( tab & "LA" & tab & LVL & ", " & TMP );
+	PUT_LINE( tab & "BLKMOV" );
+        else
+	EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, TYP );
+        end if;
+      end	AGREGAT_A_L_ADRESSE;
+	-------------------
+
 		---------
       procedure	STORE_VAL		( VAL_TYPE_SPEC :TREE )
       is		---------
@@ -2649,7 +2717,7 @@ separate ( EXPANDER )
 	  COPIE_RECORD_CONTROLEE( SRC_EXP, DST_TYPE );
 	elsif  DST_TYPE.TY = DN_RECORD  then
 	  if  SRC_EXP.TY = DN_AGGREGATE  then								--| LEN n'est empile que pour BLKMOV : avant,
-	    EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, DST_TYPE );						--| CODE_AGGREGATE le prenait pour @DST
+	    AGREGAT_A_L_ADRESSE( DST_TYPE );						--| CODE_AGGREGATE le prenait pour @DST
 
 	  elsif  CODI.EST_RECORD_DYNAMIQUE( DST_TYPE )  then						--| option B : LEN = __TAILLE de la source
 	    EXPRESSIONS.CODE_COPIE_RECORD_DYNAMIQUE( SRC_EXP, DST_TYPE );
@@ -2670,7 +2738,7 @@ separate ( EXPANDER )
 
 	elsif  DST_TYPE.TY = DN_ARRAY or else DST_TYPE.TY = DN_CONSTRAINED_ARRAY  then
 	  if  SRC_EXP.TY = DN_AGGREGATE  then
-	    EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, DST_TYPE );
+	    AGREGAT_A_L_ADRESSE( DST_TYPE );
 	  elsif  DST_TYPE.TY = DN_CONSTRAINED_ARRAY						--| designe tableau contraint NOMME : BLKMOV,
 	    and then  ( D( XD_SOURCE_NAME, DST_TYPE ).TY = DN_TYPE_ID				--| LEN = SIZ du patron du type (comme la voie
 		      or else  D( XD_SOURCE_NAME, DST_TYPE ).TY = DN_SUBTYPE_ID )			--| variable) ; c41303b/j
@@ -2806,7 +2874,7 @@ separate ( EXPANDER )
 	if  DST_TYPE.TY = DN_RECORD  then
 
 	  if  SRC_EXP.TY = DN_AGGREGATE  then
-	    EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, DST_TYPE );
+	    AGREGAT_A_L_ADRESSE( DST_TYPE );
 
 	  elsif  CODI.EST_RECORD_DYNAMIQUE( DST_TYPE )  then					--| lot 31 : composant record dynamique --
 	    EXPRESSIONS.CODE_COPIE_RECORD_DYNAMIQUE( SRC_EXP, DST_TYPE );			--| __TAILLE de la source, discriminants
@@ -2825,7 +2893,7 @@ separate ( EXPANDER )
 	elsif  DST_TYPE.TY = DN_ARRAY  or else  DST_TYPE.TY = DN_CONSTRAINED_ARRAY  then
 
 	  if  SRC_EXP.TY = DN_AGGREGATE  then
-	    EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, DST_TYPE );
+	    AGREGAT_A_L_ADRESSE( DST_TYPE );
 	  else
 			--| Lot 58 (LRM 5.2.1) : composant tableau R.C d'un sous-type contraint.  Pas
 			--| de .size pour un tableau : la destination devient un doublet de cellules
@@ -2876,7 +2944,7 @@ separate ( EXPANDER )
 	  COPIE_RECORD_CONTROLEE( SRC_EXP, INDEXED_TYPE );						--| sous-type composant contraint
 
 	elsif  SRC_EXP.TY = DN_AGGREGATE  then
-	  EXPRESSIONS.CODE_AGGREGATE( SRC_EXP, INDEXED_TYPE );
+	  AGREGAT_A_L_ADRESSE( INDEXED_TYPE );
 
 	elsif  CODI.EST_RECORD_DYNAMIQUE( INDEXED_TYPE )  then						--| lot 27 : composant record dynamique,
 	  EXPRESSIONS.CODE_COPIE_RECORD_DYNAMIQUE( SRC_EXP, INDEXED_TYPE );				--| LEN = __TAILLE de la source, controle

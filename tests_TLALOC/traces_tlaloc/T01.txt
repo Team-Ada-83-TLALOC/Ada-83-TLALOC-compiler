@@ -1,0 +1,8 @@
+1 pris
+2 rendu
+3 deux semaphores pris
+4 client en attente, compte 0
+5 client fini, compte 11
+6 repris
+7 quatre ouvriers, compte 211
+T01 FIN

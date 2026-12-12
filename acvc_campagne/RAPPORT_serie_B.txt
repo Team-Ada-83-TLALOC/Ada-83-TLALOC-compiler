@@ -71,7 +71,7 @@ B_MANQUE : 156 tests
   b42004a   1 manquee(s) ; b42004a.ada:15 -- ERROR: LITERALS NOT
   b43102a   2 manquee(s) ; b43102a.ada:35 -- ERROR: NOT STATIC.
   b44002a   6 manquee(s) ; b44002a.ada:52 -- ERROR: LABEL  AS PRIMARY
-  b44002c   rien de signale, puis plantage de l'expanseur ; b44002c.ada raised PROGRAM_ERROR : expander-instructions.adb:2575 explicit raise
+  b44002c   rien de signale, puis plantage de l'expanseur ; b44002c.ada raised PROGRAM_ERROR : expander-instructions.adb:2696 explicit raise
   b45116a   3 manquee(s) ; b45116a.ada:71 -- ERROR: MULTI-DIMENSIONAL
   b45261b   6 manquee(s) ; b45261b.ada:42 -- ERROR: ORDERING NOT AVAILABLE
   b45261c   2 manquee(s) ; b45261c.ada:43 -- ERROR: ORDERING NOT AVAILABLE

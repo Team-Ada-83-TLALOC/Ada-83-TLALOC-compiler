@@ -1,0 +1,17 @@
+G01	Graph_Search_Unbounded_Managed	graphe	GENERE	0
+G02	Graph_Search_Unbounded_Unmanaged	graphe	GENERE	0
+G03	Graph_Search_Unbounded_Controlled	graphe	GENERE	0
+G04	Graph_Search_Bounded_Managed	graphe	GENERE	0
+G05	Topological_Sort_Unbounded_Managed	graphe	GENERE	0
+G06	Topological_Sort_Unbounded_Unmanaged	graphe	GENERE	0
+G07	Topological_Sort_Unbounded_Controlled	graphe	GENERE	0
+G08	Topological_Sort_Bounded_Managed	graphe	GENERE	0
+G09	Graph_Utilities_Directed	graphe	GENERE	0
+G10	Graph_Utilities_Undirected	graphe	GENERE	0
+T01	Semaphore	taches	GENERE	0
+T02	Monitor	taches	GENERE	0
+T03	Pipe_Bounded_Managed	taches	GENERE	0
+T04	Pipe_Unbounded_Managed	taches	GENERE	0
+T05	Pipe_Unbounded_Unmanaged	taches	GENERE	0
+T06	Storage_Manager_Sequential	taches	GENERE	0
+T07	Storage_Manager_Concurrent	taches	GENERE	0
