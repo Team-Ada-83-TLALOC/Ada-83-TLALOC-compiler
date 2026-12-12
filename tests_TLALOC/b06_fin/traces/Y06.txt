@@ -1,0 +1,10 @@
+ 1 X := I.Head_Of (I.Null_List) : LIST_IS_NULL ; apres : A = 321, longueur 3
+ 2 Q := I.Tail_Of (I.Null_List) : LIST_IS_NULL ; apres : A = 321, longueur 3
+ 3 I.Set_Head (B, 1) : LIST_IS_NULL ; apres : A = 321, longueur 3
+ 4 I.Swap_Tail (B, Q) : LIST_IS_NULL ; apres : A = 321, longueur 3
+ 5 X := I.Head_Of (B) : LIST_IS_NULL ; apres : A = 321, longueur 3
+ 6 Q := I.Predecessor_Of (I.Null_List) : LIST_IS_NULL ; apres : A = 321, longueur 3
+ 7 I.Construct (9, T) : NOT_AT_HEAD ; apres : A = 321, longueur 3
+ 8 I.Swap_Tail (T, Q) : aucune exception ; apres : A = 32, longueur 2
+ 9 X := I.Length_Of (I.Null_List) : aucune exception ; apres : A = 321, longueur 3
+Y06 FIN

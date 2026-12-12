@@ -111,6 +111,18 @@ is					-------------
   end	E_JCC_NE;
 	--------
 
+			--------
+  procedure		E_JCC_SE		( CC :INTEGER )						--| 6 octets (lot Booch A20)
+  is			--------
+	--| jcc rel32 vers STANDARD.se_raise_ (STORAGE_ERROR) : la faute 136 de LLIR V8 (HP sous
+	--| LIM_HP) vaut un raise STORAGE_ERROR a l'instruction fautive. CC : 87 ja.
+    V	: SYMBOLS.VALUE_TYPE	:= SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.se_raise_" ) );
+  begin
+    B( 16#0F# ); B( CC );
+    D32( INTEGER( V - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) + 4 ) ) );
+  end	E_JCC_SE;
+	--------
+
 			---------------------
   procedure		E_DIVISEUR_NON_NUL								--| 9 octets (lot 46)
   is			---------------------
@@ -673,7 +685,7 @@ is					-------------
 
     elsif  M = "CO_VAR"  then return  28;
 
-    elsif  M = "HEAP_ALLOC"  then return  34;
+    elsif  M = "HEAP_ALLOC"  then return  39;
 
     elsif  M = "EXC_MACH"  then									--| pilier 11 : photo machine (codi) - chemin froid,
       declare											--| deplacements disp32 UNIFORMES : taille fixe
@@ -1506,13 +1518,15 @@ is					-------------
       B( 16#4D# ); B( 16#8D# ); B( 16#34# ); B( 16#C6# );							--| lea r14, [r14 + 8*rax]
 
     elsif  M = "HEAP_ALLOC"  then									--| alloue N octets (arrondis qword) sur la
-      E_POP_RAX;											--| rax = taille demandee
+      B( 16#48# ); B( 16#8B# ); B( 16#45# ); B( 16#00# );							--| mov rax, [rbp]	taille demandee (non signee), laissee au sommet
+      B( 16#49# ); B( 16#8D# ); B( 16#4C# ); B( 16#24# ); B( 16#F8# );					--| lea rcx, [r12-8]	lot Booch A20 : le tas est un bloc aligne
+      B( 16#81# ); B( 16#E1# );  D32( HEAP_SIZE - 1 );							--| and ecx, TAILLE_TAS-1	rcx = place restante
+      B( 16#48# ); B( 16#39# ); B( 16#C8# );								--| cmp rax, rcx
+      E_JCC_SE( 16#87# );										--| ja se_raise_	faute 136 : STORAGE_ERROR, r12 inchange
       B( 16#48# ); B( 16#83# ); B( 16#C0# ); B( 16#07# );							--| add rax, 7
-      B( 16#48# ); B( 16#C1# ); B( 16#F8# ); B( 16#03# );							--| sar rax, 3	nombre de qwords
-      B( 16#48# ); B( 16#C1# ); B( 16#E0# ); B( 16#03# );							--| shl rax, 3	taille alignee en octets
+      B( 16#48# ); B( 16#83# ); B( 16#E0# ); B( 16#F8# );							--| and rax, -8	taille alignee en octets
       B( 16#49# ); B( 16#29# ); B( 16#C4# );								--| sub r12, rax	tas descendant depuis le haut reserve
-      B( 16#4C# ); B( 16#89# ); B( 16#E0# );								--| mov rax, r12	adresse du nouveau bloc
-      E_PUSH_RAX;
+      B( 16#4C# ); B( 16#89# ); B( 16#65# ); B( 16#00# );							--| mov [rbp], r12	adresse du nouveau bloc a la place de la taille
 
 --    elsif  M = "endPRO"										--| code expanse au LEX (TC-10)
 --    then  null;											--| pure declaration : zero octet
@@ -1896,7 +1910,7 @@ is					-------------
 
 
   --|  AMORCAGE (codi queue) : org 0x400000, entree 0x400078 (= 64 ELF +
-  --|  56 Phdr), 82 octets : xor rax ; mmap tas 64 Mo (r12 = haut) ; pile
+  --|  56 Phdr) : xor rax ; mmap tas 2 x 64 Mo (r12 = haut du bloc aligne, lot Booch A20) ; pile
   --|  montante (rsp -4 Mo, r15 display 32, rbp, FP0) ; co-pile (r14 =
   --|  ENTRY + 8*((ASM_SIZE+7)/8), premier frame, r13).
 
@@ -1914,9 +1928,9 @@ is					-------------
   begin
     B( 16#48# ); B( 16#31# ); B( 16#C0# );				--| xor rax, rax
 
-    --  tas : mmap anonyme 64 Mo
+    --  tas : mmap anonyme de 2 x 64 Mo, dont on garde le bloc de 64 Mo aligne sur 64 Mo (lot Booch A20)
     B( 16#48# ); B( 16#31# ); B( 16#FF# );				--| xor rdi, rdi
-    B( 16#BE# );  D32( HEAP_SIZE );					--| mov esi, TAILLE_TAS
+    B( 16#BE# );  D32( 2 * HEAP_SIZE );					--| mov esi, 2 * TAILLE_TAS
     B( 16#6A# ); B( 16#03# );  B( 16#5A# );				--| push 3 ; pop rdx
     B( 16#41# ); B( 16#BA# ); B( 16#22# ); B( 0 ); B( 0 ); B( 0 );		--| mov r10d, 0x22
     B( 16#49# ); B( 16#C7# ); B( 16#C0# );
@@ -1924,7 +1938,8 @@ is					-------------
     B( 16#45# ); B( 16#31# ); B( 16#C9# );				--| xor r9d, r9d
     B( 16#6A# ); B( 16#09# );  B( 16#58# );				--| push 9 ; pop rax
     B( 16#0F# ); B( 16#05# );						--| syscall
-    B( 16#4C# ); B( 16#8D# ); B( 16#A0# );  D32( HEAP_SIZE );		--| lea r12, [rax + TAILLE_TAS]
+    B( 16#4C# ); B( 16#8D# ); B( 16#24# ); B( 16#30# );			--| lea r12, [rax + rsi]  (rsi conserve par le syscall)
+    B( 16#49# ); B( 16#81# ); B( 16#E4# );  D32( - HEAP_SIZE );		--| and r12, -TAILLE_TAS  haut du bloc aligne
 
     --  co-pile : mmap anonyme 16 Gio, MAP_NORESERVE (rdx = 3, r8 = -1, r9 = 0 conserves par le syscall)
     B( 16#BF# );  D32( INTEGER( COPILE_HINT ) );				--| mov edi, adresse souhaitee

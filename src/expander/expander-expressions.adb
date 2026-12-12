@@ -1308,9 +1308,7 @@ is
         PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );
         PUT_LINE( tab & "SUB" );
         if  PAS_DYN  then
-          PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_COMP_SIZ ) );		-- pas en octets
-          PUT_LINE( tab & "LI" & tab & "3" );
-          PUT_LINE( tab & "SHL" );									-- la cellule le garde en bits
+          PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_COMP_SIZ ) );		-- pas, en bits au descripteur
           RANGER_PAS;
         else
           PUT_LINE( tab & "LI" & tab & IMAGE( COMP_SIZE / CODI.STORAGE_UNIT ) );

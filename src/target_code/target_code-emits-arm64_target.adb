@@ -708,7 +708,7 @@ is					------------
 
     elsif  M = "CO_VAR"  then return  28;								--| POP_RAX + 5 mots
 
-    elsif  M = "HEAP_ALLOC"  then return  36;
+    elsif  M = "HEAP_ALLOC"  then return  40;
 
     elsif  M = "EXC_MACH"  then
       declare
@@ -1379,15 +1379,16 @@ is					------------
 --			T A S ,   B L O C S
 
     elsif  M = "HEAP_ALLOC"  then
-      DD( 16#F94003A0# );										--| POP_RAX : ldr x0, [x29]
-      DD( 16#D10023BD# );										--|           sub x29, x29, #8
+      DD( 16#F94003A0# );										--| ldr x0, [x29]  taille demandee (non signee), laissee au sommet
+      DD( 16#D1002321# );										--| sub x1, x25, #8  lot Booch A20 : le tas est un bloc aligne
+      DD( 16#92406421# );										--| and x1, x1, #0x3FFFFFF  x1 = place restante
+      DD( 16#EB01001F# );										--| cmp x0, x1
+      DD( 16#54000049# );										--| b.ls +8  (assez de place : enjambe le b)
+      E_B( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.se_raise_" ) ) );				--| faute 136 : STORAGE_ERROR, x25 inchange
       DD( 16#91001C00# );										--| add x0, x0, #7
-      DD( 16#D343FC00# );										--| lsr x0, x0, #3
-      DD( 16#D37DF000# );										--| lsl x0, x0, #3
+      DD( 16#927DF000# );										--| and x0, x0, #-8  taille alignee en octets
       DD( 16#CB000339# );										--| sub x25, x25, x0
-      DD( 16#AA1903E0# );										--| mov x0, x25
-      DD( 16#F80083A0# );										--| PUSH_RAX : stur x0, [x29, #8]
-      DD( 16#910023BD# );										--|            add x29, x29, #8
+      DD( 16#F90003B9# );										--| str x25, [x29]  adresse du bloc a la place de la taille
 
     elsif  M = "BLKAND"  or else  M = "BLKOU"  or else  M = "BLKOUX"  then					--| [DST] op= [SRC] octet a octet
       E_POP_RSI;											--| x4 = @SRC
@@ -1738,18 +1739,18 @@ is					------------
     COPILE_BASE		: constant SYMBOLS.VALUE_TYPE
 			:= ENTRY_PT + 8 * ( ( ASM + 7 ) / 8 );						--| co_pile_start du codi
   begin
-    --  tas : mmap anonyme 64 Mo (x8 = 222)
+    --  tas : mmap anonyme de 2 x 64 Mo (x8 = 222), dont on garde le bloc de 64 Mo aligne sur 64 Mo (lot Booch A20)
     DD( 16#D2800000# );										--| mov x0, #0
-    DD( 16#D2800801# );										--| mov x1, #64
-    DD( 16#D36CAC21# );										--| lsl x1, x1, #20 = 64 MiB
+    DD( 16#D2801001# );										--| mov x1, #128
+    DD( 16#D36CAC21# );										--| lsl x1, x1, #20 = 128 MiB
     DD( 16#D2800062# );										--| mov x2, #3   PROT_READ|PROT_WRITE
     DD( 16#D2800443# );										--| mov x3, #0x22 MAP_PRIVATE|MAP_ANONYMOUS
     DD( 16#92800004# );										--| mov x4, #-1
     DD( 16#D2800005# );										--| mov x5, #0
     DD( 16#D2801BC8# );										--| mov x8, #222  sys_mmap
     DD( 16#D4000001# );										--| svc #0
-    DD( 16#D2A08010# );										--| movz x16, #0x400, lsl #16 = 64 MiB
-    DD( 16#8B100019# );										--| add x25, x0, x16  haut du tas
+    DD( 16#8B010019# );										--| add x25, x0, x1  (x1 conserve par le svc)
+    DD( 16#92669739# );										--| and x25, x25, #-64 MiB  haut du bloc aligne
     --  pile montante + display
     DD( 16#D2A00810# );										--| movz x16, #0x40, lsl #16 = 4 MiB
     DD( 16#CB3063FF# );										--| sub sp, sp, x16

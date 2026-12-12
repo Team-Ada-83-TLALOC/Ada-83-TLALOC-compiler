@@ -1895,13 +1895,18 @@ macro			HEAP_ALLOC				; Allocation bump-pointer pour Ada new
 ;			----------
 ; x25 est le haut du tas mmap separe. La taille demandee est arrondie a 8,
 ; le tas croit vers les adresses basses et l'adresse du bloc est empilee.
-  POP_RAX
+; Lot Booch A20 : le tas est un bloc de 64 MiB aligne sur 64 MiB ; la place restante se lit donc dans x25 seul.
+; Demande trop grande : faute 136 de LLIR V8 (STORAGE_ERROR), taille au sommet, x25 inchange.
+  dd 0xF94003A0							; ldr x0, [x29]  taille demandee (non signee), laissee au sommet
+  dd 0xD1002321							; sub x1, x25, #8
+  dd 0x92406421							; and x1, x1, #0x3FFFFFF  x1 = place restante
+  dd 0xEB01001F							; cmp x0, x1
+  dd 0x54000049							; b.ls +8
+  BRA STANDARD.se_raise_
   dd 0x91001C00							; add x0, x0, #7
-  dd 0xD343FC00							; lsr x0, x0, #3
-  dd 0xD37DF000							; lsl x0, x0, #3
+  dd 0x927DF000							; and x0, x0, #-8
   dd 0xCB000339							; sub x25, x25, x0
-  dd 0xAA1903E0							; mov x0, x25
-  PUSH_RAX
+  dd 0xF90003B9							; str x25, [x29]  adresse du bloc a la place de la taille
 end macro
 ;			------
 macro			endPRO					; Fin de procedure
@@ -2570,16 +2575,16 @@ Elf64_Phdr:
 ; ABI Linux AArch64 : x8=222, arguments x0..x5, retour x0.
 TAILLE_TAS = 64*1024*1024
   dd 0xD2800000							; mov x0, #0
-  dd 0xD2800801							; mov x1, #64
-  dd 0xD36CAC21							; lsl x1, x1, #20 = 64 MiB
+  dd 0xD2801001							; mov x1, #128	(lot Booch A20 : on garde le bloc aligne)
+  dd 0xD36CAC21							; lsl x1, x1, #20 = 128 MiB
   dd 0xD2800062							; mov x2, #3   PROT_READ|PROT_WRITE
   dd 0xD2800443							; mov x3, #0x22 MAP_PRIVATE|MAP_ANONYMOUS
   dd 0x92800004							; mov x4, #-1
   dd 0xD2800005							; mov x5, #0
   dd 0xD2801BC8							; mov x8, #222  sys_mmap
   dd 0xD4000001							; svc #0
-  dd 0xD2A08010							; movz x16, #0x400, lsl #16 = 64 MiB
-  dd 0x8B100019							; add x25, x0, x16  haut du tas descendant
+  dd 0x8B010019							; add x25, x0, x1  (x1 conserve par le svc)
+  dd 0x92669739							; and x25, x25, #-64 MiB  haut du bloc aligne = haut du tas descendant
 
 ;		METTRE EN PLACE LA PILE MONTANTE ET LE DISPLAY
 ; Comme sur x86-64, le point de depart de la micro-pile est cale 4 MiB sous le

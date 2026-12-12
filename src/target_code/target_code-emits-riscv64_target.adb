@@ -760,7 +760,7 @@ is					--------------
       return  LINK_LEN( OPV( E, 1, 0 ), SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "loc_siz" ) ) );
     elsif  M = "BEGIN_BLOC_DEF"  then return  8;								--| BRA IMAGES.skip (TRAITS.BRA_SIZE)
     elsif  M = "CO_VAR"  then return  32;
-    elsif  M = "HEAP_ALLOC"  then return  36;
+    elsif  M = "HEAP_ALLOC"  then return  44;
     elsif  M = "EXC_MACH"  then return  EXC_MACH_LEN( OPV( E, 1, 0 ), OPV( E, 2, 0 ) );
     elsif  M = "EXC_RAISE"  then return  76 + 2 * M_LEN( OPV( E, 1, 0 ) );					--| 19 mots fixes (boucle comprise) ; top lu et ecrit
 
@@ -1326,13 +1326,16 @@ is					--------------
       DD( 16#00A90933# );								--| add  s2, s2, a0  : avance sommet co-pile
 
     elsif  M = "HEAP_ALLOC"  then
-      E_POP_RAX;									--| POP_RAX
+      DD( 16#00043503# );								--| ld   a0, 0(s0)  taille demandee (non signee), laissee au sommet
+      DD( 16#FF8A0593# );								--| addi a1, s4, -8  lot Booch A20 : le tas est un bloc aligne
+      DD( 16#02659593# );								--| slli a1, a1, 38
+      DD( 16#0265D593# );								--| srli a1, a1, 38  a1 = place restante (26 bits de poids faible)
+      DD( 16#00A5F663# );								--| bgeu a1, a0, +12  (assez de place : enjambe le saut)
+      E_B( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.se_raise_" ) ) );		--| faute 136 : STORAGE_ERROR, s4 inchange
       DD( 16#00750513# );								--| addi a0, a0, 7
-      DD( 16#00355513# );								--| srli a0, a0, 3  nombre de qwords
-      DD( 16#00351513# );								--| slli a0, a0, 3  taille alignee en octets
+      DD( 16#FF857513# );								--| andi a0, a0, -8  taille alignee en octets
       DD( 16#40AA0A33# );								--| sub  s4, s4, a0  tas descendant depuis le haut reserve
-      DD( 16#000A0513# );								--| addi a0, s4, 0  adresse du nouveau bloc
-      E_PUSH_RAX;									--| PUSH_RAX
+      DD( 16#01443023# );								--| sd   s4, 0(s0)  adresse du bloc a la place de la taille
 
     elsif  M = "EXC_MACH"  then
       E_EXC_MACH( OPV( E, 1, 0 ), OPV( E, 2, 0 ) );
@@ -1701,19 +1704,21 @@ is					--------------
     COPILE_BASE		: constant SYMBOLS.VALUE_TYPE
 			:= ENTRY_PT + 8 * ( ( ASM + 7 ) / 8 );						--| co_pile_start du codi
     REL			: constant SYMBOLS.VALUE_TYPE
-			:= COPILE_BASE - ( ENTRY_PT + 60 );							--| PC-relatif depuis l'auipc (16e mot)
+			:= COPILE_BASE - ( ENTRY_PT + 64 );							--| PC-relatif depuis l'auipc (17e mot)
   begin
-    --  tas : mmap anonyme 64 Mo (a7 = 222)  ;  pile montante + display
+    --  tas : mmap anonyme de 2 x 64 Mo (a7 = 222), dont on garde le bloc de 64 Mo aligne sur 64 Mo
+    --  (lot Booch A20)  ;  pile montante + display
     DD( 16#00000513# );									--| addi a0, x0, 0
-    DD( 16#040005B7# );									--| lui  a1, 0x4000  64 MiB
+    DD( 16#080005B7# );									--| lui  a1, 0x8000  128 MiB
     DD( 16#00300613# );									--| addi a2, x0, 3  PROT_READ|PROT_WRITE
     DD( 16#02200693# );									--| addi a3, x0, 0x22  MAP_PRIVATE|MAP_ANONYMOUS
     DD( 16#FFF00713# );									--| addi a4, x0, -1
     DD( 16#00000793# );									--| addi a5, x0, 0
     DD( 16#0DE00893# );									--| addi a7, x0, 222  sys_mmap
     DD( 16#00000073# );									--| ecall
-    DD( 16#040002B7# );									--| lui  t0, 0x4000  64 MiB
-    DD( 16#00550A33# );									--| add  s4, a0, t0  haut du tas
+    DD( 16#00B50A33# );									--| add  s4, a0, a1  (a1 conserve par l'ecall)
+    DD( 16#FC0002B7# );									--| lui  t0, 0xFC000  -64 MiB
+    DD( 16#005A7A33# );									--| and  s4, s4, t0  haut du bloc aligne
     DD( 16#004002B7# );									--| lui  t0, 0x400  4 MiB
     DD( 16#40510133# );									--| sub  sp, sp, t0
     DD( 16#00010493# );									--| addi s1, sp, 0  display

@@ -2005,13 +2005,18 @@ end macro
 macro			HEAP_ALLOC				; Allocation bump-pointer pour Ada new : taille en octets sur pile, laisse @bloc
 ;			----------
 ;	Le tas descend depuis s4, initialise avec le sp Linux initial avant reservation de la zone TLALOC.
-  POP_RAX								; a0 = taille demandee
+;	Lot Booch A20 : le tas est un bloc de 64 MiB aligne sur 64 MiB ; la place restante se lit donc dans s4 seul.
+;	Demande trop grande : faute 136 de LLIR V8 (STORAGE_ERROR), taille au sommet, s4 inchange.
+  dd 0x00043503							; ld   a0, 0(s0)		taille demandee (non signee), laissee au sommet
+  dd 0xFF8A0593							; addi a1, s4, -8
+  dd 0x02659593							; slli a1, a1, 38
+  dd 0x0265D593							; srli a1, a1, 38		a1 = place restante
+  dd 0x00A5F663							; bgeu a1, a0, +12
+  BRA STANDARD.se_raise_
   dd 0x00750513							; addi a0, a0, 7
-  dd 0x00355513							; srli a0, a0, 3		nombre de qwords
-  dd 0x00351513							; slli a0, a0, 3		taille alignee en octets
+  dd 0xFF857513							; andi a0, a0, -8		taille alignee en octets
   dd 0x40AA0A33							; sub  s4, s4, a0		tas descendant depuis le haut reserve
-  dd 0x000A0513							; addi a0, s4, 0		adresse du nouveau bloc
-  PUSH_RAX
+  dd 0x01443023							; sd   s4, 0(s0)		adresse du nouveau bloc a la place de la taille
 end macro
 
 ;			------
@@ -2678,15 +2683,16 @@ Elf64_Phdr:
 ;		METTRE EN PLACE LE TAS SEPARE (mmap anonyme de 64 MiB)
 TAILLE_TAS = 64*1024*1024
   dd 0x00000513							; addi a0, x0, 0
-  dd 0x040005B7							; lui  a1, 0x4000	64 MiB
+  dd 0x080005B7							; lui  a1, 0x8000	128 MiB (lot Booch A20 : on garde le bloc aligne)
   dd 0x00300613							; addi a2, x0, 3
   dd 0x02200693							; addi a3, x0, 0x22
   dd 0xFFF00713							; addi a4, x0, -1
   dd 0x00000793							; addi a5, x0, 0
   dd 0x0DE00893							; addi a7, x0, 222
   dd 0x00000073							; ecall
-  dd 0x040002B7							; lui  t0, 0x4000	64 MiB
-  dd 0x00550A33							; add  s4, a0, t0
+  dd 0x00B50A33							; add  s4, a0, a1	(a1 conserve par l'ecall)
+  dd 0xFC0002B7							; lui  t0, 0xFC000	-64 MiB
+  dd 0x005A7A33							; and  s4, s4, t0	haut du bloc aligne
 
 ;		METTRE EN PLACE LA PILE MONTANTE ET LE DISPLAY
   dd 0x004002B7							; lui  t0, 0x400	4 MiB

@@ -4912,6 +4912,31 @@ is
 	INIT_RECORD_A( C_TYPE, C_OBJ, COMP_ID, RACINE_DISPOSITION( REC_BASE ) );
         end;
 
+      elsif  C_TYPE.TY = DN_CONSTRAINED_ARRAY							--| lot Booch A19 (LRM 3.2.1) : composant
+        and then  EST_COMPOSANT_DYNAMIQUE( COMP_ID )						--| tableau dont une borne depend d'un
+        and then  not REPRESENTED_ITEMS.HAS_COMPONENT_REP( COMP_ID )				--| discriminant (descripteur, option B),
+        and then  A_INIT_IMPLICITE_TYPE( C_TYPE )							--| elements a valeurs implicites.  Rien
+      then											--| n'etait produit : les elements gardaient
+        declare											--| ce que la memoire contenait.
+	C_DSC	:constant STRING	:= "__INI" & NEW_LABEL;						--| Adresse et longueur sont lues au
+	C_OBJ	:constant STRING	:= C_DSC & "_D";							--| descripteur, deja pose ; la boucle est
+	C_LEN	:constant STRING	:= C_DSC & "_L";							--| celle du lot 26
+        begin
+	PUT_LINE( "VAR " & C_DSC & ", Q" );
+	PUT_LINE( "VAR " & C_OBJ & ", Q" );
+	PUT_LINE( "VAR " & C_LEN & ", Q" );
+	ADR_COMPOSANT( COMP_STR );								-- @descripteur dans l'objet
+	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & C_DSC );
+	PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & C_DSC );
+	CODI.DESC_VERS_DONNEES( COMP_ID );							-- @donnees
+	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & C_OBJ );
+	PUT_LINE( tab & "LID" & tab & LVL_STR & ", " & C_DSC & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );	-- longueur, en bits au descripteur
+	PUT_LINE( tab & "LI" & tab & "3" );
+	PUT_LINE( tab & "SAR" );									-- octets
+	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & C_LEN );
+	CODE_INIT_IMPLICITE_TABLEAU( C_TYPE, C_OBJ, C_LEN );
+        end;
+
       elsif  C_TYPE.TY = DN_CONSTRAINED_ARRAY
         and then  not REPRESENTED_ITEMS.HAS_COMPONENT_REP( COMP_ID )
         and then  not EST_COMPOSANT_DYNAMIQUE( COMP_ID )

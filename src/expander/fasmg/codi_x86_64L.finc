@@ -864,6 +864,14 @@ macro			JCC_NE	cc*				; lot 46 : jcc rel32 vers STANDARD.ne_raise_
   dd disp
   disp = STANDARD.ne_raise_-$
 end macro
+;			------
+macro			JCC_SE	cc*				; lot Booch A20 : jcc rel32 vers STANDARD.se_raise_
+;			------					; (V8 : faute 136 = raise STORAGE_ERROR)
+  db 0x0F, cc							; 87 ja
+  local disp
+  dd disp
+  disp = STANDARD.se_raise_-$
+end macro
 ;			-----------------
 macro			DIVISEUR_NON_NUL				; lot 46 : rbx = diviseur, nul -> faute 128
 ;			-----------------
@@ -1744,13 +1752,18 @@ end macro
 ;			----------
 macro			HEAP_ALLOC				; Allocation bump-pointer pour Ada new : taille en octets sur pile, laisse @bloc
 ;			----------
-  POP_RAX								; rax = taille demandee
+;	Lot Booch A20 : le tas est un bloc de TAILLE_TAS aligne sur TAILLE_TAS ; la place restante se lit donc
+;	dans r12 seul. Demande trop grande : faute 136 de LLIR V8 (STORAGE_ERROR), taille au sommet, r12 inchange.
+  db 0x48, 0x8B, 0x45, 0x00						; mov rax, [rbp]	taille demandee (non signee), laissee au sommet
+  db 0x49, 0x8D, 0x4C, 0x24, 0xF8					; lea rcx, [r12-8]
+  db 0x81, 0xE1							; and ecx, TAILLE_TAS-1	rcx = place restante
+  dd TAILLE_TAS-1
+  db 0x48, 0x39, 0xC8						; cmp rax, rcx
+  JCC_SE 0x87							; ja se_raise_
   db 0x48, 0x83, 0xC0, 0x07						; add rax, 7
-  db 0x48, 0xC1, 0xF8, 0x03						; sar rax, 3	nombre de qwords
-  db 0x48, 0xC1, 0xE0, 0x03						; shl rax, 3	taille alignee en octets
+  db 0x48, 0x83, 0xE0, 0xF8						; and rax, -8	taille alignee en octets
   db 0x49, 0x29, 0xC4						; sub r12, rax	tas descendant depuis le haut reserve
-  db 0x4C, 0x89, 0xE0						; mov rax, r12	adresse du nouveau bloc
-  PUSH_RAX
+  db 0x4C, 0x89, 0x65, 0x00						; mov [rbp], r12	adresse du nouveau bloc a la place de la taille
 end macro
 
 ;			------
@@ -2398,8 +2411,8 @@ Elf64_Phdr:
 TAILLE_TAS = 64*1024*1024						; TAS = 64 Mo
 
   db 0x48, 0x31, 0xFF						; xor rdi, rdi		(addr = NULL, le noyau choisit)
-  db 0xBE								; mov esi, TAILLE_TAS
-  dd TAILLE_TAS
+  db 0xBE								; mov esi, 2*TAILLE_TAS	(lot Booch A20 : on garde le bloc aligne)
+  dd 2*TAILLE_TAS
   db 0x6A, 0x03							; push 3
   db 0x5A								; pop rdx			(rdx = 3 = PROT_READ|PROT_WRITE)
   db 0x41, 0xBA, 0x22, 0x00, 0x00, 0x00					; mov r10d, 0x22		(MAP_PRIVATE|MAP_ANONYMOUS)
@@ -2408,8 +2421,9 @@ TAILLE_TAS = 64*1024*1024						; TAS = 64 Mo
   db 0x6A, 0x09							; push 9
   db 0x58								; pop rax			(rax = 9 = sys_mmap)
   db 0x0F, 0x05							; syscall
-  db 0x4C, 0x8D, 0xA0						; lea r12, [rax + TAILLE_TAS]		(r12 = fin de zone = haut du tas descendant)
-  dd TAILLE_TAS
+  db 0x4C, 0x8D, 0x24, 0x30						; lea r12, [rax + rsi]		(rsi conserve par le syscall)
+  db 0x49, 0x81, 0xE4						; and r12, -TAILLE_TAS		(r12 = haut du bloc aligne = haut du tas descendant)
+  dd (-TAILLE_TAS) and 0xFFFFFFFF
 
 ;		RESERVER LA CO-PILE (mmap anonyme de TAILLE_COPILE, MAP_NORESERVE ; rdx, r8, r9 conserves par le syscall)
 

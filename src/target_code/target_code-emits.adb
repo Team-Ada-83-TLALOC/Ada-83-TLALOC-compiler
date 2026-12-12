@@ -326,7 +326,7 @@ is					-----
 		     PAD_BYTE		=> 16#90#,						--| nop
 		     CALL_FRAME		=> 8,
 		     MEMSZ_RESERVE		=> 0,							--| co-pile obtenue par mmap dans l'amorcage
-		     PROLOGUE_SIZE		=> 103,
+		     PROLOGUE_SIZE		=> 107,							--| lot Booch A20 : + 4 (tas aligne)
 		     BRA_SIZE		=> 5 );							--| E9 rel32
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;
@@ -374,7 +374,7 @@ is					-----
 		     PAD_BYTE		=> 0,							--| padding zero (data, not code)
 		     CALL_FRAME		=> 16,							--| micro-pile sp, 16 par appel (codi v2 : CALL/RTD)
 		     MEMSZ_RESERVE		=> 1 * 1024 * 1024 * 1024,					--| TAILLE_COPILE 1 Gio (codi_riscv64)
-		     PROLOGUE_SIZE		=> 80,							--| 20 mots de 32 bits
+		     PROLOGUE_SIZE		=> 84,							--| 21 mots de 32 bits (lot Booch A20)
 		     BRA_SIZE		=> 8 );							--| auipc + jalr
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;

@@ -1,0 +1,30 @@
+with TEXT_IO;
+procedure I4 is
+	type NOEUD is record K : INTEGER := 7; end record;
+	type NOEUDS is array (POSITIVE range <>) of NOEUD;
+	type LIEN is access INTEGER;
+	type LIENS is array (POSITIVE range <>) of LIEN;
+	type PAIRE is array (1 .. 2) of NOEUD;
+	type PAIRES is array (POSITIVE range <>) of PAIRE;
+	subtype PETIT is INTEGER range 0 .. 30;
+	type TABLE (N : POSITIVE) is record AVANT : INTEGER := 11; ELEMS : NOEUDS (1 .. N); COMPTE : NATURAL := 0; end record;
+	type CL (N : PETIT := 4) is record L : LIENS (1 .. N); end record;
+	type CP (N : PETIT := 4) is record P : PAIRES (1 .. N); end record;
+	type CLP (N : PETIT := 4) is record L : LIENS (1 .. N); P : PAIRES (1 .. N); end record;
+	type D1 (N : POSITIVE) is record T : TABLE (N); end record;
+	type D2 (N : POSITIVE) is record C : CL (N); end record;
+	type D3 (N : POSITIVE) is record C : CP (N); end record;
+	type D4 (N : POSITIVE) is record C : CLP (N); end record;
+	type D5 (N : POSITIVE) is record T : TABLE (N); C : CL (N); end record;
+	procedure P1 (N : POSITIVE) is D : D1 (N); begin TEXT_IO.PUT_LINE ("1" & INTEGER'IMAGE (D.T.ELEMS (N).K) & INTEGER'IMAGE (D.T.COMPTE)); end;
+	procedure P2 (N : POSITIVE) is D : D2 (N); begin TEXT_IO.PUT_LINE ("2 " & BOOLEAN'IMAGE (D.C.L (N) = null)); end;
+	procedure P3 (N : POSITIVE) is D : D3 (N); begin TEXT_IO.PUT_LINE ("3" & INTEGER'IMAGE (D.C.P (N)(2).K)); end;
+	procedure P4 (N : POSITIVE) is D : D4 (N); begin TEXT_IO.PUT_LINE ("4" & INTEGER'IMAGE (D.C.P (N)(2).K) & " " & BOOLEAN'IMAGE (D.C.L (N) = null)); end;
+	procedure P5 (N : POSITIVE) is D : D5 (N); begin TEXT_IO.PUT_LINE ("5" & INTEGER'IMAGE (D.T.ELEMS (N).K) & " " & BOOLEAN'IMAGE (D.C.L (N) = null)); end;
+begin
+	begin P1 (8); exception when CONSTRAINT_ERROR => TEXT_IO.PUT_LINE ("1 CE"); end;
+	begin P2 (8); exception when CONSTRAINT_ERROR => TEXT_IO.PUT_LINE ("2 CE"); end;
+	begin P3 (8); exception when CONSTRAINT_ERROR => TEXT_IO.PUT_LINE ("3 CE"); end;
+	begin P4 (8); exception when CONSTRAINT_ERROR => TEXT_IO.PUT_LINE ("4 CE"); end;
+	begin P5 (8); exception when CONSTRAINT_ERROR => TEXT_IO.PUT_LINE ("5 CE"); end;
+end I4;

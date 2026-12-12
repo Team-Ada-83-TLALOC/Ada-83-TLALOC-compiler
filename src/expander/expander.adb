@@ -921,6 +921,10 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	PUT_LINE( tab & "LCA" & tab & "NUMERIC_ERROR__exc.data_ptr" );
 	PUT_LINE( tab & "SA" & tab & "0, EXCEPTIONS_CURRENT_disp" );
 	PUT_LINE( tab & "BRA" & tab & "exc_raise_" );
+	PUT_LINE( "se_raise_:" );									--| lot Booch A20 : STORAGE_ERROR (tas epuise,
+	PUT_LINE( tab & "LCA" & tab & "STORAGE_ERROR__exc.data_ptr" );					--| faute 136 de LLIR V8, LRM 4.8(13) et 11.1)
+	PUT_LINE( tab & "SA" & tab & "0, EXCEPTIONS_CURRENT_disp" );
+	PUT_LINE( tab & "BRA" & tab & "exc_raise_" );
 	PUT_LINE( "pe_raise_:" );									--| lot 85 : PROGRAM_ERROR (fin de fonction,
 	PUT_LINE( tab & "LCA" & tab & "PROGRAM_ERROR__exc.data_ptr" );					--| LRM 6.5 ; acces avant elaboration,
 	PUT_LINE( tab & "SA" & tab & "0, EXCEPTIONS_CURRENT_disp" );					--| LRM 3.9)

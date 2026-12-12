@@ -1,0 +1,9 @@
+ 1 X := I.Item_Of (I.Null_Tree) : TREE_IS_NULL ; apres : A = 321
+ 2 Q := I.Child_Of (I.Null_Tree, I.Left) : TREE_IS_NULL ; apres : A = 321
+ 3 I.Set_Item (B, 1) : TREE_IS_NULL ; apres : A = 321
+ 4 I.Swap_Child (I.Left, B, Q) : TREE_IS_NULL ; apres : A = 321
+ 5 X := I.Item_Of (B) : TREE_IS_NULL ; apres : A = 321
+ 6 I.Construct (9, T, I.Left) : aucune exception ; apres : A = 321
+ 7 I.Swap_Child (I.Right, A, T) : aucune exception ; apres : A = 321
+ 8 for K in 4 .. 6 loop I.Construct (K, A, I.Right); end loop : aucune exception ; apres : A = 6
+Y09 FIN

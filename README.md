@@ -8,6 +8,10 @@ TLALOC is a full Ada 83 compiler, itself written in Ada 83, autohosted, whose ai
 
 **Preserving the legacy of Ada 83 (MIL-STD-1815A-1983)**
 
+<p align="center">
+<a href="quickstart.pdf">Quick Start</a>
+</p>
+
 ---
 
 ## Why Ada 83 Matters
@@ -64,7 +68,7 @@ Source Code (.ada)
 
 ## Quick Start
 
-Please read quickstart.pdf
+Please read [quickstart.pdf](quickstart.pdf) 
 
 
 ---

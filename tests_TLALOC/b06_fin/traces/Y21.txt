@@ -1,0 +1,13 @@
+ 1 X := I.Item_Of (I.Null_Tree) : TREE_IS_NULL ; apres : A = 321
+ 2 Q := I.Child_Of (I.Null_Tree, 1) : TREE_IS_NULL ; apres : A = 321
+ 3 I.Set_Item (B, 1) : TREE_IS_NULL ; apres : A = 321
+ 4 X := I.Number_Of_Children_In (I.Null_Tree) : TREE_IS_NULL ; apres : A = 321
+ 5 Q := I.Child_Of (A, 9) : CHILD_ERROR ; apres : A = 321
+ 6 I.Swap_Child (9, A, Q) : CHILD_ERROR ; apres : A = 321
+ 7 I.Swap_Child (1, B, Q) : TREE_IS_NULL ; apres : A = 321
+ 8 I.Construct (9, B, 2, 5) : CHILD_ERROR ; apres : A = 321
+ 9 Q := I.Parent_Of (I.Null_Tree) : TREE_IS_NULL ; apres : A = 321
+10 I.Construct (9, T, 2, 1) : NOT_AT_ROOT ; apres : A = 321
+11 I.Swap_Child (2, A, T) : NOT_AT_ROOT ; apres : A = 321
+12 for K in 4 .. 6 loop I.Construct (K, A, 3, 1); end loop : OVERFLOW ; apres : A = 54321
+Y21 FIN

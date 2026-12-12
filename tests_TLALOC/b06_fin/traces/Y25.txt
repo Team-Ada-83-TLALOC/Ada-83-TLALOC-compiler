@@ -1,0 +1,21 @@
+ 1 I.Remove (NV, G) : VERTEX_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+ 2 I.Remove (W1, G) : VERTEX_IS_NOT_IN_GRAPH ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+ 3 I.Set_Item (NV, 1) : VERTEX_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+ 4 X := I.Item_Of (NV) : VERTEX_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+ 5 X := I.Number_Of_Arcs_From (NV) : VERTEX_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+ 6 I.Create (L3, 'x', NV, V1, G) : VERTEX_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+ 7 I.Create (L3, 'x', V1, NV, G) : VERTEX_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+ 8 I.Create (L3, 'x', W1, V1, G) : VERTEX_IS_NOT_IN_GRAPH ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+ 9 I.Create (L3, 'x', V1, W1, G) : VERTEX_IS_NOT_IN_GRAPH ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+10 I.Destroy (NA, G) : ARC_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+11 I.Destroy (LH, G) : ARC_IS_NOT_IN_GRAPH ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+12 C := I.Attribute_Of (NA) : ARC_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+13 I.Set_Attribute (NA, 'z') : ARC_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+14 OUI := I.Is_A_Member (NV, G) : aucune exception ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+15 OUI := I.Is_A_Member (NA, G) : aucune exception ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+16 I.Remove (V2, G) : VERTEX_HAS_REFERENCES ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+17 NV := I.Source_Of (NA) : ARC_IS_NULL ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+18 I.Add (V4, 4, G) : OVERFLOW ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+19 I.Create (L3, 'c', V3, V1, G) : OVERFLOW ; apres : G : 3 sommets, 2 arcs ; H : 2 sommets, 1 arcs
+20 I.Copy (H, G); I.Copy (G, H) : aucune exception ; apres : G : 2 sommets, 1 arcs ; H : 2 sommets, 1 arcs
+Y25 FIN
