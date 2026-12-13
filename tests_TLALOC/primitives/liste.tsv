@@ -1,0 +1,17 @@
+P01	Semaphore	primitive	GENERE	0
+P02	temoin_sans_semaphore	primitive	GENERE	0
+P03	Monitor	primitive	GENERE	0
+P04	Semaphore	interblocage	GENERE	0
+P05	Semaphore	interblocage	GENERE	0
+P06	Monitor	interblocage	GENERE	0
+P07	Semaphore_Monitor	terminaison	GENERE	0
+P08	Stack_Concurrent_Bounded_Managed_Noniterator	copie_croisee	GENERE	0
+P09	Stack_Multiple_Bounded_Managed_Noniterator	copie_croisee	GENERE	0
+P10	temoin_sans_monitor	P03	GENERE	0
+P11	temoin_guarded_sans_seize	primitive	GENERE	0
+Q01	Pipe_Bounded_Managed	tube	GENERE	0
+Q02	Pipe_Unbounded_Managed	tube	GENERE	0
+Q03	Pipe_Unbounded_Unmanaged	tube	GENERE	0
+Q04	Storage_Manager_Concurrent	magasin	GENERE	0
+P12	Monitor	famine	GENERE	0
+P13	Semaphore	famine	GENERE	0

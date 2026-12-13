@@ -1617,9 +1617,8 @@ is					-------------
       B( 16#48# ); B( 16#85# ); B( 16#C9# );								--| test rcx, rcx
       B( 16#74# ); B( 16#05# );									--| jz +5
       B( 16#FC# );											--| cld
-      B( 16#AC# );											--| lodsb
-      B( 16#AA# );											--| stosb
-      B( 16#E2# ); B( 16#FC# );									--| loop
+      B( 16#F3# ); B( 16#A4# );									--| rep movsb : la meme copie montante,
+      B( 16#90# ); B( 16#90# );									--| octet par octet (B09) ; nop, nop : longueur inchangee
 
     elsif  M = "BLKCMP"  then										--| dest, compte, source empiles (source au sommet)
       E_POP_RSI;

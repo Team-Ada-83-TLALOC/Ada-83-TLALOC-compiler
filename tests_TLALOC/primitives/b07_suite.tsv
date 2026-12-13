@@ -1,0 +1,13 @@
+programme	composant	genre	charge	verdict	tlaloc	gnat	secondes_t	secondes_g	detail
+P08	Stack_Concurrent_Bounded_Managed_Noniterator	copie_croisee	0 1	ECART	1	0	0.00	0.02	T[1] TASKING : ETREINTE FATALE, AUCUNE TACHE NE PEUT S'EXECUTER | G[0] P08 copies croisees terminees : TRUE / P08 FIN
+P08	Stack_Concurrent_Bounded_Managed_Noniterator	copie_croisee	0 20	BLOCAGE_COMMUN	1	DELAI	0.00	10.02	meme bilan avant le blocage
+P08	Stack_Concurrent_Bounded_Managed_Noniterator	copie_croisee	0 500	BLOCAGE_COMMUN	1	DELAI	0.00	10.01	meme bilan avant le blocage
+P09	Stack_Multiple_Bounded_Managed_Noniterator	copie_croisee	0 1	VARIABLE	1	DELAI	0.00	10.01	tlaloc 1 formes, gnat 2 formes
+P09	Stack_Multiple_Bounded_Managed_Noniterator	copie_croisee	0 20	BLOCAGE_COMMUN	1	DELAI	0.00	10.01	meme bilan avant le blocage
+P09	Stack_Multiple_Bounded_Managed_Noniterator	copie_croisee	0 500	BLOCAGE_COMMUN	1	DELAI	0.00	10.01	meme bilan avant le blocage
+P10	temoin_sans_monitor	P03	2 1 50	IDENTIQUE	0	0	0.00	0.02	
+P10	temoin_sans_monitor	P03	4 2 30	IDENTIQUE	0	0	0.00	0.02	
+P10	temoin_sans_monitor	P03	8 3 20	IDENTIQUE	0	0	0.00	0.02	
+P11	temoin_guarded_sans_seize	primitive	2 200	VARIABLE	0	0	0.00	0.02	tlaloc 1 formes, gnat 2 formes
+P11	temoin_guarded_sans_seize	primitive	4 100	IDENTIQUE	0	0	0.00	0.02	
+P11	temoin_guarded_sans_seize	primitive	8 50	VARIABLE	0	0	0.00	0.02	tlaloc 1 formes, gnat 2 formes

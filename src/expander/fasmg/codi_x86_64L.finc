@@ -1905,9 +1905,8 @@ macro			BLKMOV					; Copie de bloc sans recouvrement
   db 0x48, 0x85, 0xC9						; test rcx, rcx
   db 0x74, 0x05							; jz +5  (skip la boucle)
   db 0xFC								; cld			(direction flag montant)
-  db 0xAC								; lods al, BYTE PTR ds:[rsi]
-  db 0xAA								; stos BYTE PTR es:[rdi], al
-  db 0xE2, 0xFC							; loop transfer		(transfere ecx octets
+  db 0xF3, 0xA4							; rep movsb		(meme copie montante, octet par octet ; B09)
+  db 0x90, 0x90							; nop, nop		(longueur inchangee : 5 octets apres jz)
 end macro
 ;			------
 macro			BLKCMP					; Comparaison de blocs : empile 1 si egaux, 0 sinon (LEN=0 -> 1)

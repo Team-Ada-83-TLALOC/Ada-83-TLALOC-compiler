@@ -1,0 +1,7 @@
+programme	composant	genre	charge	verdict	tlaloc	gnat	secondes_t	secondes_g	detail
+P12	Monitor	famine	2 1	IDENTIQUE	0	0	0.00	0.02	
+P12	Monitor	famine	8 10	IDENTIQUE	0	0	0.00	0.02	
+P12	Monitor	famine	4 50	IDENTIQUE	0	0	0.00	0.02	
+P13	Semaphore	famine	2 1	IDENTIQUE	0	0	0.00	0.02	
+P13	Semaphore	famine	8 10	IDENTIQUE	0	0	0.00	0.02	
+P13	Semaphore	famine	4 50	IDENTIQUE	0	0	0.00	0.02	

@@ -1011,9 +1011,9 @@ U TARGET_CODE-EMITS-X86_64_TARGET.SUB
 N TARGET_CODE.EMITS.X86_64_TARGET
 G UP
 F ../../src/target_code/target_code-emits-x86_64_target.adb
-H 9JAU2GBH41
-E KHIHHV7417
-T 343
+H LRJAVARVPV
+E 9BPC8AO6I4
+T 344
 A J
 D _STANDRD.DCL S2K49L1U7E
 D TARGET_CODE.DCL HEF6B4MQ8M
@@ -1415,7 +1415,7 @@ P ../../src/target_code/target_code-emits-riscv64_target.adb
 H R356J6JVVT
 O U TARGET_CODE.EMITS.RISCV64_TARGET
 P ../../src/target_code/target_code-emits-x86_64_target.adb
-H 9JAU2GBH41
+H LRJAVARVPV
 O U TARGET_CODE.EMITS.X86_64_TARGET
 P ../../src/target_code/target_code-emits.adb
 H B3JTA9PCG8

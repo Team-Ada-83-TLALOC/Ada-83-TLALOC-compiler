@@ -1,0 +1,13 @@
+programme	composant	genre	charge	verdict	tlaloc	gnat	secondes_t	secondes_g	detail
+Q01	Pipe_Bounded_Managed	tube	1 1 200	IDENTIQUE	0	0	0.00	0.02	
+Q01	Pipe_Bounded_Managed	tube	2 2 50	IDENTIQUE	0	0	0.00	0.02	
+Q01	Pipe_Bounded_Managed	tube	4 3 30	IDENTIQUE	0	0	0.00	0.02	
+Q02	Pipe_Unbounded_Managed	tube	1 1 200	IDENTIQUE	0	0	0.00	0.04	
+Q02	Pipe_Unbounded_Managed	tube	2 2 50	IDENTIQUE	0	0	0.00	0.02	
+Q02	Pipe_Unbounded_Managed	tube	4 3 30	IDENTIQUE	0	0	0.00	0.02	
+Q03	Pipe_Unbounded_Unmanaged	tube	1 1 200	IDENTIQUE	0	0	0.00	0.02	
+Q03	Pipe_Unbounded_Unmanaged	tube	2 2 50	IDENTIQUE	0	0	0.00	0.02	
+Q03	Pipe_Unbounded_Unmanaged	tube	4 3 30	IDENTIQUE	0	0	0.00	0.02	
+Q04	Storage_Manager_Concurrent	magasin	2 10 50	IDENTIQUE	0	0	0.00	0.02	
+Q04	Storage_Manager_Concurrent	magasin	4 20 30	IDENTIQUE	0	0	0.00	0.02	
+Q04	Storage_Manager_Concurrent	magasin	8 5 20	IDENTIQUE	0	0	0.00	0.02	
