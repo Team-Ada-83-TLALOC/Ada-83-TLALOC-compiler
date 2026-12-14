@@ -442,6 +442,7 @@ is
 		PUT_LINE( tab & "LA" & tab & "-1, 8" );						-- @info de X
 		PUT_LINE( tab & "LD" & tab & ", 4" );							-- COMP_SIZ (bits)
 		PUT_LINE( tab & "DUP" );
+		CODI.CONTROLE_TAILLE;										--| lot Booch A22
 		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 		PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
 		PUT_LINE( tab & "DIV" );
@@ -458,6 +459,7 @@ is
 		PUT_LINE( tab & "SUB" );  PUT_LINE( tab & "INC" );  PUT_LINE( tab & "CLAMP0" );
 		PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
 		PUT_LINE( tab & "MUL" );
+		CODI.CONTROLE_TAILLE;										--| lot Booch A22
 		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 	        end if;
 	        PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
@@ -593,6 +595,7 @@ is
 	        PUT_LINE( tab & "LI"  & tab & IMAGE( COMP_BITS ) );
 	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );
 	        PUT_LINE( tab & "LI"  & tab & IMAGE( COMP_BITS ) );
+	        CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 
 	        PUT_LINE( tab & "LVA " & LVL & ", " & ANON & "_info.SIZ__" );
@@ -639,6 +642,7 @@ is
 	        PUT_LINE( tab & "LI"  & tab & IMAGE( COMP_BITS ) );
 	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );
 	        PUT_LINE( tab & "LI"  & tab & IMAGE( COMP_BITS ) );
+	        CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	        PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 	        PUT_LINE( tab & "LVA " & LVL & ", " & ANON & "_info.SIZ__" );
 	        PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "__u" );
@@ -776,6 +780,7 @@ is
 		PUT_LINE( tab & "CLAMP0" );
 		PUT_LINE( tab & "LI"  & tab & IMAGE( SEL_COMP_BITS ) );
 		PUT_LINE( tab & "MUL" );
+		CODI.CONTROLE_TAILLE;										--| lot Booch A22
 		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 	        end;
 

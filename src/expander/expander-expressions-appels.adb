@@ -556,6 +556,7 @@ is
 	    PUT_LINE( tab & "LI"  & tab & IMAGE( CODI.STORAGE_UNIT ) );
 	    PUT_LINE( tab & "MUL" );
 	  end if;
+	  CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	  PUT_LINE( tab & "SD  " & LVL & ", " & ANON_R & "_info.SIZ__" );
 
 	  -- ---- Initialiser info_ptr du descripteur resultat ----

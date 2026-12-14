@@ -671,6 +671,7 @@ separate ( EXPANDER )
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
     PUT_LINE( tab & "LI" & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
+    CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
     PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
     PUT_LINE( "end namespace" );
 

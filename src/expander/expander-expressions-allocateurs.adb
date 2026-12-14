@@ -296,6 +296,7 @@ is
       PUT_LINE( tab & "MUL" );
     end loop;
     PUT_LINE( tab & "DUP" );
+    CODI.CONTROLE_TAILLE;										--| lot Booch A22
     PUT_LINE( tab & "SD" & tab & LVL & ", __ASIZ" & N );						-- SIZ (bits)
     PUT_LINE( tab & "LI" & tab & "3" );
     PUT_LINE( tab & "SAR" );

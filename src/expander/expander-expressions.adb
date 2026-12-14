@@ -1650,6 +1650,7 @@ is
         PUT_LINE( tab & "CLAMP0" );
         EMPILER_PAS( EN_BITS => TRUE );								-- En bits
         PUT_LINE( tab & "MUL" );
+        CODI.CONTROLE_TAILLE;										--| lot Booch A22
         PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", SIZ__" );
 
         PUT_LINE( tab & "LVA" &  tab & IMAGE( CODI.CUR_LEVEL )  & ", " & ANON_NAME & "_disp" );
@@ -2584,6 +2585,7 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
       PUT_LINE( "end namespace" );
 
       PUT_LINE( tab & "LI" & tab & IMAGE( 8 * LEN ) );
+      CODI.CONTROLE_TAILLE;										--| lot Booch A22
       PUT_LINE( tab & "SD" & tab & LVL & ", " & INFO & ".SIZ__" );
       PUT_LINE( tab & "LI" & tab & "8" );
       PUT_LINE( tab & "SD" & tab & LVL & ", " & INFO & "._COMP_SIZ" );

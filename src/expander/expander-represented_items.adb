@@ -486,6 +486,7 @@ is
     PUT_LINE( tab & "SA"  & CODI.tab & LVL_STR & ", use__info" );
 
     PUT_LINE( tab & "LI" & CODI.tab & IMAGE( SIZE_BITS ) );
+    CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
     PUT_LINE( tab & "SD" & CODI.tab & LVL_STR & ", SIZ__" );
 
     declare

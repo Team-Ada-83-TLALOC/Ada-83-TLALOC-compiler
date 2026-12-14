@@ -939,6 +939,7 @@ is
 	      PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
 	      PUT_LINE( tab & "MUL" );
 	    end if;
+	    CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	    PUT_LINE( tab & "SD  " & LVL_STR & ", " & ANON & "_info.SIZ__" );
 
 	    -- ---- Allouer COUNT * COMP_BYTES octets sur la co-pile ----

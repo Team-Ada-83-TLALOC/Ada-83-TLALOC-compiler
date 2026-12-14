@@ -326,7 +326,7 @@ is					-----
 		     PAD_BYTE		=> 16#90#,						--| nop
 		     CALL_FRAME		=> 8,
 		     MEMSZ_RESERVE		=> 0,							--| co-pile obtenue par mmap dans l'amorcage
-		     PROLOGUE_SIZE		=> 107,							--| lot Booch A20 : + 4 (tas aligne)
+		     PROLOGUE_SIZE		=> 119,							--| lots Booch A20 (+ 4, tas aligne), A21 (+ 12, LIM_CSP)
 		     BRA_SIZE		=> 5 );							--| E9 rel32
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;

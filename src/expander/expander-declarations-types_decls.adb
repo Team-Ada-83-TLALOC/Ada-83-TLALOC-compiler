@@ -112,6 +112,7 @@ is
         PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", SIZ__" );				-- les actuels generiques
         PUT_LINE( tab & "SA"  & tab & IMAGE( CODI.CUR_LEVEL ) & ", use__info" );
         PUT_LINE( tab & "LI"  & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
+        CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD"  & tab & IMAGE( CODI.CUR_LEVEL ) & ", SIZ__" );
         PUT_LINE( "VAR DESIG__u, Q" );
         if  SUFFIXE_PORTEUR( DES ) = "__desig"  then							--| lot 82 : son patron
@@ -296,6 +297,7 @@ is
         PUT_LINE( "VAR FST, D" );								--| lot 29 : disposition
         PUT_LINE( "VAR LST, D" );								--| d'ENUMERATION_SUBTYPE
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, BASE ) ) );
+        CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", FST" );
@@ -475,6 +477,7 @@ is
     PUT_LINE( "VAR LST, " & SIZE_CHAR );
 
     PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, INTEGER_SPEC ) ) );
+    CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
     PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille du patron
 
     BORNE( IS_LAST => FALSE );
@@ -589,6 +592,7 @@ is
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
     PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, TYPE_SPEC ) ) );
+    CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
     PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
 
     PUT_LINE( "VAR FST, " & SIZE_CHAR );
@@ -730,6 +734,7 @@ is
       PUT_LINE( tab & "SA"  & tab & LVL_STR & ", use__info" );
 
       PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( DI( CD_IMPL_SIZE, FLOAT_SPEC ) ) );
+      CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
       PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille de patron
 
       CODE_BORNE_FLOTTANTE( EXP_FST, FLOAT_SPEC );							--| lot 93 : borne fixe convertie
@@ -866,6 +871,7 @@ is
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
     PUT_LINE( tab & "LI" & tab & '1' );
     PUT_LINE( tab & "NEG" );
+    CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
     PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- SIZ=-1 UNCONSTRAINED
     if  DECLARATIONS.EST_TABLEAU_DYNAMIQUE( TYPE_SPEC )  then						--| lot 54 (c52008b) : composants records
       GABARIT_ET_PAS( D( SM_COMP_TYPE, TYPE_SPEC ) );							--| dynamiques -- gabarit et pas fabriques
@@ -1520,6 +1526,7 @@ is
       end if;
 
       PUT_LINE( tab & "MUL" );
+      CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
       PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille de patron
 
       if  IS_STATIC  then
@@ -2802,6 +2809,7 @@ is
         PUT_LINE( "size = $" );									--| record dynamique : partie STATIQUE seule
         PUT_LINE( "end virtual" );
         PUT_LINE( tab & "LI" & tab & " size*" & IMAGE( CODI.STORAGE_UNIT ) );
+        CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille du patron
         if  not EST_DYNAMIQUE  then									--| pas de taille statique d'OBJET : un
 	DI( CD_IMPL_SIZE, TYPE_SPEC, STATIC_SIZE );							--| lecteur non adapte leve bruyamment
@@ -3066,6 +3074,7 @@ begin
     PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, BASE_REC ) ) & ", " );
     EMIT_BASE_PREFIX;
     PUT_LINE( ".SIZ__" );
+    CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
     PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
     PUT_LINE( tab & "LI" & tab & "1" );
     PUT_LINE( tab & "SD" & tab & LVL_STR & ", _CONTR" );
@@ -3222,6 +3231,7 @@ begin
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );							-- Adresse debut de patron
     PUT_LINE( tab & "SA"  & tab & LVL_STR & ", use__info" );
     PUT_LINE( tab & "LI"  & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
+    CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
     PUT_LINE( tab & "SD"  & tab & LVL_STR & ", SIZ__" );							-- Taille de patron
 
     if  D( SM_STORAGE_SIZE, TYPE_SPEC ) /= TREE_VOID  then						--| lot 90 : compteur de la collection
@@ -3600,6 +3610,7 @@ begin
         PUT_LINE( "VAR FST, " & SIZE_CHAR );
         PUT_LINE( "VAR LST, " & SIZE_CHAR );
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, TYPE_SPEC ) ) );
+        CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
 
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( INT_RANGE, IS_LAST => FALSE );		--| lot 80 : aussi X'RANGE
@@ -3652,6 +3663,7 @@ begin
         PUT_LINE( "VAR FST, D" );
         PUT_LINE( "VAR LST, D" );
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, TYPE_SPEC ) ) );
+        CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille patron
 
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( ENUM_RANGE, IS_LAST => FALSE );		--| lot 80 : aussi X'RANGE
@@ -3732,6 +3744,7 @@ begin
         PUT_LINE( tab & "SA"  & tab & LVL_STR & ", use__info" );
 
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, TYPE_SPEC ) ) );
+        CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille patron
 
         EXPRESSIONS.CODE_EXP( EXP_FST );
@@ -3782,6 +3795,7 @@ begin
         PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );					--| sous-type (NEW CA_UR'(...), c48009c)
         PUT_LINE( tab & "SA"  & tab & LVL_STR & ", use__info" );
         PUT_LINE( tab & "LI"  & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
+        CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD"  & tab & LVL_STR & ", SIZ__" );
         PUT_LINE( "VAR DESIG__u, Q" );
         if  BASE.TY = DN_ACCESS  and then  D( XD_SOURCE_NAME, BASE ).TY = DN_TYPE_ID  then		--| patron du designe : celui de la base nommee

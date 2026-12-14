@@ -28,6 +28,18 @@ STATOFS TAILLE, 4, 4
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ0H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ0B
+__TZ0H:
+	DROP
+	LI	-2147483648
+__TZ0B:
 	SD	0, SIZ__
 end namespace
  hexa_show 'var elab SANS_FIN ', $
@@ -171,6 +183,18 @@ VAR SIZ__, D
 	LVA	0, SIZ__
 	SA	0, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ1H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ1B
+__TZ1H:
+	DROP
+	LI	-2147483648
+__TZ1B:
 	SD	0, SIZ__
 VAR DESIG__u, Q
 	LI	0
@@ -183,6 +207,18 @@ VAR SIZ__, D
 	LVA	0, SIZ__
 	SA	0, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ2H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ2B
+__TZ2H:
+	DROP
+	LI	-2147483648
+__TZ2B:
 	SD	0, SIZ__
 VAR DESIG__u, Q
 	LI	0

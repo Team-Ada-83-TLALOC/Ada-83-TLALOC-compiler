@@ -481,6 +481,18 @@ STATOFS NANOSEC, 8, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ5H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ5B
+__TZ5H:
+	DROP
+	LI	-2147483648
+__TZ5B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab LTV ', $

@@ -1741,12 +1741,18 @@ end macro
 ;			------
 macro			CO_VAR					; Allocation d'un bloc sur la co-pile taille en octets sur la pile standard, laisse l'adresse de debut de bloc sur la pile
 ;			------
-  POP_RAX								; la taille d'allocation a ete empilee, la mettre dans rax
-  db 0x4C, 0x89, 0x75, 0x08						; mov QWORD PTR [rbp+8], r14		(empiler le haut de co-pile R14 sur la pile standard)
-  db 0x48, 0x8D, 0x6D, 0x08						; lea rbp, [rbp+0x8]		(puis MONTER le rbp sur la valeur ecrite car pile croissante vers adresses hautes)
+;	Lot Booch A21 : LIM_CSP de la tache courante est le mot 15 du display ([r15+120]). Demande trop grande, ou CSP
+;	deja au-dela : faute 135 de LLIR V8 (STORAGE_ERROR), taille au sommet, r14 inchange.
+  db 0x48, 0x8B, 0x45, 0x00						; mov rax, [rbp]		taille demandee (non signee), laissee au sommet
+  db 0x49, 0x8B, 0x4F, 0x78						; mov rcx, [r15+120]		LIM_CSP
+  db 0x4C, 0x29, 0xF1						; sub rcx, r14		rcx = place restante
+  JCC_SE 0x82							; jb se_raise_
+  db 0x48, 0x39, 0xC8						; cmp rax, rcx
+  JCC_SE 0x87							; ja se_raise_
   db 0x48, 0x83, 0xC0, 0x07						; add rax, 7
-  db 0x48, 0xC1, 0xF8, 0x03						; sar rax, 3			(diviser par 8, rax est positif normalement)
-  db 0x4D, 0x8D, 0x34, 0xC6						; lea r14, [r14 + 8*rax]		(mettre le sommet de co-pile aligne sur qword)
+  db 0x48, 0x83, 0xE0, 0xF8						; and rax, -8		taille alignee
+  db 0x4C, 0x89, 0x75, 0x00						; mov [rbp], r14		adresse du bloc a la place de la taille
+  db 0x49, 0x01, 0xC6						; add r14, rax
 end macro
 
 ;			----------
@@ -2071,7 +2077,8 @@ macro			SYS_CTX_SAVE
   db 0x48, 0x89, 0x47, 0x28						; mov [rdi+40], rax		DR = 0
   db 0x48, 0x89, 0x47, 0x30						; mov [rdi+48], rax		LIM_DSP
   db 0x48, 0x89, 0x47, 0x38						; mov [rdi+56], rax		LIM_RSP
-  db 0x48, 0x89, 0x47, 0x40						; mov [rdi+64], rax		LIM_CSP
+  db 0x49, 0x8B, 0x4F, 0x78						; mov rcx, [r15+120]		LIM_CSP (lot Booch A21)
+  db 0x48, 0x89, 0x4F, 0x40						; mov [rdi+64], rcx		LIM_CSP
   db 0x48, 0x8D, 0x7F, 0x48						; lea rdi, [rdi+72]		(destination : DISPLAY du bloc)
   db 0x4C, 0x89, 0xFE						; mov rsi, r15		(source : le display)
   db 0xB9, 0x0F, 0x00, 0x00, 0x00					; mov ecx, 15
@@ -2088,6 +2095,8 @@ macro			SYS_CTX_RESTORE
   db 0x4C, 0x89, 0xFF						; mov rdi, r15		(destination : le display)
   db 0xB9, 0x0F, 0x00, 0x00, 0x00					; mov ecx, 15
   db 0xF3, 0x48, 0xA5						; rep movsq			DISPLAY[0..14]
+  db 0x48, 0x8B, 0x43, 0x40						; mov rax, [rbx+64]		LIM_CSP (lot Booch A21)
+  db 0x49, 0x89, 0x47, 0x78						; mov [r15+120], rax		mot 15 du display
   db 0x48, 0x8B, 0x6B, 0x08						; mov rbp, [rbx+8]		DSP
   db 0x48, 0x8B, 0x63, 0x10						; mov rsp, [rbx+16]		RSP
   db 0x4C, 0x8B, 0x6B, 0x18						; mov r13, [rbx+24]		CFP
@@ -2442,8 +2451,11 @@ TAILLE_TAS = 64*1024*1024						; TAS = 64 Mo
   db 0x48, 0x8D, 0xAC, 0x24, 0x00, 0x01, 0x00, 0x00			; lea rbp, [rsp + 8*32]		(bas de pile croissante au dessus du display)
   db 0x49, 0x89, 0x2F						; mov [r15], rbp			(frame pointer level 0)
 
-;		METTRE EN PLACE LA CO-PILE
+;		METTRE EN PLACE LA CO-PILE ; LIM_CSP du programme principal dans le mot 15 du display (lot Booch A21)
 
+  db 0x48, 0x8D, 0x8C, 0x30						; lea rcx, [rax + rsi - 1024]	(fin de la reserve moins R_CSP ; rsi conserve)
+  dd -1024 and 0xFFFFFFFF
+  db 0x49, 0x89, 0x4F, 0x78						; mov [r15+120], rcx
   db 0x49, 0x89, 0xC6						; mov r14, rax			(bas de la co-pile, rendu par mmap)
   db 0x4D, 0x89, 0x36						; mov [r14], r14			(empiler le premier "frame" de co-pile)
   db 0x4D, 0x89, 0xF5						; mov r13, r14			(R13 est le "frame pointer" de co-pile)

@@ -11,6 +11,7 @@ separate ( EXPANDER )
 is					-----
 
   INT_LABEL	: LABEL_TYPE	:= 1;
+  NUM_TAILLE	: NATURAL		:= 0;									--| lot Booch A22 : etiquettes __TZn de CONTROLE_TAILLE, hors de INT_LABEL
   FS		: FILE_TYPE;
   FA		: FILE_TYPE;										--| lot 73 : fichier annexe (OUVRIR_ANNEXE)
   FN		: FILE_TYPE;										--| lot 111 : fichier perdu (COUPER_SORTIE)
@@ -172,6 +173,7 @@ is					-----
     NOM_UNITE( 1 .. NOM_UNITE_LEN ) := FILE_NAME( FILE_NAME'FIRST .. FILE_NAME'LAST-4 );
     SET_OUTPUT ( FS );										-- CODAGE SUR SORTIE STANDARD
     INT_LABEL := 1;
+    NUM_TAILLE := 0;										--| lot Booch A22
 
     TROU_COUNT := 0;										-- RAZ COMPTAGE DES TROUS D'IMPLEMENTATION PAR UNITE
 
@@ -2723,6 +2725,54 @@ end	SUBPROGRAM_ORIGIN;
 
 	end	ENTIERS_EXACTS;
 	------------------
+
+
+				---------------
+  procedure			CONTROLE_TAILLE		( EN_BITS :BOOLEAN := TRUE; PATRON :BOOLEAN := FALSE )
+  is				---------------
+	--| Lot Booch A22. Les tailles (SIZ__ des blocs d'information, DESC_SIZ, __ASIZ : bits ; __TAILLE : octets)
+	--| sont rangees sur 32 bits. Valide : -1 (marque d'un type non contraint) et 0 .. TAILLE_MAX. Une taille
+	--| hors de la (trop grande, ou negative parce qu'elle derive d'une sentinelle) :
+	--|  - valeur ou objet (PATRON = FALSE) : STORAGE_ERROR (LRM 11.1) ;
+	--|  - type ou sous-type (PATRON = TRUE) : rien n'est alloue (LRM 3.3.2), on range TAILLE_SENTINELLE, que
+	--|    CO_VAR et HEAP_ALLOC refuseront (lots A20, A21) si un objet de ce type est cree.
+	--| La valeur au sommet de pile est gardee (ou remplacee par la sentinelle).
+	--| Les etiquettes ne prennent pas sur INT_LABEL : la numerotation des sous-programmes de STANDARD est
+	--| figee (appel STANDARD. ,INTEGER_IMAGE_L4 dans ATTRIBUTS) et un type de STANDARD passe ici.
+  begin
+    PUT_LINE( tab & "DUP" );
+    if  EN_BITS  then
+      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( TAILLE_MAX_BITS ) );
+    else
+      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( TAILLE_MAX_OCTETS ) );
+    end if;
+    PUT_LINE( tab & "CGT" );
+    if  not PATRON  then
+      PUT_LINE( tab & "BT" & tab & "STANDARD.se_raise_" );
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "LI" & tab & "-1" );
+      PUT_LINE( tab & "CLT" );
+      PUT_LINE( tab & "BT" & tab & "STANDARD.se_raise_" );
+    else
+      declare
+        IMG	:constant STRING	:= NATURAL'IMAGE( NUM_TAILLE );
+        HORS	:constant STRING	:= "__TZ" & IMG( 2 .. IMG'LAST ) & 'H';
+        BON	:constant STRING	:= "__TZ" & IMG( 2 .. IMG'LAST ) & 'B';
+      begin
+        NUM_TAILLE := NUM_TAILLE + 1;
+        PUT_LINE( tab & "BT" & tab & HORS );
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "LI" & tab & "-1" );
+        PUT_LINE( tab & "CLT" );
+        PUT_LINE( tab & "BF" & tab & BON );
+        PUT_LINE( HORS & ':' );
+        PUT_LINE( tab & "DROP" );
+        PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( TAILLE_SENTINELLE ) );
+        PUT_LINE( BON & ':' );
+      end;
+    end if;
+  end	CONTROLE_TAILLE;
+	---------------
 
 
 

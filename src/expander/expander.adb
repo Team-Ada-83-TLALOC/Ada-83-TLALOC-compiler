@@ -39,6 +39,11 @@ is
 
     procedure TROU ( SITE :STRING; NOEUD :TREE := TREE_VOID );
 
+    TAILLE_MAX_BITS		: constant		:= 2 ** 31 - 1;					--| lot Booch A22 : tailles rangees sur 32 bits ;
+    TAILLE_MAX_OCTETS		: constant		:= TAILLE_MAX_BITS / 8;				--| objet de 256 Mio ou plus : STORAGE_ERROR
+    TAILLE_SENTINELLE		: constant		:= -2 ** 31;					--| taille d'un TYPE trop grand : toute allocation la refuse
+    procedure CONTROLE_TAILLE ( EN_BITS :BOOLEAN := TRUE; PATRON :BOOLEAN := FALSE );				--| taille au sommet, gardee ; -1 (non contraint) passe
+
     UNITE_COURANTE			: TREE		:= TREE_VOID;					--| tasking E1 : l'unite de compilation en cours d'expansion
     function  NOYAU_PRESENT					return BOOLEAN;				--| tasking E3 : TASKING est dans la fermeture de l'unite
     procedure NOTER_BLOC_D_ACCEPT	( BLOCK_ID :TREE; PREFIXE :STRING );					--| tasking E5 : bloc du corps d'un accept, et le

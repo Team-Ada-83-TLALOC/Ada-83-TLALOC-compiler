@@ -1423,6 +1423,7 @@ SCAN_IDS:
       PUT_LINE( tab & "DIV" );
     end if;
     PUT_LINE( tab & "DUP" );
+    CODI.CONTROLE_TAILLE;										--| lot Booch A22
     PUT_LINE( tab & "SD  " & LVL & ", " & ANON & ".SIZ__" );
     -- Re-calculer en octets pour l'allocation
     PUT_LINE( tab & "LD  " & LVL & ", " & ANON & "._LST_1" );

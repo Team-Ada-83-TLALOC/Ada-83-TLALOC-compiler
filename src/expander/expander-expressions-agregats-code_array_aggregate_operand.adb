@@ -551,6 +551,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	        PUT_LINE( tab & "MUL" );
 	      end loop;
 	      PUT_LINE( tab & "DUP" );
+	      CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	      PUT_LINE( tab & "SD  " & LVL & ", " & INFO & ".SIZ__" );
 	      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );				--| donnees : octets
 	      PUT_LINE( tab & "DIV" );
@@ -786,6 +787,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      PUT_LINE( tab & "DUP" );								-- SIZ = COUNT * COMP_SIZ
 	      PUT_LINE( tab & "LD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );
 	      PUT_LINE( tab & "MUL" );
+	      CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 	      PUT_LINE( tab & "LD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );			-- donnees : COUNT * COMP_SIZ / 8
 	      PUT_LINE( tab & "MUL" );
@@ -802,6 +804,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
 	      PUT_LINE( tab & "MUL" );
 	    end if;
+	    CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	    PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 
 	    -- Allocation données : COUNT * COMP_BYTES

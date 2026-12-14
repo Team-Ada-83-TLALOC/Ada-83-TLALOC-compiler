@@ -914,6 +914,7 @@ is
 	PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
 	PUT_LINE( tab & "MUL" );
         end if;
+        CODI.CONTROLE_TAILLE;										--| lot Booch A22
         PUT_LINE( tab & "SD  " & LVL_STR & ", " & INFO_STR & ".SIZ__" );
 
         -- ---- Allocation co-pile : COUNT * COMP_BYTES octets ----
@@ -3693,6 +3694,7 @@ is
         PUT_LINE( tab & "MUL" );
       end loop;
       PUT_LINE( tab & "DUP" );
+      CODI.CONTROLE_TAILLE;										--| lot Booch A22
       DANS_OBJET( COMP_ID, CODI.DESC_SIZ );
 
       -- OFS = deplacement courant
@@ -3856,6 +3858,7 @@ is
 
     -- __TAILLE = fin du dernier composant dynamique
     PUT_LINE( tab & "LD" & tab & LVL_STR & ", " & OFS_VAR );
+    CODI.CONTROLE_TAILLE( EN_BITS => FALSE );								--| lot Booch A22
     PUT( tab & "SID" & tab & OBJ_LVL_STR & ", " & OBJ_VAR & ", " );
     REGIONS_PATH( BASE_NAME );
     PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".__TAILLE" );
@@ -4186,6 +4189,7 @@ is
       PUT_LINE( "VAR FST, " & SIZE_CHAR );
       PUT_LINE( "VAR LST, " & SIZE_CHAR );
       PUT_LINE( tab & "LI" & tab & IMAGE( DI( CD_IMPL_SIZE, D( SM_BASE_TYPE, T ) ) ) );
+      CODI.CONTROLE_TAILLE( PATRON => TRUE );										--| lot Booch A22
       PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );
       EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, T ), IS_LAST => FALSE );
       PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", FST" );

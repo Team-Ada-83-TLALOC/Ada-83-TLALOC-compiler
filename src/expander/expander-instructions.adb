@@ -3107,6 +3107,7 @@ separate ( EXPANDER )
 	    end if;
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & P );
 	    PUT_LINE( tab & "LID" & tab & LVL & ", " & P & ", 0" );
+	    CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	    PUT_LINE( tab & "SD" & tab & LVL & ", " & B & ".SIZ__" );
 	    CHAMP( "COMP_SIZ", "_COMP_SIZ" );
 	    for  K in 1 .. N  loop

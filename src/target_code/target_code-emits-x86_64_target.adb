@@ -683,7 +683,7 @@ is					-------------
 
     elsif  M = "BEGIN_BLOC_DEF"  then return 5;								--| BRA IMAGES.skip (les db suivent, inline)
 
-    elsif  M = "CO_VAR"  then return  28;
+    elsif  M = "CO_VAR"  then return  41;
 
     elsif  M = "HEAP_ALLOC"  then return  39;
 
@@ -732,8 +732,8 @@ is					-------------
 --				SPECIFIQUE  L I N U X   X86-64
 
     elsif  M = "SYS_CLOCK_GETTIME"  then return  19;							--| clock_gettime(REALTIME, @timespec)
-    elsif  M = "SYS_CTX_SAVE"  then return  75;								--| POP_RDI (8) + lea (7) + 52 + PUSH_RAX (8)
-    elsif  M = "SYS_CTX_RESTORE"  then return  54;							--| POP_RBX (8) + 36 + PUSH_RAX (8) + jmp (2)
+    elsif  M = "SYS_CTX_SAVE"  then return  79;								--| POP_RDI (8) + lea (7) + 52 + PUSH_RAX (8)
+    elsif  M = "SYS_CTX_RESTORE"  then return  62;							--| POP_RBX (8) + 36 + PUSH_RAX (8) + jmp (2)
     elsif  M = "SYS_PUT_CHAR"  then return  18;
     elsif  M = "SYS_PUT_STR"  then return  31;								--| POP_RSI (8) + 23
     elsif  M = "SYS_GET_CHAR"  then return  91;
@@ -1510,12 +1510,16 @@ is					-------------
 --      null;											--| pure declaration : zero octet
 
     elsif  M = "CO_VAR"  then										--| alloue N octets (arrondis qword) sur la
-      E_POP_RAX;											--| co-pile, empile l'adresse de debut de bloc
-      B( 16#4C# ); B( 16#89# ); B( 16#75# ); B( 16#08# );							--| mov [rbp+8], r14
-      B( 16#48# ); B( 16#8D# ); B( 16#6D# ); B( 16#08# );							--| lea rbp, [rbp+8]
+      B( 16#48# ); B( 16#8B# ); B( 16#45# ); B( 16#00# );							--| mov rax, [rbp]	taille demandee (non signee), laissee au sommet
+      B( 16#49# ); B( 16#8B# ); B( 16#4F# ); B( 16#78# );							--| mov rcx, [r15+120]	lot Booch A21 : LIM_CSP de la tache courante
+      B( 16#4C# ); B( 16#29# ); B( 16#F1# );								--| sub rcx, r14	rcx = place restante
+      E_JCC_SE( 16#82# );										--| jb se_raise_	CSP deja au-dela de LIM_CSP
+      B( 16#48# ); B( 16#39# ); B( 16#C8# );								--| cmp rax, rcx
+      E_JCC_SE( 16#87# );										--| ja se_raise_	faute 135 : STORAGE_ERROR, r14 inchange
       B( 16#48# ); B( 16#83# ); B( 16#C0# ); B( 16#07# );							--| add rax, 7
-      B( 16#48# ); B( 16#C1# ); B( 16#F8# ); B( 16#03# );							--| sar rax, 3
-      B( 16#4D# ); B( 16#8D# ); B( 16#34# ); B( 16#C6# );							--| lea r14, [r14 + 8*rax]
+      B( 16#48# ); B( 16#83# ); B( 16#E0# ); B( 16#F8# );							--| and rax, -8	(LIM_CSP et r14 multiples de 8 : reste <= place)
+      B( 16#4C# ); B( 16#89# ); B( 16#75# ); B( 16#00# );							--| mov [rbp], r14	adresse du bloc a la place de la taille
+      B( 16#49# ); B( 16#01# ); B( 16#C6# );								--| add r14, rax
 
     elsif  M = "HEAP_ALLOC"  then									--| alloue N octets (arrondis qword) sur la
       B( 16#48# ); B( 16#8B# ); B( 16#45# ); B( 16#00# );							--| mov rax, [rbp]	taille demandee (non signee), laissee au sommet
@@ -1706,7 +1710,7 @@ is					-------------
 
     elsif  M = "SYS_CTX_SAVE"  then									--| service machine 16 (LLIR V8) : ( @blk -- 0 )
       E_POP_RDI;											--| rdi = @blk
-      B( 16#48# ); B( 16#8D# ); B( 16#05# ); D32( 60 );						--| lea rax, [rip + 60] : PC suivant
+      B( 16#48# ); B( 16#8D# ); B( 16#05# ); D32( 64 );						--| lea rax, [rip + 64] : PC suivant
       B( 16#48# ); B( 16#89# ); B( 16#07# );								--| mov [rdi], rax		PC
       B( 16#48# ); B( 16#89# ); B( 16#6F# ); B( 16#08# );						--| mov [rdi+8], rbp	DSP
       B( 16#48# ); B( 16#89# ); B( 16#67# ); B( 16#10# );						--| mov [rdi+16], rsp	RSP
@@ -1716,7 +1720,8 @@ is					-------------
       B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#28# );						--| mov [rdi+40], rax	DR
       B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#30# );						--| mov [rdi+48], rax	LIM_DSP
       B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#38# );						--| mov [rdi+56], rax	LIM_RSP
-      B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#40# );						--| mov [rdi+64], rax	LIM_CSP
+      B( 16#49# ); B( 16#8B# ); B( 16#4F# ); B( 16#78# );						--| mov rcx, [r15+120]	lot Booch A21
+      B( 16#48# ); B( 16#89# ); B( 16#4F# ); B( 16#40# );						--| mov [rdi+64], rcx	LIM_CSP
       B( 16#48# ); B( 16#8D# ); B( 16#7F# ); B( 16#48# );						--| lea rdi, [rdi+72]
       B( 16#4C# ); B( 16#89# ); B( 16#FE# );								--| mov rsi, r15
       B( 16#B9# ); B( 16#0F# ); B( 16#00# ); B( 16#00# ); B( 16#00# );					--| mov ecx, 15
@@ -1729,6 +1734,8 @@ is					-------------
       B( 16#4C# ); B( 16#89# ); B( 16#FF# );								--| mov rdi, r15
       B( 16#B9# ); B( 16#0F# ); B( 16#00# ); B( 16#00# ); B( 16#00# );					--| mov ecx, 15
       B( 16#F3# ); B( 16#48# ); B( 16#A5# );								--| rep movsq		DISPLAY[0..14]
+      B( 16#48# ); B( 16#8B# ); B( 16#43# ); B( 16#40# );						--| mov rax, [rbx+64]	LIM_CSP (lot Booch A21)
+      B( 16#49# ); B( 16#89# ); B( 16#47# ); B( 16#78# );						--| mov [r15+120], rax	mot 15 du display
       B( 16#48# ); B( 16#8B# ); B( 16#6B# ); B( 16#08# );						--| mov rbp, [rbx+8]	DSP
       B( 16#48# ); B( 16#8B# ); B( 16#63# ); B( 16#10# );						--| mov rsp, [rbx+16]	RSP
       B( 16#4C# ); B( 16#8B# ); B( 16#6B# ); B( 16#18# );						--| mov r13, [rbx+24]	CFP
@@ -1910,7 +1917,7 @@ is					-------------
 
   --|  AMORCAGE (codi queue) : org 0x400000, entree 0x400078 (= 64 ELF +
   --|  56 Phdr) : xor rax ; mmap tas 2 x 64 Mo (r12 = haut du bloc aligne, lot Booch A20) ; pile
-  --|  montante (rsp -4 Mo, r15 display 32, rbp, FP0) ; co-pile (r14 =
+  --|  montante (rsp -4 Mo, r15 display 32, rbp, FP0) ; LIM_CSP en [r15+120] (A21) ; co-pile (r14 =
   --|  ENTRY + 8*((ASM_SIZE+7)/8), premier frame, r13).
 
 			--------
@@ -1955,7 +1962,10 @@ is					-------------
     B( 16#00# ); B( 16#01# ); B( 16#00# ); B( 16#00# );			--| lea rbp, [rsp + 8*32]
     B( 16#49# ); B( 16#89# ); B( 16#2F# );				--| mov [r15], rbp
 
-    --  co-pile
+    --  co-pile ; LIM_CSP du programme principal dans le mot 15 du display (lot Booch A21) :
+    --  fin de la reserve moins R_CSP (1 Kio, LLIR V8), rsi = TAILLE_COPILE conserve par le syscall
+    B( 16#48# ); B( 16#8D# ); B( 16#8C# ); B( 16#30# );  D32( -1024 );		--| lea rcx, [rax + rsi - 1024]
+    B( 16#49# ); B( 16#89# ); B( 16#4F# ); B( 16#78# );			--| mov [r15+120], rcx
     B( 16#49# ); B( 16#89# ); B( 16#C6# );				--| mov r14, rax  (base rendue par mmap)
     B( 16#4D# ); B( 16#89# ); B( 16#36# );				--| mov [r14], r14
     B( 16#4D# ); B( 16#89# ); B( 16#F5# );				--| mov r13, r14
