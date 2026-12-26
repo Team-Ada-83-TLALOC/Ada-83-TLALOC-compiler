@@ -1,0 +1,43 @@
+The Original Booch Components
+
+
+Booch Ada 83 Defect 1 - Identified by Samuel T. Harris
+
+All of the unbounded string components suffer the same problem.
+In certain places, a string parameter's items pointer is 
+dereferenced in order to assign slices to the accessed array.
+If the length of a string is zero, then this pointer is a null 
+pointer. Dereferencing the null pointer raises constraint_error.
+
+Please note that another concern is that other aggregate 
+components may have the same kind of problem.  An exhaustive 
+study of all the managed components has not been made.
+
+Please also note that the described error condition is not 
+recognized by obsolete versions of GNAT.  Because almost all 
+of this code has been prepared using a 3.12p version of GNAT 
+(it does not recognize the error condition) some of the proposed
+corrections listed later have not been fully tested.  This has 
+been indicated where it applies.
+
+
+Test Code - Provided by Samuel T. Harris
+            is also available at AdaPower
+
+
+Booch Ada 83 Correction 1: proposal 2, draft 1
+
+The defect is easily corrected with appropriate checks for a 
+null object (emphasizing the difference between the unbounded
+and bounded component forms.)  Only the checks that are strictly 
+necessary are added and they surround only the problematic code 
+(in order to highlight that code) and are not intended to affect 
+performance.  Checking the "in" parameter is prefered over checking 
+the "in out" one even though the checks in different subprograms 
+are then less similar.  
+
+Each added line begins directly on column one and are all suffixed 
+with the comment '--#' for easy detection.  The appropriate package 
+bodies are included in the tar file; the package declarations do 
+not require any changes. 
+

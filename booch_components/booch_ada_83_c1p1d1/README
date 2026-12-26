@@ -1,0 +1,53 @@
+The Original Booch Components
+
+
+Booch Ada 83 Defect 1 - Identified by Samuel T. Harris
+
+All of the unbounded string components suffer the same problem.
+In certain places, a string parameter's the_items pointer
+is dereferenced to assign slices to the accessed array.
+If the length of a string is 0, then this pointer is
+a null pointer. The assignment raises constraint_error.
+
+Please note that another item of concern is that other aggregate 
+components may have the same kind of problem. I have not made an
+exhaustive study of all the managed components.
+
+
+Test Code - Provided by Samuel T. Harris
+is also available at AdaPower
+
+
+Booch Ada 83 Correction proposal 1 - Initiated by Samuel T. Harris
+
+This is easily corrected with appropriate checks against
+the length of the string.  Each added line begins directly
+on column one and are all suffixed with the comment
+'--# STH' for easy detection.  The appropriate package
+bodies are included in the tar file; the package declarations
+do not require any changes. 
+
+Some of the checks are not strictly necessary but I chose
+to add the same checks for consistency and because in
+several of the subprograms, the check avoids unnecessary
+processing and provides a kind of runtime optimization.
+For instance, if I am prepending a null string to another
+string, then their is really nothing that needs to be
+done!
+
+You may be tempted to run all the tests on all the
+components to see how each fails. What you will find
+is that any component which used semaphores will run
+into a deadlock. After a failure on nil or tmp, a subsequent
+use will deadlock since the semaphore from the previous
+failure was no cleared. This is because the component
+catches very specific exceptions but has no fail-safe
+exception handler. I choose not the add one now since
+the only other exception to be concern with at this time
+is constraint_error due to null pointer dereference, which
+this fixes. My other reason for not "fixing" this now
+is that having fail-safe exception handlers is a general
+topic which affects all components which used semaphores.
+I believe this would make a good discussion topic in its
+own right.
+

@@ -104,8 +104,9 @@ is
 --|	LA SPECIFICATION DE PAQUETAGE SPEC DECLARE UN GENERIQUE, DIRECTEMENT OU DANS UN PAQUETAGE QU'ELLE DECLARE
       TROUVE		: BOOLEAN	:= FALSE;
 
+		--------
       procedure	CHERCHER	( DECL_S : TREE;  TROUVE : in out BOOLEAN )
-      is
+      is		--------
 	RESTE		: SEQ_TYPE;
 	DECL		: TREE;
       begin
@@ -125,7 +126,9 @@ is
 	    end if;
 	  end if;
 	end loop;
+
       end	CHERCHER;
+	--------
 
     begin
       if  SPEC.PT /= P  or else  SPEC.PG = 0  or else  SPEC.TY /= DN_PACKAGE_SPEC  then
@@ -241,7 +244,7 @@ is
 	  case  T.TY  is										--| QUELQUES AJUSTEMENTS SUIVANT TYPE DE NOEUD
 	  when CLASS_NON_TASK_NAME | DN_TASK_SPEC =>
 	    D( XD_STUB, T, TREE_VOID );
-	    if  not INSTANCE_MODELE( T )  then							--| LE CORPS COPIE DE CERTAINES INSTANCES
+	    if  not INSTANCE_MODELE( T )  then								--| LE CORPS COPIE DE CERTAINES INSTANCES
 	      D( XD_BODY, T, TREE_VOID );								--| S'ECRIT AVEC L'UNITE QUI LES DECLARE
 	    end if;
 	    if  T.TY = DN_GENERIC_ID  then
@@ -339,7 +342,7 @@ CREER_LE_FICHIER_UNITE:
 	-----------------------------
 
     SEQ_IO.CLOSE( LIB_FILE );
-    CATALOGUE.FIXER_EMPREINTE( PRINT_NAME( D( XD_LIB_NAME, COMP_UNIT ) ), CATALOGUE.EMPREINTE_CALCULEE );	--| LOT 110
+    CATALOGUE.FIXER_EMPREINTE( PRINT_NAME( D( XD_LIB_NAME, COMP_UNIT ) ), CATALOGUE.EMPREINTE_CALCULEE );		--| LOT 110
     NEW_UNIT_SEQ := APPEND( NEW_UNIT_SEQ, COMP_UNIT );							--| AJOUTER A LA LISTE DES UNITES
 
   end	WRITE_UNIT;
@@ -357,7 +360,7 @@ CREER_LE_FICHIER_UNITE:
     function		NOM_COMPLET	( NOM :TREE )		return STRING
     is			-----------
     begin
-      if  NOM.TY = DN_SELECTED  then										--| SEPARATE( A.B.C )
+      if  NOM.TY = DN_SELECTED  then									--| SEPARATE( A.B.C )
         return NOM_COMPLET( D( AS_NAME, NOM ) ) & '.' & NOM_COMPLET( D( AS_DESIGNATOR, NOM ) );
       elsif  A_ATTRIBUT( LX_SYMREP, NOM )  then
         return PRINT_NAME( D( LX_SYMREP, NOM ) );
@@ -435,7 +438,7 @@ CREER_LE_FICHIER_UNITE:
 			 NOM       => NOM_COMPLET( D( AS_SOURCE_NAME, UNITE ) ),
 			 GENRE     => GENRE );
       NOTER_LES_SOUCHES( UNITE );
-      if  GENRE = "SR"											--| LOT 111 : CORPS EXIGE (LRM 7.1)
+      if  GENRE = "SR"										--| LOT 111 : CORPS EXIGE (LRM 7.1)
         or else  ( GENRE = "SP"  and then  D( AS_HEADER, UNITE ).TY = DN_PACKAGE_SPEC
 		   and then  ( DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S1, D( AS_HEADER, UNITE ) ) )
 			       or else  DECLS_EXIGENT_UN_CORPS( D( AS_DECL_S2, D( AS_HEADER, UNITE ) ) ) ) )
@@ -463,8 +466,8 @@ begin
     COMP_UNIT		: TREE;
   begin
 				---------------------------
-				NOTE_LES_UNITES_AU_CATALOGUE:								--| LOT 109 : AVANT TOUTE RECOPIE, QUI MARQUE LES NOEUDS D'ORIGINE
-    declare													--| (SYMBOLES PARTAGES ENTRE LES UNITES D'UNE COMPILATION COMPRIS)
+				NOTE_LES_UNITES_AU_CATALOGUE:						--| LOT 109 : AVANT TOUTE RECOPIE, QUI MARQUE LES NOEUDS D'ORIGINE
+    declare											--| (SYMBOLES PARTAGES ENTRE LES UNITES D'UNE COMPILATION COMPRIS)
       A_NOTER		: SEQ_TYPE	:= COMP_UNIT_SEQ;
     begin
       while  not IS_EMPTY( A_NOTER )  loop
@@ -495,7 +498,7 @@ begin
     LIST( D( AS_COMPLTN_UNIT_S, COMPILATION ), NEW_UNIT_SEQ );						--| REMPLACER LA LISTE DES UNITES PAR CELLE DES COMPACTEES, SERA ECRIT A LA FERMETURE DU FICHIER ARBRE
   end;
 
-  CATALOGUE.ECRIRE;												--| LOT 109 : LES UNITES ECRITES SONT AU CATALOGUE
+  CATALOGUE.ECRIRE;											--| LOT 109 : LES UNITES ECRITES SONT AU CATALOGUE
   DELETE_IDL_TREE_FILE;										--| LE FICHIER $$$.TMP EST ABIME PAR LE PROCESSUS DE MARQUAGE
 
 end	WRITE_LIB;

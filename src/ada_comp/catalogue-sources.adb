@@ -34,7 +34,7 @@ is					-------
   type TEXTE		is access TEXTE_T;
 
   type ARC_T;
-  type ARC			is access ARC_T;
+  type ARC		is access ARC_T;
   type ARC_T		is record
 			  VERS		: TEXTE;							--| LE SOURCE A COMPILER AVANT
 			  SUIVANT		: ARC;
@@ -42,17 +42,17 @@ is					-------
 
   type MARQUE_T		is ( NEUVE, EN_COURS, EMISE );						--| PARCOURS DE L'ORDRE
 
-  type TEXTE_T		is record								--| UN SOURCE CONNU
-			  NOM		: CHAINE;						--| LIGNE P : TEL QUE DONNE, SANS "./" EN TETE
-			  EMPREINTE	: CHAINE;						--| LIGNE H : EMPREINTE DU TEXTE AU MOMENT DU RELEVE
+  type TEXTE_T		is record									--| UN SOURCE CONNU
+			  NOM		: CHAINE;							--| LIGNE P : TEL QUE DONNE, SANS "./" EN TETE
+			  EMPREINTE	: CHAINE;							--| LIGNE H : EMPREINTE DU TEXTE AU MOMENT DU RELEVE
 			  FOURNIES	: LISTE;							--| LIGNES O : FICHIER = NOM D'UNITE, EMPREINTE = NATURE S, C, U
 			  BESOINS		: LISTE;							--| LIGNES W : UNITES NOMMEES PAR WITH
 			  ATTENDUES	: LISTE;							--| LIGNES B : SOUS-UNITES ANNONCEES PAR UNE SOUCHE
-			  UTILE		: BOOLEAN		:= FALSE;				--| DANS LA FERMETURE DU PRINCIPAL
+			  UTILE		: BOOLEAN		:= FALSE;					--| DANS LA FERMETURE DU PRINCIPAL
 			  DURS		: ARC;
 			  MOUS		: ARC;
 			  MARQUE		: MARQUE_T	:= NEUVE;
-			  PASSAGE		: NATURAL		:= 0;				--| DERNIERE RECHERCHE QUI L'A VISITE
+			  PASSAGE		: NATURAL		:= 0;					--| DERNIERE RECHERCHE QUI L'A VISITE
 			  SUIVANT		: TEXTE;
 			end record;
 
@@ -63,7 +63,7 @@ is					-------
   CONSTRUCTION		: LISTE;									--| RESULTAT DE PREPARER : LES SOURCES UTILES, DANS L'ORDRE
   DERNIER_MOTIF		: CHAINE;									--| DU DERNIER EST_A_COMPILER VRAI
   PASSAGE			: NATURAL		:= 0;
-  LONGUEUR_DE_LIGNE	: constant NATURAL	:= 255;						--| CELLE DU LECTEUR DE PAR_PHASE (LEX.MAX_STRING) : MEME EMPREINTE
+  LONGUEUR_DE_LIGNE		:constant NATURAL	:= 255;							--| CELLE DU LECTEUR DE PAR_PHASE (LEX.MAX_STRING) : MEME EMPREINTE
 
 
 			------
@@ -183,7 +183,7 @@ is					-------
   function		EMPREINTE_DU_TEXTE	( SOURCE :STRING )			return STRING
   is			-------------------
     F	: FILE_TYPE;										--| LIT LE FICHIER, MEME CALCUL QUE PENDANT UNE COMPILATION ;
-    L	: STRING( 1 .. LONGUEUR_DE_LIGNE );							--| "" SI LE FICHIER NE S'OUVRE PAS
+    L	: STRING( 1 .. LONGUEUR_DE_LIGNE );								--| "" SI LE FICHIER NE S'OUVRE PAS
     N	: NATURAL;
   begin
     begin
@@ -227,7 +227,7 @@ is					-------
 	-----
 
 
-			-----
+			----
   function		NEUF		( NOM :STRING )			return TEXTE
   is			----
     T	: TEXTE		:= new TEXTE_T;
@@ -256,7 +256,7 @@ is					-------
       raise FORMAT_INCONNU;
     elsif  LETTRE = 'H'  then
       COURANT.EMPREINTE := COPIE( ARGUMENT );
-    elsif  LETTRE = 'O'  then									--| O S NOM
+    elsif  LETTRE = 'O'  then										--| O S NOM
       if  ARGUMENT'LENGTH < 3  then
         raise FORMAT_INCONNU;
       end if;
@@ -341,7 +341,7 @@ is					-------
       return;
     end if;
     while  T /= null  loop										--| UNE UNITE N'A QU'UN SOURCE : LE DERNIER RELEVE L'EMPORTE,
-      if  T /= COURANT  then									--| COMME UNE COMPILATION REMPLACE L'UNITE DE MEME NOM
+      if  T /= COURANT  then										--| COMME UNE COMPILATION REMPLACE L'UNITE DE MEME NOM
         M := T.FOURNIES;
         PRECEDENT := null;
         while  M /= null  loop
@@ -392,7 +392,7 @@ is					-------
 
 
 			------
-  function		NOMBRE						return NATURAL
+  function		NOMBRE			return NATURAL
   is			------
     T	: TEXTE		:= PREMIER;
     N	: NATURAL		:= 0;
@@ -410,7 +410,7 @@ is					-------
 
 
 			-------
-  function		EST_CONNU		( SOURCE :STRING )			return BOOLEAN
+  function		EST_CONNU		( SOURCE :STRING )		return BOOLEAN
   is			---------
   begin
     return TROUVER( SOURCE ) /= null;
@@ -420,15 +420,15 @@ is					-------
 
 
 			-----------
-  function		EST_MODIFIE	( SOURCE :STRING )			return BOOLEAN
+  function		EST_MODIFIE	( SOURCE :STRING )		return BOOLEAN
   is			-----------
     T	: TEXTE		:= TROUVER( SOURCE );
   begin
     if  T = null  then
       return TRUE;
-    elsif  CONTIENT( VERIFIES, T.NOM.all )  then							--| DEJA COMPARE PENDANT CE MAKE
+    elsif  CONTIENT( VERIFIES, T.NOM.all )  then								--| DEJA COMPARE PENDANT CE MAKE
       return FALSE;
-    elsif  EMPREINTE_DU_TEXTE( T.NOM.all ) /= T.EMPREINTE.all  then				--| TEXTE CHANGE, OU FICHIER DISPARU
+    elsif  EMPREINTE_DU_TEXTE( T.NOM.all ) /= T.EMPREINTE.all  then						--| TEXTE CHANGE, OU FICHIER DISPARU
       return TRUE;
     end if;
     VERIFIES := AVEC( VERIFIES, T.NOM.all, "" );
@@ -439,11 +439,11 @@ is					-------
 
 
 			--------------
-  function		EST_A_COMPILER	( SOURCE :STRING )			return BOOLEAN
+  function		EST_A_COMPILER	( SOURCE :STRING )		return BOOLEAN
   is			--------------
     T	: TEXTE		:= TROUVER( SOURCE );							--| D'APRES LE RELEVE ET LE CATALOGUE, SANS RELIRE LE TEXTE :
-    M	: LISTE;										--| CHAQUE UNITE FOURNIE DOIT ETRE COMPILEE DEPUIS CE TEXTE
-    E	: ENTREE;										--| ET A JOUR
+    M	: LISTE;											--| CHAQUE UNITE FOURNIE DOIT ETRE COMPILEE DEPUIS CE TEXTE
+    E	: ENTREE;											--| ET A JOUR
   begin
     if  T = null  then
       DERNIER_MOTIF := COPIE( "NOT A LOADED SOURCE" );
@@ -471,7 +471,7 @@ is					-------
 
 
 			-----
-  function		MOTIF						return STRING
+  function		MOTIF				return STRING
   is			-----
   begin
     if  DERNIER_MOTIF = null  then
@@ -585,7 +585,7 @@ is					-------
       E		: ENTREE;
     begin
       if  SPEC = null  and then  CORPS = null  then							--| AUCUN SOURCE : ELLE DOIT ETRE DEJA COMPILEE (PARENTE,
-        E := UNITE_DE_NOM( 'S', NOM );								--| OU UNITE DONT LE SOURCE N'EST PAS CONNU)
+        E := UNITE_DE_NOM( 'S', NOM );									--| OU UNITE DONT LE SOURCE N'EST PAS CONNU)
         if  E = null  then
 	E := UNITE_DE_NOM( 'C', NOM );
         end if;
@@ -618,7 +618,7 @@ is					-------
       end if;
       T.UTILE := TRUE;
 
-      if  not FOURNIT( T, 'S', "_STANDRD" )  then							--| TOUTE UNITE DEPEND DE _STANDRD
+      if  not FOURNIT( T, 'S', "_STANDRD" )  then								--| TOUTE UNITE DEPEND DE _STANDRD
         REQUERIR_UNITE( "_STANDRD", T.NOM.all );
       end if;
       M := T.BESOINS;
@@ -657,7 +657,7 @@ is					-------
     end	REQUERIR;
 	--------
 
-		-------
+		-----
     function	RELIE		( A :ARC; VERS :TEXTE )		return BOOLEAN
     is		-----
       P	: ARC		:= A;
@@ -687,7 +687,7 @@ is					-------
 		-------
     procedure	ARC_MOU		( DE, VERS :TEXTE )
     is		-------
-      M	: LISTE;										--| LE CORPS, PUIS LES SOUS-UNITES DE SES SOUCHES
+      M	: LISTE;											--| LE CORPS, PUIS LES SOUS-UNITES DE SES SOUCHES
     begin
       if  VERS = null  or else  VERS = DE  or else  RELIE( DE.DURS, VERS )  or else  RELIE( DE.MOUS, VERS )  then
         return;
@@ -702,7 +702,7 @@ is					-------
     end	ARC_MOU;
 	-------
 
-		-----------------
+		--------------
     procedure	ARCS_DU_BESOIN	( T :TEXTE; NOM :STRING )
     is		--------------
       SPEC	: TEXTE		:= FOURNISSEUR( 'S', NOM );
@@ -711,14 +711,14 @@ is					-------
       if  SPEC /= null  then
         ARC_DUR( T, SPEC );
         ARC_MOU( T, CORPS );
-      else												--| CORPS DE SOUS-PROGRAMME QUI TIENT LIEU DE SPECIFICATION
+      else											--| CORPS DE SOUS-PROGRAMME QUI TIENT LIEU DE SPECIFICATION
         ARC_DUR( T, CORPS );
       end if;
 
     end	ARCS_DU_BESOIN;
 	--------------
 
-		-------
+		------
     procedure	RELIER		( T :TEXTE )
     is		------
       M	: LISTE;
@@ -819,7 +819,7 @@ is					-------
       return FALSE;
     end if;
 
-    if  NOM_PRINCIPAL = ""  then										--| 1. LES SOURCES UTILES : SANS PRINCIPAL, TOUS
+    if  NOM_PRINCIPAL = ""  then									--| 1. LES SOURCES UTILES : SANS PRINCIPAL, TOUS
       T := PREMIER;
       while  T /= null  loop
         if  T.FOURNIES /= null  then
@@ -859,7 +859,7 @@ is					-------
 
 
 			-------------------
-  function		NOMBRE_A_CONSTRUIRE					return NATURAL
+  function		NOMBRE_A_CONSTRUIRE			return NATURAL
   is			-------------------
     M	: LISTE		:= CONSTRUCTION;
     N	: NATURAL		:= 0;
@@ -890,5 +890,6 @@ is					-------
 	-------
 end	SOURCES;
 	-------
+
 --	1	2	3	4	5	6	7	8	9	0	1	2
 ------------------------------------------------------------------------------------------------------------------------

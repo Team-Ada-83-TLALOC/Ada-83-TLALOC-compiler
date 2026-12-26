@@ -27,11 +27,11 @@
 		-- TLALOC LIST    [/PROJECT=dir] /SOURCE		-- the known sources and what is to compile
 		-- TLALOC LOAD    [/PROJECT=dir] [/REMOVE] source	-- makes a source known without compiling it
 		-- TLALOC MAKE    [/PROJECT=dir] [/LIST] [/NOCODE] [/TARGET_CPU=...] [/MAP] [unit]
-		--							-- compiles what the program needs, in order, binds, codes ;
-		--							-- without unit : every known source, no bind
+		--						-- compiles what the program needs, in order, binds, codes ;
+		--						-- without unit : every known source, no bind
 		-- TLALOC REMOVE  [/PROJECT=dir] unit			-- removes a unit, its body and subunits
 		-- TLALOC PARENT  [/PROJECT=dir] [/REMOVE] dir		-- declares the project dir as a parent library (read only)
-		-- TLALOC PROJECT dir					-- the project of the following orders
+		-- TLALOC PROJECT dir				-- the project of the following orders
 		-- TLALOC PROMPT  [/OFF]				-- writes a prompt before each order
 		-- TLALOC EXIT
 		--
@@ -61,7 +61,7 @@ is
   CMD			: STRING( 1..512 );
   CMD_LENGTH		: NATURAL;
 
-  SESSION_PROJECT		: STRING( 1..512 );							--| lot 113 : project of the orders without /PROJECT
+  SESSION_PROJECT		: STRING( 1..512 );								--| lot 113 : project of the orders without /PROJECT
   SESSION_PROJECT_LENGTH	: NATURAL		:= 0;
   WITH_PROMPT		: BOOLEAN		:= FALSE;
   SESSION_ENDED		: BOOLEAN		:= FALSE;
@@ -74,7 +74,7 @@ is
     use COMMAND_DEFINE;
   begin
     COMMAND_DEFINE.START( TOOL_NAME=> "TLALOC" );
-    ADD_FREE_VALUE_QUALIFIER( "PROJECT" );									--| lot 113 : no default here, the session holds it
+    ADD_FREE_VALUE_QUALIFIER( "PROJECT" );								--| lot 113 : no default here, the session holds it
 
     ADD_VERB( "HELP" );
     ADD_PARAMETER( "VERB", REQUIRED=> FALSE );
@@ -99,20 +99,20 @@ is
     ADD_QUALIFIER( "MAP" );
     ADD_PARAMETER( "UNIT" );
 
-    ADD_VERB( "LIST" );											--| lot 109 : library catalogue
+    ADD_VERB( "LIST" );										--| lot 109 : library catalogue
     ADD_QUALIFIER( "DEPEND" );
-    ADD_QUALIFIER( "ALL" );											--| lot 112 : the units of the parent libraries too
-    ADD_QUALIFIER( "SOURCE" );										--| lot 114 : the known sources
+    ADD_QUALIFIER( "ALL" );										--| lot 112 : the units of the parent libraries too
+    ADD_QUALIFIER( "SOURCE" );									--| lot 114 : the known sources
     ADD_PARAMETER( "UNIT", REQUIRED=> FALSE );
 
-    ADD_VERB( "REMOVE" );											--| lot 110
+    ADD_VERB( "REMOVE" );										--| lot 110
     ADD_PARAMETER( "UNIT" );
 
-    ADD_VERB( "PARENT" );											--| lot 112 : parent libraries
+    ADD_VERB( "PARENT" );										--| lot 112 : parent libraries
     ADD_QUALIFIER( "REMOVE" );
     ADD_PARAMETER( "DIR" );
 
-    ADD_VERB( "PROJECT" );											--| lot 113 : orders of the session
+    ADD_VERB( "PROJECT" );										--| lot 113 : orders of the session
     ADD_PARAMETER( "DIR" );
 
     ADD_VERB( "PROMPT" );
@@ -120,7 +120,7 @@ is
 
     ADD_VERB( "EXIT" );
 
-    ADD_VERB( "LOAD" );											--| lot 114 : the builder
+    ADD_VERB( "LOAD" );										--| lot 114 : the builder
     ADD_QUALIFIER( "REMOVE" );
     ADD_PARAMETER( "SOURCE" );
 
@@ -139,7 +139,7 @@ is
 
 
 			-------------
-  function		ORDER_PROJECT				return STRING
+  function		ORDER_PROJECT		return STRING
   is			-------------
     -- Lot 113 : /PROJECT of the order, otherwise the project of the session.
   begin
@@ -158,7 +158,7 @@ is
   is			-----------
     -- The project of the order into IDL.PROJECT_PATH, with a trailing '/',
     -- then IDL.LIB_PATH.
-    P	: constant STRING := ORDER_PROJECT;
+    P	:constant STRING := ORDER_PROJECT;
   begin
     IDL.PROJECT_PATH_LENGTH := P'LENGTH;
     IDL.PROJECT_PATH( 1 .. P'LENGTH ) := P;
@@ -177,7 +177,7 @@ is
 
 
 			-------
-  function		PROJECT				return STRING
+  function		PROJECT			return STRING
   is			-------
   begin
     return IDL.PROJECT_PATH( 1 .. IDL.PROJECT_PATH_LENGTH );
@@ -192,7 +192,7 @@ is
     -- One source through the phases, up to PHASE. LOAD_ONLY : the syntax analysis and the
     -- survey of its units, written to the catalogue ; nothing is compiled.
 
-    SEPARATOR	: NATURAL := SOURCE'FIRST - 1;		-- last '/' of SOURCE, or before it
+    SEPARATOR	: NATURAL := SOURCE'FIRST - 1;							-- last '/' of SOURCE, or before it
 
     START_TIME, END_TIME	: CALENDAR.TIME;
 
@@ -208,26 +208,30 @@ is
 			-----------------------
 			SEPARE_PATH_NOM_EXECUTE:
     declare
-      NOM_TEXTE		: constant STRING := SOURCE( SEPARATOR + 1 .. SOURCE'LAST );
-      CHEMIN_RELATIF	: constant STRING := SOURCE( SOURCE'FIRST .. SEPARATOR );
+      NOM_TEXTE		:constant STRING := SOURCE( SEPARATOR + 1 .. SOURCE'LAST );
+      CHEMIN_RELATIF	:constant STRING := SOURCE( SOURCE'FIRST .. SEPARATOR );
 
-      function CHEMIN_TEXTE return STRING is
+		------------
+      function	CHEMIN_TEXTE	return STRING
+      is		------------
       begin
-	if SOURCE( SOURCE'FIRST ) = '/' then								--| absolute source path
-	  return CHEMIN_RELATIF;
+	if  SOURCE( SOURCE'FIRST ) = '/'  then								--| absolute source path
+	  return  CHEMIN_RELATIF;
 	else
-	  return PROJECT & CHEMIN_RELATIF;
+	  return  PROJECT & CHEMIN_RELATIF;
 	end if;
-      end CHEMIN_TEXTE;
+
+      end	CHEMIN_TEXTE;
+	------------
 
     begin
       START_TIME := CLOCK;
 
-      CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );					--| lot 109 : the catalogue is read before, written by WRITE_LIB
-      CATALOGUE.NOTER_SOURCE( SOURCE );								--| source name as given, relative to the project
+      CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );						--| lot 109 : the catalogue is read before, written by WRITE_LIB
+      CATALOGUE.NOTER_SOURCE( SOURCE );									--| source name as given, relative to the project
 
       IDL.PAR_PHASE( CHEMIN_TEXTE, NOM_TEXTE, IDL.LIB_PATH );
-      IDL.SRC_PHASE;											--| lot 114 : what the source provides and names, for MAKE
+      IDL.SRC_PHASE;										--| lot 114 : what the source provides and names, for MAKE
       if  PHASE /= SYNTAX  and then  not LOAD_ONLY  then
 	IDL.LIB_PHASE;
 	if  PHASE /= LIB  then
@@ -275,13 +279,13 @@ is
   begin
     if  STATUS_OF( "STOP_PHASE" ) = PRESENT  then
 
---      PHASE := STOP_PHASE_KIND'VALUE( GET_VALUE( "STOP_PHASE" ) );		-- A VOIR EXPANDER NE PREND PAS CECI
-  if  GET_VALUE( "STOP_PHASE" ) = "SYNTAX"  then PHASE := SYNTAX;
-  elsif GET_VALUE( "STOP_PHASE" ) = "LIB"  then PHASE := LIB;
-  elsif GET_VALUE( "STOP_PHASE" ) = "SEMANTICS"  then PHASE := SEMANTICS;
-  elsif GET_VALUE( "STOP_PHASE" ) = "EXPAND"  then PHASE := EXPAND;
-  elsif GET_VALUE( "STOP_PHASE" ) = "WRITELIB"  then PHASE := WRITELIB;
-  end if;
+--      PHASE := STOP_PHASE_KIND'VALUE( GET_VALUE( "STOP_PHASE" ) );						-- A VOIR EXPANDER NE PREND PAS CECI
+      if  GET_VALUE( "STOP_PHASE" ) = "SYNTAX"  then PHASE := SYNTAX;
+      elsif GET_VALUE( "STOP_PHASE" ) = "LIB"  then PHASE := LIB;
+      elsif GET_VALUE( "STOP_PHASE" ) = "SEMANTICS"  then PHASE := SEMANTICS;
+      elsif GET_VALUE( "STOP_PHASE" ) = "EXPAND"  then PHASE := EXPAND;
+      elsif GET_VALUE( "STOP_PHASE" ) = "WRITELIB"  then PHASE := WRITELIB;
+      end if;
 
 
     end if;
@@ -330,7 +334,7 @@ is
     -- Units of the library, from its catalogue ; /DEPEND adds their direct dependences.
   begin
     CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
-    if  IS_PRESENT( "SOURCE" )  then										--| lot 114
+    if  IS_PRESENT( "SOURCE" )  then									--| lot 114
       CATALOGUE.SOURCES.LISTER;
     elsif  STATUS_OF( "UNIT" ) = PRESENT  then
       CATALOGUE.LISTER( MOTIF=> GET_VALUE( "UNIT" ), DEPENDANCES=> IS_PRESENT( "DEPEND" ), TOUTES=> IS_PRESENT( "ALL" ) );
@@ -363,7 +367,7 @@ is
   procedure		DO_PROJECT
   is			----------
     -- The project of the following orders ; /PROJECT on an order still holds for that order.
-    DIR	: constant STRING := GET_VALUE( "DIR" );
+    DIR	:constant STRING := GET_VALUE( "DIR" );
   begin
     if  DIR'LENGTH >= SESSION_PROJECT'LENGTH  then
       PUT_LINE( "TLALOC: project name too long" );
@@ -413,7 +417,7 @@ is
 
 
 			---------
-  function		MAIN_NAME					return STRING
+  function		MAIN_NAME			return STRING
   is			---------
     -- The unit given to MAKE, in upper case as the library names it ; "" if none.
   begin
@@ -444,19 +448,23 @@ is
     -- The need is judged just before each compilation : a specification recompiled to the
     -- same unit leaves its dependents alone. Without MAIN : every known source, no BIND.
 
-    MAIN		: constant STRING	:= MAIN_NAME;
-    CPU		: constant STRING	:= GET_VALUE( "TARGET_CPU" );
-    OS		: constant STRING	:= GET_VALUE( "TARGET_OS" );
-    LIST_ONLY	: constant BOOLEAN	:= IS_PRESENT( "LIST" );
-    WITH_CODE	: constant BOOLEAN	:= STATUS_OF( "CODE" ) /= NEGATED;
-    WITH_MAP	: constant BOOLEAN	:= IS_PRESENT( "MAP" );
+    MAIN		:constant STRING	:= MAIN_NAME;
+    CPU		:constant STRING	:= GET_VALUE( "TARGET_CPU" );
+    OS		:constant STRING	:= GET_VALUE( "TARGET_OS" );
+    LIST_ONLY	:constant BOOLEAN	:= IS_PRESENT( "LIST" );
+    WITH_CODE	:constant BOOLEAN	:= STATUS_OF( "CODE" ) /= NEGATED;
+    WITH_MAP	:constant BOOLEAN	:= IS_PRESENT( "MAP" );
     CHANGED	: BOOLEAN;
     COUNT		: NATURAL		:= 0;
 
-    procedure OPEN_CATALOGUE is
+		--------------
+    procedure	OPEN_CATALOGUE
+    is		--------------
     begin
       CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );
-    end OPEN_CATALOGUE;
+
+    end	OPEN_CATALOGUE;
+	--------------
 
   begin
     CATALOGUE.SOURCES.COMMENCER_CONSTRUCTION;
@@ -573,7 +581,7 @@ begin
   SESSION_PROJECT_LENGTH := 2;
   SESSION_PROJECT( 1 .. 2 ) := "./";
 
-  while  not SESSION_ENDED  loop										--| lot 113 : the session, one order per line
+  while  not SESSION_ENDED  loop									--| lot 113 : the session, one order per line
 
     if  WITH_PROMPT  then
       PUT( "TLALOC> " );
@@ -582,7 +590,7 @@ begin
     begin
       GET_LINE( CMD, CMD_LENGTH );
     exception
-      when END_ERROR =>											--| end of the input : end of the session
+      when END_ERROR =>										--| end of the input : end of the session
 	SESSION_ENDED := TRUE;
 	CMD_LENGTH := 0;
     end;
@@ -611,7 +619,7 @@ begin
 	  end if;
 	end;
 
-      exception												--| the order fails, the session goes on. Any other
+      exception											--| the order fails, the session goes on. Any other
 	when CLI.COMMAND_ERROR =>									--| exception ends the session as before : its site
 	  PUT_LINE( "TLALOC: " & CLI.ERROR_MESSAGE );							--| must stay visible
 	  CLI.COMMAND_DEFINE.SHOW_SYNTAX;
@@ -628,3 +636,7 @@ exception
 
 end	TLALOC;
 	--==--
+
+
+--	1	2	3	4	5	6	7	8	9	0	1	2
+------------------------------------------------------------------------------------------------------------------------
