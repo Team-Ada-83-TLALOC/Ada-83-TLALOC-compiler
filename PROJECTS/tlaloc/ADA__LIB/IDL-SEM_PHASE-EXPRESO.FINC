@@ -7309,6 +7309,18 @@ L346:
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ0H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ0B
+__TZ0H:
+	DROP
+	LI	-2147483648
+__TZ0B:
 	SD	2, SIZ__
   virtual at 4
 COMP_SIZ = $

@@ -19,6 +19,7 @@ is					---------
 			  FICHIER		: CHAINE;							--| FICHIER DESIGNE (PARENTE : SON CHEMIN)
 			  EMPREINTE	: CHAINE;							--| DEPENDANCE : EMPREINTE VUE A LA COMPILATION
 			  SUIVANT		: LISTE;
+			  RESERVE		: LISTE;							--| LOT A1 : CHAINE DE TOUS LES MAILLONS DE L'IMAGE
 			end record;
 
   type VERDICT_T		is ( INCONNU, EN_VISITE, BON, MAUVAIS );					--| VALIDITE CALCULEE D'UNE ENTREE
@@ -44,6 +45,7 @@ is					---------
 			  BIBLIO		: CHAINE;							--| REPERTOIRE DE SA BIBLIOTHEQUE, POUR LIRE SES FICHIERS
 			  PREFIXE		: CHAINE;							--| LE MEME VU DU REPERTOIRE COURANT, POUR UN INCLUDE ("" SI LOCALE)
 			  SUIVANTE	: ENTREE;
+			  RESERVE		: ENTREE;							--| LOT A1 : CHAINE DE TOUTES LES ENTREES DE L'IMAGE
 			end record;
 
   MODULE_1		:constant INTEGER	:= 33_554_393;						--| DEUX NOMBRES PREMIERS SOUS 2**25 : LES PRODUITS
@@ -70,17 +72,119 @@ is					---------
   UNITE_2			: INTEGER		:= DEPART_2;
   SORTIE			: FILE_TYPE;								--| LOT 114 : LE CATALOGUE EN COURS D'ECRITURE (ECRIRE, SOURCES)
 
+		--| LOT A1. LE TAS D'UN PROGRAMME TLALOC NE REND RIEN (UNCHECKED_DEALLOCATION NE LIBERE PAS) ET LE
+		--| PILOTE RELIT LE CATALOGUE A CHAQUE ORDRE : UNE SESSION LONGUE SUR UN GROS CATALOGUE EPUISAIT
+		--| LE TAS (1 002 LOAD : STORAGE_ERROR AU 470E). L'IMAGE DU CATALOGUE EST DONC TENUE DANS DES
+		--| ARTICLES REPRIS D'UNE LECTURE A L'AUTRE :
+		--|  - CHAQUE MAILLON ET CHAQUE ENTREE ALLOUES POUR L'IMAGE SONT CHAINES PAR LEUR CHAMP RESERVE ;
+		--|    OUVRIR REMET LE CURSEUR LIBRE_x EN TETE DE CHAINE, ET x_NEUF REND L'ARTICLE SUIVANT DE LA
+		--|    CHAINE, REMIS A SES VALEURS INITIALES, AVANT D'EN ALLOUER UN ;
+		--|  - TOUT CE QUI EST PRIS ENTRE DEUX OUVRIR MEURT DONC AU SECOND. UNE LISTE QUI DOIT LUI SURVIVRE
+		--|    (SOURCES : VERIFIES, CONSTRUCTION) SE CONSTRUIT PAR AVEC( ..., DURABLE => TRUE ) ;
+		--|  - LES CHAINES NE SONT JAMAIS MODIFIEES UNE FOIS COPIEES : COPIE REND LA MEME POUR UN MEME
+		--|    TEXTE (TABLE DE HACHAGE), ET RELIRE LE MEME CATALOGUE N'ALLOUE PLUS RIEN.
+
+  RESERVE_M		: LISTE;									--| TOUS LES MAILLONS DE L'IMAGE
+  LIBRE_M			: LISTE;									--| LE PROCHAIN A REPRENDRE ; NUL : EN ALLOUER UN
+  RESERVE_E		: ENTREE;									--| DE MEME POUR LES ENTREES
+  LIBRE_E			: ENTREE;
+
+  NOMBRE_DE_CASES		:constant INTEGER	:= 4093;							--| PREMIER ; 4093 * 31 + 255 TIENT DANS UN ENTIER
+  type CELLULE_T;
+  type CELLULE		is access CELLULE_T;
+  type CELLULE_T		is record									--| UNE CHAINE DEJA COPIEE
+			  TEXTE		: CHAINE;
+			  SUIVANTE	: CELLULE;
+			end record;
+  type TABLE_T		is array( 0 .. NOMBRE_DE_CASES - 1 ) of CELLULE;
+  TABLE_DES_CHAINES	: TABLE_T;
+
 
 			-----
   function		COPIE		( S :STRING )		return CHAINE
   is			-----
-    R	: CHAINE		:= new STRING( 1 .. S'LENGTH );						--| BORNES RAMENEES A 1
+    H	: INTEGER		:= 0;									--| LOT A1 : UNE SEULE COPIE PAR TEXTE
+    C	: CELLULE;
+    R	: CHAINE;
   begin
+    for  I in S'RANGE  loop
+      H := ( H * 31 + CHARACTER'POS( S( I ) ) ) mod NOMBRE_DE_CASES;
+    end loop;
+    C := TABLE_DES_CHAINES( H );
+    while  C /= null  loop
+      if  C.TEXTE.all = S  then
+        return C.TEXTE;
+      end if;
+      C := C.SUIVANTE;
+    end loop;
+    R := new STRING( 1 .. S'LENGTH );								--| BORNES RAMENEES A 1
     R.all := S;
+    C := new CELLULE_T;
+    C.TEXTE    := R;
+    C.SUIVANTE := TABLE_DES_CHAINES( H );
+    TABLE_DES_CHAINES( H ) := C;
     return R;
 
   end	COPIE;
 	-----
+
+
+			------------
+  function		MAILLON_NEUF				return LISTE
+  is			------------
+    M	: LISTE		:= LIBRE_M;								--| LOT A1 : UN MAILLON DE L'IMAGE, CHAMPS NULS
+  begin
+    if  M = null  then
+      M := new MAILLON;
+      M.RESERVE := RESERVE_M;
+      RESERVE_M := M;
+    else
+      LIBRE_M     := M.RESERVE;
+      M.UNITE     := null;
+      M.FICHIER   := null;
+      M.EMPREINTE := null;
+      M.SUIVANT   := null;
+    end if;
+    return M;
+
+  end	MAILLON_NEUF;
+	------------
+
+
+			-------------
+  function		ENTREE_VIERGE				return ENTREE
+  is			-------------
+    E	: ENTREE		:= LIBRE_E;								--| LOT A1 : UNE ENTREE DE L'IMAGE, DANS L'ETAT OU LA REND NEW
+  begin
+    if  E = null  then
+      E := new ENTREE_T;
+      E.RESERVE := RESERVE_E;
+      RESERVE_E := E;
+    else
+      LIBRE_E          := E.RESERVE;
+      E.FICHIER        := null;
+      E.NOM            := null;
+      E.GENRE          := null;
+      E.SOURCE         := null;
+      E.EMP_SOURCE     := null;
+      E.EMP_UNITE      := null;
+      E.ORDRE          := 0;
+      E.ETAT           := null;
+      E.DEPENDANCES    := null;
+      E.SOUCHES        := null;
+      E.EXIGE_UN_CORPS := FALSE;
+      E.VERDICT        := INCONNU;
+      E.CAUSE          := null;
+      E.VISITEE        := FALSE;
+      E.LOCALE         := TRUE;
+      E.BIBLIO         := null;
+      E.PREFIXE        := null;
+      E.SUIVANTE       := null;
+    end if;
+    return E;
+
+  end	ENTREE_VIERGE;
+	-------------
 
 
 			-----
@@ -148,11 +252,17 @@ is					---------
 
 
 			----
-  function		AVEC		( L :LISTE; FICHIER, EMPREINTE :STRING )	return LISTE
+  function		AVEC		( L :LISTE; FICHIER, EMPREINTE :STRING;
+				  DURABLE :BOOLEAN := FALSE )		return LISTE
   is			----
-    NEUF	: LISTE		:= new MAILLON;								--| L AUGMENTEE D'UN MAILLON EN QUEUE
+    NEUF	: LISTE;											--| L AUGMENTEE D'UN MAILLON EN QUEUE
     M	: LISTE		:= L;
   begin
+    if  DURABLE  then										--| LOT A1 : LA LISTE SURVIT AU PROCHAIN OUVRIR
+      NEUF := new MAILLON;
+    else
+      NEUF := MAILLON_NEUF;
+    end if;
     NEUF.FICHIER   := COPIE( FICHIER );
     NEUF.EMPREINTE := COPIE( EMPREINTE );
     if  L = null  then
@@ -219,7 +329,7 @@ is					---------
 			------------
   function		ENTREE_NEUVE	( FICHIER :STRING; LOCALE :BOOLEAN := TRUE )	return ENTREE
   is			------------
-    E	: ENTREE		:= new ENTREE_T;								--| CHAMPS VIDES ; LOCALE : APRES LA DERNIERE LOCALE,
+    E	: ENTREE		:= ENTREE_VIERGE;								--| CHAMPS VIDES ; LOCALE : APRES LA DERNIERE LOCALE,
   begin												--| SINON EN QUEUE
     E.FICHIER    := COPIE( FICHIER );
     E.NOM        := COPIE( "" );
@@ -503,6 +613,8 @@ is					---------
 	----
 
   begin
+    LIBRE_M         := RESERVE_M;									--| LOT A1 : L'IMAGE PRECEDENTE EST MORTE, SES ARTICLES
+    LIBRE_E         := RESERVE_E;									--| SONT REPRIS PAR CELLE-CI
     CHEMIN          := COPIE( CHEMIN_BIBLIO );
     PREMIERE        := null;
     DERNIERE        := null;

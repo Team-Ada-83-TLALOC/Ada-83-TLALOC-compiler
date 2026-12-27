@@ -5649,6 +5649,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	4, SIZ__
 	LVA	4, ANON_663_10_disp
 end namespace
@@ -5769,6 +5777,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	4, SIZ__
 	LVA	4, ANON_666_25_disp
 end namespace
@@ -5904,6 +5920,14 @@ end namespace
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD  4, ITEM_NAME__init_info.SIZ__
 	LVA 4, ITEM_NAME__init_info.SIZ__
 	SA  4, ITEM_NAME__init__u
@@ -6066,6 +6090,14 @@ end namespace
 	LI	8
 	SD  4, ANON_685_26_L232_G_info._COMP_SIZ
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD  4, ANON_685_26_L232_G_info.SIZ__
 	LVA 4, ANON_685_26_L232_G_info.SIZ__
 	SA  4, ANON_685_26_L232_G__u
@@ -6114,6 +6146,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	4, SIZ__
 	LVA	4, ANON_685_32_disp
 end namespace
@@ -6145,6 +6185,14 @@ end namespace
 	LI	8
 	SD  4, ANON_685_62_L231_D_info._COMP_SIZ
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD  4, ANON_685_62_L231_D_info.SIZ__
 	LVA 4, ANON_685_62_L231_D_info.SIZ__
 	SA  4, ANON_685_62_L231_D__u

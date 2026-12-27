@@ -48,3 +48,9 @@ acvc_campagne/T1g.exe
 acvc_campagne/__pycache__
 acvc_campagne/run/
 acvc_campagne/camp*/
+
+# -----------------------------------------------------------
+# Repertoire de la campagne Booch
+# -----------------------------------------------------------
+booch_components/run/
+booch_components/__pycache__

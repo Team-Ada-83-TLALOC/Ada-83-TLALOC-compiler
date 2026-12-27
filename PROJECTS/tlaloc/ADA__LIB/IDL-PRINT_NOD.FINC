@@ -28,6 +28,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ0H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ0B
+__TZ0H:
+	DROP
+	LI	-2147483648
+__TZ0B:
 	SD	0, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -1353,6 +1365,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ1H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ1B
+__TZ1H:
+	DROP
+	LI	-2147483648
+__TZ1B:
 	SD	3, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -1882,6 +1906,14 @@ end namespace
 	LI	8
 	SD  2, ANON_207_15_L89_G_info._COMP_SIZ
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD  2, ANON_207_15_L89_G_info.SIZ__
 	LVA 2, ANON_207_15_L89_G_info.SIZ__
 	SA  2, ANON_207_15_L89_G__u
@@ -1916,6 +1948,14 @@ end namespace
 	LI	8
 	SD  2, ANON_207_27_L88_D_info._COMP_SIZ
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD  2, ANON_207_27_L88_D_info.SIZ__
 	LVA 2, ANON_207_27_L88_D_info.SIZ__
 	SA  2, ANON_207_27_L88_D__u
@@ -2064,6 +2104,14 @@ end namespace
 	LI	8
 	SD  3, ANON_221_14_L96_G_info._COMP_SIZ
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD  3, ANON_221_14_L96_G_info.SIZ__
 	LVA 3, ANON_221_14_L96_G_info.SIZ__
 	SA  3, ANON_221_14_L96_G__u

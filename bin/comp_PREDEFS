@@ -20,6 +20,10 @@ else
   echo "          -------------------------------------"
 fi
 
+# Lot A1 : bibliotheque du runtime videe, aucune unite d'une generation anterieure ne reste
+rm -rf $PROJECT_DIR/ADA__LIB
+mkdir -p $PROJECT_DIR/ADA__LIB
+
 ./$AdaL $PREDEFS_SRC_DIR/_standrd.ads
 ./$AdaL $PREDEFS_SRC_DIR/system.ads
 ./$AdaL $PREDEFS_SRC_DIR/machine_code.ads

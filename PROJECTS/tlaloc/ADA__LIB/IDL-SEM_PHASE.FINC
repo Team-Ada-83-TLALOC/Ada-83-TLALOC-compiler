@@ -28,6 +28,18 @@ STATOFS PRIVATE_TYPE_LIST, 12, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ0H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ0B
+__TZ0H:
+	DROP
+	LI	-2147483648
+__TZ0B:
 	SD	1, SIZ__
 end namespace
 _H_TYPE = '_H_TYPE'
@@ -56,6 +68,18 @@ STATOFS ENCLOSING_LOOP_ID, 4, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ1H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ1B
+__TZ1H:
+	DROP
+	LI	-2147483648
+__TZ1B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab SU ', $
@@ -551,6 +575,18 @@ VAR SIZ__, D
 VAR FST, W
 VAR LST, W
 	LI	16
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ2H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ2B
+__TZ2H:
+	DROP
+	LI	-2147483648
+__TZ2B:
 	SD	1, SIZ__
 	LI	32768
 	NEG
@@ -580,6 +616,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ3H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ3B
+__TZ3H:
+	DROP
+	LI	-2147483648
+__TZ3B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -606,6 +654,18 @@ STATOFS D, 504, 1
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ4H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ4B
+__TZ4H:
+	DROP
+	LI	-2147483648
+__TZ4B:
 	SD	1, SIZ__
 end namespace
 
@@ -1048,6 +1108,18 @@ STATOFS NEXT, 4, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ5H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ5B
+__TZ5H:
+	DROP
+	LI	-2147483648
+__TZ5B:
 	SD	1, SIZ__
 end namespace
 _TYPESET_TYPE = '_TYPESET_TYPE'
@@ -1064,6 +1136,18 @@ STATOFS NEXT, 4, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ6H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ6B
+__TZ6H:
+	DROP
+	LI	-2147483648
+__TZ6B:
 	SD	1, SIZ__
 end namespace
 _DEFINTERP_TYPE = '_DEFINTERP_TYPE'
@@ -1078,6 +1162,18 @@ STATOFS T, 4, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ7H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ7B
+__TZ7H:
+	DROP
+	LI	-2147483648
+__TZ7B:
 	SD	1, SIZ__
 end namespace
 _TYPEINTERP_TYPE = '_TYPEINTERP_TYPE'
@@ -1092,6 +1188,18 @@ STATOFS T, 4, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ8H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ8B
+__TZ8H:
+	DROP
+	LI	-2147483648
+__TZ8B:
 	SD	1, SIZ__
 end namespace
 _EXTRAINFO_TYPE = '_EXTRAINFO_TYPE'
@@ -1108,6 +1216,18 @@ STATOFS NEXT, 4, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ9H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ9B
+__TZ9H:
+	DROP
+	LI	-2147483648
+__TZ9B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab EMPTY_DEFSET ', $
@@ -1468,6 +1588,18 @@ VAR SIZ__, D
 	SA	1, use__info
 	LI	1
 	NEG
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ10H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ10B
+__TZ10H:
+	DROP
+	LI	-2147483648
+__TZ10B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -1532,6 +1664,18 @@ STATOFS RESOLVED, 1, 1
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ11H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ11B
+__TZ11H:
+	DROP
+	LI	-2147483648
+__TZ11B:
 	SD	1, SIZ__
 end namespace
 ; EXC_LBL	L195
@@ -1615,6 +1759,18 @@ STATOFS ID, 4, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ12H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ12B
+__TZ12H:
+	DROP
+	LI	-2147483648
+__TZ12B:
 	SD	1, SIZ__
 end namespace
 
@@ -1730,6 +1886,18 @@ STATOFS SU, 44, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ13H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ13B
+__TZ13H:
+	DROP
+	LI	-2147483648
+__TZ13B:
 	SD	1, SIZ__
 end namespace
 
@@ -2807,6 +2975,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ14H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ14B
+__TZ14H:
+	DROP
+	LI	-2147483648
+__TZ14B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -2824,6 +3004,18 @@ VAR SIZ__, D
 	LVA	1, SIZ__
 	SA	1, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ15H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ15B
+__TZ15H:
+	DROP
+	LI	-2147483648
+__TZ15B:
 	SD	1, SIZ__
 VAR DESIG__u, Q
 	LA 1, STANDARD.IDL.SEM_PHASE_L17.GEN_SUBS._INTERVALLE.use__info
@@ -2847,6 +3039,18 @@ STATOFS SUIVANT, 8, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ16H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ16B
+__TZ16H:
+	DROP
+	LI	-2147483648
+__TZ16B:
 	SD	1, SIZ__
 end namespace
 _ACCES_HASH = '_ACCES_HASH'
@@ -2856,6 +3060,18 @@ VAR SIZ__, D
 	LVA	1, SIZ__
 	SA	1, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ17H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ17B
+__TZ17H:
+	DROP
+	LI	-2147483648
+__TZ17B:
 	SD	1, SIZ__
 VAR DESIG__u, Q
 	LA 1, STANDARD.IDL.SEM_PHASE_L17.GEN_SUBS._CELLULE_HASH.use__info
@@ -2889,6 +3105,18 @@ STATOFS PARENT, 8, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ18H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ18B
+__TZ18H:
+	DROP
+	LI	-2147483648
+__TZ18B:
 	SD	1, SIZ__
 end namespace
 _CELLULE_HASH = '_CELLULE_HASH'
@@ -2903,6 +3131,18 @@ STATOFS T, 568, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ19H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ19B
+__TZ19H:
+	DROP
+	LI	-2147483648
+__TZ19B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab PAGE_LIB_FIN ', $
@@ -3183,6 +3423,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ20H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ20B
+__TZ20H:
+	DROP
+	LI	-2147483648
+__TZ20B:
 	SD	1, SIZ__
 	LI	0
 	SD	1, FST
@@ -3209,6 +3461,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ21H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ21B
+__TZ21H:
+	DROP
+	LI	-2147483648
+__TZ21B:
 	SD	1, SIZ__
 	LI	7
 	SD	1, FST
@@ -3235,6 +3499,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ22H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ22B
+__TZ22H:
+	DROP
+	LI	-2147483648
+__TZ22B:
 	SD	1, SIZ__
 	LI	9
 	SD	1, FST
@@ -3261,6 +3537,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ23H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ23B
+__TZ23H:
+	DROP
+	LI	-2147483648
+__TZ23B:
 	SD	1, SIZ__
 	LI	7
 	SD	1, FST
@@ -3287,6 +3575,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ24H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ24B
+__TZ24H:
+	DROP
+	LI	-2147483648
+__TZ24B:
 	SD	1, SIZ__
 	LI	3
 	SD	1, FST
@@ -3313,6 +3613,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ25H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ25B
+__TZ25H:
+	DROP
+	LI	-2147483648
+__TZ25B:
 	SD	1, SIZ__
 	LI	4
 	SD	1, FST
@@ -3339,6 +3651,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ26H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ26B
+__TZ26H:
+	DROP
+	LI	-2147483648
+__TZ26B:
 	SD	1, SIZ__
 	LI	13
 	SD	1, FST
@@ -3365,6 +3689,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ27H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ27B
+__TZ27H:
+	DROP
+	LI	-2147483648
+__TZ27B:
 	SD	1, SIZ__
 	LI	13
 	SD	1, FST
@@ -3391,6 +3727,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ28H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ28B
+__TZ28H:
+	DROP
+	LI	-2147483648
+__TZ28B:
 	SD	1, SIZ__
 	LI	13
 	SD	1, FST
@@ -3430,6 +3778,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ29H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ29B
+__TZ29H:
+	DROP
+	LI	-2147483648
+__TZ29B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -3463,6 +3823,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ30H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ30B
+__TZ30H:
+	DROP
+	LI	-2147483648
+__TZ30B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -4244,6 +4616,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ31H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ31B
+__TZ31H:
+	DROP
+	LI	-2147483648
+__TZ31B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -7414,6 +7798,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	1, SIZ__
 	LVA	1, ANON_2588_23_disp
 end namespace

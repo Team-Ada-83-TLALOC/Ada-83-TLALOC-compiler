@@ -12,6 +12,18 @@ VAR LST, Q
 	LVA	1, SIZ__
 	SA	1, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ0H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ0B
+__TZ0H:
+	DROP
+	LI	-2147483648
+__TZ0B:
 	SD	1, SIZ__
 	LIF	1.0E308
 	FNEG
@@ -169,6 +181,18 @@ L1:
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ1H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ1B
+__TZ1H:
+	DROP
+	LI	-2147483648
+__TZ1B:
 	SD	2, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -361,6 +385,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_2404_14_disp
 end namespace
@@ -444,6 +476,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_2408_21_disp
 end namespace
@@ -1113,6 +1153,18 @@ VAR SIZ__, D
 VAR FST, D
 VAR LST, D
 	LI	32
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ2H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ2B
+__TZ2H:
+	DROP
+	LI	-2147483648
+__TZ2B:
 	SD	2, SIZ__
 	LI	0
 	SD	2, FST
@@ -1140,6 +1192,18 @@ VAR SIZ__, D
 	SA	2, use__info
 	LI	1
 	NEG
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ3H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ3B
+__TZ3H:
+	DROP
+	LI	-2147483648
+__TZ3B:
 	SD	2, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -1179,6 +1243,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ4H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ4B
+__TZ4H:
+	DROP
+	LI	-2147483648
+__TZ4B:
 	SD	2, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -1196,6 +1272,18 @@ STATOFS D, 2400, 4
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ5H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ5B
+__TZ5H:
+	DROP
+	LI	-2147483648
+__TZ5B:
 	SD	2, SIZ__
 end namespace
  hexa_show 'var elab P ', $
@@ -6793,6 +6881,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_3689_20_disp
 end namespace
@@ -6925,6 +7021,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ6H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ6B
+__TZ6H:
+	DROP
+	LI	-2147483648
+__TZ6B:
 	SD	2, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -7033,6 +7141,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ7H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ7B
+__TZ7H:
+	DROP
+	LI	-2147483648
+__TZ7B:
 	SD	2, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8017,6 +8137,18 @@ L459:
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ8H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ8B
+__TZ8H:
+	DROP
+	LI	-2147483648
+__TZ8B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8075,6 +8207,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ9H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ9B
+__TZ9H:
+	DROP
+	LI	-2147483648
+__TZ9B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8160,6 +8304,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ10H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ10B
+__TZ10H:
+	DROP
+	LI	-2147483648
+__TZ10B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8178,6 +8334,18 @@ STATOFS LEN, 4, 4
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ11H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ11B
+__TZ11H:
+	DROP
+	LI	-2147483648
+__TZ11B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab DIRS ', $
@@ -8203,6 +8371,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ12H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ12B
+__TZ12H:
+	DROP
+	LI	-2147483648
+__TZ12B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8309,6 +8489,18 @@ L466:
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ13H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ13B
+__TZ13H:
+	DROP
+	LI	-2147483648
+__TZ13B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8393,6 +8585,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ14H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ14B
+__TZ14H:
+	DROP
+	LI	-2147483648
+__TZ14B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8437,6 +8641,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ15H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ15B
+__TZ15H:
+	DROP
+	LI	-2147483648
+__TZ15B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8555,6 +8771,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ16H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ16B
+__TZ16H:
+	DROP
+	LI	-2147483648
+__TZ16B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8599,6 +8827,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ17H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ17B
+__TZ17H:
+	DROP
+	LI	-2147483648
+__TZ17B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8689,6 +8929,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ18H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ18B
+__TZ18H:
+	DROP
+	LI	-2147483648
+__TZ18B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8733,6 +8985,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ19H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ19B
+__TZ19H:
+	DROP
+	LI	-2147483648
+__TZ19B:
 	SD	1, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -8869,6 +9133,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_94_32_disp
 end namespace
@@ -9103,6 +9375,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_114_5_disp
 end namespace
@@ -9351,6 +9631,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_131_13_disp
 end namespace
@@ -9878,6 +10166,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_219_13_disp
 end namespace
@@ -10232,6 +10528,18 @@ L543:
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ20H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ20B
+__TZ20H:
+	DROP
+	LI	-2147483648
+__TZ20B:
 	SD	3, SIZ__
   virtual at 4
 COMP_SIZ = $
@@ -10555,6 +10863,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_277_25_disp
 end namespace
@@ -10775,6 +11091,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_292_18_disp
 end namespace
@@ -11196,6 +11520,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_332_28_disp
 end namespace
@@ -12174,6 +12506,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_468_31_disp
 end namespace
@@ -12399,6 +12739,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_479_32_disp
 end namespace
@@ -13085,6 +13433,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_561_41_disp
 end namespace
@@ -13217,6 +13573,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_575_25_disp
 end namespace
@@ -13296,6 +13660,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_578_25_disp
 end namespace
@@ -13385,6 +13757,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_579_25_disp
 end namespace
@@ -13443,6 +13823,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_583_35_disp
 end namespace
@@ -13581,6 +13969,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_598_30_disp
 end namespace
@@ -13639,6 +14035,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_601_43_disp
 end namespace
@@ -13699,6 +14103,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_602_39_disp
 end namespace
@@ -13812,6 +14224,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_611_28_disp
 end namespace
@@ -14224,6 +14644,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_651_36_disp
 end namespace
@@ -14384,6 +14812,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_652_13_disp
 end namespace
@@ -14596,6 +15032,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_653_36_disp
 end namespace
@@ -15124,6 +15568,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_682_4_disp
 end namespace
@@ -15177,6 +15629,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_682_57_disp
 end namespace
@@ -15366,6 +15826,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_685_39_disp
 end namespace
@@ -15443,6 +15911,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_685_71_disp
 end namespace
@@ -15612,6 +16088,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_689_38_disp
 end namespace
@@ -15696,6 +16180,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_689_74_disp
 end namespace
@@ -15927,6 +16419,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_711_39_disp
 end namespace
@@ -16040,6 +16540,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_719_39_disp
 end namespace
@@ -16198,6 +16706,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_730_41_disp
 end namespace
@@ -16282,6 +16798,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_734_41_disp
 end namespace
@@ -16570,6 +17094,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_758_41_disp
 end namespace
@@ -16815,6 +17347,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_777_43_disp
 end namespace
@@ -17208,6 +17748,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	4, SIZ__
 	LVA	4, ANON_790_6_disp
 end namespace
@@ -17419,6 +17967,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	4, SIZ__
 	LVA	4, ANON_793_4_disp
 end namespace
@@ -17622,6 +18178,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_801_43_disp
 end namespace
@@ -17755,6 +18319,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_813_41_disp
 end namespace
@@ -17883,6 +18455,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_830_5_disp
 end namespace
@@ -17936,6 +18516,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	2, SIZ__
 	LVA	2, ANON_830_50_disp
 end namespace
@@ -18080,6 +18668,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_833_34_disp
 end namespace
@@ -18214,6 +18810,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_837_42_disp
 end namespace
@@ -19042,6 +19646,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_924_13_disp
 end namespace
@@ -19200,6 +19812,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_928_51_disp
 end namespace
@@ -19512,6 +20132,14 @@ VAR _LST_1, D
 	CLAMP0
 	LI	8
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD	3, SIZ__
 	LVA	3, ANON_956_66_disp
 end namespace

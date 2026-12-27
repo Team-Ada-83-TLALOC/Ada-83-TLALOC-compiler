@@ -38,6 +38,7 @@ is					-------
   type ARC_T		is record
 			  VERS		: TEXTE;							--| LE SOURCE A COMPILER AVANT
 			  SUIVANT		: ARC;
+			  RESERVE		: ARC;							--| LOT A1 : CHAINE DE TOUS LES ARCS
 			end record;
 
   type MARQUE_T		is ( NEUVE, EN_COURS, EMISE );						--| PARCOURS DE L'ORDRE
@@ -54,6 +55,7 @@ is					-------
 			  MARQUE		: MARQUE_T	:= NEUVE;
 			  PASSAGE		: NATURAL		:= 0;					--| DERNIERE RECHERCHE QUI L'A VISITE
 			  SUIVANT		: TEXTE;
+			  RESERVE		: TEXTE;							--| LOT A1 : CHAINE DE TOUS LES SOURCES DE L'IMAGE
 			end record;
 
   PREMIER			: TEXTE;									--| LES SOURCES, DANS L'ORDRE DU CATALOGUE
@@ -64,6 +66,10 @@ is					-------
   DERNIER_MOTIF		: CHAINE;									--| DU DERNIER EST_A_COMPILER VRAI
   PASSAGE			: NATURAL		:= 0;
   LONGUEUR_DE_LIGNE		:constant NATURAL	:= 255;							--| CELLE DU LECTEUR DE PAR_PHASE (LEX.MAX_STRING) : MEME EMPREINTE
+  RESERVE_T		: TEXTE;									--| LOT A1 : LES SOURCES ET LES ARCS DE L'IMAGE SONT REPRIS
+  LIBRE_T			: TEXTE;									--| D'UNE LECTURE DU CATALOGUE A L'AUTRE, COMME LES MAILLONS
+  RESERVE_A		: ARC;									--| ET LES ENTREES (VOIR LE CORPS DE CATALOGUE). VIDER REMET
+  LIBRE_A			: ARC;									--| LES CURSEURS EN TETE.
 
 
 			------
@@ -222,15 +228,66 @@ is					-------
     PREMIER := null;
     DERNIER := null;
     COURANT := null;
+    LIBRE_T := RESERVE_T;										--| LOT A1 : APPELEE PAR OUVRIR SEULEMENT
+    LIBRE_A := RESERVE_A;
 
   end	VIDER;
 	-----
 
 
+			------------
+  function		TEXTE_VIERGE				return TEXTE
+  is			------------
+    T	: TEXTE		:= LIBRE_T;								--| LOT A1 : UN SOURCE DE L'IMAGE, DANS L'ETAT OU LE REND NEW
+  begin
+    if  T = null  then
+      T := new TEXTE_T;
+      T.RESERVE := RESERVE_T;
+      RESERVE_T := T;
+    else
+      LIBRE_T     := T.RESERVE;
+      T.NOM       := null;
+      T.EMPREINTE := null;
+      T.FOURNIES  := null;
+      T.BESOINS   := null;
+      T.ATTENDUES := null;
+      T.UTILE     := FALSE;
+      T.DURS      := null;
+      T.MOUS      := null;
+      T.MARQUE    := NEUVE;
+      T.PASSAGE   := 0;
+      T.SUIVANT   := null;
+    end if;
+    return T;
+
+  end	TEXTE_VIERGE;
+	------------
+
+
+			--------
+  function		ARC_NEUF		( VERS :TEXTE; SUIVANT :ARC )		return ARC
+  is			--------
+    A	: ARC		:= LIBRE_A;								--| LOT A1 : UN ARC DE L'IMAGE
+  begin
+    if  A = null  then
+      A := new ARC_T;
+      A.RESERVE := RESERVE_A;
+      RESERVE_A := A;
+    else
+      LIBRE_A := A.RESERVE;
+    end if;
+    A.VERS    := VERS;
+    A.SUIVANT := SUIVANT;
+    return A;
+
+  end	ARC_NEUF;
+	--------
+
+
 			----
   function		NEUF		( NOM :STRING )			return TEXTE
   is			----
-    T	: TEXTE		:= new TEXTE_T;
+    T	: TEXTE		:= TEXTE_VIERGE;
   begin
     T.NOM       := COPIE( NOM );
     T.EMPREINTE := COPIE( "" );
@@ -322,7 +379,7 @@ is					-------
     COURANT.BESOINS   := null;
     COURANT.ATTENDUES := null;
     if  not CONTIENT( VERIFIES, COURANT.NOM.all )  then
-      VERIFIES := AVEC( VERIFIES, COURANT.NOM.all, "" );
+      VERIFIES := AVEC( VERIFIES, COURANT.NOM.all, "", DURABLE => TRUE );				--| LOT A1 : SURVIT A OUVRIR
     end if;
 
   end	COMMENCER_RELEVE;
@@ -431,7 +488,7 @@ is					-------
     elsif  EMPREINTE_DU_TEXTE( T.NOM.all ) /= T.EMPREINTE.all  then						--| TEXTE CHANGE, OU FICHIER DISPARU
       return TRUE;
     end if;
-    VERIFIES := AVEC( VERIFIES, T.NOM.all, "" );
+    VERIFIES := AVEC( VERIFIES, T.NOM.all, "", DURABLE => TRUE );					--| LOT A1 : SURVIT A OUVRIR
     return FALSE;
 
   end	EST_MODIFIE;
@@ -678,7 +735,7 @@ is					-------
     is		-------
     begin
       if  VERS /= null  and then  VERS /= DE  and then  not RELIE( DE.DURS, VERS )  then
-        DE.DURS := new ARC_T'( VERS => VERS, SUIVANT => DE.DURS );
+        DE.DURS := ARC_NEUF( VERS, DE.DURS );								--| LOT A1
       end if;
 
     end	ARC_DUR;
@@ -692,7 +749,7 @@ is					-------
       if  VERS = null  or else  VERS = DE  or else  RELIE( DE.DURS, VERS )  or else  RELIE( DE.MOUS, VERS )  then
         return;
       end if;
-      DE.MOUS := new ARC_T'( VERS => VERS, SUIVANT => DE.MOUS );
+      DE.MOUS := ARC_NEUF( VERS, DE.MOUS );								--| LOT A1
       M := VERS.ATTENDUES;
       while  M /= null  loop
         ARC_MOU( DE, FOURNISSEUR( 'U', M.FICHIER.all ) );
@@ -792,7 +849,7 @@ is					-------
         A := A.SUIVANT;
       end loop;
       T.MARQUE := EMISE;
-      CONSTRUCTION := AVEC( CONSTRUCTION, T.NOM.all, "" );
+      CONSTRUCTION := AVEC( CONSTRUCTION, T.NOM.all, "", DURABLE => TRUE );				--| LOT A1 : SURVIT A OUVRIR
 
     end	EMETTRE;
 	-------

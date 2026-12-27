@@ -6,6 +6,12 @@ debutC=$(date +%s)
 # Retirer le diana.bin incompatible entre TLALOC et gnat, régeneré avec diana.tbl
 rm -f diana.bin
 
+# Lot A1 : la bibliotheque du compilateur est videe avant chaque generation. Sans cela MAKE juge a jour toutes
+# les unites dont le source n'a pas change et ne les recompile pas ("MAKE : 0 SOURCE(S) COMPILED OUT OF 88") :
+# T2 gardait le code engendre par d'anciens compilateurs, et T3 n'etait que T2 relie une seconde fois.
+rm -rf ../PROJECTS/tlaloc/ADA__LIB
+mkdir -p ../PROJECTS/tlaloc/ADA__LIB
+
 if [ "${1:-}" = "T1" ]
 then
   echo "          ---------------------------------------------------"
@@ -22,6 +28,13 @@ else
   ./T2.exe < make_TLALOC_commands
   mv ../PROJECTS/tlaloc/ADA__LIB/TLALOC.x86exe ./TLALOC.x86exe
   chmod u+x ./TLALOC.x86exe
+  # Lot A1 : T2 (compile par T1) et T3 (compile par T2) doivent etre le meme fichier
+  if cmp -s ./T2.exe ./TLALOC.x86exe
+  then
+    echo "          POINT FIXE : T2.exe = TLALOC.x86exe"
+  else
+    echo "          ATTENTION : T2.exe ET TLALOC.x86exe DIFFERENT, PAS DE POINT FIXE"
+  fi
 fi
 
 finC=$(date +%s)

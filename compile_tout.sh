@@ -40,6 +40,16 @@ python3 campagne_acvc.py rapport
 mv ./run/RAPPORT.txt ./RAPPORT_serie_C.txt
 cp ./run/resultats.tsv ./resultats_serie_C.tsv
 
+# COMPOSANTS BOOCH (bibliotheque des 1 002 sources, 2 177 programmes compares a leurs traces de reference, 23 temoins)
+echo "CAMPAGNE BOOCH\n"
+cd ../booch_components
+python3 campagne_booch.py prepare
+python3 campagne_booch.py lance --jobs 8
+python3 campagne_booch.py rapport > /dev/null
+cp ./run/RAPPORT_BOOCH.txt ./RAPPORT_booch.txt
+cp ./run/resultats_booch.tsv ./resultats_booch.tsv
+cp ./run/resultats_compil.tsv ./resultats_booch_bibliotheque.tsv
+
 cd ..
 
 

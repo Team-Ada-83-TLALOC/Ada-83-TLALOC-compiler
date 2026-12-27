@@ -8,6 +8,18 @@ VAR SIZ__, D
 	LVA	1, SIZ__
 	SA	1, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ0H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ0B
+__TZ0H:
+	DROP
+	LI	-2147483648
+__TZ0B:
 	SD	1, SIZ__
 VAR DESIG__u, Q
 	LA 1, STANDARD.IDL.SEM_PHASE_L17.GEN_SUBS._FICHE_CORPS.use__info
@@ -37,6 +49,18 @@ STATOFS SUIVANTE, 8, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ1H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ1B
+__TZ1H:
+	DROP
+	LI	-2147483648
+__TZ1B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab FICHES ', $
@@ -52,6 +76,18 @@ VAR SIZ__, D
 	LVA	1, SIZ__
 	SA	1, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ2H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ2B
+__TZ2H:
+	DROP
+	LI	-2147483648
+__TZ2B:
 	SD	1, SIZ__
 VAR DESIG__u, Q
 	LA 1, STANDARD.IDL.SEM_PHASE_L17.GEN_SUBS._ATTENTE.use__info
@@ -77,6 +113,18 @@ STATOFS SUIVANTE, 8, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ3H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ3B
+__TZ3H:
+	DROP
+	LI	-2147483648
+__TZ3B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab ATTENTES ', $
@@ -98,6 +146,18 @@ VAR SIZ__, D
 	LVA	1, SIZ__
 	SA	1, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ4H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ4B
+__TZ4H:
+	DROP
+	LI	-2147483648
+__TZ4B:
 	SD	1, SIZ__
 VAR DESIG__u, Q
 	LA 1, STANDARD.IDL.SEM_PHASE_L17.GEN_SUBS._INSTANCE_COPIEE.use__info
@@ -119,6 +179,18 @@ STATOFS SUIVANTE, 8, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ5H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ5B
+__TZ5H:
+	DROP
+	LI	-2147483648
+__TZ5B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab INSTANCES ', $
@@ -134,6 +206,18 @@ VAR SIZ__, D
 	LVA	1, SIZ__
 	SA	1, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ6H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ6B
+__TZ6H:
+	DROP
+	LI	-2147483648
+__TZ6B:
 	SD	1, SIZ__
 VAR DESIG__u, Q
 	LA 1, STANDARD.IDL.SEM_PHASE_L17.GEN_SUBS._GREFFE.use__info
@@ -155,6 +239,18 @@ STATOFS SUIVANTE, 8, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ7H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ7B
+__TZ7H:
+	DROP
+	LI	-2147483648
+__TZ7B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab GREFFES ', $
@@ -170,6 +266,18 @@ VAR SIZ__, D
 	LVA	1, SIZ__
 	SA	1, use__info
 	LI	64
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ8H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ8B
+__TZ8H:
+	DROP
+	LI	-2147483648
+__TZ8B:
 	SD	1, SIZ__
 VAR DESIG__u, Q
 	LA 1, STANDARD.IDL.SEM_PHASE_L17.GEN_SUBS._SOUCHE_GENERIQUE.use__info
@@ -189,6 +297,18 @@ STATOFS SUIVANTE, 8, 8
 size = $
 end virtual
 	LI	 size*8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ9H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ9B
+__TZ9H:
+	DROP
+	LI	-2147483648
+__TZ9B:
 	SD	1, SIZ__
 end namespace
  hexa_show 'var elab SOUCHES ', $
@@ -6283,6 +6403,14 @@ end namespace
 	LI	8
 	SD  3, ANON_823_74_L358_D_info._COMP_SIZ
 	LI	8
+	DUP
+	LI	 2147483647
+	CGT
+	BT	STANDARD.se_raise_
+	DUP
+	LI	-1
+	CLT
+	BT	STANDARD.se_raise_
 	SD  3, ANON_823_74_L358_D_info.SIZ__
 	LVA 3, ANON_823_74_L358_D_info.SIZ__
 	SA  3, ANON_823_74_L358_D__u
@@ -11498,6 +11626,18 @@ VAR _LST_1, D
 	INC
 	CLAMP0
 	MUL
+	DUP
+	LI	 2147483647
+	CGT
+	BT	__TZ10H
+	DUP
+	LI	-1
+	CLT
+	BF	__TZ10B
+__TZ10H:
+	DROP
+	LI	-2147483648
+__TZ10B:
 	SD	2, SIZ__
   virtual at 4
 COMP_SIZ = $
