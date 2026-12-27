@@ -2407,6 +2407,10 @@ macro			SYS_FILE_OPEN				; openat(AT_FDCWD, name, O_RDWR, 0)
   dd 0xD2800003							; movz x3, #0	(mode = 0)
   dd 0xD2800708							; movz x8, #56	(sys_openat)
   dd 0xD4000001							; svc #0
+  dd 0xB6F80080							; lot RO : tbz x0, #63, +16	(ouvert en lecture-ecriture)
+  dd 0x92800C60							;   movn x0, #99	(AT_FDCWD)
+  dd 0xD2800002							;   movz x2, #0	(O_RDONLY)
+  dd 0xD4000001							;   svc #0
   dd 0xF90003A0							; str x0, [x29]
 end macro
 

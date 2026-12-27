@@ -156,12 +156,6 @@ def cmd_prepare( a ):
 	absents = [ s for s in ordre if not os.path.exists( os.path.join( booch, s ) ) ]
 	if not ordre or absents:
 		sys.exit( "SOURCES BOOCH : %d dans make_list.log, %d introuvables dans %s" % ( len( ordre ), len( absents ), booch ) )
-	# Le runtime de TLALOC ouvre un fichier en lecture-ecriture meme pour le lire (TEXT_IO.OPEN ignore le mode) :
-	# un source en lecture seule donne FILE NOT FOUND. Le dire tout de suite plutot que 1 002 fois.
-	fermes = [ s for s in ordre if not os.access( os.path.join( booch, s ), os.R_OK | os.W_OK ) ]
-	if fermes:
-		sys.exit( "SOURCES BOOCH : %d fichiers sur %d ne sont pas ouverts en ecriture pour vous (%s ...), TLALOC ne peut pas\n"
-			  "les lire. Faire :  chmod u+w %s/*.ada   puis relancer prepare." % ( len( fermes ), len( ordre ), fermes[ 0 ], booch ) )
 	n = collections.Counter()
 	with open( os.path.join( c, "resultats_compil.tsv" ), "w" ) as h:
 		h.write( "source\tgenre\tverdict\tms\tdetail\n" )
@@ -177,9 +171,6 @@ def cmd_prepare( a ):
 			d = '' if v == 'OK' else ' | '.join( [ l for l in out.splitlines() if l.strip() ][ -3: ] )[ :400 ].replace( '\t', ' ' )
 			h.write( "%s\t%s\t%s\t%d\t%s\n" % ( s, 'spec' if s.endswith( '.1.ada' ) else 'corps', v, ( time.time() - t ) * 1000, d ) )
 			h.flush()
-			if k == 9 and n[ 'OK' ] == 0:					# rien ne passe : inutile de continuer
-				print( out )
-				sys.exit( "BIBLIOTHEQUE BOOCH : les 10 premiers sources sont refuses (message ci-dessus), campagne non preparee" )
 			if ( k + 1 ) % 100 == 0:  print( "  bibliotheque %d/%d" % ( k + 1, len( ordre ) ), flush = True )
 	print( "bibliotheque Booch : %s sur %d sources, %.0f s" % ( ", ".join( "%d %s" % ( n[ v ], v ) for v in sorted( n ) ),
 									len( ordre ), time.time() - t0 ) )

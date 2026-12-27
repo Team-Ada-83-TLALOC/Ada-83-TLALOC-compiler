@@ -739,7 +739,7 @@ is					-------------
     elsif  M = "SYS_GET_CHAR"  then return  91;
     elsif  M = "SYS_GET_STR"  then return  41;
     elsif  M = "SYS_FILE_CREATE"  then return  60;							--| + jrcxz (chaine vide) dans E_COPY_STRING_NUL
-    elsif  M = "SYS_FILE_OPEN"  then return  56;
+    elsif  M = "SYS_FILE_OPEN"  then return  68;						--| lot RO : + second essai en lecture seule (12)
     elsif  M = "SYS_FILE_SET_POS"  then return  28;
     elsif  M = "SYS_FILE_GET_POS"  then return  23;							--| lseek(SEEK_CUR, 0) - resultat sur [rbp]
     elsif  M = "SYS_FILE_GET_SIZE"  then return  51;							--| lseek END puis SET (position preservee)
@@ -1819,7 +1819,7 @@ is					-------------
       B( 16#0F# ); B( 16#05# );
       B( 16#48# ); B( 16#89# ); B( 16#45# ); B( 16#00# );
 
-    elsif  M = "SYS_FILE_OPEN"  then									--| open(RDWR) - resultat sur [rbp]
+    elsif  M = "SYS_FILE_OPEN"  then									--| open(RDWR), sinon open(RDONLY) - resultat sur [rbp]
       E_POP_RSI;
       E_COPY_STRING_NUL;
       B( 16#6A# ); B( 16#02# );
@@ -1828,6 +1828,12 @@ is					-------------
       B( 16#5E# );
       B( 16#48# ); B( 16#31# ); B( 16#D2# );
       B( 16#0F# ); B( 16#05# );
+      B( 16#48# ); B( 16#85# ); B( 16#C0# );										--| lot RO : test rax, rax
+      B( 16#79# ); B( 16#07# );												--|   jns +7 : ouvert en lecture-ecriture
+      B( 16#6A# ); B( 16#02# );												--|   push 2
+      B( 16#58# );													--|   pop rax	(sys_open ; rdi et rdx sont intacts)
+      B( 16#31# ); B( 16#F6# );												--|   xor esi, esi	(O_RDONLY)
+      B( 16#0F# ); B( 16#05# );												--|   syscall
       B( 16#48# ); B( 16#89# ); B( 16#45# ); B( 16#00# );
 
     elsif  M = "SYS_FILE_SET_POS"  then									--| lseek(SEEK_SET) - resultat sur [rbp]

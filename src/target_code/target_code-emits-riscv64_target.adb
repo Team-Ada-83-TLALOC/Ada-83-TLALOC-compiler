@@ -788,7 +788,7 @@ is					--------------
     elsif  M = "SYS_GET_CHAR"  then return  132;
     elsif  M = "SYS_GET_STR"  then return  60;
     elsif  M = "SYS_FILE_CREATE"  then return  100;
-    elsif  M = "SYS_FILE_OPEN"  then return  100;
+    elsif  M = "SYS_FILE_OPEN"  then return  116;						--| lot RO : + second essai en lecture seule (16)
     elsif  M = "SYS_FILE_SET_POS"  then return  40;
     elsif  M = "SYS_FILE_GET_POS"  then return  32;
     elsif  M = "SYS_FILE_GET_SIZE"  then return  80;
@@ -1583,6 +1583,10 @@ is					--------------
       DD( 16#00000693# );								--| addi a3, x0, 0 (mode = 0)
       DD( 16#03800893# );								--| addi a7, x0, 56 (sys_openat)
       DD( 16#00000073# );								--| ecall
+      DD( 16#00055863# );								--| lot RO : bge a0, x0, +16 (ouvert en lecture-ecriture)
+      DD( 16#F9C00513# );								--|   addi a0, x0, -100 (AT_FDCWD ; a1, a3, a7 sont intacts)
+      DD( 16#00000613# );								--|   addi a2, x0, 0 (O_RDONLY)
+      DD( 16#00000073# );								--|   ecall
       DD( 16#00A43023# );								--| sd  a0, 0(s0)
 
     elsif  M = "SYS_FILE_SET_POS"  then

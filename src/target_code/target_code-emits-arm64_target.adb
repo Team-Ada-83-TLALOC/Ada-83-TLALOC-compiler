@@ -752,7 +752,8 @@ is					------------
     elsif  M = "SYS_PUT_STR"  then return  44;								--| POP_RSI (8) + 9 mots
     elsif  M = "SYS_GET_CHAR"  then return  128;								--| termios : ioctl x3 + read
     elsif  M = "SYS_GET_STR"  then return  60;
-    elsif  M = "SYS_FILE_CREATE"  or else  M = "SYS_FILE_OPEN"  then return  92;				--| POP_RSI + COPY_STRING_APPEND_NUL (56) + openat
+    elsif  M = "SYS_FILE_CREATE"  then return  92;							--| POP_RSI + COPY_STRING_APPEND_NUL (56) + openat
+    elsif  M = "SYS_FILE_OPEN"  then return  108;							--| lot RO : + second essai en lecture seule (16)
     elsif  M = "SYS_FILE_SET_POS"  then return  40;
     elsif  M = "SYS_FILE_GET_POS"  then return  32;
     elsif  M = "SYS_FILE_GET_SIZE"  then return  80;
@@ -1608,6 +1609,10 @@ is					------------
       DD( 16#D2800003# );										--| movz x3, #0	(mode = 0)
       DD( 16#D2800708# );										--| movz x8, #56	(sys_openat)
       DD( 16#D4000001# );										--| svc #0
+      DD( 16#B6F80080# );										--| lot RO : tbz x0, #63, +16	(ouvert en lecture-ecriture)
+      DD( 16#92800C60# );										--|   movn x0, #99	(AT_FDCWD ; x1, x3, x8 sont intacts)
+      DD( 16#D2800002# );										--|   movz x2, #0	(O_RDONLY)
+      DD( 16#D4000001# );										--|   svc #0
       DD( 16#F90003A0# );										--| str x0, [x29]
 
     elsif  M = "SYS_FILE_SET_POS"  then

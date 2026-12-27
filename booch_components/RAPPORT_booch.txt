@@ -1,23 +1,23 @@
 CAMPAGNE BOOCH (composants Ada 83 de G. Booch, 1987) -- TLALOC
-compilateur : 443861f18bef3885ce739c75824221391cb68cca3c791a836f5a8fb9623c112a  /home/vmo/Documents/ada83_git/Ada-83-TLALOC-compiler/bin/TLALOC.x86exe
+compilateur : a9cc261c53bd33faf56eccaa0a28217b72aa9f790df0393ab6906ba7e02904a2  /home/vmo/Documents/ada83_git/Ada-83-TLALOC-compiler/bin/TLALOC.x86exe
 
 BIBLIOTHEQUE : 1002 sources ; 1002 OK
 
 VERDICTS, par rapport aux traces de reference de TLALOC (temoins : verdict de REPORT)
-serie   progr.       IDENTIQUE          PASSED           ECART   objet
-b03        496             496               0               0   elaboration, iterateurs sur structures vides
-b04        388             388               0               0   familles Stack, Queue, Deque, Ring, Bag, Set, Map
-b04b        62              62               0               0   String, List, Tree, tris, recherches
-b04u        13              13               0               0   utilitaires
-b04g        17              17               0               0   outils de graphes, composants a taches
-b05        414             414               0               0   memoire, familles
-b05p        36              33               0               3   memoire : List, Tree, Graph ; epuisement du tas
-b06        414             414               0               0   exceptions et etat apres echec, familles
-b06p        32              32               0               0   exceptions : List, Tree, Graph
-b07         17              17               0               0   taches : primitives
-b07f       288             288               0               0   taches : formes Guarded, Concurrent, Multiple
-temoins     23               0              23               0   temoins des lots A2 a A22 (paquetage REPORT de l'ACVC)
-total     2200            2174              23               3
+serie   progr.       IDENTIQUE          PASSED   objet
+b03        496             496               0   elaboration, iterateurs sur structures vides
+b04        388             388               0   familles Stack, Queue, Deque, Ring, Bag, Set, Map
+b04b        62              62               0   String, List, Tree, tris, recherches
+b04u        13              13               0   utilitaires
+b04g        17              17               0   outils de graphes, composants a taches
+b05        414             414               0   memoire, familles
+b05p        36              36               0   memoire : List, Tree, Graph ; epuisement du tas
+b06        414             414               0   exceptions et etat apres echec, familles
+b06p        32              32               0   exceptions : List, Tree, Graph
+b07         17              17               0   taches : primitives
+b07f       288             288               0   taches : formes Guarded, Concurrent, Multiple
+temoins     23               0              23   temoins des lots A2 a A22 (paquetage REPORT de l'ACVC)
+total     2200            2177              23
 
 ORACLE : la trace obtenue contre la trace de GNAT 14.2 gardee ( - : pas de trace GNAT comparable )
 serie         GNAT_IDENTIQUE  GNAT_BLOCAGE_COMMUN                    -
@@ -31,7 +31,4 @@ b05p                      32                    0                    4
 b06                      404                   10                    0
 b06p                      32                    0                    0
 
-PROGRAMMES NON CONFORMES A LA REFERENCE : 3
-  b05p  S02   ECART            Stack_Sequential_Unbounded_Unmanaged_Noniterator             court : ligne 1 : [S02 I.Overflow levee et rattrapee] reference [S02 AUTRE EXCEPTION]
-  b05p  S03   ECART            Stack_Sequential_Unbounded_Managed_Noniterator               court : ligne 1 : [S03 I.Overflow levee et rattrapee] reference [S03 AUTRE EXCEPTION]
-  b05p  S04   ECART            List_Single_Unbounded_Unmanaged                              court : ligne 1 : [S04 I.Overflow levee et rattrapee] reference [S04 AUTRE EXCEPTION]
+TOUS LES PROGRAMMES SONT CONFORMES A LA REFERENCE (2200)

@@ -2509,6 +2509,10 @@ macro			SYS_FILE_OPEN				; openat(AT_FDCWD, name, O_RDWR, 0)
   dd 0x00000693							; addi a3, x0, 0	(mode = 0)
   dd 0x03800893							; addi a7, x0, 56	(sys_openat)
   dd 0x00000073							; ecall
+  dd 0x00055863							; lot RO : bge a0, x0, +16	(ouvert en lecture-ecriture)
+  dd 0xF9C00513							;   addi a0, x0, -100	(AT_FDCWD)
+  dd 0x00000613							;   addi a2, x0, 0	(O_RDONLY)
+  dd 0x00000073							;   ecall
   dd 0x00A43023							; sd   a0, 0(s0)
 end macro
 

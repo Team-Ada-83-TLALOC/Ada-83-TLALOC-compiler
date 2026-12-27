@@ -336,6 +336,30 @@ is					-------
     end	OPEN_SYSTEM_CALL;
 	----------------
 
+		--------------
+    function	ECRITURE_NULLE	( ID :in INTEGER ) return INTEGER
+    is		--------------
+    begin										-- lot RO : ecrire zero octet ; resultat negatif si le
+      ASM_OP_1'( OPCODE => LI,  VAL => 0 );						-- fichier n'est ouvert qu'en lecture (EBADF)
+      ASM_OP_2'( OPCODE => LVA, LVL => 2, OFS => -8 );					-- une adresse valide (celle de ID), rien n'y est lu
+      ASM_OP_2'( OPCODE => LD,  LVL => 2, OFS => -8 );					-- ID
+      ASM_OP_0'( OPCODE => SYS_FILE_WRITE );
+      ASM_OP_2'( OPCODE => SD,  LVL => 2, OFS => -16 );
+
+    end	ECRITURE_NULLE;
+	--------------
+
+		-----------------
+    function	CLOSE_SYSTEM_CALL	( FILE_ID :in INTEGER ) return INTEGER
+    is		-----------------
+    begin
+      ASM_OP_2'( OPCODE => LD, LVL => 2, OFS => -8 );
+      ASM_OP_0'( OPCODE => SYS_FILE_CLOSE );
+      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );
+
+    end	CLOSE_SYSTEM_CALL;
+	-----------------
+
   begin
     if  ETATS( FILE.SLOT ).IS_OPENED  then raise STATUS_ERROR; end if;					-- LRM 14.2.1(4)
     if  FILE.SLOT >= PREMIER_SLOT  then								-- lot 108 (AI-00048, ce3208a) : FILE est encore
@@ -348,6 +372,16 @@ is					-------
     FLUSH_TOUT;
     if  NAME'LENGTH > FILE_NAME_BUFFER'LENGTH  then raise NAME_ERROR; end if;			-- lot 76 : comme SEQUENTIAL_IO
     ERR_OR_ID := OPEN_SYSTEM_CALL( NAME );
+    if  ERR_OR_ID >= 0  and then  MODE /= IN_FILE  then								-- lot RO : le fichier existe mais n'a pu
+      declare												-- etre ouvert qu'en lecture
+        ERR	: INTEGER	:= ECRITURE_NULLE( ERR_OR_ID );					-- (resultat pris par une variable : une fonction
+      begin												-- en code machine ne range que 32 bits)
+        if  ERR < 0  then
+          ERR := CLOSE_SYSTEM_CALL( ERR_OR_ID );
+          raise USE_ERROR;										-- LRM 14.2.1(6)
+        end if;
+      end;
+    end if;
     if  ERR_OR_ID >= 0  then
       RESET_BUFFER( ERR_OR_ID );
       INSTALLER( FILE, ERR_OR_ID, NAME, MODE );

@@ -118,6 +118,16 @@ is					----------
     if  NAME'LENGTH = 0  or else  NAME'LENGTH > FILE_NAME_BUFFER'LENGTH  then raise NAME_ERROR; end if;
     ERR_OR_ID := APPELS_SYSTEME.OUVRIR( NAME );
     if  ERR_OR_ID < 0  then raise NAME_ERROR; end if;							-- LRM 14.2.1(7)
+    if  MODE /= IN_FILE  then											-- lot RO : le fichier existe mais n'a pu
+      declare												-- etre ouvert qu'en lecture
+        ERR	: INTEGER	:= APPELS_SYSTEME.ECRIRE( ERR_OR_ID, 0, ERR_OR_ID'ADDRESS );		-- (zero octet ; resultat pris par une variable)
+      begin
+        if  ERR < 0  then
+          ERR := APPELS_SYSTEME.FERMER( ERR_OR_ID );
+          raise USE_ERROR;										-- LRM 14.2.1(6)
+        end if;
+      end;
+    end if;
     INSTALLER( FILE, ERR_OR_ID, NAME, MODE, TEMP => FALSE );
 
   end	OPEN;

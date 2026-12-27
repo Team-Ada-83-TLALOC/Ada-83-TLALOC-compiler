@@ -2252,6 +2252,12 @@ macro			SYS_FILE_OPEN				; FONCTION ouverture d'un fichier
   db 0x5E								; pop rsi			(rsi=2=flags=RDWR)
   db 0x48, 0x31, 0xD2						; xor rdx,rdx		(mode= 0 sans importance)
   db 0x0F, 0x05							; syscall
+  db 0x48, 0x85, 0xC0						; lot RO : test rax, rax
+  db 0x79, 0x07							;   jns +7		(ouvert en lecture-ecriture)
+  db 0x6A, 0x02							;   push 2
+  db 0x58								;   pop rax		(rax=2=sys_open ; rdi et rdx intacts)
+  db 0x31, 0xF6							;   xor esi, esi	(O_RDONLY)
+  db 0x0F, 0x05							;   syscall
   db 0x48, 0x89, 0x45, 0x00						; mov QWORD PTR [rbp], rax	(ATTENTION PAS PUSH ! ID de fichier rendu sur le lieu result de la fonction)
 end macro
 
