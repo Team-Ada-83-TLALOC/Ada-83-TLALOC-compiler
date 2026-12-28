@@ -180,6 +180,10 @@ is					----------
 
   begin
     if  not FILE.IS_OPENED  then raise STATUS_ERROR; end if;						-- LRM 14.2.1(16)
+    if  MODE /= IN_FILE  then										-- lot RO2 : un fichier qui n'a pu etre ouvert
+      ERR_CODE := APPELS_SYSTEME.ECRIRE( FILE.ID, 0, ERR_CODE'ADDRESS );				-- qu'en lecture refuse l'ecriture de zero octet ;
+      if  ERR_CODE < 0  then raise USE_ERROR; end if;							-- il reste ouvert dans son mode (LRM 14.2.1(15))
+    end if;
     ERR_CODE := APPELS_SYSTEME.POSITIONNER( FILE.ID, 0 );						-- index courant : 1 (LRM 14.2.1(15))
     FILE.MODE := MODE;
     FILE.INDEX := 1;

@@ -18,7 +18,7 @@ is					--------------
   begin
     ASM_OP_2'( OPCODE => LA, LVL => 1, OFS => -8 );							-- @descripteur de NOM
     ASM_OP_0'( OPCODE => SYS_FILE_CREATE );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -16 );							-- descripteur de fichier
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -16 );							-- descripteur de fichier
 
   end	CREER;
 	-----
@@ -30,7 +30,7 @@ is					--------------
   begin
     ASM_OP_2'( OPCODE => LA, LVL => 1, OFS => -8 );							-- @descripteur de NOM
     ASM_OP_0'( OPCODE => SYS_FILE_OPEN );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -16 );							-- descripteur de fichier
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -16 );							-- descripteur de fichier
 
   end	OUVRIR;
 	------
@@ -42,7 +42,7 @@ is					--------------
   begin
     ASM_OP_2'( OPCODE => Ld, LVL => 1, OFS => -8 );							-- ID
     ASM_OP_0'( OPCODE => SYS_FILE_CLOSE );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -16 );
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -16 );
 
   end	FERMER;
 	------
@@ -54,7 +54,7 @@ is					--------------
   begin
     ASM_OP_2'( OPCODE => LA, LVL => 1, OFS => -8 );							-- @descripteur de NOM
     ASM_OP_0'( OPCODE => SYS_FILE_DELETE );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -16 );
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -16 );
 
   end	DETRUIRE;
 	--------
@@ -67,7 +67,7 @@ is					--------------
     ASM_OP_2'( OPCODE => Ld, LVL => 1, OFS => -16 );							-- POSITION en octets
     ASM_OP_2'( OPCODE => Ld, LVL => 1, OFS => -8 );							-- ID
     ASM_OP_0'( OPCODE => SYS_FILE_SET_POS );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -24 );
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -24 );
 
   end	POSITIONNER;
 	-----------
@@ -79,7 +79,7 @@ is					--------------
   begin
     ASM_OP_2'( OPCODE => Ld, LVL => 1, OFS => -8 );							-- ID
     ASM_OP_0'( OPCODE => SYS_FILE_GET_POS );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -16 );
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -16 );
 
   end	POSITION;
 	--------
@@ -91,7 +91,7 @@ is					--------------
   begin
     ASM_OP_2'( OPCODE => Ld, LVL => 1, OFS => -8 );							-- ID
     ASM_OP_0'( OPCODE => SYS_FILE_GET_SIZE );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -16 );
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -16 );
 
   end	TAILLE;
 	------
@@ -105,7 +105,7 @@ is					--------------
     ASM_OP_2'( OPCODE => La, LVL => 1, OFS => -24 );							-- ADR, adresse de la zone destination
     ASM_OP_2'( OPCODE => Ld, LVL => 1, OFS => -8 );							-- ID
     ASM_OP_0'( OPCODE => SYS_FILE_READ );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -32 );							-- nombre d'octets lus
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -32 );							-- nombre d'octets lus
 
   end	LIRE;
 	----
@@ -119,7 +119,7 @@ is					--------------
     ASM_OP_2'( OPCODE => La, LVL => 1, OFS => -24 );							-- ADR, adresse de la zone source
     ASM_OP_2'( OPCODE => Ld, LVL => 1, OFS => -8 );							-- ID
     ASM_OP_0'( OPCODE => SYS_FILE_WRITE );
-    ASM_OP_2'( OPCODE => SD, LVL => 1, OFS => -32 );
+    ASM_OP_2'( OPCODE => SQ, LVL => 1, OFS => -32 );
 
   end	ECRIRE;
 	------

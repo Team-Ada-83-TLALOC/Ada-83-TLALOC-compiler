@@ -131,7 +131,7 @@ is					-------
       ASM_OP_2'( OPCODE => LIa, LVL => 1, OFS => -16 );							-- @CHARS sur parametre ITEM de WRITE_RAW
       ASM_OP_2'( OPCODE => Ld, LVL => 2, OFS => -8 );							-- ID
       ASM_OP_0'( OPCODE => SYS_FILE_WRITE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -24 );							-- Retour du resultat syscall
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -24 );							-- Retour du resultat syscall
 
     end	WRITE_SYSTEM_CALL;
 	-----------------
@@ -155,7 +155,7 @@ is					-------
       ASM_OP_2'( OPCODE => LIa, LVL => 1, OFS => -16 );							-- @CHARS sur parametre ITEM de READ_RAW
       ASM_OP_2'( OPCODE => Ld, LVL => 2, OFS => -8 );							-- ID
       ASM_OP_0'( OPCODE => SYS_FILE_READ );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -24 );							-- Retour du nombre d'octets lus
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -24 );							-- Retour du nombre d'octets lus
 
     end	READ_SYSTEM_CALL;
 	----------------
@@ -283,7 +283,7 @@ is					-------
     begin
       ASM_OP_2'( OPCODE => LA, LVL => 2, OFS => -8 );
       ASM_OP_0'( OPCODE => SYS_FILE_CREATE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );
 
     end	CREATE_SYSTEM_CALL;
 	------------------
@@ -331,7 +331,7 @@ is					-------
     begin
       ASM_OP_2'( OPCODE => LA, LVL => 2, OFS => -8 );
       ASM_OP_0'( OPCODE => SYS_FILE_OPEN );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );							-- Retour du File ID
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );							-- Retour du File ID
 
     end	OPEN_SYSTEM_CALL;
 	----------------
@@ -344,7 +344,7 @@ is					-------
       ASM_OP_2'( OPCODE => LVA, LVL => 2, OFS => -8 );					-- une adresse valide (celle de ID), rien n'y est lu
       ASM_OP_2'( OPCODE => LD,  LVL => 2, OFS => -8 );					-- ID
       ASM_OP_0'( OPCODE => SYS_FILE_WRITE );
-      ASM_OP_2'( OPCODE => SD,  LVL => 2, OFS => -16 );
+      ASM_OP_2'( OPCODE => SQ,  LVL => 2, OFS => -16 );
 
     end	ECRITURE_NULLE;
 	--------------
@@ -355,7 +355,7 @@ is					-------
     begin
       ASM_OP_2'( OPCODE => LD, LVL => 2, OFS => -8 );
       ASM_OP_0'( OPCODE => SYS_FILE_CLOSE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );
 
     end	CLOSE_SYSTEM_CALL;
 	-----------------
@@ -405,7 +405,7 @@ is					-------
     begin
       ASM_OP_2'( OPCODE => Ld, LVL => 2, OFS => -8 );
       ASM_OP_0'( OPCODE => SYS_FILE_CLOSE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );			-- Retour du resultat syscall
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );			-- Retour du resultat syscall
 
     end	CLOSE_SYSTEM_CALL;
     -----------------
@@ -416,7 +416,7 @@ is					-------
     begin
       ASM_OP_2'( OPCODE => La, LVL => 2, OFS => -8 );
       ASM_OP_0'( OPCODE => SYS_FILE_DELETE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );
 
     end	DELETE_SYSTEM_CALL;
 	------------------
@@ -456,7 +456,7 @@ is					-------
     begin
       ASM_OP_2'( OPCODE => La, LVL => 2, OFS => -8 );
       ASM_OP_0'( OPCODE => SYS_FILE_DELETE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );			-- Retour du resultat syscall
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );			-- Retour du resultat syscall
 
     end	DELETE_SYSTEM_CALL;
 	------------------
@@ -487,7 +487,7 @@ is					-------
       ASM_OP_1'( OPCODE => LI, VAL => 0 );				-- OFFSET = 0 (debut du fichier)
       ASM_OP_2'( OPCODE => Ld, LVL => 2, OFS => -8 );			-- FILE_ID
       ASM_OP_0'( OPCODE => SYS_FILE_SET_POS );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );			-- Retour du resultat syscall
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );			-- Retour du resultat syscall
 
     end	SEEK_SYSTEM_CALL;
 	--------------
@@ -498,7 +498,7 @@ is					-------
     begin
       ASM_OP_2'( OPCODE => Ld, LVL => 2, OFS => -8 );
       ASM_OP_0'( OPCODE => SYS_FILE_CLOSE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );
 
     end	CLOSE_SYSTEM_CALL;
 	-----------------
@@ -509,7 +509,7 @@ is					-------
     begin
       ASM_OP_2'( OPCODE => LA, LVL => 2, OFS => -8 );
       ASM_OP_0'( OPCODE => SYS_FILE_CREATE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );
 
     end	CREATE_SYSTEM_CALL;
 	------------------
@@ -706,7 +706,7 @@ is					-------
       ASM_OP_2'( OPCODE => La, LVL => 1, OFS => -16 );							-- push @ITEM : charge l'adresse destination (out param GET level 1 offset -16)
       ASM_OP_2'( OPCODE => Ld, LVL => 2, OFS => -8 );							-- push FILE_ID (in param READ_SYSTEM_CALL level 2 offset -8)
       ASM_OP_0'( OPCODE => SYS_FILE_READ );								-- (-8) FILE_ID ; (-16) @ITEM ; (-24) LENGTH
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -16 );							-- Retour du BYTES_READ
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -16 );							-- Retour du BYTES_READ
 
     end	READ_SYSTEM_CALL;
 	-----------------
@@ -1367,7 +1367,7 @@ is					-------
       ASM_OP_2'( OPCODE => LVa, LVL => 1, OFS => -16 );							-- push @CHAR (in param PUT level 1 offset -16)
       ASM_OP_2'( OPCODE => Ld,  LVL => 2, OFS => -8 );							-- ID  (in param WRITE_SYSTEM_CALL level 2 offset -8)
       ASM_OP_0'( OPCODE => SYS_FILE_WRITE );								-- (-8) FILE_ID ; (-16) @ITEM ; (-24) LENGTH
-      ASM_OP_2'( OPCODE => SD,  LVL => 2, OFS => -16 );							-- Retour du resultat syscall
+      ASM_OP_2'( OPCODE => SQ,  LVL => 2, OFS => -16 );							-- Retour du resultat syscall
 
     end	WRITE_SYSTEM_CALL;
 	-----------------
@@ -1405,7 +1405,7 @@ is					-------
       ASM_OP_2'( OPCODE => LIa, LVL => 1, OFS => -16 );							-- @CHARS sur parametre ITEM de PUT
       ASM_OP_2'( OPCODE => Ld, LVL => 2, OFS => -8 );							-- ID
       ASM_OP_0'( OPCODE => SYS_FILE_WRITE );
-      ASM_OP_2'( OPCODE => SD, LVL => 2, OFS => -24 );							-- Retour du resultat syscall
+      ASM_OP_2'( OPCODE => SQ, LVL => 2, OFS => -24 );							-- Retour du resultat syscall
 
     end	WRITE_SYSTEM_CALL;
 	-----------------
