@@ -141,8 +141,10 @@ def code_sans_commentaires( texte ):
 
 def prepare_exe_dir( src_exe, dest, reserve ):
 	os.makedirs( dest, exist_ok = True )
-	for f in ( "diana.tbl", "parse.bin" ):
-		shutil.copy( os.path.join( DEPOT, "bin", f ), dest )
+	if os.path.exists( os.path.join( dest, "diana.bin" ) ):			# 29/12 : ecrit par l'executable precedent, dans SA
+		os.remove( os.path.join( dest, "diana.bin" ) )			# representation ; le nouveau le refait depuis diana.tbl
+		for f in ( "diana.tbl", "parse.bin" ):
+		  shutil.copy( os.path.join( DEPOT, "bin", f ), dest )
 	cible = os.path.join( dest, os.path.basename( src_exe ) )
 	shutil.copy( src_exe, cible )
 	patch_memsz( cible, reserve )

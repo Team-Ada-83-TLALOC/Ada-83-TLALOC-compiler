@@ -3,18 +3,18 @@ CAMPAGNE ACVC 1.11 -- TESTS B -- TLALOC
 
 Tests inventories : 1397    non lances : RETIRE 21  NON_SUBSTITUE 7
 Tests lances      : 1369   (dont tasking : 319)
-B_PASSED(+PLUS)   : 1183  (86.4 % des lances)
-Lignes ERROR      : 11999 ; manquees : 502 ; non examinees (arret syntaxique) : 203
+B_PASSED(+PLUS)   : 1184  (86.5 % des lances)
+Lignes ERROR      : 11999 ; manquees : 502 ; non examinees (arret syntaxique) : 201
 
-  B_PASSED          1155
+  B_PASSED          1156
   B_PASSED_PLUS       28
-  B_ARRET_SYNTAXE     30
+  B_ARRET_SYNTAXE     29
   B_MANQUE           156
 
 PAR CHAPITRE
 ------------
           lanc     PASSED PASSED_PL ARRET_SYN    MANQUE  ERR  MANQ
-b2         115         99         .        10         6  611    26
+b2         115        100         .         9         6  611    26
 b3         197        157         7         3        30 3993   166
 b4         183        162         .         5        16 1435    56
 b5         132        125         .         2         5  569    14
@@ -187,14 +187,13 @@ B_MANQUE : 156 tests
   be2112b   rien de signale, puis plantage de l'expanseur ; be2112b.ada raised PROGRAM_ERROR : idl.adb:539 explicit raise
   be2112c   rien de signale, puis plantage de l'expanseur ; be2112c.ada raised PROGRAM_ERROR : idl.adb:539 explicit raise
 
-B_ARRET_SYNTAXE : 30 tests
+B_ARRET_SYNTAXE : 29 tests
 ----------------------------------------
   b22003a   1 non examinee(s) apres la premiere erreur de syntaxe
   b22004a   1 non examinee(s) apres la premiere erreur de syntaxe
   b22005k   1 non examinee(s) apres la premiere erreur de syntaxe
   b22005l   1 non examinee(s) apres la premiere erreur de syntaxe
   b23002a   4 non examinee(s) apres la premiere erreur de syntaxe
-  b25002b   1 non examinee(s) apres la premiere erreur de syntaxe
   b26001a   2 non examinee(s) apres la premiere erreur de syntaxe
   b26002a   1 non examinee(s) apres la premiere erreur de syntaxe
   b28003a   1 non examinee(s) apres la premiere erreur de syntaxe
