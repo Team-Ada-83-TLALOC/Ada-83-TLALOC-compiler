@@ -728,7 +728,7 @@ begin:
 	LIA 1 ,	-16
 	LD 2 ,	-8
 	SYS_FILE_WRITE
-	SD 2 ,	-24
+	SQ 2 ,	-24
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -807,7 +807,7 @@ begin:
 	LIA 1 ,	-16
 	LD 2 ,	-8
 	SYS_FILE_READ
-	SD 2 ,	-24
+	SQ 2 ,	-24
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -2039,7 +2039,7 @@ ELB 2
 begin:
 	LA 2 ,	-8
 	SYS_FILE_CREATE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -2439,7 +2439,7 @@ ELB 2
 begin:
 	LA 2 ,	-8
 	SYS_FILE_OPEN
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -2461,7 +2461,7 @@ begin:
 	LVA 2 ,	-8
 	LD 2 ,	-8
 	SYS_FILE_WRITE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -2481,7 +2481,7 @@ ELB 2
 begin:
 	LD 2 ,	-8
 	SYS_FILE_CLOSE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -2681,7 +2681,7 @@ ELB 2
 begin:
 	LD 2 ,	-8
 	SYS_FILE_CLOSE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -2701,7 +2701,7 @@ ELB 2
 begin:
 	LA 2 ,	-8
 	SYS_FILE_DELETE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -3119,7 +3119,7 @@ ELB 2
 begin:
 	LA 2 ,	-8
 	SYS_FILE_DELETE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -3334,7 +3334,7 @@ begin:
 	LI	0
 	LD 2 ,	-8
 	SYS_FILE_SET_POS
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -3354,7 +3354,7 @@ ELB 2
 begin:
 	LD 2 ,	-8
 	SYS_FILE_CLOSE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -3374,7 +3374,7 @@ ELB 2
 begin:
 	LA 2 ,	-8
 	SYS_FILE_CREATE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -4791,7 +4791,7 @@ begin:
 	LA 1 ,	-16
 	LD 2 ,	-8
 	SYS_FILE_READ
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -11942,7 +11942,7 @@ begin:
 	LVA 1 ,	-16
 	LD 2 ,	-8
 	SYS_FILE_WRITE
-	SD 2 ,	-16
+	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8
@@ -12312,7 +12312,7 @@ begin:
 	LIA 1 ,	-16
 	LD 2 ,	-8
 	SYS_FILE_WRITE
-	SD 2 ,	-24
+	SQ 2 ,	-24
 ret_lbl:
 	UNLINKR 2
 	RTD	prm_siz-8

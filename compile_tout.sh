@@ -27,7 +27,7 @@ cp ./run/resultats.tsv ./resultats_serie_A.tsv
 
 # SERIE B
 echo "SERIE B\n"
-python3 campagne_acvc.py --campagne camp_99 prepare --tlaloc T1g.exe
+python3 campagne_acvc.py --campagne camp_99 prepare --t1 ./T1g.exe
 python3 b_campagne.py --campagne camp_99 lance --jobs 8 --refaire
 python3 b_campagne.py --campagne camp_99 rapport
 mv ./camp_99/RAPPORT_B.txt ./RAPPORT_serie_B.txt

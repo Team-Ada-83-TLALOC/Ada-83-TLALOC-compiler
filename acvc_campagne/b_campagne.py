@@ -59,10 +59,23 @@ def inventaire( acvc, motif ):
 RE_OPTIONNELLE = re.compile( r'--.*OPTIONAL', re.I )
 OPTIONNELLES = set()								# lot 107 : lignes du dernier fichier lu
 
+def lit_source( p ):
+	"""Le texte d'un source tel qu'il est sur le disque : sans newline = '', Python changerait un CR isole en LF."""
+	with open( p, errors = 'replace', newline = '' ) as f:  return f.read()
+
+def lignes_source( texte ):
+	"""Les lignes d'un source, numerotees comme TLALOC les numerote (29/12) : LF et FF terminent chacun une ligne,
+	CR est retire (CR LF = une fin de ligne), VT ne compte pas. Un FF qui suit immediatement un LF est absorbe avec
+	lui, comme le fait TEXT_IO (terminateur de ligne puis de page) : LF FF ne fait qu'une ligne. str.splitlines
+	coupait aussi sur CR, VT et FF, et decalait les numeros attendus (b25002b, seul test B qui en contient)."""
+	l = re.split( '[\n\f]', texte.replace( '\r', '' ).replace( '\n\f', '\n' ) )
+	if l and l[ -1 ] == '':  l.pop()
+	return l
+
 def marques( texte ):
 	err, ok = set(), set()
 	OPTIONNELLES.clear()
-	for i, l in enumerate( texte.splitlines(), 1 ):
+	for i, l in enumerate( lignes_source( texte ), 1 ):
 		if l.strip().startswith( '--' ) and 'OPTIONAL' in l.upper():  continue	# lot 101 : suite de commentaire
 		if RE_MARQUE_ERR.search( l ):  err.add( i )				# "ERROR MESSAGE OPTIONAL" (b74001a/b)
 		elif RE_MARQUE_OK.search( l ):  ok.add( i )
@@ -106,6 +119,27 @@ def juge( err, ok, sig ):
 	plus = sorted( r for r in sig if r not in couvertes and r not in ok and r not in err and r not in OPTIONNELLES )
 	return manques, refus_ok, plus
 
+def site_t1( a, c, t, f, journal ):
+	"""Le compilateur de la campagne (TLALOC compile par lui-meme) a plante sur le fichier f sans dire ou. Rejoue
+	le test avec T1 (TLALOC bati par gnat, -g, -bargs -E), fichier par fichier jusqu'a f, et rend sa ligne
+	"raised EXCEPTION : fichier.adb:ligne ...". Rend '' sans T1 dans la campagne (prepare --t1), ou si T1 ne plante pas."""
+	t1_dir = os.path.join( c, "t1_bin" )
+	if not os.path.isdir( t1_dir ) or not os.path.isdir( os.path.join( c, "base_t1" ) ):  return ''
+	exe = K.exe_de( t1_dir, ( ".exe", ) )
+	w = os.path.join( c, "travail_b", t[ 'nom' ] + "_t1" )
+	if os.path.exists( w ):  shutil.rmtree( w )
+	shutil.copytree( os.path.join( c, "base_t1" ), w )
+	leve = ''
+	for _, _, p in K.installe_sources( t, w ):
+		g = os.path.basename( p )
+		rc, out, dd = K.appel( t1_dir, exe, "COMPILE /PROJECT=" + w + "/ " + g, a.delai_compil )
+		journal.append( "==== REJEU T1 ====\n$ COMPILE " + g + "\n" + out )
+		if g == f:
+			leve = ( [ l for l in out.splitlines() if l.startswith( "raised" ) ] or [ "" ] )[ 0 ]
+			break
+	shutil.rmtree( w, ignore_errors = True )
+	return leve
+
 def lance_un( a, t ):
 	c = os.path.abspath( a.campagne )
 	exe_dir = os.path.join( c, "tlaloc_bin" )
@@ -121,8 +155,8 @@ def lance_un( a, t ):
 	nb_sig = 0
 	for _, _, p in fichiers:
 		f = os.path.basename( p )
-		texte = open( p, errors = 'replace' ).read()
-		lignes = texte.splitlines()
+		texte = lit_source( p )
+		lignes = lignes_source( texte )
 		err, ok = marques( texte )
 		lib = os.path.join( w, "ADA__LIB" )
 		avant = { x: os.path.getmtime( os.path.join( lib, x ) ) for x in os.listdir( lib ) if x.endswith( ".FINC" ) }
@@ -139,6 +173,7 @@ def lance_un( a, t ):
 		nb_sig += len( sig )
 		if ( rc != 0 and rc is not None ) or "unhandled exception" in out or K.RE_EXC.search( out ):
 			leve = ( [ l for l in out.splitlines() if l.startswith( "raised" ) ] or [ "" ] )[ 0 ]
+			if not leve:  leve = site_t1( a, c, t, f, journal )			# 29/12 : le site du plantage, par T1
 			if not sig and ( expanseur or 'expander' in leve or trous ):
 				verdict, detail = 'B_MANQUE', "rien de signale, puis plantage de l'expanseur ; " + f + " " + leve[ :100 ]
 				manques += [ f + ":" + str( L ) for L in sorted( err ) ]
@@ -171,7 +206,7 @@ def lance_un( a, t ):
 	journal.append( "MASQUEES : " + " | ".join( masquees ) )
 	with open( os.path.join( c, "journaux_b", t[ 'nom' ] + ".log" ), "w" ) as h:
 		h.write( "\n".join( journal ) )
-	nb_err = sum( len( marques( open( p, errors = 'replace' ).read() )[ 0 ] ) for _, _, p in fichiers )
+	nb_err = sum( len( marques( lit_source( p ) )[ 0 ] ) for _, _, p in fichiers )
 	shutil.rmtree( w, ignore_errors = True )
 	return verdict, detail.replace( '\t', ' ' ), time.time() - t0, len( manques ), nb_err, len( masquees )
 
@@ -186,7 +221,7 @@ CHAMPS	= [ 'test', 'chap', 'tasking', 'verdict', 'detail', 'duree', 'manques', '
 
 def cmd_lance( a ):
 	c = os.path.abspath( a.campagne )
-	K.verifie_base( c, a, avec_t1 = False )					# 11/12 : base vide ou perimee -> tout en COMPIL_PLANTE
+	K.verifie_base( c, a, avec_t1 = True )					# 11/12 : base vide ou perimee -> tout en COMPIL_PLANTE
 	os.makedirs( os.path.join( c, "journaux_b" ), exist_ok = True )
 	fres = os.path.join( c, "resultats_b.tsv" )
 	lignes = {}
