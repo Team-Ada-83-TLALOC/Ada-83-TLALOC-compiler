@@ -164,7 +164,7 @@ def cmd_prepare( a ):
 			rc, out = tlaloc( c, [ "PROJECT " + bib, "COMPILE " + os.path.join( booch, s ) ], 180 )
 			with open( os.path.join( c, "journaux", "bibliotheque", s + ".log" ), "w" ) as j:  j.write( out + "\nrc=%s\n" % rc )
 			if rc is None:			v = 'DELAI'
-			elif rc != 0:			v = 'PLANTE'
+			elif rc not in ( 0, 2 ):	v = 'PLANTE'			# 2 : ordre refuse, des erreurs dans le source
 			elif RE_OK.search( out ):	v = 'OK'
 			else:				v = 'ERREUR'
 			n[ v ] += 1

@@ -1,7 +1,16 @@
 #!/bin/bash
 debutC=$(date +%s)
 
-./comp_PREDEFS $1
+# Lot 1 (bilan) : toute etape en echec arrete le script, avec un code de retour non nul. L'executable est pris dans une
+# bibliotheque videe : s'il existe, c'est cette generation qui l'a ecrit.
+PRODUIT=../PROJECTS/tlaloc/ADA__LIB/TLALOC.x86exe
+
+echec () {
+  echo "          ECHEC : $1"
+  exit 1
+}
+
+./comp_PREDEFS $1 || echec "le runtime ne se compile pas"
 
 # Retirer le diana.bin incompatible entre TLALOC et gnat, régeneré avec diana.tbl
 rm -f diana.bin
@@ -18,22 +27,24 @@ then
   echo "          Compile TLALOC with T1 (gnat made TLALOC) génère T2"
   echo "          ---------------------------------------------------"
   ulimit -s 1048576
-  ./T1.exe < make_TLALOC_commands
-  mv ../PROJECTS/tlaloc/ADA__LIB/TLALOC.x86exe ./T2.exe
+  ./T1.exe < make_TLALOC_commands || echec "T1 ne construit pas T2 (code $?) ; T2.exe est l'ancien"
+  [ -f $PRODUIT ] || echec "T1 n'a pas ecrit d'executable ; T2.exe est l'ancien"
+  mv $PRODUIT ./T2.exe
   chmod u+x ./T2.exe
 else
   echo "          -----------------------------------------------------------"
   echo "          Compile TLALOC with TLALOC (T2) génère TLALOC.x86exe aka T3"
   echo "          -----------------------------------------------------------"
-  ./T2.exe < make_TLALOC_commands
-  mv ../PROJECTS/tlaloc/ADA__LIB/TLALOC.x86exe ./TLALOC.x86exe
+  ./T2.exe < make_TLALOC_commands || echec "T2 ne construit pas TLALOC (code $?) ; TLALOC.x86exe est l'ancien"
+  [ -f $PRODUIT ] || echec "T2 n'a pas ecrit d'executable ; TLALOC.x86exe est l'ancien"
+  mv $PRODUIT ./TLALOC.x86exe
   chmod u+x ./TLALOC.x86exe
   # Lot A1 : T2 (compile par T1) et T3 (compile par T2) doivent etre le meme fichier
   if cmp -s ./T2.exe ./TLALOC.x86exe
   then
     echo "          POINT FIXE : T2.exe = TLALOC.x86exe"
   else
-    echo "          ATTENTION : T2.exe ET TLALOC.x86exe DIFFERENT, PAS DE POINT FIXE"
+    echec "T2.exe ET TLALOC.x86exe DIFFERENT, PAS DE POINT FIXE"
   fi
 fi
 

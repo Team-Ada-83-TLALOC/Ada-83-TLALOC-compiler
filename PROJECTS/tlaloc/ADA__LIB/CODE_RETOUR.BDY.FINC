@@ -1,0 +1,30 @@
+if ~ definite MACHINE_CODE
+include 'MACHINE_CODE.FINC'
+display 'including withed unit MACHINE_CODE.FINC', 10
+end if
+if ~ definite MACHINE_CODE
+include 'MACHINE_CODE.FINC'
+display 'including trans withed unit MACHINE_CODE.FINC', 10
+end if
+namespace CODE_RETOUR
+
+	LI	1
+	SD	0, STANDARD.CODE_RETOUR.SORTIR_EN_ERREUR_L1__elab
+
+if defined SORTIR_EN_ERREUR_L1_
+PRO	SORTIR_EN_ERREUR_L1
+ hexa_show 'SORTIR_EN_ERREUR_L1 ', $
+ELB 1
+	LD	0, STANDARD.CODE_RETOUR.SORTIR_EN_ERREUR_L1__elab
+	BF	STANDARD.pe_raise_
+
+begin:
+	SYS_EXIT	2
+ret_lbl:
+	UNLINKR 1
+	RTD
+excep:
+endPRO
+end if
+begin:
+end namespace 

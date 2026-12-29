@@ -17,7 +17,7 @@ par git).
 
 ```bash
 mkdir -p build && cd build
-gnatmake -aI../src/ada_comp -aI../src/cli -aI../src/communs -aI../src/par_phase -aI../src/sem_phase \
+gnatmake -aI../src/ada_comp -aI../src/ada_comp/pour_gnat -aI../src/cli -aI../src/communs -aI../src/par_phase -aI../src/sem_phase \
          -aI../src/expander -aI../src/target_code -aI../src/pretty -I../bin/idl_tools \
          -D ./ -o ../acvc_campagne/T1g.exe -gnat83 -g -O1 -aO./ ../src/ada_comp/tlaloc.adb -bargs -E
 ```

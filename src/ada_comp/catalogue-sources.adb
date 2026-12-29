@@ -565,6 +565,7 @@ is					-------
       T := T.SUIVANT;
     end loop;
     PUT_LINE( "Aucun source " & NOM & " dans cette bibliotheque" );
+    ORDRE_REFUSE := TRUE;
 
   end	OUBLIER;
 	-------

@@ -1,0 +1,10 @@
+CODE_RETOUR = 'CODE_RETOUR'
+namespace CODE_RETOUR
+
+ hexa_show ' spec ', $
+
+VAR SORTIR_EN_ERREUR_L1__elab, D
+	LI	0
+	SD	0, SORTIR_EN_ERREUR_L1__elab
+; EXC_LBL	L2
+end namespace

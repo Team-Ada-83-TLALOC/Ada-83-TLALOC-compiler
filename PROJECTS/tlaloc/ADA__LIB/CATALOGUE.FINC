@@ -57,6 +57,12 @@ END_BLOC_DEF 8, 0, 2
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+ hexa_show 'var elab ORDRE_REFUSE ', $
+VAR ORDRE_REFUSE_disp, B
+	LI	0
+	SB  0,	STANDARD.CATALOGUE.ORDRE_REFUSE_disp
+
+ hexa_show ' disp ', ORDRE_REFUSE_disp
 
 VAR OUVRIR_L1__elab, D
 	LI	0

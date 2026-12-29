@@ -171,7 +171,7 @@ def lance_un( a, t ):
 		trous = [ m.group( 1 ) for m in map( K.RE_TROU.match, out.splitlines() ) if m ]
 		sig, arret = signalees( out )
 		nb_sig += len( sig )
-		if ( rc != 0 and rc is not None ) or "unhandled exception" in out or K.RE_EXC.search( out ):
+		if K.plante( rc ) or "unhandled exception" in out or K.RE_EXC.search( out ):
 			leve = ( [ l for l in out.splitlines() if l.startswith( "raised" ) ] or [ "" ] )[ 0 ]
 			if not leve:  leve = site_t1( a, c, t, f, journal )			# 29/12 : le site du plantage, par T1
 			if not sig and ( expanseur or 'expander' in leve or trous ):

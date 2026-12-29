@@ -125,7 +125,7 @@ b32201a	b3	1	B_PASSED		0.0	0	27	0
 b32202a	b3	0	B_PASSED		0.0	0	15	0
 b32202b	b3	0	B_PASSED		0.0	0	9	0
 b32202c	b3	0	B_PASSED		0.0	0	12	0
-b33001a	b3	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b33001a.ada raised STORAGE_ERROR : stack overflow or erroneous memory access	3.6	4	4	0
+b33001a	b3	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b33001a.ada raised STORAGE_ERROR : stack overflow or erroneous memory access	4.2	4	4	0
 b33002a	b3	0	B_PASSED		0.0	0	3	0
 b33101a	b3	0	B_MANQUE	2 manquee(s) ; b33101a.ada:20 -- ERROR: DISCRIMINANT_PART.	0.0	2	7	0
 b33102a	b3	0	B_PASSED_PLUS	b33102a.ada:50 PROCEDURE F (X : INTEGER) IS <DUPLICATE DEF FOR SUBPROGRAM NAME - F>	0.0	0	10	0
@@ -143,7 +143,7 @@ b33202b	b3	1	B_PASSED		0.0	0	9	0
 b33202c	b3	1	B_PASSED		0.0	0	24	0
 b33202d	b3	1	B_PASSED		0.0	0	8	0
 b33202e	b3	1	B_PASSED		0.0	0	8	0
-b33203a	b3	1	B_PASSED		0.1	0	16	0
+b33203a	b3	1	B_PASSED		0.0	0	16	0
 b33203b	b3	1	B_PASSED		0.0	0	8	0
 b33203c	b3	1	B_PASSED_PLUS	b33203c.ada:101 -- ON PRIVATE TYPE. <FIXED CONSTRAINT NOT ALLOWED; CONSTRAINT NOT ALLOWED ON THE >	0.0	0	24	0
 b33203d	b3	1	B_PASSED		0.0	0	8	0
@@ -236,7 +236,7 @@ b36171f	b3	0	B_PASSED		0.0	0	1	0
 b36171g	b3	0	B_PASSED		0.0	0	1	0
 b36171h	b3	0	B_PASSED		0.0	0	1	0
 b36171i	b3	0	B_PASSED		0.0	0	1	0
-b36201a	b3	0	B_MANQUE	11 manquee(s) ; b36201a.ada:43 -- ERROR: UNCONSTRAINED.	0.0	11	36	0
+b36201a	b3	0	B_MANQUE	11 manquee(s) ; b36201a.ada:43 -- ERROR: UNCONSTRAINED.	0.1	11	36	0
 b36216a	b3	0	B_PASSED		0.0	0	8	0
 b36307a	b3	0	B_PASSED		0.0	0	5	0
 b37004a	b3	0	B_MANQUE	10 manquee(s) ; b37004a.ada:31 -- ERROR: B1	0.0	10	21	0
@@ -299,7 +299,7 @@ b38103e	b3	0	B_PASSED		0.1	0	25	0
 b38105a	b3	0	B_PASSED_PLUS	b38105a.ada:63 TYPE ACC6 IS ACCESS INC2 DIGITS 1 RANGE 0.0 .. 0.0; <FLOAT CONSTRAINT NOT ALLOWED>	0.0	0	11	0
 b38105b	b3	0	B_PASSED		0.0	0	6	0
 b38106a	b3	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b38106a.ada raised PROGRAM_ERROR : idl.adb:407 explicit raise	0.1	7	7	0
-b38106b	b3	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b38106b.ada raised PROGRAM_ERROR : idl.adb:407 explicit raise	0.0	7	7	0
+b38106b	b3	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b38106b.ada raised PROGRAM_ERROR : idl.adb:407 explicit raise	0.1	7	7	0
 b38203a	b3	0	B_PASSED		0.0	0	24	0
 b38204a	b3	1	B_PASSED		0.0	0	2	0
 b39004a	b3	0	B_PASSED		0.0	0	1	0
@@ -361,7 +361,7 @@ b43002l	b4	0	B_PASSED		0.0	0	1	0
 b43002m	b4	0	B_PASSED		0.0	0	1	0
 b43002n	b4	0	B_PASSED		0.0	0	1	0
 b43002o	b4	0	B_PASSED		0.0	0	1	0
-b43002p	b4	0	B_PASSED		0.0	0	1	0
+b43002p	b4	0	B_PASSED		0.1	0	1	0
 b43005a	b4	0	B_PASSED		0.0	0	2	0
 b43005b	b4	0	B_PASSED		0.0	0	2	0
 b43005f	b4	0	B_PASSED		0.0	0	1	0
@@ -372,12 +372,12 @@ b43105c	b4	0	B_PASSED		0.0	0	1	0
 b43201a	b4	0	B_PASSED		0.0	0	34	0
 b43201b	b4	0	B_PASSED		0.0	0	16	0
 b43201c	b4	0	B_PASSED		0.1	0	88	0
-b43201d	b4	0	B_PASSED		0.0	0	44	0
+b43201d	b4	0	B_PASSED		0.1	0	44	0
 b43202a	b4	1	B_PASSED		0.0	0	15	0
 b43202b	b4	1	B_PASSED		0.0	0	12	0
 b43202c	b4	0	B_PASSED		0.0	0	15	0
 b43203a	b4	1	B_PASSED		0.0	0	13	0
-b43203b	b4	1	B_PASSED		0.0	0	13	0
+b43203b	b4	1	B_PASSED		0.1	0	13	0
 b43209b	b4	0	B_PASSED		0.0	0	1	0
 b43221a	b4	0	B_PASSED		0.0	0	1	0
 b43221b	b4	0	B_PASSED		0.0	0	4	0
@@ -386,7 +386,7 @@ b44001a	b4	0	B_PASSED		0.0	0	24	0
 b44001b	b4	0	B_PASSED		0.0	0	3	0
 b44002a	b4	0	B_MANQUE	6 manquee(s) ; b44002a.ada:52 -- ERROR: LABEL  AS PRIMARY	0.0	6	13	0
 b44002b	b4	1	B_PASSED		0.0	0	5	0
-b44002c	b4	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b44002c.ada raised PROGRAM_ERROR : expander-instructions.adb:2719 explicit raise	0.1	1	1	0
+b44002c	b4	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b44002c.ada raised PROGRAM_ERROR : expander-instructions.adb:2719 explicit raise	0.0	1	1	0
 b44004a	b4	0	B_ARRET_SYNTAXE	6 non examinee(s) apres la premiere erreur de syntaxe	0.0	0	9	6
 b44004b	b4	0	B_ARRET_SYNTAXE	5 non examinee(s) apres la premiere erreur de syntaxe	0.0	0	6	5
 b44004c	b4	0	B_ARRET_SYNTAXE	4 non examinee(s) apres la premiere erreur de syntaxe	0.0	0	5	4
@@ -401,7 +401,7 @@ b45205a	b4	0	B_PASSED		0.0	0	12	0
 b45206a	b4	0	B_PASSED		0.0	0	22	0
 b45206b	b4	0	B_PASSED		0.0	0	2	0
 b45207a	b4	0	B_PASSED		0.0	0	2	0
-b45207b	b4	0	B_PASSED		0.0	0	6	0
+b45207b	b4	0	B_PASSED		0.1	0	6	0
 b45207c	b4	0	B_PASSED		0.0	0	6	0
 b45207d	b4	0	B_PASSED		0.0	0	6	0
 b45207g	b4	0	B_PASSED		0.0	0	3	0
@@ -444,7 +444,7 @@ b45261c	b4	0	B_MANQUE	2 manquee(s) ; b45261c.ada:43 -- ERROR: ORDERING NOT AVAIL
 b45261d	b4	0	B_MANQUE	2 manquee(s) ; b45261d.ada:41 -- ERROR: ORDERING NOT AVAILABLE	0.0	2	2	0
 b45301a	b4	0	B_PASSED		0.0	0	6	0
 b45301b	b4	0	B_PASSED		0.0	0	6	0
-b45301c	b4	0	B_PASSED		0.0	0	6	0
+b45301c	b4	0	B_PASSED		0.1	0	6	0
 b45302a	b4	0	B_PASSED		0.0	0	5	0
 b45341a	b4	0	B_PASSED		0.0	0	3	0
 b45501a	b4	0	B_PASSED		0.0	0	24	0
@@ -468,7 +468,7 @@ b46004d	b4	0	B_PASSED		0.0	0	6	0
 b46004e	b4	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b46004e.ada raised PROGRAM_ERROR : expander-utils.adb:152 explicit raise	0.1	10	10	0
 b46005a	b4	0	B_PASSED		0.0	0	4	0
 b47001a	b4	0	B_PASSED		0.0	0	12	0
-b48001a	b4	0	B_PASSED		0.0	0	13	0
+b48001a	b4	0	B_PASSED		0.1	0	13	0
 b48001b	b4	0	B_PASSED		0.0	0	5	0
 b48002a	b4	0	B_MANQUE	5 manquee(s) ; b48002a.ada:33 -- ERROR: NOT T'(EXP).	0.0	5	56	48
 b48002b	b4	0	B_PASSED		0.0	0	7	0
@@ -478,12 +478,12 @@ b48002e	b4	0	B_PASSED		0.0	0	10	0
 b48002f	b4	0	B_PASSED		0.0	0	1	0
 b48002g	b4	0	B_PASSED		0.0	0	9	0
 b48003a	b4	0	B_PASSED		0.0	0	8	0
-b48003b	b4	0	B_PASSED		0.0	0	27	0
+b48003b	b4	0	B_PASSED		0.1	0	27	0
 b48003c	b4	1	B_MANQUE	2 manquee(s) ; b48003c.ada:68 -- ERROR:	0.0	2	6	0
 b48003d	b4	0	B_PASSED		0.0	0	3	0
 b48003e	b4	0	B_PASSED		0.0	0	8	0
 b49002a	b4	0	B_PASSED		0.0	0	3	0
-b49003a	b4	0	B_PASSED		0.0	0	18	0
+b49003a	b4	0	B_PASSED		0.1	0	18	0
 b49004a	b4	0	B_MANQUE	2 manquee(s) ; b49004a.ada:14 -- ERROR:	0.0	2	10	0
 b49005a	b4	0	B_PASSED		0.0	0	22	0
 b49006a	b4	0	B_PASSED		0.0	0	18	0
@@ -556,7 +556,7 @@ b54a08a	b5	0	B_PASSED		0.0	0	2	0
 b54a09a	b5	0	B_PASSED		0.0	0	1	0
 b54a10a	b5	0	B_PASSED		0.0	0	5	0
 b54a12a	b5	0	B_PASSED		0.0	0	8	0
-b54a20a	b5	0	B_PASSED		0.1	0	21	0
+b54a20a	b5	0	B_PASSED		0.0	0	21	0
 b54a21a	b5	0	B_PASSED		0.0	0	10	0
 b54a25a	b5	0	B_PASSED		0.0	0	5	0
 b54a27b	b5	0	B_PASSED		0.0	0	1	0
@@ -665,7 +665,7 @@ b62001b	b6	0	B_PASSED		0.0	0	2	0
 b62001c	b6	0	B_ARRET_SYNTAXE	1 non examinee(s) apres la premiere erreur de syntaxe	0.0	0	2	1
 b62001d	b6	0	B_ARRET_SYNTAXE	1 non examinee(s) apres la premiere erreur de syntaxe	0.0	0	2	1
 b62006b	b6	0	B_PASSED		0.0	0	2	0
-b62006c	b6	0	B_PASSED		0.1	0	19	0
+b62006c	b6	0	B_PASSED		0.0	0	19	0
 b62006e	b6	0	B_PASSED		0.0	0	7	0
 b62006f	b6	0	B_PASSED		0.0	0	4	0
 b63001a	b6	0	B_PASSED		0.0	0	4	0
@@ -702,9 +702,9 @@ b66001a	b6	0	B_MANQUE	1 manquee(s) ; b66001a.ada:126 -- ERROR:	0.0	1	12	0
 b66001b	b6	1	B_MANQUE	2 manquee(s) ; b66001b.ada:55 -- ERROR:	0.0	2	14	0
 b66001c	b6	0	B_MANQUE	1 manquee(s) ; b66001c.ada:76 -- ERROR: DUPLICATE NAME P.	0.0	1	8	0
 b66001d	b6	0	B_MANQUE	1 manquee(s) ; b66001d.ada:19 -- ERROR: DUPLICATE NAME P.	0.0	1	1	0
-b67001a	b6	0	B_PASSED		0.0	0	46	0
-b67001b	b6	0	B_PASSED		0.0	0	46	0
-b67001c	b6	0	B_PASSED		0.0	0	46	0
+b67001a	b6	0	B_PASSED		0.1	0	46	0
+b67001b	b6	0	B_PASSED		0.1	0	46	0
+b67001c	b6	0	B_PASSED		0.1	0	46	0
 b67001d	b6	0	B_PASSED		0.0	0	46	0
 b67001e	b6	0	B_PASSED		0.0	0	12	0
 b67001f	b6	0	B_PASSED		0.0	0	12	0
@@ -747,18 +747,18 @@ b73004a	b7	0	B_PASSED		0.0	0	22	0
 b73004b	b7	0	B_PASSED		0.0	0	18	0
 b73006a	b7	0	B_PASSED_PLUS	b73006a.ada:19 PACKAGE  PACK1  IS <DEFINITION IS NOT UNIQUE - PACK1>	0.0	0	2	0
 b74001a	b7	1	B_PASSED		0.0	0	18	0
-b74001b	b7	0	B_PASSED		0.1	0	14	0
+b74001b	b7	0	B_PASSED		0.0	0	14	0
 b74003a	b7	0	B_PASSED		0.0	0	2	0
-b74101a	b7	1	B_PASSED		0.0	0	17	0
+b74101a	b7	1	B_PASSED		0.1	0	17	0
 b74101b	b7	0	B_PASSED		0.0	0	8	0
 b74103a	b7	0	B_PASSED		0.1	0	56	0
 b74103b	b7	0	B_PASSED		0.1	0	56	0
-b74103c	b7	0	B_PASSED		0.0	0	56	0
+b74103c	b7	0	B_PASSED		0.1	0	56	0
 b74103d	b7	0	B_PASSED		0.1	0	80	0
 b74103e	b7	0	B_PASSED		0.1	0	90	0
 b74103f	b7	0	B_PASSED		0.1	0	168	0
 b74103g	b7	0	B_PASSED		0.1	0	56	0
-b74103h	b7	0	B_PASSED_PLUS	b74103h.ada:207 PROCEDURE B10 (Y10 : REC52 := REC52'(C6 => (C2 => CLP2))) IS <PARAM LISTS NOT COMPATIBLE>	0.0	0	42	0
+b74103h	b7	0	B_PASSED_PLUS	b74103h.ada:207 PROCEDURE B10 (Y10 : REC52 := REC52'(C6 => (C2 => CLP2))) IS <PARAM LISTS NOT COMPATIBLE>	0.1	0	42	0
 b74103i	b7	0	B_PASSED		0.0	0	12	0
 b74104a	b7	0	B_PASSED		0.1	0	25	0
 b74105a	b7	0	B_PASSED		0.0	0	9	0
@@ -770,7 +770,7 @@ b74202c	b7	0	B_MANQUE	1 manquee(s) ; b74202c.ada:67 -- ERROR: COMPONENT SELECTIO
 b74202d	b7	0	B_MANQUE	1 manquee(s) ; b74202d.ada:62 -- ERROR: COMPONENT SELECTION.	0.0	1	7	0
 b74203b	b7	1	B_MANQUE	4 manquee(s) ; b74203b.ada:234 -- ERROR: SELECTION OF RECORD COMPONENTS.	0.1	4	64	0
 b74204a	b7	0	B_PASSED		0.0	0	1	0
-b74205a	b7	0	B_MANQUE	"1 manquee(s) ; b74205a.ada:84 -- ERROR: ""AB""."	0.0	1	12	0
+b74205a	b7	0	B_MANQUE	"1 manquee(s) ; b74205a.ada:84 -- ERROR: ""AB""."	0.1	1	12	0
 b74205b	b7	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; b74205b.ada raised PROGRAM_ERROR : idl.adb:407 explicit raise	0.1	7	7	0
 b74207a	b7	1	B_MANQUE	1 manquee(s) ; b74207a.ada:179 -- ERROR: CONSTRAINED.	0.1	1	68	0
 b74301a	b7	0	B_MANQUE	1 manquee(s) ; b74301a.ada:88 -- ERROR: Z1,Z3 UNDEF.(D1)	0.0	1	12	0
@@ -808,7 +808,7 @@ b83008a	b8	1	B_PASSED		0.0	0	12	0
 b83008b	b8	0	B_PASSED		0.0	0	8	0
 b83011a	b8	1	B_MANQUE	4 manquee(s) ; b83011a.ada:83 -- ERROR: T12.	0.0	4	43	0
 b83011b	b8	1	B_MANQUE	1 manquee(s) ; b83011b.ada:37 -- ERROR: SP6.	0.0	1	11	0
-b83012a	b8	0	B_PASSED		0.0	0	25	0
+b83012a	b8	0	B_PASSED		0.1	0	25	0
 b83012b	b8	1	B_PASSED		0.0	0	14	0
 b83012c	b8	0	B_PASSED		0.0	0	9	0
 b83012e	b8	0	B_MANQUE	"2 manquee(s) ; b83012e.ada:40 -- ERROR: ""+"" UNDENOTABLE."	0.0	2	12	0
@@ -831,7 +831,7 @@ b83031d	b8	0	B_PASSED		0.0	0	1	0
 b83031f	b8	0	B_PASSED		0.0	0	1	0
 b83032b	b8	0	B_PASSED		0.0	0	2	0
 b83033b	b8	0	B_MANQUE	3 manquee(s) ; b83033b.ada:57 -- ERROR:	0.0	3	9	0
-b83041e	b8	0	B_PASSED		0.0	0	31	0
+b83041e	b8	0	B_PASSED		0.1	0	31	0
 b83a01a	b8	0	B_PASSED		0.0	0	6	0
 b83a01b	b8	0	B_PASSED		0.0	0	5	0
 b83a01c	b8	1	B_PASSED		0.0	0	5	0
@@ -960,7 +960,7 @@ b95001d	b9	1	B_PASSED		0.0	0	6	0
 b95002a	b9	1	B_PASSED		0.0	0	6	0
 b95003a	b9	1	B_ARRET_SYNTAXE	1 non examinee(s) apres la premiere erreur de syntaxe	0.0	0	3	1
 b95004a	b9	1	B_PASSED		0.0	0	6	0
-b95004b	b9	1	B_PASSED		0.1	0	8	0
+b95004b	b9	1	B_PASSED		0.0	0	8	0
 b95006a	b9	1	B_PASSED		0.0	0	6	0
 b95006b	b9	1	B_PASSED		0.0	0	1	0
 b95006c	b9	1	B_PASSED		0.0	0	1	0
@@ -1061,14 +1061,14 @@ ba1001c	ba	0	NON_SUBSTITUE		0	0	0	0
 ba1010a	ba	0	B_MANQUE	1 manquee(s) ; ba1010a3.ada:39 -- ERROR: DOESN'T MATCH SPEC.	0.3	1	42	0
 ba1010d	ba	0	B_MANQUE	1 manquee(s) ; ba1010d3.ada:43 -- ERROR: DOESN'T MATCH SPEC.	0.3	1	42	0
 ba1011b	ba	0	B_MANQUE	1 manquee(s) ; ba1011b4.ada:7 -- ERROR: RETURN TYPE	0.2	1	4	0
-ba1011c	ba	0	B_MANQUE	1 manquee(s) ; ba1011c4.ada:7 -- ERROR: RETURN TYPE	0.3	1	4	0
-ba1020a	ba	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; ba1020a6.ada raised PROGRAM_ERROR : idl.adb:520 explicit raise	0.4	1	4	0
+ba1011c	ba	0	B_MANQUE	1 manquee(s) ; ba1011c4.ada:7 -- ERROR: RETURN TYPE	0.2	1	4	0
+ba1020a	ba	0	B_MANQUE	rien de signale, puis plantage de l'expanseur ; ba1020a6.ada raised PROGRAM_ERROR : idl.adb:520 explicit raise	0.3	1	4	0
 ba1020b	ba	0	B_MANQUE	1 manquee(s) ; ba1020b6m.ada:25 -- ERROR: UNACCESSIBLE PROCEDURE.	0.2	1	2	0
-ba1020c	ba	0	B_PASSED_PLUS	ba1020c4.ada:14 PROCEDURE P2 (Y : ITEM) IS <NO DIRECTLY VISIBLE DECLARATION - ITEM>	0.2	0	2	0
+ba1020c	ba	0	B_PASSED_PLUS	ba1020c4.ada:14 PROCEDURE P2 (Y : ITEM) IS <NO DIRECTLY VISIBLE DECLARATION - ITEM>	0.1	0	2	0
 ba1020f	ba	0	B_MANQUE	1 manquee(s) ; ba1020f2m.ada:8 -- ERROR: NO PACKAGE SPECIFICATION.	0.1	1	1	0
 ba1101a	ba	0	B_PASSED		0.0	0	4	0
 ba1101b	ba	0	B_MANQUE	2 manquee(s) ; ba1101b2.ada:6 -- ERROR: NOT LIBRARY UNIT.	0.1	2	4	0
-ba1101c	ba	0	B_PASSED_PLUS	ba1101c5.ada:7 SEPARATE (BA1101C3) <ANCETRE INTROUVABLE - BA1101C3>	0.2	0	3	0
+ba1101c	ba	0	B_PASSED_PLUS	ba1101c5.ada:7 SEPARATE (BA1101C3) <ANCETRE INTROUVABLE - BA1101C3>	0.1	0	3	0
 ba1101d	ba	0	B_PASSED		0.0	0	1	0
 ba1101e	ba	0	B_MANQUE	2 manquee(s) ; ba1101e.ada:38 -- ERROR: SAME NAME.	0.0	2	4	0
 ba1101f	ba	0	B_MANQUE	1 manquee(s) ; ba1101f.ada:17 -- ERROR: IN PRECEDING WITH_CLAUSE.	0.0	1	1	0
@@ -1083,21 +1083,21 @@ ba2001d	ba	0	B_PASSED		0.0	0	1	0
 ba2001e	ba	0	B_MANQUE	10 manquee(s) ; ba2001e2.ada:12 -- ERROR: REPEATED SUBUNIT	0.2	10	10	0
 ba2001f	ba	0	B_PASSED		0.1	0	1	0
 ba2001g	ba	0	B_PASSED		0.1	0	1	0
-ba2003b	ba	0	B_PASSED		0.1	0	1	0
+ba2003b	ba	0	B_PASSED		0.0	0	1	0
 ba2011a	ba	0	RETIRE		0	0	0	0
 ba2013a	ba	0	B_PASSED		0.0	0	2	0
 ba2013b	ba	0	B_PASSED		0.0	0	2	0
 ba3001a	ba	0	B_PASSED		0.1	0	3	0
 ba3001b	ba	0	B_PASSED		0.0	0	1	0
 ba3001c	ba	0	B_PASSED		0.0	0	1	0
-ba3001d	ba	0	B_PASSED		0.1	0	2	0
+ba3001d	ba	0	B_PASSED		0.0	0	2	0
 ba3001e	ba	0	B_PASSED		0.1	0	3	0
 ba3001f	ba	0	B_PASSED		0.1	0	3	0
 ba3006a	ba	0	B_PASSED		0.2	0	5	0
-ba3006b	ba	0	B_PASSED		0.1	0	3	0
+ba3006b	ba	0	B_PASSED		0.2	0	3	0
 ba3007a	ba	0	B_PASSED		0.2	0	3	0
 ba3007b	ba	0	B_PASSED		0.2	0	5	0
-ba3008a	ba	0	B_PASSED		0.2	0	2	0
+ba3008a	ba	0	B_PASSED		0.1	0	2	0
 ba3008b	ba	0	B_PASSED		0.2	0	2	0
 ba3013a	ba	0	B_PASSED		0.2	0	6	0
 bb1006a	bb	0	B_PASSED		0.0	0	2	0
@@ -1213,7 +1213,7 @@ bc3201a	bc	0	B_PASSED		0.0	0	5	0
 bc3201b	bc	1	B_PASSED		0.0	0	5	0
 bc3201c	bc	0	B_PASSED		0.0	0	6	0
 bc3202a	bc	0	B_PASSED		0.0	0	16	0
-bc3202b	bc	0	B_PASSED		0.1	0	16	0
+bc3202b	bc	0	B_PASSED		0.0	0	16	0
 bc3202c	bc	0	B_PASSED		0.0	0	14	0
 bc3202d	bc	0	B_PASSED		0.0	0	8	0
 bc3204a	bc	0	B_PASSED		0.0	0	8	0
@@ -1221,8 +1221,8 @@ bc3204b	bc	0	B_PASSED		0.0	0	8	0
 bc3204c	bc	0	B_MANQUE	2 manquee(s) ; bc3204c4.dep:14 -- ERROR: EITHER THIS UNIT SHOULD BE REJECTED BECAUSE OF THE	0.2	2	2	0
 bc3204d	bc	0	B_PASSED		0.1	0	8	0
 bc3204e	bc	0	B_PASSED		0.0	0	8	0
-bc3205a	bc	0	B_PASSED		0.1	0	16	0
-bc3205b	bc	0	B_PASSED		0.1	0	16	0
+bc3205a	bc	0	B_PASSED		0.0	0	16	0
+bc3205b	bc	0	B_PASSED		0.0	0	16	0
 bc3205c	bc	0	B_PASSED		0.2	0	16	0
 bc3205d	bc	0	B_MANQUE	1 manquee(s) ; bc3205d2.dep:9 -- ERROR: EITHER THIS UNIT OR THE PRECEEDING UNIT SHOULD BE REJECTED.	0.1	1	1	0
 bc3205e	bc	0	B_PASSED		0.1	0	16	0
@@ -1265,14 +1265,14 @@ bc3501j	bc	0	B_PASSED		0.0	0	2	0
 bc3501k	bc	0	B_PASSED		0.0	0	2	0
 bc3502a	bc	0	B_PASSED		0.0	0	4	0
 bc3502b	bc	0	B_PASSED		0.0	0	13	0
-bc3502c	bc	0	B_PASSED		0.1	0	16	0
+bc3502c	bc	0	B_PASSED		0.0	0	16	0
 bc3502d	bc	0	B_PASSED		0.1	0	25	0
 bc3502e	bc	0	B_PASSED		0.0	0	17	0
 bc3502f	bc	0	B_PASSED		0.0	0	7	0
 bc3502g	bc	0	B_PASSED		0.0	0	13	0
 bc3502h	bc	0	B_PASSED		0.0	0	13	0
 bc3502i	bc	0	B_PASSED		0.0	0	19	0
-bc3502j	bc	0	B_PASSED		0.0	0	16	0
+bc3502j	bc	0	B_PASSED		0.1	0	16	0
 bc3502k	bc	0	B_PASSED		0.0	0	2	0
 bc3502l	bc	0	B_PASSED		0.0	0	5	0
 bc3502m	bc	0	B_PASSED		0.0	0	3	0
@@ -1291,7 +1291,7 @@ bd1b01a	bd	0	B_PASSED		0.0	0	6	0
 bd1b02b	bd	0	RETIRE		0	0	0	0
 bd1b03c	bd	1	B_PASSED		0.0	0	5	0
 bd1b04d	bd	0	B_PASSED		0.1	0	10	0
-bd1b05e	bd	0	B_PASSED		0.0	0	9	0
+bd1b05e	bd	0	B_PASSED		0.1	0	9	0
 bd1b06a	bd	0	RETIRE		0	0	0	0
 bd1b06j	bd	0	B_PASSED		0.1	0	4	0
 bd2001b	bd	0	B_PASSED		0.0	0	7	0
@@ -1323,7 +1323,7 @@ bd2c02a	bd	1	B_PASSED		0.0	0	2	0
 bd2c03a	bd	1	B_PASSED		0.0	0	6	0
 bd2c14a	bd	1	B_PASSED		0.0	0	4	0
 bd2d01c	bd	0	B_PASSED		0.0	0	2	0
-bd2d01d	bd	0	B_PASSED		0.1	0	3	0
+bd2d01d	bd	0	B_PASSED		0.0	0	3	0
 bd2d02a	bd	0	B_PASSED		0.0	0	2	0
 bd2d03a	bd	1	B_MANQUE	6 manquee(s) ; bd2d03a.ada:27 -- ERROR: TYPE DECLARED	0.0	6	7	0
 bd3001a	bd	0	B_PASSED		0.0	0	1	0

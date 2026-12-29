@@ -7,6 +7,8 @@ PARENT /PROJECT=../PROJECTS/tlaloc ../runtime
 LOAD ../../src/ada_comp/catalogue-sources.adb
 LOAD ../../src/ada_comp/catalogue.adb
 LOAD ../../src/ada_comp/catalogue.ads
+LOAD ../../src/ada_comp/code_retour.ads
+LOAD ../../src/ada_comp/pour_tlaloc/code_retour.adb
 LOAD ../../src/ada_comp/diana_node_attr_class_names.ads
 LOAD ../../src/ada_comp/idl-err_phase.adb
 LOAD ../../src/ada_comp/idl-lib_phase.adb

@@ -39,6 +39,9 @@
 		-- of the input. An empty line or a line starting with -- is skipped. An order which
 		-- fails ends the order, not the session.
 		--
+		-- Exit status : 0 every order succeeded ; 2 one order at least was refused or failed
+		-- (see CODE_RETOUR) ; 1 an exception stopped the compiler.
+		--
 		-- /PROJECT : directory holding ADA__LIB, relative to the executable or
 		-- absolute, default "./". SOURCE is relative to the project or absolute.
 		-- COMPILE without /STOP_PHASE is the full compilation (old option W) ;
@@ -46,7 +49,7 @@
 
 with TEXT_IO, CALENDAR;
 use  TEXT_IO, CALENDAR;
-with IDL, EXPANDER, TARGET_CODE, CLI, CATALOGUE;
+with IDL, EXPANDER, TARGET_CODE, CLI, CATALOGUE, CODE_RETOUR;
 
 					--==--
 		procedure			TLALOC
@@ -65,6 +68,19 @@ is
   SESSION_PROJECT_LENGTH	: NATURAL		:= 0;
   WITH_PROMPT		: BOOLEAN		:= FALSE;
   SESSION_ENDED		: BOOLEAN		:= FALSE;
+  SESSION_FAILED		: BOOLEAN		:= FALSE;								--| one order at least was refused or failed : exit status 2
+
+
+			-------------
+  procedure		ORDER_FAILURE	( MESSAGE :STRING )
+  is			-------------
+    -- Says why the order fails ; the session goes on, its exit status will tell.
+  begin
+    PUT_LINE( MESSAGE );
+    SESSION_FAILED := TRUE;
+
+  end	ORDER_FAILURE;
+	-------------
 
 
 			---------------
@@ -254,7 +270,7 @@ is
 
       END_TIME := CLOCK;
       if  IDL.NB_ERREURS /= 0  then									--| lot 114 : no more Ok after errors
-	PUT_LINE( " ....." & INTEGER'IMAGE( IDL.NB_ERREURS ) & " error(s)" );
+	ORDER_FAILURE( " ....." & INTEGER'IMAGE( IDL.NB_ERREURS ) & " error(s)" );
       elsif  LOAD_ONLY  then
 	PUT_LINE( " ..... loaded" );
       else
@@ -263,7 +279,7 @@ is
 
     exception
       when NAME_ERROR =>
-	PUT_LINE( "TLALOC: cannot open " & CHEMIN_TEXTE & NOM_TEXTE );
+	ORDER_FAILURE( "TLALOC: cannot open " & CHEMIN_TEXTE & NOM_TEXTE );
 
     end	SEPARE_PATH_NOM_EXECUTE;
 	-----------------------
@@ -319,7 +335,7 @@ is
   begin
     CATALOGUE.OUVRIR( IDL.LIB_PATH( 1 .. IDL.LIB_PATH_LENGTH ) );						--| lot 110 : every unit the program needs must be in the
     if  not CATALOGUE.FERMETURE_A_JOUR( IDL.NOM_DE_FICHIER( GET_VALUE( "UNIT" ) ) & ".DCL" )  then			--| library and up to date, otherwise nothing is written
-      PUT_LINE( "BIND : " & GET_VALUE( "UNIT" ) & " NOT BOUND" );
+      ORDER_FAILURE( "BIND : " & GET_VALUE( "UNIT" ) & " NOT BOUND" );
       return;
     end if;
     EXPANDER( GET_VALUE( "UNIT" ), GET_VALUE( "TARGET_CPU" ), GET_VALUE( "TARGET_OS" ) );				--| writes the fasmg main .fas
@@ -370,7 +386,7 @@ is
     DIR	:constant STRING := GET_VALUE( "DIR" );
   begin
     if  DIR'LENGTH >= SESSION_PROJECT'LENGTH  then
-      PUT_LINE( "TLALOC: project name too long" );
+      ORDER_FAILURE( "TLALOC: project name too long" );
       return;
     end if;
     SESSION_PROJECT_LENGTH := DIR'LENGTH;
@@ -472,7 +488,7 @@ is
     loop												--| 1. the needed sources ; a text which has changed is
       OPEN_CATALOGUE;										--| surveyed again, and that may change what is needed
       if  not CATALOGUE.SOURCES.PREPARER( MAIN )  then
-	PUT_LINE( "MAKE : " & MAIN & " NOT MADE" );
+	ORDER_FAILURE( "MAKE : " & MAIN & " NOT MADE" );
 	return;
       end if;
       CHANGED := FALSE;
@@ -484,7 +500,7 @@ is
 	    PROCESS_SOURCE( SOURCE, SYNTAX, LOAD_ONLY=> TRUE );
 	    OPEN_CATALOGUE;
 	    if  CATALOGUE.SOURCES.EST_MODIFIE( SOURCE )  then						--| syntax errors, or no such file
-	      PUT_LINE( "MAKE : " & SOURCE & " NOT LOADED - " & MAIN & " NOT MADE" );
+	      ORDER_FAILURE( "MAKE : " & SOURCE & " NOT LOADED - " & MAIN & " NOT MADE" );
 	      return;
 	    end if;
 	    CHANGED := TRUE;
@@ -516,7 +532,7 @@ is
 	  COUNT := COUNT + 1;
 	  OPEN_CATALOGUE;
 	  if  CATALOGUE.SOURCES.EST_A_COMPILER( SOURCE )  then						--| the catalogue is the witness
-	    PUT_LINE( "MAKE : " & SOURCE & " NOT COMPILED - " & MAIN & " NOT MADE" );
+	    ORDER_FAILURE( "MAKE : " & SOURCE & " NOT COMPILED - " & MAIN & " NOT MADE" );
 	    return;
 	  end if;
 	end if;
@@ -530,7 +546,7 @@ is
     end if;
     OPEN_CATALOGUE;											--| 3. BIND, then CODE
     if  not CATALOGUE.FERMETURE_A_JOUR( IDL.NOM_DE_FICHIER( MAIN ) & ".DCL" )  then
-      PUT_LINE( "MAKE : " & MAIN & " NOT BOUND" );
+      ORDER_FAILURE( "MAKE : " & MAIN & " NOT BOUND" );
       return;
     end if;
     EXPANDER( MAIN, CPU, OS );
@@ -553,7 +569,7 @@ is
     end if;
   exception
     when  NO_SUCH_NAME =>
-      PUT_LINE( "TLALOC: no such verb " & GET_VALUE( "VERB" ) );
+      ORDER_FAILURE( "TLALOC: no such verb " & GET_VALUE( "VERB" ) );
       CLI.COMMAND_DEFINE.SHOW_SYNTAX;
 
   end	DO_HELP;
@@ -621,18 +637,23 @@ begin
 
       exception											--| the order fails, the session goes on. Any other
 	when CLI.COMMAND_ERROR =>									--| exception ends the session as before : its site
-	  PUT_LINE( "TLALOC: " & CLI.ERROR_MESSAGE );							--| must stay visible
+	  ORDER_FAILURE( "TLALOC: " & CLI.ERROR_MESSAGE );							--| must stay visible
 	  CLI.COMMAND_DEFINE.SHOW_SYNTAX;
 	when CATALOGUE.FORMAT_INCONNU =>								--| lot 109 : message already printed by CATALOGUE.OUVRIR
-	  null;
+	  SESSION_FAILED := TRUE;
       end;
     end if;
 
   end loop;
 
+  if  SESSION_FAILED  or else  CATALOGUE.ORDRE_REFUSE  then
+    CODE_RETOUR.SORTIR_EN_ERREUR;
+  end if;
+
 exception
   when CLI.COMMAND_DEFINE.DEFINITION_ERROR =>
     PUT_LINE( "TLALOC: internal error in command definition : " & CLI.ERROR_MESSAGE );
+    CODE_RETOUR.SORTIR_EN_ERREUR;
 
 end	TLALOC;
 	--==--

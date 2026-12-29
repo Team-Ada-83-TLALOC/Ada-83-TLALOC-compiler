@@ -3,8 +3,9 @@
 
 set -x
 
-cd $(dirname $0)/build
+mkdir -p "$(dirname "$0")/build"								# absent d'un clone neuf (.gitignore)
+cd "$(dirname "$0")/build" || exit 1
 
-ADA_COMP_SRCS="-aI../src/ada_comp -aI../src/cli -aI../src/communs -aI../src/par_phase -aI../src/sem_phase -aI../src/expander -aI../src/target_code -aI../src/pretty -I../bin/idl_tools"
+ADA_COMP_SRCS="-aI../src/ada_comp -aI../src/ada_comp/pour_gnat -aI../src/cli -aI../src/communs -aI../src/par_phase -aI../src/sem_phase -aI../src/expander -aI../src/target_code -aI../src/pretty -I../bin/idl_tools"
 
 gnatmake $ADA_COMP_SRCS -D ./ -o ../bin/T1.exe $1 -v -gnat83 -g -f -aO./ ../src/ada_comp/tlaloc.adb -bargs -E

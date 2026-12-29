@@ -1,4 +1,8 @@
 #!/bin/bash
+# Lot 1 (bilan) : s'arrete a la premiere unite qui ne se compile pas (TLALOC rend 2 si un ordre echoue, 1 s'il plante)
+set -e
+trap 'echo "          ECHEC : comp_PREDEFS, ligne $LINENO : $BASH_COMMAND"' ERR
+
 rm -f diana.bin
 
 PROJECT_DIR="../PROJECTS/runtime"

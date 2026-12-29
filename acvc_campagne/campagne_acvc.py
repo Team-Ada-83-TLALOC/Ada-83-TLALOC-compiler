@@ -113,6 +113,11 @@ def patch_memsz( fichier, reserve ):
 			struct.pack_into( '<Q', b, phoff + 40, filesz + reserve )
 			h.seek( 0 ); h.write( b )
 
+def plante( rc ):
+	"""Code de retour de TLALOC : 0 tout a reussi, 2 un ordre a ete refuse (erreurs dans le source, unite non liee) ;
+	tout autre code est un arret du compilateur (1 : exception non rattrapee, negatif : signal). None : delai depasse."""
+	return rc is not None and rc not in ( 0, 2 )
+
 def pile_max():
 	try:
 		import resource
@@ -143,8 +148,8 @@ def prepare_exe_dir( src_exe, dest, reserve ):
 	os.makedirs( dest, exist_ok = True )
 	if os.path.exists( os.path.join( dest, "diana.bin" ) ):			# 29/12 : ecrit par l'executable precedent, dans SA
 		os.remove( os.path.join( dest, "diana.bin" ) )			# representation ; le nouveau le refait depuis diana.tbl
-		for f in ( "diana.tbl", "parse.bin" ):
-		  shutil.copy( os.path.join( DEPOT, "bin", f ), dest )
+	for f in ( "diana.tbl", "parse.bin" ):
+		shutil.copy( os.path.join( DEPOT, "bin", f ), dest )
 	cible = os.path.join( dest, os.path.basename( src_exe ) )
 	shutil.copy( src_exe, cible )
 	patch_memsz( cible, reserve )
@@ -261,7 +266,7 @@ def compile_serie( exe_dir, exe, w, fichiers, delai ):
 		if dd:  return 'COMPIL_DELAI', f, journal
 		trous = [ m.group( 1 ) for m in map( RE_TROU.match, out.splitlines() ) if m ]
 		if trous:  return 'TROU', trous[ 0 ], journal
-		if rc != 0 or RE_EXC.search( out ) or "unhandled exception" in out:
+		if plante( rc ) or RE_EXC.search( out ) or "unhandled exception" in out:
 			return 'COMPIL_PLANTE', f, journal
 		ls = out.splitlines()
 		errs = [ ( m.group( 1 ), ls[ i - 1 ] if i else '' ) for i, m in enumerate( map( RE_ERREUR.match, ls ) ) if m ]

@@ -1238,6 +1238,7 @@ is					---------
     exception
       when NAME_ERROR =>
         PUT_LINE( "PARENT LIBRARY " & P & " HAS NO CATALOGUE - NOT ADDED" );
+        ORDRE_REFUSE := TRUE;
         return;
     end;
     PARENTES := AVEC( PARENTES, P, "" );
@@ -1257,6 +1258,7 @@ is					---------
   begin
     if  CHEMIN = null  or else  not CONTIENT( PARENTES, P )  then
       PUT_LINE( "PARENT LIBRARY " & P & " NOT DECLARED" );
+      ORDRE_REFUSE := TRUE;
       return;
     end if;
     while  M /= null  loop
@@ -1475,6 +1477,7 @@ is					---------
     end loop;
     if  NOMBRE = 0  then
       PUT_LINE( "Aucune unite " & CHERCHE & " dans cette bibliotheque" );
+      ORDRE_REFUSE := TRUE;
     else
       OUBLIER_VERDICTS;
       ECRIRE;
