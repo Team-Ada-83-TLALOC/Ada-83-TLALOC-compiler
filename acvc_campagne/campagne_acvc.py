@@ -385,8 +385,9 @@ def lance_un( a, t, garder = False, exec_dir = None ):
 	if verdict is None:
 		u = t[ 'principal' ]
 		for etape in ( "BIND", "CODE" ):
-			rc, out, dd = appel( exe_dir, exe, etape + " /PROJECT=" + w + "/ " + u, a.delai_compil )
-			journal.append( "$ " + etape + " " + u + "\n" + out )
+			opt = "/OPTIMIZE " if etape == "CODE" and getattr( a, 'optimise', False ) else ""	# lot 2
+			rc, out, dd = appel( exe_dir, exe, etape + " /PROJECT=" + w + "/ " + opt + u, a.delai_compil )
+			journal.append( "$ " + etape + " " + opt + u + "\n" + out )
 			if dd or rc != 0 or RE_EXC.search( out ):
 				verdict, detail = etape + "_KO", diagnostic( rc, out, dd )
 				break
@@ -618,6 +619,7 @@ def main():
 	p.add_argument( "--refaire", action = "store_true" )
 	p.add_argument( "--verdicts", default = None )
 	p.add_argument( "--base-perimee-ok", action = "store_true", help = "lancer meme si l'executable est plus recent que la base" )
+	p.add_argument( "--optimise", action = "store_true", help = "lot 2 : les tests sont codes par CODE /OPTIMIZE" )
 	p = sp.add_parser( "rapport" )
 	p.add_argument( "--top", type = int, default = 25 )
 	a = ap.parse_args()

@@ -42,6 +42,7 @@ Options utiles de `lance` :
 | `--garder` | conserver les répertoires de travail (FINC, .fas, exécutables) |
 | `--tasking oui\|non\|seuls` | tests du tasking : lancés avec les autres (défaut), écartés avec le verdict `TASKING`, ou lancés seuls |
 | `--delai-exec-tasking 400` | délai d'exécution, en secondes, d'un test du tasking (seize tests demandent de 60 à 240 s) |
+| `--optimise` | tests codés par `CODE /OPTIMIZE` (lot 2) ; le faire dans une campagne à part (`--campagne`) |
 
 `lance` reprend là où il s'est arrêté : les tests déjà présents dans `run/resultats.tsv` sont sautés.
 

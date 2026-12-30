@@ -43,10 +43,11 @@ use  TEXT_IO;
 
 					-----------
 procedure					TARGET_CODE	( CPU_NAME, OS_NAME, UNIT_NAME :STRING;
-							  MAP :BOOLEAN := FALSE )
+							  MAP, OPTIMIZE :BOOLEAN := FALSE )
 is					-----------
   --| CPU_NAME : X86_64, ARM64 ou RISCV64 (forme canonique rendue par CLI).
   --| UNIT_NAME : nom du .fas sans extension. MAP : carto (display/hexa_show).
+  --| OPTIMIZE : code optimise (lot 2, x86-64 ; sans effet sur les autres cibles).
 
 
   --				C I B L E S   E T   T R A I T S
@@ -57,6 +58,9 @@ is					-----------
 
   GENERATE_BINARY_MAP	: BOOLEAN		:= FALSE;							--| pendant du flag homonyme de l'expander : reproduit
 												--| les display/hexa_show (carto) sous option
+
+  OPTIMISER		: BOOLEAN		:= FALSE;							--| lot 2 : EMITS.X86_64_TARGET.OPTIMISEUR. Sans l'option,
+												--| les octets sont ceux d'avant le lot
 
   type TARGET_TRAITS	is record
 			  E_MACHINE	: INTEGER;						--| 62 / 183 / 243
@@ -417,9 +421,16 @@ begin
   end if;
 
   GENERATE_BINARY_MAP	:= MAP;
+  OPTIMISER		:= OPTIMIZE  and then  TARGET_CPU = X86_64;
+  if  OPTIMIZE  and then  not OPTIMISER  then
+    PUT_LINE( "CODE : NO OPTIMIZATION YET FOR " & CPU_NAME & ", ORDINARY CODE" );
+  end if;
 
   if  UNIT_NAME'LENGTH > 0  then
     PUT( "Assembling [" & UNIT_NAME & ']' );
+    if  OPTIMISER  then
+      PUT( " optimized " );
+    end if;
     LEX.RUN_P0( IDL.NOM_DE_FICHIER( UNIT_NAME ) & FAS_EXT );						--| lot 76 : nom de fichier reduit
     PUT( '.' );
 

@@ -333,6 +333,17 @@ is					-----
     procedure ENCODE		( E :IR.ELT_ID );
     procedure PROLOGUE;										--| amorcage (codi queue), TRAITS.PROLOGUE_SIZE octets
 
+
+    package OPTIMISEUR is										--| lot 2 : CODE /OPTIMIZE
+
+      procedure ANALYSER	( FROM, TO :IR.ELT_ID );							--| decide de tout, avant P2B
+      procedure COMMENCER;										--| etat initial, avant P3
+      function  CHOISIE	( E :IR.ELT_ID )		return BOOLEAN;					--| codee par l'optimiseur, sinon par ENCODE
+      function  TAILLE		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;				--| P2B, dans l'ordre du code
+      procedure CODER		( E :IR.ELT_ID );								--| P3, dans l'ordre du code
+
+    end OPTIMISEUR;
+
 	-------------
   end	X86_64_TARGET;
 	-------------
@@ -761,6 +772,9 @@ is					-----
   begin
     TR := TRAITS;											--| traits de la cible courante (aussi lus par DO_DEFERRED)
     CUR := ENTRY_PT + SYMBOLS.VALUE_TYPE( TR.PROLOGUE_SIZE );
+    if  OPTIMISER  then
+      X86_64_TARGET.OPTIMISEUR.ANALYSER( FROM, TO );
+    end if;
     for  E in FROM .. TO  loop
       if  PASSES.ACTIVE( E )  then
         SYMBOLS.USE_SCOPE( IR.SCOPE_OF( E ) );
@@ -800,7 +814,11 @@ is					-----
 	end if;
 	CURADDR := CUR;										--| adresse du point d'appel (alignements inline)
 
-	CUR := CUR + SIZE_OF( E );
+	if  OPTIMISER  and then  X86_64_TARGET.OPTIMISEUR.CHOISIE( E )  then
+	  CUR := CUR + X86_64_TARGET.OPTIMISEUR.TAILLE( E );
+	else
+	  CUR := CUR + SIZE_OF( E );
+	end if;
 
         end if;
       end if;
@@ -841,6 +859,9 @@ is					-----
     TOP := 0;
     EMIT_ELF_HEADER;
     PROLOGUE;
+    if  OPTIMISER  then
+      X86_64_TARGET.OPTIMISEUR.COMMENCER;
+    end if;
 
     for  E in FROM .. TO  loop
       SYMBOLS.SET_EPOCH( NATURAL( E ) );								--| epoque du texte (TC-24)
@@ -849,12 +870,22 @@ is					-----
 	T0 := TOP;
 	CURADDR := ORG + SYMBOLS.VALUE_TYPE( TOP );							--| pour le SIZE_OF du contrat (TC-17)
 
-	ENCODE( E );
-	if SYMBOLS.VALUE_TYPE( TOP - T0 ) /= SIZE_OF( E )
-	then											--| auto-controle du contrat SIZE_OF = ENCODE
-	  FAULT( "taille emise /= SIZE_OF : " & LEX.IMAGE( IR.MNEMO_OF( E ) ) );
+	if  OPTIMISER  and then  X86_64_TARGET.OPTIMISEUR.CHOISIE( E )  then
+	  X86_64_TARGET.OPTIMISEUR.CODER( E );								--| controle par les etiquettes, ci-dessous
+
+	else
+	  ENCODE( E );
+	  if SYMBOLS.VALUE_TYPE( TOP - T0 ) /= SIZE_OF( E )
+	  then											--| auto-controle du contrat SIZE_OF = ENCODE
+	    FAULT( "taille emise /= SIZE_OF : " & LEX.IMAGE( IR.MNEMO_OF( E ) ) );
+	  end if;
 	end if;
 
+      elsif  OPTIMISER  and then  PASSES.ACTIVE( E )  and then  IR.KIND_OF( E ) = IR.LABEL_DEF  then
+	SYMBOLS.USE_SCOPE( IR.SCOPE_OF( E ) );								--| lot 2 : l'etiquette tombe-t-elle ou P2B l'a posee ?
+	if  SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.MNEMO_OF( E ) ) ) ) /= ORG + SYMBOLS.VALUE_TYPE( TOP )  then
+	  FAULT( "etiquette deplacee entre P2B et P3 : " & LEX.IMAGE( IR.MNEMO_OF( E ) ) );
+	end if;
       end if;
     end loop;
 

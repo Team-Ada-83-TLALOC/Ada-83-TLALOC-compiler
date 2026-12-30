@@ -225,12 +225,14 @@ def inventaire( ref, series, filtre ):
 
 # ------------------------------------------------------------------------------------------- construction, execution
 
+OPTION = ""											# "/OPTIMIZE " si lance --optimise (lot 2)
+
 def construit( c, t, w, journal, delai ):
 	"""Un projet neuf par programme : le catalogue reste de taille constante. Rend le chemin de l'executable."""
 	shutil.rmtree( w, ignore_errors = True )
 	os.makedirs( os.path.join( w, "ADA__LIB" ) )
 	rc, out = tlaloc( c, [ "PROJECT " + w, "PARENT " + os.path.join( c, t[ 'parente' ] ) ] + [ "LOAD " + s for s in t[ 'sources' ] ]
-			     + [ "MAKE " + t[ 'nom' ] ], delai )
+			     + [ "MAKE " + OPTION + t[ 'nom' ] ], delai )
 	journal.append( "$ MAKE (rc=%s)\n%s" % ( rc, out ) )
 	x = os.path.join( w, "ADA__LIB", t[ 'nom' ] + ".x86exe" )
 	if not os.path.exists( x ):
@@ -443,6 +445,8 @@ def series_demandees( a ):
 	return s
 
 def cmd_lance( a ):
+	global OPTION
+	OPTION = "/OPTIMIZE " if a.optimise else ""
 	c = os.path.abspath( a.campagne )
 	verifie_base( c, a )
 	ref = reference( c )
@@ -549,6 +553,7 @@ def main():
 	p.add_argument( "--refaire", action = "store_true", help = "ignorer resultats_booch.tsv" )
 	p.add_argument( "--verdicts", default = None, help = "ne relancer que les programmes ayant ces verdicts" )
 	p.add_argument( "--base-perimee-ok", action = "store_true" )
+	p.add_argument( "--optimise", action = "store_true", help = "lot 2 : les programmes sont codes par MAKE /OPTIMIZE" )
 	p = sp.add_parser( "rapport" )
 	a = ap.parse_args()
 	{ "prepare": cmd_prepare, "lance": cmd_lance, "rapport": cmd_rapport }[ a.cmd ]( a )

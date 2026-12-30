@@ -1985,6 +1985,9 @@ is					-------------
 	--------
 
 
+  package body		OPTIMISEUR	is separate;						--| lot 2 : voit les briques E_... ci-dessus
+
+
 	-------------
 end	X86_64_TARGET;
 	-------------

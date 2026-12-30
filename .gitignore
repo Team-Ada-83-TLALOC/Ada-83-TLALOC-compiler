@@ -54,3 +54,9 @@ acvc_campagne/camp*/
 # -----------------------------------------------------------
 booch_components/run/
 booch_components/__pycache__
+
+# -----------------------------------------------------------
+# Verification de l'optimiseur (verifie_optimiseur.sh)
+# -----------------------------------------------------------
+bin/TLALOC_opt.x86exe
+booch_components/run_opt/
