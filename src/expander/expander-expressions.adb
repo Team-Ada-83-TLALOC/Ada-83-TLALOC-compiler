@@ -227,6 +227,7 @@ is
     procedure EMIT_FIXED_RESCALE	( MULT, DIV : ENTIERS_EXACTS.ENTIER_EXACT );
     function  TERME_SMALL		( SMALL :TREE;  NUMERATEUR :BOOLEAN )	return ENTIERS_EXACTS.ENTIER_EXACT;
     procedure CODE_VALEUR_STATIQUE	( VALUE, CIBLE :TREE );						--| lot 73 : valeur statique dans le type CIBLE
+    function  DANS_LE_TYPE_DE_BASE	( VALUE, CIBLE :TREE )		return BOOLEAN;		--| lot 2 bis : valeur entiere statique
     function  NOM_OPERATEUR		( NOM :TREE )			return TREE;		--| lot 105 : STANDARD."*" -> "*"
 
   end	FIXES;

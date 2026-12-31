@@ -31,6 +31,189 @@ separate ( EXPANDER.EXPRESSIONS )
     end	DESIGNE_CONTRAINT_1D;
 	--------------------
 
+
+		-----
+    procedure	BORNE		( E :TREE;  V :out INTEGER;  OK :out BOOLEAN )
+    is		-----
+		--| Lot 3 : borne discrete statique, dans INTEGER.  Un litteral d'enumeration definissant
+		--| ne porte pas SM_VALUE : sa position (lot 60).
+      SV	: TREE;
+    begin
+      V := 0;  OK := FALSE;
+      if  E = TREE_VOID  then  return;  end if;
+      if  E.TY = DN_ENUMERATION_ID  or else  E.TY = DN_CHARACTER_ID  then
+        V := DI( SM_POS, E );  OK := TRUE;
+        return;
+      end if;
+      SV := CODI.VALEUR_OU_VIDE( E );
+      if  SV.PT = HI  then								--| valeur courte, dans le noeud meme
+        if  SV.NOTY = DN_NUM_VAL  then  V := DI( SM_VALUE, E );  OK := TRUE;  end if;
+      elsif  SV /= TREE_VOID  and then  SV.TY = DN_NUM_VAL  then				--| valeur longue (1_000_000)
+        V := INTEGER'VALUE( PRINT_NUM( SV ) );  OK := TRUE;
+      end if;
+
+    exception
+      when CONSTRAINT_ERROR | NUMERIC_ERROR =>  V := 0;  OK := FALSE;				--| hors d'INTEGER : voie ordinaire
+    end	BORNE;
+	-----
+
+
+		----------
+    procedure	INTERVALLE	( SOUS_TYPE :TREE;  FST, LST :out INTEGER;  OK :out BOOLEAN )
+    is		----------
+		--| Lot 3 : bornes d'un sous-type discret, si elles sont statiques toutes les deux.
+      T		: TREE	:= SOUS_TYPE;
+      RNG		: TREE;
+      F, L	: INTEGER	:= 0;
+      OK_F, OK_L	: BOOLEAN	:= FALSE;
+    begin
+      if  T /= TREE_VOID  then  T := CODI.VUE_COMPLETE( T );  end if;
+      if  T /= TREE_VOID  and then  ( T.TY = DN_INTEGER  or else  T.TY = DN_ENUMERATION )  then
+        RNG := D( SM_RANGE, T );
+        if  RNG /= TREE_VOID  and then  RNG.TY = DN_RANGE  then
+	BORNE( D( AS_EXP1, RNG ), F, OK_F );
+	BORNE( D( AS_EXP2, RNG ), L, OK_L );
+        end if;
+      end if;
+      FST := F;  LST := L;  OK := OK_F and OK_L;
+    end	INTERVALLE;
+	----------
+
+
+		-------------------
+    function	OCTETS_DU_COMPOSANT		( C :TREE )	return INTEGER
+    is		-------------------
+		--| Lot 3 : pas de la derniere dimension, 0 s'il n'est pas connu ici a coup sur (record dynamique
+		--| ou contraint, type formel, taille symbolique) : la voie ordinaire lit alors le descripteur.
+      T	: TREE	:= CODI.VUE_COMPLETE( C );
+      BITS	: INTEGER	:= 0;
+    begin
+      if  T = TREE_VOID  then
+        return  0;
+      elsif  CODI.EST_ACCES( T )  or else  T.TY = DN_FLOAT  then
+        BITS := COMP_SIZE_BITS( T );
+      elsif  T.TY = DN_INTEGER  or else  T.TY = DN_ENUMERATION  or else  T.TY = DN_FIXED  then
+        if  D( SM_RANGE, T ) /= TREE_VOID  and then  D( CD_IMPL_SIZE, T ) /= TREE_VOID  then
+	BITS := COMP_SIZE_BITS( T );
+        end if;
+      elsif  T.TY = DN_CONSTRAINED_ARRAY  or else  ( T.TY = DN_RECORD  and then  not CODI.EST_RECORD_DYNAMIQUE( T ) )  then
+        if  D( CD_IMPL_SIZE, T ) /= TREE_VOID  then
+	BITS := COMP_SIZE_BITS( T );
+        end if;
+      end if;
+      return  BITS / CODI.STORAGE_UNIT;
+    end	OCTETS_DU_COMPOSANT;
+	-------------------
+
+
+		------------
+    function	INDICE_SUR	( EXP :TREE;  FST, LST :INTEGER )	return BOOLEAN
+    is		------------
+		--| Lot 3 : EXP est un parametre de boucle dont l'intervalle, statique, est dans FST .. LST.  Il est
+		--| toujours initialise et rien ne peut l'affecter (LRM 5.5) : le controle d'indice est inutile.  Pour
+		--| toute autre variable, meme d'un sous-type convenable, le controle reste : elle peut n'avoir pas
+		--| ete initialisee.
+      ID, RG	: TREE;
+      F, L	: INTEGER;
+      OK		: BOOLEAN;
+    begin
+      if  EXP.TY /= DN_USED_OBJECT_ID  then  return  FALSE;  end if;
+      ID := D( SM_DEFN, EXP );
+      if  ID.TY /= DN_ITERATION_ID  then  return  FALSE;  end if;
+      INTERVALLE( D( SM_OBJ_TYPE, ID ), F, L, OK );
+      if  not OK  or else  F < FST  or else  L > LST  then  return  FALSE;  end if;
+
+      ID := D( XD_REGION, ID );								--| X'RANGE, X renommant : les bornes sont
+      if  ID.TY /= DN_BLOCK_LOOP_ID  then  return  FALSE;  end if;				--| celles de l'objet renomme (LRM 8.5),
+      RG := D( AS_DISCRETE_RANGE, D( AS_ITERATION, D( SM_STM, ID ) ) );			--| non celles du sous-type de X
+      if  RG.TY = DN_DISCRETE_SUBTYPE  then
+        RG := D( AS_CONSTRAINT, D( AS_SUBTYPE_INDICATION, RG ) );
+      end if;
+      if  RG /= TREE_VOID  and then  RG.TY = DN_RANGE_ATTRIBUTE  then
+        RG := D( AS_NAME, RG );
+        if  RG.TY = DN_USED_NAME_ID  then  return  TRUE;  end if;				--| T'RANGE
+        return  RG.TY = DN_USED_OBJECT_ID  and then  D( SM_DEFN, RG ).TY in CLASS_VC_NAME
+	and then  not DB( SM_RENAMES_OBJ, D( SM_DEFN, RG ) );
+      end if;
+      return  TRUE;
+    end	INDICE_SUR;
+	----------
+
+
+		--------------
+    function	INDEX_STATIQUE	( TABLEAU :TREE;  RANG :POSITIVE;  EXP :TREE )	return BOOLEAN
+    is		--------------
+		--| Lot 3 : indice EXP de la dimension RANG d'un tableau CONTRAINT dont toutes les bornes et la taille
+		--| du composant sont statiques.  @tranche au sommet -> @tranche + ( EXP - FST ) * PAS, bornes et pas
+		--| emis en litteraux au lieu d'etre relus dans le descripteur.  FALSE : rien n'est emis.
+      ARR		: TREE		:= CODI.VUE_COMPLETE( TABLEAU );
+      IDX_S	: SEQ_TYPE;
+      IDX		: TREE;
+      FST, LST	: INTEGER		:= 0;
+      F, L, V	: INTEGER;
+      K		: NATURAL		:= 0;
+      OK		: BOOLEAN;
+      TOTAL	: LONG_INTEGER;								--| octets, toutes dimensions
+      PAS		: LONG_INTEGER;								--| octets, dimensions apres RANG
+      LONG	: LONG_INTEGER;
+    begin
+      if  CODI.STORAGE_UNIT /= 8  or else  ARR.TY /= DN_CONSTRAINED_ARRAY  then  return  FALSE;  end if;
+      TOTAL := LONG_INTEGER( OCTETS_DU_COMPOSANT( D( SM_COMP_TYPE, CODI.VUE_COMPLETE( D( SM_BASE_TYPE, ARR ) ) ) ) );
+      if  TOTAL <= 0  then  return  FALSE;  end if;
+      PAS   := TOTAL;
+      IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, ARR ) );
+      while  not IS_EMPTY( IDX_S )  loop
+        POP( IDX_S, IDX );
+        K := K + 1;
+        INTERVALLE( IDX, F, L, OK );
+        if  not OK  or else  L < F  then  return  FALSE;  end if;				--| dimension nulle : voie ordinaire
+        LONG  := LONG_INTEGER( L ) - LONG_INTEGER( F ) + 1;
+        TOTAL := TOTAL * LONG;
+        if  TOTAL > 16#0FFF_FFFF#  then  return  FALSE;  end if;				--| taille en bits hors de 32 bits
+        if  K = RANG  then  FST := F;  LST := L;
+        elsif  K > RANG  then  PAS := PAS * LONG;
+        end if;
+      end loop;
+      if  K < RANG  then  return  FALSE;  end if;
+
+      if  EXP.TY = DN_NUMERIC_LITERAL  or else  EXP.TY = DN_USED_CHAR				--| indice litteral, dans les bornes :
+        or else  ( EXP.TY = DN_USED_OBJECT_ID  and then  ( D( SM_DEFN, EXP ).TY = DN_ENUMERATION_ID	--| deplacement connu
+				      or else  D( SM_DEFN, EXP ).TY = DN_NUMBER_ID ) )
+      then
+        BORNE( EXP, V, OK );
+        if  OK  and then  V in FST .. LST  then
+	if  V > FST  then
+	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( ( LONG_INTEGER( V ) - LONG_INTEGER( FST ) ) * PAS ) );
+	  PUT_LINE( tab & "ADD" );
+	end if;
+	return  TRUE;
+        end if;
+      end if;
+
+      CODE_EXP( EXP );
+      if  CODI.CHECKS_ENABLED  and then  not INDICE_SUR( EXP, FST, LST )  then			-- LRM 4.1.1
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( FST ) );
+        PUT_LINE( tab & "CLT" );
+        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( LST ) );
+        PUT_LINE( tab & "CGT" );
+        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      end if;
+      if  FST /= 0  then
+        PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( FST ) );
+        PUT_LINE( tab & "SUB" );
+      end if;
+      if  PAS /= 1  then
+        PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( PAS ) );
+        PUT_LINE( tab & "MUL" );
+      end if;
+      PUT_LINE( tab & "ADD" );
+      return  TRUE;
+    end	INDEX_STATIQUE;
+	--------------
+
   begin
     if  PREFIXE_ACCES_TABLEAU( NAME ) /= TREE_VOID  then					--| Q1b : X(I), X.all(I), F(Y)(I) ...
       declare										--| bornes et pas lus dans l'en-tete
@@ -188,6 +371,7 @@ separate ( EXPANDER.EXPRESSIONS )
 	    is		-----
 	    INDEX_NUM_IMG	:constant STRING	:= IMAGE( INDEX_NUM );
 	  begin
+	    if  INDEX_STATIQUE( DESIG_TYPE, INDEX_NUM, EXP )  then  return;  end if;			--| lot 3
 	    CODE_EXP( EXP );
 
 	    -- PILIER CHECKS (E-C) : FST_n <= index <= LST_n (LRM 4.1.1)
@@ -285,6 +469,7 @@ separate ( EXPANDER.EXPRESSIONS )
         is	-----
 	INDEX_NUM_IMG	:constant STRING	:= IMAGE( INDEX_NUM );
         begin
+	if  INDEX_STATIQUE( EXP_TYPE, INDEX_NUM, EXP )  then  return;  end if;				--| lot 3
 	CODE_EXP( EXP );
 
 	-- PILIER CHECKS (E-C) : FST_n <= index <= LST_n (LRM 4.1.1)
@@ -533,6 +718,7 @@ separate ( EXPANDER.EXPRESSIONS )
       is		-----
          INDEX_NUM_IMG : constant STRING := IMAGE( INDEX_NUM );
       begin
+         if  INDEX_STATIQUE( PREFIX_TYPE, INDEX_NUM, EXP )  then  return;  end if;				--| lot 3
          CODE_EXP( EXP );
 
          -- PILIER CHECKS (E-C) : FST_n <= index <= LST_n (LRM 4.1.1)
@@ -651,6 +837,7 @@ separate ( EXPANDER.EXPRESSIONS )
         procedure INDEX ( EXP :TREE ) is
 	INDEX_NUM_IMG :constant STRING := IMAGE( INDEX_NUM );
         begin
+	if  INDEX_STATIQUE( RES_TYPE, INDEX_NUM, EXP )  then  return;  end if;				--| lot 3
 	CODE_EXP( EXP );
 	-- PILIER CHECKS (E-C) : FST_1 <= index <= LST_1 (LRM 4.1.1)
 	if  CODI.CHECKS_ENABLED  then
@@ -790,6 +977,12 @@ separate ( EXPANDER.EXPRESSIONS )
         LVL_IMG		:constant STRING	:= IMAGE( ARRAY_LVL );
 
       begin
+        if  DESC_DYN = 0									--| lot 3 ; un objet renommant garde les
+	and then  not ( ARRAY_DEFN.TY in CLASS_VC_NAME  and then  DB( SM_RENAMES_OBJ, ARRAY_DEFN ) )	--| bornes de l'objet renomme, pas celles
+	and then  INDEX_STATIQUE( EXP_TYPE, INDEX_NUM, EXP )					--| de son sous-type (LRM 8.5)
+        then
+	return;
+        end if;
         CODE_EXP( EXP );
 
         -- PILIER CHECKS (E-C) : FST_n <= index <= LST_n (LRM 4.1.1),

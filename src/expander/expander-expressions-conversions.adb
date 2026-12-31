@@ -375,10 +375,87 @@ is
 			------------------
   procedure		CONVERTIR_SCALAIRE	( SRC_BRUT, TARGET_TYPE :TREE )
   is			------------------
+		--| Lot 2 bis (LRM 4.6) : la valeur hors du TYPE DE BASE de la cible leve ici CONSTRAINT_ERROR.
+		--| CODE_RANGE_CHECK, chez l'appelant, s'elide quand la cible est son propre type de base
+		--| (INTEGER, type NOUVEAU is new INTEGER) : INTEGER( L ) tronquait en silence a 32 bits.
 		--| Convertit la valeur scalaire au sommet de la pile, du type SRC_BRUT à la représentation de
 		--| TARGET_TYPE (vue complète).  Sans contrôle de gamme : à la charge de l'appelant.
 		--| Extrait de CODE_CONVERSION pour la recopie des actuels convertis (LRM 6.4.1).
     SRC_TYPE	: TREE		:= FULL_TYPE_VIEW( SRC_BRUT );
+
+			-------------
+    procedure		BORNES_DE_BASE	( T :TREE;  BAS, HAUT :out LONG_INTEGER;  CONNUES :out BOOLEAN )
+    is			-------------
+		--| Bornes du type de base de T, si T est entier et si elles sont statiques et tiennent dans 64 bits.
+      use ENTIERS_EXACTS;
+      BASE	: TREE;
+      R		: TREE;
+      B1, B2	: ENTIER_EXACT;
+    begin
+      BAS := 0;  HAUT := 0;  CONNUES := FALSE;
+      if  T.TY /= DN_INTEGER  then  return;  end if;
+      BASE := D( SM_BASE_TYPE, T );
+      if  BASE = TREE_VOID  or else  BASE.TY /= DN_INTEGER  then  return;  end if;
+      R := D( SM_RANGE, BASE );
+      if  R = TREE_VOID  or else  R.TY /= DN_RANGE
+        or else  D( SM_VALUE, D( AS_EXP1, R ) ) = TREE_VOID  or else  D( SM_VALUE, D( AS_EXP2, R ) ) = TREE_VOID
+      then
+        return;
+      end if;
+      B1 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP1, R ) ) ) );
+      B2 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP2, R ) ) ) );
+      if  TIENT_64( B1 )  and then  TIENT_64( B2 )  then
+        BAS := VALEUR_64( B1 );  HAUT := VALEUR_64( B2 );  CONNUES := TRUE;
+      end if;
+    end	BORNES_DE_BASE;
+	--------------
+
+		------------------
+    procedure	CONTROLE_DE_BASE
+    is		------------------
+		--| Valeur entiere au sommet, preservee.  Rien si la cible est un sous-type (l'appelant controle)
+		--| ou si le type de base de la source est inclus dans celui de la cible.
+      S_BAS, S_HAUT	: LONG_INTEGER;
+      C_BAS, C_HAUT	: LONG_INTEGER;
+      S_OK, C_OK	: BOOLEAN;
+    begin
+      if  TARGET_TYPE.TY /= DN_INTEGER  or else  TARGET_TYPE /= D( SM_BASE_TYPE, TARGET_TYPE )  then
+        return;
+      end if;
+      BORNES_DE_BASE( SRC_TYPE,    S_BAS, S_HAUT, S_OK );
+      BORNES_DE_BASE( TARGET_TYPE, C_BAS, C_HAUT, C_OK );
+      if  S_OK  and then  C_OK  and then  S_BAS >= C_BAS  and then  S_HAUT <= C_HAUT  then
+        return;
+      end if;
+      CODE_CONTROLE_TYPE_DE_BASE( TARGET_TYPE, "STANDARD.ce_raise_" );
+    end	CONTROLE_DE_BASE;
+	----------------
+
+		--------------------
+    procedure	CONTROLE_AVANT_CVTFIR
+    is		--------------------
+		--| Flottant au sommet, preserve.  Cible de 64 bits : CVTFIR d'un flottant hors de -2**63 .. 2**63-1
+		--| rend un entier de 64 bits quelconque, qu'aucun controle ulterieur ne reconnait.  Le controle
+		--| precede donc la conversion.  LONG_INTEGER'LAST devient 2.0**63 exactement en double : FCGE.
+      BAS, HAUT	: LONG_INTEGER;
+      OK		: BOOLEAN;
+    begin
+      BORNES_DE_BASE( TARGET_TYPE, BAS, HAUT, OK );
+      if  not CODI.CHECKS_ENABLED  or else  not OK  or else  HAUT /= LONG_INTEGER'LAST  then
+        return;
+      end if;
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( LONG_INTEGER'FIRST ) );
+      PUT_LINE( tab & "CVTIF" );
+      PUT_LINE( tab & "FCLT" );
+      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      PUT_LINE( tab & "DUP" );
+      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( LONG_INTEGER'LAST ) );
+      PUT_LINE( tab & "CVTIF" );
+      PUT_LINE( tab & "FCGE" );
+      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+    end	CONTROLE_AVANT_CVTFIR;
+	---------------------
 
   begin
     case  TARGET_TYPE.TY  is
@@ -388,6 +465,7 @@ is
     begin
       if  SRC_TYPE.TY = DN_FLOAT  or else  SRC_TYPE.TY = DN_UNIVERSAL_REAL  then			-- Verifier si la source est flottante (conversion float -> entier) ;
 												--| lot 94 : litteral reel non plie (copie d'instance, cc1227a)
+        CONTROLE_AVANT_CVTFIR;									--| lot 2 bis
         PUT_LINE( tab & "CVTFIR" );								-- double -> entier ARRONDI au plus proche (LRM 4.6(7) ; mi-chemin :
 												--| pair, admis par 4.6(7)) ; CVTFI tronquait (c46012a..k)
 
@@ -409,6 +487,7 @@ is
         end		FIXED_TO_INT;
 			------------
       end if;
+      CONTROLE_DE_BASE;									--| lot 2 bis : INTEGER( L )
 
     end	INTEGER_TARGET;
 		--------------
@@ -561,8 +640,8 @@ is
       elsif  STATIC_VAL.PT = HI  then
         PUT_LINE( tab & "LI" & tab & IMAGE( DI( SM_VALUE, CONVERSION ) ) );
       else
-        PUT_LINE( tab & "LI" & tab & PRINT_NUM( STATIC_VAL ) );
-      end if;
+        FIXES.CODE_VALEUR_STATIQUE( STATIC_VAL, TARGET_TYPE );						--| lot 2 bis : INTEGER( 2_147_483_648 ), hors
+      end if;											--| du type de base : CONSTRAINT_ERROR
 
       if  TARGET_TYPE.TY = DN_FLOAT  then
         PUT_LINE( tab & "CVTIF" );

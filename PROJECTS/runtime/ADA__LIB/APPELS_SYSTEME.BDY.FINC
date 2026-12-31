@@ -749,6 +749,14 @@ L48:
 L49:
 	FMUL
 	CVTFIR
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ce_raise_
 	SD  1,	M_disp
 
 	LD 1,	M_disp
@@ -947,6 +955,14 @@ L57:
 L58:
 	FMUL
 	CVTFIR
+	DUP
+	LI	-2147483648
+	CLT
+	BT	STANDARD.ce_raise_
+	DUP
+	LI	2147483647
+	CGT
+	BT	STANDARD.ce_raise_
 	SD  1,	MOTIF_disp
 	BRA	L44
 L54:

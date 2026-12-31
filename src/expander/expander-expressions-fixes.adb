@@ -456,6 +456,49 @@ is
 
 
 			--------------------
+  function		DANS_LE_TYPE_DE_BASE	( VALUE, CIBLE :TREE )	return BOOLEAN
+  is			--------------------
+	--| Lot 2 bis (extrait de CODE_VALEUR_STATIQUE) : la valeur entiere statique VALUE tient dans
+	--| 64 bits et, si CIBLE est un type entier, dans l'intervalle (statique) de son type de BASE.
+	--| Hors de celui-ci la conversion implicite leve CONSTRAINT_ERROR (2_147_483_648 in INTEGER).
+    use ENTIERS_EXACTS;
+    V		: ENTIER_EXACT	:= LIRE( PRINT_NUM( VALUE ) );
+    T		: TREE		:= CIBLE;
+    BASE		: TREE;
+    R		: TREE;
+    B1, B2	: ENTIER_EXACT;
+  begin
+    if  not TIENT_64( V )  then
+      return  FALSE;
+    end if;
+    if  T /= TREE_VOID  then
+      T := FULL_TYPE_VIEW( T );
+    end if;
+    if  T = TREE_VOID  or else  T.TY /= DN_INTEGER  then
+      return  TRUE;
+    end if;
+    BASE := D( SM_BASE_TYPE, T );
+    if  BASE = TREE_VOID  or else  BASE = TREE_NIL  then
+      BASE := T;
+    end if;
+    R := D( SM_RANGE, BASE );
+    if  R = TREE_VOID  or else  R.TY /= DN_RANGE
+      or else  D( SM_VALUE, D( AS_EXP1, R ) ) = TREE_VOID  or else  D( SM_VALUE, D( AS_EXP2, R ) ) = TREE_VOID
+    then
+      return  TRUE;
+    end if;
+    B1 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP1, R ) ) ) );
+    B2 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP2, R ) ) ) );
+    if  not TIENT_64( B1 )  or else  not TIENT_64( B2 )  then
+      return  TRUE;
+    end if;
+    return  VALEUR_64( V ) >= VALEUR_64( B1 )  and then  VALEUR_64( V ) <= VALEUR_64( B2 );
+
+  end	DANS_LE_TYPE_DE_BASE;
+	--------------------
+
+
+			--------------------
   procedure		CODE_VALEUR_STATIQUE	( VALUE, CIBLE :TREE )
   is			--------------------
 	--| Lot 73 (LRM 4.9, 4.10) : point d'emission unique d'une valeur statique (SM_VALUE)
@@ -467,37 +510,6 @@ is
     use ENTIERS_EXACTS;
     T		: TREE		:= CIBLE;
     E		: ENTIER_EXACT;
-
-		------------
-    function	DANS_LA_BASE	( V :LONG_INTEGER )	return BOOLEAN
-    is		------------
-		--| Cible entiere : V dans l'intervalle (statique) du type de BASE, sinon
-		--| la conversion implicite leve CONSTRAINT_ERROR (2_147_483_648 in INTEGER).
-      BASE	: TREE;
-      R		: TREE;
-      B1, B2	: ENTIER_EXACT;
-    begin
-      if  T = TREE_VOID  or else  T.TY /= DN_INTEGER  then
-        return  TRUE;
-      end if;
-      BASE := D( SM_BASE_TYPE, T );
-      if  BASE = TREE_VOID  or else  BASE = TREE_NIL  then
-        BASE := T;
-      end if;
-      R := D( SM_RANGE, BASE );
-      if  R = TREE_VOID  or else  R.TY /= DN_RANGE
-        or else  D( SM_VALUE, D( AS_EXP1, R ) ) = TREE_VOID  or else  D( SM_VALUE, D( AS_EXP2, R ) ) = TREE_VOID
-      then
-        return  TRUE;
-      end if;
-      B1 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP1, R ) ) ) );
-      B2 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP2, R ) ) ) );
-      if  not TIENT_64( B1 )  or else  not TIENT_64( B2 )  then
-        return  TRUE;
-      end if;
-      return  V >= VALEUR_64( B1 )  and then  V <= VALEUR_64( B2 );
-    end	DANS_LA_BASE;
-	------------
 
   begin
     if  T /= TREE_VOID  then
@@ -513,7 +525,7 @@ is
     end if;
 
     E := LIRE( PRINT_NUM( VALUE ) );
-    if  TIENT_64( E )  and then  DANS_LA_BASE( VALEUR_64( E ) )  then
+    if  DANS_LE_TYPE_DE_BASE( VALUE, T )  then
       PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( E ) );
     else
       PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );					--| hors du type de base

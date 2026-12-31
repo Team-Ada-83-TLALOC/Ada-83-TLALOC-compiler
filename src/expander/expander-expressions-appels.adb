@@ -298,10 +298,52 @@ is
         end	OPERANDE_ENTIER_UNIVERSEL;
 		---------------------------
 
+
+		---------------------------
+        function	RESULTAT_SEUL_REPRESENTABLE	return BOOLEAN
+        is		---------------------------
+	--| Lot 2 bis : expression entiere STATIQUE dont le resultat tient dans le type de base, mais dont un
+	--| operande n'y tient pas : -32768 (operande 32768) pour type T is range -32768 .. 32767.  Converti
+	--| avant l'operation (LRM 4.6(15)), l'operande levait CONSTRAINT_ERROR ; LRM 11.6(6) admet de rendre
+	--| le resultat mathematique exact, c'est ce que l'on fait, comme les autres compilateurs.
+	  PRMS	: SEQ_TYPE	:= PRM_S;
+	  PRM	: TREE;
+	  V	: TREE		:= VALEUR_OU_VIDE( FUNCTION_CALL );
+	  DEHORS	: BOOLEAN		:= FALSE;
+
+	  function  ENTIERE  ( V :TREE )  return BOOLEAN  is						--| valeur entiere courte ou longue
+	  begin
+	    if  V.PT = HI  then  return  V.NOTY = DN_NUM_VAL;  end if;
+	    return  V /= TREE_VOID  and then  V.TY = DN_NUM_VAL;
+	  end  ENTIERE;
+
+        begin
+	if  RES_TYPE = TREE_VOID  or else  FULL_TYPE_VIEW( RES_TYPE ).TY /= DN_INTEGER  or else  not ENTIERE( V )  then
+	  return  FALSE;
+	end if;
+	while  not IS_EMPTY( PRMS )  loop
+	  POP( PRMS, PRM );
+	  if  not ENTIERE( VALEUR_OU_VIDE( PRM ) )  then
+	    return  FALSE;
+	  end if;
+	  DEHORS := DEHORS  or else  not FIXES.DANS_LE_TYPE_DE_BASE( D( SM_VALUE, PRM ), RES_TYPE );
+	end loop;
+	return  DEHORS  and then  FIXES.DANS_LE_TYPE_DE_BASE( V, RES_TYPE );
+
+        exception
+	when ENTIERS_EXACTS.TROP_GRAND =>  return  FALSE;							--| voie ordinaire
+        end	RESULTAT_SEUL_REPRESENTABLE;
+		---------------------------
+
       begin
         if  VALEUR_FIXE_STATIQUE( FUNCTION_CALL, RES_TYPE ) /= TREE_VOID  then				--| lot 42 : tout operateur predefini type
 	CODE_STATIC_FIXED_VALUE( VALEUR_FIXE_STATIQUE( FUNCTION_CALL, RES_TYPE ),			--| fixe a valeur statique (le "-" unaire
 			   FULL_TYPE_VIEW( RES_TYPE ) );					--| seul auparavant)
+	return;
+        end if;
+
+        if  RESULTAT_SEUL_REPRESENTABLE  then								--| lot 2 bis : -32768, la valeur du frontal
+	FIXES.CODE_VALEUR_STATIQUE( D( SM_VALUE, FUNCTION_CALL ), RES_TYPE );
 	return;
         end if;
 
