@@ -1,0 +1,46 @@
+WITH REPORT; USE REPORT;
+PROCEDURE PILE2 IS
+     -- LOT 4 (BILAN) : DEBORDEMENT DE LA PILE D'UNE TACHE.  STORAGE_ERROR EST LEVEE DANS LA TACHE ; LES AUTRES N'EN SAVENT RIEN.
+     RATTRAPEES : INTEGER := 0;
+
+     TASK TYPE T IS
+          ENTRY DEBUT (I : INTEGER);
+          ENTRY FIN (R : OUT INTEGER);
+     END T;
+     TAB : ARRAY (1 .. 3) OF T;
+     R   : INTEGER;
+
+     TASK BODY T IS
+          MOI, N : INTEGER;
+          FUNCTION SANS_FIN (I : INTEGER) RETURN INTEGER IS
+          BEGIN
+               RETURN 1 + SANS_FIN (I + 1);
+          END SANS_FIN;
+          PROCEDURE NUE IS
+          BEGIN
+               NUE;
+          END NUE;
+     BEGIN
+          ACCEPT DEBUT (I : INTEGER) DO MOI := I; END DEBUT;
+          FOR K IN 1 .. 5 LOOP
+               BEGIN
+                    IF (K + MOI) MOD 2 = 0 THEN N := SANS_FIN (1); ELSE NUE; END IF;
+                    FAILED ("PAS D'EXCEPTION");
+               EXCEPTION
+                    WHEN STORAGE_ERROR => RATTRAPEES := RATTRAPEES + 1;
+                    WHEN OTHERS => FAILED ("AUTRE EXCEPTION");
+               END;
+               DELAY 0.0;
+          END LOOP;
+          ACCEPT FIN (R : OUT INTEGER) DO R := 100 + MOI; END FIN;
+     END T;
+BEGIN
+     TEST ("PILE2", "STORAGE_ERROR AU DEBORDEMENT DE PILE, TACHES");
+     FOR I IN TAB'RANGE LOOP TAB (I).DEBUT (I); END LOOP;
+     FOR I IN TAB'RANGE LOOP
+          TAB (I).FIN (R);
+          IF R /= 100 + I THEN FAILED ("TACHE" & INTEGER'IMAGE (I) & " :" & INTEGER'IMAGE (R)); END IF;
+     END LOOP;
+     IF RATTRAPEES /= 15 THEN FAILED ("EXCEPTIONS :" & INTEGER'IMAGE (RATTRAPEES)); END IF;
+     RESULT;
+END PILE2;

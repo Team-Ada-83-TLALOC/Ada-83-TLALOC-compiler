@@ -467,7 +467,7 @@ is					--------------
   is			--------
 
     A8			: constant SYMBOLS.VALUE_TYPE	:= 8 * ( ( ALLOC + 7 ) / 8 );
-    N			: SYMBOLS.VALUE_TYPE		:= 12;
+    N			: SYMBOLS.VALUE_TYPE		:= 12 + QC_LEN( A8 + 8 ) + 28;			--| lot 4 : controle des piles
 
   begin
     if  LVL > 0  then
@@ -485,6 +485,23 @@ is					--------------
   end	LINK_LEN;
 	--------
 
+			----------------
+  procedure		E_CONTROLE_PILES		( A8 :SYMBOLS.VALUE_TYPE )
+  is			----------------
+	--| Lot 4 : le cadre tient sous LIM_DSP, la pile des retours n'est pas sous LIM_RSP ; sinon STORAGE_ERROR
+	--| (fautes 133 et 134 de LLIR V8), rien n'etant modifie.  Limites aux mots 16 et 17 de la zone du display.
+  begin
+    E_QUAD_CONST( 5, A8 + 8 );
+    DD( 16#008282B3# );										--| add t0,t0,s0	sommet apres le cadre (ancien FP + alloc)
+    DD( 16#0804B303# );										--| ld t1,128(s1)	LIM_DSP
+    DD( 16#00536663# );										--| bltu t1, t0, +12	-> se_raise_
+    DD( 16#0884B303# );										--| ld t1,136(s1)	LIM_RSP
+    DD( 16#00617663# );										--| bgeu sp, t1, +12	assez de place : enjambe le saut
+    E_B( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.se_raise_" ) ) );
+  end	E_CONTROLE_PILES;
+	----------------
+
+
 			------
   procedure		E_LINK		( LVL, ALLOC :SYMBOLS.VALUE_TYPE )
   is			------
@@ -493,6 +510,7 @@ is					--------------
     if  ALLOC < 0  then
       FAULT( "LINK : alloc negatif" );									--| assert du codi
     end if;
+    E_CONTROLE_PILES( A8 );										--| lot 4
     if  LVL > 0  then
       E_FPA( LVL );											--| a0 = ancien FP du niveau
       E_PUSH_RAX;
@@ -759,7 +777,7 @@ is					--------------
     elsif  M = "ELB"  then										--| LINK lvl, loc_siz (elab deja adresse en P2B)
       return  LINK_LEN( OPV( E, 1, 0 ), SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "loc_siz" ) ) );
     elsif  M = "BEGIN_BLOC_DEF"  then return  8;								--| BRA IMAGES.skip (TRAITS.BRA_SIZE)
-    elsif  M = "CO_VAR"  then return  32;
+    elsif  M = "CO_VAR"  then return  44;								--| lot 4 : controle de LIM_CSP
     elsif  M = "HEAP_ALLOC"  then return  44;
     elsif  M = "EXC_MACH"  then return  EXC_MACH_LEN( OPV( E, 1, 0 ), OPV( E, 2, 0 ) );
     elsif  M = "EXC_RAISE"  then return  76 + 2 * M_LEN( OPV( E, 1, 0 ) );					--| 19 mots fixes (boucle comprise) ; top lu et ecrit
@@ -1317,19 +1335,22 @@ is					--------------
       end;
 
     elsif  M = "CO_VAR"  then
-      E_POP_RAX;									--| POP_RAX
-      DD( 16#01243423# );								--| sd s2, 8(s0)  (rs1=8, rs2=18, imm=8) : empile sommet courant co-pile
-      DD( 16#00840413# );								--| addi s0, s0, 8  : ajuste sommet pile travail
-      DD( 16#00750513# );								--| addi a0, a0, 7  : a0 += 7
-      DD( 16#00355513# );								--| srli a0, a0, 3  : a0 >>= 3 (logique)
-      DD( 16#00351513# );								--| slli a0, a0, 3  : a0 <<= 3 (arrondi mult de 8)
-      DD( 16#00A90933# );								--| add  s2, s2, a0  : avance sommet co-pile
+      DD( 16#00043503# );										--| ld a0,0(s0)	taille demandee (non signee), laissee au sommet
+      DD( 16#0784B583# );										--| ld a1,120(s1)	LIM_CSP
+      DD( 16#0125E663# );										--| bltu a1, s2, +12
+      DD( 16#412585B3# );										--| sub a1,a1,s2	place restante
+      DD( 16#00A5F663# );										--| bgeu a1, a0, +12	assez de place : enjambe le saut
+      E_B( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.se_raise_" ) ) );				--| faute 135 : STORAGE_ERROR (lot Booch A21, porte au lot 4)
+      DD( 16#00750513# );										--| addi a0,a0,7
+      DD( 16#FF857513# );										--| andi a0,a0,-8
+      DD( 16#01243023# );										--| sd s2,0(s0)	adresse du bloc a la place de la taille
+      DD( 16#00A90933# );										--| add s2,s2,a0
 
     elsif  M = "HEAP_ALLOC"  then
       DD( 16#00043503# );								--| ld   a0, 0(s0)  taille demandee (non signee), laissee au sommet
       DD( 16#FF8A0593# );								--| addi a1, s4, -8  lot Booch A20 : le tas est un bloc aligne
-      DD( 16#02659593# );								--| slli a1, a1, 38
-      DD( 16#0265D593# );								--| srli a1, a1, 38  a1 = place restante (26 bits de poids faible)
+      DD( 16#02559593# );								--| slli a1, a1, 37
+      DD( 16#0255D593# );								--| srli a1, a1, 37  a1 = place restante (27 bits de poids faible)
       DD( 16#00A5F663# );								--| bgeu a1, a0, +12  (assez de place : enjambe le saut)
       E_B( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.se_raise_" ) ) );		--| faute 136 : STORAGE_ERROR, s4 inchange
       DD( 16#00750513# );								--| addi a0, a0, 7
@@ -1705,35 +1726,49 @@ is					--------------
   is			--------
 
     T0			: constant INTEGER := TOP;
-    COPILE_BASE		: constant SYMBOLS.VALUE_TYPE
-			:= ENTRY_PT + 8 * ( ( ASM + 7 ) / 8 );						--| co_pile_start du codi
-    REL			: constant SYMBOLS.VALUE_TYPE
-			:= COPILE_BASE - ( ENTRY_PT + 64 );							--| PC-relatif depuis l'auipc (17e mot)
+
+	--| Les constantes PILE_RETOURS, PILE_DATA, R_DSP, R_RSP et HEAP_SIZE d'EMITS sont ici en dur dans les
+	--| immediats : les changer ensemble.
   begin
-    --  tas : mmap anonyme de 2 x 64 Mo (a7 = 222), dont on garde le bloc de 64 Mo aligne sur 64 Mo
-    --  (lot Booch A20)  ;  pile montante + display
-    DD( 16#00000513# );									--| addi a0, x0, 0
-    DD( 16#080005B7# );									--| lui  a1, 0x8000  128 MiB
-    DD( 16#00300613# );									--| addi a2, x0, 3  PROT_READ|PROT_WRITE
-    DD( 16#02200693# );									--| addi a3, x0, 0x22  MAP_PRIVATE|MAP_ANONYMOUS
-    DD( 16#FFF00713# );									--| addi a4, x0, -1
-    DD( 16#00000793# );									--| addi a5, x0, 0
-    DD( 16#0DE00893# );									--| addi a7, x0, 222  sys_mmap
-    DD( 16#00000073# );									--| ecall
-    DD( 16#00B50A33# );									--| add  s4, a0, a1  (a1 conserve par l'ecall)
-    DD( 16#FC0002B7# );									--| lui  t0, 0xFC000  -64 MiB
-    DD( 16#005A7A33# );									--| and  s4, s4, t0  haut du bloc aligne
-    DD( 16#004002B7# );									--| lui  t0, 0x400  4 MiB
-    DD( 16#40510133# );									--| sub  sp, sp, t0
-    DD( 16#00010493# );									--| addi s1, sp, 0  display
-    DD( 16#10048413# );									--| addi s0, s1, 256  pile de travail
-    DD( 16#0084B023# );									--| sd   s0, 0(s1)  FP(0)
-    --  co-pile : s2 = ENTRY + 8*((ASM_SIZE+7)/8), auipc + addi (taille FIXE)
-    DD( 16#00000917# + HI20( REL ) * 4096 );						--| auipc s2, hi20
-    DD( 16#00090913# + IMM12( LO12S( REL ) ) );						--| addi  s2, s2, lo12
-    DD( 16#01293023# );									--| sd   s2, 0(s2)  premier frame
-    DD( 16#00090993# );									--| addi s3, s2, 0
-    DD( 16#00890913# );									--| addi s2, s2, 8
+    --  tas : mmap anonyme de 2 x TAILLE_TAS, dont on garde le bloc aligne sur TAILLE_TAS (lot Booch A20)
+    DD( 16#00000513# );										--| addi a0,zero,0
+    DD( 16#100005B7# );										--| lui a1,0x10000
+    DD( 16#00300613# );										--| addi a2,zero,3
+    DD( 16#02200693# );										--| addi a3,zero,34
+    DD( 16#FFF00713# );										--| addi a4,zero,-1
+    DD( 16#00000793# );										--| addi a5,zero,0
+    DD( 16#0DE00893# );										--| addi a7,zero,222
+    DD( 16#00000073# );										--| ecall
+    DD( 16#00B50A33# );										--| add s4,a0,a1
+    DD( 16#F80002B7# );										--| lui t0,0xf8000
+    DD( 16#005A7A33# );										--| and s4,s4,t0
+    --  zone des piles et de la co-pile : mmap anonyme de 4 Gio, MAP_NORESERVE (lot 4)
+    DD( 16#00000513# );										--| addi a0,zero,0
+    DD( 16#00100593# );										--| addi a1,zero,1
+    DD( 16#02059593# );										--| slli a1,a1,0x20
+    DD( 16#000046B7# );										--| lui a3,0x4
+    DD( 16#02268693# );										--| addi a3,a3,34
+    DD( 16#00000073# );										--| ecall
+    --  pile des retours, display, pile data ; LIM_DSP, LIM_RSP, LIM_CSP
+    DD( 16#040002B7# );										--| lui t0,0x4000
+    DD( 16#00550133# );										--| add sp,a0,t0
+    DD( 16#00010493# );										--| addi s1,sp,0
+    DD( 16#10048413# );										--| addi s0,s1,256
+    DD( 16#0084B023# );										--| sd s0,0(s1)
+    DD( 16#00510933# );										--| add s2,sp,t0
+    DD( 16#00010337# );										--| lui t1,0x10
+    DD( 16#40690333# );										--| sub t1,s2,t1
+    DD( 16#0864B023# );										--| sd t1,128(s1)
+    DD( 16#00001337# );										--| lui t1,0x1
+    DD( 16#00650333# );										--| add t1,a0,t1
+    DD( 16#0864B423# );										--| sd t1,136(s1)
+    DD( 16#00B50333# );										--| add t1,a0,a1
+    DD( 16#C0030313# );										--| addi t1,t1,-1024
+    DD( 16#0664BC23# );										--| sd t1,120(s1)
+    --  co-pile
+    DD( 16#01293023# );										--| sd s2,0(s2)
+    DD( 16#00090993# );										--| addi s3,s2,0
+    DD( 16#00890913# );										--| addi s2,s2,8
     if  TOP - T0 /= TRAITS.PROLOGUE_SIZE  then
       FAULT( "amorcage riscv64 : longueur inattendue" );
     end if;

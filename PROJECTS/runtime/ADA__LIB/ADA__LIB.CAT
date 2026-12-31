@@ -119,8 +119,8 @@ U _STANDRD.BDY
 N _STANDRD
 G CP
 F ../../src/runtime/_standrd.adb
-H JBB8SR5CKM
-E 6BLDP8Q4LR
+H 2IGMRJDPFQ
+E DS51ORRQJ7
 T 13
 A J
 D _STANDRD.DCL S2K49L1U7E
@@ -237,7 +237,7 @@ H V9BG9IGRVO
 O S TASKING
 W SYSTEM
 P ../../src/runtime/_standrd.adb
-H JBB8SR5CKM
+H 2IGMRJDPFQ
 O C _STANDRD
 P ../../src/runtime/calendar.adb
 H FOLA6DL93R

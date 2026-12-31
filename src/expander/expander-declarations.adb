@@ -2655,7 +2655,7 @@ is
 		--| (LRM 13.10), dont le corps est fabrique ici : un sous-programme ordinaire, de la
 		--| specification de l'instance (SM_SPEC : formels remplaces par les actuels).
 		--| UNCHECKED_CONVERSION : copie des octets de S dans le resultat (taille de la cible).
-		--| UNCHECKED_DEALLOCATION : X := null (LRM 13.10.1 ; la place n'est pas rendue).
+		--| UNCHECKED_DEALLOCATION : la place est rendue, puis X := null (LRM 13.10.1, lot 4).
     SOURCE_NAME		: TREE		:= D( AS_SOURCE_NAME, SUBPROG_ENTRY_DECL );
     UNIT_KIND		: TREE		:= D( AS_UNIT_KIND, SUBPROG_ENTRY_DECL );
     MODELE		: TREE		:= D( AS_NAME, UNIT_KIND );
@@ -2909,10 +2909,21 @@ is
         NOMS	: SEQ_TYPE;
         SECTION	: TREE;
         PARAM	: TREE;
+        ACC	: TREE;
       begin
         POP( PARAMS, SECTION );
         NOMS := LIST( D( AS_SOURCE_NAME_S, SECTION ) );
         POP( NOMS, PARAM );
+        ACC := D( SM_OBJ_TYPE, PARAM );
+        if  not TACHES.CONTIENT_DES_TACHES( D( SM_DESIG_TYPE, FULL_TYPE_VIEW( ACC ) ) )  then			--| lot 4 : la place est rendue ; une tache peut
+	PUT_LINE( tab & "LI" & OPER_SIZ_CHAR( ACC ) & tab & IMAGE( CODI.CUR_LEVEL )			--| survivre a l'objet (LRM 13.10.1) : il reste
+		  & ", -" & PRINT_NAME( D( LX_SYMREP, PARAM ) ) & "_ofs" );
+	if  EST_ACCES_TABLEAU_NC( ACC )  then							-- le bloc commence a l'en-tete de bornes
+	  PUT_LINE( tab & "LI" & tab & IMAGE( TAILLE_EN_TETE( TABLEAU_DESIGNE( ACC ) ) ) );
+	  PUT_LINE( tab & "SUB" );
+	end if;
+	PUT_LINE( tab & "CALL" & tab & "STANDARD. ,RENDRE_L13" );						-- ATTENTION : synchro avec STANDARD
+        end if;
         PUT_LINE( tab & "LI" & tab & '0' );								-- X := null
         PUT_LINE( tab & "SI" & OPER_SIZ_CHAR( D( SM_OBJ_TYPE, PARAM ) ) & tab & IMAGE( CODI.CUR_LEVEL )
 		& ", -" & PRINT_NAME( D( LX_SYMREP, PARAM ) ) & "_ofs" );				-- in out : la cellule porte l'adresse
@@ -4295,7 +4306,7 @@ is
       PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".__TAILLE" );
     end if;
     if  SUR_LE_TAS  then
-      PUT_LINE( tab & "HEAP_ALLOC" );
+      CODI.CODE_RESERVER;										--| lot 4
     else
       PUT_LINE( tab & "CO_VAR" );
     end if;

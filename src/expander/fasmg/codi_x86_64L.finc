@@ -2422,7 +2422,7 @@ Elf64_Phdr:
 
 ;		METTRE EN PLACE LE TAS SEPARE (mmap anonyme de 512 Mo)	ATTENTION AJOUTER UN TEST DE REUSSITE DU MMAP
 
-TAILLE_TAS = 64*1024*1024						; TAS = 64 Mo
+TAILLE_TAS = 128*1024*1024						; tas de 64 Mio et sa carte (lot 4)
 
   db 0x48, 0x31, 0xFF						; xor rdi, rdi		(addr = NULL, le noyau choisit)
   db 0xBE								; mov esi, 2*TAILLE_TAS	(lot Booch A20 : on garde le bloc aligne)

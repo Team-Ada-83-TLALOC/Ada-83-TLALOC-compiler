@@ -123,6 +123,21 @@ is					-------------
   end	E_JCC_SE;
 	--------
 
+			----------------
+  procedure		E_CONTROLE_PILES		( A8 :SYMBOLS.VALUE_TYPE )				--| 33 octets (lot 4)
+  is			----------------
+	--| Avant toute ecriture de LINK : le cadre (ancien FP, puis A8 octets) tient sous LIM_DSP, et la pile des
+	--| retours n'est pas sous LIM_RSP ; sinon STORAGE_ERROR (fautes 133 et 134 de LLIR V8), rien n'etant modifie.
+	--| Ne touche que rcx.
+  begin
+    B( 16#48# ); B( 16#8D# ); B( 16#8D# );  D32( INTEGER( A8 + 8 ) );					--| lea rcx, [rbp + 8 + alloc]
+    B( 16#49# ); B( 16#3B# ); B( 16#8F# );  D32( 128 );							--| cmp rcx, [r15+128]	LIM_DSP
+    E_JCC_SE( 16#87# );										--| ja se_raise_
+    B( 16#49# ); B( 16#3B# ); B( 16#A7# );  D32( 136 );							--| cmp rsp, [r15+136]	LIM_RSP
+    E_JCC_SE( 16#82# );										--| jb se_raise_
+  end	E_CONTROLE_PILES;
+	----------------
+
 			---------------------
   procedure		E_DIVISEUR_NON_NUL								--| 9 octets (lot 46)
   is			---------------------
@@ -616,7 +631,7 @@ is					-------------
 	LVL		: constant SYMBOLS.VALUE_TYPE := OPV( E, 1, 0 );
 	A8		: constant SYMBOLS.VALUE_TYPE
 			:= 8 * ( ( OPV( E, 2, 0 ) + 7 ) / 8 );
-	N		: SYMBOLS.VALUE_TYPE := 10;							--| co-pile : 3 + 3 + 4
+	N		: SYMBOLS.VALUE_TYPE := 43;							--| controle des piles 33 (lot 4) + co-pile : 3 + 3 + 4
       begin
 	if LVL > 0
 	then
@@ -661,7 +676,7 @@ is					-------------
 	LVL	:constant SYMBOLS.VALUE_TYPE := OPV( E, 1, 0 );
 	A8	:constant SYMBOLS.VALUE_TYPE
 			:= 8 * ( ( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "loc_siz" ) ) + 7 ) / 8 );
-	N	: SYMBOLS.VALUE_TYPE := 10;
+	N	: SYMBOLS.VALUE_TYPE := 43;
       begin
         if  LVL > 0  then
 	N := N + S_FPA( LVL ) + 8;
@@ -732,8 +747,8 @@ is					-------------
 --				SPECIFIQUE  L I N U X   X86-64
 
     elsif  M = "SYS_CLOCK_GETTIME"  then return  19;							--| clock_gettime(REALTIME, @timespec)
-    elsif  M = "SYS_CTX_SAVE"  then return  79;								--| POP_RDI (8) + lea (7) + 52 + PUSH_RAX (8)
-    elsif  M = "SYS_CTX_RESTORE"  then return  62;							--| POP_RBX (8) + 36 + PUSH_RAX (8) + jmp (2)
+    elsif  M = "SYS_CTX_SAVE"  then return  93;								--| POP_RDI (8) + lea (7) + 66 + PUSH_RAX (8)
+    elsif  M = "SYS_CTX_RESTORE"  then return  84;							--| POP_RBX (8) + 58 + PUSH_RAX (8) + jmp (2)
     elsif  M = "SYS_PUT_CHAR"  then return  18;
     elsif  M = "SYS_PUT_STR"  then return  31;								--| POP_RSI (8) + 23
     elsif  M = "SYS_GET_CHAR"  then return  91;
@@ -1391,6 +1406,7 @@ is					-------------
         LVL	: constant SYMBOLS.VALUE_TYPE		:= OPV( E, 1, 0 );
         A8	: constant SYMBOLS.VALUE_TYPE		:= 8 * ( ( OPV( E, 2, 0 ) + 7 ) / 8 );
       begin
+        E_CONTROLE_PILES( A8 );									--| lot 4
         if  LVL > 0  then
 	E_FPA( LVL );
 	E_PUSH_RAX;
@@ -1451,6 +1467,7 @@ is					-------------
         A8		: constant SYMBOLS.VALUE_TYPE
 			:= 8 * ( ( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "loc_siz" ) ) + 7 ) / 8 );
       begin
+        E_CONTROLE_PILES( A8 );									--| lot 4
         if  LVL > 0  then
 	E_FPA( LVL );
 	E_PUSH_RAX;
@@ -1710,7 +1727,7 @@ is					-------------
 
     elsif  M = "SYS_CTX_SAVE"  then									--| service machine 16 (LLIR V8) : ( @blk -- 0 )
       E_POP_RDI;											--| rdi = @blk
-      B( 16#48# ); B( 16#8D# ); B( 16#05# ); D32( 64 );						--| lea rax, [rip + 64] : PC suivant
+      B( 16#48# ); B( 16#8D# ); B( 16#05# ); D32( 78 );						--| lea rax, [rip + 78] : PC suivant
       B( 16#48# ); B( 16#89# ); B( 16#07# );								--| mov [rdi], rax		PC
       B( 16#48# ); B( 16#89# ); B( 16#6F# ); B( 16#08# );						--| mov [rdi+8], rbp	DSP
       B( 16#48# ); B( 16#89# ); B( 16#67# ); B( 16#10# );						--| mov [rdi+16], rsp	RSP
@@ -1718,8 +1735,10 @@ is					-------------
       B( 16#4C# ); B( 16#89# ); B( 16#77# ); B( 16#20# );						--| mov [rdi+32], r14	CSP
       B( 16#31# ); B( 16#C0# );									--| xor eax, eax
       B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#28# );						--| mov [rdi+40], rax	DR
-      B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#30# );						--| mov [rdi+48], rax	LIM_DSP
-      B( 16#48# ); B( 16#89# ); B( 16#47# ); B( 16#38# );						--| mov [rdi+56], rax	LIM_RSP
+      B( 16#49# ); B( 16#8B# ); B( 16#8F# ); D32( 128 );							--| mov rcx, [r15+128]	lot 4
+      B( 16#48# ); B( 16#89# ); B( 16#4F# ); B( 16#30# );						--| mov [rdi+48], rcx	LIM_DSP
+      B( 16#49# ); B( 16#8B# ); B( 16#8F# ); D32( 136 );							--| mov rcx, [r15+136]
+      B( 16#48# ); B( 16#89# ); B( 16#4F# ); B( 16#38# );						--| mov [rdi+56], rcx	LIM_RSP
       B( 16#49# ); B( 16#8B# ); B( 16#4F# ); B( 16#78# );						--| mov rcx, [r15+120]	lot Booch A21
       B( 16#48# ); B( 16#89# ); B( 16#4F# ); B( 16#40# );						--| mov [rdi+64], rcx	LIM_CSP
       B( 16#48# ); B( 16#8D# ); B( 16#7F# ); B( 16#48# );						--| lea rdi, [rdi+72]
@@ -1734,6 +1753,10 @@ is					-------------
       B( 16#4C# ); B( 16#89# ); B( 16#FF# );								--| mov rdi, r15
       B( 16#B9# ); B( 16#0F# ); B( 16#00# ); B( 16#00# ); B( 16#00# );					--| mov ecx, 15
       B( 16#F3# ); B( 16#48# ); B( 16#A5# );								--| rep movsq		DISPLAY[0..14]
+      B( 16#48# ); B( 16#8B# ); B( 16#43# ); B( 16#30# );						--| mov rax, [rbx+48]	LIM_DSP (lot 4)
+      B( 16#49# ); B( 16#89# ); B( 16#87# ); D32( 128 );							--| mov [r15+128], rax	mot 16 du display
+      B( 16#48# ); B( 16#8B# ); B( 16#43# ); B( 16#38# );						--| mov rax, [rbx+56]	LIM_RSP
+      B( 16#49# ); B( 16#89# ); B( 16#87# ); D32( 136 );							--| mov [r15+136], rax	mot 17
       B( 16#48# ); B( 16#8B# ); B( 16#43# ); B( 16#40# );						--| mov rax, [rbx+64]	LIM_CSP (lot Booch A21)
       B( 16#49# ); B( 16#89# ); B( 16#47# ); B( 16#78# );						--| mov [r15+120], rax	mot 15 du display
       B( 16#48# ); B( 16#8B# ); B( 16#6B# ); B( 16#08# );						--| mov rbp, [rbx+8]	DSP
@@ -1922,9 +1945,9 @@ is					-------------
 
 
   --|  AMORCAGE (codi queue) : org 0x400000, entree 0x400078 (= 64 ELF +
-  --|  56 Phdr) : xor rax ; mmap tas 2 x 64 Mo (r12 = haut du bloc aligne, lot Booch A20) ; pile
-  --|  montante (rsp -4 Mo, r15 display 32, rbp, FP0) ; LIM_CSP en [r15+120] (A21) ; co-pile (r14 =
-  --|  ENTRY + 8*((ASM_SIZE+7)/8), premier frame, r13).
+  --|  56 Phdr) : xor rax ; mmap tas 2 x HEAP_SIZE (r12 = haut du bloc aligne, lot Booch A20) ; mmap de la
+  --|  co-pile, dont le bas porte la pile des retours (rsp), le display (r15), la pile data (rbp) et les limites
+  --|  (lot 4) ; co-pile (r14, premier frame, r13).
 
 			--------
   procedure		PROLOGUE
@@ -1940,7 +1963,7 @@ is					-------------
   begin
     B( 16#48# ); B( 16#31# ); B( 16#C0# );				--| xor rax, rax
 
-    --  tas : mmap anonyme de 2 x 64 Mo, dont on garde le bloc de 64 Mo aligne sur 64 Mo (lot Booch A20)
+    --  tas : mmap anonyme de 2 x TAILLE_TAS, dont on garde le bloc aligne sur TAILLE_TAS (lot Booch A20)
     B( 16#48# ); B( 16#31# ); B( 16#FF# );				--| xor rdi, rdi
     B( 16#BE# );  D32( 2 * HEAP_SIZE );					--| mov esi, 2 * TAILLE_TAS
     B( 16#6A# ); B( 16#03# );  B( 16#5A# );				--| push 3 ; pop rdx
@@ -1960,19 +1983,23 @@ is					-------------
     B( 16#6A# ); B( 16#09# );  B( 16#58# );				--| push 9 ; pop rax
     B( 16#0F# ); B( 16#05# );						--| syscall  (rax = base de la co-pile)
 
-    --  pile montante + display
-    B( 16#48# ); B( 16#8D# ); B( 16#A4# ); B( 16#24# );
-    B( 16#00# ); B( 16#00# ); B( 16#C0# ); B( 16#FF# );			--| lea rsp, [rsp - 4 Mo]
-    B( 16#49# ); B( 16#89# ); B( 16#E7# );				--| mov r15, rsp
+    --  piles du programme principal, au bas de la zone (lot 4) ; rax = base, rsi = TAILLE_COPILE (conserve)
+    B( 16#48# ); B( 16#8D# ); B( 16#A0# );  D32( PILE_RETOURS );			--| lea rsp, [rax + PILE_RETOURS]
+    B( 16#49# ); B( 16#89# ); B( 16#E7# );				--| mov r15, rsp		display
     B( 16#48# ); B( 16#8D# ); B( 16#AC# ); B( 16#24# );
-    B( 16#00# ); B( 16#01# ); B( 16#00# ); B( 16#00# );			--| lea rbp, [rsp + 8*32]
-    B( 16#49# ); B( 16#89# ); B( 16#2F# );				--| mov [r15], rbp
+    B( 16#00# ); B( 16#01# ); B( 16#00# ); B( 16#00# );			--| lea rbp, [rsp + 8*32]	pile data
+    B( 16#49# ); B( 16#89# ); B( 16#2F# );				--| mov [r15], rbp		FP(0)
 
-    --  co-pile ; LIM_CSP du programme principal dans le mot 15 du display (lot Booch A21) :
-    --  fin de la reserve moins R_CSP (1 Kio, LLIR V8), rsi = TAILLE_COPILE conserve par le syscall
-    B( 16#48# ); B( 16#8D# ); B( 16#8C# ); B( 16#30# );  D32( -1024 );		--| lea rcx, [rax + rsi - 1024]
-    B( 16#49# ); B( 16#89# ); B( 16#4F# ); B( 16#78# );			--| mov [r15+120], rcx
-    B( 16#49# ); B( 16#89# ); B( 16#C6# );				--| mov r14, rax  (base rendue par mmap)
+    --  limites (mots 15, 16 et 17 de la zone du display)
+    B( 16#48# ); B( 16#8D# ); B( 16#88# );  D32( PILE_RETOURS + PILE_DATA - R_DSP );	--| lea rcx, [rax + ...]
+    B( 16#49# ); B( 16#89# ); B( 16#8F# );  D32( 128 );			--| mov [r15+128], rcx	LIM_DSP
+    B( 16#48# ); B( 16#8D# ); B( 16#88# );  D32( R_RSP );				--| lea rcx, [rax + R_RSP]
+    B( 16#49# ); B( 16#89# ); B( 16#8F# );  D32( 136 );			--| mov [r15+136], rcx	LIM_RSP
+    B( 16#48# ); B( 16#8D# ); B( 16#8C# ); B( 16#30# );  D32( -1024 );		--| lea rcx, [rax + rsi - 1024]	R_CSP : 1 Kio (LLIR V8)
+    B( 16#49# ); B( 16#89# ); B( 16#4F# ); B( 16#78# );			--| mov [r15+120], rcx	LIM_CSP (lot Booch A21)
+
+    --  co-pile
+    B( 16#4C# ); B( 16#8D# ); B( 16#B0# );  D32( PILE_RETOURS + PILE_DATA );		--| lea r14, [rax + ...]
     B( 16#4D# ); B( 16#89# ); B( 16#36# );				--| mov [r14], r14
     B( 16#4D# ); B( 16#89# ); B( 16#F5# );				--| mov r13, r14
     B( 16#4D# ); B( 16#8D# ); B( 16#76# ); B( 16#08# );			--| lea r14, [r14 + 8]

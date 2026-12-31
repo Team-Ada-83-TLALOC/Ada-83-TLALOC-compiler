@@ -72,7 +72,19 @@ is
         PUT_LINE( OK & ':' );
       end;
     end if;
-    PUT_LINE( tab & "HEAP_ALLOC" );
+    if  COLLECTION /= TREE_VOID									--| lot 4 : _tas et _carte, dans _standrd.adb,
+      and then  D( XD_SOURCE_NAME, FULL_TYPE_VIEW( COLLECTION ) ) /= TREE_VOID			--| sont les deux blocs dont le run-time fait
+    then												--| le tas ; tout le reste passe par lui
+      declare
+        NOM	:constant STRING	:= PRINT_NAME( D( LX_SYMREP, D( XD_SOURCE_NAME, FULL_TYPE_VIEW( COLLECTION ) ) ) );
+      begin
+        if  NOM( NOM'FIRST ) = '_'  then
+	PUT_LINE( tab & "HEAP_ALLOC" );
+	return;
+        end if;
+      end;
+    end if;
+    CODI.CODE_RESERVER;
   end	ALLOUER;
 	-------
 

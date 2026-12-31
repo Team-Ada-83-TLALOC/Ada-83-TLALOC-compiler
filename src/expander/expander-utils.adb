@@ -12,6 +12,7 @@ is					-----
 
   INT_LABEL	: LABEL_TYPE	:= 1;
   NUM_TAILLE	: NATURAL		:= 0;									--| lot Booch A22 : etiquettes __TZn de CONTROLE_TAILLE, hors de INT_LABEL
+  NUM_RESERVE	: NATURAL		:= 0;									--| lot 4 : cellules __RESn de CODE_RESERVER, de meme
   FS		: FILE_TYPE;
   FA		: FILE_TYPE;										--| lot 73 : fichier annexe (OUVRIR_ANNEXE)
   FN		: FILE_TYPE;										--| lot 111 : fichier perdu (COUPER_SORTIE)
@@ -65,6 +66,24 @@ is					-----
     return  FALSE;
 
   end	  NOYAU_PRESENT;
+	-------------
+
+
+			-------------
+  procedure		CODE_RESERVER
+  is			-------------
+	--| Lot 4 : ( octets -- @bloc ).  Appel de la primitive cachee STANDARD.RESERVER (_standrd.adb), qui tient le
+	--| tas et leve STORAGE_ERROR.  Le lieu resultat passe sous la taille par une cellule, comme pour 'VALUE.
+    CELLULE	:constant STRING	:= "__RES" & IMAGE( NUM_RESERVE + 1 );
+    LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
+  begin
+    NUM_RESERVE := NUM_RESERVE + 1;
+    PUT_LINE( "VAR " & CELLULE & ", Q" );
+    PUT_LINE( tab & "SQ" & tab & LVL & ", " & CELLULE );
+    PUT_LINE( tab & "LI" & tab & '0' );								-- lieu resultat
+    PUT_LINE( tab & "LQ" & tab & LVL & ", " & CELLULE );
+    PUT_LINE( tab & "CALL" & tab & "STANDARD. ,RESERVER_L12" );					-- ATTENTION : synchro avec STANDARD
+  end	CODE_RESERVER;
 	-------------
 
 

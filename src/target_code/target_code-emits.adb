@@ -56,7 +56,20 @@ is					-----
   ENTRY_PT		: constant			:= 16#400078#;
   CURADDR			: SYMBOLS.VALUE_TYPE		:= 0;					--| adresse du POINT D'APPEL de SIZE_OF (posee par
 												--| P2B et P3) : alignements INLINE (END_BLOC_DEF)
-  HEAP_SIZE		: constant			:= 64 * 1024 * 1024;			--| TAILLE_TAS (identique sur toutes les cibles)
+  HEAP_SIZE		: constant			:= 128 * 1024 * 1024;			--| TAILLE_TAS (identique sur toutes les cibles) : le tas
+												--| (64 Mio) et sa carte, cf. RESERVER, _standrd.adb (lot 4)
+			-- PILES DU PROGRAMME PRINCIPAL (lot 4).  Prises au bas de la zone obtenue pour la co-pile, sans lien avec
+			-- la pile du systeme (ulimit -s) :
+			--
+			--   base        PILE_RETOURS       + PILE_DATA                             + zone
+			--    | R_RSP <-- retours | display, pile data --> R_DSP | co-pile -->       R_CSP |
+			--
+			-- Limites en memoire, aux mots libres du display (il n'en emploie que 15) : LIM_CSP mot 15 (lot Booch
+			-- A21), LIM_DSP mot 16, LIM_RSP mot 17.  LINK les controle : fautes 133 et 134 de LLIR V8.
+  PILE_RETOURS		: constant			:= 64 * 1024 * 1024;
+  PILE_DATA		: constant			:= 64 * 1024 * 1024;
+  R_DSP			: constant			:= 64 * 1024;				--| reserve : temporaires entre deux LINK
+  R_RSP			: constant			:= 4 * 1024;
   TR			: TARGET_TRAITS;								--| traits de la cible courante, poses en tete de
 												--| P2B et de P3 (objet : avant tout corps, Ada 83)
 
@@ -326,7 +339,7 @@ is					-----
 		     PAD_BYTE		=> 16#90#,						--| nop
 		     CALL_FRAME		=> 8,
 		     MEMSZ_RESERVE		=> 0,							--| co-pile obtenue par mmap dans l'amorcage
-		     PROLOGUE_SIZE		=> 119,							--| lots Booch A20 (+ 4, tas aligne), A21 (+ 12, LIM_CSP)
+		     PROLOGUE_SIZE		=> 150,							--| lot 4 : piles dans la zone de la co-pile, trois limites
 		     BRA_SIZE		=> 5 );							--| E9 rel32
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;
@@ -360,8 +373,8 @@ is					-----
 		     ENTRY_POINT		=> 16#400078#,
 		     PAD_BYTE		=> 0,							--| padding zero (data, not code)
 		     CALL_FRAME		=> 16,							--| sp aligne 16
-		     MEMSZ_RESERVE		=> 1 * 1024 * 1024 * 1024,					--| TAILLE_COPILE 1 Gio (codi_arm64)
-		     PROLOGUE_SIZE		=> 92,							--| 23 mots de 32 bits
+		     MEMSZ_RESERVE		=> 0,							--| lot 4 : zone obtenue par mmap dans l'amorcage
+		     PROLOGUE_SIZE		=> 132,							--| 33 mots de 32 bits (lot 4)
 		     BRA_SIZE		=> 4 );							--| b imm26
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;
@@ -384,8 +397,8 @@ is					-----
 		     ENTRY_POINT		=> 16#400078#,
 		     PAD_BYTE		=> 0,							--| padding zero (data, not code)
 		     CALL_FRAME		=> 16,							--| micro-pile sp, 16 par appel (codi v2 : CALL/RTD)
-		     MEMSZ_RESERVE		=> 1 * 1024 * 1024 * 1024,					--| TAILLE_COPILE 1 Gio (codi_riscv64)
-		     PROLOGUE_SIZE		=> 84,							--| 21 mots de 32 bits (lot Booch A20)
+		     MEMSZ_RESERVE		=> 0,							--| lot 4 : zone obtenue par mmap dans l'amorcage
+		     PROLOGUE_SIZE		=> 140,							--| 35 mots de 32 bits (lot 4)
 		     BRA_SIZE		=> 8 );							--| auipc + jalr
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;

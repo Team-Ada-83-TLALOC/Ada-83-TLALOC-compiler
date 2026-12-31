@@ -188,6 +188,7 @@ is
     function  MODELE_FLOTTANT		( T : TREE; QUOI : CHARACTER )	return INTEGER;			--| LRM 3.5.7/3.5.8 : 'D' DIGITS 'B' MANTISSA 'S' SAFE_EMAX 'd' 'b' de la base
     function  EST_ACCES		( T : TREE )			return BOOLEAN;			--| DN_ACCESS ou DN_CONSTRAINED_ACCESS (3.8)
     function  EST_INDIRECT		( DEFN : TREE )			return BOOLEAN;			--| lot 72 : objet renommant ou a clause d'adresse (_disp porte l'ADRESSE)
+    procedure CODE_RESERVER;									--| lot 4 : ( octets -- @bloc ), tas du run-time
     function  EST_ACCES_TABLEAU_NC	( ACC_TYPE : TREE )			return BOOLEAN;			--| Q1b : designe de base = tableau NON contraint
     function  TABLEAU_DESIGNE		( ACC_TYPE : TREE )			return TREE;			--| Q1b : ce DN_ARRAY de base
     function  TAILLE_INFO_TABLEAU	( ARR : TREE )			return NATURAL;			--| Q1b : 4 + 12 n octets (bloc info a n dimensions)

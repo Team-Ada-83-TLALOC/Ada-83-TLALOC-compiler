@@ -1895,11 +1895,11 @@ macro			HEAP_ALLOC				; Allocation bump-pointer pour Ada new
 ;			----------
 ; x25 est le haut du tas mmap separe. La taille demandee est arrondie a 8,
 ; le tas croit vers les adresses basses et l'adresse du bloc est empilee.
-; Lot Booch A20 : le tas est un bloc de 64 MiB aligne sur 64 MiB ; la place restante se lit donc dans x25 seul.
+; Lot Booch A20 : le tas est un bloc de 128 MiB aligne sur 128 MiB ; la place restante se lit donc dans x25 seul.
 ; Demande trop grande : faute 136 de LLIR V8 (STORAGE_ERROR), taille au sommet, x25 inchange.
   dd 0xF94003A0							; ldr x0, [x29]  taille demandee (non signee), laissee au sommet
   dd 0xD1002321							; sub x1, x25, #8
-  dd 0x92406421							; and x1, x1, #0x3FFFFFF  x1 = place restante
+  dd 0x92406821							; and x1, x1, #0x7FFFFFF  x1 = place restante
   dd 0xEB01001F							; cmp x0, x1
   dd 0x54000049							; b.ls +8
   BRA STANDARD.se_raise_
@@ -2577,10 +2577,10 @@ Elf64_Phdr:
 ;
 ; mmap(NULL, 64MiB, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0)
 ; ABI Linux AArch64 : x8=222, arguments x0..x5, retour x0.
-TAILLE_TAS = 64*1024*1024
+TAILLE_TAS = 128*1024*1024						; tas de 64 Mio et sa carte (lot 4)
   dd 0xD2800000							; mov x0, #0
-  dd 0xD2801001							; mov x1, #128	(lot Booch A20 : on garde le bloc aligne)
-  dd 0xD36CAC21							; lsl x1, x1, #20 = 128 MiB
+  dd 0xD2802001							; mov x1, #256	(lot Booch A20 : on garde le bloc aligne)
+  dd 0xD36CAC21							; lsl x1, x1, #20 = 256 MiB
   dd 0xD2800062							; mov x2, #3   PROT_READ|PROT_WRITE
   dd 0xD2800443							; mov x3, #0x22 MAP_PRIVATE|MAP_ANONYMOUS
   dd 0x92800004							; mov x4, #-1
@@ -2588,7 +2588,7 @@ TAILLE_TAS = 64*1024*1024
   dd 0xD2801BC8							; mov x8, #222  sys_mmap
   dd 0xD4000001							; svc #0
   dd 0x8B010019							; add x25, x0, x1  (x1 conserve par le svc)
-  dd 0x92669739							; and x25, x25, #-64 MiB  haut du bloc aligne = haut du tas descendant
+  dd 0x92659339							; and x25, x25, #-128 MiB  haut du bloc aligne = haut du tas descendant
 
 ;		METTRE EN PLACE LA PILE MONTANTE ET LE DISPLAY
 ; Comme sur x86-64, le point de depart de la micro-pile est cale 4 MiB sous le

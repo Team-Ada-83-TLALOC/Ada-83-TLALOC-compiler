@@ -634,11 +634,20 @@ is				-------
 			----
   procedure		MARK		( PREFIX, SUBNAME :STRING )
   is			----
-
-    P			:constant SYM_ID	:= RESOLVE( PREFIX );
+	--| Lot 4 : "STANDARD" seul designe toujours celui de la racine (les chemins de l'expanseur sont complets), meme si
+	--| un paquetage utilisateur de ce nom enferme l'appel (c86003a) ; suite du lot 86, cf. TRY_RESOLVE.
+    P			: SYM_ID;
     IGNORE		: SYM_ID;
 
   begin
+    if  PREFIX = "STANDARD"  then
+      P := TRY_RESOLVE_DEPUIS( PREFIX, RACINE => TRUE );
+    else
+      P := RESOLVE( PREFIX );
+    end if;
+    if  P = NO_SYM  then
+      FAULT( "MARK : pas de namespace " & PREFIX );
+    end if;
     if  TABLE( P ).CLASS /= SCOPE_NAME  then
       FAULT( "MARK : prefixe non-namespace : " & PREFIX );
     end if;

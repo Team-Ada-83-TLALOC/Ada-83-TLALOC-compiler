@@ -51,6 +51,51 @@ is				--------
   function		ENUM_VALUE	( IMAGES :STRING; S :STRING )		return LONG_INTEGER;
   function		ENUM_WIDTH	( IMAGES :STRING; LO, HI :INTEGER )	return INTEGER;
   function		INTEGER_WIDTH	( LO, HI :LONG_INTEGER )		return INTEGER;	-- lot 87
+  function		RESERVER		( OCTETS :LONG_INTEGER )		return LONG_INTEGER;	-- lot 4 : L12, allocateurs
+  procedure	RENDRE		( ADRESSE :LONG_INTEGER );						-- lot 4 : L13, UNCHECKED_DEALLOCATION
+
+
+				-- LE TAS (lot 4)
+				-- L'expanseur appelle RESERVER pour tout allocateur et RENDRE pour UNCHECKED_DEALLOCATION.
+				--
+				-- Le tas est un tableau de mots de 8 octets.  Un bloc est repere par le rang de son premier
+				-- mot et ne porte aucun en-tete : son etat et sa longueur sont dans la CARTE, un octet par mot.
+				-- Les blocs neufs sont pris du haut vers le bas (SOMMET), les blocs rendus sont repris par
+				-- longueur exacte (LIBRES) ou dans la liste des grands ; le premier mot d'un bloc libre porte
+				-- le rang du suivant.  Un bloc repris est remis a zero : le code engendre compte dessus.
+				--
+				-- CARTE( I ), I premier mot d'un bloc de L mots :
+				--	1 .. 60	occupe, L = CARTE( I )
+				--	61	occupe, L > 60, ecrite en base 100 dans CARTE( I+1 .. I+4 ) sous la forme -1 - chiffre
+				--	65 .. 125	les memes, libre
+				-- Ailleurs la carte est nulle ou negative : une adresse qui n'est pas celle d'un bloc occupe se
+				-- reconnait, et RENDRE n'en fait rien.
+				--
+				-- Les types _tas et _carte ont un nom qu'aucun programme ne peut ecrire : leurs NEW sont les seuls
+				-- que l'expanseur code par HEAP_ALLOC.
+
+  DERNIER_MOT	:constant		:= 8 * 1024 * 1024 - 1;						-- 64 Mio moins un mot
+  PETIT		:constant		:= 60;
+  LIBRE		:constant		:= 64;
+  ESSAIS		:constant		:= 64;								-- grands blocs examines avant de prendre du neuf
+
+  subtype MOT		is INTEGER range 1 .. DERNIER_MOT;
+  subtype RANG		is INTEGER range 0 .. DERNIER_MOT + 1;						-- 0 : fin de liste
+  type ETAT		is range -128 .. 127;
+
+  type LES_MOTS		is array ( MOT ) of LONG_INTEGER;
+  type LES_ETATS		is array ( MOT ) of ETAT;
+  type _tas		is access LES_MOTS;
+  type _carte		is access LES_ETATS;
+  type TETES		is array ( INTEGER range 1 .. PETIT ) of RANG;
+
+  TAS		: _tas		:= new LES_MOTS;
+  CARTE		: _carte		:= new LES_ETATS;
+  BASE		: LONG_INTEGER;									-- adresse du mot 1 ; 0 tant que le tas n'a pas servi
+  SOMMET		: RANG		:= DERNIER_MOT + 1;							-- premier mot du dernier bloc neuf
+  LIBRES		: TETES		:= ( TETES'RANGE => 0 );
+  GRANDS		: RANG		:= 0;
+  A_REGROUPER	: BOOLEAN		:= FALSE;								-- un bloc a ete rendu depuis le dernier regroupement
 
 			-----
   function		WIDTH	( BIT_SIZE :INTEGER )	return INTEGER
@@ -452,6 +497,217 @@ is				--------
     return  W2;
   end	INTEGER_WIDTH;
 	-------------
+
+
+			--------
+  function		LONGUEUR		( I :MOT )	return INTEGER						-- en mots, bloc occupe ou libre
+  is			--------
+    E		: INTEGER	:= INTEGER( CARTE( I ) );
+    L		: INTEGER	:= 0;
+  begin
+    if  E >= LIBRE  then
+      E := E - LIBRE;
+    end if;
+    if  E <= PETIT  then
+      return  E;
+    end if;
+    for  K in 1 .. 4  loop
+      L := 100 * L - 1 - INTEGER( CARTE( I + K ) );
+    end loop;
+    return  L;
+  end	LONGUEUR;
+	--------
+
+
+			-------
+  procedure		MARQUER		( I :MOT;  L, ETAT_LIBRE :INTEGER )					-- ETAT_LIBRE : 0 ou LIBRE
+  is			-------
+    Q		: INTEGER	:= L;
+  begin
+    if  L <= PETIT  then
+      CARTE( I ) := ETAT( L + ETAT_LIBRE );
+      return;
+    end if;
+    CARTE( I ) := ETAT( PETIT + 1 + ETAT_LIBRE );
+    for  K in reverse 1 .. 4  loop
+      CARTE( I + K ) := ETAT( -1 - Q mod 100 );
+      Q := Q / 100;
+    end loop;
+  end	MARQUER;
+	-------
+
+
+			-------
+  procedure		RANGER		( I :MOT;  L :INTEGER )							-- bloc libre, en tete de sa liste
+  is			-------
+  begin
+    MARQUER( I, L, LIBRE );
+    if  L <= PETIT  then
+      TAS( I )    := LONG_INTEGER( LIBRES( L ) );
+      LIBRES( L ) := I;
+    else
+      TAS( I ) := LONG_INTEGER( GRANDS );
+      GRANDS   := I;
+    end if;
+  end	RANGER;
+	-------
+
+
+			--------
+  procedure		DECOUPER		( I :MOT;  L, VOULU :INTEGER;  PRIS :out RANG )				-- I est hors des listes
+  is			--------
+  begin
+    if  L > VOULU  then
+      RANGER( I, L - VOULU );									-- le bas reste libre
+    end if;
+    PRIS := I + ( L - VOULU );
+    MARQUER( I + ( L - VOULU ), VOULU, 0 );
+  end	DECOUPER;
+	--------
+
+
+			------------------
+  procedure		CHERCHER_UN_GRAND	( VOULU, LIMITE :INTEGER;  PRIS :out RANG )				-- premier qui convient ; 0 : aucun
+  is			------------------
+    AVANT		: RANG	:= 0;
+    I		: RANG	:= GRANDS;
+    L		: INTEGER;
+    N		: INTEGER	:= 0;
+  begin
+    PRIS := 0;
+    while  I /= 0  and then  N < LIMITE  loop
+      L := LONGUEUR( I );
+      if  L >= VOULU  then
+        if  AVANT = 0  then  GRANDS := RANG( TAS( I ) );  else  TAS( AVANT ) := TAS( I );  end if;
+        DECOUPER( I, L, VOULU, PRIS );
+        return;
+      end if;
+      AVANT := I;
+      I     := RANG( TAS( I ) );
+      N     := N + 1;
+    end loop;
+  end	CHERCHER_UN_GRAND;
+	------------------
+
+
+			---------
+  procedure		REGROUPER									-- refait les listes, voisins libres reunis
+  is			---------
+    I, J		: INTEGER	:= SOMMET;
+    L		: INTEGER;
+  begin
+    LIBRES := ( TETES'RANGE => 0 );
+    GRANDS := 0;
+    while  I <= DERNIER_MOT  loop
+      L := LONGUEUR( I );
+      if  CARTE( I ) > LIBRE  then
+        J := I + L;
+        while  J <= DERNIER_MOT  and then  CARTE( J ) > LIBRE  loop
+	L	:= L + LONGUEUR( J );
+	CARTE( J ) := 0;
+	J	:= I + L;
+        end loop;
+        RANGER( I, L );
+      end if;
+      I := I + L;
+    end loop;
+    A_REGROUPER := FALSE;
+  end	REGROUPER;
+	---------
+
+
+			-------------
+  procedure		DANS_LE_RENDU	( L :INTEGER;  PRIS :out RANG )						-- plus de neuf : un bloc rendu plus long
+  is			-------------
+    I		: RANG;
+  begin
+    PRIS := 0;
+    if  L <= PETIT  then
+      for  K in L .. PETIT  loop
+        I := LIBRES( K );
+        if  I /= 0  then
+	LIBRES( K ) := RANG( TAS( I ) );
+	DECOUPER( I, K, L, PRIS );
+	return;
+        end if;
+      end loop;
+    end if;
+    CHERCHER_UN_GRAND( L, INTEGER'LAST, PRIS );
+  end	DANS_LE_RENDU;
+	-------------
+
+
+			--------
+  function		RESERVER		( OCTETS :LONG_INTEGER )	return LONG_INTEGER
+  is			--------
+  -- LRM 4.8 : place d'un objet alloue ; rend son adresse.  STORAGE_ERROR si elle manque (4.8(13), 11.1), ou
+  -- si OCTETS est negatif (taille refusee, lot Booch A22).
+    L		: INTEGER;
+    I		: RANG	:= 0;
+  begin
+    if  OCTETS < 0  or else  OCTETS > 8 * DERNIER_MOT  then
+      raise STORAGE_ERROR;
+    end if;
+    L := INTEGER( ( OCTETS + 7 ) / 8 );
+    if  L = 0  then
+      L := 1;											-- objet vide : une adresse a lui
+    end if;
+
+    if  L <= PETIT  then
+      I := LIBRES( L );
+      if  I /= 0  then
+        LIBRES( L ) := RANG( TAS( I ) );
+        CARTE( I )  := ETAT( L );
+      end if;
+    elsif  GRANDS /= 0  then
+      CHERCHER_UN_GRAND( L, ESSAIS, I );
+    end if;
+
+    if  I = 0  then
+      if  SOMMET > L  then									-- du neuf, a zero depuis l'amorcage
+        SOMMET := SOMMET - L;
+        MARQUER( SOMMET, L, 0 );
+        if  BASE = 0  then
+	BASE := LONG_INTEGER( TAS( 1 )'ADDRESS );
+        end if;
+        return  BASE + 8 * LONG_INTEGER( SOMMET - 1 );
+      end if;
+      DANS_LE_RENDU( L, I );
+      if  I = 0  and then  A_REGROUPER  then
+        REGROUPER;
+        DANS_LE_RENDU( L, I );
+      end if;
+      if  I = 0  then
+        raise STORAGE_ERROR;
+      end if;
+    end if;
+
+    for  K in I .. I + L - 1  loop
+      TAS( K ) := 0;
+    end loop;
+    return  BASE + 8 * LONG_INTEGER( I - 1 );
+  end	RESERVER;
+	--------
+
+
+			------
+  procedure		RENDRE		( ADRESSE :LONG_INTEGER )
+  is			------
+  -- LRM 13.10.1 : la place du bloc d'adresse ADRESSE est rendue.  Sans effet si ce n'est pas celle d'un bloc
+  -- occupe : null, second appel par un autre nom, objet qui ne vient pas d'un allocateur.
+    D		: LONG_INTEGER	:= ADRESSE - BASE;
+    I		: MOT;
+  begin
+    if  BASE = 0  or else  D < 0  or else  D >= 8 * DERNIER_MOT  or else  D mod 8 /= 0  then
+      return;
+    end if;
+    I := INTEGER( D / 8 ) + 1;
+    if  CARTE( I ) in 1 .. PETIT + 1  then
+      RANGER( I, LONGUEUR( I ) );
+      A_REGROUPER := TRUE;
+    end if;
+  end	RENDRE;
+	------
 
 
 	--------
