@@ -690,6 +690,21 @@ is					---------
 	------------
 
 
+			--------------
+  function		TEXTE_EN_COURS				return STRING					--| LOT 7
+  is			--------------
+  begin
+    if  SOURCE_EN_COURS = null  then
+      return "";
+    elsif  SOURCE_EN_COURS( 1 ) = '/'  then
+      return SOURCE_EN_COURS( 1 .. SOURCE_EN_COURS'LAST );
+    end if;
+    return "../" & SOURCE_EN_COURS( 1 .. SOURCE_EN_COURS'LAST );							--| NOTE PAR RAPPORT AU PROJET
+
+  end	TEXTE_EN_COURS;
+	--------------
+
+
 			------------
   procedure		HACHER_LIGNE	( LIGNE :STRING )
   is			------------
@@ -1003,6 +1018,22 @@ is					---------
 
   end	PREFIXE_DE;
 	----------
+
+
+			---------
+  function		SOURCE_DE		( FICHIER :STRING )		return STRING
+  is			---------
+    E	: ENTREE		:= CHERCHER( FICHIER );
+  begin
+    if  E = null  or else  E.SOURCE = null  then
+      return "";
+    elsif  E.SOURCE( 1 ) = '/'  then
+      return E.SOURCE( 1 .. E.SOURCE'LAST );
+    end if;
+    return E.PREFIXE( 1 .. E.PREFIXE'LAST ) & "../" & E.SOURCE( 1 .. E.SOURCE'LAST );				--| LE SOURCE EST NOTE PAR RAPPORT A SON PROJET
+
+  end	SOURCE_DE;
+	---------
 
 
 			----------

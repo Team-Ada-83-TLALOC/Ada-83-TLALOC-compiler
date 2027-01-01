@@ -2,6 +2,8 @@ SYSTEM = 'SYSTEM'
 namespace SYSTEM
 
  hexa_show ' spec ', $
+;@F ../../../src/runtime/system.ads
+;@5
 _NAME = '_NAME'
 namespace _NAME
 VAR use__info, Q
@@ -12,12 +14,22 @@ END_BLOC_DEF 8, 0, 0
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@7
  hexa_show 'var elab SYSTEM_NAME ', $
 VAR SYSTEM_NAME_disp, B
 	LI	0
 	SB  0,	STANDARD.SYSTEM.SYSTEM_NAME_disp
 
  hexa_show ' disp ', SYSTEM_NAME_disp
+;@8
+;@9
+;@10
+;@11
+;@12
+;@13
+;@14
+;@15
+;@17
 _PRIORITY = '_PRIORITY'
 namespace _PRIORITY
 VAR use__info, Q
@@ -48,6 +60,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD._INTEGER.use__info
 	SA	0, PARENT__u
 end namespace
+;@19
 _ADDRESS = '_ADDRESS'
 namespace _ADDRESS
 VAR use__info, Q
@@ -81,11 +94,13 @@ VAR PARENT__u, Q
 	LA	0, STANDARD.__ADDRESS.use__info
 	SA	0, PARENT__u
 end namespace
+;@20
  hexa_show 'var elab NULL_ADDRESS ', $
 VAR NULL_ADDRESS_disp, Q
 	LI	0
 	SQ  0,	STANDARD.SYSTEM.NULL_ADDRESS_disp
 
  hexa_show ' disp ', NULL_ADDRESS_disp
+;@24
 ; EXC_LBL	L1
 end namespace

@@ -2,6 +2,8 @@ DIANA_NODE_ATTR_CLASS_NAMES = 'DIANA_NODE_ATTR_CLASS_NAMES'
 namespace DIANA_NODE_ATTR_CLASS_NAMES
 
  hexa_show ' spec ', $
+;@F ../../../src/ada_comp/diana_node_attr_class_names.ads
+;@6
 _NODE_NAME = '_NODE_NAME'
 namespace _NODE_NAME
 VAR use__info, Q
@@ -243,6 +245,7 @@ END_BLOC_DEF 8, 0, 231
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@74
 _ATTRIBUTE_NAME = '_ATTRIBUTE_NAME'
 namespace _ATTRIBUTE_NAME
 VAR use__info, Q
@@ -425,6 +428,7 @@ END_BLOC_DEF 8, 0, 172
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@114
 _CLASS_STANDARD_IDL = '_CLASS_STANDARD_IDL'
 namespace _CLASS_STANDARD_IDL
 VAR use__info, Q
@@ -463,6 +467,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@115
 _CLASS_BOOLEAN = '_CLASS_BOOLEAN'
 namespace _CLASS_BOOLEAN
 VAR use__info, Q
@@ -501,6 +506,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@116
 _CLASS_ALL_SOURCE = '_CLASS_ALL_SOURCE'
 namespace _CLASS_ALL_SOURCE
 VAR use__info, Q
@@ -539,6 +545,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@117
 _CLASS_DEF_NAME = '_CLASS_DEF_NAME'
 namespace _CLASS_DEF_NAME
 VAR use__info, Q
@@ -577,6 +584,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@118
 _CLASS_SOURCE_NAME = '_CLASS_SOURCE_NAME'
 namespace _CLASS_SOURCE_NAME
 VAR use__info, Q
@@ -615,6 +623,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@119
 _CLASS_OBJECT_NAME = '_CLASS_OBJECT_NAME'
 namespace _CLASS_OBJECT_NAME
 VAR use__info, Q
@@ -653,6 +662,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@120
 _CLASS_INIT_OBJECT_NAME = '_CLASS_INIT_OBJECT_NAME'
 namespace _CLASS_INIT_OBJECT_NAME
 VAR use__info, Q
@@ -691,6 +701,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@121
 _CLASS_VC_NAME = '_CLASS_VC_NAME'
 namespace _CLASS_VC_NAME
 VAR use__info, Q
@@ -729,6 +740,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@122
 _CLASS_COMP_NAME = '_CLASS_COMP_NAME'
 namespace _CLASS_COMP_NAME
 VAR use__info, Q
@@ -767,6 +779,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@123
 _CLASS_PARAM_NAME = '_CLASS_PARAM_NAME'
 namespace _CLASS_PARAM_NAME
 VAR use__info, Q
@@ -805,6 +818,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@124
 _CLASS_PARAM_IO_O = '_CLASS_PARAM_IO_O'
 namespace _CLASS_PARAM_IO_O
 VAR use__info, Q
@@ -843,6 +857,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@125
 _CLASS_ENUM_LITERAL = '_CLASS_ENUM_LITERAL'
 namespace _CLASS_ENUM_LITERAL
 VAR use__info, Q
@@ -881,6 +896,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@126
 _CLASS_TYPE_NAME = '_CLASS_TYPE_NAME'
 namespace _CLASS_TYPE_NAME
 VAR use__info, Q
@@ -919,6 +935,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@127
 _CLASS_UNIT_NAME = '_CLASS_UNIT_NAME'
 namespace _CLASS_UNIT_NAME
 VAR use__info, Q
@@ -957,6 +974,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@128
 _CLASS_NON_TASK_NAME = '_CLASS_NON_TASK_NAME'
 namespace _CLASS_NON_TASK_NAME
 VAR use__info, Q
@@ -995,6 +1013,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@129
 _CLASS_SUBPROG_PACK_NAME = '_CLASS_SUBPROG_PACK_NAME'
 namespace _CLASS_SUBPROG_PACK_NAME
 VAR use__info, Q
@@ -1033,6 +1052,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@130
 _CLASS_SUBPROG_NAME = '_CLASS_SUBPROG_NAME'
 namespace _CLASS_SUBPROG_NAME
 VAR use__info, Q
@@ -1071,6 +1091,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@131
 _CLASS_LABEL_NAME = '_CLASS_LABEL_NAME'
 namespace _CLASS_LABEL_NAME
 VAR use__info, Q
@@ -1109,6 +1130,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@132
 _CLASS_PREDEF_NAME = '_CLASS_PREDEF_NAME'
 namespace _CLASS_PREDEF_NAME
 VAR use__info, Q
@@ -1147,6 +1169,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@133
 _CLASS_ALL_DECL = '_CLASS_ALL_DECL'
 namespace _CLASS_ALL_DECL
 VAR use__info, Q
@@ -1185,6 +1208,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@134
 _CLASS_ITEM = '_CLASS_ITEM'
 namespace _CLASS_ITEM
 VAR use__info, Q
@@ -1223,6 +1247,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@135
 _CLASS_DSCRMT_PARAM_DECL = '_CLASS_DSCRMT_PARAM_DECL'
 namespace _CLASS_DSCRMT_PARAM_DECL
 VAR use__info, Q
@@ -1261,6 +1286,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@136
 _CLASS_PARAM = '_CLASS_PARAM'
 namespace _CLASS_PARAM
 VAR use__info, Q
@@ -1299,6 +1325,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@137
 _CLASS_DECL = '_CLASS_DECL'
 namespace _CLASS_DECL
 VAR use__info, Q
@@ -1337,6 +1364,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@138
 _CLASS_ID_S_DECL = '_CLASS_ID_S_DECL'
 namespace _CLASS_ID_S_DECL
 VAR use__info, Q
@@ -1375,6 +1403,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@139
 _CLASS_EXP_DECL = '_CLASS_EXP_DECL'
 namespace _CLASS_EXP_DECL
 VAR use__info, Q
@@ -1413,6 +1442,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@140
 _CLASS_OBJECT_DECL = '_CLASS_OBJECT_DECL'
 namespace _CLASS_OBJECT_DECL
 VAR use__info, Q
@@ -1451,6 +1481,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@141
 _CLASS_ID_DECL = '_CLASS_ID_DECL'
 namespace _CLASS_ID_DECL
 VAR use__info, Q
@@ -1489,6 +1520,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@142
 _CLASS_UNIT_DECL = '_CLASS_UNIT_DECL'
 namespace _CLASS_UNIT_DECL
 VAR use__info, Q
@@ -1527,6 +1559,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@143
 _CLASS_NON_GENERIC_DECL = '_CLASS_NON_GENERIC_DECL'
 namespace _CLASS_NON_GENERIC_DECL
 VAR use__info, Q
@@ -1565,6 +1598,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@144
 _CLASS_SIMPLE_RENAME_DECL = '_CLASS_SIMPLE_RENAME_DECL'
 namespace _CLASS_SIMPLE_RENAME_DECL
 VAR use__info, Q
@@ -1603,6 +1637,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@145
 _CLASS_REP = '_CLASS_REP'
 namespace _CLASS_REP
 VAR use__info, Q
@@ -1641,6 +1676,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@146
 _CLASS_NAMED_REP = '_CLASS_NAMED_REP'
 namespace _CLASS_NAMED_REP
 VAR use__info, Q
@@ -1679,6 +1715,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@147
 _CLASS_USE_PRAGMA = '_CLASS_USE_PRAGMA'
 namespace _CLASS_USE_PRAGMA
 VAR use__info, Q
@@ -1717,6 +1754,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@148
 _CLASS_SUBUNIT_BODY = '_CLASS_SUBUNIT_BODY'
 namespace _CLASS_SUBUNIT_BODY
 VAR use__info, Q
@@ -1755,6 +1793,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@149
 _CLASS_TYPE_DEF = '_CLASS_TYPE_DEF'
 namespace _CLASS_TYPE_DEF
 VAR use__info, Q
@@ -1793,6 +1832,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@150
 _CLASS_CONSTRAINED_DEF = '_CLASS_CONSTRAINED_DEF'
 namespace _CLASS_CONSTRAINED_DEF
 VAR use__info, Q
@@ -1831,6 +1871,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@151
 _CLASS_ARR_ACC_DER_DEF = '_CLASS_ARR_ACC_DER_DEF'
 namespace _CLASS_ARR_ACC_DER_DEF
 VAR use__info, Q
@@ -1869,6 +1910,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@152
 _CLASS_SEQUENCES = '_CLASS_SEQUENCES'
 namespace _CLASS_SEQUENCES
 VAR use__info, Q
@@ -1907,6 +1949,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@153
 _CLASS_STM_ELEM = '_CLASS_STM_ELEM'
 namespace _CLASS_STM_ELEM
 VAR use__info, Q
@@ -1945,6 +1988,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@154
 _CLASS_STM = '_CLASS_STM'
 namespace _CLASS_STM
 VAR use__info, Q
@@ -1983,6 +2027,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@155
 _CLASS_STM_WITH_EXP = '_CLASS_STM_WITH_EXP'
 namespace _CLASS_STM_WITH_EXP
 VAR use__info, Q
@@ -2021,6 +2066,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@156
 _CLASS_STM_WITH_EXP_NAME = '_CLASS_STM_WITH_EXP_NAME'
 namespace _CLASS_STM_WITH_EXP_NAME
 VAR use__info, Q
@@ -2059,6 +2105,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@157
 _CLASS_STM_WITH_NAME = '_CLASS_STM_WITH_NAME'
 namespace _CLASS_STM_WITH_NAME
 VAR use__info, Q
@@ -2097,6 +2144,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@158
 _CLASS_CALL_STM = '_CLASS_CALL_STM'
 namespace _CLASS_CALL_STM
 VAR use__info, Q
@@ -2135,6 +2183,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@159
 _CLASS_BLOCK_LOOP = '_CLASS_BLOCK_LOOP'
 namespace _CLASS_BLOCK_LOOP
 VAR use__info, Q
@@ -2173,6 +2222,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@160
 _CLASS_ENTRY_STM = '_CLASS_ENTRY_STM'
 namespace _CLASS_ENTRY_STM
 VAR use__info, Q
@@ -2211,6 +2261,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@161
 _CLASS_CLAUSES_STM = '_CLASS_CLAUSES_STM'
 namespace _CLASS_CLAUSES_STM
 VAR use__info, Q
@@ -2249,6 +2300,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@162
 _CLASS_GENERAL_ASSOC = '_CLASS_GENERAL_ASSOC'
 namespace _CLASS_GENERAL_ASSOC
 VAR use__info, Q
@@ -2287,6 +2339,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@163
 _CLASS_NAMED_ASSOC = '_CLASS_NAMED_ASSOC'
 namespace _CLASS_NAMED_ASSOC
 VAR use__info, Q
@@ -2325,6 +2378,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@164
 _CLASS_EXP = '_CLASS_EXP'
 namespace _CLASS_EXP
 VAR use__info, Q
@@ -2363,6 +2417,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@165
 _CLASS_NAME = '_CLASS_NAME'
 namespace _CLASS_NAME
 VAR use__info, Q
@@ -2401,6 +2456,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@166
 _CLASS_DESIGNATOR = '_CLASS_DESIGNATOR'
 namespace _CLASS_DESIGNATOR
 VAR use__info, Q
@@ -2439,6 +2495,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@167
 _CLASS_USED_OBJECT = '_CLASS_USED_OBJECT'
 namespace _CLASS_USED_OBJECT
 VAR use__info, Q
@@ -2477,6 +2534,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@168
 _CLASS_USED_NAME = '_CLASS_USED_NAME'
 namespace _CLASS_USED_NAME
 VAR use__info, Q
@@ -2515,6 +2573,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@169
 _CLASS_NAME_EXP = '_CLASS_NAME_EXP'
 namespace _CLASS_NAME_EXP
 VAR use__info, Q
@@ -2553,6 +2612,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@170
 _CLASS_NAME_VAL = '_CLASS_NAME_VAL'
 namespace _CLASS_NAME_VAL
 VAR use__info, Q
@@ -2591,6 +2651,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@171
 _CLASS_EXP_EXP = '_CLASS_EXP_EXP'
 namespace _CLASS_EXP_EXP
 VAR use__info, Q
@@ -2629,6 +2690,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@172
 _CLASS_EXP_VAL = '_CLASS_EXP_VAL'
 namespace _CLASS_EXP_VAL
 VAR use__info, Q
@@ -2667,6 +2729,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@173
 _CLASS_EXP_VAL_EXP = '_CLASS_EXP_VAL_EXP'
 namespace _CLASS_EXP_VAL_EXP
 VAR use__info, Q
@@ -2705,6 +2768,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@174
 _CLASS_MEMBERSHIP = '_CLASS_MEMBERSHIP'
 namespace _CLASS_MEMBERSHIP
 VAR use__info, Q
@@ -2743,6 +2807,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@175
 _CLASS_QUAL_CONV = '_CLASS_QUAL_CONV'
 namespace _CLASS_QUAL_CONV
 VAR use__info, Q
@@ -2781,6 +2846,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@176
 _CLASS_AGG_EXP = '_CLASS_AGG_EXP'
 namespace _CLASS_AGG_EXP
 VAR use__info, Q
@@ -2819,6 +2885,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@177
 _CLASS_CONSTRAINT = '_CLASS_CONSTRAINT'
 namespace _CLASS_CONSTRAINT
 VAR use__info, Q
@@ -2857,6 +2924,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@178
 _CLASS_DISCRETE_RANGE = '_CLASS_DISCRETE_RANGE'
 namespace _CLASS_DISCRETE_RANGE
 VAR use__info, Q
@@ -2895,6 +2963,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@179
 _CLASS_RANGE = '_CLASS_RANGE'
 namespace _CLASS_RANGE
 VAR use__info, Q
@@ -2933,6 +3002,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@180
 _CLASS_REAL_CONSTRAINT = '_CLASS_REAL_CONSTRAINT'
 namespace _CLASS_REAL_CONSTRAINT
 VAR use__info, Q
@@ -2971,6 +3041,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@181
 _CLASS_CHOICE = '_CLASS_CHOICE'
 namespace _CLASS_CHOICE
 VAR use__info, Q
@@ -3009,6 +3080,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@182
 _CLASS_HEADER = '_CLASS_HEADER'
 namespace _CLASS_HEADER
 VAR use__info, Q
@@ -3047,6 +3119,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@183
 _CLASS_SUBP_ENTRY_HEADER = '_CLASS_SUBP_ENTRY_HEADER'
 namespace _CLASS_SUBP_ENTRY_HEADER
 VAR use__info, Q
@@ -3085,6 +3158,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@184
 _CLASS_UNIT_DESC = '_CLASS_UNIT_DESC'
 namespace _CLASS_UNIT_DESC
 VAR use__info, Q
@@ -3123,6 +3197,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@185
 _CLASS_UNIT_KIND = '_CLASS_UNIT_KIND'
 namespace _CLASS_UNIT_KIND
 VAR use__info, Q
@@ -3161,6 +3236,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@186
 _CLASS_RENAME_INSTANT = '_CLASS_RENAME_INSTANT'
 namespace _CLASS_RENAME_INSTANT
 VAR use__info, Q
@@ -3199,6 +3275,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@187
 _CLASS_GENERIC_PARAM = '_CLASS_GENERIC_PARAM'
 namespace _CLASS_GENERIC_PARAM
 VAR use__info, Q
@@ -3237,6 +3314,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@188
 _CLASS_BODY = '_CLASS_BODY'
 namespace _CLASS_BODY
 VAR use__info, Q
@@ -3275,6 +3353,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@189
 _CLASS_TEST_CLAUSE_ELEM = '_CLASS_TEST_CLAUSE_ELEM'
 namespace _CLASS_TEST_CLAUSE_ELEM
 VAR use__info, Q
@@ -3313,6 +3392,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@190
 _CLASS_TEST_CLAUSE = '_CLASS_TEST_CLAUSE'
 namespace _CLASS_TEST_CLAUSE
 VAR use__info, Q
@@ -3351,6 +3431,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@191
 _CLASS_MEMBERSHIP_OP = '_CLASS_MEMBERSHIP_OP'
 namespace _CLASS_MEMBERSHIP_OP
 VAR use__info, Q
@@ -3389,6 +3470,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@192
 _CLASS_SHORT_CIRCUIT_OP = '_CLASS_SHORT_CIRCUIT_OP'
 namespace _CLASS_SHORT_CIRCUIT_OP
 VAR use__info, Q
@@ -3427,6 +3509,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@193
 _CLASS_ITERATION = '_CLASS_ITERATION'
 namespace _CLASS_ITERATION
 VAR use__info, Q
@@ -3465,6 +3548,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@194
 _CLASS_FOR_REV = '_CLASS_FOR_REV'
 namespace _CLASS_FOR_REV
 VAR use__info, Q
@@ -3503,6 +3587,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@195
 _CLASS_ALTERNATIVE_ELEM = '_CLASS_ALTERNATIVE_ELEM'
 namespace _CLASS_ALTERNATIVE_ELEM
 VAR use__info, Q
@@ -3541,6 +3626,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@196
 _CLASS_COMP_REP_ELEM = '_CLASS_COMP_REP_ELEM'
 namespace _CLASS_COMP_REP_ELEM
 VAR use__info, Q
@@ -3579,6 +3665,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@197
 _CLASS_CONTEXT_ELEM = '_CLASS_CONTEXT_ELEM'
 namespace _CLASS_CONTEXT_ELEM
 VAR use__info, Q
@@ -3617,6 +3704,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@198
 _CLASS_VARIANT_ELEM = '_CLASS_VARIANT_ELEM'
 namespace _CLASS_VARIANT_ELEM
 VAR use__info, Q
@@ -3655,6 +3743,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@199
 _CLASS_ALIGNMENT_CLAUSE = '_CLASS_ALIGNMENT_CLAUSE'
 namespace _CLASS_ALIGNMENT_CLAUSE
 VAR use__info, Q
@@ -3693,6 +3782,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@200
 _CLASS_VARIANT_PART = '_CLASS_VARIANT_PART'
 namespace _CLASS_VARIANT_PART
 VAR use__info, Q
@@ -3731,6 +3821,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@201
 _CLASS_TYPE_SPEC = '_CLASS_TYPE_SPEC'
 namespace _CLASS_TYPE_SPEC
 VAR use__info, Q
@@ -3769,6 +3860,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@202
 _CLASS_DERIVABLE_SPEC = '_CLASS_DERIVABLE_SPEC'
 namespace _CLASS_DERIVABLE_SPEC
 VAR use__info, Q
@@ -3807,6 +3899,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@203
 _CLASS_FULL_TYPE_SPEC = '_CLASS_FULL_TYPE_SPEC'
 namespace _CLASS_FULL_TYPE_SPEC
 VAR use__info, Q
@@ -3845,6 +3938,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@204
 _CLASS_NON_TASK = '_CLASS_NON_TASK'
 namespace _CLASS_NON_TASK
 VAR use__info, Q
@@ -3883,6 +3977,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@205
 _CLASS_SCALAR = '_CLASS_SCALAR'
 namespace _CLASS_SCALAR
 VAR use__info, Q
@@ -3921,6 +4016,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@206
 _CLASS_REAL = '_CLASS_REAL'
 namespace _CLASS_REAL
 VAR use__info, Q
@@ -3959,6 +4055,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@207
 _CLASS_UNCONSTRAINED = '_CLASS_UNCONSTRAINED'
 namespace _CLASS_UNCONSTRAINED
 VAR use__info, Q
@@ -3997,6 +4094,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@208
 _CLASS_UNCONSTRAINED_COMPOSITE = '_CLASS_UNCONSTRAINED_COMPOSITE'
 namespace _CLASS_UNCONSTRAINED_COMPOSITE
 VAR use__info, Q
@@ -4035,6 +4133,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@209
 _CLASS_CONSTRAINED = '_CLASS_CONSTRAINED'
 namespace _CLASS_CONSTRAINED
 VAR use__info, Q
@@ -4073,6 +4172,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@210
 _CLASS_PRIVATE_SPEC = '_CLASS_PRIVATE_SPEC'
 namespace _CLASS_PRIVATE_SPEC
 VAR use__info, Q
@@ -4111,6 +4211,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@211
 _CLASS_NON_DIANA = '_CLASS_NON_DIANA'
 namespace _CLASS_NON_DIANA
 VAR use__info, Q
@@ -4149,6 +4250,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@212
 _CLASS_UNSPECIFIED_TYPE = '_CLASS_UNSPECIFIED_TYPE'
 namespace _CLASS_UNSPECIFIED_TYPE
 VAR use__info, Q

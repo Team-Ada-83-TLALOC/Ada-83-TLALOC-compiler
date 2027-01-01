@@ -63,6 +63,7 @@ separate ( EXPANDER )
   procedure			  CODE_STM		( STM :TREE )
   is				------------
   begin
+    CODI.MARQUER( STM );										--| lot 7
     if STM.TY = DN_LABELED  then
       CODE_LABELED( STM );
 
@@ -292,6 +293,7 @@ separate ( EXPANDER )
       EXP			: TREE		:= D( AS_EXP, COND_CLAUSE );
       NEXT_CLAUSE_LBL	:constant STRING	:= NEW_LABEL;
     begin
+      CODI.MARQUER( EXP );										--| lot 7 : elsif
       EXPRESSIONS.CODE_EXP( EXP );									-- Expression booleenne de decision
       PUT_LINE( tab & "BF" & tab & NEXT_CLAUSE_LBL );
       INSTRUCTIONS.CODE_STM_S( D( AS_STM_S, COND_CLAUSE ) );
@@ -389,6 +391,7 @@ separate ( EXPANDER )
     if  ITERATION = TREE_VOID  then
       PUT_LINE( LOOP_LBL_STR & ':' );
       CODE_STM_S( LOOP_STM_S );
+      CODI.MARQUER( ADA_LOOP );									--| lot 7 : le retour en tete est a la ligne de la boucle
       PUT_LINE( tab & "BRA" & tab & LOOP_LBL_STR );
 
 --
@@ -399,6 +402,7 @@ separate ( EXPANDER )
       EXPRESSIONS.CODE_EXP( D( AS_EXP, ITERATION ) );
       PUT_LINE( tab & "BF" & tab & LABEL_STR( AFTER_LOOP_LBL ) );
       CODE_STM_S( LOOP_STM_S );
+      CODI.MARQUER( ADA_LOOP );									--| lot 7 : le retour en tete est a la ligne de la boucle
       PUT_LINE( tab & "BRA" & tab & LOOP_LBL_STR );
 
     elsif  ITERATION.TY in CLASS_FOR_REV  then
@@ -482,6 +486,7 @@ separate ( EXPANDER )
 
 --			TEST DE SORTIE
 
+        CODI.MARQUER( ADA_LOOP );									--| lot 7
         PUT( tab & OPER_LOAD_STR( ITERATION_TYPE ) & ' ' & LVL_STR & ',' & tab & ITERATION_ID_VARSTR );
         if  CODI.DEBUG  then
 	PUT( tab50 & "; test de sortie " & LOOP_LBL_STR );
@@ -670,6 +675,7 @@ separate ( EXPANDER )
         PUT_LINE( tab & "LA " & IMAGE( CODI.HANDLER_LVL ) & ',' & tab
 			& "exc_ctx_" & LABEL_STR( CODI.HANDLER_CTX_SUF ) );				-- l'exception DU handler, pas la globale
         PUT_LINE( tab & "SA" & tab & "0, STANDARD.EXCEPTIONS_CURRENT_disp" );
+        CODI.MARQUER_RELANCE;										--| lot 7
         PUT_LINE( tab & "BRA" & tab & "STANDARD.exc_raise_" );
       end if;
 

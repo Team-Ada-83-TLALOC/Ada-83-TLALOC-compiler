@@ -165,7 +165,7 @@ is					------------
   procedure		E_B		( TARGET :SYMBOLS.VALUE_TYPE )				--| b label : 0x14000000 or ((disp shr 2)
   is			---									--| and 0x3FFFFFF), disp = cible - $ de
 
-    DISP	: constant SYMBOLS.VALUE_TYPE		:= TARGET - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) );			--| l'instruction (codi : lbl - $ + 4)
+    DISP	: constant SYMBOLS.VALUE_TYPE		:= DEBOGAGE.CIBLE_DE_LEVEE( TARGET ) - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) );			--| l'instruction (codi : lbl - $ + 4)
     W	: constant SYMBOLS.VALUE_TYPE		:= ( DISP - ( DISP mod 4 ) ) / 4;				--| shr 2 plancher
   begin
     DD( 16#14000000# + ( W mod 2 ** 26 ) );								--| and 0x3FFFFFF : complement a deux 26 bits
@@ -584,6 +584,20 @@ is					------------
     DD( 16#54FFFFAC# );										--| b.gt -12
   end	E_SIGNE_QUOTIENT;
 	----------------
+
+
+			------
+  procedure		RELAIS		( CHAINE, CIBLE :SYMBOLS.VALUE_TYPE )					--| lot 7, CODE /DEBUG
+  is			------
+  begin
+    E_QUAD_ADDR( 0, CHAINE );
+    E_PUSH_RAX;
+    DD( 16#10000090# );										--| adr x16, .+16	comme CALL
+    DD( 16#D10043FF# );										--| sub sp, sp, #16
+    DD( 16#F90003F0# );										--| str x16, [sp]
+    E_B( CIBLE );
+  end	RELAIS;
+	------
 
 
 			-------

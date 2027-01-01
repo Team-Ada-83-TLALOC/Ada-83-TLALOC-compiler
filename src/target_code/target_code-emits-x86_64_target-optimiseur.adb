@@ -434,7 +434,7 @@ is					----------
     if  A_BLANC  then
       TOP := TOP + 4;
     else
-      V := SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.OP_TXT( E, 1 ) ) ) );
+      V := DEBOGAGE.CIBLE_DE_LEVEE( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.OP_TXT( E, 1 ) ) ) ) );
       D32( INTEGER( V - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) + 4 ) ) );
     end if;
 

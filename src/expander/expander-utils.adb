@@ -13,6 +13,9 @@ is					-----
   INT_LABEL	: LABEL_TYPE	:= 1;
   NUM_TAILLE	: NATURAL		:= 0;									--| lot Booch A22 : etiquettes __TZn de CONTROLE_TAILLE, hors de INT_LABEL
   NUM_RESERVE	: NATURAL		:= 0;									--| lot 4 : cellules __RESn de CODE_RESERVER, de meme
+  FICHIER_MARQUE		: STRING( 1 .. 1024 );								--| lot 7 : derniers reperes emis, cf. MARQUER
+  FICHIER_MARQUE_LEN	: NATURAL		:= 0;
+  LIGNE_MARQUEE		: INTEGER		:= 0;
   FS		: FILE_TYPE;
   FA		: FILE_TYPE;										--| lot 73 : fichier annexe (OUVRIR_ANNEXE)
   FN		: FILE_TYPE;										--| lot 111 : fichier perdu (COUPER_SORTIE)
@@ -67,6 +70,86 @@ is					-----
 
   end	  NOYAU_PRESENT;
 	-------------
+
+
+		-- REPERES DE LIGNE (lot 7).  Le .FINC dit d'ou vient son code, par des commentaires que seul
+		-- CODE /DEBUG lit (TARGET_CODE.MARQUES) :
+		--	;@F chemin	fichier source des lignes qui suivent, vu du repertoire ADA__LIB
+		--	;@n		ce qui suit est le code de la ligne n de ce fichier
+		--	;@R		l'instruction qui suit relance une exception : son site est deja connu
+		--	;@D ...		ligne de LLIR qui ne compte que pour CODE /DEBUG
+		-- Le .FINC ne depend pas de l'option : rien n'est a recompiler pour deboguer.
+
+			-------
+  procedure		MARQUER		( NOEUD :TREE )
+  is			-------
+    SITE		: TREE		:= D( LX_SRCPOS, NOEUD );
+    LIGNE		: INTEGER;
+    TW_SEQ	: SEQ_TYPE;
+    TW, U		: TREE;
+
+		-----
+    procedure	POSER	( FICHIER :STRING )
+    is		-----
+    begin
+      if  FICHIER'LENGTH > FICHIER_MARQUE'LENGTH  then
+        return;
+      end if;
+      if  FICHIER /= FICHIER_MARQUE( 1 .. FICHIER_MARQUE_LEN )  then
+        PUT_LINE( ";@F " & FICHIER );
+        FICHIER_MARQUE_LEN := FICHIER'LENGTH;
+        FICHIER_MARQUE( 1 .. FICHIER_MARQUE_LEN ) := FICHIER;
+        LIGNE_MARQUEE := 0;
+      end if;
+      if  LIGNE /= LIGNE_MARQUEE  then
+        PUT_LINE( ";@" & IMAGE( LIGNE ) );
+        LIGNE_MARQUEE := LIGNE;
+      end if;
+
+    end	POSER;
+	-----
+
+  begin
+    if  SITE.PT /= S  then										--| noeud fabrique, sans place dans un source
+      return;
+    end if;
+    LIGNE := DI( XD_NUMBER, ( P, TY=> DN_SOURCELINE, PG=> SITE.SPG, LN=> SITE.SLN ) );
+
+			-- Une instance de generique est une copie : ses lignes sont celles du source du generique, dans les
+			-- pages d'une unite chargee.  Sinon, le source est celui de la compilation.
+    TW_SEQ := LIST( UNITE_COURANTE );
+    while  not IS_EMPTY( TW_SEQ )  loop
+      POP( TW_SEQ, TW );
+      U := D( TW_COMP_UNIT, TW );
+      if  SITE.SPG >= U.PG  and then  INTEGER( SITE.SPG ) < INTEGER( U.PG ) + DI( XD_NBR_PAGES, U )  then
+        POSER( CATALOGUE.SOURCE_DE( PRINT_NAME( D( XD_LIB_NAME, U ) ) ) );
+        return;
+      end if;
+    end loop;
+    POSER( CATALOGUE.TEXTE_EN_COURS );
+
+  end	MARQUER;
+	-------
+
+
+			-------------------
+  procedure		OUBLIER_LES_MARQUES								--| la sortie change de fichier
+  is			-------------------
+  begin
+    FICHIER_MARQUE_LEN := 0;
+    LIGNE_MARQUEE      := 0;
+  end	OUBLIER_LES_MARQUES;
+	-------------------
+
+
+			---------------
+  procedure		MARQUER_RELANCE
+  is			---------------
+  begin
+    PUT_LINE( ";@R" );
+    LIGNE_MARQUEE := 0;
+  end	MARQUER_RELANCE;
+	---------------
 
 
 			-------------
@@ -191,6 +274,7 @@ is					-----
     NOM_UNITE_LEN := FILE_NAME'LENGTH - 4;
     NOM_UNITE( 1 .. NOM_UNITE_LEN ) := FILE_NAME( FILE_NAME'FIRST .. FILE_NAME'LAST-4 );
     SET_OUTPUT ( FS );										-- CODAGE SUR SORTIE STANDARD
+    OUBLIER_LES_MARQUES;
     INT_LABEL := 1;
     NUM_TAILLE := 0;										--| lot Booch A22
 
@@ -225,6 +309,7 @@ is					-----
   begin
     CREATE( FN, OUT_FILE, GET_LIB_PREFIX & "$$$.NUL" );
     SET_OUTPUT( FN );
+    OUBLIER_LES_MARQUES;
   end	COUPER_SORTIE;
 	-------------
 
@@ -235,6 +320,7 @@ is					-----
   begin
     SET_OUTPUT( FS );
     DELETE( FN );
+    OUBLIER_LES_MARQUES;
   end	RETABLIR_SORTIE;
 	---------------
 
@@ -247,6 +333,7 @@ is					-----
   begin
     CREATE( FA, OUT_FILE, NOM_UNITE( 1 .. NOM_UNITE_LEN ) & SUFFIXE );
     SET_OUTPUT( FA );
+    OUBLIER_LES_MARQUES;
   end	OUVRIR_ANNEXE;
 	-------------
 
@@ -257,6 +344,7 @@ is					-----
   begin
     SET_OUTPUT( FS );
     CLOSE( FA );
+    OUBLIER_LES_MARQUES;
   end	FERMER_ANNEXE;
 	-------------
 

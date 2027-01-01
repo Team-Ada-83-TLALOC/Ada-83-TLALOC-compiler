@@ -399,6 +399,7 @@ def lance_un( a, t, garder = False, exec_dir = None ):
 		pour = "/TARGET_CPU=" + cible_de( a ) + " " if emulateur else ""
 		for etape in ( "BIND", "CODE" ):
 			opt = "/OPTIMIZE " if etape == "CODE" and getattr( a, 'optimise', False ) else ""	# lot 2
+			if etape == "CODE" and getattr( a, 'debug', False ):  opt = "/DEBUG " + opt	# lot 7
 			opt = pour + opt						# lot 5 : BIND et CODE pour la cible
 			rc, out, dd = appel( exe_dir, exe, etape + " /PROJECT=" + w + "/ " + opt + u, a.delai_compil )
 			journal.append( "$ " + etape + " " + opt + u + "\n" + out )
@@ -635,6 +636,7 @@ def main():
 	p.add_argument( "--verdicts", default = None )
 	p.add_argument( "--base-perimee-ok", action = "store_true", help = "lancer meme si l'executable est plus recent que la base" )
 	p.add_argument( "--cible", choices = sorted( CIBLES ), default = "X86_64", help = "lot 5 : cible des tests ; ARM64 et RISCV64 passent par qemu" )
+	p.add_argument( "--debug", action = "store_true", help = "lot 7 : les tests sont codes par CODE /DEBUG" )
 	p.add_argument( "--optimise", action = "store_true", help = "lot 2 : les tests sont codes par CODE /OPTIMIZE" )
 	p = sp.add_parser( "rapport" )
 	p.add_argument( "--top", type = int, default = 25 )

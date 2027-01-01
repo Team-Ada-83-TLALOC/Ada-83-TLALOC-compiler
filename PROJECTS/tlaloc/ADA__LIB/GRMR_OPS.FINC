@@ -2,6 +2,8 @@ GRMR_OPS = 'GRMR_OPS'
 namespace GRMR_OPS
 
  hexa_show ' spec ', $
+;@F ../../../src/par_phase/grmr_ops.ads
+;@11
 _GRMR_OP = '_GRMR_OP'
 namespace _GRMR_OP
 VAR use__info, Q
@@ -39,6 +41,7 @@ END_BLOC_DEF 8, 0, 27
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@21
 _GRMR_OP_NODE = '_GRMR_OP_NODE'
 namespace _GRMR_OP_NODE
 VAR use__info, Q
@@ -77,6 +80,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@22
 _GRMR_OP_NULLARY = '_GRMR_OP_NULLARY'
 namespace _GRMR_OP_NULLARY
 VAR use__info, Q
@@ -115,6 +119,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@23
 _GRMR_OP_UNARY = '_GRMR_OP_UNARY'
 namespace _GRMR_OP_UNARY
 VAR use__info, Q
@@ -153,6 +158,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@24
 _GRMR_OP_BINARY = '_GRMR_OP_BINARY'
 namespace _GRMR_OP_BINARY
 VAR use__info, Q
@@ -191,6 +197,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@25
 _GRMR_OP_TERNARY = '_GRMR_OP_TERNARY'
 namespace _GRMR_OP_TERNARY
 VAR use__info, Q
@@ -229,6 +236,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@26
 _GRMR_OP_ARBITRARY = '_GRMR_OP_ARBITRARY'
 namespace _GRMR_OP_ARBITRARY
 VAR use__info, Q
@@ -267,6 +275,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@27
 _GRMR_OP_QUOTE = '_GRMR_OP_QUOTE'
 namespace _GRMR_OP_QUOTE
 VAR use__info, Q
@@ -305,6 +314,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@28
 _GRMR_OP_NOARG = '_GRMR_OP_NOARG'
 namespace _GRMR_OP_NOARG
 VAR use__info, Q
@@ -343,10 +353,12 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@31
 
 VAR GRMR_OP_VALUE_L1__elab, D
 	LI	0
 	SD	0, GRMR_OP_VALUE_L1__elab
+;@32
 
 VAR GRMR_OP_IMAGE_L2__elab, D
 	LI	0

@@ -682,6 +682,25 @@ is				-------
   end	PUT_PATH;
 	--------
 
+			------
+  function		CHEMIN		( S :SCOPE_ID )			return STRING				--| lot 7
+  is			------
+  begin
+    if  S = ROOT_SCOPE  then
+      return  "";
+    end if;
+    declare
+      NOM		:constant STRING	:= POOL( TABLE( SCOPES( S ).SELF ).NAME_FIRST .. TABLE( SCOPES( S ).SELF ).NAME_LAST );
+    begin
+      if  SCOPES( S ).PARENT = ROOT_SCOPE  then
+        return  NOM;
+      end if;
+      return  CHEMIN( SCOPES( S ).PARENT ) & '.' & NOM;
+    end;
+
+  end	CHEMIN;
+	------
+
 			--------
   procedure		DUMP_MAP
   is			--------

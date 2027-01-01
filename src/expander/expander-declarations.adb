@@ -52,6 +52,9 @@ is
   procedure		  CODE_DECL		( DECL :TREE )
   is			-------------
   begin
+    if  DECL.TY in CLASS_ID_DECL  or else  DECL.TY in CLASS_ID_S_DECL  then					--| lot 7
+      CODI.MARQUER( DECL );
+    end if;
     if	 DECL.TY = DN_NULL_COMP_DECL  then  CODE_NULL_COMP_DECL( DECL );
     elsif  DECL.TY in CLASS_ID_DECL	then  CODE_ID_DECL	     ( DECL );
     elsif  DECL.TY in CLASS_ID_S_DECL	then  CODE_ID_S_DECL     ( DECL );

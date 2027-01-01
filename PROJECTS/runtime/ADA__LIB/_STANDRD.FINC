@@ -1,9 +1,12 @@
 elab_spec:
 
  hexa_show ' spec ', $
+;@F ../../../src/runtime/_standrd.ads
+;@10
 
 
  hexa_show ' spec ', $
+;@13
 _BOOLEAN = '_BOOLEAN'
 namespace _BOOLEAN
 VAR use__info, Q
@@ -15,6 +18,7 @@ END_BLOC_DEF 1, 0, 1
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@18
 _INTEGER = '_INTEGER'
 namespace _INTEGER
 VAR use__info, Q
@@ -53,6 +57,7 @@ __TZ0B:
 	SUB
 	SD	0, LST
 end namespace
+;@19
 _SHORT_INTEGER = '_SHORT_INTEGER'
 namespace _SHORT_INTEGER
 VAR use__info, Q
@@ -91,6 +96,7 @@ __TZ1B:
 	SUB
 	SW	0, LST
 end namespace
+;@21
 _LONG_INTEGER = '_LONG_INTEGER'
 namespace _LONG_INTEGER
 VAR use__info, Q
@@ -121,6 +127,7 @@ __TZ2B:
 	LI	9223372036854775807
 	SQ	0, LST
 end namespace
+;@23
 _FLOAT = '_FLOAT'
 namespace _FLOAT
 VAR use__info, Q
@@ -164,6 +171,7 @@ VAR BASE_MANTISSA, D
 	LI	21
 	SD	0, BASE_MANTISSA
 end namespace
+;@24
 _LONG_FLOAT = '_LONG_FLOAT'
 namespace _LONG_FLOAT
 VAR use__info, Q
@@ -207,6 +215,7 @@ VAR BASE_MANTISSA, D
 	LI	51
 	SD	0, BASE_MANTISSA
 end namespace
+;@26
 _CHARACTER = '_CHARACTER'
 namespace _CHARACTER
 VAR use__info, Q
@@ -344,10 +353,12 @@ END_BLOC_DEF 8, 0, 127
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@49
 ASCII = 'ASCII'
 namespace ASCII
 
  hexa_show ' spec ', $
+;@52
  hexa_show 'var elab NUL ', $
 VAR NUL_disp, B
 	LI	0
@@ -360,6 +371,7 @@ VAR SOH_disp, B
 	SB  0,	STANDARD.ASCII.SOH_disp
 
  hexa_show ' disp ', SOH_disp
+;@53
  hexa_show 'var elab STX ', $
 VAR STX_disp, B
 	LI	2
@@ -372,6 +384,7 @@ VAR ETX_disp, B
 	SB  0,	STANDARD.ASCII.ETX_disp
 
  hexa_show ' disp ', ETX_disp
+;@54
  hexa_show 'var elab EOT ', $
 VAR EOT_disp, B
 	LI	4
@@ -384,6 +397,7 @@ VAR ENQ_disp, B
 	SB  0,	STANDARD.ASCII.ENQ_disp
 
  hexa_show ' disp ', ENQ_disp
+;@55
  hexa_show 'var elab ACK ', $
 VAR ACK_disp, B
 	LI	6
@@ -396,6 +410,7 @@ VAR BEL_disp, B
 	SB  0,	STANDARD.ASCII.BEL_disp
 
  hexa_show ' disp ', BEL_disp
+;@56
  hexa_show 'var elab BS ', $
 VAR BS_disp, B
 	LI	8
@@ -408,6 +423,7 @@ VAR HT_disp, B
 	SB  0,	STANDARD.ASCII.HT_disp
 
  hexa_show ' disp ', HT_disp
+;@57
  hexa_show 'var elab LF ', $
 VAR LF_disp, B
 	LI	10
@@ -420,6 +436,7 @@ VAR VT_disp, B
 	SB  0,	STANDARD.ASCII.VT_disp
 
  hexa_show ' disp ', VT_disp
+;@58
  hexa_show 'var elab FF ', $
 VAR FF_disp, B
 	LI	12
@@ -432,6 +449,7 @@ VAR CR_disp, B
 	SB  0,	STANDARD.ASCII.CR_disp
 
  hexa_show ' disp ', CR_disp
+;@59
  hexa_show 'var elab SO ', $
 VAR SO_disp, B
 	LI	14
@@ -444,6 +462,7 @@ VAR SI_disp, B
 	SB  0,	STANDARD.ASCII.SI_disp
 
  hexa_show ' disp ', SI_disp
+;@60
  hexa_show 'var elab DLE ', $
 VAR DLE_disp, B
 	LI	16
@@ -456,6 +475,7 @@ VAR DC1_disp, B
 	SB  0,	STANDARD.ASCII.DC1_disp
 
  hexa_show ' disp ', DC1_disp
+;@61
  hexa_show 'var elab DC2 ', $
 VAR DC2_disp, B
 	LI	18
@@ -468,6 +488,7 @@ VAR DC3_disp, B
 	SB  0,	STANDARD.ASCII.DC3_disp
 
  hexa_show ' disp ', DC3_disp
+;@62
  hexa_show 'var elab DC4 ', $
 VAR DC4_disp, B
 	LI	20
@@ -480,6 +501,7 @@ VAR NAK_disp, B
 	SB  0,	STANDARD.ASCII.NAK_disp
 
  hexa_show ' disp ', NAK_disp
+;@63
  hexa_show 'var elab SYN ', $
 VAR SYN_disp, B
 	LI	22
@@ -492,6 +514,7 @@ VAR ETB_disp, B
 	SB  0,	STANDARD.ASCII.ETB_disp
 
  hexa_show ' disp ', ETB_disp
+;@64
  hexa_show 'var elab CAN ', $
 VAR CAN_disp, B
 	LI	24
@@ -504,6 +527,7 @@ VAR EM_disp, B
 	SB  0,	STANDARD.ASCII.EM_disp
 
  hexa_show ' disp ', EM_disp
+;@65
  hexa_show 'var elab SUB ', $
 VAR SUB_disp, B
 	LI	26
@@ -516,6 +540,7 @@ VAR ESC_disp, B
 	SB  0,	STANDARD.ASCII.ESC_disp
 
  hexa_show ' disp ', ESC_disp
+;@66
  hexa_show 'var elab FS ', $
 VAR FS_disp, B
 	LI	28
@@ -528,6 +553,7 @@ VAR GS_disp, B
 	SB  0,	STANDARD.ASCII.GS_disp
 
  hexa_show ' disp ', GS_disp
+;@67
  hexa_show 'var elab RS ', $
 VAR RS_disp, B
 	LI	30
@@ -540,132 +566,154 @@ VAR US_disp, B
 	SB  0,	STANDARD.ASCII.US_disp
 
  hexa_show ' disp ', US_disp
+;@68
  hexa_show 'var elab DEL ', $
 VAR DEL_disp, B
 	LI	127
 	SB  0,	STANDARD.ASCII.DEL_disp
 
  hexa_show ' disp ', DEL_disp
+;@70
  hexa_show 'var elab EXCLAM ', $
 VAR EXCLAM_disp, B
 	LI	33
 	SB  0,	STANDARD.ASCII.EXCLAM_disp
 
  hexa_show ' disp ', EXCLAM_disp
+;@71
  hexa_show 'var elab SHARP ', $
 VAR SHARP_disp, B
 	LI	35
 	SB  0,	STANDARD.ASCII.SHARP_disp
 
  hexa_show ' disp ', SHARP_disp
+;@72
  hexa_show 'var elab PERCENT ', $
 VAR PERCENT_disp, B
 	LI	37
 	SB  0,	STANDARD.ASCII.PERCENT_disp
 
  hexa_show ' disp ', PERCENT_disp
+;@73
  hexa_show 'var elab COLON ', $
 VAR COLON_disp, B
 	LI	58
 	SB  0,	STANDARD.ASCII.COLON_disp
 
  hexa_show ' disp ', COLON_disp
+;@74
  hexa_show 'var elab QUERY ', $
 VAR QUERY_disp, B
 	LI	63
 	SB  0,	STANDARD.ASCII.QUERY_disp
 
  hexa_show ' disp ', QUERY_disp
+;@75
  hexa_show 'var elab L_BRACKET ', $
 VAR L_BRACKET_disp, B
 	LI	91
 	SB  0,	STANDARD.ASCII.L_BRACKET_disp
 
  hexa_show ' disp ', L_BRACKET_disp
+;@76
  hexa_show 'var elab R_BRACKET ', $
 VAR R_BRACKET_disp, B
 	LI	93
 	SB  0,	STANDARD.ASCII.R_BRACKET_disp
 
  hexa_show ' disp ', R_BRACKET_disp
+;@77
  hexa_show 'var elab UNDERLINE ', $
 VAR UNDERLINE_disp, B
 	LI	95
 	SB  0,	STANDARD.ASCII.UNDERLINE_disp
 
  hexa_show ' disp ', UNDERLINE_disp
+;@78
  hexa_show 'var elab L_BRACE ', $
 VAR L_BRACE_disp, B
 	LI	123
 	SB  0,	STANDARD.ASCII.L_BRACE_disp
 
  hexa_show ' disp ', L_BRACE_disp
+;@79
  hexa_show 'var elab R_BRACE ', $
 VAR R_BRACE_disp, B
 	LI	125
 	SB  0,	STANDARD.ASCII.R_BRACE_disp
 
  hexa_show ' disp ', R_BRACE_disp
+;@81
  hexa_show 'var elab QUOTATION ', $
 VAR QUOTATION_disp, B
 	LI	34
 	SB  0,	STANDARD.ASCII.QUOTATION_disp
 
  hexa_show ' disp ', QUOTATION_disp
+;@82
  hexa_show 'var elab DOLLAR ', $
 VAR DOLLAR_disp, B
 	LI	36
 	SB  0,	STANDARD.ASCII.DOLLAR_disp
 
  hexa_show ' disp ', DOLLAR_disp
+;@83
  hexa_show 'var elab AMPERSAND ', $
 VAR AMPERSAND_disp, B
 	LI	38
 	SB  0,	STANDARD.ASCII.AMPERSAND_disp
 
  hexa_show ' disp ', AMPERSAND_disp
+;@84
  hexa_show 'var elab SEMICOLON ', $
 VAR SEMICOLON_disp, B
 	LI	59
 	SB  0,	STANDARD.ASCII.SEMICOLON_disp
 
  hexa_show ' disp ', SEMICOLON_disp
+;@85
  hexa_show 'var elab AT_SIGN ', $
 VAR AT_SIGN_disp, B
 	LI	64
 	SB  0,	STANDARD.ASCII.AT_SIGN_disp
 
  hexa_show ' disp ', AT_SIGN_disp
+;@86
  hexa_show 'var elab BACK_SLASH ', $
 VAR BACK_SLASH_disp, B
 	LI	92
 	SB  0,	STANDARD.ASCII.BACK_SLASH_disp
 
  hexa_show ' disp ', BACK_SLASH_disp
+;@87
  hexa_show 'var elab CIRCUMFLEX ', $
 VAR CIRCUMFLEX_disp, B
 	LI	94
 	SB  0,	STANDARD.ASCII.CIRCUMFLEX_disp
 
  hexa_show ' disp ', CIRCUMFLEX_disp
+;@88
  hexa_show 'var elab GRAVE ', $
 VAR GRAVE_disp, B
 	LI	96
 	SB  0,	STANDARD.ASCII.GRAVE_disp
 
  hexa_show ' disp ', GRAVE_disp
+;@89
  hexa_show 'var elab BAR ', $
 VAR BAR_disp, B
 	LI	124
 	SB  0,	STANDARD.ASCII.BAR_disp
 
  hexa_show ' disp ', BAR_disp
+;@90
  hexa_show 'var elab TILDE ', $
 VAR TILDE_disp, B
 	LI	126
 	SB  0,	STANDARD.ASCII.TILDE_disp
 
  hexa_show ' disp ', TILDE_disp
+;@92
  hexa_show 'var elab LC_A ', $
 VAR LC_A_disp, B
 	LI	97
@@ -678,6 +726,7 @@ VAR LC_B_disp, B
 	SB  0,	STANDARD.ASCII.LC_B_disp
 
  hexa_show ' disp ', LC_B_disp
+;@93
  hexa_show 'var elab LC_C ', $
 VAR LC_C_disp, B
 	LI	99
@@ -690,6 +739,7 @@ VAR LC_D_disp, B
 	SB  0,	STANDARD.ASCII.LC_D_disp
 
  hexa_show ' disp ', LC_D_disp
+;@94
  hexa_show 'var elab LC_E ', $
 VAR LC_E_disp, B
 	LI	101
@@ -702,6 +752,7 @@ VAR LC_F_disp, B
 	SB  0,	STANDARD.ASCII.LC_F_disp
 
  hexa_show ' disp ', LC_F_disp
+;@95
  hexa_show 'var elab LC_G ', $
 VAR LC_G_disp, B
 	LI	103
@@ -714,6 +765,7 @@ VAR LC_H_disp, B
 	SB  0,	STANDARD.ASCII.LC_H_disp
 
  hexa_show ' disp ', LC_H_disp
+;@96
  hexa_show 'var elab LC_I ', $
 VAR LC_I_disp, B
 	LI	105
@@ -726,6 +778,7 @@ VAR LC_J_disp, B
 	SB  0,	STANDARD.ASCII.LC_J_disp
 
  hexa_show ' disp ', LC_J_disp
+;@97
  hexa_show 'var elab LC_K ', $
 VAR LC_K_disp, B
 	LI	107
@@ -738,6 +791,7 @@ VAR LC_L_disp, B
 	SB  0,	STANDARD.ASCII.LC_L_disp
 
  hexa_show ' disp ', LC_L_disp
+;@98
  hexa_show 'var elab LC_M ', $
 VAR LC_M_disp, B
 	LI	109
@@ -750,6 +804,7 @@ VAR LC_N_disp, B
 	SB  0,	STANDARD.ASCII.LC_N_disp
 
  hexa_show ' disp ', LC_N_disp
+;@99
  hexa_show 'var elab LC_O ', $
 VAR LC_O_disp, B
 	LI	111
@@ -762,6 +817,7 @@ VAR LC_P_disp, B
 	SB  0,	STANDARD.ASCII.LC_P_disp
 
  hexa_show ' disp ', LC_P_disp
+;@100
  hexa_show 'var elab LC_Q ', $
 VAR LC_Q_disp, B
 	LI	113
@@ -774,6 +830,7 @@ VAR LC_R_disp, B
 	SB  0,	STANDARD.ASCII.LC_R_disp
 
  hexa_show ' disp ', LC_R_disp
+;@101
  hexa_show 'var elab LC_S ', $
 VAR LC_S_disp, B
 	LI	115
@@ -786,6 +843,7 @@ VAR LC_T_disp, B
 	SB  0,	STANDARD.ASCII.LC_T_disp
 
  hexa_show ' disp ', LC_T_disp
+;@102
  hexa_show 'var elab LC_U ', $
 VAR LC_U_disp, B
 	LI	117
@@ -798,6 +856,7 @@ VAR LC_V_disp, B
 	SB  0,	STANDARD.ASCII.LC_V_disp
 
  hexa_show ' disp ', LC_V_disp
+;@103
  hexa_show 'var elab LC_W ', $
 VAR LC_W_disp, B
 	LI	119
@@ -810,6 +869,7 @@ VAR LC_X_disp, B
 	SB  0,	STANDARD.ASCII.LC_X_disp
 
  hexa_show ' disp ', LC_X_disp
+;@104
  hexa_show 'var elab LC_Y ', $
 VAR LC_Y_disp, B
 	LI	121
@@ -824,6 +884,7 @@ VAR LC_Z_disp, B
  hexa_show ' disp ', LC_Z_disp
 ; EXC_LBL	L1
 end namespace
+;@110
 _NATURAL = '_NATURAL'
 namespace _NATURAL
 VAR use__info, Q
@@ -854,6 +915,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD._INTEGER.use__info
 	SA	0, PARENT__u
 end namespace
+;@111
 _POSITIVE = '_POSITIVE'
 namespace _POSITIVE
 VAR use__info, Q
@@ -884,6 +946,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD._INTEGER.use__info
 	SA	0, PARENT__u
 end namespace
+;@113
 _STRING = '_STRING'
 namespace _STRING
 VAR use__info, Q
@@ -914,6 +977,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@117
 _DURATION = '_DURATION'
 namespace _DURATION
 VAR use__info, Q
@@ -947,11 +1011,17 @@ VAR DENOM, Q
 	LI	536870912
 	SQ	0, DENOM
 end namespace
+;@119
 STR CONSTRAINT_ERROR__exc, "CONSTRAINT_ERROR"
+;@120
 STR NUMERIC_ERROR__exc, "NUMERIC_ERROR"
+;@121
 STR PROGRAM_ERROR__exc, "PROGRAM_ERROR"
+;@122
 STR STORAGE_ERROR__exc, "STORAGE_ERROR"
+;@123
 STR TASKING_ERROR__exc, "TASKING_ERROR"
+;@127
 __ADDRESS = '__ADDRESS'
 namespace __ADDRESS
 VAR use__info, Q
@@ -984,6 +1054,8 @@ __TZ9B:
 end namespace
 ; EXC_LBL	L2
 
+;@F ../../../src/runtime/_standrd.adb
+;@7
 _ENUM_USE_INFO = '_ENUM_USE_INFO'
 namespace _ENUM_USE_INFO
 VAR use__info, Q
@@ -1014,6 +1086,7 @@ __TZ10H:
 __TZ10B:
 	SD	0, SIZ__
 end namespace
+;@12
 _FIXED_USE_INFO = '_FIXED_USE_INFO'
 namespace _FIXED_USE_INFO
 VAR use__info, Q
@@ -1048,6 +1121,7 @@ __TZ11H:
 __TZ11B:
 	SD	0, SIZ__
 end namespace
+;@18
 _FLOAT_USE_INFO = '_FLOAT_USE_INFO'
 namespace _FLOAT_USE_INFO
 VAR use__info, Q
@@ -1088,14 +1162,17 @@ __TZ12H:
 __TZ12B:
 	SD	0, SIZ__
 end namespace
+;@28
  hexa_show 'var elab EXCEPTIONS_TOP_CTX ', $
 VAR EXCEPTIONS_TOP_CTX_disp, Q
 
  hexa_show ' disp ', EXCEPTIONS_TOP_CTX_disp
+;@29
  hexa_show 'var elab EXCEPTIONS_CURRENT ', $
 VAR EXCEPTIONS_CURRENT_disp, Q
 
  hexa_show ' disp ', EXCEPTIONS_CURRENT_disp
+;@31
 _FP_ARRAY = '_FP_ARRAY'
 namespace _FP_ARRAY
 VAR use__info, Q
@@ -1140,6 +1217,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@32
 _EXCEPTION_CONTEXT = '_EXCEPTION_CONTEXT'
 namespace _EXCEPTION_CONTEXT
 VAR use__info, Q
@@ -1180,6 +1258,7 @@ __TZ14H:
 __TZ14B:
 	SD	0, SIZ__
 end namespace
+;@38
  hexa_show 'var elab EXC_CTX0 ', $
 VAR EXC_CTX0_disp, Q
 VAR EXC_CTX0__u, Q
@@ -1190,17 +1269,33 @@ VAR EXC_CTX0__dat, STANDARD._EXCEPTION_CONTEXT.size
 	SA	0, EXC_CTX0__u
 
  hexa_show ' disp ', EXC_CTX0_disp
+;@45
 
+;@46
 
+;@47
 
+;@48
 
+;@49
 
+;@50
 
+;@51
 
+;@52
 
+;@53
 
+;@54
 
+;@55
 
+;@77
+;@78
+;@79
+;@80
+;@82
 _MOT = '_MOT'
 namespace _MOT
 VAR use__info, Q
@@ -1231,6 +1326,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD._INTEGER.use__info
 	SA	0, PARENT__u
 end namespace
+;@83
 _RANG = '_RANG'
 namespace _RANG
 VAR use__info, Q
@@ -1271,6 +1367,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD._INTEGER.use__info
 	SA	0, PARENT__u
 end namespace
+;@84
 _ETAT = '_ETAT'
 namespace _ETAT
 VAR use__info, Q
@@ -1299,6 +1396,7 @@ __TZ17B:
 	LI	127
 	SW	0, LST
 end namespace
+;@86
 _LES_MOTS = '_LES_MOTS'
 namespace _LES_MOTS
 VAR use__info, Q
@@ -1356,6 +1454,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@87
 _LES_ETATS = '_LES_ETATS'
 namespace _LES_ETATS
 VAR use__info, Q
@@ -1413,6 +1512,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@88
 __TAS = '__TAS'
 namespace __TAS
 VAR use__info, Q
@@ -1437,6 +1537,7 @@ VAR DESIG__u, Q
 	LA 0, STANDARD._LES_MOTS.use__info
 	SA	0, DESIG__u
 end namespace
+;@89
 __CARTE = '__CARTE'
 namespace __CARTE
 VAR use__info, Q
@@ -1461,6 +1562,7 @@ VAR DESIG__u, Q
 	LA 0, STANDARD._LES_ETATS.use__info
 	SA	0, DESIG__u
 end namespace
+;@90
 _TETES = '_TETES'
 namespace _TETES
 VAR use__info, Q
@@ -1505,6 +1607,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@92
  hexa_show 'var elab TAS ', $
 VAR TAS_disp, Q
 	LD	0, STANDARD._LES_MOTS.SIZ__
@@ -1514,6 +1617,7 @@ VAR TAS_disp, Q
 	SA	0, TAS_disp
 
  hexa_show ' disp ', TAS_disp
+;@93
  hexa_show 'var elab CARTE ', $
 VAR CARTE_disp, Q
 	LD	0, STANDARD._LES_ETATS.SIZ__
@@ -1523,10 +1627,12 @@ VAR CARTE_disp, Q
 	SA	0, CARTE_disp
 
  hexa_show ' disp ', CARTE_disp
+;@94
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, Q
 
  hexa_show ' disp ', BASE_disp
+;@95
  hexa_show 'var elab SOMMET ', $
 VAR SOMMET_disp, D
 	LI	8388607
@@ -1551,6 +1657,7 @@ VAR SOMMET_disp, D
 	SD  0,	STANDARD.SOMMET_disp
 
  hexa_show ' disp ', SOMMET_disp
+;@96
  hexa_show 'var elab LIBRES ', $
 VAR LIBRES_disp, Q
 VAR LIBRES__u, Q
@@ -1662,6 +1769,7 @@ L17:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', LIBRES_disp
+;@97
  hexa_show 'var elab GRANDS ', $
 VAR GRANDS_disp, D
 	LI	0
@@ -1676,12 +1784,14 @@ VAR GRANDS_disp, D
 	SD  0,	STANDARD.GRANDS_disp
 
  hexa_show ' disp ', GRANDS_disp
+;@98
  hexa_show 'var elab A_REGROUPER ', $
 VAR A_REGROUPER_disp, B
 	LI	0
 	SB  0,	STANDARD.A_REGROUPER_disp
 
  hexa_show ' disp ', A_REGROUPER_disp
+;@101
 
 if defined WIDTH_L3_
 PRO	WIDTH_L3
@@ -1693,6 +1803,7 @@ endPRMS
 ELB 1
 
 begin:
+;@104
 
 	LD  1,	-BIT_SIZE_ofs
 	LI	8
@@ -1703,6 +1814,7 @@ begin:
 	BRA ret_lbl
 	BRA	L22
 L23:
+;@105
 	LD  1,	-BIT_SIZE_ofs
 	LI	16
 	CLE
@@ -1712,6 +1824,7 @@ L23:
 	BRA ret_lbl
 	BRA	L22
 L24:
+;@106
 	LD  1,	-BIT_SIZE_ofs
 	LI	32
 	CLE
@@ -1721,6 +1834,7 @@ L24:
 	BRA ret_lbl
 	BRA	L22
 L25:
+;@107
 	LD  1,	-BIT_SIZE_ofs
 	LI	64
 	CLE
@@ -1730,6 +1844,7 @@ L25:
 	BRA ret_lbl
 	BRA	L22
 L26:
+;@108
 	LI	40
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -1741,6 +1856,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@116
 
 if defined INTEGER_IMAGE_L4_
 PRO	INTEGER_IMAGE_L4
@@ -1750,14 +1866,17 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@122
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, D
 
  hexa_show ' disp ', LEN_disp
 
 begin:
+;@126
 namespace	INTEGER_IMAGE_WIDTH
 ELB 2
+;@128
  hexa_show 'var elab N ', $
 VAR N_disp, Q
 	LQ  1,	-ITEM_ofs
@@ -1766,33 +1885,40 @@ VAR N_disp, Q
  hexa_show ' disp ', N_disp
 
 begin:
+;@131
 	LI	1
 	SD  1,	STANDARD.INTEGER_IMAGE_L4.LEN_disp
+;@132
 
 	LQ 2,	N_disp
 	LI	0
 	CEQ
 	BF	L32
+;@133
 	LI	2
 	SD  1,	STANDARD.INTEGER_IMAGE_L4.LEN_disp
 	BRA	L31
 L32:
+;@136
 
 	LQ 2,	N_disp
 	LI	0
 	CGT
 	BF	L34
+;@137
 	LQ 2,	N_disp
 	NEG
 	SQ  2,	N_disp
 	BRA	L33
 L34:
 L33:
+;@140
 LOOP__2:
 	LQ 2,	N_disp
 	LI	0
 	CNE
 	BF	L35
+;@141
 	LD 1,	STANDARD.INTEGER_IMAGE_L4.LEN_disp
 	LI	1
 	ADD
@@ -1805,6 +1931,7 @@ LOOP__2:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	STANDARD.INTEGER_IMAGE_L4.LEN_disp
+;@142
 	LQ 2,	N_disp
 	LI	10
 	DUP
@@ -1813,13 +1940,16 @@ LOOP__2:
 	BT	STANDARD.ne_raise_
 	DIV
 	SQ  2,	N_disp
+;@140
 	BRA	LOOP__2
 L35:
 L31:
 	UNLINKR 2
 endPRO
+;@149
 namespace	BLOCK__1
 ELB 2
+;@150
  hexa_show 'var elab BUF ', $
 _BUF__type = '_BUF__type'
 namespace _BUF__type
@@ -1889,29 +2019,34 @@ VAR BUF__u, Q
 	SA	2, BUF_disp
 
  hexa_show ' disp ', BUF_disp
+;@151
  hexa_show 'var elab POS ', $
 VAR POS_disp, D
 	LD 1,	STANDARD.INTEGER_IMAGE_L4.LEN_disp
 	SD  2,	POS_disp
 
  hexa_show ' disp ', POS_disp
+;@152
  hexa_show 'var elab N ', $
 VAR N_disp, Q
 	LQ  1,	-ITEM_ofs
 	SQ  2,	N_disp
 
  hexa_show ' disp ', N_disp
+;@153
  hexa_show 'var elab DIG ', $
 VAR DIG_disp, D
 
  hexa_show ' disp ', DIG_disp
 
 begin:
+;@155
 
 	LQ 2,	N_disp
 	LI	0
 	CEQ
 	BF	L40
+;@156
 	LA	 2, STANDARD.INTEGER_IMAGE_L4.BLOCK__1.BUF_disp
 	LD 2,	POS_disp
 	DUP
@@ -1931,6 +2066,7 @@ begin:
 	ADD
 	LI	48
 	SB
+;@157
 	LD 2,	POS_disp
 	LI	1
 	SUB
@@ -1945,22 +2081,26 @@ begin:
 	SD  2,	POS_disp
 	BRA	L39
 L40:
+;@161
 
 	LQ 2,	N_disp
 	LI	0
 	CGT
 	BF	L42
+;@162
 	LQ 2,	N_disp
 	NEG
 	SQ  2,	N_disp
 	BRA	L41
 L42:
 L41:
+;@165
 LOOP__3:
 	LQ 2,	N_disp
 	LI	0
 	CNE
 	BF	L43
+;@166
 	LQ 2,	N_disp
 	LI	10
 	DUP
@@ -1978,6 +2118,7 @@ LOOP__3:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DIG_disp
+;@167
 	LA	 2, STANDARD.INTEGER_IMAGE_L4.BLOCK__1.BUF_disp
 	LD 2,	POS_disp
 	DUP
@@ -2007,6 +2148,7 @@ LOOP__3:
 	CGT
 	BT	STANDARD.ne_raise_
 	SB
+;@168
 	LD 2,	POS_disp
 	LI	1
 	SUB
@@ -2019,6 +2161,7 @@ LOOP__3:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  2,	POS_disp
+;@169
 	LQ 2,	N_disp
 	LI	10
 	DUP
@@ -2027,14 +2170,17 @@ LOOP__3:
 	BT	STANDARD.ne_raise_
 	DIV
 	SQ  2,	N_disp
+;@165
 	BRA	LOOP__3
 L43:
 L39:
+;@173
 
 	LQ  1,	-ITEM_ofs
 	LI	0
 	CLT
 	BF	L45
+;@174
 	LA	 2, STANDARD.INTEGER_IMAGE_L4.BLOCK__1.BUF_disp
 	LD 2,	POS_disp
 	DUP
@@ -2056,6 +2202,7 @@ L39:
 	SB
 	BRA	L44
 L45:
+;@176
 	LA	 2, STANDARD.INTEGER_IMAGE_L4.BLOCK__1.BUF_disp
 	LD 2,	POS_disp
 	DUP
@@ -2076,6 +2223,7 @@ L45:
 	LI	32
 	SB
 L44:
+;@179
 	LVA 2,	BUF_disp
 VAR	RET_INFO_L46, Q
 	DUP
@@ -2101,6 +2249,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@187
 
 if defined ENUM_IMAGE_L5_
 PRO	ENUM_IMAGE_L5
@@ -2111,6 +2260,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@199
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LVA	1, -IMAGES_ofs
@@ -2127,6 +2277,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@200
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
 	LI	1
@@ -2142,12 +2293,14 @@ VAR ITEM_REP_disp, D
 	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
+;@201
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, D
 
  hexa_show ' disp ', LEN_disp
 
 begin:
+;@203
 LOOP__4:
 	LD 1,	I_disp
 	LVA	1, -IMAGES_ofs
@@ -2155,6 +2308,7 @@ LOOP__4:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L49
+;@204
 	LD 1,	ITEM_REP_disp
 	LI	1
 	ADD
@@ -2167,6 +2321,7 @@ LOOP__4:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	ITEM_REP_disp
+;@206
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -2205,13 +2360,16 @@ LOOP__4:
 	ADD
 	ULB
 	SD  1,	LEN_disp
+;@208
 
 	LD 1,	ITEM_REP_disp
 	LD  1,	-REP_ofs
 	CEQ
 	BF	L51
+;@209
 namespace	BLOCK__5
 ELB 2
+;@214
  hexa_show 'var elab IMG ', $
 _IMG__type = '_IMG__type'
 namespace _IMG__type
@@ -2495,6 +2653,7 @@ __CTVL53:
  hexa_show ' disp ', IMG_disp
 
 begin:
+;@216
 	LVA 2,	IMG_disp
 VAR	RET_INFO_L57, Q
 	DUP
@@ -2516,6 +2675,7 @@ endPRO
 	BRA	L50
 L51:
 L50:
+;@220
 	LD 1,	I_disp
 	LI	2
 	ADD
@@ -2546,8 +2706,10 @@ L50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	I_disp
+;@203
 	BRA	LOOP__4
 L49:
+;@223
 	LCA	STANDARD.PROGRAM_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -2558,6 +2720,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@230
 
 if defined INTEGER_VALUE_L6_
 PRO	INTEGER_VALUE_L6
@@ -2567,6 +2730,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@242
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LVA	1, -S_ofs
@@ -2575,34 +2739,40 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@243
  hexa_show 'var elab N ', $
 VAR N_disp, Q
 	LI	0
 	SQ  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@244
  hexa_show 'var elab B ', $
 VAR B_disp, Q
 	LI	10
 	SQ  1,	B_disp
 
  hexa_show ' disp ', B_disp
+;@245
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LI	0
 	SQ  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@246
  hexa_show 'var elab NEGATIVE ', $
 VAR NEGATIVE_disp, B
 	LI	0
 	SB  1,	NEGATIVE_disp
 
  hexa_show ' disp ', NEGATIVE_disp
+;@247
  hexa_show 'var elab DELIM ', $
 VAR DELIM_disp, B
 
  hexa_show ' disp ', DELIM_disp
+;@249
 
 if defined CHIFFRE_L58_
 PRO	CHIFFRE_L58
@@ -2614,6 +2784,7 @@ endPRMS
 ELB 2
 
 begin:
+;@252
 
 	ULB  2,	-C_ofs
 	LI	48
@@ -2633,6 +2804,7 @@ L63:
 	BRA ret_lbl
 	BRA	L61
 L62:
+;@253
 	ULB  2,	-C_ofs
 	LI	65
 	CGE
@@ -2653,6 +2825,7 @@ L65:
 	BRA ret_lbl
 	BRA	L61
 L64:
+;@254
 	ULB  2,	-C_ofs
 	LI	97
 	CGE
@@ -2674,6 +2847,7 @@ L67:
 	BRA	L61
 L66:
 L61:
+;@256
 	LI	1
 	NEG
 	SQ  2,	-result__ofs
@@ -2685,6 +2859,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@259
 
 if defined LIRE_L68_
 PRO	LIRE_L68
@@ -2694,19 +2869,23 @@ PRMS
 	PRM R_ofs
 endPRMS
 ELB 2
+;@261
  hexa_show 'var elab V ', $
 VAR V_disp, Q
 	LI	0
 	SQ  2,	V_disp
 
  hexa_show ' disp ', V_disp
+;@262
  hexa_show 'var elab DV ', $
 VAR DV_disp, Q
 
  hexa_show ' disp ', DV_disp
 
 begin:
+;@264
 LOOP__6:
+;@265
 
 	LD 1,	STANDARD.INTEGER_VALUE_L6.I_disp
 	LVA	1, -S_ofs
@@ -2720,6 +2899,7 @@ LOOP__6:
 	BRA	L72
 L73:
 L72:
+;@266
 	LI	0
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -2750,6 +2930,7 @@ L72:
 	ULB
 	CALL	STANDARD.INTEGER_VALUE_L6. ,CHIFFRE_L58
 	SQ  2,	DV_disp
+;@267
 
 	LQ 2,	DV_disp
 	LI	0
@@ -2768,6 +2949,7 @@ L76:
 	BRA	L74
 L75:
 L74:
+;@268
 
 	LQ 2,	V_disp
 	LI	-09223372036854775808
@@ -2787,12 +2969,14 @@ L74:
 	BRA	L77
 L78:
 L77:
+;@269
 	LQ 2,	V_disp
 	LQ  2,	-BASE_ofs
 	MUL
 	LQ 2,	DV_disp
 	SUB
 	SQ  2,	V_disp
+;@270
 	LD 1,	STANDARD.INTEGER_VALUE_L6.I_disp
 	LI	1
 	ADD
@@ -2805,12 +2989,14 @@ L77:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	STANDARD.INTEGER_VALUE_L6.I_disp
+;@271
 	LD 1,	STANDARD.INTEGER_VALUE_L6.I_disp
 	LVA	1, -S_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.LST_1
 	CGT
 	BT	L71
+;@272
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -2842,6 +3028,7 @@ L77:
 	LI	95
 	CEQ
 	BF	L81
+;@273
 	LD 1,	STANDARD.INTEGER_VALUE_L6.I_disp
 	LI	1
 	ADD
@@ -2856,6 +3043,7 @@ L77:
 	SD  1,	STANDARD.INTEGER_VALUE_L6.I_disp
 	BRA	L80
 L81:
+;@275
 	LI	0
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -2886,6 +3074,7 @@ L81:
 	ULB
 	CALL	STANDARD.INTEGER_VALUE_L6. ,CHIFFRE_L58
 	SQ  2,	DV_disp
+;@276
 	LQ 2,	DV_disp
 	LI	0
 	CLT
@@ -2898,8 +3087,10 @@ L81:
 L83:
 	BT	L71
 L80:
+;@264
 	BRA	LOOP__6
 L71:
+;@279
 	LQ 2,	V_disp
 	SIQ  2,	-R_ofs
 ret_lbl:
@@ -2910,6 +3101,7 @@ endPRO
 end if
 
 begin:
+;@283
 LOOP__7:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -2950,6 +3142,7 @@ LOOP__7:
 	CEQ
 L87:
 	BF	L86
+;@284
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -2962,8 +3155,10 @@ L87:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@283
 	BRA	LOOP__7
 L86:
+;@287
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -3037,6 +3232,7 @@ L86:
 L91:
 L90:
 	BF	L89
+;@288
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -3067,6 +3263,7 @@ L90:
 	LI	45
 	CEQ
 	SB  1,	NEGATIVE_disp
+;@289
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -3082,6 +3279,7 @@ L90:
 	BRA	L88
 L89:
 L88:
+;@292
 	LVA  1,	STANDARD.INTEGER_VALUE_L6.N_disp
 VAR __CAL92, Q
 VAR __CPL92, Q
@@ -3093,6 +3291,7 @@ VAR __CPL92, Q
 	CALL	STANDARD.INTEGER_VALUE_L6. ,LIRE_L68
 	LQ	1, __CPL92
 	SIQ	1, __CAL92, 0
+;@293
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -3166,6 +3365,7 @@ VAR __CPL92, Q
 L96:
 L95:
 	BF	L94
+;@294
 
 	LQ 1,	N_disp
 	LI	16
@@ -3186,9 +3386,11 @@ L99:
 	BRA	L97
 L98:
 L97:
+;@295
 	LQ 1,	N_disp
 	NEG
 	SQ  1,	B_disp
+;@296
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -3217,6 +3419,7 @@ L97:
 	ADD
 	ULB
 	SB  1,	DELIM_disp
+;@297
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -3229,6 +3432,7 @@ L97:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@298
 	LVA  1,	STANDARD.INTEGER_VALUE_L6.N_disp
 VAR __CAL100, Q
 VAR __CPL100, Q
@@ -3240,6 +3444,7 @@ VAR __CPL100, Q
 	CALL	STANDARD.INTEGER_VALUE_L6. ,LIRE_L68
 	LQ	1, __CPL100
 	SIQ	1, __CAL100, 0
+;@299
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -3286,6 +3491,7 @@ L103:
 	BRA	L101
 L102:
 L101:
+;@300
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -3301,6 +3507,7 @@ L101:
 	BRA	L93
 L94:
 L93:
+;@303
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -3374,6 +3581,7 @@ L93:
 L107:
 L106:
 	BF	L105
+;@304
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -3386,6 +3594,7 @@ L106:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@305
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -3441,6 +3650,7 @@ L110:
 	BRA	L108
 L109:
 L108:
+;@306
 	LVA  1,	STANDARD.INTEGER_VALUE_L6.E_disp
 VAR __CAL111, Q
 VAR __CPL111, Q
@@ -3452,16 +3662,19 @@ VAR __CPL111, Q
 	CALL	STANDARD.INTEGER_VALUE_L6. ,LIRE_L68
 	LQ	1, __CPL111
 	SIQ	1, __CAL111, 0
+;@307
 
 	LQ 1,	N_disp
 	LI	0
 	CNE
 	BF	L113
+;@308
 LOOP__8:
 	LQ 1,	E_disp
 	LI	0
 	CLT
 	BF	L114
+;@309
 
 	LQ 1,	N_disp
 	LI	-09223372036854775808
@@ -3479,14 +3692,17 @@ LOOP__8:
 	BRA	L115
 L116:
 L115:
+;@310
 	LQ 1,	N_disp
 	LQ 1,	B_disp
 	MUL
 	SQ  1,	N_disp
+;@311
 	LQ 1,	E_disp
 	LI	1
 	ADD
 	SQ  1,	E_disp
+;@308
 	BRA	LOOP__8
 L114:
 	BRA	L112
@@ -3495,6 +3711,7 @@ L112:
 	BRA	L104
 L105:
 L104:
+;@316
 LOOP__9:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -3535,6 +3752,7 @@ LOOP__9:
 	CEQ
 L118:
 	BF	L117
+;@317
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -3547,8 +3765,10 @@ L118:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@316
 	BRA	LOOP__9
 L117:
+;@320
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -3562,23 +3782,28 @@ L117:
 	BRA	L119
 L120:
 L119:
+;@322
 
 	ULB 1,	NEGATIVE_disp
 	BF	L122
+;@323
 	LQ 1,	N_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L121
 L122:
+;@324
 	LQ 1,	N_disp
 	LI	-09223372036854775808
 	CEQ
 	BF	L123
+;@325
 	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L121
 L123:
+;@327
 	LQ 1,	N_disp
 	NEG
 	SQ  1,	-result__ofs
@@ -3591,6 +3816,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@335
 
 if defined INTEGER_POW_L7_
 PRO	INTEGER_POW_L7
@@ -3601,18 +3827,21 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@338
  hexa_show 'var elab R ', $
 VAR R_disp, Q
 	LI	1
 	SQ  1,	R_disp
 
  hexa_show ' disp ', R_disp
+;@339
  hexa_show 'var elab B ', $
 VAR B_disp, Q
 	LQ  1,	-X_ofs
 	SQ  1,	B_disp
 
  hexa_show ' disp ', B_disp
+;@340
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LQ  1,	-N_ofs
@@ -3621,32 +3850,39 @@ VAR E_disp, Q
  hexa_show ' disp ', E_disp
 
 begin:
+;@343
 
 	LQ 1,	E_disp
 	LI	0
 	CLT
 	BF	L127
+;@344
 	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L126
 L127:
 L126:
+;@346
 LOOP__10:
 	LQ 1,	E_disp
 	LI	0
 	CGT
 	BF	L128
+;@347
 	LQ 1,	R_disp
 	LQ 1,	B_disp
 	MUL
 	SQ  1,	R_disp
+;@348
 	LQ 1,	E_disp
 	LI	1
 	SUB
 	SQ  1,	E_disp
+;@346
 	BRA	LOOP__10
 L128:
+;@351
 	LQ 1,	R_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -3657,6 +3893,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@358
 
 if defined CONCAT_STRING_L8_
 PRO	CONCAT_STRING_L8
@@ -3669,6 +3906,7 @@ endPRMS
 ELB 1
 
 begin:
+;@370
 
 	LVA	1, -L_ofs
 	LIA	, , 8
@@ -3682,6 +3920,7 @@ begin:
 	LI	0
 	CEQ
 	BF	L132
+;@371
 	LA  1,	-R_ofs
 VAR	RET_INFO_L133, Q
 	DUP
@@ -3700,6 +3939,7 @@ VAR	RET_INFO_L133, Q
 	BRA	L131
 L132:
 L131:
+;@373
 
 	LVA	1, -L_ofs
 	LIA	, , 8
@@ -3707,8 +3947,10 @@ L131:
 	LI	1
 	CLT
 	BF	L135
+;@374
 namespace	BLOCK__11
 ELB 2
+;@375
  hexa_show 'var elab RES ', $
 _RES__type = '_RES__type'
 namespace _RES__type
@@ -3806,6 +4048,7 @@ VAR RES__u, Q
  hexa_show ' disp ', RES_disp
 
 begin:
+;@377
 VAR __AFVL139, Q
 VAR __AFWL139, Q
 	LVA	1, -L_ofs
@@ -3943,6 +4186,7 @@ __CTVL141:
 	SAR
 	LA	2, __CTSL141
 	BLKMOV
+;@378
 VAR __AFVL142, Q
 VAR __AFWL142, Q
 	LID	2, STANDARD.CONCAT_STRING_L8.BLOCK__11.RES__u, STANDARD._STRING.LST_1
@@ -4128,6 +4372,7 @@ __CTVL144:
 	SAR
 	LA	2, __CTSL144
 	BLKMOV
+;@379
 	LVA 2,	RES_disp
 VAR	RET_INFO_L145, Q
 	DUP
@@ -4149,8 +4394,10 @@ endPRO
 	BRA	L134
 L135:
 L134:
+;@382
 namespace	BLOCK__12
 ELB 2
+;@383
  hexa_show 'var elab RES ', $
 _RES__type = '_RES__type'
 namespace _RES__type
@@ -4244,6 +4491,7 @@ VAR RES__u, Q
  hexa_show ' disp ', RES_disp
 
 begin:
+;@385
 VAR __AFVL149, Q
 VAR __AFWL149, Q
 	LVA	1, -L_ofs
@@ -4371,6 +4619,7 @@ __CTVL151:
 	SAR
 	LA	2, __CTSL151
 	BLKMOV
+;@386
 VAR __AFVL152, Q
 VAR __AFWL152, Q
 	LID	2, STANDARD.CONCAT_STRING_L8.BLOCK__12.RES__u, STANDARD._STRING.LST_1
@@ -4532,6 +4781,7 @@ __CTVL154:
 	SAR
 	LA	2, __CTSL154
 	BLKMOV
+;@387
 	LVA 2,	RES_disp
 VAR	RET_INFO_L155, Q
 	DUP
@@ -4557,6 +4807,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@394
 
 if defined ENUM_VALUE_L9_
 PRO	ENUM_VALUE_L9
@@ -4567,6 +4818,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@405
  hexa_show 'var elab F ', $
 VAR F_disp, D
 	LVA	1, -S_ofs
@@ -4575,6 +4827,7 @@ VAR F_disp, D
 	SD  1,	F_disp
 
  hexa_show ' disp ', F_disp
+;@406
  hexa_show 'var elab L ', $
 VAR L_disp, D
 	LVA	1, -S_ofs
@@ -4583,6 +4836,7 @@ VAR L_disp, D
 	SD  1,	L_disp
 
  hexa_show ' disp ', L_disp
+;@407
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LVA	1, -IMAGES_ofs
@@ -4591,6 +4845,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@408
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
 	LI	1
@@ -4606,24 +4861,29 @@ VAR ITEM_REP_disp, D
 	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
+;@409
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, D
 
  hexa_show ' disp ', LEN_disp
+;@410
  hexa_show 'var elab K ', $
 VAR K_disp, D
 
  hexa_show ' disp ', K_disp
+;@411
  hexa_show 'var elab C ', $
 VAR C_disp, B
 
  hexa_show ' disp ', C_disp
+;@412
  hexa_show 'var elab EGAL ', $
 VAR EGAL_disp, B
 
  hexa_show ' disp ', EGAL_disp
 
 begin:
+;@414
 LOOP__13:
 	LD 1,	F_disp
 	LD 1,	L_disp
@@ -4662,6 +4922,7 @@ LOOP__13:
 	CEQ
 L159:
 	BF	L158
+;@415
 	LD 1,	F_disp
 	LI	1
 	ADD
@@ -4674,8 +4935,10 @@ L159:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	F_disp
+;@414
 	BRA	LOOP__13
 L158:
+;@417
 LOOP__14:
 	LD 1,	L_disp
 	LD 1,	F_disp
@@ -4714,6 +4977,7 @@ LOOP__14:
 	CEQ
 L161:
 	BF	L160
+;@418
 	LD 1,	L_disp
 	LI	1
 	SUB
@@ -4726,19 +4990,23 @@ L161:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	L_disp
+;@417
 	BRA	LOOP__14
 L160:
+;@420
 
 	LD 1,	F_disp
 	LD 1,	L_disp
 	CGT
 	BF	L163
+;@421
 	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L162
 L163:
 L162:
+;@424
 LOOP__15:
 	LD 1,	I_disp
 	LVA	1, -IMAGES_ofs
@@ -4746,6 +5014,7 @@ LOOP__15:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L164
+;@425
 	LD 1,	ITEM_REP_disp
 	LI	1
 	ADD
@@ -4758,6 +5027,7 @@ LOOP__15:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	ITEM_REP_disp
+;@427
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -4796,6 +5066,7 @@ LOOP__15:
 	ADD
 	ULB
 	SD  1,	LEN_disp
+;@428
 
 	LD 1,	LEN_disp
 	LD 1,	L_disp
@@ -4821,10 +5092,13 @@ LOOP__15:
 	BT	STANDARD.ne_raise_
 	CEQ
 	BF	L166
+;@429
 	LI	1
 	SB  1,	EGAL_disp
+;@430
 	LI	0
 	SD  1,	K_disp
+;@431
 LOOP__16:
 	ULB 1,	EGAL_disp
 	DUP
@@ -4835,6 +5109,7 @@ LOOP__16:
 	CLT
 L168:
 	BF	L167
+;@432
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	F_disp
@@ -4873,6 +5148,7 @@ L168:
 	ADD
 	ULB
 	SB  1,	C_disp
+;@433
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -4918,6 +5194,7 @@ L172:
 	CLE
 L171:
 	BF	L170
+;@434
 	ULB 1,	C_disp
 	LI	32
 	SUB
@@ -4925,6 +5202,7 @@ L171:
 	BRA	L169
 L170:
 L169:
+;@436
 	ULB 1,	C_disp
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
@@ -4975,6 +5253,7 @@ L169:
 	ULB
 	CEQ
 	SB  1,	EGAL_disp
+;@437
 	LD 1,	K_disp
 	LI	1
 	ADD
@@ -4987,11 +5266,14 @@ L169:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	K_disp
+;@431
 	BRA	LOOP__16
 L167:
+;@439
 
 	ULB 1,	EGAL_disp
 	BF	L174
+;@440
 	LD 1,	ITEM_REP_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -5001,6 +5283,7 @@ L173:
 	BRA	L165
 L166:
 L165:
+;@443
 	LD 1,	I_disp
 	LI	2
 	ADD
@@ -5023,8 +5306,10 @@ L165:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@424
 	BRA	LOOP__15
 L164:
+;@446
 	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -5035,6 +5320,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@453
 
 if defined ENUM_WIDTH_L10_
 PRO	ENUM_WIDTH_L10
@@ -5046,6 +5332,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@459
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LVA	1, -IMAGES_ofs
@@ -5054,6 +5341,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@460
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
 	LI	1
@@ -5069,10 +5357,12 @@ VAR ITEM_REP_disp, D
 	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
+;@461
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, D
 
  hexa_show ' disp ', LEN_disp
+;@462
  hexa_show 'var elab W ', $
 VAR W_disp, D
 	LI	0
@@ -5081,6 +5371,7 @@ VAR W_disp, D
  hexa_show ' disp ', W_disp
 
 begin:
+;@464
 LOOP__17:
 	LD 1,	I_disp
 	LVA	1, -IMAGES_ofs
@@ -5088,6 +5379,7 @@ LOOP__17:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L177
+;@465
 	LD 1,	ITEM_REP_disp
 	LI	1
 	ADD
@@ -5100,6 +5392,7 @@ LOOP__17:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	ITEM_REP_disp
+;@467
 	LVA	1, -IMAGES_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -5138,6 +5431,7 @@ LOOP__17:
 	ADD
 	ULB
 	SD  1,	LEN_disp
+;@468
 
 	LD 1,	ITEM_REP_disp
 	LD  1,	-LO_ofs
@@ -5157,11 +5451,13 @@ L181:
 	CGT
 L180:
 	BF	L179
+;@469
 	LD 1,	LEN_disp
 	SD  1,	W_disp
 	BRA	L178
 L179:
 L178:
+;@471
 	LD 1,	I_disp
 	LI	2
 	ADD
@@ -5184,8 +5480,10 @@ L178:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@464
 	BRA	LOOP__17
 L177:
+;@473
 	LD 1,	W_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -5196,6 +5494,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@479
 
 if defined INTEGER_WIDTH_L11_
 PRO	INTEGER_WIDTH_L11
@@ -5206,27 +5505,32 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@486
  hexa_show 'var elab W1 ', $
 VAR W1_disp, D
 
  hexa_show ' disp ', W1_disp
+;@487
  hexa_show 'var elab W2 ', $
 VAR W2_disp, D
 
  hexa_show ' disp ', W2_disp
 
 begin:
+;@489
 
 	LQ  1,	-LO_ofs
 	LQ  1,	-HI_ofs
 	CGT
 	BF	L185
+;@490
 	LI	0
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L184
 L185:
 L184:
+;@492
 VAR	ANON_492_11_disp, Q
 VAR	ANON_492_11__u, Q
 namespace ANON_492_11_info
@@ -5249,6 +5553,7 @@ VAR	ANON_492_11_inf, Q
 	INC
 	CLAMP0
 	SD  1,	W1_disp
+;@493
 VAR	ANON_493_11_disp, Q
 VAR	ANON_493_11__u, Q
 namespace ANON_493_11_info
@@ -5271,17 +5576,20 @@ VAR	ANON_493_11_inf, Q
 	INC
 	CLAMP0
 	SD  1,	W2_disp
+;@494
 
 	LD 1,	W1_disp
 	LD 1,	W2_disp
 	CGT
 	BF	L187
+;@495
 	LD 1,	W1_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L186
 L187:
 L186:
+;@497
 	LD 1,	W2_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -5292,6 +5600,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@503
 
 if defined LONGUEUR_L188_
 PRO	LONGUEUR_L188
@@ -5301,6 +5610,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@505
  hexa_show 'var elab E ', $
 VAR E_disp, D
 	LQ 0,	STANDARD.CARTE_disp
@@ -5326,6 +5636,7 @@ VAR E_disp, D
 	SD  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@506
  hexa_show 'var elab L ', $
 VAR L_disp, D
 	LI	0
@@ -5334,11 +5645,13 @@ VAR L_disp, D
  hexa_show ' disp ', L_disp
 
 begin:
+;@508
 
 	LD 1,	E_disp
 	LI	64
 	CGE
 	BF	L192
+;@509
 	LD 1,	E_disp
 	LI	64
 	SUB
@@ -5354,17 +5667,20 @@ begin:
 	BRA	L191
 L192:
 L191:
+;@511
 
 	LD 1,	E_disp
 	LI	60
 	CLE
 	BF	L194
+;@512
 	LD 1,	E_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L193
 L194:
 L193:
+;@514
 VAR	KL196_disp, D
 	LI	1
 	SD  1,	KL196_disp
@@ -5376,6 +5692,7 @@ VAR	LMT_KL196_disp, D
 	CGT
 	BT	L195
 LOOP__18:
+;@515
 	LI	100
 	LD 1,	L_disp
 	MUL
@@ -5437,6 +5754,7 @@ LOOP__18:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	L_disp
+;@514
 	LD  1,	KL196_disp
 	LD  1,	LMT_KL196_disp
 	CEQ
@@ -5446,6 +5764,7 @@ LOOP__18:
 	SD  1,	KL196_disp
 	BRA	LOOP__18
 L195:
+;@517
 	LD 1,	L_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -5456,6 +5775,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@523
 
 if defined MARQUER_L197_
 PRO	MARQUER_L197
@@ -5466,6 +5786,7 @@ PRMS
 	PRM ETAT_LIBRE_ofs
 endPRMS
 ELB 1
+;@525
  hexa_show 'var elab Q ', $
 VAR Q_disp, D
 	LD  1,	-L_ofs
@@ -5474,11 +5795,13 @@ VAR Q_disp, D
  hexa_show ' disp ', Q_disp
 
 begin:
+;@527
 
 	LD  1,	-L_ofs
 	LI	60
 	CLE
 	BF	L201
+;@528
 	LQ 0,	STANDARD.CARTE_disp
 	DUP
 	LI	0
@@ -5526,10 +5849,12 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SW
+;@529
 	BRA ret_lbl
 	BRA	L200
 L201:
 L200:
+;@531
 	LQ 0,	STANDARD.CARTE_disp
 	DUP
 	LI	0
@@ -5587,6 +5912,7 @@ L200:
 	CGT
 	BT	STANDARD.ce_raise_
 	SW
+;@532
 VAR	KL203_disp, D
 	LI	1
 	SD  1,	KL203_disp
@@ -5602,6 +5928,7 @@ VAR	LMT_KL203_disp, D
 	SD  1,	KL203_disp
 	SD  1,	LMT_KL203_disp
 LOOP__19:
+;@533
 	LQ 0,	STANDARD.CARTE_disp
 	DUP
 	LI	0
@@ -5674,6 +6001,7 @@ LOOP__19:
 	CGT
 	BT	STANDARD.ce_raise_
 	SW
+;@534
 	LD 1,	Q_disp
 	LI	100
 	DUP
@@ -5690,6 +6018,7 @@ LOOP__19:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	Q_disp
+;@532
 	LD  1,	KL203_disp
 	LD  1,	LMT_KL203_disp
 	CEQ
@@ -5705,6 +6034,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@541
 
 if defined RANGER_L204_
 PRO	RANGER_L204
@@ -5716,6 +6046,7 @@ endPRMS
 ELB 1
 
 begin:
+;@544
 	LI	64
 	LD  1,	-L_ofs
 	LD  1,	-I_ofs
@@ -5728,11 +6059,13 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD. ,MARQUER_L197
+;@545
 
 	LD  1,	-L_ofs
 	LI	60
 	CLE
 	BF	L208
+;@546
 	LQ 0,	STANDARD.TAS_disp
 	DUP
 	LI	0
@@ -5769,6 +6102,7 @@ begin:
 	ADD
 	LD
 	SQ
+;@547
 	LA	 0, STANDARD.LIBRES_disp
 	LD  1,	-L_ofs
 	DUP
@@ -5796,6 +6130,7 @@ begin:
 	SD
 	BRA	L207
 L208:
+;@549
 	LQ 0,	STANDARD.TAS_disp
 	DUP
 	LI	0
@@ -5817,6 +6152,7 @@ L208:
 	ADD
 	LD 0,	STANDARD.GRANDS_disp
 	SQ
+;@550
 	LD  1,	-I_ofs
 	DUP
 	LD	0, STANDARD._RANG.FST
@@ -5834,6 +6170,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@557
 
 if defined DECOUPER_L209_
 PRO	DECOUPER_L209
@@ -5847,11 +6184,13 @@ endPRMS
 ELB 1
 
 begin:
+;@560
 
 	LD  1,	-L_ofs
 	LD  1,	-VOULU_ofs
 	CGT
 	BF	L213
+;@561
 	LD  1,	-L_ofs
 	LD  1,	-VOULU_ofs
 	SUB
@@ -5876,6 +6215,7 @@ begin:
 	BRA	L212
 L213:
 L212:
+;@563
 	LD  1,	-I_ofs
 	LD  1,	-L_ofs
 	LD  1,	-VOULU_ofs
@@ -5906,6 +6246,7 @@ L212:
 	CGT
 	BT	STANDARD.ce_raise_
 	SID  1,	-PRIS_ofs
+;@564
 	LI	0
 	LD  1,	-VOULU_ofs
 	LD  1,	-I_ofs
@@ -5944,6 +6285,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@570
 
 if defined CHERCHER_UN_GRAND_L214_
 PRO	CHERCHER_UN_GRAND_L214
@@ -5954,6 +6296,7 @@ PRMS
 	PRM PRIS_ofs
 endPRMS
 ELB 1
+;@572
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, D
 	LI	0
@@ -5968,6 +6311,7 @@ VAR AVANT_disp, D
 	SD  1,	AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@573
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LD 0,	STANDARD.GRANDS_disp
@@ -5982,10 +6326,12 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@574
  hexa_show 'var elab L ', $
 VAR L_disp, D
 
  hexa_show ' disp ', L_disp
+;@575
  hexa_show 'var elab N ', $
 VAR N_disp, D
 	LI	0
@@ -5994,6 +6340,7 @@ VAR N_disp, D
  hexa_show ' disp ', N_disp
 
 begin:
+;@577
 	LI	0
 	DUP
 	LD	0, STANDARD._RANG.FST
@@ -6004,6 +6351,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SID  1,	-PRIS_ofs
+;@578
 LOOP__20:
 	LD 1,	I_disp
 	LI	0
@@ -6016,6 +6364,7 @@ LOOP__20:
 	CLT
 L218:
 	BF	L217
+;@579
 	LI	0
 	LD 1,	I_disp
 	DUP
@@ -6028,11 +6377,13 @@ L218:
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD. ,LONGUEUR_L188
 	SD  1,	L_disp
+;@580
 
 	LD 1,	L_disp
 	LD  1,	-VOULU_ofs
 	CGE
 	BF	L220
+;@581
 
 	LD 1,	AVANT_disp
 	LI	0
@@ -6118,6 +6469,7 @@ L222:
 	LQ
 	SQ
 L221:
+;@582
 	LA  1,	-PRIS_ofs
 VAR __CAL223, Q
 VAR __CPL223, D
@@ -6147,10 +6499,12 @@ VAR __CPL223, D
 	CGT
 	BT	STANDARD.ce_raise_
 	SID	1, __CAL223, 0
+;@583
 	BRA ret_lbl
 	BRA	L219
 L220:
 L219:
+;@585
 	LD 1,	I_disp
 	DUP
 	LD	0, STANDARD._RANG.FST
@@ -6161,6 +6515,7 @@ L219:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	AVANT_disp
+;@586
 	LQ 0,	STANDARD.TAS_disp
 	DUP
 	LI	0
@@ -6198,6 +6553,7 @@ L219:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	I_disp
+;@587
 	LD 1,	N_disp
 	LI	1
 	ADD
@@ -6210,6 +6566,7 @@ L219:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	N_disp
+;@578
 	BRA	LOOP__20
 L217:
 ret_lbl:
@@ -6218,11 +6575,13 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@594
 
 if defined REGROUPER_L224_
 PRO	REGROUPER_L224
  hexa_show 'REGROUPER_L224 ', $
 ELB 1
+;@596
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LD 0,	STANDARD.SOMMET_disp
@@ -6235,12 +6594,14 @@ VAR J_disp, D
 	SD  1,	J_disp
 
  hexa_show ' disp ', J_disp
+;@597
  hexa_show 'var elab L ', $
 VAR L_disp, D
 
  hexa_show ' disp ', L_disp
 
 begin:
+;@599
 	LA  0,	STANDARD.LIBRES_disp
 	LI	 0
 	DUP
@@ -6339,6 +6700,7 @@ L228:
 	LD  1, ANON_599_15_aga._LEN_1
 	CNE
 	BT	STANDARD.ce_raise_
+;@600
 	LI	0
 	DUP
 	LD	0, STANDARD._RANG.FST
@@ -6349,11 +6711,13 @@ L228:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.GRANDS_disp
+;@601
 LOOP__21:
 	LD 1,	I_disp
 	LI	8388607
 	CLE
 	BF	L231
+;@602
 	LI	0
 	LD 1,	I_disp
 	DUP
@@ -6366,6 +6730,7 @@ LOOP__21:
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD. ,LONGUEUR_L188
 	SD  1,	L_disp
+;@603
 
 	LQ 0,	STANDARD.CARTE_disp
 	DUP
@@ -6390,6 +6755,7 @@ LOOP__21:
 	LI	64
 	CGT
 	BF	L233
+;@604
 	LD 1,	I_disp
 	LD 1,	L_disp
 	ADD
@@ -6402,6 +6768,7 @@ LOOP__21:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	J_disp
+;@605
 LOOP__22:
 	LD 1,	J_disp
 	LI	8388607
@@ -6433,6 +6800,7 @@ LOOP__22:
 	CGT
 L235:
 	BF	L234
+;@606
 	LD 1,	L_disp
 	LI	0
 	LD 1,	J_disp
@@ -6455,6 +6823,7 @@ L235:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	L_disp
+;@607
 	LQ 0,	STANDARD.CARTE_disp
 	DUP
 	LI	0
@@ -6484,6 +6853,7 @@ L235:
 	CGT
 	BT	STANDARD.ce_raise_
 	SW
+;@608
 	LD 1,	I_disp
 	LD 1,	L_disp
 	ADD
@@ -6496,8 +6866,10 @@ L235:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	J_disp
+;@605
 	BRA	LOOP__22
 L234:
+;@610
 	LD 1,	L_disp
 	LD 1,	I_disp
 	DUP
@@ -6512,6 +6884,7 @@ L234:
 	BRA	L232
 L233:
 L232:
+;@612
 	LD 1,	I_disp
 	LD 1,	L_disp
 	ADD
@@ -6524,8 +6897,10 @@ L232:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@601
 	BRA	LOOP__21
 L231:
+;@614
 	LI	0
 	SB  0,	STANDARD.A_REGROUPER_disp
 ret_lbl:
@@ -6534,6 +6909,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@620
 
 if defined DANS_LE_RENDU_L236_
 PRO	DANS_LE_RENDU_L236
@@ -6543,12 +6919,14 @@ PRMS
 	PRM PRIS_ofs
 endPRMS
 ELB 1
+;@622
  hexa_show 'var elab I ', $
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
 
 begin:
+;@624
 	LI	0
 	DUP
 	LD	0, STANDARD._RANG.FST
@@ -6559,11 +6937,13 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SID  1,	-PRIS_ofs
+;@625
 
 	LD  1,	-L_ofs
 	LI	60
 	CLE
 	BF	L240
+;@626
 VAR	KL242_disp, D
 	LD  1,	-L_ofs
 	SD  1,	KL242_disp
@@ -6575,6 +6955,7 @@ VAR	LMT_KL242_disp, D
 	CGT
 	BT	L241
 LOOP__23:
+;@627
 	LA	 0, STANDARD.LIBRES_disp
 	LD 1,	KL242_disp
 	DUP
@@ -6600,11 +6981,13 @@ LOOP__23:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	I_disp
+;@628
 
 	LD 1,	I_disp
 	LI	0
 	CNE
 	BF	L244
+;@629
 	LA	 0, STANDARD.LIBRES_disp
 	LD 1,	KL242_disp
 	DUP
@@ -6657,6 +7040,7 @@ LOOP__23:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@630
 	LA  1,	-PRIS_ofs
 VAR __CAL245, Q
 VAR __CPL245, D
@@ -6686,10 +7070,12 @@ VAR __CPL245, D
 	CGT
 	BT	STANDARD.ce_raise_
 	SID	1, __CAL245, 0
+;@631
 	BRA ret_lbl
 	BRA	L243
 L244:
 L243:
+;@626
 	LD  1,	KL242_disp
 	LD  1,	LMT_KL242_disp
 	CEQ
@@ -6702,6 +7088,7 @@ L241:
 	BRA	L239
 L240:
 L239:
+;@635
 	LA  1,	-PRIS_ofs
 VAR __CAL246, Q
 VAR __CPL246, D
@@ -6728,6 +7115,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@641
 
 if defined RESERVER_L12_
 PRO	RESERVER_L12
@@ -6737,10 +7125,12 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@645
  hexa_show 'var elab L ', $
 VAR L_disp, D
 
  hexa_show ' disp ', L_disp
+;@646
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LI	0
@@ -6757,6 +7147,7 @@ VAR I_disp, D
  hexa_show ' disp ', I_disp
 
 begin:
+;@648
 
 	LQ  1,	-OCTETS_ofs
 	LI	0
@@ -6771,12 +7162,14 @@ begin:
 	CGT
 L251:
 	BF	L250
+;@649
 	LCA	STANDARD.STORAGE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L249
 L250:
 L249:
+;@651
 	LQ  1,	-OCTETS_ofs
 	LI	7
 	ADD
@@ -6795,21 +7188,25 @@ L249:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	L_disp
+;@652
 
 	LD 1,	L_disp
 	LI	0
 	CEQ
 	BF	L253
+;@653
 	LI	1
 	SD  1,	L_disp
 	BRA	L252
 L253:
 L252:
+;@656
 
 	LD 1,	L_disp
 	LI	60
 	CLE
 	BF	L255
+;@657
 	LA	 0, STANDARD.LIBRES_disp
 	LD 1,	L_disp
 	DUP
@@ -6835,11 +7232,13 @@ L252:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	I_disp
+;@658
 
 	LD 1,	I_disp
 	LI	0
 	CNE
 	BF	L257
+;@659
 	LA	 0, STANDARD.LIBRES_disp
 	LD 1,	L_disp
 	DUP
@@ -6892,6 +7291,7 @@ L252:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@660
 	LQ 0,	STANDARD.CARTE_disp
 	DUP
 	LI	0
@@ -6934,10 +7334,12 @@ L257:
 L256:
 	BRA	L254
 L255:
+;@662
 	LD 0,	STANDARD.GRANDS_disp
 	LI	0
 	CNE
 	BF	L258
+;@663
 	LVA  1,	STANDARD.RESERVER_L12.I_disp
 VAR __CAL259, Q
 VAR __CPL259, D
@@ -6961,16 +7363,19 @@ VAR __CPL259, D
 	BRA	L254
 L258:
 L254:
+;@666
 
 	LD 1,	I_disp
 	LI	0
 	CEQ
 	BF	L261
+;@667
 
 	LD 0,	STANDARD.SOMMET_disp
 	LD 1,	L_disp
 	CGT
 	BF	L263
+;@668
 	LD 0,	STANDARD.SOMMET_disp
 	LD 1,	L_disp
 	SUB
@@ -6991,6 +7396,7 @@ L254:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.SOMMET_disp
+;@669
 	LI	0
 	LD 1,	L_disp
 	LD 0,	STANDARD.SOMMET_disp
@@ -7003,11 +7409,13 @@ L254:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD. ,MARQUER_L197
+;@670
 
 	LQ 0,	STANDARD.BASE_disp
 	LI	0
 	CEQ
 	BF	L265
+;@671
 	LQ 0,	STANDARD.TAS_disp
 	DUP
 	LI	0
@@ -7017,6 +7425,7 @@ L254:
 	BRA	L264
 L265:
 L264:
+;@673
 	LQ 0,	STANDARD.BASE_disp
 	LI	8
 	LD 0,	STANDARD.SOMMET_disp
@@ -7037,6 +7446,7 @@ L264:
 	BRA	L262
 L263:
 L262:
+;@675
 	LVA  1,	STANDARD.RESERVER_L12.I_disp
 VAR __CAL266, Q
 VAR __CPL266, D
@@ -7056,6 +7466,7 @@ VAR __CPL266, D
 	CGT
 	BT	STANDARD.ce_raise_
 	SID	1, __CAL266, 0
+;@676
 
 	LD 1,	I_disp
 	LI	0
@@ -7066,7 +7477,9 @@ VAR __CPL266, D
 	ULB 0,	STANDARD.A_REGROUPER_disp
 L269:
 	BF	L268
+;@677
 	CALL	STANDARD. ,REGROUPER_L224
+;@678
 	LVA  1,	STANDARD.RESERVER_L12.I_disp
 VAR __CAL270, Q
 VAR __CPL270, D
@@ -7089,11 +7502,13 @@ VAR __CPL270, D
 	BRA	L267
 L268:
 L267:
+;@680
 
 	LD 1,	I_disp
 	LI	0
 	CEQ
 	BF	L272
+;@681
 	LCA	STANDARD.STORAGE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -7103,6 +7518,7 @@ L271:
 	BRA	L260
 L261:
 L260:
+;@685
 VAR	KL274_disp, D
 	LD 1,	I_disp
 	SD  1,	KL274_disp
@@ -7134,6 +7550,7 @@ VAR	LMT_KL274_disp, D
 	CGT
 	BT	L273
 LOOP__24:
+;@686
 	LQ 0,	STANDARD.TAS_disp
 	DUP
 	LI	0
@@ -7155,6 +7572,7 @@ LOOP__24:
 	ADD
 	LI	0
 	SQ
+;@685
 	LD  1,	KL274_disp
 	LD  1,	LMT_KL274_disp
 	CEQ
@@ -7164,6 +7582,7 @@ LOOP__24:
 	SD  1,	KL274_disp
 	BRA	LOOP__24
 L273:
+;@688
 	LQ 0,	STANDARD.BASE_disp
 	LI	8
 	LD 1,	I_disp
@@ -7188,6 +7607,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@694
 
 if defined RENDRE_L13_
 PRO	RENDRE_L13
@@ -7196,6 +7616,7 @@ PRMS
 	PRM ADRESSE_ofs
 endPRMS
 ELB 1
+;@698
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 	LQ  1,	-ADRESSE_ofs
@@ -7204,12 +7625,14 @@ VAR D_disp, Q
 	SQ  1,	D_disp
 
  hexa_show ' disp ', D_disp
+;@699
  hexa_show 'var elab I ', $
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
 
 begin:
+;@701
 
 	LQ 0,	STANDARD.BASE_disp
 	LI	0
@@ -7244,10 +7667,12 @@ L280:
 	CNE
 L279:
 	BF	L278
+;@702
 	BRA ret_lbl
 	BRA	L277
 L278:
 L277:
+;@704
 	LQ 1,	D_disp
 	LI	8
 	DUP
@@ -7282,6 +7707,7 @@ L277:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	I_disp
+;@705
 
 VAR __MBSL284, Q
 	LQ 0,	STANDARD.CARTE_disp
@@ -7323,6 +7749,7 @@ VAR __MBSL284, Q
 	CGE
 	ET
 	BF	L283
+;@706
 	LI	0
 	LD 1,	I_disp
 	DUP
@@ -7344,6 +7771,7 @@ VAR __MBSL284, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD. ,RANGER_L204
+;@707
 	LI	1
 	SB  0,	STANDARD.A_REGROUPER_disp
 	BRA	L282

@@ -195,7 +195,7 @@ is					--------------
 			---
   procedure		E_B		( TARGET :SYMBOLS.VALUE_TYPE )					--| BRA : auipc t0, hi20 ; jalr x0, lo12(t0)
   is			---
-    REL			: constant SYMBOLS.VALUE_TYPE	:= TARGET - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) );	--| codi : lbl - $ + 8 = cible - adresse de l'auipc
+    REL			: constant SYMBOLS.VALUE_TYPE	:= DEBOGAGE.CIBLE_DE_LEVEE( TARGET ) - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) );	--| codi : lbl - $ + 8 = cible - adresse de l'auipc
   begin
     if  REL mod 4 /= 0  or else  REL < -2147483648  or else  REL > 2147483647  then
       FAULT( "BRA : deplacement hors plage" );								--| assert du codi
@@ -701,6 +701,21 @@ is					--------------
   end	E_SIGNE_QUOTIENT;
 	----------------
 
+
+
+			------
+  procedure		RELAIS		( CHAINE, CIBLE :SYMBOLS.VALUE_TYPE )					--| lot 7, CODE /DEBUG
+  is			------
+  begin
+    E_QUAD_ADDR( 10, CHAINE );
+    E_PUSH_RAX;
+    DD( 16#00000297# );										--| auipc t0, 0	comme CALL
+    DD( 16#01828293# );										--| addi t0, t0, 24
+    DD( 16#FF010113# );										--| addi sp, sp, -16
+    DD( 16#00513023# );										--| sd t0, 0(sp)
+    E_B( CIBLE );
+  end	RELAIS;
+	------
 
 
 			-------

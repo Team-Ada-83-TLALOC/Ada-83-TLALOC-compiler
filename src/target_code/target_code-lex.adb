@@ -55,6 +55,7 @@ is					---
 			end record;
   DIRS			: array ( 1 .. DEPTH_MAX ) of DIR_TYPE;
   FTOP			: NATURAL	:= 0;
+  SOURCES			: array ( 1 .. DEPTH_MAX ) of NATURAL;						--| lot 7 : source en cours dans chaque fichier de la pile
 
 		--  ligne courante
 
@@ -505,6 +506,38 @@ is					---
   --			classification et traitement d'une ligne
   -------------------------------------------------------------------------------------------------------------------
 
+			------
+  procedure		REPERE
+  is			------
+	--| Lot 7, CODE /DEBUG. La ligne commence par ";@" : un repere laisse par l'expanseur.
+    N	: NATURAL		:= 0;
+  begin
+    if  LEN < 3  then
+      return;
+    end if;
+
+    if  LINE( 3 ) in '0' .. '9'  then
+      for  I in 3 .. LEN  loop
+        exit when  LINE( I ) not in '0' .. '9';
+        N := N * 10 + CHARACTER'POS( LINE( I ) ) - CHARACTER'POS( '0' );
+      end loop;
+      MARQUES.NOTER_LIGNE( N );
+
+    elsif  LINE( 3 ) = 'F'  and then  LEN > 4  then
+      if  LINE( 5 ) = '/'  then
+        MARQUES.NOTER_FICHIER( LINE( 5 .. LEN ) );
+      else											--| relatif au repertoire de ce .FINC
+        MARQUES.NOTER_FICHIER( DIRS( FTOP ).TXT( 1 .. DIRS( FTOP ).LEN ) & LINE( 5 .. LEN ) );
+      end if;
+
+    elsif  LINE( 3 ) = 'R'  then
+      MARQUES.NOTER_RELANCE;
+    end if;
+
+  end	REPERE;
+	------
+
+
 			------------
   procedure		PROCESS_LINE
   is			------------
@@ -539,6 +572,14 @@ is					---
       end if;
 
       return;
+    end if;
+
+    if  DEBOGUER  and then  LEN >= 3  and then  LINE( 1 ) = ';'  and then  LINE( 2 ) = '@'  then			--| lot 7
+      if  LINE( 3 ) /= 'D'  then
+        REPERE;
+        return;
+      end if;
+      LINE( 1 .. 3 ) := "   ";									--| ";@D" : LLIR de /DEBUG, a lire comme le reste
     end if;
 
     SKIP_BLANKS;
@@ -660,6 +701,7 @@ is					---
         FAULT( "includes trop imbriques (DEPTH_MAX)" );
       end if;
 
+      SOURCES( FTOP ) := MARQUES.FICHIER_EN_LECTURE;						--| lot 7
       FTOP := FTOP + 1;
 
       if  LINE( F2 ) = '/'  then									--| lot 112 : chemin absolu
@@ -841,6 +883,9 @@ is					---
       if   END_OF_FILE( FILES( FTOP ) )  then
         CLOSE( FILES( FTOP ) );
         FTOP := FTOP - 1;
+        if  DEBOGUER  and then  FTOP > 0  then
+	MARQUES.REPRENDRE( SOURCES( FTOP ) );								--| lot 7 : on revient au fichier qui inclut
+        end if;
       else
         GET_LINE( FILES( FTOP ), LINE, LEN );
         PROCESS_LINE;

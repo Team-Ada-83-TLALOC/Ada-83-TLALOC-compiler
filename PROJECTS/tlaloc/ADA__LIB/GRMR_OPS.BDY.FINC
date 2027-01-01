@@ -1,5 +1,7 @@
 namespace GRMR_OPS
 
+;@F ../../../src/par_phase/grmr_ops.adb
+;@13
 _HASH_BYTE = '_HASH_BYTE'
 namespace _HASH_BYTE
 VAR use__info, Q
@@ -27,10 +29,13 @@ __TZ8B:
 	LI	255
 	SB	0, LST
 end namespace
+;@15
+;@16
  hexa_show 'var elab HCODE ', $
 VAR HCODE_disp, D
 
  hexa_show ' disp ', HCODE_disp
+;@18
 _HTABLE_TYPE = '_HTABLE_TYPE'
 namespace _HTABLE_TYPE
 VAR use__info, Q
@@ -103,6 +108,7 @@ __TZ10H:
 __TZ10B:
 	SD	0, SIZ__
 end namespace
+;@23
  hexa_show 'var elab HTABLE ', $
 _HTABLE__type = '_HTABLE__type'
 namespace _HTABLE__type
@@ -263,6 +269,7 @@ L5:
 L3:
 
  hexa_show ' disp ', HTABLE_disp
+;@24
  hexa_show 'var elab ITABLE ', $
 _ITABLE__type = '_ITABLE__type'
 namespace _ITABLE__type
@@ -319,6 +326,7 @@ VAR ITABLE__u, Q
 	SA	0, ITABLE_disp
 
  hexa_show ' disp ', ITABLE_disp
+;@29
 
 if defined HASH_SEARCH_L8_
 PRO	HASH_SEARCH_L8
@@ -327,6 +335,7 @@ PRMS
 	PRM S_ofs
 endPRMS
 ELB 1
+;@32
  hexa_show 'var elab A_17 ', $
 _A_17__type = '_A_17__type'
 namespace _A_17__type
@@ -453,6 +462,7 @@ L10:
  hexa_show ' disp ', A_17_disp
 
 begin:
+;@34
 
 	LVA	1, -S_ofs
 	LIA	, , 8
@@ -466,6 +476,7 @@ begin:
 	LI	17
 	CLE
 	BF	L16
+;@35
 VAR __AFVL17, Q
 VAR __AFWL17, Q
 	LVA	1, -S_ofs
@@ -606,6 +617,7 @@ __CTVL19:
 	BRA	L15
 L16:
 L15:
+;@37
 	LVA	1, -S_ofs
 	LIA	, , 8
 	LD	, 12
@@ -660,6 +672,7 @@ L15:
 	BT	STANDARD.ne_raise_
 	MODI
 	SD  0,	STANDARD.GRMR_OPS.HCODE_disp
+;@39
 LOOP__1:
 VAR	ANON_39_12_L22_G_data, Q
 VAR	ANON_39_12_L22_G_info, Q
@@ -780,6 +793,7 @@ L23:
 	CNE
 L21:
 	BF	L20
+;@40
 	LD 0,	STANDARD.GRMR_OPS.HCODE_disp
 	LI	1
 	ADD
@@ -798,6 +812,7 @@ L21:
 	BT	STANDARD.ne_raise_
 	MODI
 	SD  0,	STANDARD.GRMR_OPS.HCODE_disp
+;@39
 	BRA	LOOP__1
 L20:
 ret_lbl:
@@ -806,6 +821,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@48
 	LI	1
 	SD	0, STANDARD.GRMR_OPS.GRMR_OP_VALUE_L1__elab
 
@@ -821,8 +837,10 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@52
 	LA  1,	-S_ofs
 	CALL	STANDARD.GRMR_OPS. ,HASH_SEARCH_L8
+;@53
 	LA	 0, STANDARD.GRMR_OPS.HTABLE_disp
 	LD 0,	STANDARD.GRMR_OPS.HCODE_disp
 	DUP
@@ -850,6 +868,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@59
 	LI	1
 	SD	0, STANDARD.GRMR_OPS.GRMR_OP_IMAGE_L2__elab
 
@@ -863,12 +882,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.GRMR_OPS.GRMR_OP_IMAGE_L2__elab
 	BF	STANDARD.pe_raise_
+;@62
  hexa_show 'var elab LL ', $
 VAR LL_disp, D
 	LI	17
 	SD  1,	LL_disp
 
  hexa_show ' disp ', LL_disp
+;@63
  hexa_show 'var elab TXT ', $
 _TXT__type = '_TXT__type'
 namespace _TXT__type
@@ -961,7 +982,9 @@ VAR TXT__u, Q
  hexa_show ' disp ', TXT_disp
 
 begin:
+;@65
 LOOP__2:
+;@66
 	LA	 1, STANDARD.GRMR_OPS.GRMR_OP_IMAGE_L2.TXT_disp
 	LD 1,	LL_disp
 	DUP
@@ -979,6 +1002,7 @@ LOOP__2:
 	LI	32
 	CNE
 	BT	L28
+;@67
 	LD 1,	LL_disp
 	LI	1
 	SUB
@@ -991,8 +1015,10 @@ LOOP__2:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	LL_disp
+;@65
 	BRA	LOOP__2
 L28:
+;@69
 	LD 1,	LL_disp
 	LI	1
 	CLT
@@ -1069,8 +1095,10 @@ excep:
 endPRO
 end if
 begin:
+;@76
 namespace	BLOCK__3
 ELB 1
+;@78
 
 if defined STASH_L34_
 PRO	STASH_L34
@@ -1080,6 +1108,7 @@ PRMS
 	PRM S_ofs
 endPRMS
 ELB 2
+;@81
  hexa_show 'var elab A_17 ', $
 _A_17__type = '_A_17__type'
 namespace _A_17__type
@@ -1206,8 +1235,10 @@ L36:
  hexa_show ' disp ', A_17_disp
 
 begin:
+;@83
 	LA  2,	-S_ofs
 	CALL	STANDARD.GRMR_OPS. ,HASH_SEARCH_L8
+;@84
 VAR __AFVL41, Q
 VAR __AFWL41, Q
 	LVA	2, -S_ofs
@@ -1345,6 +1376,7 @@ __CTVL43:
 	SAR
 	LA	2, __CTSL43
 	BLKMOV
+;@85
 	LA	 0, STANDARD.GRMR_OPS.HTABLE_disp
 	LD 0,	STANDARD.GRMR_OPS.HCODE_disp
 	DUP
@@ -1373,6 +1405,7 @@ __CTVL43:
 	ULB  2,	-P_ofs
 	SB
 	DROP
+;@86
 	LA	 0, STANDARD.GRMR_OPS.ITABLE_disp
 	ULB  2,	-P_ofs
 	DUP
@@ -1409,110 +1442,137 @@ excep:
 endPRO
 end if
 begin:
+;@92
 STR STR_L48, "$0"
 	LCA	STR_L48.data_ptr
 	LI  1
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@93
 STR STR_L49, "$DEF"
 	LCA	STR_L49.data_ptr
 	LI  2
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@94
 STR STR_L50, "$1"
 	LCA	STR_L50.data_ptr
 	LI  3
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@95
 STR STR_L51, "$2"
 	LCA	STR_L51.data_ptr
 	LI  4
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@96
 STR STR_L52, "$3"
 	LCA	STR_L52.data_ptr
 	LI  7
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@97
 STR STR_L53, "$N2"
 	LCA	STR_L53.data_ptr
 	LI  5
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@98
 STR STR_L54, "$N3"
 	LCA	STR_L54.data_ptr
 	LI  8
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@99
 STR STR_L55, "$V2"
 	LCA	STR_L55.data_ptr
 	LI  6
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@100
 STR STR_L56, "$V3"
 	LCA	STR_L56.data_ptr
 	LI  9
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@101
 STR STR_L57, "$L"
 	LCA	STR_L57.data_ptr
 	LI  10
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@102
 STR STR_L58, "infix"
 	LCA	STR_L58.data_ptr
 	LI  11
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@103
 STR STR_L59, "unary"
 	LCA	STR_L59.data_ptr
 	LI  12
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@104
 STR STR_L60, "lx_symrep"
 	LCA	STR_L60.data_ptr
 	LI  13
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@105
 STR STR_L61, "lx_numrep"
 	LCA	STR_L61.data_ptr
 	LI  14
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@106
 STR STR_L62, "lx_default"
 	LCA	STR_L62.data_ptr
 	LI  15
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@107
 STR STR_L63, "not_lx_default"
 	LCA	STR_L63.data_ptr
 	LI  16
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@108
 STR STR_L64, "nil"
 	LCA	STR_L64.data_ptr
 	LI  17
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@109
 STR STR_L65, "insert"
 	LCA	STR_L65.data_ptr
 	LI  18
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@110
 STR STR_L66, "append"
 	LCA	STR_L66.data_ptr
 	LI  19
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@111
 STR STR_L67, "cat"
 	LCA	STR_L67.data_ptr
 	LI  20
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@112
 STR STR_L68, "void"
 	LCA	STR_L68.data_ptr
 	LI  21
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@113
 STR STR_L69, "list"
 	LCA	STR_L69.data_ptr
 	LI  22
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@114
 STR STR_L70, "exch_1"
 	LCA	STR_L70.data_ptr
 	LI  23
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@115
 STR STR_L71, "exch_2"
 	LCA	STR_L71.data_ptr
 	LI  24
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@116
 STR STR_L72, "check_name"
 	LCA	STR_L72.data_ptr
 	LI  25
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@117
 STR STR_L73, "check_subp_name"
 	LCA	STR_L73.data_ptr
 	LI  26
 	CALL	STANDARD.GRMR_OPS.BLOCK__3. ,STASH_L34
+;@118
 STR STR_L74, "check_accept_name"
 	LCA	STR_L74.data_ptr
 	LI  27

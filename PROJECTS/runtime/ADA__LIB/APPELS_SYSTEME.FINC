@@ -10,58 +10,73 @@ APPELS_SYSTEME = 'APPELS_SYSTEME'
 namespace APPELS_SYSTEME
 
  hexa_show ' spec ', $
+;@F ../../../src/runtime/appels_systeme.ads
+;@15
 
 VAR CREER_L1__elab, D
 	LI	0
 	SD	0, CREER_L1__elab
+;@16
 
 VAR OUVRIR_L2__elab, D
 	LI	0
 	SD	0, OUVRIR_L2__elab
+;@17
 
 VAR FERMER_L3__elab, D
 	LI	0
 	SD	0, FERMER_L3__elab
+;@18
 
 VAR DETRUIRE_L4__elab, D
 	LI	0
 	SD	0, DETRUIRE_L4__elab
+;@20
 
 VAR POSITIONNER_L5__elab, D
 	LI	0
 	SD	0, POSITIONNER_L5__elab
+;@21
 
 VAR POSITION_L6__elab, D
 	LI	0
 	SD	0, POSITION_L6__elab
+;@22
 
 VAR TAILLE_L7__elab, D
 	LI	0
 	SD	0, TAILLE_L7__elab
+;@24
 
 VAR LIRE_L8__elab, D
 	LI	0
 	SD	0, LIRE_L8__elab
+;@25
 
 VAR ECRIRE_L9__elab, D
 	LI	0
 	SD	0, ECRIRE_L9__elab
+;@27
 
 VAR NOM_TEMPORAIRE_L10__elab, D
 	LI	0
 	SD	0, NOM_TEMPORAIRE_L10__elab
+;@32
 
 VAR LIRE_DOUBLE_L11__elab, D
 	LI	0
 	SD	0, LIRE_DOUBLE_L11__elab
+;@33
 
 VAR ECRIRE_DOUBLE_L12__elab, D
 	LI	0
 	SD	0, ECRIRE_DOUBLE_L12__elab
+;@34
 
 VAR EN_SIMPLE_L13__elab, D
 	LI	0
 	SD	0, EN_SIMPLE_L13__elab
+;@35
 
 VAR DE_SIMPLE_L14__elab, D
 	LI	0

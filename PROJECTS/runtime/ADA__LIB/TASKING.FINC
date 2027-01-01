@@ -10,6 +10,12 @@ TASKING = 'TASKING'
 namespace TASKING
 
  hexa_show ' spec ', $
+;@F ../../../src/runtime/tasking.ads
+;@22
+;@23
+;@28
+;@29
+;@31
 _PATRON_DE_TACHE = '_PATRON_DE_TACHE'
 namespace _PATRON_DE_TACHE
 VAR use__info, Q
@@ -42,6 +48,7 @@ __TZ0H:
 __TZ0B:
 	SD	0, SIZ__
 end namespace
+;@38
  hexa_show 'var elab SANS_FIN ', $
 VAR SANS_FIN_disp, Q
 	LQ	0, STANDARD._DURATION.LST
@@ -56,126 +63,159 @@ VAR SANS_FIN_disp, Q
 	SQ  0,	STANDARD.TASKING.SANS_FIN_disp
 
  hexa_show ' disp ', SANS_FIN_disp
+;@43
 
 VAR FIN_DU_PROGRAMME_L1__elab, D
 	LI	0
 	SD	0, FIN_DU_PROGRAMME_L1__elab
+;@45
 
 VAR MOI_L2__elab, D
 	LI	0
 	SD	0, MOI_L2__elab
+;@49
 
 VAR CREER_TACHE_L3__elab, D
 	LI	0
 	SD	0, CREER_TACHE_L3__elab
+;@55
 
 VAR NOUVELLE_TACHE_L4__elab, D
 	LI	0
 	SD	0, NOUVELLE_TACHE_L4__elab
+;@57
 
 VAR NOUVELLE_TACHE_DE_L5__elab, D
 	LI	0
 	SD	0, NOUVELLE_TACHE_DE_L5__elab
+;@61
 
 VAR NIVEAU_DE_MAITRE_L6__elab, D
 	LI	0
 	SD	0, NIVEAU_DE_MAITRE_L6__elab
+;@62
 
 VAR ACTIVER_L7__elab, D
 	LI	0
 	SD	0, ACTIVER_L7__elab
+;@65
 
 VAR FIN_D_ACTIVATION_L8__elab, D
 	LI	0
 	SD	0, FIN_D_ACTIVATION_L8__elab
+;@66
 
 VAR EXCEPTION_NON_TRAITEE_L9__elab, D
 	LI	0
 	SD	0, EXCEPTION_NON_TRAITEE_L9__elab
+;@67
 
 VAR ACHEVER_L10__elab, D
 	LI	0
 	SD	0, ACHEVER_L10__elab
+;@70
 
 VAR ENTRER_MAITRE_L11__elab, D
 	LI	0
 	SD	0, ENTRER_MAITRE_L11__elab
+;@71
 
 VAR QUITTER_MAITRE_L12__elab, D
 	LI	0
 	SD	0, QUITTER_MAITRE_L12__elab
+;@74
 
 VAR APPELER_L13__elab, D
 	LI	0
 	SD	0, APPELER_L13__elab
+;@77
 
 VAR ACCEPTER_L14__elab, D
 	LI	0
 	SD	0, ACCEPTER_L14__elab
+;@79
 
 VAR FIN_DE_RENDEZ_VOUS_L15__elab, D
 	LI	0
 	SD	0, FIN_DE_RENDEZ_VOUS_L15__elab
+;@80
 
 VAR FIN_DE_RENDEZ_VOUS_EN_EXCEPTION_L16__elab, D
 	LI	0
 	SD	0, FIN_DE_RENDEZ_VOUS_EN_EXCEPTION_L16__elab
+;@83
 
 VAR APPELER_AVANT_L17__elab, D
 	LI	0
 	SD	0, APPELER_AVANT_L17__elab
+;@96
 
 VAR OUVRIR_L18__elab, D
 	LI	0
 	SD	0, OUVRIR_L18__elab
+;@98
 
 VAR SELECTIONNER_L19__elab, D
 	LI	0
 	SD	0, SELECTIONNER_L19__elab
+;@104
 
 VAR DESIGNER_L20__elab, D
 	LI	0
 	SD	0, DESIGNER_L20__elab
+;@105
 
 VAR AVORTER_L21__elab, D
 	LI	0
 	SD	0, AVORTER_L21__elab
+;@107
 
 VAR ATTENDRE_L22__elab, D
 	LI	0
 	SD	0, ATTENDRE_L22__elab
+;@108
 
 VAR SANS_DELAI_L23__elab, D
 	LI	0
 	SD	0, SANS_DELAI_L23__elab
+;@109
 
 VAR FIXER_PRIORITE_L24__elab, D
 	LI	0
 	SD	0, FIXER_PRIORITE_L24__elab
+;@112
 
 VAR APPELABLE_L25__elab, D
 	LI	0
 	SD	0, APPELABLE_L25__elab
+;@113
 
 VAR TERMINEE_L26__elab, D
 	LI	0
 	SD	0, TERMINEE_L26__elab
+;@114
 
 VAR NOMBRE_D_APPELANTS_L27__elab, D
 	LI	0
 	SD	0, NOMBRE_D_APPELANTS_L27__elab
+;@119
+;@121
 
 VAR POINT_COURANT_L28__elab, D
 	LI	0
 	SD	0, POINT_COURANT_L28__elab
+;@123
 
 VAR CREER_L29__elab, D
 	LI	0
 	SD	0, CREER_L29__elab
+;@126
 
 VAR BASCULER_L30__elab, D
 	LI	0
 	SD	0, BASCULER_L30__elab
+;@130
+;@131
 _POINT = '_POINT'
 namespace _POINT
 VAR use__info, Q
@@ -200,6 +240,8 @@ VAR DESIG__u, Q
 	LI	0
 	SA	0, DESIG__u
 end namespace
+;@133
+;@134
 _TACHE = '_TACHE'
 namespace _TACHE
 VAR use__info, Q

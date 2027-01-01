@@ -328,6 +328,25 @@ is					-----
 	-------
 
 
+				--------
+  package				DEBOGAGE
+  is				--------
+
+    --| Lot 7, CODE /DEBUG. P3 annonce ce qu'il emet ; tout est ecrit apres le code, dont la disposition ne change pas.
+    --|	- relais de levee : un saut vers un trampoline d'exception (STANDARD.ce_raise_...) passe par un relais, apres
+    --|	  le code, qui note "fichier:ligne" avant de rejoindre le trampoline ;
+    --|	- sections hors memoire : .symtab, .debug_info, .debug_abbrev, .debug_line (DWARF 4), .debug_frame.
+
+    procedure COMMENCER;										--| avant la boucle de P3
+    procedure NOTER		( E :IR.ELT_ID );								--| avant le code de E
+    function  CIBLE_DE_LEVEE	( V :SYMBOLS.VALUE_TYPE )		return SYMBOLS.VALUE_TYPE;			--| V, ou son relais si V est un trampoline
+    procedure TERMINER;										--| apres les constantes : relais, sections, en-tete
+
+	--------
+  end	DEBOGAGE;
+	--------
+
+
 				-------------
   package				X86_64_TARGET
   is				-------------
@@ -340,11 +359,13 @@ is					-----
 		     CALL_FRAME		=> 8,
 		     MEMSZ_RESERVE		=> 0,							--| co-pile obtenue par mmap dans l'amorcage
 		     PROLOGUE_SIZE		=> 150,							--| lot 4 : piles dans la zone de la co-pile, trois limites
-		     BRA_SIZE		=> 5 );							--| E9 rel32
+		     BRA_SIZE		=> 5,
+     RELAIS_SIZE		=> 18 );							--| E9 rel32
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;
     procedure ENCODE		( E :IR.ELT_ID );
     procedure PROLOGUE;										--| amorcage (codi queue), TRAITS.PROLOGUE_SIZE octets
+    procedure RELAIS		( CHAINE, CIBLE :SYMBOLS.VALUE_TYPE );					--| lot 7 : empile CHAINE, appelle CIBLE
 
 
     package OPTIMISEUR is										--| lot 2 : CODE /OPTIMIZE
@@ -375,11 +396,13 @@ is					-----
 		     CALL_FRAME		=> 16,							--| sp aligne 16
 		     MEMSZ_RESERVE		=> 0,							--| lot 4 : zone obtenue par mmap dans l'amorcage
 		     PROLOGUE_SIZE		=> 132,							--| 33 mots de 32 bits (lot 4)
-		     BRA_SIZE		=> 4 );							--| b imm26
+		     BRA_SIZE		=> 4,
+     RELAIS_SIZE		=> 32 );							--| b imm26
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;
     procedure ENCODE		( E :IR.ELT_ID );
     procedure PROLOGUE;
+    procedure RELAIS		( CHAINE, CIBLE :SYMBOLS.VALUE_TYPE );					--| lot 7 : empile CHAINE, appelle CIBLE
 
 	------------
   end	ARM64_TARGET;
@@ -399,11 +422,13 @@ is					-----
 		     CALL_FRAME		=> 16,							--| micro-pile sp, 16 par appel (codi v2 : CALL/RTD)
 		     MEMSZ_RESERVE		=> 0,							--| lot 4 : zone obtenue par mmap dans l'amorcage
 		     PROLOGUE_SIZE		=> 140,							--| 35 mots de 32 bits (lot 4)
-		     BRA_SIZE		=> 8 );							--| auipc + jalr
+		     BRA_SIZE		=> 8,
+     RELAIS_SIZE		=> 40 );							--| auipc + jalr
 
     function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;
     procedure ENCODE		( E :IR.ELT_ID );
     procedure PROLOGUE;
+    procedure RELAIS		( CHAINE, CIBLE :SYMBOLS.VALUE_TYPE );					--| lot 7 : empile CHAINE, appelle CIBLE
 
 	--------------
   end	RISCV64_TARGET;
@@ -441,6 +466,18 @@ is					-----
     end case;
   end	PROLOGUE;
 	--------
+
+			------
+  procedure		RELAIS		( CHAINE, CIBLE :SYMBOLS.VALUE_TYPE )
+  is			------
+  begin
+    case  TARGET_CPU  is
+      when X86_64  => X86_64_TARGET.RELAIS( CHAINE, CIBLE );
+      when ARM64   => ARM64_TARGET.RELAIS( CHAINE, CIBLE );
+      when RISCV64 => RISCV64_TARGET.RELAIS( CHAINE, CIBLE );
+    end case;
+  end	RELAIS;
+	------
 
 			-------
   function		SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE
@@ -774,6 +811,9 @@ is					-----
 
 
 
+  package body DEBOGAGE is separate;									--| target_code-emits-debogage.adb (lot 7)
+
+
   -------------------------------------------------------------------------------------------------------------------
   --			P2B : adressage  /  P3 : emission
   -------------------------------------------------------------------------------------------------------------------
@@ -875,6 +915,9 @@ is					-----
     if  OPTIMISER  then
       X86_64_TARGET.OPTIMISEUR.COMMENCER;
     end if;
+    if  DEBOGUER  then
+      DEBOGAGE.COMMENCER;
+    end if;
 
     for  E in FROM .. TO  loop
       SYMBOLS.SET_EPOCH( NATURAL( E ) );								--| epoque du texte (TC-24)
@@ -882,6 +925,9 @@ is					-----
 	SYMBOLS.USE_SCOPE( IR.SCOPE_OF( E ) );
 	T0 := TOP;
 	CURADDR := ORG + SYMBOLS.VALUE_TYPE( TOP );							--| pour le SIZE_OF du contrat (TC-17)
+	if  DEBOGUER  then
+	  DEBOGAGE.NOTER( E );
+	end if;
 
 	if  OPTIMISER  and then  X86_64_TARGET.OPTIMISEUR.CHOISIE( E )  then
 	  X86_64_TARGET.OPTIMISEUR.CODER( E );								--| controle par les etiquettes, ci-dessous
@@ -911,6 +957,9 @@ is					-----
     if SYMBOLS.VALUE_TYPE( TOP ) - 16#78# /= ASM
     then
       FAULT( "ASM_SIZE incoherent entre P2B et P3" );
+    end if;
+    if  DEBOGUER  then
+      DEBOGAGE.TERMINER;
     end if;
 
     BIO.CREATE( F, BIO.OUT_FILE, BIN_NAME );

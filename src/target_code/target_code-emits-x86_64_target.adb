@@ -104,7 +104,7 @@ is					-------------
 	--| les fautes 128 (diviseur nul) et 129 (resultat signe hors de 64 bits) valent un
 	--| raise NUMERIC_ERROR a l'instruction fautive (TAHX). CC : 80 jo, 82 jc, 83 jae,
 	--| 84 jz, 88 js, 8F jg.
-    V	: SYMBOLS.VALUE_TYPE	:= SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.ne_raise_" ) );
+    V	: SYMBOLS.VALUE_TYPE	:= DEBOGAGE.CIBLE_DE_LEVEE( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.ne_raise_" ) ) );
   begin
     B( 16#0F# ); B( CC );
     D32( INTEGER( V - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) + 4 ) ) );
@@ -116,7 +116,7 @@ is					-------------
   is			--------
 	--| jcc rel32 vers STANDARD.se_raise_ (STORAGE_ERROR) : la faute 136 de LLIR V8 (HP sous
 	--| LIM_HP) vaut un raise STORAGE_ERROR a l'instruction fautive. CC : 87 ja.
-    V	: SYMBOLS.VALUE_TYPE	:= SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.se_raise_" ) );
+    V	: SYMBOLS.VALUE_TYPE	:= DEBOGAGE.CIBLE_DE_LEVEE( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.se_raise_" ) ) );
   begin
     B( 16#0F# ); B( CC );
     D32( INTEGER( V - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) + 4 ) ) );
@@ -433,6 +433,17 @@ is					-------------
 
   end	E_IBASE;
 	-------
+
+			------
+  procedure		RELAIS		( CHAINE, CIBLE :SYMBOLS.VALUE_TYPE )					--| lot 7, CODE /DEBUG
+  is			------
+  begin
+    B( 16#B8# ); D32( INTEGER( CHAINE ) );								--| mov eax, CHAINE
+    E_PUSH_RAX;
+    B( 16#E8# ); D32( INTEGER( CIBLE - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) + 4 ) ) );						--| call CIBLE
+  end	RELAIS;
+	------
+
 
 			-------
   function		SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE
@@ -1348,7 +1359,7 @@ is					-------------
         FAULT( "BRA : label attendu" );
       end if;
       SYMBOLS.USE_SCOPE( IR.SCOPE_OF( E ) );
-      V := SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.OP_TXT( E, 1 ) ) ) );
+      V := DEBOGAGE.CIBLE_DE_LEVEE( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.OP_TXT( E, 1 ) ) ) ) );
       B( 16#E9# );											--| jmp rel32
       D32( INTEGER( V - ( ORG + SYMBOLS.VALUE_TYPE( TOP ) + 4 ) ) );						--| disp = cible - fin d'instruction
 
@@ -1356,7 +1367,7 @@ is					-------------
       if  IR.N_OPS( E ) < 1  or else  IR.OP_TAG( E, 1 ) /= IR.NAME_OP  then
         FAULT( "BT : label attendu" );
       end if;
-      V := SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.OP_TXT( E, 1 ) ) ) );
+      V := DEBOGAGE.CIBLE_DE_LEVEE( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.OP_TXT( E, 1 ) ) ) ) );
       E_POP_RAX;
       B( 16#08# ); B( 16#C0# );									--| or al, al
       B( 16#0F# ); B( 16#85# );									--| jnz rel32 (n 82)
@@ -1366,7 +1377,7 @@ is					-------------
       if  IR.N_OPS( E ) < 1  or else  IR.OP_TAG( E, 1 ) /= IR.NAME_OP  then
         FAULT( "BF : label attendu" );
       end if;
-      V := SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.OP_TXT( E, 1 ) ) ) );
+      V := DEBOGAGE.CIBLE_DE_LEVEE( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( LEX.IMAGE( IR.OP_TXT( E, 1 ) ) ) ) );
       E_POP_RAX;
       B( 16#08# ); B( 16#C0# );									--| or al, al
       B( 16#0F# ); B( 16#84# );									--| jz rel32

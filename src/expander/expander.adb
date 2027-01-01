@@ -199,6 +199,8 @@ is
     function  MODELE_FLOTTANT		( T : TREE; QUOI : CHARACTER )	return INTEGER;			--| LRM 3.5.7/3.5.8 : 'D' DIGITS 'B' MANTISSA 'S' SAFE_EMAX 'd' 'b' de la base
     function  EST_ACCES		( T : TREE )			return BOOLEAN;			--| DN_ACCESS ou DN_CONSTRAINED_ACCESS (3.8)
     function  EST_INDIRECT		( DEFN : TREE )			return BOOLEAN;			--| lot 72 : objet renommant ou a clause d'adresse (_disp porte l'ADRESSE)
+    procedure MARQUER		( NOEUD :TREE );							--| lot 7 : repere de ligne source de NOEUD dans le .FINC
+    procedure MARQUER_RELANCE;									--| lot 7 : le saut qui suit relance une exception deja situee
     procedure CODE_RESERVER;									--| lot 4 : ( octets -- @bloc ), tas du run-time
     function  EST_ACCES_TABLEAU_NC	( ACC_TYPE : TREE )			return BOOLEAN;			--| Q1b : designe de base = tableau NON contraint
     function  TABLEAU_DESIGNE		( ACC_TYPE : TREE )			return TREE;			--| Q1b : ce DN_ARRAY de base
@@ -828,6 +830,17 @@ is
   procedure DBGSTOP is begin null; end;									--| INTENTIONNEL : crochet de point d'arret debogueur
 
 
+			------
+  procedure		RELAIS		( GENRE :STRING )							--| lot 7
+  is			------
+  begin
+    PUT_LINE( ";@D " & GENRE & "_site_:" );
+    PUT_LINE( ";@D SA 0, EXC_SITE_disp" );
+    PUT_LINE( ";@D BRA " & GENRE & "_raise_" );
+  end	RELAIS;
+	------
+
+
 begin
   if  NOM_TEXTE = ""  then										-- Pas de fabrication du .fas (tête d'assemblage fasmg)
     OPEN_IDL_TREE_FILE( LIB_PATH(1..LIB_PATH_LENGTH) & "$$$.TMP" );
@@ -884,6 +897,12 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	PUT_LINE( "  end virtual" );
 
 	PUT_LINE( tab & "LINK" & tab & "0, loc_siz" );
+				-- Lot 7.  Les lignes ";@D" ne comptent que pour CODE /DEBUG ; ailleurs, ce sont des commentaires.
+				-- EXC_SITE : @doublet de la chaine "fichier:ligne" de la derniere levee d'exception.
+	PUT_LINE( ";@D VAR EXC_SITE_disp, Q" );
+	PUT_LINE( ";@D STR EXC_INCONNU__, '?'" );
+	PUT_LINE( ";@D LCA EXC_INCONNU__.data_ptr" );
+	PUT_LINE( ";@D SA 0, EXC_SITE_disp" );
 
 	PUT_LINE( "include '" & CATALOGUE.PREFIXE_DE( "_STANDRD.DCL" ) & "_STANDRD.FINC'" );			--| lot 112 : la ou est le runtime, bibliotheque parente comprise
 
@@ -922,6 +941,14 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	PUT_LINE( tab & "SYS_PUT_STR" );
 	PUT_LINE( tab & "LA" & tab & "0, EXCEPTIONS_CURRENT_disp" );					-- le symbole EST son diagnostic
 	PUT_LINE( tab & "SYS_PUT_STR" );
+	PUT_LINE( ";@D STR EXC_OUVRANTE__, ' ('" );								--| lot 7 : ou l'exception a ete levee
+	PUT_LINE( ";@D LCA EXC_OUVRANTE__.data_ptr" );
+	PUT_LINE( ";@D SYS_PUT_STR" );
+	PUT_LINE( ";@D LA 0, EXC_SITE_disp" );
+	PUT_LINE( ";@D SYS_PUT_STR" );
+	PUT_LINE( ";@D STR EXC_FERMANTE__, ')'" );
+	PUT_LINE( ";@D LCA EXC_FERMANTE__.data_ptr" );
+	PUT_LINE( ";@D SYS_PUT_STR" );
 	PUT_LINE( tab & "LCA" & tab & "EXC_NL__.data_ptr" );
 	PUT_LINE( tab & "SYS_PUT_STR" );
 	PUT_LINE( tab & "SYS_EXIT" & tab & "1" );
@@ -946,6 +973,10 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	PUT_LINE( tab & "LCA" & tab & "PROGRAM_ERROR__exc.data_ptr" );					--| LRM 6.5 ; acces avant elaboration,
 	PUT_LINE( tab & "SA" & tab & "0, EXCEPTIONS_CURRENT_disp" );					--| LRM 3.9)
 	PUT_LINE( tab & "BRA" & tab & "exc_raise_" );
+
+				-- Lot 7, CODE /DEBUG : chaque site de levee a, apres le code, un relais qui empile l'adresse de
+				-- sa chaine "fichier:ligne" et saute ici (TARGET_CODE.EMITS.DEBOGAGE).
+	RELAIS( "ce" );  RELAIS( "ne" );  RELAIS( "se" );  RELAIS( "pe" );  RELAIS( "exc" );
 
 
 	PUT_LINE( " virtual VARzone" );

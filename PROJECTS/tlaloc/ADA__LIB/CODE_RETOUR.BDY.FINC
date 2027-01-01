@@ -8,6 +8,8 @@ display 'including trans withed unit MACHINE_CODE.FINC', 10
 end if
 namespace CODE_RETOUR
 
+;@F ../../../src/ada_comp/pour_tlaloc/code_retour.adb
+;@16
 	LI	1
 	SD	0, STANDARD.CODE_RETOUR.SORTIR_EN_ERREUR_L1__elab
 
@@ -19,6 +21,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@19
 	SYS_EXIT	2
 ret_lbl:
 	UNLINKR 1

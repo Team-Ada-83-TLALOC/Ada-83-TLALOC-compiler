@@ -1,6 +1,9 @@
 MAKE_NOD = 'MAKE_NOD'
 namespace MAKE_NOD
 
+;@F ../../../src/sem_phase/idl-sem_phase-make_nod.adb
+;@14
+;@17
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIABLE_ID_L272__elab
 
@@ -21,6 +24,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIABLE_ID_L272__elab
 	BF	STANDARD.pe_raise_
+;@25
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -48,38 +52,47 @@ VAR	ANON_25_22__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@28
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@29
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@30
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@31
 	LA  2,	-SM_INIT_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	24
 	CALL	STANDARD.IDL. ,D_L22
+;@32
 	ULB  2,	-SM_RENAMES_OBJ_ofs
 	LVA 2,	NODE_disp
 	LI	25
 	CALL	STANDARD.IDL. ,DB_L25
+;@33
 	LA  2,	-SM_ADDRESS_ofs
 	LVA 2,	NODE_disp
 	LI	26
 	CALL	STANDARD.IDL. ,D_L22
+;@34
 	ULB  2,	-SM_IS_SHARED_ofs
 	LVA 2,	NODE_disp
 	LI	31
 	CALL	STANDARD.IDL. ,DB_L25
+;@35
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@36
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -94,6 +107,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@42
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTANT_ID_L273__elab
 
@@ -114,6 +128,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTANT_ID_L273__elab
 	BF	STANDARD.pe_raise_
+;@48
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -141,38 +156,47 @@ VAR	ANON_48_22__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@51
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@52
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@53
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@54
 	LA  2,	-SM_INIT_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	24
 	CALL	STANDARD.IDL. ,D_L22
+;@55
 	ULB  2,	-SM_RENAMES_OBJ_ofs
 	LVA 2,	NODE_disp
 	LI	25
 	CALL	STANDARD.IDL. ,DB_L25
+;@56
 	LA  2,	-SM_ADDRESS_ofs
 	LVA 2,	NODE_disp
 	LI	26
 	CALL	STANDARD.IDL. ,D_L22
+;@57
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@58
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@59
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -187,6 +211,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@65
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NUMBER_ID_L274__elab
 
@@ -204,6 +229,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NUMBER_ID_L274__elab
 	BF	STANDARD.pe_raise_
+;@70
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -231,26 +257,32 @@ VAR	ANON_70_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@73
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@74
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@75
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@76
 	LA  2,	-SM_INIT_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	24
 	CALL	STANDARD.IDL. ,D_L22
+;@77
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@78
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -265,6 +297,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@84
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMPONENT_ID_L275__elab
 
@@ -283,6 +316,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMPONENT_ID_L275__elab
 	BF	STANDARD.pe_raise_
+;@89
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -310,30 +344,37 @@ VAR	ANON_89_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@92
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@93
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@94
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@95
 	LA  2,	-SM_INIT_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	24
 	CALL	STANDARD.IDL. ,D_L22
+;@96
 	LA  2,	-SM_COMP_REP_ofs
 	LVA 2,	NODE_disp
 	LI	70
 	CALL	STANDARD.IDL. ,D_L22
+;@97
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@98
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -348,6 +389,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@104
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DISCRIMINANT_ID_L276__elab
 
@@ -367,6 +409,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DISCRIMINANT_ID_L276__elab
 	BF	STANDARD.pe_raise_
+;@109
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -394,34 +437,42 @@ VAR	ANON_109_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@112
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@113
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@114
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@115
 	LA  2,	-SM_INIT_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	24
 	CALL	STANDARD.IDL. ,D_L22
+;@116
 	LA  2,	-SM_COMP_REP_ofs
 	LVA 2,	NODE_disp
 	LI	70
 	CALL	STANDARD.IDL. ,D_L22
+;@117
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@118
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@119
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -436,6 +487,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@125
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_ID_L277__elab
 
@@ -454,6 +506,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_ID_L277__elab
 	BF	STANDARD.pe_raise_
+;@129
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -481,30 +534,37 @@ VAR	ANON_129_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@131
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@132
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@133
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@134
 	LA  2,	-SM_INIT_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	24
 	CALL	STANDARD.IDL. ,D_L22
+;@135
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@136
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@137
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -519,6 +579,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@143
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_OUT_ID_L278__elab
 
@@ -537,6 +598,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_OUT_ID_L278__elab
 	BF	STANDARD.pe_raise_
+;@148
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -564,30 +626,37 @@ VAR	ANON_148_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@151
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@152
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@153
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@154
 	LA  2,	-SM_INIT_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	24
 	CALL	STANDARD.IDL. ,D_L22
+;@155
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@156
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@157
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -602,6 +671,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@163
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_OUT_ID_L279__elab
 
@@ -620,6 +690,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_OUT_ID_L279__elab
 	BF	STANDARD.pe_raise_
+;@166
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -647,30 +718,37 @@ VAR	ANON_166_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@168
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@169
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@170
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@171
 	LA  2,	-SM_INIT_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	24
 	CALL	STANDARD.IDL. ,D_L22
+;@172
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@173
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@174
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -685,6 +763,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@180
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENUMERATION_ID_L280__elab
 
@@ -703,6 +782,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENUMERATION_ID_L280__elab
 	BF	STANDARD.pe_raise_
+;@184
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -730,30 +810,37 @@ VAR	ANON_184_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@186
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@187
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@188
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@189
 	LD  2,	-SM_POS_ofs
 	LVA 2,	NODE_disp
 	LI	55
 	CALL	STANDARD.IDL. ,DI_L27
+;@190
 	LD  2,	-SM_REP_ofs
 	LVA 2,	NODE_disp
 	LI	56
 	CALL	STANDARD.IDL. ,DI_L27
+;@191
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@192
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -768,6 +855,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@198
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHARACTER_ID_L281__elab
 
@@ -786,6 +874,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHARACTER_ID_L281__elab
 	BF	STANDARD.pe_raise_
+;@202
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -813,30 +902,37 @@ VAR	ANON_202_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@204
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@205
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@206
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@207
 	LD  2,	-SM_POS_ofs
 	LVA 2,	NODE_disp
 	LI	55
 	CALL	STANDARD.IDL. ,DI_L27
+;@208
 	LD  2,	-SM_REP_ofs
 	LVA 2,	NODE_disp
 	LI	56
 	CALL	STANDARD.IDL. ,DI_L27
+;@209
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@210
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -851,6 +947,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@216
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ITERATION_ID_L282__elab
 
@@ -867,6 +964,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ITERATION_ID_L282__elab
 	BF	STANDARD.pe_raise_
+;@218
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -894,22 +992,27 @@ VAR	ANON_218_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@220
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@221
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@222
 	LA  2,	-SM_OBJ_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	15
 	CALL	STANDARD.IDL. ,D_L22
+;@223
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@224
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -924,6 +1027,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@230
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TYPE_ID_L283__elab
 
@@ -941,6 +1045,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TYPE_ID_L283__elab
 	BF	STANDARD.pe_raise_
+;@232
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -968,26 +1073,32 @@ VAR	ANON_232_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@234
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@235
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@236
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@237
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@238
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@239
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1002,6 +1113,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@245
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBTYPE_ID_L284__elab
 
@@ -1018,6 +1130,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBTYPE_ID_L284__elab
 	BF	STANDARD.pe_raise_
+;@247
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1045,22 +1158,27 @@ VAR	ANON_247_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@249
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@250
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@251
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@252
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@253
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1075,6 +1193,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@259
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRIVATE_TYPE_ID_L285__elab
 
@@ -1091,6 +1210,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRIVATE_TYPE_ID_L285__elab
 	BF	STANDARD.pe_raise_
+;@261
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1118,22 +1238,27 @@ VAR	ANON_261_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@263
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@264
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@265
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@266
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@267
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1148,6 +1273,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@273
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_L_PRIVATE_TYPE_ID_L286__elab
 
@@ -1164,6 +1290,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_L_PRIVATE_TYPE_ID_L286__elab
 	BF	STANDARD.pe_raise_
+;@275
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1191,22 +1318,27 @@ VAR	ANON_275_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@277
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@278
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@279
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@280
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@281
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1221,6 +1353,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@287
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PROCEDURE_ID_L287__elab
 
@@ -1244,6 +1377,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PROCEDURE_ID_L287__elab
 	BF	STANDARD.pe_raise_
+;@294
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1271,58 +1405,72 @@ VAR	ANON_294_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@297
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@298
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@299
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@300
 	LA  2,	-SM_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	109
 	CALL	STANDARD.IDL. ,D_L22
+;@301
 	LA  2,	-SM_UNIT_DESC_ofs
 	LVA 2,	NODE_disp
 	LI	112
 	CALL	STANDARD.IDL. ,D_L22
+;@302
 	LA  2,	-SM_ADDRESS_ofs
 	LVA 2,	NODE_disp
 	LI	26
 	CALL	STANDARD.IDL. ,D_L22
+;@303
 	ULB  2,	-SM_IS_INLINE_ofs
 	LVA 2,	NODE_disp
 	LI	113
 	CALL	STANDARD.IDL. ,DB_L25
+;@304
 	LA  2,	-SM_INTERFACE_ofs
 	LVA 2,	NODE_disp
 	LI	114
 	CALL	STANDARD.IDL. ,D_L22
+;@305
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@306
 	LA  2,	-XD_STUB_ofs
 	LVA 2,	NODE_disp
 	LI	110
 	CALL	STANDARD.IDL. ,D_L22
+;@307
 	LA  2,	-XD_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	111
 	CALL	STANDARD.IDL. ,D_L22
+;@308
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@309
 	LI	0
 	LVA 2,	NODE_disp
 	LI	73
 	CALL	STANDARD.IDL. ,DI_L27
+;@310
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1337,6 +1485,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@317
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FUNCTION_ID_L288__elab
 
@@ -1360,6 +1509,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FUNCTION_ID_L288__elab
 	BF	STANDARD.pe_raise_
+;@324
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1387,58 +1537,72 @@ VAR	ANON_324_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@327
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@328
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@329
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@330
 	LA  2,	-SM_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	109
 	CALL	STANDARD.IDL. ,D_L22
+;@331
 	LA  2,	-SM_UNIT_DESC_ofs
 	LVA 2,	NODE_disp
 	LI	112
 	CALL	STANDARD.IDL. ,D_L22
+;@332
 	LA  2,	-SM_ADDRESS_ofs
 	LVA 2,	NODE_disp
 	LI	26
 	CALL	STANDARD.IDL. ,D_L22
+;@333
 	ULB  2,	-SM_IS_INLINE_ofs
 	LVA 2,	NODE_disp
 	LI	113
 	CALL	STANDARD.IDL. ,DB_L25
+;@334
 	LA  2,	-SM_INTERFACE_ofs
 	LVA 2,	NODE_disp
 	LI	114
 	CALL	STANDARD.IDL. ,D_L22
+;@335
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@336
 	LA  2,	-XD_STUB_ofs
 	LVA 2,	NODE_disp
 	LI	110
 	CALL	STANDARD.IDL. ,D_L22
+;@337
 	LA  2,	-XD_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	111
 	CALL	STANDARD.IDL. ,D_L22
+;@338
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@339
 	LI	0
 	LVA 2,	NODE_disp
 	LI	73
 	CALL	STANDARD.IDL. ,DI_L27
+;@340
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1453,6 +1617,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@346
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_OPERATOR_ID_L289__elab
 
@@ -1477,6 +1642,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_OPERATOR_ID_L289__elab
 	BF	STANDARD.pe_raise_
+;@354
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1504,62 +1670,77 @@ VAR	ANON_354_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@357
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@358
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@359
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@360
 	LA  2,	-SM_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	109
 	CALL	STANDARD.IDL. ,D_L22
+;@361
 	LA  2,	-SM_UNIT_DESC_ofs
 	LVA 2,	NODE_disp
 	LI	112
 	CALL	STANDARD.IDL. ,D_L22
+;@362
 	LA  2,	-SM_ADDRESS_ofs
 	LVA 2,	NODE_disp
 	LI	26
 	CALL	STANDARD.IDL. ,D_L22
+;@363
 	ULB  2,	-SM_IS_INLINE_ofs
 	LVA 2,	NODE_disp
 	LI	113
 	CALL	STANDARD.IDL. ,DB_L25
+;@364
 	LA  2,	-SM_INTERFACE_ofs
 	LVA 2,	NODE_disp
 	LI	114
 	CALL	STANDARD.IDL. ,D_L22
+;@365
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@366
 	LA  2,	-XD_STUB_ofs
 	LVA 2,	NODE_disp
 	LI	110
 	CALL	STANDARD.IDL. ,D_L22
+;@367
 	LA  2,	-XD_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	111
 	CALL	STANDARD.IDL. ,D_L22
+;@368
 	LA  2,	-XD_NOT_EQUAL_ofs
 	LVA 2,	NODE_disp
 	LI	119
 	CALL	STANDARD.IDL. ,D_L22
+;@369
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@370
 	LI	0
 	LVA 2,	NODE_disp
 	LI	73
 	CALL	STANDARD.IDL. ,DI_L27
+;@371
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1574,6 +1755,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@377
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PACKAGE_ID_L290__elab
 
@@ -1595,6 +1777,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PACKAGE_ID_L290__elab
 	BF	STANDARD.pe_raise_
+;@380
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1622,46 +1805,57 @@ VAR	ANON_380_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@382
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@383
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@384
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@385
 	LA  2,	-SM_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	109
 	CALL	STANDARD.IDL. ,D_L22
+;@386
 	LA  2,	-SM_UNIT_DESC_ofs
 	LVA 2,	NODE_disp
 	LI	112
 	CALL	STANDARD.IDL. ,D_L22
+;@387
 	LA  2,	-SM_ADDRESS_ofs
 	LVA 2,	NODE_disp
 	LI	26
 	CALL	STANDARD.IDL. ,D_L22
+;@388
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@389
 	LA  2,	-XD_STUB_ofs
 	LVA 2,	NODE_disp
 	LI	110
 	CALL	STANDARD.IDL. ,D_L22
+;@390
 	LA  2,	-XD_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	111
 	CALL	STANDARD.IDL. ,D_L22
+;@391
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@392
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1676,6 +1870,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@398
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_GENERIC_ID_L291__elab
 
@@ -1696,6 +1891,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_GENERIC_ID_L291__elab
 	BF	STANDARD.pe_raise_
+;@403
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1723,38 +1919,47 @@ VAR	ANON_403_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@405
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@406
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@407
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@408
 	LA  2,	-SM_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	109
 	CALL	STANDARD.IDL. ,D_L22
+;@409
 	LA  2,	-SM_GENERIC_PARAM_S_ofs
 	LVA 2,	NODE_disp
 	LI	148
 	CALL	STANDARD.IDL. ,D_L22
+;@410
 	LA  2,	-SM_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	133
 	CALL	STANDARD.IDL. ,D_L22
+;@411
 	ULB  2,	-SM_IS_INLINE_ofs
 	LVA 2,	NODE_disp
 	LI	113
 	CALL	STANDARD.IDL. ,DB_L25
+;@412
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@413
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1769,6 +1974,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@419
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TASK_BODY_ID_L292__elab
 
@@ -1787,6 +1993,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TASK_BODY_ID_L292__elab
 	BF	STANDARD.pe_raise_
+;@422
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1814,30 +2021,37 @@ VAR	ANON_422_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@424
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@425
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@426
 	LA  2,	-SM_FIRST_ofs
 	LVA 2,	NODE_disp
 	LI	16
 	CALL	STANDARD.IDL. ,D_L22
+;@427
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@428
 	LA  2,	-SM_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	133
 	CALL	STANDARD.IDL. ,D_L22
+;@429
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@430
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1852,6 +2066,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@436
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_LABEL_ID_L293__elab
 
@@ -1868,6 +2083,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_LABEL_ID_L293__elab
 	BF	STANDARD.pe_raise_
+;@438
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1895,22 +2111,27 @@ VAR	ANON_438_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@440
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@441
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@442
 	LA  2,	-SM_STM_ofs
 	LVA 2,	NODE_disp
 	LI	101
 	CALL	STANDARD.IDL. ,D_L22
+;@443
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@444
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1925,6 +2146,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@450
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLOCK_LOOP_ID_L294__elab
 
@@ -1941,6 +2163,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLOCK_LOOP_ID_L294__elab
 	BF	STANDARD.pe_raise_
+;@452
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -1968,22 +2191,27 @@ VAR	ANON_452_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@454
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@455
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@456
 	LA  2,	-SM_STM_ofs
 	LVA 2,	NODE_disp
 	LI	101
 	CALL	STANDARD.IDL. ,D_L22
+;@457
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@458
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1998,6 +2226,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@464
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENTRY_ID_L295__elab
 
@@ -2015,6 +2244,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENTRY_ID_L295__elab
 	BF	STANDARD.pe_raise_
+;@466
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2042,26 +2272,32 @@ VAR	ANON_466_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@468
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@469
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@470
 	LA  2,	-SM_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	109
 	CALL	STANDARD.IDL. ,D_L22
+;@471
 	LA  2,	-SM_ADDRESS_ofs
 	LVA 2,	NODE_disp
 	LI	26
 	CALL	STANDARD.IDL. ,D_L22
+;@472
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@473
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2076,6 +2312,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@479
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_EXCEPTION_ID_L296__elab
 
@@ -2092,6 +2329,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_EXCEPTION_ID_L296__elab
 	BF	STANDARD.pe_raise_
+;@481
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2119,22 +2357,27 @@ VAR	ANON_481_25__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@483
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@484
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@485
 	LA  2,	-SM_RENAMES_EXC_ofs
 	LVA 2,	NODE_disp
 	LI	147
 	CALL	STANDARD.IDL. ,D_L22
+;@486
 	LA  2,	-XD_REGION_ofs
 	LVA 2,	NODE_disp
 	LI	14
 	CALL	STANDARD.IDL. ,D_L22
+;@487
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2149,6 +2392,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@493
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ATTRIBUTE_ID_L297__elab
 
@@ -2164,6 +2408,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ATTRIBUTE_ID_L297__elab
 	BF	STANDARD.pe_raise_
+;@494
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2191,18 +2436,22 @@ VAR	ANON_494_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@496
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@497
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@498
 	LD  2,	-XD_POS_ofs
 	LVA 2,	NODE_disp
 	LI	151
 	CALL	STANDARD.IDL. ,DI_L27
+;@499
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2217,6 +2466,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@505
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRAGMA_ID_L298__elab
 
@@ -2233,6 +2483,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRAGMA_ID_L298__elab
 	BF	STANDARD.pe_raise_
+;@507
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2260,22 +2511,27 @@ VAR	ANON_507_25__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@509
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@510
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@511
 	LD  2,	-XD_POS_ofs
 	LVA 2,	NODE_disp
 	LI	151
 	CALL	STANDARD.IDL. ,DI_L27
+;@512
 	LA  2,	-SM_ARGUMENT_ID_S_ofs
 	LVA 2,	NODE_disp
 	LI	153
 	CALL	STANDARD.IDL. ,D_L22
+;@513
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2290,6 +2546,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@519
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ARGUMENT_ID_L299__elab
 
@@ -2305,6 +2562,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ARGUMENT_ID_L299__elab
 	BF	STANDARD.pe_raise_
+;@520
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2332,18 +2590,22 @@ VAR	ANON_520_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@522
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@523
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@524
 	LD  2,	-XD_POS_ofs
 	LVA 2,	NODE_disp
 	LI	151
 	CALL	STANDARD.IDL. ,DI_L27
+;@525
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2358,6 +2620,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@531
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLTN_OPERATOR_ID_L300__elab
 
@@ -2373,6 +2636,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLTN_OPERATOR_ID_L300__elab
 	BF	STANDARD.pe_raise_
+;@533
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2400,18 +2664,22 @@ VAR	ANON_533_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@535
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@536
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@537
 	LD  2,	-SM_OPERATOR_ofs
 	LVA 2,	NODE_disp
 	LI	152
 	CALL	STANDARD.IDL. ,DI_L27
+;@538
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2426,6 +2694,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@544
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLOCK_MASTER_L301__elab
 
@@ -2440,6 +2709,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLOCK_MASTER_L301__elab
 	BF	STANDARD.pe_raise_
+;@545
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2467,14 +2737,17 @@ VAR	ANON_545_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@547
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@548
 	LA  2,	-SM_STM_ofs
 	LVA 2,	NODE_disp
 	LI	101
 	CALL	STANDARD.IDL. ,D_L22
+;@549
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2489,6 +2762,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@555
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DSCRMT_DECL_L302__elab
 
@@ -2505,6 +2779,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DSCRMT_DECL_L302__elab
 	BF	STANDARD.pe_raise_
+;@557
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2532,22 +2807,27 @@ VAR	ANON_557_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@559
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@560
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@561
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@562
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@563
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2562,6 +2842,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@569
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_L303__elab
 
@@ -2579,6 +2860,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_L303__elab
 	BF	STANDARD.pe_raise_
+;@572
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2606,26 +2888,32 @@ VAR	ANON_572_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@574
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@575
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@576
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@577
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@578
 	ULB  2,	-LX_DEFAULT_ofs
 	LVA 2,	NODE_disp
 	LI	121
 	CALL	STANDARD.IDL. ,DB_L25
+;@579
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2640,6 +2928,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@585
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_OUT_L304__elab
 
@@ -2656,6 +2945,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_OUT_L304__elab
 	BF	STANDARD.pe_raise_
+;@587
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2683,22 +2973,27 @@ VAR	ANON_587_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@589
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@590
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@591
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@592
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@593
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2713,6 +3008,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@599
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_OUT_L305__elab
 
@@ -2729,6 +3025,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_OUT_L305__elab
 	BF	STANDARD.pe_raise_
+;@601
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2756,22 +3053,27 @@ VAR	ANON_601_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@603
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@604
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@605
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@606
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@607
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2786,6 +3088,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@613
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTANT_DECL_L306__elab
 
@@ -2802,6 +3105,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTANT_DECL_L306__elab
 	BF	STANDARD.pe_raise_
+;@619
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2829,22 +3133,27 @@ VAR	ANON_619_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@621
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@622
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@623
 	LA  2,	-AS_TYPE_DEF_ofs
 	LVA 2,	NODE_disp
 	LI	23
 	CALL	STANDARD.IDL. ,D_L22
+;@624
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@625
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2859,6 +3168,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@628
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIABLE_DECL_L307__elab
 
@@ -2875,6 +3185,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIABLE_DECL_L307__elab
 	BF	STANDARD.pe_raise_
+;@634
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2902,22 +3213,27 @@ VAR	ANON_634_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@636
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@637
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@638
 	LA  2,	-AS_TYPE_DEF_ofs
 	LVA 2,	NODE_disp
 	LI	23
 	CALL	STANDARD.IDL. ,D_L22
+;@639
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@640
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -2932,6 +3248,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@643
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NUMBER_DECL_L308__elab
 
@@ -2947,6 +3264,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NUMBER_DECL_L308__elab
 	BF	STANDARD.pe_raise_
+;@648
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -2974,18 +3292,22 @@ VAR	ANON_648_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@650
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@651
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@652
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@653
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3000,6 +3322,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@656
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_EXCEPTION_DECL_L309__elab
 
@@ -3014,6 +3337,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_EXCEPTION_DECL_L309__elab
 	BF	STANDARD.pe_raise_
+;@660
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3041,14 +3365,17 @@ VAR	ANON_660_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@662
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@663
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@664
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3063,6 +3390,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@667
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DEFERRED_CONSTANT_DECL_L310__elab
 
@@ -3078,6 +3406,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DEFERRED_CONSTANT_DECL_L310__elab
 	BF	STANDARD.pe_raise_
+;@672
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3105,18 +3434,22 @@ VAR	ANON_672_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@674
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@675
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@676
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@677
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3131,6 +3464,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@680
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TYPE_DECL_L311__elab
 
@@ -3147,6 +3481,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TYPE_DECL_L311__elab
 	BF	STANDARD.pe_raise_
+;@686
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3174,22 +3509,27 @@ VAR	ANON_686_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@688
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@689
 	LA  2,	-AS_DSCRMT_DECL_S_ofs
 	LVA 2,	NODE_disp
 	LI	32
 	CALL	STANDARD.IDL. ,D_L22
+;@690
 	LA  2,	-AS_TYPE_DEF_ofs
 	LVA 2,	NODE_disp
 	LI	23
 	CALL	STANDARD.IDL. ,D_L22
+;@691
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@692
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3204,6 +3544,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@695
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBTYPE_DECL_L312__elab
 
@@ -3219,6 +3560,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBTYPE_DECL_L312__elab
 	BF	STANDARD.pe_raise_
+;@700
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3246,18 +3588,22 @@ VAR	ANON_700_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@702
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@703
 	LA  2,	-AS_SUBTYPE_INDICATION_ofs
 	LVA 2,	NODE_disp
 	LI	34
 	CALL	STANDARD.IDL. ,D_L22
+;@704
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@705
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3272,6 +3618,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@708
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TASK_DECL_L313__elab
 
@@ -3287,6 +3634,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TASK_DECL_L313__elab
 	BF	STANDARD.pe_raise_
+;@713
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3314,18 +3662,22 @@ VAR	ANON_713_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@715
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@716
 	LA  2,	-AS_DECL_S_ofs
 	LVA 2,	NODE_disp
 	LI	74
 	CALL	STANDARD.IDL. ,D_L22
+;@717
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@718
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3340,6 +3692,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@721
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_GENERIC_DECL_L314__elab
 
@@ -3356,6 +3709,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_GENERIC_DECL_L314__elab
 	BF	STANDARD.pe_raise_
+;@727
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3383,22 +3737,27 @@ VAR	ANON_727_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@729
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@730
 	LA  2,	-AS_HEADER_ofs
 	LVA 2,	NODE_disp
 	LI	85
 	CALL	STANDARD.IDL. ,D_L22
+;@731
 	LA  2,	-AS_ITEM_S_ofs
 	LVA 2,	NODE_disp
 	LI	106
 	CALL	STANDARD.IDL. ,D_L22
+;@732
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@733
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3413,6 +3772,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@736
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBPROG_ENTRY_DECL_L315__elab
 
@@ -3429,6 +3789,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBPROG_ENTRY_DECL_L315__elab
 	BF	STANDARD.pe_raise_
+;@742
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3456,22 +3817,27 @@ VAR	ANON_742_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@744
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@745
 	LA  2,	-AS_HEADER_ofs
 	LVA 2,	NODE_disp
 	LI	85
 	CALL	STANDARD.IDL. ,D_L22
+;@746
 	LA  2,	-AS_UNIT_KIND_ofs
 	LVA 2,	NODE_disp
 	LI	86
 	CALL	STANDARD.IDL. ,D_L22
+;@747
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@748
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3486,6 +3852,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@751
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PACKAGE_DECL_L316__elab
 
@@ -3502,6 +3869,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PACKAGE_DECL_L316__elab
 	BF	STANDARD.pe_raise_
+;@757
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3529,22 +3897,27 @@ VAR	ANON_757_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@759
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@760
 	LA  2,	-AS_HEADER_ofs
 	LVA 2,	NODE_disp
 	LI	85
 	CALL	STANDARD.IDL. ,D_L22
+;@761
 	LA  2,	-AS_UNIT_KIND_ofs
 	LVA 2,	NODE_disp
 	LI	86
 	CALL	STANDARD.IDL. ,D_L22
+;@762
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@763
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3559,6 +3932,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@766
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RENAMES_OBJ_DECL_L317__elab
 
@@ -3575,6 +3949,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RENAMES_OBJ_DECL_L317__elab
 	BF	STANDARD.pe_raise_
+;@770
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3602,22 +3977,27 @@ VAR	ANON_770_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@772
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@773
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@774
 	LA  2,	-AS_TYPE_MARK_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	131
 	CALL	STANDARD.IDL. ,D_L22
+;@775
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@776
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3632,6 +4012,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@780
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RENAMES_EXC_DECL_L318__elab
 
@@ -3647,6 +4028,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RENAMES_EXC_DECL_L318__elab
 	BF	STANDARD.pe_raise_
+;@785
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3674,18 +4056,22 @@ VAR	ANON_785_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@787
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@788
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@789
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@790
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3700,6 +4086,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@793
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NULL_COMP_DECL_L319__elab
 
@@ -3713,6 +4100,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NULL_COMP_DECL_L319__elab
 	BF	STANDARD.pe_raise_
+;@796
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3740,10 +4128,12 @@ VAR	ANON_796_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@798
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@799
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3758,6 +4148,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@803
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_LENGTH_ENUM_REP_L320__elab
 
@@ -3773,6 +4164,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_LENGTH_ENUM_REP_L320__elab
 	BF	STANDARD.pe_raise_
+;@805
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3800,18 +4192,22 @@ VAR	ANON_805_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@807
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@808
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@809
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@810
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3826,6 +4222,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@815
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ADDRESS_L321__elab
 
@@ -3841,6 +4238,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ADDRESS_L321__elab
 	BF	STANDARD.pe_raise_
+;@820
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3868,18 +4266,22 @@ VAR	ANON_820_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@822
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@823
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@824
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@825
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3894,6 +4296,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@828
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RECORD_REP_L322__elab
 
@@ -3910,6 +4313,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RECORD_REP_L322__elab
 	BF	STANDARD.pe_raise_
+;@834
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -3937,22 +4341,27 @@ VAR	ANON_834_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@836
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@837
 	LA  2,	-AS_ALIGNMENT_CLAUSE_ofs
 	LVA 2,	NODE_disp
 	LI	149
 	CALL	STANDARD.IDL. ,D_L22
+;@838
 	LA  2,	-AS_COMP_REP_S_ofs
 	LVA 2,	NODE_disp
 	LI	150
 	CALL	STANDARD.IDL. ,D_L22
+;@839
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@840
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -3967,6 +4376,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@843
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USE_L323__elab
 
@@ -3981,6 +4391,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USE_L323__elab
 	BF	STANDARD.pe_raise_
+;@847
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4008,14 +4419,17 @@ VAR	ANON_847_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@849
 	LA  2,	-AS_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	130
 	CALL	STANDARD.IDL. ,D_L22
+;@850
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@851
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4030,6 +4444,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@854
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRAGMA_L324__elab
 
@@ -4045,6 +4460,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRAGMA_L324__elab
 	BF	STANDARD.pe_raise_
+;@859
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4072,18 +4488,22 @@ VAR	ANON_859_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@861
 	LA  2,	-AS_USED_NAME_ID_ofs
 	LVA 2,	NODE_disp
 	LI	17
 	CALL	STANDARD.IDL. ,D_L22
+;@862
 	LA  2,	-AS_GENERAL_ASSOC_S_ofs
 	LVA 2,	NODE_disp
 	LI	18
 	CALL	STANDARD.IDL. ,D_L22
+;@863
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@864
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4098,6 +4518,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@867
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBPROGRAM_BODY_L325__elab
 
@@ -4114,6 +4535,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBPROGRAM_BODY_L325__elab
 	BF	STANDARD.pe_raise_
+;@873
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4141,22 +4563,27 @@ VAR	ANON_873_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@875
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@876
 	LA  2,	-AS_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	146
 	CALL	STANDARD.IDL. ,D_L22
+;@877
 	LA  2,	-AS_HEADER_ofs
 	LVA 2,	NODE_disp
 	LI	85
 	CALL	STANDARD.IDL. ,D_L22
+;@878
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@879
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4171,6 +4598,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@882
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PACKAGE_BODY_L326__elab
 
@@ -4186,6 +4614,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PACKAGE_BODY_L326__elab
 	BF	STANDARD.pe_raise_
+;@887
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4213,18 +4642,22 @@ VAR	ANON_887_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@889
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@890
 	LA  2,	-AS_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	146
 	CALL	STANDARD.IDL. ,D_L22
+;@891
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@892
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4239,6 +4672,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@895
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TASK_BODY_L327__elab
 
@@ -4254,6 +4688,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TASK_BODY_L327__elab
 	BF	STANDARD.pe_raise_
+;@900
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4281,18 +4716,22 @@ VAR	ANON_900_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@902
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@903
 	LA  2,	-AS_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	146
 	CALL	STANDARD.IDL. ,D_L22
+;@904
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@905
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4307,6 +4746,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@908
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBUNIT_L328__elab
 
@@ -4322,6 +4762,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBUNIT_L328__elab
 	BF	STANDARD.pe_raise_
+;@913
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4349,18 +4790,22 @@ VAR	ANON_913_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@915
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@916
 	LA  2,	-AS_SUBUNIT_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	145
 	CALL	STANDARD.IDL. ,D_L22
+;@917
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@918
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4375,6 +4820,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@921
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENUMERATION_DEF_L329__elab
 
@@ -4389,6 +4835,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENUMERATION_DEF_L329__elab
 	BF	STANDARD.pe_raise_
+;@925
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4416,14 +4863,17 @@ VAR	ANON_925_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@927
 	LA  2,	-AS_ENUM_LITERAL_S_ofs
 	LVA 2,	NODE_disp
 	LI	52
 	CALL	STANDARD.IDL. ,D_L22
+;@928
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@929
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4438,6 +4888,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@932
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBTYPE_INDICATION_L330__elab
 
@@ -4453,6 +4904,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBTYPE_INDICATION_L330__elab
 	BF	STANDARD.pe_raise_
+;@937
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4480,18 +4932,22 @@ VAR	ANON_937_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@939
 	LA  2,	-AS_CONSTRAINT_ofs
 	LVA 2,	NODE_disp
 	LI	47
 	CALL	STANDARD.IDL. ,D_L22
+;@940
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@941
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@942
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4506,6 +4962,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@945
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INTEGER_DEF_L331__elab
 
@@ -4520,6 +4977,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INTEGER_DEF_L331__elab
 	BF	STANDARD.pe_raise_
+;@949
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4547,14 +5005,17 @@ VAR	ANON_949_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@951
 	LA  2,	-AS_CONSTRAINT_ofs
 	LVA 2,	NODE_disp
 	LI	47
 	CALL	STANDARD.IDL. ,D_L22
+;@952
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@953
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4569,6 +5030,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@956
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FLOAT_DEF_L332__elab
 
@@ -4583,6 +5045,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FLOAT_DEF_L332__elab
 	BF	STANDARD.pe_raise_
+;@960
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4610,14 +5073,17 @@ VAR	ANON_960_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@962
 	LA  2,	-AS_CONSTRAINT_ofs
 	LVA 2,	NODE_disp
 	LI	47
 	CALL	STANDARD.IDL. ,D_L22
+;@963
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@964
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4632,6 +5098,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@967
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FIXED_DEF_L333__elab
 
@@ -4646,6 +5113,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FIXED_DEF_L333__elab
 	BF	STANDARD.pe_raise_
+;@971
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4673,14 +5141,17 @@ VAR	ANON_971_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@973
 	LA  2,	-AS_CONSTRAINT_ofs
 	LVA 2,	NODE_disp
 	LI	47
 	CALL	STANDARD.IDL. ,D_L22
+;@974
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@975
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4695,6 +5166,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@978
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTRAINED_ARRAY_DEF_L334__elab
 
@@ -4710,6 +5182,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTRAINED_ARRAY_DEF_L334__elab
 	BF	STANDARD.pe_raise_
+;@983
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4737,18 +5210,22 @@ VAR	ANON_983_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@985
 	LA  2,	-AS_SUBTYPE_INDICATION_ofs
 	LVA 2,	NODE_disp
 	LI	34
 	CALL	STANDARD.IDL. ,D_L22
+;@986
 	LA  2,	-AS_CONSTRAINT_ofs
 	LVA 2,	NODE_disp
 	LI	47
 	CALL	STANDARD.IDL. ,D_L22
+;@987
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@988
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4763,6 +5240,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@991
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_UNCONSTRAINED_ARRAY_DEF_L335__elab
 
@@ -4778,6 +5256,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_UNCONSTRAINED_ARRAY_DEF_L335__elab
 	BF	STANDARD.pe_raise_
+;@996
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4805,18 +5284,22 @@ VAR	ANON_996_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@998
 	LA  2,	-AS_SUBTYPE_INDICATION_ofs
 	LVA 2,	NODE_disp
 	LI	34
 	CALL	STANDARD.IDL. ,D_L22
+;@999
 	LA  2,	-AS_INDEX_S_ofs
 	LVA 2,	NODE_disp
 	LI	60
 	CALL	STANDARD.IDL. ,D_L22
+;@1000
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1001
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4831,6 +5314,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1004
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ACCESS_DEF_L336__elab
 
@@ -4845,6 +5329,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ACCESS_DEF_L336__elab
 	BF	STANDARD.pe_raise_
+;@1008
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4872,14 +5357,17 @@ VAR	ANON_1008_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1010
 	LA  2,	-AS_SUBTYPE_INDICATION_ofs
 	LVA 2,	NODE_disp
 	LI	34
 	CALL	STANDARD.IDL. ,D_L22
+;@1011
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1012
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4894,6 +5382,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1015
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DERIVED_DEF_L337__elab
 
@@ -4909,6 +5398,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DERIVED_DEF_L337__elab
 	BF	STANDARD.pe_raise_
+;@1020
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -4936,17 +5426,21 @@ VAR	ANON_1020_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1022
 	LA  2,	-AS_SUBTYPE_INDICATION_ofs
 	LVA 2,	NODE_disp
 	LI	34
 	CALL	STANDARD.IDL. ,D_L22
+;@1023
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1024
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1025
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -4961,6 +5455,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1028
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RECORD_DEF_L338__elab
 
@@ -4975,6 +5470,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RECORD_DEF_L338__elab
 	BF	STANDARD.pe_raise_
+;@1032
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5002,14 +5498,17 @@ VAR	ANON_1032_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1034
 	LA  2,	-AS_COMP_LIST_ofs
 	LVA 2,	NODE_disp
 	LI	65
 	CALL	STANDARD.IDL. ,D_L22
+;@1035
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1036
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5024,6 +5523,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1039
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRIVATE_DEF_L339__elab
 
@@ -5037,6 +5537,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRIVATE_DEF_L339__elab
 	BF	STANDARD.pe_raise_
+;@1042
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5064,10 +5565,12 @@ VAR	ANON_1042_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1044
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1045
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5082,6 +5585,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1048
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_L_PRIVATE_DEF_L340__elab
 
@@ -5095,6 +5599,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_L_PRIVATE_DEF_L340__elab
 	BF	STANDARD.pe_raise_
+;@1051
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5122,10 +5627,12 @@ VAR	ANON_1051_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1053
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1054
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5140,6 +5647,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1057
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FORMAL_DSCRT_DEF_L341__elab
 
@@ -5153,6 +5661,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FORMAL_DSCRT_DEF_L341__elab
 	BF	STANDARD.pe_raise_
+;@1060
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5180,10 +5689,12 @@ VAR	ANON_1060_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1062
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1063
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5198,6 +5709,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1066
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FORMAL_INTEGER_DEF_L342__elab
 
@@ -5211,6 +5723,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FORMAL_INTEGER_DEF_L342__elab
 	BF	STANDARD.pe_raise_
+;@1069
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5238,10 +5751,12 @@ VAR	ANON_1069_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1071
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1072
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5256,6 +5771,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1075
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FORMAL_FIXED_DEF_L343__elab
 
@@ -5269,6 +5785,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FORMAL_FIXED_DEF_L343__elab
 	BF	STANDARD.pe_raise_
+;@1078
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5296,10 +5813,12 @@ VAR	ANON_1078_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1080
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1081
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5314,6 +5833,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1084
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FORMAL_FLOAT_DEF_L344__elab
 
@@ -5327,6 +5847,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FORMAL_FLOAT_DEF_L344__elab
 	BF	STANDARD.pe_raise_
+;@1087
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5354,10 +5875,12 @@ VAR	ANON_1087_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1089
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1090
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5372,6 +5895,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1093
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALTERNATIVE_S_L345__elab
 
@@ -5386,6 +5910,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALTERNATIVE_S_L345__elab
 	BF	STANDARD.pe_raise_
+;@1097
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5413,13 +5938,16 @@ VAR	ANON_1097_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1099
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1100
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1101
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5434,6 +5962,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1104
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ARGUMENT_ID_S_L346__elab
 
@@ -5448,6 +5977,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ARGUMENT_ID_S_L346__elab
 	BF	STANDARD.pe_raise_
+;@1108
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5475,13 +6005,16 @@ VAR	ANON_1108_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1110
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1111
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1112
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5496,6 +6029,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1115
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHOICE_S_L347__elab
 
@@ -5510,6 +6044,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHOICE_S_L347__elab
 	BF	STANDARD.pe_raise_
+;@1119
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5537,13 +6072,16 @@ VAR	ANON_1119_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1121
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1122
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1123
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5558,6 +6096,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1126
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMP_REP_S_L348__elab
 
@@ -5572,6 +6111,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMP_REP_S_L348__elab
 	BF	STANDARD.pe_raise_
+;@1130
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5599,13 +6139,16 @@ VAR	ANON_1130_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1132
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1133
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1134
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5620,6 +6163,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1137
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMPLTN_UNIT_S_L349__elab
 
@@ -5634,6 +6178,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMPLTN_UNIT_S_L349__elab
 	BF	STANDARD.pe_raise_
+;@1141
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5661,13 +6206,16 @@ VAR	ANON_1141_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1143
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1144
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1145
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5682,6 +6230,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1148
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONTEXT_ELEM_S_L350__elab
 
@@ -5696,6 +6245,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONTEXT_ELEM_S_L350__elab
 	BF	STANDARD.pe_raise_
+;@1152
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5723,13 +6273,16 @@ VAR	ANON_1152_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1154
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1155
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1156
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5744,6 +6297,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1159
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DECL_S_L351__elab
 
@@ -5758,6 +6312,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DECL_S_L351__elab
 	BF	STANDARD.pe_raise_
+;@1163
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5785,13 +6340,16 @@ VAR	ANON_1163_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1165
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1166
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1167
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5806,6 +6364,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1170
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DSCRMT_DECL_S_L352__elab
 
@@ -5820,6 +6379,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DSCRMT_DECL_S_L352__elab
 	BF	STANDARD.pe_raise_
+;@1174
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5847,13 +6407,16 @@ VAR	ANON_1174_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1176
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1177
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1178
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5868,6 +6431,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1181
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_GENERAL_ASSOC_S_L353__elab
 
@@ -5882,6 +6446,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_GENERAL_ASSOC_S_L353__elab
 	BF	STANDARD.pe_raise_
+;@1185
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5909,13 +6474,16 @@ VAR	ANON_1185_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1187
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1188
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1189
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5930,6 +6498,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1192
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DISCRETE_RANGE_S_L354__elab
 
@@ -5944,6 +6513,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DISCRETE_RANGE_S_L354__elab
 	BF	STANDARD.pe_raise_
+;@1196
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -5971,13 +6541,16 @@ VAR	ANON_1196_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1198
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1199
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1200
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -5992,6 +6565,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1203
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENUM_LITERAL_S_L355__elab
 
@@ -6006,6 +6580,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENUM_LITERAL_S_L355__elab
 	BF	STANDARD.pe_raise_
+;@1207
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6033,13 +6608,16 @@ VAR	ANON_1207_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1209
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1210
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1211
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6054,6 +6632,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1214
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_EXP_S_L356__elab
 
@@ -6068,6 +6647,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_EXP_S_L356__elab
 	BF	STANDARD.pe_raise_
+;@1218
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6095,13 +6675,16 @@ VAR	ANON_1218_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1220
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1221
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1222
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6116,6 +6699,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1225
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ITEM_S_L357__elab
 
@@ -6130,6 +6714,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ITEM_S_L357__elab
 	BF	STANDARD.pe_raise_
+;@1229
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6157,13 +6742,16 @@ VAR	ANON_1229_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1231
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1232
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1233
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6178,6 +6766,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1236
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INDEX_S_L358__elab
 
@@ -6192,6 +6781,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INDEX_S_L358__elab
 	BF	STANDARD.pe_raise_
+;@1240
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6219,13 +6809,16 @@ VAR	ANON_1240_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1242
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1243
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1244
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6240,6 +6833,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1247
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NAME_S_L359__elab
 
@@ -6254,6 +6848,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NAME_S_L359__elab
 	BF	STANDARD.pe_raise_
+;@1251
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6281,13 +6876,16 @@ VAR	ANON_1251_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1253
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1254
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1255
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6302,6 +6900,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1258
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PARAM_S_L360__elab
 
@@ -6316,6 +6915,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PARAM_S_L360__elab
 	BF	STANDARD.pe_raise_
+;@1262
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6343,13 +6943,16 @@ VAR	ANON_1262_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1264
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1265
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1266
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6364,6 +6967,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1269
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRAGMA_S_L361__elab
 
@@ -6378,6 +6982,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRAGMA_S_L361__elab
 	BF	STANDARD.pe_raise_
+;@1273
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6405,13 +7010,16 @@ VAR	ANON_1273_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1275
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1276
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1277
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6426,6 +7034,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1280
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SCALAR_S_L362__elab
 
@@ -6440,6 +7049,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SCALAR_S_L362__elab
 	BF	STANDARD.pe_raise_
+;@1284
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6467,13 +7077,16 @@ VAR	ANON_1284_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1286
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1287
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1288
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6488,6 +7101,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1291
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SOURCE_NAME_S_L363__elab
 
@@ -6502,6 +7116,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SOURCE_NAME_S_L363__elab
 	BF	STANDARD.pe_raise_
+;@1295
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6529,13 +7144,16 @@ VAR	ANON_1295_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1297
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1298
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1299
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6550,6 +7168,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1302
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_STM_S_L364__elab
 
@@ -6564,6 +7183,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_STM_S_L364__elab
 	BF	STANDARD.pe_raise_
+;@1306
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6591,13 +7211,16 @@ VAR	ANON_1306_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1308
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1309
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1310
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6612,6 +7235,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1313
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TEST_CLAUSE_ELEM_S_L365__elab
 
@@ -6626,6 +7250,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TEST_CLAUSE_ELEM_S_L365__elab
 	BF	STANDARD.pe_raise_
+;@1317
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6653,13 +7278,16 @@ VAR	ANON_1317_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1319
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1320
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1321
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6674,6 +7302,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1324
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USE_PRAGMA_S_L366__elab
 
@@ -6688,6 +7317,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USE_PRAGMA_S_L366__elab
 	BF	STANDARD.pe_raise_
+;@1328
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6715,13 +7345,16 @@ VAR	ANON_1328_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1330
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1331
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1332
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6736,6 +7369,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1335
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIANT_S_L367__elab
 
@@ -6750,6 +7384,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIANT_S_L367__elab
 	BF	STANDARD.pe_raise_
+;@1339
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6777,13 +7412,16 @@ VAR	ANON_1339_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1341
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@1342
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1343
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6798,6 +7436,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1346
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_LABELED_L368__elab
 
@@ -6814,6 +7453,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_LABELED_L368__elab
 	BF	STANDARD.pe_raise_
+;@1352
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6841,22 +7481,27 @@ VAR	ANON_1352_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1354
 	LA  2,	-AS_SOURCE_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	21
 	CALL	STANDARD.IDL. ,D_L22
+;@1355
 	LA  2,	-AS_PRAGMA_S_ofs
 	LVA 2,	NODE_disp
 	LI	76
 	CALL	STANDARD.IDL. ,D_L22
+;@1356
 	LA  2,	-AS_STM_ofs
 	LVA 2,	NODE_disp
 	LI	98
 	CALL	STANDARD.IDL. ,D_L22
+;@1357
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1358
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6871,6 +7516,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1361
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NULL_STM_L369__elab
 
@@ -6884,6 +7530,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NULL_STM_L369__elab
 	BF	STANDARD.pe_raise_
+;@1364
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6911,10 +7558,12 @@ VAR	ANON_1364_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1366
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1367
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6929,6 +7578,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1370
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ABORT_L370__elab
 
@@ -6943,6 +7593,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ABORT_L370__elab
 	BF	STANDARD.pe_raise_
+;@1374
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -6970,14 +7621,17 @@ VAR	ANON_1374_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1376
 	LA  2,	-AS_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	130
 	CALL	STANDARD.IDL. ,D_L22
+;@1377
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1378
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -6992,6 +7646,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1381
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RETURN_L371__elab
 
@@ -7006,6 +7661,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RETURN_L371__elab
 	BF	STANDARD.pe_raise_
+;@1385
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7033,14 +7689,17 @@ VAR	ANON_1385_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1387
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1388
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1389
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7055,6 +7714,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1392
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DELAY_L372__elab
 
@@ -7069,6 +7729,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DELAY_L372__elab
 	BF	STANDARD.pe_raise_
+;@1396
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7096,14 +7757,17 @@ VAR	ANON_1396_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1398
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1399
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1400
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7118,6 +7782,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1403
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ASSIGN_L373__elab
 
@@ -7133,6 +7798,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ASSIGN_L373__elab
 	BF	STANDARD.pe_raise_
+;@1408
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7160,18 +7826,22 @@ VAR	ANON_1408_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1410
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1411
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1412
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1413
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7186,6 +7856,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1416
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_EXIT_L374__elab
 
@@ -7202,6 +7873,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_EXIT_L374__elab
 	BF	STANDARD.pe_raise_
+;@1422
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7229,22 +7901,27 @@ VAR	ANON_1422_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1424
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1425
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1426
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1427
 	LA  2,	-SM_STM_ofs
 	LVA 2,	NODE_disp
 	LI	101
 	CALL	STANDARD.IDL. ,D_L22
+;@1428
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7259,6 +7936,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1431
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CODE_L375__elab
 
@@ -7274,6 +7952,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CODE_L375__elab
 	BF	STANDARD.pe_raise_
+;@1436
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7301,18 +7980,22 @@ VAR	ANON_1436_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1438
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1439
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1440
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1441
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7327,6 +8010,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1444
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CASE_L376__elab
 
@@ -7342,6 +8026,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CASE_L376__elab
 	BF	STANDARD.pe_raise_
+;@1449
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7369,18 +8054,22 @@ VAR	ANON_1449_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1451
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1452
 	LA  2,	-AS_ALTERNATIVE_S_ofs
 	LVA 2,	NODE_disp
 	LI	102
 	CALL	STANDARD.IDL. ,D_L22
+;@1453
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1454
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7395,6 +8084,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1457
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_GOTO_L377__elab
 
@@ -7409,6 +8099,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_GOTO_L377__elab
 	BF	STANDARD.pe_raise_
+;@1461
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7436,14 +8127,17 @@ VAR	ANON_1461_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1463
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1464
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1465
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7458,6 +8152,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1468
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RAISE_L378__elab
 
@@ -7472,6 +8167,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RAISE_L378__elab
 	BF	STANDARD.pe_raise_
+;@1472
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7499,14 +8195,17 @@ VAR	ANON_1472_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1474
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1475
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1476
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7521,6 +8220,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1479
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENTRY_CALL_L379__elab
 
@@ -7537,6 +8237,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENTRY_CALL_L379__elab
 	BF	STANDARD.pe_raise_
+;@1485
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7564,22 +8265,27 @@ VAR	ANON_1485_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1487
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1488
 	LA  2,	-AS_GENERAL_ASSOC_S_ofs
 	LVA 2,	NODE_disp
 	LI	18
 	CALL	STANDARD.IDL. ,D_L22
+;@1489
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1490
 	LA  2,	-SM_NORMALIZED_PARAM_S_ofs
 	LVA 2,	NODE_disp
 	LI	124
 	CALL	STANDARD.IDL. ,D_L22
+;@1491
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7594,6 +8300,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1494
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PROCEDURE_CALL_L380__elab
 
@@ -7610,6 +8317,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PROCEDURE_CALL_L380__elab
 	BF	STANDARD.pe_raise_
+;@1500
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7637,22 +8345,27 @@ VAR	ANON_1500_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1502
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1503
 	LA  2,	-AS_GENERAL_ASSOC_S_ofs
 	LVA 2,	NODE_disp
 	LI	18
 	CALL	STANDARD.IDL. ,D_L22
+;@1504
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1505
 	LA  2,	-SM_NORMALIZED_PARAM_S_ofs
 	LVA 2,	NODE_disp
 	LI	124
 	CALL	STANDARD.IDL. ,D_L22
+;@1506
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7667,6 +8380,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1509
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ACCEPT_L381__elab
 
@@ -7683,6 +8397,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ACCEPT_L381__elab
 	BF	STANDARD.pe_raise_
+;@1515
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7710,22 +8425,27 @@ VAR	ANON_1515_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1517
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1518
 	LA  2,	-AS_PARAM_S_ofs
 	LVA 2,	NODE_disp
 	LI	120
 	CALL	STANDARD.IDL. ,D_L22
+;@1519
 	LA  2,	-AS_STM_S_ofs
 	LVA 2,	NODE_disp
 	LI	100
 	CALL	STANDARD.IDL. ,D_L22
+;@1520
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1521
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7740,6 +8460,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1524
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_LOOP_L382__elab
 
@@ -7756,6 +8477,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_LOOP_L382__elab
 	BF	STANDARD.pe_raise_
+;@1530
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7783,22 +8505,27 @@ VAR	ANON_1530_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1532
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@1533
 	LA  2,	-AS_ITERATION_ofs
 	LVA 2,	NODE_disp
 	LI	103
 	CALL	STANDARD.IDL. ,D_L22
+;@1534
 	LA  2,	-AS_STM_S_ofs
 	LVA 2,	NODE_disp
 	LI	100
 	CALL	STANDARD.IDL. ,D_L22
+;@1535
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1536
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7813,6 +8540,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1539
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLOCK_L383__elab
 
@@ -7828,6 +8556,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLOCK_L383__elab
 	BF	STANDARD.pe_raise_
+;@1544
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7855,18 +8584,22 @@ VAR	ANON_1544_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1546
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@1547
 	LA  2,	-AS_BLOCK_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	105
 	CALL	STANDARD.IDL. ,D_L22
+;@1548
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1549
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7881,6 +8614,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1552
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COND_ENTRY_L384__elab
 
@@ -7896,6 +8630,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COND_ENTRY_L384__elab
 	BF	STANDARD.pe_raise_
+;@1557
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7923,18 +8658,22 @@ VAR	ANON_1557_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1559
 	LA  2,	-AS_STM_S1_ofs
 	LVA 2,	NODE_disp
 	LI	134
 	CALL	STANDARD.IDL. ,D_L22
+;@1560
 	LA  2,	-AS_STM_S2_ofs
 	LVA 2,	NODE_disp
 	LI	135
 	CALL	STANDARD.IDL. ,D_L22
+;@1561
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1562
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -7949,6 +8688,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1565
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TIMED_ENTRY_L385__elab
 
@@ -7964,6 +8704,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TIMED_ENTRY_L385__elab
 	BF	STANDARD.pe_raise_
+;@1570
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -7991,18 +8732,22 @@ VAR	ANON_1570_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1572
 	LA  2,	-AS_STM_S1_ofs
 	LVA 2,	NODE_disp
 	LI	134
 	CALL	STANDARD.IDL. ,D_L22
+;@1573
 	LA  2,	-AS_STM_S2_ofs
 	LVA 2,	NODE_disp
 	LI	135
 	CALL	STANDARD.IDL. ,D_L22
+;@1574
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1575
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8017,6 +8762,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1578
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IF_L386__elab
 
@@ -8032,6 +8778,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IF_L386__elab
 	BF	STANDARD.pe_raise_
+;@1583
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8059,18 +8806,22 @@ VAR	ANON_1583_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1585
 	LA  2,	-AS_TEST_CLAUSE_ELEM_S_ofs
 	LVA 2,	NODE_disp
 	LI	99
 	CALL	STANDARD.IDL. ,D_L22
+;@1586
 	LA  2,	-AS_STM_S_ofs
 	LVA 2,	NODE_disp
 	LI	100
 	CALL	STANDARD.IDL. ,D_L22
+;@1587
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1588
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8085,6 +8836,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1591
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SELECTIVE_WAIT_L387__elab
 
@@ -8100,6 +8852,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SELECTIVE_WAIT_L387__elab
 	BF	STANDARD.pe_raise_
+;@1596
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8127,18 +8880,22 @@ VAR	ANON_1596_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1598
 	LA  2,	-AS_TEST_CLAUSE_ELEM_S_ofs
 	LVA 2,	NODE_disp
 	LI	99
 	CALL	STANDARD.IDL. ,D_L22
+;@1599
 	LA  2,	-AS_STM_S_ofs
 	LVA 2,	NODE_disp
 	LI	100
 	CALL	STANDARD.IDL. ,D_L22
+;@1600
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1601
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8153,6 +8910,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1604
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TERMINATE_L388__elab
 
@@ -8166,6 +8924,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TERMINATE_L388__elab
 	BF	STANDARD.pe_raise_
+;@1607
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8193,10 +8952,12 @@ VAR	ANON_1607_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1609
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1610
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8211,6 +8972,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1613
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_STM_PRAGMA_L389__elab
 
@@ -8225,6 +8987,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_STM_PRAGMA_L389__elab
 	BF	STANDARD.pe_raise_
+;@1617
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8252,14 +9015,17 @@ VAR	ANON_1617_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1619
 	LA  2,	-AS_PRAGMA_ofs
 	LVA 2,	NODE_disp
 	LI	77
 	CALL	STANDARD.IDL. ,D_L22
+;@1620
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1621
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8274,6 +9040,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1624
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NAMED_L390__elab
 
@@ -8289,6 +9056,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NAMED_L390__elab
 	BF	STANDARD.pe_raise_
+;@1629
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8316,18 +9084,22 @@ VAR	ANON_1629_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1631
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1632
 	LA  2,	-AS_CHOICE_S_ofs
 	LVA 2,	NODE_disp
 	LI	72
 	CALL	STANDARD.IDL. ,D_L22
+;@1633
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1634
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8342,6 +9114,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1637
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ASSOC_L391__elab
 
@@ -8357,6 +9130,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ASSOC_L391__elab
 	BF	STANDARD.pe_raise_
+;@1642
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8384,18 +9158,22 @@ VAR	ANON_1642_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1644
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1645
 	LA  2,	-AS_USED_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	126
 	CALL	STANDARD.IDL. ,D_L22
+;@1646
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1647
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8410,6 +9188,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1650
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USED_CHAR_L392__elab
 
@@ -8427,6 +9206,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USED_CHAR_L392__elab
 	BF	STANDARD.pe_raise_
+;@1657
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8454,26 +9234,32 @@ VAR	ANON_1657_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1659
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1660
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@1661
 	LA  2,	-SM_DEFN_ofs
 	LVA 2,	NODE_disp
 	LI	89
 	CALL	STANDARD.IDL. ,D_L22
+;@1662
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1663
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1664
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8488,6 +9274,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1667
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USED_OBJECT_ID_L393__elab
 
@@ -8505,6 +9292,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USED_OBJECT_ID_L393__elab
 	BF	STANDARD.pe_raise_
+;@1674
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8532,26 +9320,32 @@ VAR	ANON_1674_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1676
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1677
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@1678
 	LA  2,	-SM_DEFN_ofs
 	LVA 2,	NODE_disp
 	LI	89
 	CALL	STANDARD.IDL. ,D_L22
+;@1679
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1680
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1681
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8566,6 +9360,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1684
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USED_OP_L394__elab
 
@@ -8581,6 +9376,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USED_OP_L394__elab
 	BF	STANDARD.pe_raise_
+;@1689
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8608,18 +9404,22 @@ VAR	ANON_1689_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1691
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1692
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@1693
 	LA  2,	-SM_DEFN_ofs
 	LVA 2,	NODE_disp
 	LI	89
 	CALL	STANDARD.IDL. ,D_L22
+;@1694
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8634,6 +9434,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1697
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USED_NAME_ID_L395__elab
 
@@ -8649,6 +9450,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_USED_NAME_ID_L395__elab
 	BF	STANDARD.pe_raise_
+;@1702
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8676,18 +9478,22 @@ VAR	ANON_1702_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1704
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1705
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@1706
 	LA  2,	-SM_DEFN_ofs
 	LVA 2,	NODE_disp
 	LI	89
 	CALL	STANDARD.IDL. ,D_L22
+;@1707
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8702,6 +9508,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1710
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ATTRIBUTE_L396__elab
 
@@ -8720,6 +9527,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ATTRIBUTE_L396__elab
 	BF	STANDARD.pe_raise_
+;@1718
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8747,30 +9555,37 @@ VAR	ANON_1718_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1720
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1721
 	LA  2,	-AS_USED_NAME_ID_ofs
 	LVA 2,	NODE_disp
 	LI	17
 	CALL	STANDARD.IDL. ,D_L22
+;@1722
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1723
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1724
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1725
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1726
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8785,6 +9600,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1729
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SELECTED_L397__elab
 
@@ -8802,6 +9618,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SELECTED_L397__elab
 	BF	STANDARD.pe_raise_
+;@1736
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8829,26 +9646,32 @@ VAR	ANON_1736_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1738
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1739
 	LA  2,	-AS_DESIGNATOR_ofs
 	LVA 2,	NODE_disp
 	LI	91
 	CALL	STANDARD.IDL. ,D_L22
+;@1740
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1741
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1742
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1743
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8863,6 +9686,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1746
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FUNCTION_CALL_L398__elab
 
@@ -8882,6 +9706,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FUNCTION_CALL_L398__elab
 	BF	STANDARD.pe_raise_
+;@1755
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8909,34 +9734,42 @@ VAR	ANON_1755_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1757
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1758
 	LA  2,	-AS_GENERAL_ASSOC_S_ofs
 	LVA 2,	NODE_disp
 	LI	18
 	CALL	STANDARD.IDL. ,D_L22
+;@1759
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1760
 	ULB  2,	-LX_PREFIX_ofs
 	LVA 2,	NODE_disp
 	LI	125
 	CALL	STANDARD.IDL. ,DB_L25
+;@1761
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1762
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1763
 	LA  2,	-SM_NORMALIZED_PARAM_S_ofs
 	LVA 2,	NODE_disp
 	LI	124
 	CALL	STANDARD.IDL. ,D_L22
+;@1764
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -8951,6 +9784,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1767
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INDEXED_L399__elab
 
@@ -8967,6 +9801,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INDEXED_L399__elab
 	BF	STANDARD.pe_raise_
+;@1773
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -8994,22 +9829,27 @@ VAR	ANON_1773_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1775
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1776
 	LA  2,	-AS_EXP_S_ofs
 	LVA 2,	NODE_disp
 	LI	90
 	CALL	STANDARD.IDL. ,D_L22
+;@1777
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1778
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1779
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9024,6 +9864,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1782
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SLICE_L400__elab
 
@@ -9040,6 +9881,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SLICE_L400__elab
 	BF	STANDARD.pe_raise_
+;@1788
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9067,22 +9909,27 @@ VAR	ANON_1788_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1790
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1791
 	LA  2,	-AS_DISCRETE_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	78
 	CALL	STANDARD.IDL. ,D_L22
+;@1792
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1793
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1794
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9097,6 +9944,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1797
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALL_L401__elab
 
@@ -9112,6 +9960,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALL_L401__elab
 	BF	STANDARD.pe_raise_
+;@1802
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9139,18 +9988,22 @@ VAR	ANON_1802_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1804
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1805
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1806
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1807
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9165,6 +10018,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1810
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SHORT_CIRCUIT_L402__elab
 
@@ -9183,6 +10037,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SHORT_CIRCUIT_L402__elab
 	BF	STANDARD.pe_raise_
+;@1818
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9210,30 +10065,37 @@ VAR	ANON_1818_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1820
 	LA  2,	-AS_EXP1_ofs
 	LVA 2,	NODE_disp
 	LI	50
 	CALL	STANDARD.IDL. ,D_L22
+;@1821
 	LA  2,	-AS_SHORT_CIRCUIT_OP_ofs
 	LVA 2,	NODE_disp
 	LI	93
 	CALL	STANDARD.IDL. ,D_L22
+;@1822
 	LA  2,	-AS_EXP2_ofs
 	LVA 2,	NODE_disp
 	LI	51
 	CALL	STANDARD.IDL. ,D_L22
+;@1823
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1824
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1825
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1826
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9248,6 +10110,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1829
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NUMERIC_LITERAL_L403__elab
 
@@ -9264,6 +10127,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NUMERIC_LITERAL_L403__elab
 	BF	STANDARD.pe_raise_
+;@1835
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9291,22 +10155,27 @@ VAR	ANON_1835_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1837
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1838
 	LA  2,	-LX_NUMREP_ofs
 	LVA 2,	NODE_disp
 	LI	96
 	CALL	STANDARD.IDL. ,D_L22
+;@1839
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1840
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1841
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9321,6 +10190,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1844
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NULL_ACCESS_L404__elab
 
@@ -9336,6 +10206,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NULL_ACCESS_L404__elab
 	BF	STANDARD.pe_raise_
+;@1849
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9363,18 +10234,22 @@ VAR	ANON_1849_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1851
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1852
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1853
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1854
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9389,6 +10264,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1857
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RANGE_MEMBERSHIP_L405__elab
 
@@ -9407,6 +10283,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RANGE_MEMBERSHIP_L405__elab
 	BF	STANDARD.pe_raise_
+;@1865
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9434,30 +10311,37 @@ VAR	ANON_1865_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1867
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1868
 	LA  2,	-AS_MEMBERSHIP_OP_ofs
 	LVA 2,	NODE_disp
 	LI	94
 	CALL	STANDARD.IDL. ,D_L22
+;@1869
 	LA  2,	-AS_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	57
 	CALL	STANDARD.IDL. ,D_L22
+;@1870
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1871
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1872
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1873
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9472,6 +10356,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1876
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TYPE_MEMBERSHIP_L406__elab
 
@@ -9490,6 +10375,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TYPE_MEMBERSHIP_L406__elab
 	BF	STANDARD.pe_raise_
+;@1884
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9517,30 +10403,37 @@ VAR	ANON_1884_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1886
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1887
 	LA  2,	-AS_MEMBERSHIP_OP_ofs
 	LVA 2,	NODE_disp
 	LI	94
 	CALL	STANDARD.IDL. ,D_L22
+;@1888
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1889
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1890
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1891
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1892
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9555,6 +10448,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1895
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONVERSION_L407__elab
 
@@ -9572,6 +10466,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONVERSION_L407__elab
 	BF	STANDARD.pe_raise_
+;@1902
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9599,26 +10494,32 @@ VAR	ANON_1902_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1904
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1905
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1906
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1907
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1908
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1909
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9633,6 +10534,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1912
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_QUALIFIED_L408__elab
 
@@ -9650,6 +10552,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_QUALIFIED_L408__elab
 	BF	STANDARD.pe_raise_
+;@1919
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9677,26 +10580,32 @@ VAR	ANON_1919_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1921
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1922
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@1923
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1924
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1925
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1926
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9711,6 +10620,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1929
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PARENTHESIZED_L409__elab
 
@@ -9727,6 +10637,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PARENTHESIZED_L409__elab
 	BF	STANDARD.pe_raise_
+;@1935
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9754,22 +10665,27 @@ VAR	ANON_1935_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1937
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@1938
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1939
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1940
 	LA  2,	-SM_VALUE_ofs
 	LVA 2,	NODE_disp
 	LI	88
 	CALL	STANDARD.IDL. ,D_L22
+;@1941
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9784,6 +10700,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1944
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_AGGREGATE_L410__elab
 
@@ -9801,6 +10718,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_AGGREGATE_L410__elab
 	BF	STANDARD.pe_raise_
+;@1951
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9828,26 +10746,32 @@ VAR	ANON_1951_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1953
 	LA  2,	-AS_GENERAL_ASSOC_S_ofs
 	LVA 2,	NODE_disp
 	LI	18
 	CALL	STANDARD.IDL. ,D_L22
+;@1954
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1955
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1956
 	LA  2,	-SM_DISCRETE_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	95
 	CALL	STANDARD.IDL. ,D_L22
+;@1957
 	LA  2,	-SM_NORMALIZED_COMP_S_ofs
 	LVA 2,	NODE_disp
 	LI	92
 	CALL	STANDARD.IDL. ,D_L22
+;@1958
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9862,6 +10786,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1961
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_STRING_LITERAL_L411__elab
 
@@ -9878,6 +10803,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_STRING_LITERAL_L411__elab
 	BF	STANDARD.pe_raise_
+;@1967
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9905,22 +10831,27 @@ VAR	ANON_1967_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1969
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1970
 	LA  2,	-LX_SYMREP_ofs
 	LVA 2,	NODE_disp
 	LI	13
 	CALL	STANDARD.IDL. ,D_L22
+;@1971
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1972
 	LA  2,	-SM_DISCRETE_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	95
 	CALL	STANDARD.IDL. ,D_L22
+;@1973
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -9935,6 +10866,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1976
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_QUALIFIED_ALLOCATOR_L412__elab
 
@@ -9950,6 +10882,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_QUALIFIED_ALLOCATOR_L412__elab
 	BF	STANDARD.pe_raise_
+;@1981
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -9977,18 +10910,22 @@ VAR	ANON_1981_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1983
 	LA  2,	-AS_QUALIFIED_ofs
 	LVA 2,	NODE_disp
 	LI	97
 	CALL	STANDARD.IDL. ,D_L22
+;@1984
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1985
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@1986
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10003,6 +10940,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1989
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBTYPE_ALLOCATOR_L413__elab
 
@@ -10019,6 +10957,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SUBTYPE_ALLOCATOR_L413__elab
 	BF	STANDARD.pe_raise_
+;@1995
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10046,22 +10985,27 @@ VAR	ANON_1995_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@1997
 	LA  2,	-AS_SUBTYPE_INDICATION_ofs
 	LVA 2,	NODE_disp
 	LI	34
 	CALL	STANDARD.IDL. ,D_L22
+;@1998
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@1999
 	LA  2,	-SM_EXP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	87
 	CALL	STANDARD.IDL. ,D_L22
+;@2000
 	LA  2,	-SM_DESIG_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	81
 	CALL	STANDARD.IDL. ,D_L22
+;@2001
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10076,6 +11020,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2004
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RANGE_L414__elab
 
@@ -10092,6 +11037,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RANGE_L414__elab
 	BF	STANDARD.pe_raise_
+;@2010
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10119,22 +11065,27 @@ VAR	ANON_2010_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2012
 	LA  2,	-AS_EXP1_ofs
 	LVA 2,	NODE_disp
 	LI	50
 	CALL	STANDARD.IDL. ,D_L22
+;@2013
 	LA  2,	-AS_EXP2_ofs
 	LVA 2,	NODE_disp
 	LI	51
 	CALL	STANDARD.IDL. ,D_L22
+;@2014
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2015
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@2016
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10149,6 +11100,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2019
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RANGE_ATTRIBUTE_L415__elab
 
@@ -10166,6 +11118,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RANGE_ATTRIBUTE_L415__elab
 	BF	STANDARD.pe_raise_
+;@2026
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10193,26 +11146,32 @@ VAR	ANON_2026_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2028
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@2029
 	LA  2,	-AS_USED_NAME_ID_ofs
 	LVA 2,	NODE_disp
 	LI	17
 	CALL	STANDARD.IDL. ,D_L22
+;@2030
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2031
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2032
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@2033
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10227,6 +11186,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2036
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DISCRETE_SUBTYPE_L416__elab
 
@@ -10241,6 +11201,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DISCRETE_SUBTYPE_L416__elab
 	BF	STANDARD.pe_raise_
+;@2040
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10268,14 +11229,17 @@ VAR	ANON_2040_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2042
 	LA  2,	-AS_SUBTYPE_INDICATION_ofs
 	LVA 2,	NODE_disp
 	LI	34
 	CALL	STANDARD.IDL. ,D_L22
+;@2043
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2044
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10290,6 +11254,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2047
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FLOAT_CONSTRAINT_L417__elab
 
@@ -10306,6 +11271,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FLOAT_CONSTRAINT_L417__elab
 	BF	STANDARD.pe_raise_
+;@2053
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10333,22 +11299,27 @@ VAR	ANON_2053_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2055
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2056
 	LA  2,	-AS_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	57
 	CALL	STANDARD.IDL. ,D_L22
+;@2057
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2058
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@2059
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10363,6 +11334,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2062
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FIXED_CONSTRAINT_L418__elab
 
@@ -10379,6 +11351,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FIXED_CONSTRAINT_L418__elab
 	BF	STANDARD.pe_raise_
+;@2068
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10406,22 +11379,27 @@ VAR	ANON_2068_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2070
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2071
 	LA  2,	-AS_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	57
 	CALL	STANDARD.IDL. ,D_L22
+;@2072
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2073
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@2074
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10436,6 +11414,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2077
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INDEX_CONSTRAINT_L419__elab
 
@@ -10450,6 +11429,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INDEX_CONSTRAINT_L419__elab
 	BF	STANDARD.pe_raise_
+;@2081
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10477,14 +11457,17 @@ VAR	ANON_2081_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2083
 	LA  2,	-AS_DISCRETE_RANGE_S_ofs
 	LVA 2,	NODE_disp
 	LI	59
 	CALL	STANDARD.IDL. ,D_L22
+;@2084
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2085
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10499,6 +11482,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2088
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DSCRMT_CONSTRAINT_L420__elab
 
@@ -10513,6 +11497,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DSCRMT_CONSTRAINT_L420__elab
 	BF	STANDARD.pe_raise_
+;@2092
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10540,14 +11525,17 @@ VAR	ANON_2092_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2094
 	LA  2,	-AS_GENERAL_ASSOC_S_ofs
 	LVA 2,	NODE_disp
 	LI	18
 	CALL	STANDARD.IDL. ,D_L22
+;@2095
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2096
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10562,6 +11550,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2099
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHOICE_EXP_L421__elab
 
@@ -10576,6 +11565,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHOICE_EXP_L421__elab
 	BF	STANDARD.pe_raise_
+;@2103
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10603,14 +11593,17 @@ VAR	ANON_2103_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2105
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2106
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2107
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10625,6 +11618,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2110
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHOICE_RANGE_L422__elab
 
@@ -10639,6 +11633,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHOICE_RANGE_L422__elab
 	BF	STANDARD.pe_raise_
+;@2114
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10666,14 +11661,17 @@ VAR	ANON_2114_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2116
 	LA  2,	-AS_DISCRETE_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	78
 	CALL	STANDARD.IDL. ,D_L22
+;@2117
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2118
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10688,6 +11686,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2121
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHOICE_OTHERS_L423__elab
 
@@ -10701,6 +11700,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CHOICE_OTHERS_L423__elab
 	BF	STANDARD.pe_raise_
+;@2124
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10728,10 +11728,12 @@ VAR	ANON_2124_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2126
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2127
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10746,6 +11748,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2130
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PROCEDURE_SPEC_L424__elab
 
@@ -10760,6 +11763,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PROCEDURE_SPEC_L424__elab
 	BF	STANDARD.pe_raise_
+;@2134
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10787,14 +11791,17 @@ VAR	ANON_2134_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2136
 	LA  2,	-AS_PARAM_S_ofs
 	LVA 2,	NODE_disp
 	LI	120
 	CALL	STANDARD.IDL. ,D_L22
+;@2137
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2138
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10809,6 +11816,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2141
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FUNCTION_SPEC_L425__elab
 
@@ -10824,6 +11832,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FUNCTION_SPEC_L425__elab
 	BF	STANDARD.pe_raise_
+;@2146
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10851,18 +11860,22 @@ VAR	ANON_2146_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2148
 	LA  2,	-AS_PARAM_S_ofs
 	LVA 2,	NODE_disp
 	LI	120
 	CALL	STANDARD.IDL. ,D_L22
+;@2149
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@2150
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2151
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10877,6 +11890,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2154
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENTRY_L426__elab
 
@@ -10892,6 +11906,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENTRY_L426__elab
 	BF	STANDARD.pe_raise_
+;@2159
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10919,18 +11934,22 @@ VAR	ANON_2159_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2161
 	LA  2,	-AS_PARAM_S_ofs
 	LVA 2,	NODE_disp
 	LI	120
 	CALL	STANDARD.IDL. ,D_L22
+;@2162
 	LA  2,	-AS_DISCRETE_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	78
 	CALL	STANDARD.IDL. ,D_L22
+;@2163
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2164
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -10945,6 +11964,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2167
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PACKAGE_SPEC_L427__elab
 
@@ -10961,6 +11981,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PACKAGE_SPEC_L427__elab
 	BF	STANDARD.pe_raise_
+;@2173
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -10988,18 +12009,22 @@ VAR	ANON_2173_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2175
 	LA  2,	-AS_DECL_S1_ofs
 	LVA 2,	NODE_disp
 	LI	127
 	CALL	STANDARD.IDL. ,D_L22
+;@2176
 	LA  2,	-AS_DECL_S2_ofs
 	LVA 2,	NODE_disp
 	LI	128
 	CALL	STANDARD.IDL. ,D_L22
+;@2177
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2178
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11014,6 +12039,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2181
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RENAMES_UNIT_L428__elab
 
@@ -11028,6 +12054,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RENAMES_UNIT_L428__elab
 	BF	STANDARD.pe_raise_
+;@2185
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11055,14 +12082,17 @@ VAR	ANON_2185_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2187
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@2188
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2189
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11077,6 +12107,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2192
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INSTANTIATION_L429__elab
 
@@ -11093,6 +12124,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INSTANTIATION_L429__elab
 	BF	STANDARD.pe_raise_
+;@2198
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11120,22 +12152,27 @@ VAR	ANON_2198_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2200
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@2201
 	LA  2,	-AS_GENERAL_ASSOC_S_ofs
 	LVA 2,	NODE_disp
 	LI	18
 	CALL	STANDARD.IDL. ,D_L22
+;@2202
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2203
 	LA  2,	-SM_DECL_S_ofs
 	LVA 2,	NODE_disp
 	LI	132
 	CALL	STANDARD.IDL. ,D_L22
+;@2204
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11150,6 +12187,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2207
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NAME_DEFAULT_L430__elab
 
@@ -11164,6 +12202,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NAME_DEFAULT_L430__elab
 	BF	STANDARD.pe_raise_
+;@2211
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11191,14 +12230,17 @@ VAR	ANON_2211_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2213
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@2214
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2215
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11213,6 +12255,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2218
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BOX_DEFAULT_L431__elab
 
@@ -11226,6 +12269,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BOX_DEFAULT_L431__elab
 	BF	STANDARD.pe_raise_
+;@2221
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11253,10 +12297,12 @@ VAR	ANON_2221_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2223
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2224
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11271,6 +12317,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2227
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NO_DEFAULT_L432__elab
 
@@ -11284,6 +12331,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NO_DEFAULT_L432__elab
 	BF	STANDARD.pe_raise_
+;@2230
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11311,10 +12359,12 @@ VAR	ANON_2230_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2232
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2233
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11329,6 +12379,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2236
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLOCK_BODY_L433__elab
 
@@ -11345,6 +12396,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_BLOCK_BODY_L433__elab
 	BF	STANDARD.pe_raise_
+;@2242
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11372,22 +12424,27 @@ VAR	ANON_2242_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2244
 	LA  2,	-AS_ITEM_S_ofs
 	LVA 2,	NODE_disp
 	LI	106
 	CALL	STANDARD.IDL. ,D_L22
+;@2245
 	LA  2,	-AS_STM_S_ofs
 	LVA 2,	NODE_disp
 	LI	100
 	CALL	STANDARD.IDL. ,D_L22
+;@2246
 	LA  2,	-AS_ALTERNATIVE_S_ofs
 	LVA 2,	NODE_disp
 	LI	102
 	CALL	STANDARD.IDL. ,D_L22
+;@2247
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2248
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11402,6 +12459,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2251
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_STUB_L434__elab
 
@@ -11415,6 +12473,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_STUB_L434__elab
 	BF	STANDARD.pe_raise_
+;@2254
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11442,10 +12501,12 @@ VAR	ANON_2254_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2256
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2257
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11460,6 +12521,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2260
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IMPLICIT_NOT_EQ_L435__elab
 
@@ -11474,6 +12536,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IMPLICIT_NOT_EQ_L435__elab
 	BF	STANDARD.pe_raise_
+;@2264
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11501,14 +12564,17 @@ VAR	ANON_2264_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2266
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2267
 	LA  2,	-SM_EQUAL_ofs
 	LVA 2,	NODE_disp
 	LI	117
 	CALL	STANDARD.IDL. ,D_L22
+;@2268
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11523,6 +12589,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2271
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DERIVED_SUBPROG_L436__elab
 
@@ -11537,6 +12604,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_DERIVED_SUBPROG_L436__elab
 	BF	STANDARD.pe_raise_
+;@2275
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11564,14 +12632,17 @@ VAR	ANON_2275_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2277
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2278
 	LA  2,	-SM_DERIVABLE_ofs
 	LVA 2,	NODE_disp
 	LI	116
 	CALL	STANDARD.IDL. ,D_L22
+;@2279
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11586,6 +12657,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2282
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COND_CLAUSE_L437__elab
 
@@ -11601,6 +12673,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COND_CLAUSE_L437__elab
 	BF	STANDARD.pe_raise_
+;@2287
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11628,18 +12701,22 @@ VAR	ANON_2287_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2289
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2290
 	LA  2,	-AS_STM_S_ofs
 	LVA 2,	NODE_disp
 	LI	100
 	CALL	STANDARD.IDL. ,D_L22
+;@2291
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2292
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11654,6 +12731,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2295
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SELECT_ALTERNATIVE_L438__elab
 
@@ -11669,6 +12747,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SELECT_ALTERNATIVE_L438__elab
 	BF	STANDARD.pe_raise_
+;@2300
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11696,18 +12775,22 @@ VAR	ANON_2300_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2302
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2303
 	LA  2,	-AS_STM_S_ofs
 	LVA 2,	NODE_disp
 	LI	100
 	CALL	STANDARD.IDL. ,D_L22
+;@2304
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2305
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11722,6 +12805,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2308
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SELECT_ALT_PRAGMA_L439__elab
 
@@ -11736,6 +12820,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_SELECT_ALT_PRAGMA_L439__elab
 	BF	STANDARD.pe_raise_
+;@2312
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11763,14 +12848,17 @@ VAR	ANON_2312_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2314
 	LA  2,	-AS_PRAGMA_ofs
 	LVA 2,	NODE_disp
 	LI	77
 	CALL	STANDARD.IDL. ,D_L22
+;@2315
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2316
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11785,6 +12873,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2319
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_OP_L440__elab
 
@@ -11798,6 +12887,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_IN_OP_L440__elab
 	BF	STANDARD.pe_raise_
+;@2322
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11825,10 +12915,12 @@ VAR	ANON_2322_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2324
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2325
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11843,6 +12935,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2328
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NOT_IN_L441__elab
 
@@ -11856,6 +12949,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_NOT_IN_L441__elab
 	BF	STANDARD.pe_raise_
+;@2331
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11883,10 +12977,12 @@ VAR	ANON_2331_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2333
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2334
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11901,6 +12997,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2337
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_AND_THEN_L442__elab
 
@@ -11914,6 +13011,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_AND_THEN_L442__elab
 	BF	STANDARD.pe_raise_
+;@2340
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11941,10 +13039,12 @@ VAR	ANON_2340_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2342
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2343
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -11959,6 +13059,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2346
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_OR_ELSE_L443__elab
 
@@ -11972,6 +13073,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_OR_ELSE_L443__elab
 	BF	STANDARD.pe_raise_
+;@2349
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -11999,10 +13101,12 @@ VAR	ANON_2349_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2351
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2352
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12017,6 +13121,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2355
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FOR_L444__elab
 
@@ -12032,6 +13137,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FOR_L444__elab
 	BF	STANDARD.pe_raise_
+;@2360
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12059,18 +13165,22 @@ VAR	ANON_2360_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2362
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@2363
 	LA  2,	-AS_DISCRETE_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	78
 	CALL	STANDARD.IDL. ,D_L22
+;@2364
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2365
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12085,6 +13195,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2368
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_REVERSE_L445__elab
 
@@ -12100,6 +13211,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_REVERSE_L445__elab
 	BF	STANDARD.pe_raise_
+;@2373
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12127,18 +13239,22 @@ VAR	ANON_2373_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2375
 	LA  2,	-AS_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	20
 	CALL	STANDARD.IDL. ,D_L22
+;@2376
 	LA  2,	-AS_DISCRETE_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	78
 	CALL	STANDARD.IDL. ,D_L22
+;@2377
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2378
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12153,6 +13269,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2381
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_WHILE_L446__elab
 
@@ -12167,6 +13284,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_WHILE_L446__elab
 	BF	STANDARD.pe_raise_
+;@2385
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12194,14 +13312,17 @@ VAR	ANON_2385_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2387
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2388
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2389
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12216,6 +13337,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2392
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALTERNATIVE_L447__elab
 
@@ -12231,6 +13353,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALTERNATIVE_L447__elab
 	BF	STANDARD.pe_raise_
+;@2397
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12258,18 +13381,22 @@ VAR	ANON_2397_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2399
 	LA  2,	-AS_CHOICE_S_ofs
 	LVA 2,	NODE_disp
 	LI	72
 	CALL	STANDARD.IDL. ,D_L22
+;@2400
 	LA  2,	-AS_STM_S_ofs
 	LVA 2,	NODE_disp
 	LI	100
 	CALL	STANDARD.IDL. ,D_L22
+;@2401
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2402
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12284,6 +13411,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2405
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALTERNATIVE_PRAGMA_L448__elab
 
@@ -12298,6 +13426,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALTERNATIVE_PRAGMA_L448__elab
 	BF	STANDARD.pe_raise_
+;@2409
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12325,14 +13454,17 @@ VAR	ANON_2409_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2411
 	LA  2,	-AS_PRAGMA_ofs
 	LVA 2,	NODE_disp
 	LI	77
 	CALL	STANDARD.IDL. ,D_L22
+;@2412
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2413
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12347,6 +13479,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2416
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMP_REP_L449__elab
 
@@ -12363,6 +13496,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMP_REP_L449__elab
 	BF	STANDARD.pe_raise_
+;@2422
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12390,22 +13524,27 @@ VAR	ANON_2422_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2424
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@2425
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2426
 	LA  2,	-AS_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	57
 	CALL	STANDARD.IDL. ,D_L22
+;@2427
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2428
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12420,6 +13559,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2431
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMP_REP_PRAGMA_L450__elab
 
@@ -12434,6 +13574,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMP_REP_PRAGMA_L450__elab
 	BF	STANDARD.pe_raise_
+;@2435
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12461,14 +13602,17 @@ VAR	ANON_2435_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2437
 	LA  2,	-AS_PRAGMA_ofs
 	LVA 2,	NODE_disp
 	LI	77
 	CALL	STANDARD.IDL. ,D_L22
+;@2438
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2439
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12483,6 +13627,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2442
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONTEXT_PRAGMA_L451__elab
 
@@ -12497,6 +13642,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONTEXT_PRAGMA_L451__elab
 	BF	STANDARD.pe_raise_
+;@2446
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12524,14 +13670,17 @@ VAR	ANON_2446_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2448
 	LA  2,	-AS_PRAGMA_ofs
 	LVA 2,	NODE_disp
 	LI	77
 	CALL	STANDARD.IDL. ,D_L22
+;@2449
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2450
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12546,6 +13695,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2453
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_WITH_L452__elab
 
@@ -12561,6 +13711,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_WITH_L452__elab
 	BF	STANDARD.pe_raise_
+;@2458
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12588,18 +13739,22 @@ VAR	ANON_2458_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2460
 	LA  2,	-AS_NAME_S_ofs
 	LVA 2,	NODE_disp
 	LI	130
 	CALL	STANDARD.IDL. ,D_L22
+;@2461
 	LA  2,	-AS_USE_PRAGMA_S_ofs
 	LVA 2,	NODE_disp
 	LI	144
 	CALL	STANDARD.IDL. ,D_L22
+;@2462
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2463
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12614,6 +13769,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2466
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIANT_L453__elab
 
@@ -12629,6 +13785,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIANT_L453__elab
 	BF	STANDARD.pe_raise_
+;@2471
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12656,18 +13813,22 @@ VAR	ANON_2471_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2473
 	LA  2,	-AS_CHOICE_S_ofs
 	LVA 2,	NODE_disp
 	LI	72
 	CALL	STANDARD.IDL. ,D_L22
+;@2474
 	LA  2,	-AS_COMP_LIST_ofs
 	LVA 2,	NODE_disp
 	LI	65
 	CALL	STANDARD.IDL. ,D_L22
+;@2475
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2476
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12682,6 +13843,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2479
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIANT_PRAGMA_L454__elab
 
@@ -12696,6 +13858,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIANT_PRAGMA_L454__elab
 	BF	STANDARD.pe_raise_
+;@2483
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12723,14 +13886,17 @@ VAR	ANON_2483_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2485
 	LA  2,	-AS_PRAGMA_ofs
 	LVA 2,	NODE_disp
 	LI	77
 	CALL	STANDARD.IDL. ,D_L22
+;@2486
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2487
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12745,6 +13911,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2490
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALIGNMENT_L455__elab
 
@@ -12760,6 +13927,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ALIGNMENT_L455__elab
 	BF	STANDARD.pe_raise_
+;@2495
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12787,18 +13955,22 @@ VAR	ANON_2495_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2497
 	LA  2,	-AS_PRAGMA_S_ofs
 	LVA 2,	NODE_disp
 	LI	76
 	CALL	STANDARD.IDL. ,D_L22
+;@2498
 	LA  2,	-AS_EXP_ofs
 	LVA 2,	NODE_disp
 	LI	22
 	CALL	STANDARD.IDL. ,D_L22
+;@2499
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2500
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12813,6 +13985,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2503
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIANT_PART_L456__elab
 
@@ -12828,6 +14001,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_VARIANT_PART_L456__elab
 	BF	STANDARD.pe_raise_
+;@2508
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12855,18 +14029,22 @@ VAR	ANON_2508_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2510
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@2511
 	LA  2,	-AS_VARIANT_S_ofs
 	LVA 2,	NODE_disp
 	LI	71
 	CALL	STANDARD.IDL. ,D_L22
+;@2512
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2513
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12881,6 +14059,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2516
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMP_LIST_L457__elab
 
@@ -12897,6 +14076,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMP_LIST_L457__elab
 	BF	STANDARD.pe_raise_
+;@2522
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12924,22 +14104,27 @@ VAR	ANON_2522_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2524
 	LA  2,	-AS_DECL_S_ofs
 	LVA 2,	NODE_disp
 	LI	74
 	CALL	STANDARD.IDL. ,D_L22
+;@2525
 	LA  2,	-AS_VARIANT_PART_ofs
 	LVA 2,	NODE_disp
 	LI	75
 	CALL	STANDARD.IDL. ,D_L22
+;@2526
 	LA  2,	-AS_PRAGMA_S_ofs
 	LVA 2,	NODE_disp
 	LI	76
 	CALL	STANDARD.IDL. ,D_L22
+;@2527
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2528
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -12954,6 +14139,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2531
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMPILATION_L458__elab
 
@@ -12968,6 +14154,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMPILATION_L458__elab
 	BF	STANDARD.pe_raise_
+;@2535
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -12995,14 +14182,17 @@ VAR	ANON_2535_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2537
 	LA  2,	-AS_COMPLTN_UNIT_S_ofs
 	LVA 2,	NODE_disp
 	LI	136
 	CALL	STANDARD.IDL. ,D_L22
+;@2538
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2539
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13017,6 +14207,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2542
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMPILATION_UNIT_L459__elab
 
@@ -13037,6 +14228,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_COMPILATION_UNIT_L459__elab
 	BF	STANDARD.pe_raise_
+;@2552
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13064,37 +14256,46 @@ VAR	ANON_2552_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2554
 	LA  2,	-AS_CONTEXT_ELEM_S_ofs
 	LVA 2,	NODE_disp
 	LI	137
 	CALL	STANDARD.IDL. ,D_L22
+;@2555
 	LA  2,	-AS_ALL_DECL_ofs
 	LVA 2,	NODE_disp
 	LI	138
 	CALL	STANDARD.IDL. ,D_L22
+;@2556
 	LA  2,	-AS_PRAGMA_S_ofs
 	LVA 2,	NODE_disp
 	LI	76
 	CALL	STANDARD.IDL. ,D_L22
+;@2557
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2558
 	LD  2,	-XD_TIMESTAMP_ofs
 	LVA 2,	NODE_disp
 	LI	139
 	CALL	STANDARD.IDL. ,DI_L27
+;@2559
 	LA  2,	-LIST_ofs
 	LVA 2,	NODE_disp
 	CALL	STANDARD.IDL.IDL_MAN. ,LIST_L151
+;@2560
 	LD  2,	-XD_NBR_PAGES_ofs
 	LVA 2,	NODE_disp
 	LI	141
 	CALL	STANDARD.IDL. ,DI_L27
+;@2561
 	LA  2,	-XD_LIB_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	143
 	CALL	STANDARD.IDL. ,D_L22
+;@2562
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13109,6 +14310,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2565
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INDEX_L460__elab
 
@@ -13124,6 +14326,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INDEX_L460__elab
 	BF	STANDARD.pe_raise_
+;@2570
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13151,18 +14354,22 @@ VAR	ANON_2570_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2572
 	LA  2,	-AS_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	48
 	CALL	STANDARD.IDL. ,D_L22
+;@2573
 	LA  2,	-LX_SRCPOS_ofs
 	LVA 2,	NODE_disp
 	LI	154
 	CALL	STANDARD.IDL. ,D_L22
+;@2574
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@2575
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13177,6 +14384,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2578
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TASK_SPEC_L461__elab
 
@@ -13199,6 +14407,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_TASK_SPEC_L461__elab
 	BF	STANDARD.pe_raise_
+;@2590
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13226,50 +14435,62 @@ VAR	ANON_2590_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2592
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2593
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2594
 	LA  2,	-SM_DECL_S_ofs
 	LVA 2,	NODE_disp
 	LI	132
 	CALL	STANDARD.IDL. ,D_L22
+;@2595
 	LA  2,	-SM_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	133
 	CALL	STANDARD.IDL. ,D_L22
+;@2596
 	LA  2,	-SM_ADDRESS_ofs
 	LVA 2,	NODE_disp
 	LI	26
 	CALL	STANDARD.IDL. ,D_L22
+;@2597
 	LA  2,	-SM_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	42
 	CALL	STANDARD.IDL. ,D_L22
+;@2598
 	LA  2,	-SM_STORAGE_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	79
 	CALL	STANDARD.IDL. ,D_L22
+;@2599
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2600
 	LA  2,	-XD_STUB_ofs
 	LVA 2,	NODE_disp
 	LI	110
 	CALL	STANDARD.IDL. ,D_L22
+;@2601
 	LA  2,	-XD_BODY_ofs
 	LVA 2,	NODE_disp
 	LI	111
 	CALL	STANDARD.IDL. ,D_L22
+;@2602
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2603
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13284,6 +14505,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2606
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENUMERATION_L462__elab
 
@@ -13303,6 +14525,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ENUMERATION_L462__elab
 	BF	STANDARD.pe_raise_
+;@2615
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13330,38 +14553,47 @@ VAR	ANON_2615_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2617
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2618
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2619
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2620
 	LA  2,	-SM_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	39
 	CALL	STANDARD.IDL. ,D_L22
+;@2621
 	LA  2,	-SM_LITERAL_S_ofs
 	LVA 2,	NODE_disp
 	LI	54
 	CALL	STANDARD.IDL. ,D_L22
+;@2622
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2623
 	LD  2,	-CD_IMPL_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	40
 	CALL	STANDARD.IDL. ,DI_L27
+;@2624
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2625
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13376,6 +14608,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2629
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INTEGER_L463__elab
 
@@ -13394,6 +14627,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INTEGER_L463__elab
 	BF	STANDARD.pe_raise_
+;@2632
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13421,34 +14655,42 @@ VAR	ANON_2632_25__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2634
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2635
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2636
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2637
 	LA  2,	-SM_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	39
 	CALL	STANDARD.IDL. ,D_L22
+;@2638
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2639
 	LD  2,	-CD_IMPL_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	40
 	CALL	STANDARD.IDL. ,DI_L27
+;@2640
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2641
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13463,6 +14705,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2645
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FLOAT_L464__elab
 
@@ -13482,6 +14725,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FLOAT_L464__elab
 	BF	STANDARD.pe_raise_
+;@2654
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13509,38 +14753,47 @@ VAR	ANON_2654_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2656
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2657
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2658
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2659
 	LA  2,	-SM_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	39
 	CALL	STANDARD.IDL. ,D_L22
+;@2660
 	LA  2,	-SM_ACCURACY_ofs
 	LVA 2,	NODE_disp
 	LI	41
 	CALL	STANDARD.IDL. ,D_L22
+;@2661
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2662
 	LD  2,	-CD_IMPL_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	40
 	CALL	STANDARD.IDL. ,DI_L27
+;@2663
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2664
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13555,6 +14808,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2667
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FIXED_L465__elab
 
@@ -13575,6 +14829,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_FIXED_L465__elab
 	BF	STANDARD.pe_raise_
+;@2677
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13602,42 +14857,52 @@ VAR	ANON_2677_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2679
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2680
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2681
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2682
 	LA  2,	-SM_RANGE_ofs
 	LVA 2,	NODE_disp
 	LI	39
 	CALL	STANDARD.IDL. ,D_L22
+;@2683
 	LA  2,	-SM_ACCURACY_ofs
 	LVA 2,	NODE_disp
 	LI	41
 	CALL	STANDARD.IDL. ,D_L22
+;@2684
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2685
 	LD  2,	-CD_IMPL_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	40
 	CALL	STANDARD.IDL. ,DI_L27
+;@2686
 	LA  2,	-CD_IMPL_SMALL_ofs
 	LVA 2,	NODE_disp
 	LI	58
 	CALL	STANDARD.IDL. ,D_L22
+;@2687
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2688
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13652,6 +14917,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2692
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ARRAY_L466__elab
 
@@ -13673,6 +14939,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ARRAY_L466__elab
 	BF	STANDARD.pe_raise_
+;@2701
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13700,46 +14967,57 @@ VAR	ANON_2701_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2703
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2704
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2705
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2706
 	LA  2,	-SM_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	42
 	CALL	STANDARD.IDL. ,D_L22
+;@2707
 	ULB  2,	-SM_IS_LIMITED_ofs
 	LVA 2,	NODE_disp
 	LI	43
 	CALL	STANDARD.IDL. ,DB_L25
+;@2708
 	ULB  2,	-SM_IS_PACKED_ofs
 	LVA 2,	NODE_disp
 	LI	44
 	CALL	STANDARD.IDL. ,DB_L25
+;@2709
 	LA  2,	-SM_INDEX_S_ofs
 	LVA 2,	NODE_disp
 	LI	61
 	CALL	STANDARD.IDL. ,D_L22
+;@2710
 	LA  2,	-SM_COMP_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	62
 	CALL	STANDARD.IDL. ,D_L22
+;@2711
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2712
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2713
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13754,6 +15032,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2719
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RECORD_L467__elab
 
@@ -13776,6 +15055,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_RECORD_L467__elab
 	BF	STANDARD.pe_raise_
+;@2728
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13803,54 +15083,67 @@ VAR	ANON_2728_20__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2730
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2731
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2732
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2733
 	LA  2,	-SM_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	42
 	CALL	STANDARD.IDL. ,D_L22
+;@2734
 	ULB  2,	-SM_IS_LIMITED_ofs
 	LVA 2,	NODE_disp
 	LI	43
 	CALL	STANDARD.IDL. ,DB_L25
+;@2735
 	ULB  2,	-SM_IS_PACKED_ofs
 	LVA 2,	NODE_disp
 	LI	44
 	CALL	STANDARD.IDL. ,DB_L25
+;@2736
 	LA  2,	-SM_DISCRIMINANT_S_ofs
 	LVA 2,	NODE_disp
 	LI	66
 	CALL	STANDARD.IDL. ,D_L22
+;@2737
 	LA  2,	-SM_COMP_LIST_ofs
 	LVA 2,	NODE_disp
 	LI	67
 	CALL	STANDARD.IDL. ,D_L22
+;@2738
 	LA  2,	-SM_REPRESENTATION_ofs
 	LVA 2,	NODE_disp
 	LI	68
 	CALL	STANDARD.IDL. ,D_L22
+;@2739
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2740
 	LI	0
 	LVA 2,	NODE_disp
 	LI	40
 	CALL	STANDARD.IDL. ,DI_L27
+;@2741
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2742
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13865,6 +15158,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2748
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ACCESS_L468__elab
 
@@ -13886,6 +15180,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_ACCESS_L468__elab
 	BF	STANDARD.pe_raise_
+;@2755
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -13913,50 +15208,62 @@ VAR	ANON_2755_21__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2757
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2758
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2759
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2760
 	LA  2,	-SM_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	42
 	CALL	STANDARD.IDL. ,D_L22
+;@2761
 	LA  2,	-SM_STORAGE_SIZE_ofs
 	LVA 2,	NODE_disp
 	LI	79
 	CALL	STANDARD.IDL. ,D_L22
+;@2762
 	ULB  2,	-SM_IS_CONTROLLED_ofs
 	LVA 2,	NODE_disp
 	LI	80
 	CALL	STANDARD.IDL. ,DB_L25
+;@2763
 	LA  2,	-SM_DESIG_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	81
 	CALL	STANDARD.IDL. ,D_L22
+;@2764
 	LA  2,	-SM_MASTER_ofs
 	LVA 2,	NODE_disp
 	LI	82
 	CALL	STANDARD.IDL. ,D_L22
+;@2765
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2766
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2767
 	LI	0
 	LVA 2,	NODE_disp
 	LI	28
 	CALL	STANDARD.IDL. ,DI_L27
+;@2768
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -13971,6 +15278,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2774
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTRAINED_ARRAY_L469__elab
 
@@ -13989,6 +15297,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTRAINED_ARRAY_L469__elab
 	BF	STANDARD.pe_raise_
+;@2781
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14016,38 +15325,47 @@ VAR	ANON_2781_17__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2783
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2784
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2785
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2786
 	ULB  2,	-SM_DEPENDS_ON_DSCRMT_ofs
 	LVA 2,	NODE_disp
 	LI	45
 	CALL	STANDARD.IDL. ,DB_L25
+;@2787
 	LA  2,	-SM_INDEX_SUBTYPE_S_ofs
 	LVA 2,	NODE_disp
 	LI	63
 	CALL	STANDARD.IDL. ,D_L22
+;@2788
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2789
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2790
 	LI	0
 	LVA 2,	NODE_disp
 	LI	40
 	CALL	STANDARD.IDL. ,DI_L27
+;@2791
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -14062,6 +15380,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2796
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTRAINED_RECORD_L470__elab
 
@@ -14080,6 +15399,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTRAINED_RECORD_L470__elab
 	BF	STANDARD.pe_raise_
+;@2803
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14107,42 +15427,52 @@ VAR	ANON_2803_17__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2805
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2806
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2807
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2808
 	ULB  2,	-SM_DEPENDS_ON_DSCRMT_ofs
 	LVA 2,	NODE_disp
 	LI	45
 	CALL	STANDARD.IDL. ,DB_L25
+;@2809
 	LA  2,	-SM_NORMALIZED_DSCRMT_S_ofs
 	LVA 2,	NODE_disp
 	LI	69
 	CALL	STANDARD.IDL. ,D_L22
+;@2810
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2811
 	LI	0
 	LVA 2,	NODE_disp
 	LI	28
 	CALL	STANDARD.IDL. ,DI_L27
+;@2812
 	LI  0
 	LVA 2,	NODE_disp
 	LI	30
 	CALL	STANDARD.IDL. ,DB_L25
+;@2813
 	LI	0
 	LVA 2,	NODE_disp
 	LI	40
 	CALL	STANDARD.IDL. ,DI_L27
+;@2814
 	LI	1
 	NEG
 	DUP
@@ -14156,6 +15486,7 @@ begin:
 	LVA 2,	NODE_disp
 	LI	46
 	CALL	STANDARD.IDL. ,DI_L27
+;@2815
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -14170,6 +15501,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2820
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTRAINED_ACCESS_L471__elab
 
@@ -14188,6 +15520,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_CONSTRAINED_ACCESS_L471__elab
 	BF	STANDARD.pe_raise_
+;@2828
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14215,30 +15548,37 @@ VAR	ANON_2828_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2830
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2831
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2832
 	LA  2,	-SM_BASE_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	38
 	CALL	STANDARD.IDL. ,D_L22
+;@2833
 	ULB  2,	-SM_DEPENDS_ON_DSCRMT_ofs
 	LVA 2,	NODE_disp
 	LI	45
 	CALL	STANDARD.IDL. ,DB_L25
+;@2834
 	LA  2,	-SM_DESIG_TYPE_ofs
 	LVA 2,	NODE_disp
 	LI	81
 	CALL	STANDARD.IDL. ,D_L22
+;@2835
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2836
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -14253,6 +15593,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2839
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRIVATE_L472__elab
 
@@ -14270,6 +15611,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_PRIVATE_L472__elab
 	BF	STANDARD.pe_raise_
+;@2846
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14297,26 +15639,32 @@ VAR	ANON_2846_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2848
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2849
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2850
 	LA  2,	-SM_DISCRIMINANT_S_ofs
 	LVA 2,	NODE_disp
 	LI	66
 	CALL	STANDARD.IDL. ,D_L22
+;@2851
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@2852
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2853
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -14331,6 +15679,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2856
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_L_PRIVATE_L473__elab
 
@@ -14348,6 +15697,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_L_PRIVATE_L473__elab
 	BF	STANDARD.pe_raise_
+;@2863
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14375,26 +15725,32 @@ VAR	ANON_2863_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2865
 	LA  2,	-SM_DERIVED_ofs
 	LVA 2,	NODE_disp
 	LI	36
 	CALL	STANDARD.IDL. ,D_L22
+;@2866
 	ULB  2,	-SM_IS_ANONYMOUS_ofs
 	LVA 2,	NODE_disp
 	LI	37
 	CALL	STANDARD.IDL. ,DB_L25
+;@2867
 	LA  2,	-SM_DISCRIMINANT_S_ofs
 	LVA 2,	NODE_disp
 	LI	66
 	CALL	STANDARD.IDL. ,D_L22
+;@2868
 	LA  2,	-SM_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	33
 	CALL	STANDARD.IDL. ,D_L22
+;@2869
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2870
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -14409,6 +15765,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2873
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INCOMPLETE_L474__elab
 
@@ -14424,6 +15781,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_INCOMPLETE_L474__elab
 	BF	STANDARD.pe_raise_
+;@2878
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14451,18 +15809,22 @@ VAR	ANON_2878_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2880
 	LA  2,	-SM_DISCRIMINANT_S_ofs
 	LVA 2,	NODE_disp
 	LI	66
 	CALL	STANDARD.IDL. ,D_L22
+;@2881
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2882
 	LA  2,	-XD_FULL_TYPE_SPEC_ofs
 	LVA 2,	NODE_disp
 	LI	84
 	CALL	STANDARD.IDL. ,D_L22
+;@2883
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -14477,6 +15839,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2886
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_UNIVERSAL_INTEGER_L475__elab
 
@@ -14490,6 +15853,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_UNIVERSAL_INTEGER_L475__elab
 	BF	STANDARD.pe_raise_
+;@2889
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14517,10 +15881,12 @@ VAR	ANON_2889_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2891
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2892
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -14535,6 +15901,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2895
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_UNIVERSAL_FIXED_L476__elab
 
@@ -14548,6 +15915,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_UNIVERSAL_FIXED_L476__elab
 	BF	STANDARD.pe_raise_
+;@2898
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14575,10 +15943,12 @@ VAR	ANON_2898_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2900
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2901
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -14593,6 +15963,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2904
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_UNIVERSAL_REAL_L477__elab
 
@@ -14606,6 +15977,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.MAKE_NOD.MAKE_UNIVERSAL_REAL_L477__elab
 	BF	STANDARD.pe_raise_
+;@2907
  hexa_show 'var elab NODE ', $
 VAR NODE_disp, Q
 VAR NODE__u, Q
@@ -14633,10 +16005,12 @@ VAR	ANON_2907_24__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', NODE_disp
 
 begin:
+;@2909
 	LA  2,	-XD_SOURCE_NAME_ofs
 	LVA 2,	NODE_disp
 	LI	35
 	CALL	STANDARD.IDL. ,D_L22
+;@2910
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size

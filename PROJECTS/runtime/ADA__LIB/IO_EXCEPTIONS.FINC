@@ -2,13 +2,22 @@ IO_EXCEPTIONS = 'IO_EXCEPTIONS'
 namespace IO_EXCEPTIONS
 
  hexa_show ' spec ', $
+;@F ../../../src/runtime/io_exceptions.ads
+;@5
 STR STATUS_ERROR__exc, "STATUS_ERROR"
+;@6
 STR MODE_ERROR__exc, "MODE_ERROR"
+;@7
 STR NAME_ERROR__exc, "NAME_ERROR"
+;@8
 STR USE_ERROR__exc, "USE_ERROR"
+;@9
 STR DEVICE_ERROR__exc, "DEVICE_ERROR"
+;@10
 STR END_ERROR__exc, "END_ERROR"
+;@11
 STR DATA_ERROR__exc, "DATA_ERROR"
+;@12
 STR LAYOUT_ERROR__exc, "LAYOUT_ERROR"
 ; EXC_LBL	L1
 end namespace

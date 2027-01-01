@@ -2,6 +2,8 @@ MACHINE_CODE = 'MACHINE_CODE'
 namespace MACHINE_CODE
 
  hexa_show ' spec ', $
+;@F ../../../src/runtime/machine_code.ads
+;@7
 _ASM_OPCODE = '_ASM_OPCODE'
 namespace _ASM_OPCODE
 VAR use__info, Q
@@ -66,6 +68,7 @@ END_BLOC_DEF 8, 0, 54
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@23
 _ASM_OPCODE_0 = '_ASM_OPCODE_0'
 namespace _ASM_OPCODE_0
 VAR use__info, Q
@@ -104,6 +107,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@24
 _ASM_OPCODE_1 = '_ASM_OPCODE_1'
 namespace _ASM_OPCODE_1
 VAR use__info, Q
@@ -142,6 +146,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@25
 _ASM_OPCODE_B = '_ASM_OPCODE_B'
 namespace _ASM_OPCODE_B
 VAR use__info, Q
@@ -180,6 +185,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@26
 _ASM_OPCODE_2 = '_ASM_OPCODE_2'
 namespace _ASM_OPCODE_2
 VAR use__info, Q
@@ -218,6 +224,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@27
 _ASM_OPCODE_3 = '_ASM_OPCODE_3'
 namespace _ASM_OPCODE_3
 VAR use__info, Q
@@ -256,6 +263,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@29
 _ASM_OP_0 = '_ASM_OP_0'
 namespace _ASM_OP_0
 VAR use__info, Q
@@ -282,6 +290,7 @@ __TZ5H:
 __TZ5B:
 	SD	0, SIZ__
 end namespace
+;@33
 _ASM_OP_1 = '_ASM_OP_1'
 namespace _ASM_OP_1
 VAR use__info, Q
@@ -310,6 +319,7 @@ __TZ6H:
 __TZ6B:
 	SD	0, SIZ__
 end namespace
+;@38
 _ASM_OP_2 = '_ASM_OP_2'
 namespace _ASM_OP_2
 VAR use__info, Q
@@ -340,6 +350,7 @@ __TZ7H:
 __TZ7B:
 	SD	0, SIZ__
 end namespace
+;@44
 _ASM_OP_3 = '_ASM_OP_3'
 namespace _ASM_OP_3
 VAR use__info, Q
@@ -372,6 +383,7 @@ __TZ8H:
 __TZ8B:
 	SD	0, SIZ__
 end namespace
+;@53
 _ASM_OP_B = '_ASM_OP_B'
 namespace _ASM_OP_B
 VAR use__info, Q
@@ -400,6 +412,7 @@ __TZ9H:
 __TZ9B:
 	SD	0, SIZ__
 end namespace
+;@59
 _ASM_CELLULE = '_ASM_CELLULE'
 namespace _ASM_CELLULE
 VAR use__info, Q
@@ -411,6 +424,7 @@ END_BLOC_DEF 8, 0, 1
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@61
 _ASM_OP_S = '_ASM_OP_S'
 namespace _ASM_OP_S
 VAR use__info, Q
@@ -439,6 +453,7 @@ __TZ10H:
 __TZ10B:
 	SD	0, SIZ__
 end namespace
+;@68
 _ASM_ETIQUETTE = '_ASM_ETIQUETTE'
 namespace _ASM_ETIQUETTE
 VAR use__info, Q
@@ -452,6 +467,7 @@ END_BLOC_DEF 8, 0, 3
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@70
 _ASM_OP_R = '_ASM_OP_R'
 namespace _ASM_OP_R
 VAR use__info, Q

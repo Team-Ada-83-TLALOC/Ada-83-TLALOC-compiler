@@ -86,12 +86,14 @@ LOAD ../../src/sem_phase/idl-sem_phase-univ_ops.adb
 LOAD ../../src/sem_phase/idl-sem_phase-vis_util.adb
 LOAD ../../src/sem_phase/idl-sem_phase.adb
 LOAD ../../src/target_code/target_code-emits-arm64_target.adb
+LOAD ../../src/target_code/target_code-emits-debogage.adb
 LOAD ../../src/target_code/target_code-emits-riscv64_target.adb
 LOAD ../../src/target_code/target_code-emits-x86_64_target-optimiseur.adb
 LOAD ../../src/target_code/target_code-emits-x86_64_target.adb
 LOAD ../../src/target_code/target_code-emits.adb
 LOAD ../../src/target_code/target_code-ir.adb
 LOAD ../../src/target_code/target_code-lex.adb
+LOAD ../../src/target_code/target_code-marques.adb
 LOAD ../../src/target_code/target_code-passes.adb
 LOAD ../../src/target_code/target_code-symbols.adb
 LOAD ../../src/target_code/target_code.adb

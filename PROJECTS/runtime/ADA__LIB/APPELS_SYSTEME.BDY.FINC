@@ -20,6 +20,8 @@ display 'including trans withed unit IO_EXCEPTIONS.FINC', 10
 end if
 namespace APPELS_SYSTEME
 
+;@F ../../../src/runtime/appels_systeme.adb
+;@13
  hexa_show 'var elab COMPTEUR_TEMPORAIRE ', $
 VAR COMPTEUR_TEMPORAIRE_disp, D
 	LI	0
@@ -34,6 +36,7 @@ VAR COMPTEUR_TEMPORAIRE_disp, D
 	SD  0,	STANDARD.APPELS_SYSTEME.COMPTEUR_TEMPORAIRE_disp
 
  hexa_show ' disp ', COMPTEUR_TEMPORAIRE_disp
+;@16
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.CREER_L1__elab
 
@@ -49,8 +52,11 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@19
 	LA 1 ,	-8
+;@20
 	SYS_FILE_CREATE
+;@21
 	SQ 1 ,	-16
 ret_lbl:
 	UNLINKR 1
@@ -58,6 +64,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@28
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.OUVRIR_L2__elab
 
@@ -73,8 +80,11 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@31
 	LA 1 ,	-8
+;@32
 	SYS_FILE_OPEN
+;@33
 	SQ 1 ,	-16
 ret_lbl:
 	UNLINKR 1
@@ -82,6 +92,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@40
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.FERMER_L3__elab
 
@@ -97,8 +108,11 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@43
 	LD 1 ,	-8
+;@44
 	SYS_FILE_CLOSE
+;@45
 	SQ 1 ,	-16
 ret_lbl:
 	UNLINKR 1
@@ -106,6 +120,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@52
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.DETRUIRE_L4__elab
 
@@ -121,8 +136,11 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@55
 	LA 1 ,	-8
+;@56
 	SYS_FILE_DELETE
+;@57
 	SQ 1 ,	-16
 ret_lbl:
 	UNLINKR 1
@@ -130,6 +148,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@64
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.POSITIONNER_L5__elab
 
@@ -146,9 +165,13 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@67
 	LD 1 ,	-16
+;@68
 	LD 1 ,	-8
+;@69
 	SYS_FILE_SET_POS
+;@70
 	SQ 1 ,	-24
 ret_lbl:
 	UNLINKR 1
@@ -156,6 +179,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@77
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.POSITION_L6__elab
 
@@ -171,8 +195,11 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@80
 	LD 1 ,	-8
+;@81
 	SYS_FILE_GET_POS
+;@82
 	SQ 1 ,	-16
 ret_lbl:
 	UNLINKR 1
@@ -180,6 +207,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@89
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.TAILLE_L7__elab
 
@@ -195,8 +223,11 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@92
 	LD 1 ,	-8
+;@93
 	SYS_FILE_GET_SIZE
+;@94
 	SQ 1 ,	-16
 ret_lbl:
 	UNLINKR 1
@@ -204,6 +235,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@101
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.LIRE_L8__elab
 
@@ -221,10 +253,15 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@104
 	LD 1 ,	-16
+;@105
 	LA 1 ,	-24
+;@106
 	LD 1 ,	-8
+;@107
 	SYS_FILE_READ
+;@108
 	SQ 1 ,	-32
 ret_lbl:
 	UNLINKR 1
@@ -232,6 +269,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@115
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.ECRIRE_L9__elab
 
@@ -249,10 +287,15 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@118
 	LD 1 ,	-16
+;@119
 	LA 1 ,	-24
+;@120
 	LD 1 ,	-8
+;@121
 	SYS_FILE_WRITE
+;@122
 	SQ 1 ,	-32
 ret_lbl:
 	UNLINKR 1
@@ -260,6 +303,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@129
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10__elab
 
@@ -272,17 +316,21 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10__elab
 	BF	STANDARD.pe_raise_
+;@135
  hexa_show 'var elab ID ', $
 VAR ID_disp, D
 
  hexa_show ' disp ', ID_disp
+;@136
  hexa_show 'var elab R ', $
 VAR R_disp, D
 
  hexa_show ' disp ', R_disp
 
 begin:
+;@138
 LOOP__1:
+;@139
 	LD 0,	STANDARD.APPELS_SYSTEME.COMPTEUR_TEMPORAIRE_disp
 	LI	1
 	ADD
@@ -303,8 +351,10 @@ LOOP__1:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.APPELS_SYSTEME.COMPTEUR_TEMPORAIRE_disp
+;@140
 namespace	BLOCK__2
 ELB 2
+;@141
  hexa_show 'var elab N ', $
 VAR N_disp, Q
 VAR N__u, Q
@@ -330,6 +380,7 @@ end namespace
 	SA	2, N__u
 
  hexa_show ' disp ', N_disp
+;@142
  hexa_show 'var elab NOM ', $
 VAR NOM_disp, Q
 VAR NOM__u, Q
@@ -486,15 +537,18 @@ STR ANON_142_79_L22_D, ".tmp"
  hexa_show ' disp ', NOM_disp
 
 begin:
+;@144
 	LI	0
 	LVA  2,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.BLOCK__2.NOM_disp
 	CALL	STANDARD.APPELS_SYSTEME. ,OUVRIR_L2
 	SD  1,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.ID_disp
+;@145
 
 	LD 1,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.ID_disp
 	LI	0
 	CLT
 	BF	L28
+;@146
 	LVA 2,	NOM_disp
 VAR	RET_INFO_L29, Q
 	DUP
@@ -514,12 +568,14 @@ VAR	RET_INFO_L29, Q
 	BRA	L27
 L28:
 L27:
+;@148
 	LI	0
 	LD 1,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.ID_disp
 	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
 	SD  1,	STANDARD.APPELS_SYSTEME.NOM_TEMPORAIRE_L10.R_disp
 	UNLINKR 2
 endPRO
+;@138
 	BRA	LOOP__1
 L21:
 	BRA	STANDARD.pe_raise_
@@ -529,6 +585,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@157
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.LIRE_DOUBLE_L11__elab
 
@@ -544,7 +601,9 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@160
 	LIQ 1 ,	-8
+;@161
 	SQ 1 ,	-16
 ret_lbl:
 	UNLINKR 1
@@ -552,6 +611,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@168
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.ECRIRE_DOUBLE_L12__elab
 
@@ -567,7 +627,9 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@171
 	LQ 1 ,	-16
+;@172
 	SIQ 1 ,	-8
 ret_lbl:
 	UNLINKR 1
@@ -575,6 +637,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@179
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.EN_SIMPLE_L13__elab
 
@@ -588,26 +651,31 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.APPELS_SYSTEME.EN_SIMPLE_L13__elab
 	BF	STANDARD.pe_raise_
+;@185
  hexa_show 'var elab A ', $
 VAR A_disp, Q
 	LQ  1,	-V_ofs
 	SQ  1,	A_disp
 
  hexa_show ' disp ', A_disp
+;@186
  hexa_show 'var elab E ', $
 VAR E_disp, D
 	LI	0
 	SD  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@187
  hexa_show 'var elab M ', $
 VAR M_disp, D
 
  hexa_show ' disp ', M_disp
+;@188
  hexa_show 'var elab MOTIF ', $
 VAR MOTIF_disp, D
 
  hexa_show ' disp ', MOTIF_disp
+;@189
  hexa_show 'var elab NEGATIF ', $
 VAR NEGATIF_disp, B
 	LI	0
@@ -616,35 +684,42 @@ VAR NEGATIF_disp, B
  hexa_show ' disp ', NEGATIF_disp
 
 begin:
+;@191
 
 	LQ  1,	-V_ofs
 	LIF	0.0
 	FCEQ
 	BF	L37
+;@192
 	LI	0
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L36
 L37:
 L36:
+;@194
 
 	LQ 1,	A_disp
 	LIF	0.0
 	FCLT
 	BF	L39
+;@195
 	LI	1
 	SB  1,	NEGATIF_disp
+;@196
 	LQ 1,	A_disp
 	FNEG
 	SQ  1,	A_disp
 	BRA	L38
 L39:
 L38:
+;@198
 LOOP__3:
 	LQ 1,	A_disp
 	LIF	2.0
 	FCGE
 	BF	L40
+;@199
 	LQ 1,	A_disp
 	LIF	2.0
 	DUP
@@ -653,6 +728,7 @@ LOOP__3:
 	BT	STANDARD.ne_raise_
 	FDIV
 	SQ  1,	A_disp
+;@200
 	LD 1,	E_disp
 	LI	1
 	ADD
@@ -665,21 +741,26 @@ LOOP__3:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	E_disp
+;@201
 	LD 1,	E_disp
 	LI	128
 	CGT
 	BT	L40
+;@198
 	BRA	LOOP__3
 L40:
+;@203
 LOOP__4:
 	LQ 1,	A_disp
 	LIF	1.0
 	FCLT
 	BF	L42
+;@204
 	LQ 1,	A_disp
 	LIF	2.0
 	FMUL
 	SQ  1,	A_disp
+;@205
 	LD 1,	E_disp
 	LI	1
 	SUB
@@ -692,6 +773,7 @@ LOOP__4:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	E_disp
+;@206
 	LD 1,	E_disp
 	LI	160
 	NEG
@@ -705,8 +787,10 @@ LOOP__4:
 	BT	STANDARD.ne_raise_
 	CLT
 	BT	L42
+;@203
 	BRA	LOOP__4
 L42:
+;@208
 
 	LD 1,	E_disp
 	LI	126
@@ -721,6 +805,7 @@ L42:
 	BT	STANDARD.ne_raise_
 	CGE
 	BF	L45
+;@209
 	LQ 1,	A_disp
 	LIF	2.0
 	LI	23
@@ -758,6 +843,7 @@ L49:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	M_disp
+;@210
 
 	LD 1,	M_disp
 	LI	2
@@ -775,6 +861,7 @@ L49:
 	BT	STANDARD.ne_raise_
 	CEQ
 	BF	L51
+;@211
 	LI	2
 	LI	23
 	SHL
@@ -789,6 +876,7 @@ L49:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	M_disp
+;@212
 	LD 1,	E_disp
 	LI	1
 	ADD
@@ -804,11 +892,13 @@ L49:
 	BRA	L50
 L51:
 L50:
+;@214
 
 	LD 1,	E_disp
 	LI	127
 	CGT
 	BF	L53
+;@215
 	LI	255
 	LI	2
 	LI	23
@@ -835,6 +925,7 @@ L50:
 	SD  1,	MOTIF_disp
 	BRA	L52
 L53:
+;@217
 	LD 1,	E_disp
 	LI	127
 	ADD
@@ -904,6 +995,7 @@ L53:
 L52:
 	BRA	L44
 L45:
+;@219
 	LD 1,	E_disp
 	LI	150
 	NEG
@@ -917,6 +1009,7 @@ L45:
 	BT	STANDARD.ne_raise_
 	CGE
 	BF	L54
+;@220
 	LQ 1,	A_disp
 	LIF	2.0
 	LD 1,	E_disp
@@ -966,12 +1059,15 @@ L58:
 	SD  1,	MOTIF_disp
 	BRA	L44
 L54:
+;@222
 	LI	0
 	SD  1,	MOTIF_disp
 L44:
+;@224
 
 	ULB 1,	NEGATIF_disp
 	BF	L60
+;@225
 	LD 1,	MOTIF_disp
 	LI	-002147483648
 	ADD
@@ -987,6 +1083,7 @@ L44:
 	BRA	L59
 L60:
 L59:
+;@227
 	LD 1,	MOTIF_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -997,6 +1094,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@234
 	LI	1
 	SD	0, STANDARD.APPELS_SYSTEME.DE_SIMPLE_L14__elab
 
@@ -1010,18 +1108,21 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.APPELS_SYSTEME.DE_SIMPLE_L14__elab
 	BF	STANDARD.pe_raise_
+;@238
  hexa_show 'var elab B ', $
 VAR B_disp, D
 	LD  1,	-MOTIF_ofs
 	SD  1,	B_disp
 
  hexa_show ' disp ', B_disp
+;@239
  hexa_show 'var elab NEGATIF ', $
 VAR NEGATIF_disp, B
 	LI	0
 	SB  1,	NEGATIF_disp
 
  hexa_show ' disp ', NEGATIF_disp
+;@240
  hexa_show 'var elab E ', $
 VAR E_disp, D
 
@@ -1030,19 +1131,23 @@ VAR E_disp, D
 VAR M_disp, D
 
  hexa_show ' disp ', M_disp
+;@241
  hexa_show 'var elab V ', $
 VAR V_disp, Q
 
  hexa_show ' disp ', V_disp
 
 begin:
+;@243
 
 	LD 1,	B_disp
 	LI	0
 	CLT
 	BF	L64
+;@244
 	LI	1
 	SB  1,	NEGATIF_disp
+;@245
 	LD 1,	B_disp
 	LI	-002147483648
 	SUB
@@ -1058,6 +1163,7 @@ begin:
 	BRA	L63
 L64:
 L63:
+;@247
 	LD 1,	B_disp
 	LI	2
 	LI	23
@@ -1086,6 +1192,7 @@ L63:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	E_disp
+;@248
 	LD 1,	B_disp
 	LI	2
 	LI	23
@@ -1106,20 +1213,24 @@ L63:
 	BT	STANDARD.ne_raise_
 	MODI
 	SD  1,	M_disp
+;@249
 
 	LD 1,	E_disp
 	LI	255
 	CEQ
 	BF	L66
+;@250
 	LCA	STANDARD.IO_EXCEPTIONS.DATA_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L65
 L66:
+;@251
 	LD 1,	E_disp
 	LI	0
 	CEQ
 	BF	L67
+;@252
 	LD 1,	M_disp
 	CVTIF
 	LIF	2.0
@@ -1160,6 +1271,7 @@ L71:
 	SQ  1,	V_disp
 	BRA	L65
 L67:
+;@254
 	LIF	1.0
 	LD 1,	M_disp
 	CVTIF
@@ -1237,15 +1349,18 @@ L79:
 	FMUL
 	SQ  1,	V_disp
 L65:
+;@256
 
 	ULB 1,	NEGATIF_disp
 	BF	L81
+;@257
 	LQ 1,	V_disp
 	FNEG
 	SQ  1,	V_disp
 	BRA	L80
 L81:
 L80:
+;@259
 	LQ 1,	V_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl

@@ -66,18 +66,18 @@ B_MANQUE : 156 tests
   b38101c   1 manquee(s) ; b38101c.ada:48 -- ERROR: U1 VIOLATES (6) AND (7) ABOVE.
   b38106a   rien de signale, puis plantage de l'expanseur ; b38106a.ada raised PROGRAM_ERROR : idl.adb:407 explicit raise
   b38106b   rien de signale, puis plantage de l'expanseur ; b38106b.ada raised PROGRAM_ERROR : idl.adb:407 explicit raise
-  b41305a   rien de signale, puis plantage de l'expanseur ; b41305a.ada raised PROGRAM_ERROR : expander-utils.adb:171 explicit raise
+  b41305a   rien de signale, puis plantage de l'expanseur ; b41305a.ada raised PROGRAM_ERROR : expander-utils.adb:254 explicit raise
   b41325b   4 manquee(s) ; b41325b.ada:60 -- ERROR:
   b42004a   1 manquee(s) ; b42004a.ada:15 -- ERROR: LITERALS NOT
   b43102a   2 manquee(s) ; b43102a.ada:35 -- ERROR: NOT STATIC.
   b44002a   6 manquee(s) ; b44002a.ada:52 -- ERROR: LABEL  AS PRIMARY
-  b44002c   rien de signale, puis plantage de l'expanseur ; b44002c.ada raised PROGRAM_ERROR : expander-instructions.adb:2719 explicit raise
+  b44002c   rien de signale, puis plantage de l'expanseur ; b44002c.ada raised PROGRAM_ERROR : expander-instructions.adb:2725 explicit raise
   b45116a   3 manquee(s) ; b45116a.ada:71 -- ERROR: MULTI-DIMENSIONAL
   b45261b   6 manquee(s) ; b45261b.ada:42 -- ERROR: ORDERING NOT AVAILABLE
   b45261c   2 manquee(s) ; b45261c.ada:43 -- ERROR: ORDERING NOT AVAILABLE
   b45261d   2 manquee(s) ; b45261d.ada:41 -- ERROR: ORDERING NOT AVAILABLE
   b45661a   2 manquee(s) ; b45661a.ada:73 -- ERROR: BOOL_MATRIX (VAR.) ARG.
-  b46004e   rien de signale, puis plantage de l'expanseur ; b46004e.ada raised PROGRAM_ERROR : expander-utils.adb:171 explicit raise
+  b46004e   rien de signale, puis plantage de l'expanseur ; b46004e.ada raised PROGRAM_ERROR : expander-utils.adb:254 explicit raise
   b48002a   5 manquee(s) ; b48002a.ada:33 -- ERROR: NOT T'(EXP).
   b48002d   6 manquee(s) ; b48002d.ada:94 -- ERROR: 7.
   b48003c   2 manquee(s) ; b48003c.ada:68 -- ERROR:
@@ -170,7 +170,7 @@ B_MANQUE : 156 tests
   bc2001e   1 manquee(s) ; bc2001e.ada:14 -- ERROR: GENERIC
   bc3002d   1 manquee(s) ; bc3002d.ada:26 -- ERROR: DUPL. ASSOC.
   bc3005a   1 manquee(s) ; bc3005a.ada:37 -- ERROR: SUBPR -> OBJ.
-  bc3016a   rien de signale, puis plantage de l'expanseur ; bc3016a.ada raised PROGRAM_ERROR : expander-utils.adb:171 explicit raise
+  bc3016a   rien de signale, puis plantage de l'expanseur ; bc3016a.ada raised PROGRAM_ERROR : expander-utils.adb:254 explicit raise
   bc3017a   rien de signale, puis plantage de l'expanseur ; bc3017a.ada raised PROGRAM_ERROR : idl.adb:407 explicit raise
   bc3018a   2 manquee(s) ; bc3018a.ada:42 -- ERROR: "+".
   bc3204c   2 manquee(s) ; bc3204c4.dep:14 -- ERROR: EITHER THIS UNIT SHOULD BE REJECTED BECAUSE OF THE

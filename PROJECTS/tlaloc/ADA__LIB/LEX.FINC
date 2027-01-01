@@ -2,6 +2,8 @@ LEX = 'LEX'
 namespace LEX
 
  hexa_show ' spec ', $
+;@F ../../../src/par_phase/lex.ads
+;@11
 _LEX_TYPE = '_LEX_TYPE'
 namespace _LEX_TYPE
 VAR use__info, Q
@@ -106,6 +108,7 @@ END_BLOC_DEF 8, 0, 94
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@41
 _LT_RESERVED = '_LT_RESERVED'
 namespace _LT_RESERVED
 VAR use__info, Q
@@ -144,6 +147,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@42
 _LT_SYMBOL = '_LT_SYMBOL'
 namespace _LT_SYMBOL
 VAR use__info, Q
@@ -182,6 +186,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@43
 _LT_TERMINAL = '_LT_TERMINAL'
 namespace _LT_TERMINAL
 VAR use__info, Q
@@ -220,6 +225,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@44
 _LT_WITH_SEMANTICS = '_LT_WITH_SEMANTICS'
 namespace _LT_WITH_SEMANTICS
 VAR use__info, Q
@@ -258,6 +264,7 @@ VAR PARENT__u, Q
 	LA  ,  24
 	SA	0, IMAGES__i
 end namespace
+;@47
  hexa_show 'var elab MAX_STRING ', $
 VAR MAX_STRING_disp, D
 	LI	255
@@ -272,6 +279,7 @@ VAR MAX_STRING_disp, D
 	SD  0,	STANDARD.LEX.MAX_STRING_disp
 
  hexa_show ' disp ', MAX_STRING_disp
+;@49
 _LINE_OF_SOURCE = '_LINE_OF_SOURCE'
 namespace _LINE_OF_SOURCE
 VAR use__info, Q
@@ -344,6 +352,7 @@ __TZ5H:
 __TZ5B:
 	SD	0, SIZ__
 end namespace
+;@54
  hexa_show 'var elab SLINE ', $
 VAR SLINE_disp, Q
 VAR SLINE__u, Q
@@ -354,46 +363,56 @@ VAR SLINE__dat, STANDARD.LEX._LINE_OF_SOURCE.size
 	SA	0, SLINE__u
 
  hexa_show ' disp ', SLINE_disp
+;@55
  hexa_show 'var elab LAST ', $
 VAR LAST_disp, D
 
  hexa_show ' disp ', LAST_disp
+;@56
  hexa_show 'var elab COL ', $
 VAR COL_disp, D
 
  hexa_show ' disp ', COL_disp
+;@57
  hexa_show 'var elab F_COL ', $
 VAR F_COL_disp, D
 
  hexa_show ' disp ', F_COL_disp
+;@58
  hexa_show 'var elab E_COL ', $
 VAR E_COL_disp, D
 
  hexa_show ' disp ', E_COL_disp
+;@59
  hexa_show 'var elab LTYPE ', $
 VAR LTYPE_disp, B
 
  hexa_show ' disp ', LTYPE_disp
+;@61
  hexa_show 'var elab LEX_DEBUG ', $
 VAR LEX_DEBUG_disp, B
 	LI	0
 	SB  0,	STANDARD.LEX.LEX_DEBUG_disp
 
  hexa_show ' disp ', LEX_DEBUG_disp
+;@63
 
 VAR LEX_SCAN_L1__elab, D
 	LI	0
 	SD	0, LEX_SCAN_L1__elab
+;@64
 
 VAR TOKEN_STRING_L2__elab, D
 	LI	0
 	SD	0, TOKEN_STRING_L2__elab
+;@65
  hexa_show 'var elab NOMBRE_FAUTIF ', $
 VAR NOMBRE_FAUTIF_disp, B
 	LI	0
 	SB  0,	STANDARD.LEX.NOMBRE_FAUTIF_disp
 
  hexa_show ' disp ', NOMBRE_FAUTIF_disp
+;@69
 
 VAR LEX_IMAGE_L3__elab, D
 	LI	0

@@ -43,11 +43,12 @@ use  TEXT_IO;
 
 					-----------
 procedure					TARGET_CODE	( CPU_NAME, OS_NAME, UNIT_NAME :STRING;
-							  MAP, OPTIMIZE :BOOLEAN := FALSE )
+							  MAP, OPTIMIZE, DEBUG :BOOLEAN := FALSE )
 is					-----------
   --| CPU_NAME : X86_64, ARM64 ou RISCV64 (forme canonique rendue par CLI).
   --| UNIT_NAME : nom du .fas sans extension. MAP : carto (display/hexa_show).
   --| OPTIMIZE : code optimise (lot 2, x86-64 ; sans effet sur les autres cibles).
+  --| DEBUG : symboles ELF, lignes DWARF, fichier:ligne des exceptions non rattrapees (lot 7).
 
 
   --				C I B L E S   E T   T R A I T S
@@ -62,6 +63,11 @@ is					-----------
   OPTIMISER		: BOOLEAN		:= FALSE;							--| lot 2 : EMITS.X86_64_TARGET.OPTIMISEUR. Sans l'option,
 												--| les octets sont ceux d'avant le lot
 
+  DEBOGUER		: BOOLEAN		:= FALSE;							--| lot 7 : MARQUES et EMITS.DEBOGAGE. Sans l'option,
+												--| les octets sont ceux d'avant le lot
+  PROGRAMME		:constant STRING	:= UNIT_NAME;							--| pour EMITS.DEBOGAGE : un parametre de TARGET_CODE n'y
+												--| est pas visible (sous-unite de sous-unite)
+
   type TARGET_TRAITS	is record
 			  E_MACHINE	: INTEGER;						--| 62 / 183 / 243
 			  ORIG		: INTEGER;						--| 16#400000#
@@ -71,6 +77,7 @@ is					-----------
 			  MEMSZ_RESERVE	: LONG_INTEGER;						--| reserve co-pile au dessus du code (p_memsz)
 			  PROLOGUE_SIZE	: INTEGER;						--| amorcage (codi queue) : 82 x86, 92 arm
 			  BRA_SIZE	: INTEGER;						--| taille du BRA de BEGIN_BLOC_DEF : 5 x86, 4 arm
+			  RELAIS_SIZE	: INTEGER;						--| lot 7 : taille d'un relais de levee (CODE /DEBUG)
       --  numeros de syscalls (openat/unlinkat cote arm et riscv), constantes ioctl, etc.
 			end record;
 
@@ -179,6 +186,7 @@ is					-----------
     function  IS_DEFINED	( DOTTED :STRING )			return BOOLEAN;
     function  CLASS_OF	( S :SYM_ID )			return SYM_CLASS;
     function  VALUE_OF	( S :SYM_ID )			return VALUE_TYPE;				--| leve si valeur non posee (garde anti bug de phase)
+    function  CHEMIN	( S :SCOPE_ID )			return STRING;				--| noms des portees, de la racine a S, separes par '.'
     function  SCOPE_UNDER	( S :SYM_ID )			return SCOPE_ID;				--| scope OUVERT par S (classe SCOPE_NAME)
     procedure SET_EPOCH	( N :NATURAL );								--| epoque des boucles d'elements (TC-24)
 
@@ -271,6 +279,35 @@ is					-----------
 	--
   end	IR;
 	--
+
+			-------
+  package			MARQUES
+  is			-------
+
+    --| Lot 7, CODE /DEBUG : les reperes de ligne que l'expanseur met en commentaire dans le .FINC (EXPANDER.UTILS,
+    --| MARQUER). LEX les note a la lecture, avec le numero de l'element qui suit ; les passes, qui parcourent les
+    --| elements dans l'ordre du texte, demandent le repere en vigueur par SITUER.
+
+    procedure NOTER_FICHIER	( NOM :STRING );								--| ;@F
+    procedure NOTER_LIGNE	( N :NATURAL );								--| ;@n (0 : plus de ligne connue)
+    procedure NOTER_RELANCE;										--| ;@R
+    function  FICHIER_EN_LECTURE				return NATURAL;				--| a garder par LEX le temps d'un include
+    procedure REPRENDRE	( FICHIER :NATURAL );
+
+    procedure REVENIR;										--| avant un parcours des elements
+    procedure SITUER	( E :IR.ELT_ID );								--| E croissant d'un appel a l'autre
+    function  LIGNE						return NATURAL;				--| de l'element situe ; 0 : inconnue
+    function  FICHIER						return NATURAL;				--| son rang, 0 : inconnu
+    function  RELANCE						return BOOLEAN;				--| exception relancee : son site est deja connu
+
+    function  NOMBRE_DE_MARQUES					return NATURAL;
+    function  NOMBRE_DE_FICHIERS				return NATURAL;
+    function  NOM_DU_FICHIER	( F :POSITIVE )			return STRING;
+
+	-------
+  end	MARQUES;
+	-------
+
 
 			------
   package			PASSES
@@ -407,6 +444,7 @@ is					-----------
   package body		LEX		is separate;						--| target_code-lex.adb
   package body		SYMBOLS		is separate;						--| target_code-symbols.adb
   package body		IR		is separate;						--| target_code-ir.adb
+  package body		MARQUES		is separate;						--| target_code-marques.adb (lot 7)
   package body		PASSES		is separate;						--| target_code-passes.adb
   package body		EMITS		is separate;						--| target_code-emits.adb (+ encode_* en sous-unites)
 
@@ -421,6 +459,7 @@ begin
   end if;
 
   GENERATE_BINARY_MAP	:= MAP;
+  DEBOGUER		:= DEBUG;
   OPTIMISER		:= OPTIMIZE  and then  TARGET_CPU = X86_64;
   if  OPTIMIZE  and then  not OPTIMISER  then
     PUT_LINE( "CODE : NO OPTIMIZATION YET FOR " & CPU_NAME & ", ORDINARY CODE" );
@@ -433,6 +472,11 @@ begin
     end if;
     LEX.RUN_P0( IDL.NOM_DE_FICHIER( UNIT_NAME ) & FAS_EXT );						--| lot 76 : nom de fichier reduit
     PUT( '.' );
+
+    if  DEBOGUER  and then  MARQUES.NOMBRE_DE_MARQUES = 0  then
+      NEW_LINE;
+      PUT_LINE( "CODE : NO SOURCE LINES IN THE LIBRARY, IT WAS COMPILED BY AN OLDER TLALOC" );
+    end if;
 
     PASSES.P1_REACH;
     PUT( '.' );

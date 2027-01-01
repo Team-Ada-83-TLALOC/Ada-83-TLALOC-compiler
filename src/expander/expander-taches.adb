@@ -208,6 +208,7 @@ separate ( EXPANDER )
   begin
     PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & CTX );
     PUT_LINE( tab & "SA" & tab & "0, STANDARD.EXCEPTIONS_CURRENT_disp" );
+    CODI.MARQUER_RELANCE;										--| lot 7
     PUT_LINE( tab & "BRA" & tab & "STANDARD.exc_raise_" );
 
   end	RELANCER;

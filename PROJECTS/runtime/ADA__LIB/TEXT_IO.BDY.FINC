@@ -12,6 +12,8 @@ display 'including trans withed unit MACHINE_CODE.FINC', 10
 end if
 namespace TEXT_IO
 
+;@F ../../../src/runtime/text_io.adb
+;@7
  hexa_show 'var elab STDOUT_PAGE_LENGTH ', $
 VAR STDOUT_PAGE_LENGTH_disp, D
 	LI	0
@@ -26,6 +28,7 @@ VAR STDOUT_PAGE_LENGTH_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_PAGE_LENGTH_disp
 
  hexa_show ' disp ', STDOUT_PAGE_LENGTH_disp
+;@8
  hexa_show 'var elab STDOUT_LINE_LENGTH ', $
 VAR STDOUT_LINE_LENGTH_disp, D
 	LI	0
@@ -40,6 +43,7 @@ VAR STDOUT_LINE_LENGTH_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_LINE_LENGTH_disp
 
  hexa_show ' disp ', STDOUT_LINE_LENGTH_disp
+;@9
  hexa_show 'var elab STDOUT_PAGE ', $
 VAR STDOUT_PAGE_disp, D
 	LI	1
@@ -54,6 +58,7 @@ VAR STDOUT_PAGE_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_PAGE_disp
 
  hexa_show ' disp ', STDOUT_PAGE_disp
+;@10
  hexa_show 'var elab STDOUT_LINE ', $
 VAR STDOUT_LINE_disp, D
 	LI	1
@@ -68,6 +73,7 @@ VAR STDOUT_LINE_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_LINE_disp
 
  hexa_show ' disp ', STDOUT_LINE_disp
+;@11
  hexa_show 'var elab STDOUT_COL ', $
 VAR STDOUT_COL_disp, D
 	LI	1
@@ -82,6 +88,7 @@ VAR STDOUT_COL_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_COL_disp
 
  hexa_show ' disp ', STDOUT_COL_disp
+;@12
  hexa_show 'var elab TEMP_COUNT ', $
 VAR TEMP_COUNT_disp, D
 	LI	0
@@ -96,6 +103,7 @@ VAR TEMP_COUNT_disp, D
 	SD  0,	STANDARD.TEXT_IO.TEMP_COUNT_disp
 
  hexa_show ' disp ', TEMP_COUNT_disp
+;@14
  hexa_show 'var elab DEFAULT_INPUT ', $
 VAR DEFAULT_INPUT_disp, Q
 VAR DEFAULT_INPUT__u, Q
@@ -118,6 +126,7 @@ VAR DEFAULT_INPUT__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', DEFAULT_INPUT_disp
+;@15
  hexa_show 'var elab DEFAULT_OUTPUT ', $
 VAR DEFAULT_OUTPUT_disp, Q
 VAR DEFAULT_OUTPUT__u, Q
@@ -140,6 +149,7 @@ VAR DEFAULT_OUTPUT__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', DEFAULT_OUTPUT_disp
+;@16
  hexa_show 'var elab STD_INPUT ', $
 VAR STD_INPUT_disp, Q
 VAR STD_INPUT__u, Q
@@ -162,6 +172,7 @@ VAR STD_INPUT__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', STD_INPUT_disp
+;@17
  hexa_show 'var elab STD_OUTPUT ', $
 VAR STD_OUTPUT_disp, Q
 VAR STD_OUTPUT__u, Q
@@ -184,6 +195,9 @@ VAR STD_OUTPUT__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', STD_OUTPUT_disp
+;@25
+;@26
+;@27
 _BUF_LEN = '_BUF_LEN'
 namespace _BUF_LEN
 VAR use__info, Q
@@ -214,6 +228,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD._INTEGER.use__info
 	SA	0, PARENT__u
 end namespace
+;@29
 _IO_BUFFER = '_IO_BUFFER'
 namespace _IO_BUFFER
 VAR use__info, Q
@@ -290,6 +305,7 @@ __TZ8H:
 __TZ8B:
 	SD	0, SIZ__
 end namespace
+;@36
  hexa_show 'var elab BUFS ', $
 _BUFS__type = '_BUFS__type'
 namespace _BUFS__type
@@ -346,6 +362,10 @@ VAR BUFS__u, Q
 	SA	0, BUFS_disp
 
  hexa_show ' disp ', BUFS_disp
+;@48
+;@49
+;@50
+;@52
 _ETAT_FICHIER = '_ETAT_FICHIER'
 namespace _ETAT_FICHIER
 VAR use__info, Q
@@ -454,6 +474,7 @@ __TZ11H:
 __TZ11B:
 	SD	0, SIZ__
 end namespace
+;@75
  hexa_show 'var elab ETATS ', $
 _ETATS__type = '_ETATS__type'
 namespace _ETATS__type
@@ -519,12 +540,15 @@ VAR ETATS__u, Q
 	SA	0, ETATS_disp
 
  hexa_show ' disp ', ETATS_disp
+;@76
  hexa_show 'var elab PROCHAIN_SLOT ', $
 VAR PROCHAIN_SLOT_disp, D
 	LI	2
 	SD  0,	STANDARD.TEXT_IO.PROCHAIN_SLOT_disp
 
  hexa_show ' disp ', PROCHAIN_SLOT_disp
+;@85
+;@87
 _GENRE_LEXEME = '_GENRE_LEXEME'
 namespace _GENRE_LEXEME
 VAR use__info, Q
@@ -537,6 +561,7 @@ END_BLOC_DEF 8, 0, 2
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@91
 _PHASE_LEXEME = '_PHASE_LEXEME'
 namespace _PHASE_LEXEME
 VAR use__info, Q
@@ -569,6 +594,8 @@ END_BLOC_DEF 8, 0, 22
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@107
+;@108
  hexa_show 'var elab CAPTE_SLOT ', $
 VAR CAPTE_SLOT_disp, D
 	LI	2
@@ -584,6 +611,7 @@ VAR CAPTE_SLOT_disp, D
 	SD  0,	STANDARD.TEXT_IO.CAPTE_SLOT_disp
 
  hexa_show ' disp ', CAPTE_SLOT_disp
+;@109
  hexa_show 'var elab CAPTE ', $
 _CAPTE__type = '_CAPTE__type'
 namespace _CAPTE__type
@@ -653,6 +681,7 @@ VAR CAPTE__u, Q
 	SA	0, CAPTE_disp
 
  hexa_show ' disp ', CAPTE_disp
+;@110
  hexa_show 'var elab CAPTE_LEN ', $
 VAR CAPTE_LEN_disp, D
 	LI	0
@@ -667,6 +696,7 @@ VAR CAPTE_LEN_disp, D
 	SD  0,	STANDARD.TEXT_IO.CAPTE_LEN_disp
 
  hexa_show ' disp ', CAPTE_LEN_disp
+;@112
 _AUTOMATE_LEXEME = '_AUTOMATE_LEXEME'
 namespace _AUTOMATE_LEXEME
 VAR use__info, Q
@@ -699,6 +729,7 @@ __TZ14H:
 __TZ14B:
 	SD	0, SIZ__
 end namespace
+;@121
 
 if defined WRITE_RAW_L3_
 PRO	WRITE_RAW_L3
@@ -708,10 +739,12 @@ PRMS
 	PRM ITEM_ofs
 endPRMS
 ELB 1
+;@124
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@127
 
 if defined WRITE_SYSTEM_CALL_L4_
 PRO	WRITE_SYSTEM_CALL_L4
@@ -724,10 +757,15 @@ endPRMS
 ELB 2
 
 begin:
+;@130
 	LD 2 ,	-16
+;@131
 	LIA 1 ,	-16
+;@132
 	LD 2 ,	-8
+;@133
 	SYS_FILE_WRITE
+;@134
 	SQ 2 ,	-24
 ret_lbl:
 	UNLINKR 2
@@ -737,6 +775,7 @@ endPRO
 end if
 
 begin:
+;@139
 
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -754,6 +793,7 @@ begin:
 	BRA	L9
 L10:
 L9:
+;@140
 	LI	0
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -781,6 +821,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@147
 
 if defined READ_RAW_L11_
 PRO	READ_RAW_L11
@@ -791,6 +832,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@151
 
 if defined READ_SYSTEM_CALL_L12_
 PRO	READ_SYSTEM_CALL_L12
@@ -803,10 +845,15 @@ endPRMS
 ELB 2
 
 begin:
+;@154
 	LD 2 ,	-16
+;@155
 	LIA 1 ,	-16
+;@156
 	LD 2 ,	-8
+;@157
 	SYS_FILE_READ
+;@158
 	SQ 2 ,	-24
 ret_lbl:
 	UNLINKR 2
@@ -816,6 +863,7 @@ endPRO
 end if
 
 begin:
+;@163
 	LI	0
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -845,6 +893,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@170
 
 if defined FLUSH_OUT_L17_
 PRO	FLUSH_OUT_L17
@@ -855,6 +904,7 @@ endPRMS
 ELB 1
 
 begin:
+;@173
 
 	LD  1,	-ID_ofs
 	LI	0
@@ -871,6 +921,7 @@ L22:
 	BRA	L20
 L21:
 L20:
+;@174
 
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD  1,	-ID_ofs
@@ -889,6 +940,7 @@ L20:
 	LI	0
 	CGT
 	BF	L24
+;@175
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD  1,	-ID_ofs
 	DUP
@@ -997,6 +1049,7 @@ VAR _LST_1, D
 end namespace
 	LD  1,	-ID_ofs
 	CALL	STANDARD.TEXT_IO. ,WRITE_RAW_L3
+;@176
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD  1,	-ID_ofs
 	DUP
@@ -1030,6 +1083,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@184
 
 if defined FLUSH_TOUT_L26_
 PRO	FLUSH_TOUT_L26
@@ -1037,6 +1091,7 @@ PRO	FLUSH_TOUT_L26
 ELB 1
 
 begin:
+;@187
 VAR	IDL30_disp, D
 	LI	0
 	SD  1,	IDL30_disp
@@ -1048,8 +1103,10 @@ VAR	LMT_IDL30_disp, D
 	CGT
 	BT	L29
 LOOP__1:
+;@188
 	LD  1,	IDL30_disp
 	CALL	STANDARD.TEXT_IO. ,FLUSH_OUT_L17
+;@187
 	LD  1,	IDL30_disp
 	LD  1,	LMT_IDL30_disp
 	CEQ
@@ -1065,6 +1122,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@196
 
 if defined RESET_BUFFER_L31_
 PRO	RESET_BUFFER_L31
@@ -1075,6 +1133,7 @@ endPRMS
 ELB 1
 
 begin:
+;@199
 
 	LD  1,	-ID_ofs
 	LI	0
@@ -1091,6 +1150,7 @@ L36:
 	BRA	L34
 L35:
 L34:
+;@200
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD  1,	-ID_ofs
 	DUP
@@ -1115,6 +1175,7 @@ L34:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@201
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD  1,	-ID_ofs
 	DUP
@@ -1139,6 +1200,7 @@ L34:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@202
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD  1,	-ID_ofs
 	DUP
@@ -1169,6 +1231,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@209
 
 if defined INSTALLER_L37_
 PRO	INSTALLER_L37
@@ -1180,6 +1243,7 @@ PRMS
 	PRM MODE_ofs
 endPRMS
 ELB 1
+;@216
  hexa_show 'var elab S ', $
 VAR S_disp, D
 	LD 0,	STANDARD.TEXT_IO.PROCHAIN_SLOT_disp
@@ -1188,7 +1252,9 @@ VAR S_disp, D
  hexa_show ' disp ', S_disp
 
 begin:
+;@219
 LOOP__2:
+;@220
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1208,6 +1274,7 @@ LOOP__2:
 	LI	1
 	OUX
 	BT	L40
+;@221
 	LD 1,	S_disp
 	LI	1
 	ADD
@@ -1220,6 +1287,7 @@ LOOP__2:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	S_disp
+;@222
 
 	LD 1,	S_disp
 	LI	31
@@ -1230,6 +1298,7 @@ LOOP__2:
 	BRA	L42
 L43:
 L42:
+;@223
 
 	LD 1,	S_disp
 	LD 0,	STANDARD.TEXT_IO.PROCHAIN_SLOT_disp
@@ -1241,8 +1310,10 @@ L42:
 	BRA	L44
 L45:
 L44:
+;@219
 	BRA	LOOP__2
 L40:
+;@225
 	LD 1,	S_disp
 	LI	1
 	ADD
@@ -1255,6 +1326,7 @@ L40:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  0,	STANDARD.TEXT_IO.PROCHAIN_SLOT_disp
+;@226
 
 	LD 0,	STANDARD.TEXT_IO.PROCHAIN_SLOT_disp
 	LI	31
@@ -1265,10 +1337,12 @@ L40:
 	BRA	L46
 L47:
 L46:
+;@228
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
 	LD 1,	S_disp
 	SD
+;@229
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1287,6 +1361,7 @@ L46:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	LD  1,	-ID_ofs
 	SD
+;@230
 VAR __AFVL48, Q
 VAR __AFWL48, Q
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
@@ -1439,6 +1514,7 @@ __CTVL50:
 	SAR
 	LA	1, __CTSL50
 	BLKMOV
+;@231
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1473,6 +1549,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@232
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1491,6 +1568,7 @@ __CTVL50:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_OPENED
 	LI	1
 	SB
+;@233
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1509,6 +1587,7 @@ __CTVL50:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.MODE
 	ULB  1,	-MODE_ofs
 	SB
+;@234
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1535,6 +1614,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@235
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1561,6 +1641,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@236
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1587,6 +1668,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@237
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1613,6 +1695,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@238
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1639,6 +1722,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@239
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1665,6 +1749,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@240
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1691,6 +1776,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@241
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1717,6 +1803,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@242
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1735,6 +1822,7 @@ __CTVL50:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_DEFAULT_IO
 	LI	0
 	SB
+;@243
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1761,6 +1849,7 @@ __CTVL50:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@244
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1779,6 +1868,7 @@ __CTVL50:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.DERNIER
 	LI	0
 	SB
+;@245
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1797,6 +1887,7 @@ __CTVL50:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.FIN_PHYSIQUE
 	LI	0
 	SB
+;@246
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1815,6 +1906,7 @@ __CTVL50:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.AT_END_OF_FILE
 	LI	0
 	SB
+;@247
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -1839,6 +1931,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@254
 
 if defined PAGE_TERMINEE_L51_
 PRO	PAGE_TERMINEE_L51
@@ -1850,6 +1943,7 @@ endPRMS
 ELB 1
 
 begin:
+;@257
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -1924,7 +2018,9 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@264
 
+;@271
 	LI	1
 	SD	0, STANDARD.TEXT_IO.CREATE_L2__elab
 
@@ -1940,10 +2036,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.CREATE_L2__elab
 	BF	STANDARD.pe_raise_
+;@278
  hexa_show 'var elab ERR_OR_ID ', $
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
+;@281
 
 if defined CREATE_SYSTEM_CALL_L57_
 PRO	CREATE_SYSTEM_CALL_L57
@@ -1955,8 +2053,11 @@ endPRMS
 ELB 2
 
 begin:
+;@284
 	LA 2 ,	-8
+;@285
 	SYS_FILE_CREATE
+;@286
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -1966,6 +2067,7 @@ endPRO
 end if
 
 begin:
+;@292
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -1991,6 +2093,7 @@ begin:
 	BRA	L62
 L63:
 L62:
+;@293
 
 	LVA	1, -NAME_ofs
 	LIA	, , 8
@@ -2004,6 +2107,7 @@ L62:
 	LI	0
 	CEQ
 	BF	L65
+;@294
 	LD 0,	STANDARD.TEXT_IO.TEMP_COUNT_disp
 	LI	1
 	ADD
@@ -2024,8 +2128,10 @@ L62:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.TEXT_IO.TEMP_COUNT_disp
+;@295
 namespace	BLOCK__3
 ELB 2
+;@296
  hexa_show 'var elab NUM ', $
 VAR NUM_disp, Q
 VAR NUM__u, Q
@@ -2053,6 +2159,7 @@ end namespace
  hexa_show ' disp ', NUM_disp
 
 begin:
+;@298
 	LA  1,	-FORM_ofs
 VAR	ANON_298_29_L68_G_data, Q
 VAR	ANON_298_29_L68_G_info, Q
@@ -2201,6 +2308,7 @@ STR ANON_298_80_L68_D, ".tmp"
 	CALL	STANDARD.TEXT_IO. ,CREATE_L2
 	UNLINKR 2
 endPRO
+;@300
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -2220,10 +2328,12 @@ endPRO
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_TEMP
 	LI	1
 	SB
+;@301
 	BRA ret_lbl
 	BRA	L64
 L65:
 L64:
+;@303
 
 	LVA	1, -NAME_ofs
 	LIA	, , 8
@@ -2243,17 +2353,21 @@ L64:
 	BRA	L71
 L72:
 L71:
+;@304
 	LI	0
 	LA  1,	-NAME_ofs
 	CALL	STANDARD.TEXT_IO.CREATE_L2. ,CREATE_SYSTEM_CALL_L57
 	SD  1,	ERR_OR_ID_disp
+;@305
 
 	LD 1,	ERR_OR_ID_disp
 	LI	0
 	CGE
 	BF	L74
+;@306
 	LD 1,	ERR_OR_ID_disp
 	CALL	STANDARD.TEXT_IO. ,RESET_BUFFER_L31
+;@307
 	ULB  1,	-MODE_ofs
 	LA  1,	-NAME_ofs
 	LD 1,	ERR_OR_ID_disp
@@ -2261,6 +2375,7 @@ L71:
 	CALL	STANDARD.TEXT_IO. ,INSTALLER_L37
 	BRA	L73
 L74:
+;@308
 	LD 1,	ERR_OR_ID_disp
 	LI	2
 	NEG
@@ -2306,11 +2421,13 @@ L77:
 	CEQ
 L76:
 	BF	L75
+;@309
 	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L73
 L75:
+;@311
 	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -2321,6 +2438,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@319
 	LI	1
 	SD	0, STANDARD.TEXT_IO.OPEN_L3__elab
 
@@ -2336,10 +2454,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.OPEN_L3__elab
 	BF	STANDARD.pe_raise_
+;@326
  hexa_show 'var elab ERR_OR_ID ', $
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
+;@329
 
 if defined OPEN_SYSTEM_CALL_L78_
 PRO	OPEN_SYSTEM_CALL_L78
@@ -2351,8 +2471,11 @@ endPRMS
 ELB 2
 
 begin:
+;@332
 	LA 2 ,	-8
+;@333
 	SYS_FILE_OPEN
+;@334
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -2360,6 +2483,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@340
 
 if defined ECRITURE_NULLE_L81_
 PRO	ECRITURE_NULLE_L81
@@ -2371,10 +2495,15 @@ endPRMS
 ELB 2
 
 begin:
+;@343
 	LI	0
+;@344
 	LVA 2 ,	-8
+;@345
 	LD 2 ,	-8
+;@346
 	SYS_FILE_WRITE
+;@347
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -2382,6 +2511,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@353
 
 if defined CLOSE_SYSTEM_CALL_L84_
 PRO	CLOSE_SYSTEM_CALL_L84
@@ -2393,8 +2523,11 @@ endPRMS
 ELB 2
 
 begin:
+;@356
 	LD 2 ,	-8
+;@357
 	SYS_FILE_CLOSE
+;@358
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -2404,6 +2537,7 @@ endPRO
 end if
 
 begin:
+;@364
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -2429,12 +2563,14 @@ begin:
 	BRA	L89
 L90:
 L89:
+;@365
 
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
 	LI	2
 	CGE
 	BF	L92
+;@366
 
 	ULB  1,	-MODE_ofs
 	LI	0
@@ -2463,6 +2599,7 @@ L96:
 L97:
 L95:
 	BF	L94
+;@369
 	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -2472,7 +2609,9 @@ L93:
 	BRA	L91
 L92:
 L91:
+;@372
 	CALL	STANDARD.TEXT_IO. ,FLUSH_TOUT_L26
+;@373
 
 	LVA	1, -NAME_ofs
 	LIA	, , 8
@@ -2492,10 +2631,12 @@ L91:
 	BRA	L98
 L99:
 L98:
+;@374
 	LI	0
 	LA  1,	-NAME_ofs
 	CALL	STANDARD.TEXT_IO.OPEN_L3. ,OPEN_SYSTEM_CALL_L78
 	SD  1,	ERR_OR_ID_disp
+;@375
 
 	LD 1,	ERR_OR_ID_disp
 	LI	0
@@ -2508,8 +2649,10 @@ L98:
 	CNE
 L102:
 	BF	L101
+;@376
 namespace	BLOCK__4
 ELB 2
+;@377
  hexa_show 'var elab ERR ', $
 VAR ERR_disp, D
 	LI	0
@@ -2520,15 +2663,18 @@ VAR ERR_disp, D
  hexa_show ' disp ', ERR_disp
 
 begin:
+;@379
 
 	LD 2,	ERR_disp
 	LI	0
 	CLT
 	BF	L106
+;@380
 	LI	0
 	LD 1,	STANDARD.TEXT_IO.OPEN_L3.ERR_OR_ID_disp
 	CALL	STANDARD.TEXT_IO.OPEN_L3. ,CLOSE_SYSTEM_CALL_L84
 	SD  2,	ERR_disp
+;@381
 	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -2540,13 +2686,16 @@ endPRO
 	BRA	L100
 L101:
 L100:
+;@385
 
 	LD 1,	ERR_OR_ID_disp
 	LI	0
 	CGE
 	BF	L108
+;@386
 	LD 1,	ERR_OR_ID_disp
 	CALL	STANDARD.TEXT_IO. ,RESET_BUFFER_L31
+;@387
 	ULB  1,	-MODE_ofs
 	LA  1,	-NAME_ofs
 	LD 1,	ERR_OR_ID_disp
@@ -2554,6 +2703,7 @@ L100:
 	CALL	STANDARD.TEXT_IO. ,INSTALLER_L37
 	BRA	L107
 L108:
+;@389
 	LCA	STANDARD.IO_EXCEPTIONS.NAME_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -2564,6 +2714,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@397
 	LI	1
 	SD	0, STANDARD.TEXT_IO.CLOSE_L4__elab
 
@@ -2576,10 +2727,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.CLOSE_L4__elab
 	BF	STANDARD.pe_raise_
+;@400
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@403
 
 if defined CLOSE_SYSTEM_CALL_L109_
 PRO	CLOSE_SYSTEM_CALL_L109
@@ -2591,8 +2744,11 @@ endPRMS
 ELB 2
 
 begin:
+;@406
 	LD 2 ,	-8
+;@407
 	SYS_FILE_CLOSE
+;@408
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -2600,6 +2756,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@414
 
 if defined DELETE_SYSTEM_CALL_L112_
 PRO	DELETE_SYSTEM_CALL_L112
@@ -2611,8 +2768,11 @@ endPRMS
 ELB 2
 
 begin:
+;@417
 	LA 2 ,	-8
+;@418
 	SYS_FILE_DELETE
+;@419
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -2622,6 +2782,7 @@ endPRO
 end if
 
 begin:
+;@425
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -2649,6 +2810,7 @@ begin:
 	BRA	L117
 L118:
 L117:
+;@426
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -2670,11 +2832,13 @@ L117:
 	LI	1
 	CEQ
 	BF	L120
+;@427
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,TERMINER_FICHIER_L56
 	BRA	L119
 L120:
 L119:
+;@429
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -2693,6 +2857,7 @@ L119:
 	ADD
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO. ,FLUSH_OUT_L17
+;@430
 	LI	0
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -2713,6 +2878,7 @@ L119:
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO.CLOSE_L4. ,CLOSE_SYSTEM_CALL_L109
 	SD  1,	ERR_CODE_disp
+;@431
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -2731,6 +2897,7 @@ L119:
 	ADD
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO. ,RESET_BUFFER_L31
+;@432
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -2759,6 +2926,7 @@ L119:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD
+;@433
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -2778,6 +2946,7 @@ L119:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_OPENED
 	LI	0
 	SB
+;@434
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -2797,6 +2966,7 @@ L119:
 	ADD
 	ULB	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_TEMP
 	BF	L122
+;@435
 	LI	0
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -2918,6 +3088,7 @@ VAR _LST_1, D
 end namespace
 	CALL	STANDARD.TEXT_IO.CLOSE_L4. ,DELETE_SYSTEM_CALL_L112
 	SD  1,	ERR_CODE_disp
+;@436
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -2940,6 +3111,7 @@ end namespace
 	BRA	L121
 L122:
 L121:
+;@438
 
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -2954,6 +3126,7 @@ L121:
 	CNE
 L126:
 	BF	L125
+;@439
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
 	LI	1
@@ -2976,6 +3149,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@447
 	LI	1
 	SD	0, STANDARD.TEXT_IO.DELETE_L5__elab
 
@@ -2988,10 +3162,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.DELETE_L5__elab
 	BF	STANDARD.pe_raise_
+;@450
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@453
 
 if defined DELETE_SYSTEM_CALL_L127_
 PRO	DELETE_SYSTEM_CALL_L127
@@ -3003,8 +3179,11 @@ endPRMS
 ELB 2
 
 begin:
+;@457
 	LA 2 ,	-8
+;@458
 	SYS_FILE_DELETE
+;@459
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -3014,6 +3193,7 @@ endPRO
 end if
 
 begin:
+;@465
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -3041,8 +3221,10 @@ begin:
 	BRA	L132
 L133:
 L132:
+;@466
 namespace	BLOCK__5
 ELB 2
+;@467
  hexa_show 'var elab S ', $
 VAR S_disp, D
 	LA 1, -FILE_ofs
@@ -3052,8 +3234,10 @@ VAR S_disp, D
  hexa_show ' disp ', S_disp
 
 begin:
+;@469
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,CLOSE_L4
+;@470
 	LI	0
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 2,	S_disp
@@ -3179,6 +3363,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@478
 	LI	1
 	SD	0, STANDARD.TEXT_IO.RESET_L6__elab
 
@@ -3192,10 +3377,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.RESET_L6__elab
 	BF	STANDARD.pe_raise_
+;@481
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@484
 
 if defined SEEK_SYSTEM_CALL_L137_
 PRO	SEEK_SYSTEM_CALL_L137
@@ -3207,9 +3394,13 @@ endPRMS
 ELB 2
 
 begin:
+;@487
 	LI	0
+;@488
 	LD 2 ,	-8
+;@489
 	SYS_FILE_SET_POS
+;@490
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -3217,6 +3408,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@496
 
 if defined CLOSE_SYSTEM_CALL_L140_
 PRO	CLOSE_SYSTEM_CALL_L140
@@ -3228,8 +3420,11 @@ endPRMS
 ELB 2
 
 begin:
+;@499
 	LD 2 ,	-8
+;@500
 	SYS_FILE_CLOSE
+;@501
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -3237,6 +3432,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@507
 
 if defined CREATE_SYSTEM_CALL_L143_
 PRO	CREATE_SYSTEM_CALL_L143
@@ -3248,8 +3444,11 @@ endPRMS
 ELB 2
 
 begin:
+;@510
 	LA 2 ,	-8
+;@511
 	SYS_FILE_CREATE
+;@512
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -3259,6 +3458,7 @@ endPRO
 end if
 
 begin:
+;@518
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -3286,6 +3486,7 @@ begin:
 	BRA	L148
 L149:
 L148:
+;@519
 
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3314,12 +3515,14 @@ L153:
 L154:
 L152:
 	BF	L151
+;@522
 	LCA	STANDARD.IO_EXCEPTIONS.MODE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L150
 L151:
 L150:
+;@524
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -3341,11 +3544,13 @@ L150:
 	LI	1
 	CEQ
 	BF	L156
+;@525
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,TERMINER_FICHIER_L56
 	BRA	L155
 L156:
 L155:
+;@527
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3364,11 +3569,13 @@ L155:
 	ADD
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO. ,FLUSH_OUT_L17
+;@528
 
 	ULB  1,	-MODE_ofs
 	LI	1
 	CEQ
 	BF	L158
+;@529
 	LI	0
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -3389,6 +3596,7 @@ L155:
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO.RESET_L6. ,CLOSE_SYSTEM_CALL_L140
 	SD  1,	ERR_CODE_disp
+;@530
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3407,6 +3615,7 @@ L155:
 	ADD
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO. ,RESET_BUFFER_L31
+;@531
 	LI	0
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -3528,11 +3737,13 @@ VAR _LST_1, D
 end namespace
 	CALL	STANDARD.TEXT_IO.RESET_L6. ,CREATE_SYSTEM_CALL_L143
 	SD  1,	ERR_CODE_disp
+;@532
 
 	LD 1,	ERR_CODE_disp
 	LI	0
 	CLT
 	BF	L161
+;@533
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3552,12 +3763,14 @@ end namespace
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_OPENED
 	LI	0
 	SB
+;@534
 	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L160
 L161:
 L160:
+;@536
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3579,6 +3792,7 @@ L160:
 	SD
 	BRA	L157
 L158:
+;@538
 	LI	0
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -3600,6 +3814,7 @@ L158:
 	CALL	STANDARD.TEXT_IO.RESET_L6. ,SEEK_SYSTEM_CALL_L137
 	SD  1,	ERR_CODE_disp
 L157:
+;@540
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3618,6 +3833,7 @@ L157:
 	ADD
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO. ,RESET_BUFFER_L31
+;@541
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3637,11 +3853,13 @@ L157:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.MODE
 	ULB  1,	-MODE_ofs
 	SB
+;@542
 
 	ULB  1,	-MODE_ofs
 	LI	1
 	CEQ
 	BF	L163
+;@543
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3669,6 +3887,7 @@ L157:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@544
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3699,6 +3918,7 @@ L157:
 	BRA	L162
 L163:
 L162:
+;@546
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3726,6 +3946,7 @@ L162:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@547
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3753,6 +3974,7 @@ L162:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@548
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3780,6 +4002,7 @@ L162:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@549
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3807,6 +4030,7 @@ L162:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@550
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3826,6 +4050,7 @@ L162:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.DERNIER
 	LI	0
 	SB
+;@551
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3845,6 +4070,7 @@ L162:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.FIN_PHYSIQUE
 	LI	0
 	SB
+;@552
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3870,6 +4096,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@559
 	LI	1
 	SD	0, STANDARD.TEXT_IO.RESET_L7__elab
 
@@ -3884,6 +4111,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@562
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -3911,6 +4139,7 @@ begin:
 	BRA	L166
 L167:
 L166:
+;@563
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -3936,6 +4165,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@570
 	LI	1
 	SD	0, STANDARD.TEXT_IO.MODE_L8__elab
 
@@ -3951,6 +4181,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@573
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -3978,6 +4209,7 @@ begin:
 	BRA	L170
 L171:
 L170:
+;@574
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -4004,6 +4236,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@581
 	LI	1
 	SD	0, STANDARD.TEXT_IO.NAME_L9__elab
 
@@ -4019,6 +4252,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@584
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4046,6 +4280,7 @@ begin:
 	BRA	L174
 L175:
 L174:
+;@585
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -4185,6 +4420,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@592
 	LI	1
 	SD	0, STANDARD.TEXT_IO.FORM_L10__elab
 
@@ -4200,6 +4436,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@595
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4227,6 +4464,7 @@ begin:
 	BRA	L180
 L181:
 L180:
+;@596
 STR RET_STR_L182, ""
 	LCA	RET_STR_L182.data_ptr
 VAR	RET_INFO_L183, Q
@@ -4250,6 +4488,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@603
 	LI	1
 	SD	0, STANDARD.TEXT_IO.IS_OPEN_L11__elab
 
@@ -4265,6 +4504,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@606
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -4291,6 +4531,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@616
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_INPUT_L12__elab
 
@@ -4305,6 +4546,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@619
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4332,6 +4574,7 @@ begin:
 	BRA	L188
 L189:
 L188:
+;@620
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4359,6 +4602,7 @@ L188:
 	BRA	L190
 L191:
 L190:
+;@621
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_INPUT_disp
 	LA
 	LI	STANDARD.TEXT_IO._FILE_TYPE.size
@@ -4371,6 +4615,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@628
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_OUTPUT_L13__elab
 
@@ -4385,6 +4630,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@631
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4412,6 +4658,7 @@ begin:
 	BRA	L194
 L195:
 L194:
+;@632
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4439,6 +4686,7 @@ L194:
 	BRA	L196
 L197:
 L196:
+;@633
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	LA
 	LI	STANDARD.TEXT_IO._FILE_TYPE.size
@@ -4451,6 +4699,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@640
 	LI	1
 	SD	0, STANDARD.TEXT_IO.STANDARD_INPUT_L14__elab
 
@@ -4465,6 +4714,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@643
 	LA   1,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.TEXT_IO._FILE_TYPE.size
@@ -4479,6 +4729,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@650
 	LI	1
 	SD	0, STANDARD.TEXT_IO.STANDARD_OUTPUT_L15__elab
 
@@ -4493,6 +4744,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@653
 	LA   1,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.TEXT_IO._FILE_TYPE.size
@@ -4507,6 +4759,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@660
 	LI	1
 	SD	0, STANDARD.TEXT_IO.CURRENT_INPUT_L16__elab
 
@@ -4521,6 +4774,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@663
 	LA   1,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.TEXT_IO._FILE_TYPE.size
@@ -4535,6 +4789,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@670
 	LI	1
 	SD	0, STANDARD.TEXT_IO.CURRENT_OUTPUT_L17__elab
 
@@ -4549,6 +4804,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@673
 	LA   1,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.TEXT_IO._FILE_TYPE.size
@@ -4563,6 +4819,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@696
 
 if defined LIRE_PHYSIQUE_L206_
 PRO	LIRE_PHYSIQUE_L206
@@ -4572,10 +4829,12 @@ PRMS
 	PRM ITEM_ofs
 endPRMS
 ELB 1
+;@699
  hexa_show 'var elab BYTES_READ ', $
 VAR BYTES_READ_disp, D
 
  hexa_show ' disp ', BYTES_READ_disp
+;@702
 
 if defined READ_SYSTEM_CALL_L207_
 PRO	READ_SYSTEM_CALL_L207
@@ -4587,10 +4846,15 @@ endPRMS
 ELB 2
 
 begin:
+;@705
 	LI	1
+;@706
 	LA 1 ,	-16
+;@707
 	LD 2 ,	-8
+;@708
 	SYS_FILE_READ
+;@709
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -4600,6 +4864,7 @@ endPRO
 end if
 
 begin:
+;@715
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4630,15 +4895,18 @@ begin:
 	BT	STANDARD.ne_raise_
 	CEQ
 	BF	L213
+;@716
 	LI	0
 	LI	0
 	CALL	STANDARD.TEXT_IO.LIRE_PHYSIQUE_L206. ,READ_SYSTEM_CALL_L207
 	SD  1,	BYTES_READ_disp
+;@717
 
 	LD 1,	BYTES_READ_disp
 	LI	0
 	CLE
 	BF	L215
+;@718
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -4658,6 +4926,7 @@ begin:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.FIN_PHYSIQUE
 	LI	1
 	SB
+;@719
 	LI	0
 	SIB  1,	-ITEM_ofs
 	BRA	L214
@@ -4665,6 +4934,7 @@ L215:
 L214:
 	BRA	L212
 L213:
+;@722
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -4685,6 +4955,7 @@ L213:
 	LI	15
 	CGT
 	BF	L216
+;@723
 	LI	0
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4705,11 +4976,13 @@ L213:
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO.LIRE_PHYSIQUE_L206. ,READ_SYSTEM_CALL_L207
 	SD  1,	BYTES_READ_disp
+;@724
 
 	LD 1,	BYTES_READ_disp
 	LI	0
 	CLE
 	BF	L218
+;@725
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -4729,6 +5002,7 @@ L213:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.FIN_PHYSIQUE
 	LI	1
 	SB
+;@726
 	LI	0
 	SIB  1,	-ITEM_ofs
 	BRA	L217
@@ -4736,6 +5010,7 @@ L218:
 L217:
 	BRA	L212
 L216:
+;@730
 
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
@@ -4799,7 +5074,9 @@ L216:
 	LD	, STANDARD.TEXT_IO._IO_BUFFER.IN_LEN
 	CGE
 	BF	L220
+;@731
 	CALL	STANDARD.TEXT_IO. ,FLUSH_TOUT_L26
+;@732
 	LI	0
 	VAR SELARG_L221_disp, Q
 	VAR SELARG_L221__u, Q
@@ -4856,6 +5133,7 @@ L216:
 	LD	, STANDARD.TEXT_IO._ETAT_FICHIER.ID
 	CALL	STANDARD.TEXT_IO. ,READ_RAW_L11
 	SD  1,	BYTES_READ_disp
+;@733
 
 	LD 1,	BYTES_READ_disp
 	LI	0
@@ -4866,6 +5144,7 @@ L216:
 	BRA	L222
 L223:
 L222:
+;@734
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4906,6 +5185,7 @@ L222:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@735
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -4949,6 +5229,7 @@ L222:
 	BRA	L219
 L220:
 L219:
+;@737
 
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
@@ -4983,6 +5264,7 @@ L219:
 	LI	0
 	CEQ
 	BF	L225
+;@738
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -5002,10 +5284,12 @@ L219:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.FIN_PHYSIQUE
 	LI	1
 	SB
+;@739
 	LI	0
 	SIB  1,	-ITEM_ofs
 	BRA	L224
 L225:
+;@741
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -5085,6 +5369,7 @@ L225:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@742
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -5166,6 +5451,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@751
 
 if defined SUIVANT_LOGIQUE_L226_
 PRO	SUIVANT_LOGIQUE_L226
@@ -5175,6 +5461,7 @@ PRMS
 	PRM FIN_ofs
 endPRMS
 ELB 1
+;@754
  hexa_show 'var elab S ', $
 VAR S_disp, D
 	LA 1, -FILE_ofs
@@ -5182,12 +5469,14 @@ VAR S_disp, D
 	SD  1,	S_disp
 
  hexa_show ' disp ', S_disp
+;@755
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
 
 begin:
+;@758
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
@@ -5208,7 +5497,9 @@ begin:
 	LI	1
 	OUX
 	BF	L230
+;@759
 LOOP__6:
+;@760
 	LVA  1,	STANDARD.TEXT_IO.SUIVANT_LOGIQUE_L226.CH_disp
 VAR __CAL232, Q
 VAR __CPL232, B
@@ -5220,6 +5511,7 @@ VAR __CPL232, B
 	CALL	STANDARD.TEXT_IO. ,LIRE_PHYSIQUE_L206
 	ULB	1, __CPL232
 	SIB	1, __CAL232, 0
+;@761
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5237,11 +5529,13 @@ VAR __CPL232, B
 	ADD
 	ULB	, STANDARD.TEXT_IO._ETAT_FICHIER.FIN_PHYSIQUE
 	BT	L231
+;@762
 
 	ULB 1,	CH_disp
 	LI	13
 	CNE
 	BF	L235
+;@763
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5293,6 +5587,7 @@ VAR __CPL232, B
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@764
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5338,6 +5633,7 @@ VAR __CPL232, B
 	ADD
 	ULB 1,	CH_disp
 	SB
+;@765
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5356,17 +5652,21 @@ VAR __CPL232, B
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.DERNIER
 	ULB 1,	CH_disp
 	SB
+;@766
 	LI	0
 	SIB  1,	-FIN_ofs
+;@767
 	BRA ret_lbl
 	BRA	L234
 L235:
 L234:
+;@759
 	BRA	LOOP__6
 L231:
 	BRA	L229
 L230:
 L229:
+;@772
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
@@ -5387,10 +5687,12 @@ L229:
 	LI	12
 	CEQ
 	BF	L237
+;@773
 	LI	1
 	SIB  1,	-FIN_ofs
 	BRA	L236
 L237:
+;@775
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
@@ -5415,9 +5717,11 @@ L237:
 	SB  1,	CH_disp
 	BRA	L238
 L239:
+;@776
 	LI	10
 	SB  1,	CH_disp
 L238:
+;@778
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5469,6 +5773,7 @@ L238:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@779
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5514,6 +5819,7 @@ L238:
 	ADD
 	ULB 1,	CH_disp
 	SB
+;@780
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5532,6 +5838,7 @@ L238:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.DERNIER
 	ULB 1,	CH_disp
 	SB
+;@781
 	LI	0
 	SIB  1,	-FIN_ofs
 L236:
@@ -5541,6 +5848,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@789
 
 if defined REMPLIR_L240_
 PRO	REMPLIR_L240
@@ -5550,6 +5858,7 @@ PRMS
 	PRM K_ofs
 endPRMS
 ELB 1
+;@791
  hexa_show 'var elab FIN ', $
 VAR FIN_disp, B
 	LI	0
@@ -5558,6 +5867,7 @@ VAR FIN_disp, B
  hexa_show ' disp ', FIN_disp
 
 begin:
+;@793
 LOOP__7:
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -5579,6 +5889,7 @@ LOOP__7:
 	LD  1,	-K_ofs
 	CLT
 	BF	L243
+;@794
 	LVA  1,	STANDARD.TEXT_IO.REMPLIR_L240.FIN_disp
 VAR __CAL244, Q
 VAR __CPL244, B
@@ -5590,8 +5901,10 @@ VAR __CPL244, B
 	CALL	STANDARD.TEXT_IO. ,SUIVANT_LOGIQUE_L226
 	ULB	1, __CPL244
 	SIB	1, __CAL244, 0
+;@795
 	ULB 1,	FIN_disp
 	BT	L243
+;@793
 	BRA	LOOP__7
 L243:
 ret_lbl:
@@ -5600,6 +5913,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@803
 
 if defined TERMINE_A_L246_
 PRO	TERMINE_A_L246
@@ -5612,6 +5926,7 @@ endPRMS
 ELB 1
 
 begin:
+;@806
 	LD  1,	-K_ofs
 	DUP
 	LD	0, STANDARD._POSITIVE.FST
@@ -5623,6 +5938,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,REMPLIR_L240
+;@807
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -5651,6 +5967,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@814
 
 if defined CAR_A_L249_
 PRO	CAR_A_L249
@@ -5663,6 +5980,7 @@ endPRMS
 ELB 1
 
 begin:
+;@817
 	LD  1,	-K_ofs
 	DUP
 	LD	0, STANDARD._POSITIVE.FST
@@ -5674,6 +5992,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,REMPLIR_L240
+;@818
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -5701,6 +6020,7 @@ begin:
 	BRA	L252
 L253:
 L252:
+;@819
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -5740,6 +6060,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@826
 
 if defined GET_RAW_L254_
 PRO	GET_RAW_L254
@@ -5749,6 +6070,7 @@ PRMS
 	PRM ITEM_ofs
 endPRMS
 ELB 1
+;@829
  hexa_show 'var elab S ', $
 VAR S_disp, D
 	LA 1, -FILE_ofs
@@ -5756,12 +6078,14 @@ VAR S_disp, D
 	SD  1,	S_disp
 
  hexa_show ' disp ', S_disp
+;@830
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
 
 begin:
+;@833
 	LI	1
 	DUP
 	LD	0, STANDARD._POSITIVE.FST
@@ -5773,6 +6097,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,REMPLIR_L240
+;@834
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
@@ -5793,6 +6118,7 @@ begin:
 	LI	0
 	CEQ
 	BF	L258
+;@835
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5811,12 +6137,15 @@ begin:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.AT_END_OF_FILE
 	LI	1
 	SB
+;@836
 	LI	0
 	SIB  1,	-ITEM_ofs
+;@837
 	BRA ret_lbl
 	BRA	L257
 L258:
 L257:
+;@839
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5835,6 +6164,7 @@ L257:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.LOOK
 	ULB
 	SB  1,	CH_disp
+;@840
 VAR	IL260_disp, D
 	LI	1
 	SD  1,	IL260_disp
@@ -5871,6 +6201,7 @@ VAR	LMT_IL260_disp, D
 	CGT
 	BT	L259
 LOOP__8:
+;@841
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5939,6 +6270,7 @@ LOOP__8:
 	ADD
 	ULB
 	SB
+;@840
 	LD  1,	IL260_disp
 	LD  1,	LMT_IL260_disp
 	CEQ
@@ -5948,6 +6280,7 @@ LOOP__8:
 	SD  1,	IL260_disp
 	BRA	LOOP__8
 L259:
+;@843
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -5999,6 +6332,7 @@ L259:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@845
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6040,6 +6374,7 @@ L259:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@846
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6081,6 +6416,7 @@ L259:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@847
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6122,11 +6458,13 @@ L259:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@848
 
 	ULB 1,	CH_disp
 	LI	10
 	CEQ
 	BF	L262
+;@849
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6178,6 +6516,7 @@ L259:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@850
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6206,10 +6545,12 @@ L259:
 	SD
 	BRA	L261
 L262:
+;@851
 	ULB 1,	CH_disp
 	LI	12
 	CEQ
 	BF	L263
+;@852
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6261,6 +6602,7 @@ L262:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@853
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6287,6 +6629,7 @@ L262:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@854
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6315,6 +6658,7 @@ L262:
 	SD
 	BRA	L261
 L263:
+;@856
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6367,6 +6711,7 @@ L263:
 	BT	STANDARD.ce_raise_
 	SD
 L261:
+;@858
 	ULB 1,	CH_disp
 	SIB  1,	-ITEM_ofs
 ret_lbl:
@@ -6375,6 +6720,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@865
 
 if defined REMETTRE_L264_
 PRO	REMETTRE_L264
@@ -6384,6 +6730,7 @@ PRMS
 	PRM ITEM_ofs
 endPRMS
 ELB 1
+;@867
  hexa_show 'var elab S ', $
 VAR S_disp, D
 	LA 1, -FILE_ofs
@@ -6393,6 +6740,7 @@ VAR S_disp, D
  hexa_show ' disp ', S_disp
 
 begin:
+;@869
 VAR	IL268_disp, D
 	LI	1
 	SD  1,	IL268_disp
@@ -6423,6 +6771,7 @@ VAR	LMT_IL268_disp, D
 	SD  1,	IL268_disp
 	SD  1,	LMT_IL268_disp
 LOOP__9:
+;@870
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6491,6 +6840,7 @@ LOOP__9:
 	ADD
 	ULB
 	SB
+;@869
 	LD  1,	IL268_disp
 	LD  1,	LMT_IL268_disp
 	CEQ
@@ -6500,6 +6850,7 @@ LOOP__9:
 	SD  1,	IL268_disp
 	BRA	LOOP__9
 L267:
+;@872
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6518,6 +6869,7 @@ L267:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.LOOK
 	ULB  1,	-ITEM_ofs
 	SB
+;@873
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6569,6 +6921,7 @@ L267:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@874
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6610,6 +6963,7 @@ L267:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@875
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6651,6 +7005,7 @@ L267:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@876
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6692,6 +7047,7 @@ L267:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@877
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 1,	S_disp
 	DUP
@@ -6716,6 +7072,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@884
 
 if defined AVANCER_L269_
 PRO	AVANCER_L269
@@ -6726,6 +7083,7 @@ PRMS
 	PRM ACCEPTE_ofs
 endPRMS
 ELB 1
+;@890
  hexa_show 'var elab P ', $
 VAR P_disp, B
 	LA 1, -A_ofs
@@ -6733,12 +7091,14 @@ VAR P_disp, B
 	SB  1,	P_disp
 
  hexa_show ' disp ', P_disp
+;@891
  hexa_show 'var elab OK ', $
 VAR OK_disp, B
 	LI	1
 	SB  1,	OK_disp
 
  hexa_show ' disp ', OK_disp
+;@893
 
 if defined CHIFFRE_L270_
 PRO	CHIFFRE_L270
@@ -6750,6 +7110,7 @@ endPRMS
 ELB 2
 
 begin:
+;@896
 	ULB  2,	-C_ofs
 	LI	48
 	CGE
@@ -6769,6 +7130,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@899
 
 if defined ETENDU_L274_
 PRO	ETENDU_L274
@@ -6780,6 +7142,7 @@ endPRMS
 ELB 2
 
 begin:
+;@902
 	LI	0
 	ULB  2,	-C_ofs
 	CALL	STANDARD.TEXT_IO.AVANCER_L269. ,CHIFFRE_L270
@@ -6820,6 +7183,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@906
 
 if defined LETTRE_L281_
 PRO	LETTRE_L281
@@ -6831,6 +7195,7 @@ endPRMS
 ELB 2
 
 begin:
+;@909
 	ULB  2,	-C_ofs
 	LI	65
 	CGE
@@ -6864,6 +7229,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@912
 
 if defined EXPOSANT_L287_
 PRO	EXPOSANT_L287
@@ -6875,6 +7241,7 @@ endPRMS
 ELB 2
 
 begin:
+;@915
 	ULB  2,	-C_ofs
 	LI	69
 	CEQ
@@ -6896,6 +7263,7 @@ endPRO
 end if
 
 begin:
+;@919
 	LA 1, -A_ofs
 	ULIB	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.PHASE
 	DUP
@@ -6994,12 +7362,14 @@ begin:
 	BRA	L293
 L294:
 	DROP
+;@921
 
 	LA 1, -A_ofs
 	ULIB	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.GENRE
 	LI	2
 	CEQ
 	BF	L318
+;@922
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7009,6 +7379,7 @@ L294:
 	SB  1,	P_disp
 	BRA	L319
 L320:
+;@923
 	ULB  1,	-CH_ofs
 	LI	39
 	CEQ
@@ -7017,11 +7388,13 @@ L320:
 	SB  1,	P_disp
 	BRA	L319
 L321:
+;@924
 	LI	0
 	SB  1,	OK_disp
 L319:
 	BRA	L317
 L318:
+;@926
 	ULB  1,	-CH_ofs
 	LI	43
 	CEQ
@@ -7037,6 +7410,7 @@ L323:
 	SB  1,	P_disp
 	BRA	L317
 L322:
+;@927
 	LI	0
 	ULB  1,	-CH_ofs
 	CALL	STANDARD.TEXT_IO.AVANCER_L269. ,CHIFFRE_L270
@@ -7045,12 +7419,14 @@ L322:
 	SB  1,	P_disp
 	BRA	L317
 L324:
+;@928
 	LI	0
 	SB  1,	OK_disp
 L317:
 	BRA	L293
 L295:
 	DROP
+;@931
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7066,6 +7442,7 @@ L325:
 	BRA	L293
 L296:
 	DROP
+;@933
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7073,6 +7450,7 @@ L296:
 	BF	L328
 	BRA	L327
 L328:
+;@934
 	ULB  1,	-CH_ofs
 	LI	95
 	CEQ
@@ -7081,6 +7459,7 @@ L328:
 	SB  1,	P_disp
 	BRA	L327
 L329:
+;@935
 	ULB  1,	-CH_ofs
 	LI	35
 	CEQ
@@ -7096,6 +7475,7 @@ L331:
 	SB  1,	P_disp
 	BRA	L327
 L330:
+;@936
 	ULB  1,	-CH_ofs
 	LI	46
 	CEQ
@@ -7112,6 +7492,7 @@ L333:
 	SB  1,	P_disp
 	BRA	L327
 L332:
+;@937
 	LI	0
 	ULB  1,	-CH_ofs
 	CALL	STANDARD.TEXT_IO.AVANCER_L269. ,EXPOSANT_L287
@@ -7128,12 +7509,14 @@ L335:
 	SB  1,	P_disp
 	BRA	L327
 L334:
+;@938
 	LI	0
 	SB  1,	OK_disp
 L327:
 	BRA	L293
 L297:
 	DROP
+;@941
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7149,6 +7532,7 @@ L336:
 	BRA	L293
 L298:
 	DROP
+;@943
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7164,6 +7548,7 @@ L338:
 	BRA	L293
 L299:
 	DROP
+;@945
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7171,6 +7556,7 @@ L299:
 	BF	L341
 	BRA	L340
 L341:
+;@946
 	ULB  1,	-CH_ofs
 	LI	95
 	CEQ
@@ -7179,6 +7565,7 @@ L341:
 	SB  1,	P_disp
 	BRA	L340
 L342:
+;@947
 	ULB  1,	-CH_ofs
 	LA 1, -A_ofs
 	ULIB	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.DELIM
@@ -7196,6 +7583,7 @@ L344:
 	SB  1,	P_disp
 	BRA	L340
 L343:
+;@948
 	ULB  1,	-CH_ofs
 	LI	46
 	CEQ
@@ -7212,12 +7600,14 @@ L346:
 	SB  1,	P_disp
 	BRA	L340
 L345:
+;@949
 	LI	0
 	SB  1,	OK_disp
 L340:
 	BRA	L293
 L300:
 	DROP
+;@952
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7233,6 +7623,7 @@ L347:
 	BRA	L293
 L301:
 	DROP
+;@954
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7248,6 +7639,7 @@ L349:
 	BRA	L293
 L302:
 	DROP
+;@956
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7255,6 +7647,7 @@ L302:
 	BF	L352
 	BRA	L351
 L352:
+;@957
 	ULB  1,	-CH_ofs
 	LI	95
 	CEQ
@@ -7263,6 +7656,7 @@ L352:
 	SB  1,	P_disp
 	BRA	L351
 L353:
+;@958
 	ULB  1,	-CH_ofs
 	LA 1, -A_ofs
 	ULIB	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.DELIM
@@ -7272,12 +7666,14 @@ L353:
 	SB  1,	P_disp
 	BRA	L351
 L354:
+;@959
 	LI	0
 	SB  1,	OK_disp
 L351:
 	BRA	L293
 L303:
 	DROP
+;@962
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7293,6 +7689,7 @@ L355:
 	BRA	L293
 L304:
 	DROP
+;@964
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7308,6 +7705,7 @@ L357:
 	BRA	L293
 L305:
 	DROP
+;@966
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7323,6 +7721,7 @@ L359:
 	BRA	L293
 L306:
 	DROP
+;@968
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7330,6 +7729,7 @@ L306:
 	BF	L362
 	BRA	L361
 L362:
+;@969
 	ULB  1,	-CH_ofs
 	LI	95
 	CEQ
@@ -7338,6 +7738,7 @@ L362:
 	SB  1,	P_disp
 	BRA	L361
 L363:
+;@970
 	LI	0
 	ULB  1,	-CH_ofs
 	CALL	STANDARD.TEXT_IO.AVANCER_L269. ,EXPOSANT_L287
@@ -7346,12 +7747,14 @@ L363:
 	SB  1,	P_disp
 	BRA	L361
 L364:
+;@971
 	LI	0
 	SB  1,	OK_disp
 L361:
 	BRA	L293
 L307:
 	DROP
+;@974
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7367,6 +7770,7 @@ L365:
 	BRA	L293
 L308:
 	DROP
+;@976
 
 	ULB  1,	-CH_ofs
 	LI	43
@@ -7383,6 +7787,7 @@ L369:
 	SB  1,	P_disp
 	BRA	L367
 L368:
+;@977
 	LI	0
 	ULB  1,	-CH_ofs
 	CALL	STANDARD.TEXT_IO.AVANCER_L269. ,CHIFFRE_L270
@@ -7391,12 +7796,14 @@ L368:
 	SB  1,	P_disp
 	BRA	L367
 L370:
+;@978
 	LI	0
 	SB  1,	OK_disp
 L367:
 	BRA	L293
 L309:
 	DROP
+;@981
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7412,6 +7819,7 @@ L371:
 	BRA	L293
 L310:
 	DROP
+;@983
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7419,6 +7827,7 @@ L310:
 	BF	L374
 	BRA	L373
 L374:
+;@984
 	ULB  1,	-CH_ofs
 	LI	95
 	CEQ
@@ -7427,12 +7836,14 @@ L374:
 	SB  1,	P_disp
 	BRA	L373
 L375:
+;@985
 	LI	0
 	SB  1,	OK_disp
 L373:
 	BRA	L293
 L311:
 	DROP
+;@988
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7448,6 +7859,7 @@ L376:
 	BRA	L293
 L312:
 	DROP
+;@990
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7462,6 +7874,7 @@ L380:
 	BF	L379
 	BRA	L378
 L379:
+;@991
 	ULB  1,	-CH_ofs
 	LI	95
 	CEQ
@@ -7470,12 +7883,14 @@ L379:
 	SB  1,	P_disp
 	BRA	L378
 L381:
+;@992
 	LI	0
 	SB  1,	OK_disp
 L378:
 	BRA	L293
 L313:
 	DROP
+;@995
 
 	LI	0
 	ULB  1,	-CH_ofs
@@ -7498,6 +7913,7 @@ L382:
 	BRA	L293
 L314:
 	DROP
+;@997
 
 	ULB  1,	-CH_ofs
 	LI	32
@@ -7514,12 +7930,14 @@ L387:
 	SB  1,	P_disp
 	BRA	L385
 L386:
+;@998
 	LI	0
 	SB  1,	OK_disp
 L385:
 	BRA	L293
 L315:
 	DROP
+;@1001
 
 	ULB  1,	-CH_ofs
 	LI	39
@@ -7535,13 +7953,16 @@ L388:
 	BRA	L293
 L316:
 	DROP
+;@1003
 	LI	0
 	SB  1,	OK_disp
 	BRA	L293
 L293:
+;@1006
 
 	ULB 1,	OK_disp
 	BF	L391
+;@1007
 
 	ULB 1,	P_disp
 	LI	4
@@ -7554,6 +7975,7 @@ L293:
 	BRA	L392
 L393:
 L392:
+;@1008
 
 	ULB 1,	P_disp
 	LI	11
@@ -7573,6 +7995,7 @@ L396:
 	BRA	L394
 L395:
 L394:
+;@1009
 	LA 1, -A_ofs
 	LIVA 	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.PHASE
 	ULB 1,	P_disp
@@ -7580,6 +8003,7 @@ L394:
 	BRA	L390
 L391:
 L390:
+;@1011
 	ULB 1,	OK_disp
 	SIB  1,	-ACCEPTE_ofs
 ret_lbl:
@@ -7588,6 +8012,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1018
 
 if defined COMPLET_L397_
 PRO	COMPLET_L397
@@ -7599,6 +8024,7 @@ endPRMS
 ELB 1
 
 begin:
+;@1021
 	LA 1, -A_ofs
 	ULIB	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.GENRE
 	DUP
@@ -7617,6 +8043,7 @@ begin:
 	BRA	L400
 L401:
 	DROP
+;@1023
 	LA 1, -A_ofs
 	ULIB	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.POINT
 	LI	1
@@ -7650,6 +8077,7 @@ L404:
 	BRA	L400
 L402:
 	DROP
+;@1026
 	LA 1, -A_ofs
 	ULIB	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.POINT
 	DUP
@@ -7681,6 +8109,7 @@ L407:
 	BRA	L400
 L403:
 	DROP
+;@1029
 	LA 1, -A_ofs
 	ULIB	, 0, STANDARD.TEXT_IO._AUTOMATE_LEXEME.PHASE
 	LI	18
@@ -7704,6 +8133,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1037
 
 if defined LIRE_LEXEME_L411_
 PRO	LIRE_LEXEME_L411
@@ -7716,6 +8146,7 @@ PRMS
 	PRM LONG_ofs
 endPRMS
 ELB 1
+;@1045
  hexa_show 'var elab A ', $
 VAR A_disp, Q
 VAR A__u, Q
@@ -7744,14 +8175,17 @@ VAR A__dat, STANDARD.TEXT_IO._AUTOMATE_LEXEME.size
 	DROP
 
  hexa_show ' disp ', A_disp
+;@1046
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@1047
  hexa_show 'var elab OK ', $
 VAR OK_disp, B
 
  hexa_show ' disp ', OK_disp
+;@1048
  hexa_show 'var elab L ', $
 VAR L_disp, D
 	LI	0
@@ -7766,6 +8200,7 @@ VAR L_disp, D
 	SD  1,	L_disp
 
  hexa_show ' disp ', L_disp
+;@1049
  hexa_show 'var elab TROP ', $
 VAR TROP_disp, B
 	LI	0
@@ -7774,12 +8209,15 @@ VAR TROP_disp, B
  hexa_show ' disp ', TROP_disp
 
 begin:
+;@1052
 
 	LD  1,	-WIDTH_ofs
 	LI	0
 	CEQ
 	BF	L416
+;@1053
 LOOP__10:
+;@1054
 
 	LI	0
 	LI	1
@@ -7800,6 +8238,7 @@ LOOP__10:
 	BRA	L418
 L419:
 L418:
+;@1055
 	LI	0
 	LI	1
 	DUP
@@ -7813,6 +8252,7 @@ L418:
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,CAR_A_L249
 	SB  1,	CH_disp
+;@1056
 	ULB 1,	CH_disp
 	LI	32
 	CNE
@@ -7838,6 +8278,7 @@ L422:
 	CNE
 L421:
 	BT	L417
+;@1058
 	LVA  1,	STANDARD.TEXT_IO.LIRE_LEXEME_L411.CH_disp
 VAR __CAL424, Q
 VAR __CPL424, B
@@ -7849,9 +8290,12 @@ VAR __CPL424, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL424
 	SIB	1, __CAL424, 0
+;@1053
 	BRA	LOOP__10
 L417:
+;@1060
 LOOP__11:
+;@1061
 	LI	0
 	LI	1
 	DUP
@@ -7865,6 +8309,7 @@ LOOP__11:
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,TERMINE_A_L246
 	BT	L425
+;@1062
 	LVA  1,	STANDARD.TEXT_IO.LIRE_LEXEME_L411.OK_disp
 VAR __CAL427, Q
 VAR __CPL427, B
@@ -7888,10 +8333,12 @@ VAR __CPL427, B
 	CALL	STANDARD.TEXT_IO. ,AVANCER_L269
 	ULB	1, __CPL427
 	SIB	1, __CAL427, 0
+;@1063
 	ULB 1,	OK_disp
 	LI	1
 	OUX
 	BT	L425
+;@1064
 	LVA  1,	STANDARD.TEXT_IO.LIRE_LEXEME_L411.CH_disp
 VAR __CAL429, Q
 VAR __CPL429, B
@@ -7903,6 +8350,7 @@ VAR __CPL429, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL429
 	SIB	1, __CAL429, 0
+;@1065
 
 	LD 1,	L_disp
 	LVA	1, -TAMPON_ofs
@@ -7988,13 +8436,16 @@ VAR __CPL429, B
 	SB
 	BRA	L430
 L431:
+;@1066
 	LI	1
 	SB  1,	TROP_disp
 L430:
+;@1060
 	BRA	LOOP__11
 L425:
 	BRA	L415
 L416:
+;@1070
 
 	LI	0
 	LI	1
@@ -8015,11 +8466,14 @@ L416:
 	BRA	L432
 L433:
 L432:
+;@1071
 LOOP__12:
+;@1072
 	LD 1,	L_disp
 	LD  1,	-WIDTH_ofs
 	CGE
 	BT	L434
+;@1073
 	LI	0
 	LI	1
 	DUP
@@ -8069,6 +8523,7 @@ L438:
 	CEQ
 L437:
 	BT	L434
+;@1075
 	LVA  1,	STANDARD.TEXT_IO.LIRE_LEXEME_L411.CH_disp
 VAR __CAL439, Q
 VAR __CPL439, B
@@ -8080,6 +8535,7 @@ VAR __CPL439, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL439
 	SIB	1, __CAL439, 0
+;@1076
 
 	LD 1,	L_disp
 	LVA	1, -TAMPON_ofs
@@ -8165,13 +8621,16 @@ VAR __CPL439, B
 	SB
 	BRA	L440
 L441:
+;@1077
 	LI	1
 	SB  1,	TROP_disp
 	BRA	L434
 L440:
+;@1071
 	BRA	LOOP__12
 L434:
 L415:
+;@1081
 
 	ULB 1,	TROP_disp
 	BF	L444
@@ -8181,6 +8640,7 @@ L415:
 	BRA	L443
 L444:
 L443:
+;@1082
 	LD 1,	L_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -8197,6 +8657,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1089
 
 if defined ANALYSER_L445_
 PRO	ANALYSER_L445
@@ -8208,6 +8669,7 @@ PRMS
 	PRM FIN_ofs
 endPRMS
 ELB 1
+;@1096
  hexa_show 'var elab A ', $
 VAR A_disp, Q
 VAR A__u, Q
@@ -8236,6 +8698,7 @@ VAR A__dat, STANDARD.TEXT_IO._AUTOMATE_LEXEME.size
 	DROP
 
  hexa_show ' disp ', A_disp
+;@1097
  hexa_show 'var elab P ', $
 VAR P_disp, D
 	LVA	1, -FROM_ofs
@@ -8244,16 +8707,19 @@ VAR P_disp, D
 	SD  1,	P_disp
 
  hexa_show ' disp ', P_disp
+;@1098
  hexa_show 'var elab K ', $
 VAR K_disp, D
 
  hexa_show ' disp ', K_disp
+;@1099
  hexa_show 'var elab OK ', $
 VAR OK_disp, B
 
  hexa_show ' disp ', OK_disp
 
 begin:
+;@1102
 LOOP__13:
 	LD 1,	P_disp
 	LVA	1, -FROM_ofs
@@ -8327,6 +8793,7 @@ LOOP__13:
 L451:
 L450:
 	BF	L449
+;@1103
 	LD 1,	P_disp
 	LI	1
 	ADD
@@ -8339,8 +8806,10 @@ L450:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	P_disp
+;@1102
 	BRA	LOOP__13
 L449:
+;@1105
 
 	LD 1,	P_disp
 	LVA	1, -FROM_ofs
@@ -8354,8 +8823,10 @@ L449:
 	BRA	L452
 L453:
 L452:
+;@1106
 	LD 1,	P_disp
 	SD  1,	K_disp
+;@1107
 LOOP__14:
 	LD 1,	K_disp
 	LVA	1, -FROM_ofs
@@ -8363,6 +8834,7 @@ LOOP__14:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L454
+;@1108
 	LVA  1,	STANDARD.TEXT_IO.ANALYSER_L445.OK_disp
 VAR __CAL455, Q
 VAR __CPL455, B
@@ -8401,10 +8873,12 @@ VAR __CPL455, B
 	CALL	STANDARD.TEXT_IO. ,AVANCER_L269
 	ULB	1, __CPL455
 	SIB	1, __CAL455, 0
+;@1109
 	ULB 1,	OK_disp
 	LI	1
 	OUX
 	BT	L454
+;@1110
 	LD 1,	K_disp
 	LI	1
 	ADD
@@ -8417,8 +8891,10 @@ VAR __CPL455, B
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	K_disp
+;@1107
 	BRA	LOOP__14
 L454:
+;@1112
 
 	LI	0
 	LVA 1,	A_disp
@@ -8432,8 +8908,10 @@ L454:
 	BRA	L457
 L458:
 L457:
+;@1113
 	LD 1,	P_disp
 	SID  1,	-DEBUT_ofs
+;@1114
 	LD 1,	K_disp
 	LI	1
 	SUB
@@ -8452,6 +8930,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1121
 
 if defined FIN_DE_CHAMP_L459_
 PRO	FIN_DE_CHAMP_L459
@@ -8463,6 +8942,7 @@ endPRMS
 ELB 1
 
 begin:
+;@1124
 VAR	IL463_disp, D
 	LD  1,	-DERNIER_ofs
 	LI	1
@@ -8486,6 +8966,7 @@ VAR	LMT_IL463_disp, D
 	CGT
 	BT	L462
 LOOP__15:
+;@1125
 
 	LVA	1, -CHAMP_ofs
 	LIA	, , 0
@@ -8556,6 +9037,7 @@ L466:
 	BRA	L464
 L465:
 L464:
+;@1124
 	LD  1,	IL463_disp
 	LD  1,	LMT_IL463_disp
 	CEQ
@@ -8571,6 +9053,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1133
 
 if defined VALEUR_CHIFFRE_L467_
 PRO	VALEUR_CHIFFRE_L467
@@ -8582,6 +9065,7 @@ endPRMS
 ELB 1
 
 begin:
+;@1136
 
 	ULB  1,	-C_ofs
 	LI	48
@@ -8609,6 +9093,7 @@ L472:
 	BRA ret_lbl
 	BRA	L470
 L471:
+;@1137
 	ULB  1,	-C_ofs
 	LI	65
 	CGE
@@ -8645,6 +9130,7 @@ L474:
 	BRA ret_lbl
 	BRA	L470
 L473:
+;@1138
 	ULB  1,	-C_ofs
 	LI	97
 	CGE
@@ -8682,6 +9168,7 @@ L476:
 	BRA	L470
 L475:
 L470:
+;@1140
 	LI	99
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -8692,6 +9179,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1147
 
 if defined VALEUR_ENTIERE_L477_
 PRO	VALEUR_ENTIERE_L477
@@ -8701,12 +9189,14 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@1150
  hexa_show 'var elab LIM ', $
 VAR LIM_disp, Q
 	LI	09223372036854775807
 	SQ  1,	LIM_disp
 
  hexa_show ' disp ', LIM_disp
+;@1151
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LVA	1, -S_ofs
@@ -8715,28 +9205,33 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@1152
  hexa_show 'var elab NEG ', $
 VAR NEG_disp, B
 	LI	0
 	SB  1,	NEG_disp
 
  hexa_show ' disp ', NEG_disp
+;@1153
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, Q
 	LI	10
 	SQ  1,	BASE_disp
 
  hexa_show ' disp ', BASE_disp
+;@1154
  hexa_show 'var elab V ', $
 VAR V_disp, Q
 	LI	0
 	SQ  1,	V_disp
 
  hexa_show ' disp ', V_disp
+;@1155
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 
  hexa_show ' disp ', D_disp
+;@1156
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LI	0
@@ -8745,6 +9240,7 @@ VAR E_disp, Q
  hexa_show ' disp ', E_disp
 
 begin:
+;@1159
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -8792,6 +9288,7 @@ begin:
 	SD  1,	I_disp
 	BRA	L480
 L481:
+;@1160
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -8837,6 +9334,7 @@ L481:
 	BRA	L480
 L482:
 L480:
+;@1162
 LOOP__16:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -8917,6 +9415,7 @@ VAR __MBSL486, Q
 L485:
 L484:
 	BF	L483
+;@1163
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -8948,6 +9447,7 @@ L484:
 	LI	95
 	CNE
 	BF	L488
+;@1164
 	LI	0
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -8978,6 +9478,7 @@ L484:
 	ULB
 	CALL	STANDARD.TEXT_IO. ,VALEUR_CHIFFRE_L467
 	SQ  1,	D_disp
+;@1165
 
 	LQ 1,	V_disp
 	LQ 1,	LIM_disp
@@ -8997,6 +9498,7 @@ L484:
 	BRA	L489
 L490:
 L489:
+;@1166
 	LI	10
 	LQ 1,	V_disp
 	MUL
@@ -9006,6 +9508,7 @@ L489:
 	BRA	L487
 L488:
 L487:
+;@1168
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -9018,8 +9521,10 @@ L487:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@1162
 	BRA	LOOP__16
 L483:
+;@1170
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -9093,6 +9598,7 @@ L483:
 L494:
 L493:
 	BF	L492
+;@1171
 
 	LQ 1,	V_disp
 	LI	2
@@ -9111,10 +9617,13 @@ L497:
 	BRA	L495
 L496:
 L495:
+;@1172
 	LQ 1,	V_disp
 	SQ  1,	BASE_disp
+;@1173
 	LI	0
 	SQ  1,	V_disp
+;@1174
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -9127,6 +9636,7 @@ L495:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@1175
 LOOP__17:
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9191,6 +9701,7 @@ LOOP__17:
 	CNE
 L499:
 	BF	L498
+;@1176
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9222,6 +9733,7 @@ L499:
 	LI	95
 	CNE
 	BF	L501
+;@1177
 	LI	0
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9252,6 +9764,7 @@ L499:
 	ULB
 	CALL	STANDARD.TEXT_IO. ,VALEUR_CHIFFRE_L467
 	SQ  1,	D_disp
+;@1178
 
 	LQ 1,	D_disp
 	LQ 1,	BASE_disp
@@ -9263,6 +9776,7 @@ L499:
 	BRA	L502
 L503:
 L502:
+;@1179
 
 	LQ 1,	V_disp
 	LQ 1,	LIM_disp
@@ -9282,6 +9796,7 @@ L502:
 	BRA	L504
 L505:
 L504:
+;@1180
 	LQ 1,	BASE_disp
 	LQ 1,	V_disp
 	MUL
@@ -9291,6 +9806,7 @@ L504:
 	BRA	L500
 L501:
 L500:
+;@1182
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -9303,8 +9819,10 @@ L500:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@1175
 	BRA	LOOP__17
 L498:
+;@1184
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -9320,6 +9838,7 @@ L498:
 	BRA	L491
 L492:
 L491:
+;@1186
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -9327,6 +9846,7 @@ L491:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L507
+;@1187
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -9339,6 +9859,7 @@ L491:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@1188
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9376,6 +9897,7 @@ L491:
 	BRA	L508
 L509:
 L508:
+;@1189
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9422,6 +9944,7 @@ L508:
 	BRA	L510
 L511:
 L510:
+;@1190
 LOOP__18:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -9429,6 +9952,7 @@ LOOP__18:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L512
+;@1191
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9460,6 +9984,7 @@ LOOP__18:
 	LI	95
 	CNE
 	BF	L514
+;@1192
 	LI	0
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9490,6 +10015,7 @@ LOOP__18:
 	ULB
 	CALL	STANDARD.TEXT_IO. ,VALEUR_CHIFFRE_L467
 	SQ  1,	D_disp
+;@1193
 
 	LQ 1,	E_disp
 	LI	10000
@@ -9509,6 +10035,7 @@ L515:
 	BRA	L513
 L514:
 L513:
+;@1195
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -9521,13 +10048,16 @@ L513:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@1190
 	BRA	LOOP__18
 L512:
+;@1197
 
 	LQ 1,	V_disp
 	LI	0
 	CNE
 	BF	L518
+;@1198
 VAR	NL520_disp, Q
 	LI	1
 	SQ  1,	NL520_disp
@@ -9539,6 +10069,7 @@ VAR	LMT_NL520_disp, Q
 	CGT
 	BT	L519
 LOOP__19:
+;@1199
 
 	LQ 1,	V_disp
 	LQ 1,	LIM_disp
@@ -9556,10 +10087,12 @@ LOOP__19:
 	BRA	L521
 L522:
 L521:
+;@1200
 	LQ 1,	V_disp
 	LQ 1,	BASE_disp
 	MUL
 	SQ  1,	V_disp
+;@1198
 	LQ  1,	NL520_disp
 	LQ  1,	LMT_NL520_disp
 	CEQ
@@ -9575,6 +10108,7 @@ L517:
 	BRA	L506
 L507:
 L506:
+;@1204
 
 	ULB 1,	NEG_disp
 	BF	L524
@@ -9585,6 +10119,7 @@ L506:
 	BRA	L523
 L524:
 L523:
+;@1205
 	LQ 1,	V_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -9595,6 +10130,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1212
 
 if defined VALEUR_REELLE_L525_
 PRO	VALEUR_REELLE_L525
@@ -9604,6 +10140,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@1215
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LVA	1, -S_ofs
@@ -9612,58 +10149,68 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@1216
  hexa_show 'var elab NEG ', $
 VAR NEG_disp, B
 	LI	0
 	SB  1,	NEG_disp
 
  hexa_show ' disp ', NEG_disp
+;@1217
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, D
 	LI	10
 	SD  1,	BASE_disp
 
  hexa_show ' disp ', BASE_disp
+;@1218
  hexa_show 'var elab B ', $
 VAR B_disp, D
 	LI	0
 	SD  1,	B_disp
 
  hexa_show ' disp ', B_disp
+;@1219
  hexa_show 'var elab V ', $
 VAR V_disp, Q
 	LIF	0.0
 	SQ  1,	V_disp
 
  hexa_show ' disp ', V_disp
+;@1220
  hexa_show 'var elab D ', $
 VAR D_disp, D
 
  hexa_show ' disp ', D_disp
+;@1221
  hexa_show 'var elab FRAC ', $
 VAR FRAC_disp, D
 	LI	0
 	SD  1,	FRAC_disp
 
  hexa_show ' disp ', FRAC_disp
+;@1222
  hexa_show 'var elab APRES_POINT ', $
 VAR APRES_POINT_disp, B
 	LI	0
 	SB  1,	APRES_POINT_disp
 
  hexa_show ' disp ', APRES_POINT_disp
+;@1223
  hexa_show 'var elab E ', $
 VAR E_disp, D
 	LI	0
 	SD  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@1224
  hexa_show 'var elab E_NEG ', $
 VAR E_NEG_disp, B
 	LI	0
 	SB  1,	E_NEG_disp
 
  hexa_show ' disp ', E_NEG_disp
+;@1225
  hexa_show 'var elab BASEE ', $
 VAR BASEE_disp, B
 	LI	0
@@ -9672,6 +10219,7 @@ VAR BASEE_disp, B
  hexa_show ' disp ', BASEE_disp
 
 begin:
+;@1228
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9719,6 +10267,7 @@ begin:
 	SD  1,	I_disp
 	BRA	L528
 L529:
+;@1229
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -9764,8 +10313,10 @@ L529:
 	BRA	L528
 L530:
 L528:
+;@1231
 namespace	BLOCK__20
 ELB 2
+;@1232
  hexa_show 'var elab J ', $
 VAR J_disp, D
 	LD 1,	STANDARD.TEXT_IO.VALEUR_REELLE_L525.I_disp
@@ -9774,6 +10325,7 @@ VAR J_disp, D
  hexa_show ' disp ', J_disp
 
 begin:
+;@1234
 LOOP__25:
 	LD 2,	J_disp
 	LVA	1, -S_ofs
@@ -9854,6 +10406,7 @@ VAR __MBSL536, Q
 L535:
 L534:
 	BF	L533
+;@1235
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -9945,6 +10498,7 @@ L539:
 	BRA	L537
 L538:
 L537:
+;@1236
 	LD 2,	J_disp
 	LI	1
 	ADD
@@ -9957,8 +10511,10 @@ L537:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  2,	J_disp
+;@1234
 	BRA	LOOP__25
 L533:
+;@1238
 
 	LD 2,	J_disp
 	LVA	1, -S_ofs
@@ -10032,6 +10588,7 @@ L533:
 L543:
 L542:
 	BF	L541
+;@1239
 
 	LD 1,	STANDARD.TEXT_IO.VALEUR_REELLE_L525.B_disp
 	LI	2
@@ -10050,10 +10607,13 @@ L546:
 	BRA	L544
 L545:
 L544:
+;@1240
 	LD 1,	STANDARD.TEXT_IO.VALEUR_REELLE_L525.B_disp
 	SD  1,	STANDARD.TEXT_IO.VALEUR_REELLE_L525.BASE_disp
+;@1241
 	LI	1
 	SB  1,	STANDARD.TEXT_IO.VALEUR_REELLE_L525.BASEE_disp
+;@1242
 	LD 2,	J_disp
 	LI	1
 	ADD
@@ -10071,6 +10631,7 @@ L541:
 L540:
 	UNLINKR 2
 endPRO
+;@1245
 LOOP__21:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -10078,6 +10639,7 @@ LOOP__21:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L547
+;@1246
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -10214,6 +10776,7 @@ L552:
 L551:
 L549:
 	BT	L547
+;@1248
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -10245,10 +10808,12 @@ L549:
 	LI	46
 	CEQ
 	BF	L554
+;@1249
 	LI	1
 	SB  1,	APRES_POINT_disp
 	BRA	L553
 L554:
+;@1250
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -10279,6 +10844,7 @@ L554:
 	LI	95
 	CNE
 	BF	L555
+;@1251
 	LI	0
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -10309,6 +10875,7 @@ L554:
 	ULB
 	CALL	STANDARD.TEXT_IO. ,VALEUR_CHIFFRE_L467
 	SD  1,	D_disp
+;@1252
 
 	LD 1,	D_disp
 	LD 1,	BASE_disp
@@ -10320,6 +10887,7 @@ L554:
 	BRA	L556
 L557:
 L556:
+;@1253
 	LQ 1,	V_disp
 	LD 1,	BASE_disp
 	CVTIF
@@ -10328,6 +10896,7 @@ L556:
 	CVTIF
 	FADD
 	SQ  1,	V_disp
+;@1254
 
 	ULB 1,	APRES_POINT_disp
 	BF	L559
@@ -10349,6 +10918,7 @@ L558:
 	BRA	L553
 L555:
 L553:
+;@1256
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -10361,8 +10931,10 @@ L553:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@1245
 	BRA	LOOP__21
 L547:
+;@1258
 
 	ULB 1,	BASEE_disp
 	BF	L561
@@ -10381,6 +10953,7 @@ L547:
 	BRA	L560
 L561:
 L560:
+;@1259
 
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -10388,6 +10961,7 @@ L560:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L563
+;@1260
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -10400,6 +10974,7 @@ L560:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@1261
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -10447,6 +11022,7 @@ L560:
 	SD  1,	I_disp
 	BRA	L564
 L565:
+;@1262
 	LVA	1, -S_ofs
 	LIA	, , 0
 	LD 1,	I_disp
@@ -10492,6 +11068,7 @@ L565:
 	BRA	L564
 L566:
 L564:
+;@1264
 LOOP__22:
 	LD 1,	I_disp
 	LVA	1, -S_ofs
@@ -10499,6 +11076,7 @@ LOOP__22:
 	LD	, STANDARD._STRING.LST_1
 	CLE
 	BF	L567
+;@1265
 
 	LVA	1, -S_ofs
 	LIA	, , 0
@@ -10530,6 +11108,7 @@ LOOP__22:
 	LI	95
 	CNE
 	BF	L569
+;@1266
 
 	LD 1,	E_disp
 	LI	10000
@@ -10591,6 +11170,7 @@ L570:
 	BRA	L568
 L569:
 L568:
+;@1268
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -10603,11 +11183,13 @@ L568:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@1264
 	BRA	LOOP__22
 L567:
 	BRA	L562
 L563:
 L562:
+;@1271
 
 	ULB 1,	E_NEG_disp
 	BF	L573
@@ -10625,6 +11207,7 @@ L562:
 	BRA	L572
 L573:
 L572:
+;@1272
 	LD 1,	E_disp
 	LD 1,	FRAC_disp
 	SUB
@@ -10637,16 +11220,19 @@ L572:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	E_disp
+;@1273
 
 	LQ 1,	V_disp
 	LIF	0.0
 	FCNE
 	BF	L575
+;@1274
 
 	LD 1,	E_disp
 	LI	0
 	CGT
 	BF	L577
+;@1275
 VAR	NL579_disp, D
 	LI	1
 	SD  1,	NL579_disp
@@ -10658,6 +11244,7 @@ VAR	LMT_NL579_disp, D
 	CGT
 	BT	L578
 LOOP__23:
+;@1276
 
 	LQ 1,	V_disp
 	LQ	0, STANDARD._LONG_FLOAT.LST
@@ -10676,11 +11263,13 @@ LOOP__23:
 	BRA	L580
 L581:
 L580:
+;@1277
 	LQ 1,	V_disp
 	LD 1,	BASE_disp
 	CVTIF
 	FMUL
 	SQ  1,	V_disp
+;@1275
 	LD  1,	NL579_disp
 	LD  1,	LMT_NL579_disp
 	CEQ
@@ -10692,6 +11281,7 @@ L580:
 L578:
 	BRA	L576
 L577:
+;@1280
 VAR	NL583_disp, D
 	LI	1
 	SD  1,	NL583_disp
@@ -10712,6 +11302,7 @@ VAR	LMT_NL583_disp, D
 	CGT
 	BT	L582
 LOOP__24:
+;@1281
 	LQ 1,	V_disp
 	LD 1,	BASE_disp
 	CVTIF
@@ -10721,6 +11312,7 @@ LOOP__24:
 	BT	STANDARD.ne_raise_
 	FDIV
 	SQ  1,	V_disp
+;@1280
 	LD  1,	NL583_disp
 	LD  1,	LMT_NL583_disp
 	CEQ
@@ -10734,6 +11326,7 @@ L576:
 	BRA	L574
 L575:
 L574:
+;@1285
 
 	ULB 1,	NEG_disp
 	BF	L585
@@ -10744,6 +11337,7 @@ L574:
 	BRA	L584
 L585:
 L584:
+;@1286
 	LQ 1,	V_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -10754,6 +11348,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1293
 
 if defined DEBUT_ELEMENT_L586_
 PRO	DEBUT_ELEMENT_L586
@@ -10764,6 +11359,7 @@ endPRMS
 ELB 1
 
 begin:
+;@1296
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -10829,9 +11425,11 @@ L592:
 	CNE
 L591:
 	BF	L590
+;@1299
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
 	SD  0,	STANDARD.TEXT_IO.CAPTE_SLOT_disp
+;@1300
 	LI	0
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -10851,6 +11449,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1308
 
 if defined FIN_ELEMENT_L593_
 PRO	FIN_ELEMENT_L593
@@ -10861,12 +11460,14 @@ endPRMS
 ELB 1
 
 begin:
+;@1311
 
 	LD 0,	STANDARD.TEXT_IO.CAPTE_SLOT_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
 	CEQ
 	BF	L597
+;@1312
 	LI	2
 	NEG
 	DUP
@@ -10878,6 +11479,7 @@ begin:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  0,	STANDARD.TEXT_IO.CAPTE_SLOT_disp
+;@1313
 
 	LD 0,	STANDARD.TEXT_IO.CAPTE_LEN_disp
 	DUP
@@ -10913,6 +11515,7 @@ begin:
 	BRA	L598
 L599:
 L598:
+;@1314
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -10978,6 +11581,7 @@ L598:
 	ULD	, STANDARD.TEXT_IO._ETAT_FICHIER.LINE_LENGTH
 	CGT
 	BF	L601
+;@1315
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -10992,6 +11596,7 @@ L598:
 	BRA	L600
 L601:
 L600:
+;@1317
 	LD 0,	STANDARD.TEXT_IO.CAPTE_LEN_disp
 	LI	1
 	CLT
@@ -11057,6 +11662,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1325
 
 if defined ABANDON_ELEMENT_L603_
 PRO	ABANDON_ELEMENT_L603
@@ -11064,6 +11670,7 @@ PRO	ABANDON_ELEMENT_L603
 ELB 1
 
 begin:
+;@1328
 	LI	2
 	NEG
 	DUP
@@ -11081,6 +11688,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1335
 
 if defined IMAGE_EXPOSANT_L606_
 PRO	IMAGE_EXPOSANT_L606
@@ -11091,6 +11699,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@1337
  hexa_show 'var elab B ', $
 _B__type = '_B__type'
 namespace _B__type
@@ -11215,6 +11824,7 @@ L608:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', B_disp
+;@1338
  hexa_show 'var elab P ', $
 VAR P_disp, D
 	LID	1, STANDARD.TEXT_IO.IMAGE_EXPOSANT_L606.B__u, STANDARD._STRING.LST_1
@@ -11231,6 +11841,7 @@ VAR P_disp, D
 	SD  1,	P_disp
 
  hexa_show ' disp ', P_disp
+;@1339
  hexa_show 'var elab V ', $
 VAR V_disp, D
 	LD  1,	-E_ofs
@@ -11247,7 +11858,9 @@ VAR V_disp, D
  hexa_show ' disp ', V_disp
 
 begin:
+;@1341
 LOOP__26:
+;@1342
 	LD 1,	P_disp
 	LI	1
 	SUB
@@ -11260,6 +11873,7 @@ LOOP__26:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	P_disp
+;@1343
 	LA	 1, STANDARD.TEXT_IO.IMAGE_EXPOSANT_L606.B_disp
 	LD 1,	P_disp
 	DUP
@@ -11291,6 +11905,7 @@ LOOP__26:
 	CGT
 	BT	STANDARD.ne_raise_
 	SB
+;@1344
 	LD 1,	V_disp
 	LI	10
 	DUP
@@ -11315,12 +11930,15 @@ LOOP__26:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	V_disp
+;@1345
 	LD 1,	V_disp
 	LI	0
 	CEQ
 	BT	L613
+;@1341
 	BRA	LOOP__26
 L613:
+;@1347
 LOOP__27:
 	LID	1, STANDARD.TEXT_IO.IMAGE_EXPOSANT_L606.B__u, STANDARD._STRING.LST_1
 	LD 1,	P_disp
@@ -11363,6 +11981,7 @@ LOOP__27:
 	CGT
 L616:
 	BF	L615
+;@1348
 	LD 1,	P_disp
 	LI	1
 	SUB
@@ -11375,8 +11994,10 @@ L616:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	P_disp
+;@1347
 	BRA	LOOP__27
 L615:
+;@1350
 	LID	1, STANDARD.TEXT_IO.IMAGE_EXPOSANT_L606.B__u, STANDARD._STRING.LST_1
 	LD 1,	P_disp
 	CLT
@@ -11452,6 +12073,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1357
 
 if defined PUT_RAW_L619_
 PRO	PUT_RAW_L619
@@ -11461,10 +12083,12 @@ PRMS
 	PRM ITEM_ofs
 endPRMS
 ELB 1
+;@1360
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@1363
 
 if defined WRITE_SYSTEM_CALL_L620_
 PRO	WRITE_SYSTEM_CALL_L620
@@ -11476,10 +12100,15 @@ endPRMS
 ELB 2
 
 begin:
+;@1366
 	LI	1
+;@1367
 	LVA 1 ,	-16
+;@1368
 	LD 2 ,	-8
+;@1369
 	SYS_FILE_WRITE
+;@1370
 	SQ 2 ,	-16
 ret_lbl:
 	UNLINKR 2
@@ -11489,6 +12118,7 @@ endPRO
 end if
 
 begin:
+;@1375
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -11519,10 +12149,13 @@ begin:
 	BT	STANDARD.ne_raise_
 	CEQ
 	BF	L626
+;@1376
 	LB 1 ,	-16
+;@1377
 	SYS_PUT_CHAR
 	BRA	L625
 L626:
+;@1379
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -11543,6 +12176,7 @@ L626:
 	LI	15
 	CGT
 	BF	L627
+;@1380
 	LI	0
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -11565,6 +12199,7 @@ L626:
 	SD  1,	ERR_CODE_disp
 	BRA	L625
 L627:
+;@1383
 
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
@@ -11599,6 +12234,7 @@ L627:
 	LI	16384
 	CEQ
 	BF	L629
+;@1384
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -11620,6 +12256,7 @@ L627:
 	BRA	L628
 L629:
 L628:
+;@1386
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -11699,6 +12336,7 @@ L628:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1387
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -11779,6 +12417,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1395
 
 if defined PUT_RAW_L630_
 PRO	PUT_RAW_L630
@@ -11788,10 +12427,12 @@ PRMS
 	PRM ITEM_ofs
 endPRMS
 ELB 1
+;@1398
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@1401
 
 if defined WRITE_SYSTEM_CALL_L631_
 PRO	WRITE_SYSTEM_CALL_L631
@@ -11804,10 +12445,15 @@ endPRMS
 ELB 2
 
 begin:
+;@1404
 	LD 2 ,	-16
+;@1405
 	LIA 1 ,	-16
+;@1406
 	LD 2 ,	-8
+;@1407
 	SYS_FILE_WRITE
+;@1408
 	SQ 2 ,	-24
 ret_lbl:
 	UNLINKR 2
@@ -11817,6 +12463,7 @@ endPRO
 end if
 
 begin:
+;@1413
 
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -11834,6 +12481,7 @@ begin:
 	BRA	L636
 L637:
 L636:
+;@1414
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -11864,10 +12512,13 @@ L636:
 	BT	STANDARD.ne_raise_
 	CEQ
 	BF	L639
+;@1415
 	LA 1 ,	-16
+;@1416
 	SYS_PUT_STR
 	BRA	L638
 L639:
+;@1418
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -11888,6 +12539,7 @@ L639:
 	LI	15
 	CGT
 	BF	L640
+;@1419
 	LI	0
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -11927,6 +12579,7 @@ L639:
 	SD  1,	ERR_CODE_disp
 	BRA	L638
 L640:
+;@1422
 
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -11979,6 +12632,7 @@ L640:
 	BT	STANDARD.ne_raise_
 	CGT
 	BF	L642
+;@1423
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -12000,6 +12654,7 @@ L640:
 	BRA	L641
 L642:
 L641:
+;@1425
 
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -12013,6 +12668,7 @@ L641:
 	LI	16384
 	CGT
 	BF	L644
+;@1426
 	LA  1,	-ITEM_ofs
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -12034,6 +12690,7 @@ L641:
 	CALL	STANDARD.TEXT_IO. ,WRITE_RAW_L3
 	BRA	L643
 L644:
+;@1428
 VAR __AFVL645, Q
 VAR __AFWL645, Q
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
@@ -12473,6 +13130,7 @@ __CTVL647:
 	SAR
 	LA	1, __CTSL647
 	BLKMOV
+;@1429
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -12568,6 +13226,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1438
 
 if defined TERMINER_FICHIER_L56_
 PRO	TERMINER_FICHIER_L56
@@ -12578,6 +13237,7 @@ endPRMS
 ELB 1
 
 begin:
+;@1447
 
 	LI	0
 	LA  1,	-FILE_ofs
@@ -12631,6 +13291,7 @@ begin:
 L653:
 L652:
 	BF	L651
+;@1449
 	LI	10
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_RAW_L619
@@ -12643,6 +13304,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1461
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_LINE_LENGTH_L18__elab
 
@@ -12658,6 +13320,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1464
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -12685,6 +13348,7 @@ begin:
 	BRA	L656
 L657:
 L656:
+;@1465
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -12712,6 +13376,7 @@ L656:
 	BRA	L658
 L659:
 L658:
+;@1466
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -12745,6 +13410,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1473
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_LINE_LENGTH_L19__elab
 
@@ -12759,6 +13425,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1476
 	ULD  1,	-TO_ofs
 	DUP
 	ULD	0, STANDARD.TEXT_IO._COUNT.FST
@@ -12776,6 +13443,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1483
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_PAGE_LENGTH_L20__elab
 
@@ -12791,6 +13459,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1486
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -12818,6 +13487,7 @@ begin:
 	BRA	L664
 L665:
 L664:
+;@1487
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -12845,6 +13515,7 @@ L664:
 	BRA	L666
 L667:
 L666:
+;@1488
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -12878,6 +13549,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1494
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_PAGE_LENGTH_L21__elab
 
@@ -12892,6 +13564,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1497
 	ULD  1,	-TO_ofs
 	DUP
 	ULD	0, STANDARD.TEXT_IO._COUNT.FST
@@ -12909,6 +13582,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1504
 	LI	1
 	SD	0, STANDARD.TEXT_IO.LINE_LENGTH_L22__elab
 
@@ -12924,6 +13598,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1507
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -12951,6 +13626,7 @@ begin:
 	BRA	L672
 L673:
 L672:
+;@1508
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -12978,6 +13654,7 @@ L672:
 	BRA	L674
 L675:
 L674:
+;@1509
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -13012,6 +13689,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1516
 	LI	1
 	SD	0, STANDARD.TEXT_IO.LINE_LENGTH_L23__elab
 
@@ -13026,6 +13704,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1519
 	LI	0
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,LINE_LENGTH_L22
@@ -13046,6 +13725,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1526
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PAGE_LENGTH_L24__elab
 
@@ -13061,6 +13741,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1529
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13088,6 +13769,7 @@ begin:
 	BRA	L680
 L681:
 L680:
+;@1530
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13115,6 +13797,7 @@ L680:
 	BRA	L682
 L683:
 L682:
+;@1531
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -13149,6 +13832,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1538
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PAGE_LENGTH_L25__elab
 
@@ -13163,6 +13847,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1541
 	LI	0
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,PAGE_LENGTH_L24
@@ -13183,6 +13868,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1551
 	LI	1
 	SD	0, STANDARD.TEXT_IO.NEW_LINE_L26__elab
 
@@ -13198,6 +13884,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1555
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13225,6 +13912,7 @@ begin:
 	BRA	L688
 L689:
 L688:
+;@1556
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13252,6 +13940,7 @@ L688:
 	BRA	L690
 L691:
 L690:
+;@1558
 VAR	NL693_disp, D
 	LI	1
 	SD  1,	NL693_disp
@@ -13263,9 +13952,11 @@ VAR	LMT_NL693_disp, D
 	CGT
 	BT	L692
 LOOP__28:
+;@1559
 	LI	10
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_RAW_L619
+;@1560
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -13293,6 +13984,7 @@ LOOP__28:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1561
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13353,9 +14045,11 @@ LOOP__28:
 	CGE
 L696:
 	BF	L695
+;@1563
 	LI	12
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_RAW_L619
+;@1564
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -13409,6 +14103,7 @@ L696:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1565
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -13438,6 +14133,7 @@ L696:
 	SD
 	BRA	L694
 L695:
+;@1567
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -13492,6 +14188,7 @@ L695:
 	BT	STANDARD.ce_raise_
 	SD
 L694:
+;@1558
 	ULD  1,	NL693_disp
 	ULD  1,	LMT_NL693_disp
 	CEQ
@@ -13507,6 +14204,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1576
 	LI	1
 	SD	0, STANDARD.TEXT_IO.NEW_LINE_L27__elab
 
@@ -13521,6 +14219,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1579
 	ULD  1,	-SPACING_ofs
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -13538,6 +14237,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1586
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SKIP_LINE_L28__elab
 
@@ -13551,12 +14251,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SKIP_LINE_L28__elab
 	BF	STANDARD.pe_raise_
+;@1590
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
 
 begin:
+;@1593
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13584,6 +14286,7 @@ begin:
 	BRA	L701
 L702:
 L701:
+;@1594
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13611,6 +14314,7 @@ L701:
 	BRA	L703
 L704:
 L703:
+;@1596
 VAR	NL706_disp, D
 	LI	1
 	SD  1,	NL706_disp
@@ -13622,7 +14326,9 @@ VAR	LMT_NL706_disp, D
 	CGT
 	BT	L705
 LOOP__29:
+;@1597
 LOOP__30:
+;@1598
 
 	LI	0
 	LI	1
@@ -13643,6 +14349,7 @@ LOOP__30:
 	BRA	L708
 L709:
 L708:
+;@1599
 	LVA  1,	STANDARD.TEXT_IO.SKIP_LINE_L28.CH_disp
 VAR __CAL710, Q
 VAR __CPL710, B
@@ -13654,6 +14361,7 @@ VAR __CPL710, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL710
 	SIB	1, __CAL710, 0
+;@1600
 	ULB 1,	CH_disp
 	LI	10
 	CEQ
@@ -13665,8 +14373,10 @@ VAR __CPL710, B
 	CEQ
 L712:
 	BT	L707
+;@1597
 	BRA	LOOP__30
 L707:
+;@1602
 
 	ULB 1,	CH_disp
 	LI	10
@@ -13690,6 +14400,7 @@ L707:
 	CEQ
 L715:
 	BF	L714
+;@1603
 	LVA  1,	STANDARD.TEXT_IO.SKIP_LINE_L28.CH_disp
 VAR __CAL716, Q
 VAR __CPL716, B
@@ -13704,6 +14415,7 @@ VAR __CPL716, B
 	BRA	L713
 L714:
 L713:
+;@1596
 	ULD  1,	NL706_disp
 	ULD  1,	LMT_NL706_disp
 	CEQ
@@ -13719,6 +14431,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1612
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SKIP_LINE_L29__elab
 
@@ -13733,6 +14446,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1615
 	ULD  1,	-SPACING_ofs
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -13750,6 +14464,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1622
 	LI	1
 	SD	0, STANDARD.TEXT_IO.END_OF_LINE_L30__elab
 
@@ -13765,6 +14480,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1625
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13792,6 +14508,7 @@ begin:
 	BRA	L721
 L722:
 L721:
+;@1626
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13819,6 +14536,7 @@ L721:
 	BRA	L723
 L724:
 L723:
+;@1627
 	LI	0
 	LI	1
 	DUP
@@ -13876,6 +14594,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1636
 	LI	1
 	SD	0, STANDARD.TEXT_IO.END_OF_LINE_L31__elab
 
@@ -13890,6 +14609,8 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1638
+;@1639
 	LI	0
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_INPUT_disp
 	CALL	STANDARD.TEXT_IO. ,END_OF_LINE_L30
@@ -13902,6 +14623,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1646
 	LI	1
 	SD	0, STANDARD.TEXT_IO.NEW_PAGE_L32__elab
 
@@ -13916,6 +14638,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1649
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13943,6 +14666,7 @@ begin:
 	BRA	L731
 L732:
 L731:
+;@1650
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -13970,6 +14694,7 @@ L731:
 	BRA	L733
 L734:
 L733:
+;@1652
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14014,15 +14739,18 @@ L733:
 	CEQ
 L737:
 	BF	L736
+;@1653
 	LI	10
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_RAW_L619
 	BRA	L735
 L736:
 L735:
+;@1655
 	LI	12
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_RAW_L619
+;@1656
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -14076,6 +14804,7 @@ L735:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1657
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -14103,6 +14832,7 @@ L735:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1658
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -14136,6 +14866,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1665
 	LI	1
 	SD	0, STANDARD.TEXT_IO.NEW_PAGE_L33__elab
 
@@ -14147,6 +14878,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1668
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,NEW_PAGE_L32
 ret_lbl:
@@ -14155,6 +14887,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1675
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SKIP_PAGE_L34__elab
 
@@ -14167,12 +14900,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SKIP_PAGE_L34__elab
 	BF	STANDARD.pe_raise_
+;@1678
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
 
 begin:
+;@1681
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14200,6 +14935,7 @@ begin:
 	BRA	L742
 L743:
 L742:
+;@1682
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14227,7 +14963,9 @@ L742:
 	BRA	L744
 L745:
 L744:
+;@1683
 LOOP__31:
+;@1684
 
 	LI	0
 	LI	1
@@ -14248,6 +14986,7 @@ LOOP__31:
 	BRA	L747
 L748:
 L747:
+;@1685
 	LVA  1,	STANDARD.TEXT_IO.SKIP_PAGE_L34.CH_disp
 VAR __CAL749, Q
 VAR __CPL749, B
@@ -14259,10 +14998,12 @@ VAR __CPL749, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL749
 	SIB	1, __CAL749, 0
+;@1686
 	ULB 1,	CH_disp
 	LI	12
 	CEQ
 	BT	L746
+;@1683
 	BRA	LOOP__31
 L746:
 ret_lbl:
@@ -14271,6 +15012,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1694
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SKIP_PAGE_L35__elab
 
@@ -14282,6 +15024,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1697
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_INPUT_disp
 	CALL	STANDARD.TEXT_IO. ,SKIP_PAGE_L34
 ret_lbl:
@@ -14290,6 +15033,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1704
 	LI	1
 	SD	0, STANDARD.TEXT_IO.END_OF_PAGE_L36__elab
 
@@ -14305,6 +15049,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1707
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14332,6 +15077,7 @@ begin:
 	BRA	L755
 L756:
 L755:
+;@1708
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14359,6 +15105,7 @@ L755:
 	BRA	L757
 L758:
 L757:
+;@1709
 
 	LI	0
 	LI	1
@@ -14397,6 +15144,7 @@ L761:
 	BRA	L759
 L760:
 L759:
+;@1710
 	LI	0
 	LI	1
 	DUP
@@ -14454,6 +15202,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1718
 	LI	1
 	SD	0, STANDARD.TEXT_IO.END_OF_PAGE_L37__elab
 
@@ -14468,6 +15217,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1721
 	LI	0
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_INPUT_disp
 	CALL	STANDARD.TEXT_IO. ,END_OF_PAGE_L36
@@ -14480,6 +15230,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1728
 	LI	1
 	SD	0, STANDARD.TEXT_IO.END_OF_FILE_L38__elab
 
@@ -14495,6 +15246,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1731
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14522,6 +15274,7 @@ begin:
 	BRA	L768
 L769:
 L768:
+;@1732
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14549,6 +15302,7 @@ L768:
 	BRA	L770
 L771:
 L770:
+;@1733
 
 	LI	0
 	LI	1
@@ -14569,6 +15323,7 @@ L770:
 	BRA	L772
 L773:
 L772:
+;@1734
 
 	LI	0
 	LI	1
@@ -14602,6 +15357,7 @@ L772:
 	BRA	L774
 L775:
 L774:
+;@1735
 	LI	0
 	LI	1
 	DUP
@@ -14675,6 +15431,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1744
 	LI	1
 	SD	0, STANDARD.TEXT_IO.END_OF_FILE_L39__elab
 
@@ -14689,6 +15446,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1747
 	LI	0
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_INPUT_disp
 	CALL	STANDARD.TEXT_IO. ,END_OF_FILE_L38
@@ -14701,6 +15459,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1754
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_COL_L40__elab
 
@@ -14714,12 +15473,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_COL_L40__elab
 	BF	STANDARD.pe_raise_
+;@1757
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
 
 begin:
+;@1760
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14747,6 +15508,7 @@ begin:
 	BRA	L783
 L784:
 L783:
+;@1762
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14768,6 +15530,7 @@ L783:
 	LI	0
 	CNE
 	BF	L786
+;@1765
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14812,12 +15575,14 @@ L783:
 	CGT
 L789:
 	BF	L788
+;@1766
 	LCA	STANDARD.IO_EXCEPTIONS.LAYOUT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L787
 L788:
 L787:
+;@1768
 
 	ULD  1,	-TO_ofs
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
@@ -14839,6 +15604,7 @@ L787:
 	ULD	, STANDARD.TEXT_IO._ETAT_FICHIER.COL
 	CLT
 	BF	L791
+;@1769
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -14853,6 +15619,7 @@ L787:
 	BRA	L790
 L791:
 L790:
+;@1771
 LOOP__32:
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -14874,9 +15641,11 @@ LOOP__32:
 	ULD  1,	-TO_ofs
 	CLT
 	BF	L792
+;@1772
 	LI	32
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_RAW_L619
+;@1773
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -14930,10 +15699,12 @@ LOOP__32:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1771
 	BRA	LOOP__32
 L792:
 	BRA	L785
 L786:
+;@1775
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -14954,7 +15725,9 @@ L786:
 	ULD  1,	-TO_ofs
 	CNE
 	BF	L793
+;@1780
 LOOP__33:
+;@1781
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -15029,6 +15802,7 @@ L797:
 	CNE
 L796:
 	BT	L794
+;@1785
 
 	LI	0
 	LI	1
@@ -15049,6 +15823,7 @@ L796:
 	BRA	L799
 L800:
 L799:
+;@1786
 	LVA  1,	STANDARD.TEXT_IO.SET_COL_L40.CH_disp
 VAR __CAL801, Q
 VAR __CPL801, B
@@ -15060,6 +15835,7 @@ VAR __CPL801, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL801
 	SIB	1, __CAL801, 0
+;@1780
 	BRA	LOOP__33
 L794:
 	BRA	L785
@@ -15071,6 +15847,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1795
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_COL_L41__elab
 
@@ -15085,6 +15862,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1798
 	ULD  1,	-TO_ofs
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -15102,6 +15880,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1805
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_LINE_L42__elab
 
@@ -15115,12 +15894,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_LINE_L42__elab
 	BF	STANDARD.pe_raise_
+;@1808
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
 
 begin:
+;@1811
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15148,6 +15929,7 @@ begin:
 	BRA	L806
 L807:
 L806:
+;@1813
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15169,6 +15951,7 @@ L806:
 	LI	0
 	CNE
 	BF	L809
+;@1816
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15213,12 +15996,14 @@ L806:
 	CGT
 L812:
 	BF	L811
+;@1817
 	LCA	STANDARD.IO_EXCEPTIONS.LAYOUT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L810
 L811:
 L810:
+;@1819
 
 	ULD  1,	-TO_ofs
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
@@ -15240,11 +16025,13 @@ L810:
 	ULD	, STANDARD.TEXT_IO._ETAT_FICHIER.LINE
 	CLT
 	BF	L814
+;@1820
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,NEW_PAGE_L32
 	BRA	L813
 L814:
 L813:
+;@1822
 LOOP__34:
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15266,6 +16053,7 @@ LOOP__34:
 	ULD  1,	-TO_ofs
 	CLT
 	BF	L815
+;@1823
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -15277,10 +16065,12 @@ LOOP__34:
 	BT	STANDARD.ce_raise_
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,NEW_LINE_L26
+;@1822
 	BRA	LOOP__34
 L815:
 	BRA	L808
 L809:
+;@1825
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -15301,7 +16091,9 @@ L809:
 	ULD  1,	-TO_ofs
 	CNE
 	BF	L816
+;@1829
 LOOP__35:
+;@1830
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -15358,6 +16150,7 @@ L820:
 	CNE
 L819:
 	BT	L817
+;@1833
 
 	LI	0
 	LI	1
@@ -15378,6 +16171,7 @@ L819:
 	BRA	L821
 L822:
 L821:
+;@1834
 	LVA  1,	STANDARD.TEXT_IO.SET_LINE_L42.CH_disp
 VAR __CAL823, Q
 VAR __CPL823, B
@@ -15389,6 +16183,7 @@ VAR __CPL823, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL823
 	SIB	1, __CAL823, 0
+;@1829
 	BRA	LOOP__35
 L817:
 	BRA	L808
@@ -15400,6 +16195,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1843
 	LI	1
 	SD	0, STANDARD.TEXT_IO.SET_LINE_L43__elab
 
@@ -15414,6 +16210,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1846
 	ULD  1,	-TO_ofs
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -15431,6 +16228,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1853
 	LI	1
 	SD	0, STANDARD.TEXT_IO.COL_L44__elab
 
@@ -15446,6 +16244,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1856
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15473,6 +16272,7 @@ begin:
 	BRA	L828
 L829:
 L828:
+;@1857
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15500,6 +16300,7 @@ L828:
 	BRA	L830
 L831:
 L830:
+;@1858
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -15534,6 +16335,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1865
 	LI	1
 	SD	0, STANDARD.TEXT_IO.COL_L45__elab
 
@@ -15548,6 +16350,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1868
 	LI	0
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,COL_L44
@@ -15568,6 +16371,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1875
 	LI	1
 	SD	0, STANDARD.TEXT_IO.LINE_L46__elab
 
@@ -15583,6 +16387,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1878
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15610,6 +16415,7 @@ begin:
 	BRA	L836
 L837:
 L836:
+;@1879
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15637,6 +16443,7 @@ L836:
 	BRA	L838
 L839:
 L838:
+;@1880
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -15671,6 +16478,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1887
 	LI	1
 	SD	0, STANDARD.TEXT_IO.LINE_L47__elab
 
@@ -15685,6 +16493,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1890
 	LI	0
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,LINE_L46
@@ -15705,6 +16514,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1897
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PAGE_L48__elab
 
@@ -15720,6 +16530,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1900
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15747,6 +16558,7 @@ begin:
 	BRA	L844
 L845:
 L844:
+;@1901
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15774,6 +16586,7 @@ L844:
 	BRA	L846
 L847:
 L846:
+;@1902
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -15808,6 +16621,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1909
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PAGE_L49__elab
 
@@ -15822,6 +16636,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1912
 	LI	0
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,PAGE_L48
@@ -15842,6 +16657,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1922
 	LI	1
 	SD	0, STANDARD.TEXT_IO.GET_L50__elab
 
@@ -15855,12 +16671,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.GET_L50__elab
 	BF	STANDARD.pe_raise_
+;@1925
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
 
 begin:
+;@1928
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15888,6 +16706,7 @@ begin:
 	BRA	L852
 L853:
 L852:
+;@1929
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -15915,7 +16734,9 @@ L852:
 	BRA	L854
 L855:
 L854:
+;@1934
 LOOP__36:
+;@1935
 
 	LI	0
 	LI	1
@@ -15936,6 +16757,7 @@ LOOP__36:
 	BRA	L857
 L858:
 L857:
+;@1936
 	LVA  1,	STANDARD.TEXT_IO.GET_L50.CH_disp
 VAR __CAL859, Q
 VAR __CPL859, B
@@ -15947,6 +16769,7 @@ VAR __CPL859, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL859
 	SIB	1, __CAL859, 0
+;@1937
 	ULB 1,	CH_disp
 	LI	10
 	CNE
@@ -15958,8 +16781,10 @@ VAR __CPL859, B
 	CNE
 L861:
 	BT	L856
+;@1934
 	BRA	LOOP__36
 L856:
+;@1939
 	ULB 1,	CH_disp
 	SIB  1,	-ITEM_ofs
 ret_lbl:
@@ -15968,6 +16793,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1946
 	LI	1
 	SD	0, STANDARD.TEXT_IO.GET_L51__elab
 
@@ -15982,6 +16808,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1949
 	LA  1,	-ITEM_ofs
 VAR __CAL864, Q
 VAR __CPL864, B
@@ -15999,6 +16826,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1956
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PUT_L52__elab
 
@@ -16014,6 +16842,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1959
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16041,6 +16870,7 @@ begin:
 	BRA	L867
 L868:
 L867:
+;@1960
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16068,17 +16898,20 @@ L867:
 	BRA	L869
 L870:
 L869:
+;@1962
 
 	LD 0,	STANDARD.TEXT_IO.CAPTE_SLOT_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
 	CEQ
 	BF	L872
+;@1963
 
 	LD 0,	STANDARD.TEXT_IO.CAPTE_LEN_disp
 	LI	4096
 	CGE
 	BF	L874
+;@1964
 	LI	2
 	NEG
 	DUP
@@ -16090,12 +16923,14 @@ L869:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  0,	STANDARD.TEXT_IO.CAPTE_SLOT_disp
+;@1965
 	LCA	STANDARD.IO_EXCEPTIONS.LAYOUT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L873
 L874:
 L873:
+;@1967
 	LD 0,	STANDARD.TEXT_IO.CAPTE_LEN_disp
 	LI	1
 	ADD
@@ -16116,6 +16951,7 @@ L873:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.TEXT_IO.CAPTE_LEN_disp
+;@1968
 	LA	 0, STANDARD.TEXT_IO.CAPTE_disp
 	LD 0,	STANDARD.TEXT_IO.CAPTE_LEN_disp
 	DUP
@@ -16131,10 +16967,12 @@ L873:
 	ADD
 	ULB  1,	-ITEM_ofs
 	SB
+;@1969
 	BRA ret_lbl
 	BRA	L871
 L872:
 L871:
+;@1974
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16195,6 +17033,7 @@ L871:
 	CGT
 L877:
 	BF	L876
+;@1975
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -16209,9 +17048,11 @@ L877:
 	BRA	L875
 L876:
 L875:
+;@1977
 	ULB  1,	-ITEM_ofs
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_RAW_L619
+;@1978
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -16271,6 +17112,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1985
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PUT_L53__elab
 
@@ -16285,6 +17127,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1988
 	ULB  1,	-ITEM_ofs
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,PUT_L52
@@ -16294,6 +17137,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1998
 	LI	1
 	SD	0, STANDARD.TEXT_IO.GET_L54__elab
 
@@ -16309,6 +17153,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2004
 VAR	IL883_disp, D
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -16324,6 +17169,7 @@ VAR	LMT_IL883_disp, D
 	CGT
 	BT	L882
 LOOP__37:
+;@2005
 	LVA	1, -ITEM_ofs
 	LIA	, , 0
 	LD 1,	IL883_disp
@@ -16360,6 +17206,7 @@ VAR __CPL884, B
 	CALL	STANDARD.TEXT_IO. ,GET_L50
 	ULB	1, __CPL884
 	SIB	1, __CAL884, 0
+;@2004
 	LD  1,	IL883_disp
 	LD  1,	LMT_IL883_disp
 	CEQ
@@ -16375,6 +17222,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2013
 	LI	1
 	SD	0, STANDARD.TEXT_IO.GET_L55__elab
 
@@ -16389,6 +17237,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2016
 	LA  1,	-ITEM_ofs
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_INPUT_disp
 	CALL	STANDARD.TEXT_IO. ,GET_L54
@@ -16398,6 +17247,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2023
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PUT_L56__elab
 
@@ -16413,6 +17263,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2026
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16440,6 +17291,7 @@ begin:
 	BRA	L889
 L890:
 L889:
+;@2027
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16467,6 +17319,7 @@ L889:
 	BRA	L891
 L892:
 L891:
+;@2029
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16488,6 +17341,7 @@ L891:
 	LI	0
 	CNE
 	BF	L894
+;@2032
 VAR	IL896_disp, D
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
@@ -16503,6 +17357,7 @@ VAR	LMT_IL896_disp, D
 	CGT
 	BT	L895
 LOOP__38:
+;@2033
 	LVA	1, -ITEM_ofs
 	LIA	, , 0
 	LD 1,	IL896_disp
@@ -16532,6 +17387,7 @@ LOOP__38:
 	ULB
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_L52
+;@2032
 	LD  1,	IL896_disp
 	LD  1,	LMT_IL896_disp
 	CEQ
@@ -16543,9 +17399,11 @@ LOOP__38:
 L895:
 	BRA	L893
 L894:
+;@2037
 	LA  1,	-ITEM_ofs
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_RAW_L630
+;@2038
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.TEXT_IO._FILE_TYPE.SLOT
@@ -16622,6 +17480,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2046
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PUT_L57__elab
 
@@ -16636,6 +17495,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2049
 	LA  1,	-ITEM_ofs
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,PUT_L56
@@ -16645,6 +17505,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2056
 	LI	1
 	SD	0, STANDARD.TEXT_IO.GET_LINE_L58__elab
 
@@ -16659,10 +17520,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TEXT_IO.GET_LINE_L58__elab
 	BF	STANDARD.pe_raise_
+;@2062
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@2063
  hexa_show 'var elab POS ', $
 VAR POS_disp, D
 	LVA	1, -ITEM_ofs
@@ -16679,12 +17542,14 @@ VAR POS_disp, D
 	SD  1,	POS_disp
 
  hexa_show ' disp ', POS_disp
+;@2064
  hexa_show 'var elab DERNIER ', $
 VAR DERNIER_disp, D
 
  hexa_show ' disp ', DERNIER_disp
 
 begin:
+;@2067
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16712,6 +17577,7 @@ begin:
 	BRA	L901
 L902:
 L901:
+;@2068
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16739,6 +17605,7 @@ L901:
 	BRA	L903
 L904:
 L903:
+;@2069
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16769,6 +17636,7 @@ L903:
 	BT	STANDARD.ne_raise_
 	CEQ
 	BF	L906
+;@2070
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -16783,13 +17651,16 @@ L903:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	DERNIER_disp
+;@2071
 LOOP__39:
+;@2072
 	LD 1,	POS_disp
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.LST_1
 	CGT
 	BT	L907
+;@2073
 	LVA  1,	STANDARD.TEXT_IO.GET_LINE_L58.CH_disp
 VAR __CAL909, Q
 VAR __CPL909, B
@@ -16801,6 +17672,7 @@ VAR __CPL909, B
 	CALL	STANDARD.TEXT_IO. ,LIRE_PHYSIQUE_L206
 	ULB	1, __CPL909
 	SIB	1, __CAL909, 0
+;@2074
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 1, -FILE_ofs
@@ -16820,6 +17692,7 @@ VAR __CPL909, B
 	ADD
 	ULB	, STANDARD.TEXT_IO._ETAT_FICHIER.FIN_PHYSIQUE
 	BF	L911
+;@2075
 
 	LD 1,	DERNIER_disp
 	LVA	1, -ITEM_ofs
@@ -16833,19 +17706,23 @@ VAR __CPL909, B
 	BRA	L912
 L913:
 L912:
+;@2076
 	BRA	L907
 	BRA	L910
 L911:
 L910:
+;@2078
 	ULB 1,	CH_disp
 	LI	10
 	CEQ
 	BT	L907
+;@2079
 
 	ULB 1,	CH_disp
 	LI	13
 	CNE
 	BF	L917
+;@2080
 	LVA	1, -ITEM_ofs
 	LIA	, , 0
 	LD 1,	POS_disp
@@ -16874,8 +17751,10 @@ L910:
 	ADD
 	ULB 1,	CH_disp
 	SB
+;@2081
 	LD 1,	POS_disp
 	SD  1,	DERNIER_disp
+;@2082
 	LD 1,	POS_disp
 	LI	1
 	ADD
@@ -16899,8 +17778,10 @@ L910:
 	BRA	L916
 L917:
 L916:
+;@2071
 	BRA	LOOP__39
 L907:
+;@2085
 	LD 1,	DERNIER_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -16913,6 +17794,7 @@ L907:
 	SID  1,	-LAST_ofs
 	BRA	L905
 L906:
+;@2087
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -16927,13 +17809,16 @@ L906:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	DERNIER_disp
+;@2088
 LOOP__40:
+;@2089
 	LD 1,	POS_disp
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.LST_1
 	CGT
 	BT	L918
+;@2090
 
 	LI	0
 	LI	1
@@ -16954,6 +17839,7 @@ LOOP__40:
 	BRA	L920
 L921:
 L920:
+;@2091
 
 	LI	0
 	LI	1
@@ -16970,6 +17856,7 @@ L920:
 	LI	10
 	CEQ
 	BF	L923
+;@2092
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -16981,10 +17868,12 @@ L920:
 	BT	STANDARD.ce_raise_
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,SKIP_LINE_L28
+;@2093
 	BRA	L918
 	BRA	L922
 L923:
 L922:
+;@2095
 
 	LI	0
 	LI	1
@@ -17001,6 +17890,7 @@ L922:
 	LI	12
 	CEQ
 	BF	L926
+;@2096
 	LVA  1,	STANDARD.TEXT_IO.GET_LINE_L58.CH_disp
 VAR __CAL927, Q
 VAR __CPL927, B
@@ -17012,10 +17902,12 @@ VAR __CPL927, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL927
 	SIB	1, __CAL927, 0
+;@2097
 	BRA	L918
 	BRA	L925
 L926:
 L925:
+;@2099
 	LVA  1,	STANDARD.TEXT_IO.GET_LINE_L58.CH_disp
 VAR __CAL929, Q
 VAR __CPL929, B
@@ -17027,6 +17919,7 @@ VAR __CPL929, B
 	CALL	STANDARD.TEXT_IO. ,GET_RAW_L254
 	ULB	1, __CPL929
 	SIB	1, __CAL929, 0
+;@2100
 	LVA	1, -ITEM_ofs
 	LIA	, , 0
 	LD 1,	POS_disp
@@ -17055,8 +17948,10 @@ VAR __CPL929, B
 	ADD
 	ULB 1,	CH_disp
 	SB
+;@2101
 	LD 1,	POS_disp
 	SD  1,	DERNIER_disp
+;@2102
 	LD 1,	POS_disp
 	LI	1
 	ADD
@@ -17077,8 +17972,10 @@ VAR __CPL929, B
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	POS_disp
+;@2088
 	BRA	LOOP__40
 L918:
+;@2104
 	LD 1,	DERNIER_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -17096,6 +17993,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2112
 	LI	1
 	SD	0, STANDARD.TEXT_IO.GET_LINE_L59__elab
 
@@ -17111,6 +18009,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2115
 	LA  1,	-LAST_ofs
 VAR __CAL932, Q
 VAR __CPL932, D
@@ -17137,6 +18036,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2122
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PUT_LINE_L60__elab
 
@@ -17152,9 +18052,11 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2125
 	LA  1,	-ITEM_ofs
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_L56
+;@2126
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -17172,6 +18074,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2133
 	LI	1
 	SD	0, STANDARD.TEXT_IO.PUT_LINE_L61__elab
 
@@ -17186,9 +18089,11 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2136
 	LA  1,	-ITEM_ofs
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	CALL	STANDARD.TEXT_IO. ,PUT_L56
+;@2137
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -17206,7 +18111,12 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2147
+;@2417
+;@3989
+;@4534
 begin:
+;@4729
 VAR	SL940_disp, D
 	LID	0, STANDARD.TEXT_IO.ETATS__u, STANDARD.TEXT_IO._ETATS__type.FST_1
 	SD  0,	SL940_disp
@@ -17218,6 +18128,7 @@ VAR	LMT_SL940_disp, D
 	CGT
 	BT	L939
 LOOP__118:
+;@4730
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17237,6 +18148,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD
+;@4731
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17255,6 +18167,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4732
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17265,6 +18178,7 @@ LOOP__118:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_OPENED
 	LI	0
 	SB
+;@4733
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17275,6 +18189,7 @@ LOOP__118:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.MODE
 	LI	0
 	SB
+;@4734
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17293,6 +18208,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4735
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17311,6 +18227,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4736
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17329,6 +18246,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4737
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17347,6 +18265,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4738
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17365,6 +18284,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4739
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17383,6 +18303,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4740
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17401,6 +18322,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4741
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17419,6 +18341,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4742
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17429,6 +18352,7 @@ LOOP__118:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_DEFAULT_IO
 	LI	0
 	SB
+;@4743
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17447,6 +18371,7 @@ LOOP__118:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4744
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17457,6 +18382,7 @@ LOOP__118:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.DERNIER
 	LI	0
 	SB
+;@4745
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17467,6 +18393,7 @@ LOOP__118:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.FIN_PHYSIQUE
 	LI	0
 	SB
+;@4746
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17477,6 +18404,7 @@ LOOP__118:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.AT_END_OF_FILE
 	LI	0
 	SB
+;@4747
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LD 0,	SL940_disp
 	LI	-1
@@ -17487,6 +18415,7 @@ LOOP__118:
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_TEMP
 	LI	0
 	SB
+;@4729
 	LD  0,	SL940_disp
 	LD  0,	LMT_SL940_disp
 	CEQ
@@ -17496,56 +18425,67 @@ LOOP__118:
 	SD  0,	SL940_disp
 	BRA	LOOP__118
 L939:
+;@4749
 	LI	2
 	SD  0,	STANDARD.TEXT_IO.PROCHAIN_SLOT_disp
+;@4751
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LI	 1084
 	ADD
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_OPENED
 	LI	1
 	SB
+;@4752
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LI	 1084
 	ADD
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_DEFAULT_IO
 	LI	1
 	SB
+;@4753
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LI	 2168
 	ADD
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_OPENED
 	LI	1
 	SB
+;@4754
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LI	 2168
 	ADD
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.MODE
 	LI	1
 	SB
+;@4755
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LI	 2168
 	ADD
 	LVA	, STANDARD.TEXT_IO._ETAT_FICHIER.IS_DEFAULT_IO
 	LI	1
 	SB
+;@4756
 	LIVA 	0, STANDARD.TEXT_IO.STD_INPUT_disp, STANDARD.TEXT_IO._FILE_TYPE.SLOT
 	LI	0
 	SD
+;@4757
 	LIVA 	0, STANDARD.TEXT_IO.STD_OUTPUT_disp, STANDARD.TEXT_IO._FILE_TYPE.SLOT
 	LI	1
 	SD
+;@4759
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_INPUT_disp
 	LA
 	LI	STANDARD.TEXT_IO._FILE_TYPE.size
 	LVA 0,	STANDARD.TEXT_IO.STD_INPUT_disp
 	LA
 	BLKMOV
+;@4760
 	LVA 0,	STANDARD.TEXT_IO.DEFAULT_OUTPUT_disp
 	LA
 	LI	STANDARD.TEXT_IO._FILE_TYPE.size
 	LVA 0,	STANDARD.TEXT_IO.STD_OUTPUT_disp
 	LA
 	BLKMOV
+;@4762
 VAR	IDL942_disp, D
 	LI	0
 	SD  0,	IDL942_disp
@@ -17557,6 +18497,7 @@ VAR	LMT_IDL942_disp, D
 	CGT
 	BT	L941
 LOOP__119:
+;@4763
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD 0,	IDL942_disp
 	LI	 16396
@@ -17573,6 +18514,7 @@ LOOP__119:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4764
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD 0,	IDL942_disp
 	LI	 16396
@@ -17589,6 +18531,7 @@ LOOP__119:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4765
 	LA	 0, STANDARD.TEXT_IO.BUFS_disp
 	LD 0,	IDL942_disp
 	LI	 16396
@@ -17605,6 +18548,7 @@ LOOP__119:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@4762
 	LD  0,	IDL942_disp
 	LD  0,	LMT_IDL942_disp
 	CEQ

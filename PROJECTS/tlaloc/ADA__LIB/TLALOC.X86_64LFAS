@@ -5,6 +5,10 @@ namespace STANDARD
     VARzone::
   end virtual
 	LINK	0, loc_siz
+;@D VAR EXC_SITE_disp, Q
+;@D STR EXC_INCONNU__, '?'
+;@D LCA EXC_INCONNU__.data_ptr
+;@D SA 0, EXC_SITE_disp
 include '../../runtime/ADA__LIB/_STANDRD.FINC'
 	EXC_MACH	0, EXC_CTX0__dat
 	LCA	exc_uncaught_
@@ -53,6 +57,14 @@ exc_uncaught_:
 	SYS_PUT_STR
 	LA	0, EXCEPTIONS_CURRENT_disp
 	SYS_PUT_STR
+;@D STR EXC_OUVRANTE__, ' ('
+;@D LCA EXC_OUVRANTE__.data_ptr
+;@D SYS_PUT_STR
+;@D LA 0, EXC_SITE_disp
+;@D SYS_PUT_STR
+;@D STR EXC_FERMANTE__, ')'
+;@D LCA EXC_FERMANTE__.data_ptr
+;@D SYS_PUT_STR
 	LCA	EXC_NL__.data_ptr
 	SYS_PUT_STR
 	SYS_EXIT	1
@@ -72,6 +84,21 @@ pe_raise_:
 	LCA	PROGRAM_ERROR__exc.data_ptr
 	SA	0, EXCEPTIONS_CURRENT_disp
 	BRA	exc_raise_
+;@D ce_site_:
+;@D SA 0, EXC_SITE_disp
+;@D BRA ce_raise_
+;@D ne_site_:
+;@D SA 0, EXC_SITE_disp
+;@D BRA ne_raise_
+;@D se_site_:
+;@D SA 0, EXC_SITE_disp
+;@D BRA se_raise_
+;@D pe_site_:
+;@D SA 0, EXC_SITE_disp
+;@D BRA pe_raise_
+;@D exc_site_:
+;@D SA 0, EXC_SITE_disp
+;@D BRA exc_raise_
  virtual VARzone
    loc_siz = $
   end virtual

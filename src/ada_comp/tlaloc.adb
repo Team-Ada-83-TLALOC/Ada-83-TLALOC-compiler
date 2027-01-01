@@ -22,11 +22,11 @@
 		-- TLALOC COMPILE [/PROJECT=dir] [/STOP_PHASE[=WRITELIB|SYNTAX|LIB|SEMANTICS|EXPAND]] source
 		-- TLALOC BIND    [/PROJECT=dir] unit			-- writes the fasmg main .fas
 		-- TLALOC DUMP    [/PROJECT=dir] [/FORMAT[=U|P|A]]	-- DIANA tree of $$$.TMP
-		-- TLALOC CODE    [/PROJECT=dir] [/TARGET_CPU=X86_64|ARM64|RISCV64] [/MAP] [/OPTIMIZE] unit
+		-- TLALOC CODE    [/PROJECT=dir] [/TARGET_CPU=X86_64|ARM64|RISCV64] [/MAP] [/OPTIMIZE] [/DEBUG] unit
 		-- TLALOC LIST    [/PROJECT=dir] [/DEPEND] [unit]	-- library catalogue ADA__LIB.CAT
 		-- TLALOC LIST    [/PROJECT=dir] /SOURCE		-- the known sources and what is to compile
 		-- TLALOC LOAD    [/PROJECT=dir] [/REMOVE] source	-- makes a source known without compiling it
-		-- TLALOC MAKE    [/PROJECT=dir] [/LIST] [/NOCODE] [/TARGET_CPU=...] [/MAP] [/OPTIMIZE] [unit]
+		-- TLALOC MAKE    [/PROJECT=dir] [/LIST] [/NOCODE] [/TARGET_CPU=...] [/MAP] [/OPTIMIZE] [/DEBUG] [unit]
 		--						-- compiles what the program needs, in order, binds, codes ;
 		--						-- without unit : every known source, no bind
 		-- TLALOC REMOVE  [/PROJECT=dir] unit			-- removes a unit, its body and subunits
@@ -114,6 +114,7 @@ is
     ADD_QUALIFIER( "TARGET_OS", "LINUX", DEFAULT=> "LINUX" );
     ADD_QUALIFIER( "MAP" );
     ADD_QUALIFIER( "OPTIMIZE" );									--| lot 2 : off unless asked for
+    ADD_QUALIFIER( "DEBUG" );										--| lot 7 : symbols and source lines
     ADD_PARAMETER( "UNIT" );
 
     ADD_VERB( "LIST" );										--| lot 109 : library catalogue
@@ -148,6 +149,7 @@ is
     ADD_QUALIFIER( "TARGET_OS", "LINUX", DEFAULT=> "LINUX" );
     ADD_QUALIFIER( "MAP" );
     ADD_QUALIFIER( "OPTIMIZE" );									--| lot 2 : off unless asked for
+    ADD_QUALIFIER( "DEBUG" );										--| lot 7 : symbols and source lines
     ADD_PARAMETER( "UNIT", REQUIRED=> FALSE );
 
     COMMAND_DEFINE.STOP;
@@ -428,7 +430,7 @@ is
   begin
     TARGET_CODE( CPU_NAME=> GET_VALUE( "TARGET_CPU" ), OS_NAME=> GET_VALUE( "TARGET_OS" ),
 		 UNIT_NAME=> GET_VALUE( "UNIT" ),
-		 MAP=> IS_PRESENT( "MAP" ), OPTIMIZE=> IS_PRESENT( "OPTIMIZE" ) );
+		 MAP=> IS_PRESENT( "MAP" ), OPTIMIZE=> IS_PRESENT( "OPTIMIZE" ), DEBUG=> IS_PRESENT( "DEBUG" ) );
 
   end	DO_CODE;
 	-------
@@ -473,6 +475,7 @@ is
     WITH_CODE	:constant BOOLEAN	:= STATUS_OF( "CODE" ) /= NEGATED;
     WITH_MAP	:constant BOOLEAN	:= IS_PRESENT( "MAP" );
     OPTIMIZED	:constant BOOLEAN	:= IS_PRESENT( "OPTIMIZE" );
+    WITH_DEBUG	:constant BOOLEAN	:= IS_PRESENT( "DEBUG" );
     CHANGED	: BOOLEAN;
     COUNT		: NATURAL		:= 0;
 
@@ -554,7 +557,8 @@ is
     end if;
     EXPANDER( MAIN, CPU, OS );
     if  WITH_CODE  then
-      TARGET_CODE( CPU_NAME=> CPU, OS_NAME=> OS, UNIT_NAME=> MAIN, MAP=> WITH_MAP, OPTIMIZE=> OPTIMIZED );
+      TARGET_CODE( CPU_NAME=> CPU, OS_NAME=> OS, UNIT_NAME=> MAIN, MAP=> WITH_MAP, OPTIMIZE=> OPTIMIZED,
+		   DEBUG=> WITH_DEBUG );
     end if;
 
   end	DO_MAKE;

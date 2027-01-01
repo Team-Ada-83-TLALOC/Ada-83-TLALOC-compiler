@@ -1,6 +1,8 @@
 IDL_TBL = 'IDL_TBL'
 namespace IDL_TBL
 
+;@F ../../../src/communs/idl-idl_tbl.adb
+;@16
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169__elab
 
@@ -13,6 +15,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169__elab
 	BF	STANDARD.pe_raise_
+;@19
 INT_IO = 'INT_IO'
 namespace INT_IO
 _NUM = '_NUM'
@@ -58,6 +61,8 @@ VAR PARENT__u, Q
 end namespace
 
  hexa_show ' spec ', $
+;@F ../../runtime/ADA__LIB/../../../src/runtime/text_io.ads
+;@142
  hexa_show 'var elab DEFAULT_WIDTH ', $
 VAR DEFAULT_WIDTH_disp, D
 	LI	 11
@@ -72,6 +77,7 @@ VAR DEFAULT_WIDTH_disp, D
 	SD  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.DEFAULT_WIDTH_disp
 
  hexa_show ' disp ', DEFAULT_WIDTH_disp
+;@143
  hexa_show 'var elab DEFAULT_BASE ', $
 VAR DEFAULT_BASE_disp, D
 	LI	10
@@ -86,26 +92,32 @@ VAR DEFAULT_BASE_disp, D
 	SD  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.DEFAULT_BASE_disp
 
  hexa_show ' disp ', DEFAULT_BASE_disp
+;@146
 
 VAR GET_L62__elab, D
 	LI	0
 	SD	1, GET_L62__elab
+;@150
 
 VAR GET_L63__elab, D
 	LI	0
 	SD	1, GET_L63__elab
+;@152
 
 VAR PUT_L64__elab, D
 	LI	0
 	SD	1, PUT_L64__elab
+;@157
 
 VAR PUT_L65__elab, D
 	LI	0
 	SD	1, PUT_L65__elab
+;@161
 
 VAR GET_L66__elab, D
 	LI	0
 	SD	1, GET_L66__elab
+;@165
 
 VAR PUT_L67__elab, D
 	LI	0
@@ -114,6 +126,8 @@ end namespace
 INT_IO = 'INT_IO'
 namespace INT_IO
 
+;@F ../../runtime/ADA__LIB/../../../src/runtime/text_io.adb
+;@2151
 	LI	1
 	SD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.GET_L62__elab
 
@@ -128,6 +142,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.GET_L62__elab
 	BF	STANDARD.pe_raise_
+;@2157
  hexa_show 'var elab TAMPON ', $
 _TAMPON__type = '_TAMPON__type'
 namespace _TAMPON__type
@@ -197,20 +212,24 @@ VAR TAMPON__u, Q
 	SA	2, TAMPON_disp
 
  hexa_show ' disp ', TAMPON_disp
+;@2158
  hexa_show 'var elab LONG ', $
 VAR LONG_disp, D
 
  hexa_show ' disp ', LONG_disp
+;@2159
  hexa_show 'var elab V ', $
 VAR V_disp, D
 
  hexa_show ' disp ', V_disp
+;@2160
  hexa_show 'var elab DERNIER ', $
 VAR DERNIER_disp, D
 
  hexa_show ' disp ', DERNIER_disp
 
 begin:
+;@2163
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 2, -FILE_ofs
@@ -238,6 +257,7 @@ begin:
 	BRA	L4
 L5:
 L4:
+;@2164
 
 	LA	 0, STANDARD.TEXT_IO.ETATS_disp
 	LA 2, -FILE_ofs
@@ -265,6 +285,7 @@ L4:
 	BRA	L6
 L7:
 L6:
+;@2166
 	LVA  2,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.GET_L62.LONG_disp
 VAR __CAL8, Q
 VAR __CPL8, D
@@ -295,6 +316,7 @@ VAR __CPL8, D
 	CGT
 	BT	STANDARD.ce_raise_
 	SID	2, __CAL8, 0
+;@2167
 namespace	BLOCK__41
 ELB 3
 
@@ -307,6 +329,7 @@ VAR	exc_ctx_L9, Q, 11
 	EXC_MACH  3,	exc_ctx_L9
 	LVA  3,	exc_ctx_L9
 	SA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
+;@2168
 	LVA  2,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.GET_L62.DERNIER_disp
 VAR __CAL11, Q
 VAR __CPL11, D
@@ -395,6 +418,7 @@ end namespace
 L9:
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	SA  3,	exc_ctx_L9
+;@2170
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	LCA	STANDARD.IO_EXCEPTIONS.END_ERROR__exc.data_ptr
 	CEQ
@@ -406,11 +430,13 @@ L15:
 	BRA	STANDARD.exc_raise_
 	BRA	L14
 L16:
+;@R
 	BRA	STANDARD.exc_raise_
 L14:
 L10:
 	UNLINKR 3
 endPRO
+;@2172
 	LD 2,	DERNIER_disp
 	LD 2,	LONG_disp
 	LI	1
@@ -467,6 +493,7 @@ VAR _LST_1, D
 	LVA	2, ANON_2172_21_disp
 end namespace
 	CALL	STANDARD.TEXT_IO. ,FIN_DE_CHAMP_L459
+;@2173
 	LD 2,	V_disp
 	SID  2,	-ITEM_ofs
 ret_lbl:
@@ -475,6 +502,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2180
 	LI	1
 	SD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.GET_L63__elab
 
@@ -490,6 +518,7 @@ ELB 2
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2183
 	LD  2,	-WIDTH_ofs
 	DUP
 	LD	0, STANDARD.TEXT_IO._FIELD.FST
@@ -516,6 +545,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2190
 	LI	1
 	SD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L64__elab
 
@@ -531,16 +561,19 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L64__elab
 	BF	STANDARD.pe_raise_
+;@2197
  hexa_show 'var elab LBASE ', $
 VAR LBASE_disp, Q
 	LD  2,	-BASE_ofs
 	SQ  2,	LBASE_disp
 
  hexa_show ' disp ', LBASE_disp
+;@2198
  hexa_show 'var elab AVAL ', $
 VAR AVAL_disp, Q
 
  hexa_show ' disp ', AVAL_disp
+;@2199
  hexa_show 'var elab STR ', $
 _STR__type = '_STR__type'
 namespace _STR__type
@@ -597,6 +630,7 @@ VAR STR__u, Q
 	SA	2, STR_disp
 
  hexa_show ' disp ', STR_disp
+;@2200
  hexa_show 'var elab POS ', $
 VAR POS_disp, D
 	LID	2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L64.STR__u, STANDARD._STRING.LST_1
@@ -611,6 +645,7 @@ VAR POS_disp, D
 	SD  2,	POS_disp
 
  hexa_show ' disp ', POS_disp
+;@2201
  hexa_show 'var elab IS_NEGATIVE ', $
 VAR IS_NEGATIVE_disp, B
 	LD  2,	-ITEM_ofs
@@ -619,14 +654,17 @@ VAR IS_NEGATIVE_disp, B
 	SB  2,	IS_NEGATIVE_disp
 
  hexa_show ' disp ', IS_NEGATIVE_disp
+;@2202
  hexa_show 'var elab DIGIT ', $
 VAR DIGIT_disp, D
 
  hexa_show ' disp ', DIGIT_disp
+;@2203
  hexa_show 'var elab DLEN ', $
 VAR DLEN_disp, D
 
  hexa_show ' disp ', DLEN_disp
+;@2204
  hexa_show 'var elab TLEN ', $
 VAR TLEN_disp, D
 
@@ -641,6 +679,7 @@ VAR	exc_ctx_L21, Q, 10
 	EXC_MACH  2,	exc_ctx_L21
 	LVA  2,	exc_ctx_L21
 	SA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
+;@2207
 
 	LD  2,	-ITEM_ofs
 	LI	-002147483648
@@ -653,26 +692,33 @@ VAR	exc_ctx_L21, Q, 10
 	CGT
 L25:
 	BF	L24
+;@2208
 	LCA	STANDARD.CONSTRAINT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L23
 L24:
 L23:
+;@2210
 	LA  2,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,DEBUT_ELEMENT_L586
+;@2213
 
 	ULB 2,	IS_NEGATIVE_disp
 	BF	L27
+;@2214
 	LD  2,	-ITEM_ofs
 	NEG
 	SQ  2,	AVAL_disp
 	BRA	L26
 L27:
+;@2216
 	LD  2,	-ITEM_ofs
 	SQ  2,	AVAL_disp
 L26:
+;@2219
 LOOP__42:
+;@2220
 	LQ 2,	AVAL_disp
 	LQ 2,	LBASE_disp
 	DUP
@@ -689,11 +735,13 @@ LOOP__42:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DIGIT_disp
+;@2221
 
 	LD 2,	DIGIT_disp
 	LI	10
 	CLT
 	BF	L30
+;@2222
 	LA	 2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L64.STR_disp
 	LD 2,	POS_disp
 	DUP
@@ -721,6 +769,7 @@ LOOP__42:
 	SB
 	BRA	L29
 L30:
+;@2224
 	LA	 2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L64.STR_disp
 	LD 2,	POS_disp
 	DUP
@@ -757,6 +806,7 @@ L30:
 	BT	STANDARD.ne_raise_
 	SB
 L29:
+;@2226
 	LQ 2,	AVAL_disp
 	LQ 2,	LBASE_disp
 	DUP
@@ -765,10 +815,12 @@ L29:
 	BT	STANDARD.ne_raise_
 	DIV
 	SQ  2,	AVAL_disp
+;@2227
 	LQ 2,	AVAL_disp
 	LI	0
 	CEQ
 	BT	L28
+;@2228
 	LD 2,	POS_disp
 	LI	1
 	SUB
@@ -789,8 +841,10 @@ L29:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	POS_disp
+;@2219
 	BRA	LOOP__42
 L28:
+;@2231
 	LID	2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L64.STR__u, STANDARD._STRING.LST_1
 	LD 2,	POS_disp
 	SUB
@@ -821,6 +875,7 @@ L28:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DLEN_disp
+;@2232
 	LD 2,	DLEN_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -831,6 +886,7 @@ L28:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	TLEN_disp
+;@2233
 
 	ULB 2,	IS_NEGATIVE_disp
 	BF	L33
@@ -857,11 +913,13 @@ L28:
 	BRA	L32
 L33:
 L32:
+;@2234
 
 	LD  2,	-BASE_ofs
 	LI	10
 	CNE
 	BF	L35
+;@2235
 
 	LD  2,	-BASE_ofs
 	LI	10
@@ -889,6 +947,7 @@ L32:
 	SD  2,	TLEN_disp
 	BRA	L36
 L37:
+;@2236
 	LD 2,	TLEN_disp
 	LI	3
 	ADD
@@ -913,11 +972,13 @@ L36:
 	BRA	L34
 L35:
 L34:
+;@2240
 
 	LD  2,	-WIDTH_ofs
 	LD 2,	TLEN_disp
 	CGT
 	BF	L39
+;@2241
 VAR	IL41_disp, D
 	LI	1
 	SD  2,	IL41_disp
@@ -939,9 +1000,11 @@ VAR	LMT_IL41_disp, D
 	CGT
 	BT	L40
 LOOP__43:
+;@2242
 	LI	32
 	LA  2,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_L52
+;@2241
 	LD  2,	IL41_disp
 	LD  2,	LMT_IL41_disp
 	CEQ
@@ -954,6 +1017,7 @@ L40:
 	BRA	L38
 L39:
 L38:
+;@2246
 
 	ULB 2,	IS_NEGATIVE_disp
 	BF	L43
@@ -963,19 +1027,23 @@ L38:
 	BRA	L42
 L43:
 L42:
+;@2248
 
 	LD  2,	-BASE_ofs
 	LI	10
 	CNE
 	BF	L45
+;@2249
 
 	LD  2,	-BASE_ofs
 	LI	10
 	CGE
 	BF	L47
+;@2250
 	LI	49
 	LA  2,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_L52
+;@2251
 	LI	48
 	LD  2,	-BASE_ofs
 	ADD
@@ -1001,6 +1069,7 @@ L42:
 	CALL	STANDARD.TEXT_IO. ,PUT_L52
 	BRA	L46
 L47:
+;@2253
 	LI	48
 	LD  2,	-BASE_ofs
 	ADD
@@ -1015,12 +1084,14 @@ L47:
 	LA  2,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_L52
 L46:
+;@2255
 	LI	35
 	LA  2,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_L52
 	BRA	L44
 L45:
 L44:
+;@2258
 	LID	2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L64.STR__u, STANDARD._STRING.LST_1
 	LD 2,	POS_disp
 	CLT
@@ -1077,6 +1148,7 @@ VAR _LST_1, D
 end namespace
 	LA  2,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,PUT_L56
+;@2260
 
 	LD  2,	-BASE_ofs
 	LI	10
@@ -1088,6 +1160,7 @@ end namespace
 	BRA	L49
 L50:
 L49:
+;@2263
 	LA  2,	-FILE_ofs
 	CALL	STANDARD.TEXT_IO. ,FIN_ELEMENT_L593
 	LA 0,	STANDARD.EXCEPTIONS_TOP_CTX_disp
@@ -1097,9 +1170,13 @@ L49:
 L21:
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	SA  2,	exc_ctx_L21
+;@2266
+;@2267
 	CALL	STANDARD.TEXT_IO. ,ABANDON_ELEMENT_L603
+;@2268
 	LA 2,	exc_ctx_L21
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+;@R
 	BRA	STANDARD.exc_raise_
 	BRA	L51
 L51:
@@ -1110,6 +1187,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2274
 	LI	1
 	SD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L65__elab
 
@@ -1126,6 +1204,7 @@ ELB 2
 	BF	STANDARD.pe_raise_
 
 begin:
+;@2280
 	LD  2,	-BASE_ofs
 	DUP
 	LD	0, STANDARD.TEXT_IO._NUMBER_BASE.FST
@@ -1153,6 +1232,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2287
 	LI	1
 	SD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.GET_L66__elab
 
@@ -1167,6 +1247,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.GET_L66__elab
 	BF	STANDARD.pe_raise_
+;@2293
  hexa_show 'var elab DEBUT ', $
 VAR DEBUT_disp, D
 
@@ -1175,12 +1256,14 @@ VAR DEBUT_disp, D
 VAR FIN_disp, D
 
  hexa_show ' disp ', FIN_disp
+;@2294
  hexa_show 'var elab VAL ', $
 VAR VAL_disp, Q
 
  hexa_show ' disp ', VAL_disp
 
 begin:
+;@2297
 	LVA  2,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.GET_L66.FIN_disp
 VAR __CAL58, Q
 VAR __CPL58, D
@@ -1202,6 +1285,7 @@ VAR __CPL59, D
 	SID	2, __CAL58, 0
 	LD	2, __CPL59
 	SID	2, __CAL59, 0
+;@2298
 	LI	0
 	LD 2,	FIN_disp
 	LD 2,	DEBUT_disp
@@ -1266,6 +1350,7 @@ VAR _LST_1, D
 end namespace
 	CALL	STANDARD.TEXT_IO. ,VALEUR_ENTIERE_L477
 	SQ  2,	VAL_disp
+;@2299
 
 	LQ 2,	VAL_disp
 	LI	-002147483648
@@ -1278,12 +1363,14 @@ end namespace
 	CGT
 L63:
 	BF	L62
+;@2300
 	LCA	STANDARD.IO_EXCEPTIONS.DATA_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L61
 L62:
 L61:
+;@2302
 	LQ 2,	VAL_disp
 	DUP
 	LI	-2147483648
@@ -1294,6 +1381,7 @@ L61:
 	CGT
 	BT	STANDARD.ce_raise_
 	SID  2,	-ITEM_ofs
+;@2303
 	LD 2,	FIN_disp
 	DUP
 	LD	0, STANDARD._POSITIVE.FST
@@ -1310,6 +1398,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@2310
 	LI	1
 	SD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L67__elab
 
@@ -1324,16 +1413,19 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L67__elab
 	BF	STANDARD.pe_raise_
+;@2316
  hexa_show 'var elab LBASE ', $
 VAR LBASE_disp, Q
 	LD  2,	-BASE_ofs
 	SQ  2,	LBASE_disp
 
  hexa_show ' disp ', LBASE_disp
+;@2317
  hexa_show 'var elab AVAL ', $
 VAR AVAL_disp, Q
 
  hexa_show ' disp ', AVAL_disp
+;@2318
  hexa_show 'var elab STR ', $
 _STR__type = '_STR__type'
 namespace _STR__type
@@ -1390,6 +1482,7 @@ VAR STR__u, Q
 	SA	2, STR_disp
 
  hexa_show ' disp ', STR_disp
+;@2319
  hexa_show 'var elab POS ', $
 VAR POS_disp, D
 	LID	2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L67.STR__u, STANDARD._STRING.LST_1
@@ -1404,6 +1497,7 @@ VAR POS_disp, D
 	SD  2,	POS_disp
 
  hexa_show ' disp ', POS_disp
+;@2320
  hexa_show 'var elab IS_NEGATIVE ', $
 VAR IS_NEGATIVE_disp, B
 	LD  2,	-ITEM_ofs
@@ -1412,36 +1506,45 @@ VAR IS_NEGATIVE_disp, B
 	SB  2,	IS_NEGATIVE_disp
 
  hexa_show ' disp ', IS_NEGATIVE_disp
+;@2321
  hexa_show 'var elab DIGIT ', $
 VAR DIGIT_disp, D
 
  hexa_show ' disp ', DIGIT_disp
+;@2322
  hexa_show 'var elab DLEN ', $
 VAR DLEN_disp, D
 
  hexa_show ' disp ', DLEN_disp
+;@2323
  hexa_show 'var elab TLEN ', $
 VAR TLEN_disp, D
 
  hexa_show ' disp ', TLEN_disp
+;@2324
  hexa_show 'var elab DST ', $
 VAR DST_disp, D
 
  hexa_show ' disp ', DST_disp
 
 begin:
+;@2328
 
 	ULB 2,	IS_NEGATIVE_disp
 	BF	L67
+;@2329
 	LD  2,	-ITEM_ofs
 	NEG
 	SQ  2,	AVAL_disp
 	BRA	L66
 L67:
+;@2331
 	LD  2,	-ITEM_ofs
 	SQ  2,	AVAL_disp
 L66:
+;@2335
 LOOP__44:
+;@2336
 	LQ 2,	AVAL_disp
 	LQ 2,	LBASE_disp
 	DUP
@@ -1458,11 +1561,13 @@ LOOP__44:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DIGIT_disp
+;@2337
 
 	LD 2,	DIGIT_disp
 	LI	10
 	CLT
 	BF	L70
+;@2338
 	LA	 2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L67.STR_disp
 	LD 2,	POS_disp
 	DUP
@@ -1490,6 +1595,7 @@ LOOP__44:
 	SB
 	BRA	L69
 L70:
+;@2340
 	LA	 2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L67.STR_disp
 	LD 2,	POS_disp
 	DUP
@@ -1526,6 +1632,7 @@ L70:
 	BT	STANDARD.ne_raise_
 	SB
 L69:
+;@2342
 	LQ 2,	AVAL_disp
 	LQ 2,	LBASE_disp
 	DUP
@@ -1534,10 +1641,12 @@ L69:
 	BT	STANDARD.ne_raise_
 	DIV
 	SQ  2,	AVAL_disp
+;@2343
 	LQ 2,	AVAL_disp
 	LI	0
 	CEQ
 	BT	L68
+;@2344
 	LD 2,	POS_disp
 	LI	1
 	SUB
@@ -1558,8 +1667,10 @@ L69:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	POS_disp
+;@2335
 	BRA	LOOP__44
 L68:
+;@2348
 	LID	2, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.INT_IO.PUT_L67.STR__u, STANDARD._STRING.LST_1
 	LD 2,	POS_disp
 	SUB
@@ -1590,6 +1701,7 @@ L68:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DLEN_disp
+;@2349
 	LD 2,	DLEN_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -1600,6 +1712,7 @@ L68:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	TLEN_disp
+;@2350
 
 	ULB 2,	IS_NEGATIVE_disp
 	BF	L73
@@ -1626,11 +1739,13 @@ L68:
 	BRA	L72
 L73:
 L72:
+;@2351
 
 	LD  2,	-BASE_ofs
 	LI	10
 	CNE
 	BF	L75
+;@2352
 
 	LD  2,	-BASE_ofs
 	LI	10
@@ -1658,6 +1773,7 @@ L72:
 	SD  2,	TLEN_disp
 	BRA	L76
 L77:
+;@2353
 	LD 2,	TLEN_disp
 	LI	3
 	ADD
@@ -1682,6 +1798,7 @@ L76:
 	BRA	L74
 L75:
 L74:
+;@2360
 
 	LD 2,	TLEN_disp
 	LVA	2, -TO_ofs
@@ -1695,12 +1812,14 @@ L74:
 	CLAMP0
 	CGT
 	BF	L79
+;@2361
 	LCA	STANDARD.IO_EXCEPTIONS.LAYOUT_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L78
 L79:
 L78:
+;@2363
 	LVA	2, -TO_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -1713,6 +1832,7 @@ L78:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DST_disp
+;@2366
 
 	LVA	2, -TO_ofs
 	LIA	, , 8
@@ -1726,6 +1846,7 @@ L78:
 	LD 2,	TLEN_disp
 	CGT
 	BF	L81
+;@2367
 VAR	IL83_disp, D
 	LI	1
 	SD  2,	IL83_disp
@@ -1755,6 +1876,7 @@ VAR	LMT_IL83_disp, D
 	CGT
 	BT	L82
 LOOP__45:
+;@2368
 	LVA	2, -TO_ofs
 	LIA	, , 0
 	LD 2,	DST_disp
@@ -1783,6 +1905,7 @@ LOOP__45:
 	ADD
 	LI	32
 	SB
+;@2369
 	LD 2,	DST_disp
 	LI	1
 	ADD
@@ -1803,6 +1926,7 @@ LOOP__45:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DST_disp
+;@2367
 	LD  2,	IL83_disp
 	LD  2,	LMT_IL83_disp
 	CEQ
@@ -1815,9 +1939,11 @@ L82:
 	BRA	L80
 L81:
 L80:
+;@2374
 
 	ULB 2,	IS_NEGATIVE_disp
 	BF	L85
+;@2375
 	LVA	2, -TO_ofs
 	LIA	, , 0
 	LD 2,	DST_disp
@@ -1846,6 +1972,7 @@ L80:
 	ADD
 	LI	45
 	SB
+;@2376
 	LD 2,	DST_disp
 	LI	1
 	ADD
@@ -1869,16 +1996,19 @@ L80:
 	BRA	L84
 L85:
 L84:
+;@2380
 
 	LD  2,	-BASE_ofs
 	LI	10
 	CNE
 	BF	L87
+;@2381
 
 	LD  2,	-BASE_ofs
 	LI	10
 	CGE
 	BF	L89
+;@2382
 	LVA	2, -TO_ofs
 	LIA	, , 0
 	LD 2,	DST_disp
@@ -1907,6 +2037,7 @@ L84:
 	ADD
 	LI	49
 	SB
+;@2383
 	LD 2,	DST_disp
 	LI	1
 	ADD
@@ -1927,6 +2058,7 @@ L84:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DST_disp
+;@2384
 	LVA	2, -TO_ofs
 	LIA	, , 0
 	LD 2,	DST_disp
@@ -1975,6 +2107,7 @@ L84:
 	CGT
 	BT	STANDARD.ne_raise_
 	SB
+;@2385
 	LD 2,	DST_disp
 	LI	1
 	ADD
@@ -1997,6 +2130,7 @@ L84:
 	SD  2,	DST_disp
 	BRA	L88
 L89:
+;@2387
 	LVA	2, -TO_ofs
 	LIA	, , 0
 	LD 2,	DST_disp
@@ -2035,6 +2169,7 @@ L89:
 	CGT
 	BT	STANDARD.ne_raise_
 	SB
+;@2388
 	LD 2,	DST_disp
 	LI	1
 	ADD
@@ -2056,6 +2191,7 @@ L89:
 	BT	STANDARD.ce_raise_
 	SD  2,	DST_disp
 L88:
+;@2390
 	LVA	2, -TO_ofs
 	LIA	, , 0
 	LD 2,	DST_disp
@@ -2084,6 +2220,7 @@ L88:
 	ADD
 	LI	35
 	SB
+;@2391
 	LD 2,	DST_disp
 	LI	1
 	ADD
@@ -2107,6 +2244,7 @@ L88:
 	BRA	L86
 L87:
 L86:
+;@2395
 VAR	IL91_disp, D
 	LD 2,	POS_disp
 	SD  2,	IL91_disp
@@ -2118,6 +2256,7 @@ VAR	LMT_IL91_disp, D
 	CGT
 	BT	L90
 LOOP__46:
+;@2396
 	LVA	2, -TO_ofs
 	LIA	, , 0
 	LD 2,	DST_disp
@@ -2159,6 +2298,7 @@ LOOP__46:
 	ADD
 	ULB
 	SB
+;@2397
 	LD 2,	DST_disp
 	LI	1
 	ADD
@@ -2179,6 +2319,7 @@ LOOP__46:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  2,	DST_disp
+;@2395
 	LD  2,	IL91_disp
 	LD  2,	LMT_IL91_disp
 	CEQ
@@ -2188,11 +2329,13 @@ LOOP__46:
 	SD  2,	IL91_disp
 	BRA	LOOP__46
 L90:
+;@2401
 
 	LD  2,	-BASE_ofs
 	LI	10
 	CNE
 	BF	L93
+;@2402
 	LVA	2, -TO_ofs
 	LIA	, , 0
 	LD 2,	DST_disp
@@ -2232,6 +2375,8 @@ endPRO
 end if
 begin:
 end namespace 
+;@F ../../../src/communs/idl-idl_tbl.adb
+;@23
  hexa_show 'var elab SFILE ', $
 VAR SFILE_disp, Q
 VAR SFILE__u, Q
@@ -2254,14 +2399,17 @@ VAR SFILE__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', SFILE_disp
+;@24
  hexa_show 'var elab T_CHR ', $
 VAR T_CHR_disp, B
 
  hexa_show ' disp ', T_CHR_disp
+;@25
  hexa_show 'var elab T_INT ', $
 VAR T_INT_disp, D
 
  hexa_show ' disp ', T_INT_disp
+;@26
  hexa_show 'var elab T_TXT ', $
 _T_TXT__type = '_T_TXT__type'
 namespace _T_TXT__type
@@ -2318,24 +2466,29 @@ VAR T_TXT__u, Q
 	SA	1, T_TXT_disp
 
  hexa_show ' disp ', T_TXT_disp
+;@27
  hexa_show 'var elab T_LAST ', $
 VAR T_LAST_disp, D
 
  hexa_show ' disp ', T_LAST_disp
+;@28
  hexa_show 'var elab AS_SEEN ', $
 VAR AS_SEEN_disp, B
 
  hexa_show ' disp ', AS_SEEN_disp
+;@29
  hexa_show 'var elab AS_LIST_SEEN ', $
 VAR AS_LIST_SEEN_disp, B
 
  hexa_show ' disp ', AS_LIST_SEEN_disp
+;@30
  hexa_show 'var elab NON_AS_SEEN ', $
 VAR NON_AS_SEEN_disp, B
 
  hexa_show ' disp ', NON_AS_SEEN_disp
 
 begin:
+;@33
 STR STR_L98, ""
 	LCA	STR_L98.data_ptr
 VAR	ANON_33_25_L99_G_data, Q
@@ -2366,6 +2519,7 @@ STR ANON_33_37_L99_D, ".tbl"
 	LI  0
 	LVA  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.SFILE_disp
 	CALL	STANDARD.TEXT_IO. ,OPEN_L3
+;@34
 	LI	1
 	NEG
 	DUP
@@ -2377,6 +2531,7 @@ STR ANON_33_37_L99_D, ".tbl"
 	CGT
 	BT	STANDARD.ne_raise_
 	SID	0, 	STANDARD.IDL.IDL_TBL.LAST_NODE_disp, 0
+;@35
 	LI	1
 	NEG
 	DUP
@@ -2388,8 +2543,10 @@ STR ANON_33_37_L99_D, ".tbl"
 	CGT
 	BT	STANDARD.ne_raise_
 	SID	0, 	STANDARD.IDL.IDL_TBL.LAST_ATTR_disp, 0
+;@36
 	LI	0
 	SID	0, 	STANDARD.IDL.IDL_TBL.LAST_NODE_ATTR_disp, 0
+;@37
 LOOP__1:
 	LI	0
 	LVA 1,	SFILE_disp
@@ -2397,6 +2554,7 @@ LOOP__1:
 	LI	1
 	OUX
 	BF	L100
+;@39
 	LVA  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.T_CHR_disp
 VAR __CAL101, Q
 VAR __CPL101, B
@@ -2408,6 +2566,7 @@ VAR __CPL101, B
 	CALL	STANDARD.TEXT_IO. ,GET_L50
 	ULB	1, __CPL101
 	SIB	1, __CAL101, 0
+;@40
 
 	ULB 1,	T_CHR_disp
 	LI	67
@@ -2417,6 +2576,7 @@ VAR __CPL101, B
 	CNE
 	ET
 	BF	L103
+;@41
 	LI	0
 	DUP
 	LD	0, STANDARD.TEXT_IO._FIELD.FST
@@ -2440,6 +2600,7 @@ VAR __CPL104, D
 	BRA	L102
 L103:
 L102:
+;@43
 	LVA  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.T_LAST_disp
 VAR __CAL105, Q
 VAR __CPL105, D
@@ -2460,8 +2621,10 @@ VAR __CPL105, D
 	CGT
 	BT	STANDARD.ce_raise_
 	SID	1, __CAL105, 0
+;@45
 namespace	SUPPRESS_BLANKS
 ELB 2
+;@47
  hexa_show 'var elab D ', $
 VAR D_disp, D
 	LI	0
@@ -2470,6 +2633,7 @@ VAR D_disp, D
  hexa_show ' disp ', D_disp
 
 begin:
+;@49
 VAR	SL109_disp, D
 	LI	1
 	SD  2,	SL109_disp
@@ -2481,6 +2645,7 @@ VAR	LMT_SL109_disp, D
 	CGT
 	BT	L108
 LOOP__3:
+;@50
 
 	LA	 1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.T_TXT_disp
 	LD 2,	SL109_disp
@@ -2516,6 +2681,7 @@ LOOP__3:
 	CNE
 	ET
 	BF	L111
+;@51
 	LD 2,	D_disp
 	LI	1
 	ADD
@@ -2528,6 +2694,7 @@ LOOP__3:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  2,	D_disp
+;@52
 	LA	 1, STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.T_TXT_disp
 	LD 2,	D_disp
 	DUP
@@ -2559,6 +2726,7 @@ LOOP__3:
 	BRA	L110
 L111:
 L110:
+;@49
 	LD  2,	SL109_disp
 	LD  2,	LMT_SL109_disp
 	CEQ
@@ -2568,6 +2736,7 @@ L110:
 	SD  2,	SL109_disp
 	BRA	LOOP__3
 L108:
+;@55
 	LD 2,	D_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -2580,11 +2749,13 @@ L108:
 	SD  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.T_LAST_disp
 	UNLINKR 2
 endPRO
+;@59
 
 	ULB 1,	T_CHR_disp
 	LI	78
 	CEQ
 	BF	L113
+;@60
 	LID	0, STANDARD.IDL.IDL_TBL.LAST_NODE_disp, 0
 	LI	1
 	ADD
@@ -2597,20 +2768,24 @@ endPRO
 	CGT
 	BT	STANDARD.ne_raise_
 	SID	0, 	STANDARD.IDL.IDL_TBL.LAST_NODE_disp, 0
+;@62
 
 	LID	0, STANDARD.IDL.IDL_TBL.LAST_NODE_disp, 0
 	LD 1,	T_INT_disp
 	CNE
 	BF	L115
+;@63
 STR STR_L116, "IDL.IDL_TBL.INIT_SPEC: LAST NODE /= T_INT"
 	LCA	STR_L116.data_ptr
 	CALL	STANDARD.TEXT_IO. ,PUT_LINE_L61
+;@64
 	LCA	STANDARD.PROGRAM_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L114
 L115:
 L114:
+;@67
 	LA	 0, STANDARD.IDL.IDL_TBL.N_SPEC_disp
 	LID	0, STANDARD.IDL.IDL_TBL.LAST_NODE_disp, 0
 	DUP
@@ -2657,14 +2832,18 @@ L114:
 	LI	0
 	SB
 	DROP
+;@71
 	LI	0
 	SB  1,	AS_LIST_SEEN_disp
+;@72
 	LI	0
 	SB  1,	AS_SEEN_disp
+;@73
 	LI	0
 	SB  1,	NON_AS_SEEN_disp
 	BRA	L112
 L113:
+;@77
 	ULB 1,	T_CHR_disp
 	LI	65
 	CEQ
@@ -2677,6 +2856,7 @@ L113:
 	CEQ
 	OU
 	BF	L119
+;@78
 	LID	0, STANDARD.IDL.IDL_TBL.LAST_NODE_ATTR_disp, 0
 	LI	1
 	ADD
@@ -2689,8 +2869,10 @@ L113:
 	CGT
 	BT	STANDARD.ne_raise_
 	SID	0, 	STANDARD.IDL.IDL_TBL.LAST_NODE_ATTR_disp, 0
+;@80
 namespace	BLOCK__2
 ELB 2
+;@81
  hexa_show 'var elab NN ', $
 VAR NN_disp, B
 	LID	0, STANDARD.IDL.IDL_TBL.LAST_NODE_disp, 0
@@ -2707,6 +2889,7 @@ VAR NN_disp, B
  hexa_show ' disp ', NN_disp
 
 begin:
+;@84
 
 	LA	 0, STANDARD.IDL.IDL_TBL.N_SPEC_disp
 	ULB 2,	NN_disp
@@ -2729,6 +2912,7 @@ begin:
 	LI	0
 	CEQ
 	BF	L123
+;@85
 	LA	 0, STANDARD.IDL.IDL_TBL.N_SPEC_disp
 	ULB 2,	NN_disp
 	DUP
@@ -2752,6 +2936,7 @@ begin:
 	BRA	L122
 L123:
 L122:
+;@88
 	LA	 0, STANDARD.IDL.IDL_TBL.N_SPEC_disp
 	ULB 2,	NN_disp
 	DUP
@@ -2807,6 +2992,7 @@ L122:
 	CGT
 	BT	STANDARD.ce_raise_
 	SB
+;@90
 
 	LD 1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.T_LAST_disp
 	LI	3
@@ -2911,16 +3097,19 @@ STR ANON_90_52_L127_D, "as_"
 L128:
 L126:
 	BF	L125
+;@91
 
 	LD 1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.T_INT_disp
 	LI	0
 	CLT
 	BF	L131
+;@92
 
 	ULB 1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.AS_SEEN_disp
 	ULB 1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.NON_AS_SEEN_disp
 	OU
 	BF	L133
+;@93
 VAR	ANON_93_17_L134_G_data, Q
 VAR	ANON_93_17_L134_G_info, Q
 VAR	ANON_93_36_L134_D_data, Q
@@ -3003,10 +3192,13 @@ end namespace
 	BRA	L132
 L133:
 L132:
+;@95
 	LI	1
 	SB  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.AS_SEEN_disp
+;@96
 	LI	1
 	SB  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.AS_LIST_SEEN_disp
+;@97
 	LA	 0, STANDARD.IDL.IDL_TBL.N_SPEC_disp
 	ULB 2,	NN_disp
 	DUP
@@ -3056,11 +3248,13 @@ L132:
 	SB
 	BRA	L130
 L131:
+;@100
 
 	ULB 1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.AS_LIST_SEEN_disp
 	ULB 1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.NON_AS_SEEN_disp
 	OU
 	BF	L137
+;@101
 VAR	ANON_101_17_L138_G_data, Q
 VAR	ANON_101_17_L138_G_info, Q
 VAR	ANON_101_34_L138_D_data, Q
@@ -3143,8 +3337,10 @@ end namespace
 	BRA	L136
 L137:
 L136:
+;@103
 	LI	1
 	SB  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.AS_SEEN_disp
+;@104
 	LA	 0, STANDARD.IDL.IDL_TBL.N_SPEC_disp
 	ULB 2,	NN_disp
 	DUP
@@ -3195,11 +3391,13 @@ L136:
 L130:
 	BRA	L124
 L125:
+;@109
 	LI	1
 	SB  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.NON_AS_SEEN_disp
 L124:
 	UNLINKR 2
 endPRO
+;@113
 	LA	 0, STANDARD.IDL.IDL_TBL.A_SPEC_disp
 	LID	0, STANDARD.IDL.IDL_TBL.LAST_NODE_ATTR_disp, 0
 	DUP
@@ -3222,6 +3420,7 @@ endPRO
 	LI	0
 	CLT
 	SB
+;@114
 	LD 1,	T_INT_disp
 	ABS
 	DUP
@@ -3233,6 +3432,7 @@ endPRO
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	T_INT_disp
+;@115
 	LA	 0, STANDARD.IDL.IDL_TBL.A_SPEC_disp
 	LID	0, STANDARD.IDL.IDL_TBL.LAST_NODE_ATTR_disp, 0
 	DUP
@@ -3261,11 +3461,13 @@ endPRO
 	CGT
 	BT	STANDARD.ce_raise_
 	SB
+;@117
 
 	LD 1,	T_INT_disp
 	LID	0, STANDARD.IDL.IDL_TBL.LAST_ATTR_disp, 0
 	CGT
 	BF	L141
+;@118
 	LD 1,	T_INT_disp
 	SID	0, 	STANDARD.IDL.IDL_TBL.LAST_ATTR_disp, 0
 	BRA	L140
@@ -3274,8 +3476,10 @@ L140:
 	BRA	L112
 L119:
 L112:
+;@37
 	BRA	LOOP__1
 L100:
+;@124
 	LVA  1,	STANDARD.IDL.IDL_TBL.INIT_SPEC_L169.SFILE_disp
 	CALL	STANDARD.TEXT_IO. ,CLOSE_L4
 ret_lbl:
@@ -3284,10 +3488,14 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@130
 DTT_IO = 'DTT_IO'
 namespace DTT_IO
 
  hexa_show ' spec ', $
+;@F ../../runtime/ADA__LIB/../../../src/runtime/sequential_io.ads
+;@9
+;@11
 _FILE_MODE = '_FILE_MODE'
 namespace _FILE_MODE
 VAR use__info, Q
@@ -3299,58 +3507,79 @@ END_BLOC_DEF 8, 0, 1
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@15
 
 VAR CREATE_L1__elab, D
 	LI	0
 	SD	0, CREATE_L1__elab
+;@20
 
 VAR OPEN_L2__elab, D
 	LI	0
 	SD	0, OPEN_L2__elab
+;@25
 
 VAR CLOSE_L3__elab, D
 	LI	0
 	SD	0, CLOSE_L3__elab
+;@26
 
 VAR DELETE_L4__elab, D
 	LI	0
 	SD	0, DELETE_L4__elab
+;@28
 
 VAR RESET_L5__elab, D
 	LI	0
 	SD	0, RESET_L5__elab
+;@29
 
 VAR RESET_L6__elab, D
 	LI	0
 	SD	0, RESET_L6__elab
+;@31
 
 VAR MODE_L7__elab, D
 	LI	0
 	SD	0, MODE_L7__elab
+;@32
 
 VAR NAME_L8__elab, D
 	LI	0
 	SD	0, NAME_L8__elab
+;@33
 
 VAR FORM_L9__elab, D
 	LI	0
 	SD	0, FORM_L9__elab
+;@35
 
 VAR IS_OPEN_L10__elab, D
 	LI	0
 	SD	0, IS_OPEN_L10__elab
+;@39
 
 VAR READ_L11__elab, D
 	LI	0
 	SD	0, READ_L11__elab
+;@40
 
 VAR WRITE_L12__elab, D
 	LI	0
 	SD	0, WRITE_L12__elab
+;@42
 
 VAR END_OF_FILE_L13__elab, D
 	LI	0
 	SD	0, END_OF_FILE_L13__elab
+;@46
+;@47
+;@48
+;@49
+;@50
+;@51
+;@52
+;@56
 _FILE_NAME_BUFFER = '_FILE_NAME_BUFFER'
 namespace _FILE_NAME_BUFFER
 VAR use__info, Q
@@ -3395,6 +3624,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@58
 _FILE_TYPE = '_FILE_TYPE'
 namespace _FILE_TYPE
 VAR use__info, Q
@@ -3437,6 +3667,8 @@ end namespace
 DTT_IO = 'DTT_IO'
 namespace DTT_IO
 
+;@F ../../runtime/ADA__LIB/../../../src/runtime/sequential_io.adb
+;@18
 _PAIRE = '_PAIRE'
 namespace _PAIRE
 VAR use__info, Q
@@ -3481,6 +3713,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@21
 
 if defined EST_SIMPLE_L142_
 PRO	EST_SIMPLE_L142
@@ -3491,6 +3724,7 @@ endPRMS
 ELB 1
 
 begin:
+;@27
 	LID	 0, STANDARD.IDL.IDL_TBL._DIANA_TABLE_TYPE.use__info
 	LI	32
 	CEQ
@@ -3516,6 +3750,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@34
 
 if defined OCTETS_L146_
 PRO	OCTETS_L146
@@ -3524,6 +3759,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@41
  hexa_show 'var elab PAS ', $
 VAR PAS_disp, D
 	LID	 0, STANDARD.IDL.IDL_TBL.DTT_IO._PAIRE.use__info
@@ -3546,19 +3782,23 @@ VAR PAS_disp, D
  hexa_show ' disp ', PAS_disp
 
 begin:
+;@43
 
 	LI	0
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,EST_SIMPLE_L142
 	BF	L150
+;@44
 	LI	4
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L149
 L150:
+;@45
 	LD 1,	PAS_disp
 	LI	64
 	CLE
 	BF	L151
+;@46
 	LD 1,	PAS_disp
 	LI	8
 	DUP
@@ -3578,6 +3818,7 @@ L150:
 	BRA ret_lbl
 	BRA	L149
 L151:
+;@48
 	LID	 0, STANDARD.IDL.IDL_TBL._DIANA_TABLE_TYPE.use__info
 	LI	8
 	ADD
@@ -3623,6 +3864,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@56
 
 if defined INSTALLER_L152_
 PRO	INSTALLER_L152
@@ -3637,10 +3879,12 @@ endPRMS
 ELB 1
 
 begin:
+;@60
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.ID
 	LD  1,	-ID_ofs
 	SD
+;@61
 VAR __AFVL155, Q
 VAR __AFWL155, Q
 	LA 1, -FILE_ofs
@@ -3779,6 +4023,7 @@ __CTVL157:
 	SAR
 	LA	1, __CTSL157
 	BLKMOV
+;@62
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.NAME_LEN
 	LVA	1, -NAME_ofs
@@ -3799,18 +4044,22 @@ __CTVL157:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@63
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
 	LI	1
 	SB
+;@64
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_TEMP
 	ULB  1,	-TEMP_ofs
 	SB
+;@65
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.MODE
 	ULB  1,	-MODE_ofs
 	SB
+;@66
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.AT_END_OF_FILE
 	LI	0
@@ -3821,6 +4070,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@75
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.CREATE_L1__elab
 
@@ -3836,12 +4086,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.DTT_IO.CREATE_L1__elab
 	BF	STANDARD.pe_raise_
+;@82
  hexa_show 'var elab ERR_OR_ID ', $
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
 
 begin:
+;@85
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -3852,6 +4104,7 @@ begin:
 	BRA	L160
 L161:
 L160:
+;@86
 
 	LVA	1, -NAME_ofs
 	LIA	, , 8
@@ -3865,8 +4118,10 @@ L160:
 	LI	0
 	CEQ
 	BF	L163
+;@87
 namespace	BLOCK__1
 ELB 2
+;@88
  hexa_show 'var elab NOM ', $
 VAR NOM_disp, Q
 VAR NOM__u, Q
@@ -3893,10 +4148,12 @@ end namespace
  hexa_show ' disp ', NOM_disp
 
 begin:
+;@90
 	LI	0
 	LVA  2,	STANDARD.IDL.IDL_TBL.DTT_IO.CREATE_L1.BLOCK__1.NOM_disp
 	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
 	SD  1,	STANDARD.IDL.IDL_TBL.DTT_IO.CREATE_L1.ERR_OR_ID_disp
+;@91
 
 	LD 1,	STANDARD.IDL.IDL_TBL.DTT_IO.CREATE_L1.ERR_OR_ID_disp
 	LI	0
@@ -3908,6 +4165,7 @@ begin:
 	BRA	L166
 L167:
 L166:
+;@92
 	LI  1
 	ULB  1,	-MODE_ofs
 	LVA  2,	STANDARD.IDL.IDL_TBL.DTT_IO.CREATE_L1.BLOCK__1.NOM_disp
@@ -3916,10 +4174,12 @@ L166:
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,INSTALLER_L152
 	UNLINKR 2
 endPRO
+;@94
 	BRA ret_lbl
 	BRA	L162
 L163:
 L162:
+;@96
 
 	LVA	1, -NAME_ofs
 	LIA	, , 8
@@ -3939,10 +4199,12 @@ L162:
 	BRA	L168
 L169:
 L168:
+;@97
 	LI	0
 	LA  1,	-NAME_ofs
 	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
 	SD  1,	ERR_OR_ID_disp
+;@98
 
 	LD 1,	ERR_OR_ID_disp
 	LI	0
@@ -3954,6 +4216,7 @@ L168:
 	BRA	L170
 L171:
 L170:
+;@99
 	LI  0
 	ULB  1,	-MODE_ofs
 	LA  1,	-NAME_ofs
@@ -3966,6 +4229,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@106
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.OPEN_L2__elab
 
@@ -3981,12 +4245,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.DTT_IO.OPEN_L2__elab
 	BF	STANDARD.pe_raise_
+;@113
  hexa_show 'var elab ERR_OR_ID ', $
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
 
 begin:
+;@116
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -3997,6 +4263,7 @@ begin:
 	BRA	L174
 L175:
 L174:
+;@117
 
 	LVA	1, -NAME_ofs
 	LIA	, , 8
@@ -4031,10 +4298,12 @@ L178:
 	BRA	L176
 L177:
 L176:
+;@118
 	LI	0
 	LA  1,	-NAME_ofs
 	CALL	STANDARD.APPELS_SYSTEME. ,OUVRIR_L2
 	SD  1,	ERR_OR_ID_disp
+;@119
 
 	LD 1,	ERR_OR_ID_disp
 	LI	0
@@ -4046,13 +4315,16 @@ L176:
 	BRA	L179
 L180:
 L179:
+;@120
 
 	ULB  1,	-MODE_ofs
 	LI	0
 	CNE
 	BF	L182
+;@121
 namespace	BLOCK__2
 ELB 2
+;@122
  hexa_show 'var elab ERR ', $
 VAR ERR_disp, D
 	LI	0
@@ -4065,15 +4337,18 @@ VAR ERR_disp, D
  hexa_show ' disp ', ERR_disp
 
 begin:
+;@124
 
 	LD 2,	ERR_disp
 	LI	0
 	CLT
 	BF	L186
+;@125
 	LI	0
 	LD 1,	STANDARD.IDL.IDL_TBL.DTT_IO.OPEN_L2.ERR_OR_ID_disp
 	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
 	SD  2,	ERR_disp
+;@126
 	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -4085,6 +4360,7 @@ endPRO
 	BRA	L181
 L182:
 L181:
+;@130
 	LI  0
 	ULB  1,	-MODE_ofs
 	LA  1,	-NAME_ofs
@@ -4097,6 +4373,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@137
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.CLOSE_L3__elab
 
@@ -4109,12 +4386,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.DTT_IO.CLOSE_L3__elab
 	BF	STANDARD.pe_raise_
+;@140
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
 
 begin:
+;@143
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4127,15 +4406,18 @@ begin:
 	BRA	L189
 L190:
 L189:
+;@144
 	LI	0
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.ID
 	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
 	SD  1,	ERR_CODE_disp
+;@145
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_TEMP
 	BF	L192
+;@146
 	LI	0
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.NAME
@@ -4200,6 +4482,7 @@ end namespace
 	BRA	L191
 L192:
 L191:
+;@148
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.ID
 	LI	1
@@ -4213,10 +4496,12 @@ L191:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD
+;@149
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
 	LI	0
 	SB
+;@150
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_TEMP
 	LI	0
@@ -4227,6 +4512,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@157
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.DELETE_L4__elab
 
@@ -4239,10 +4525,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.DTT_IO.DELETE_L4__elab
 	BF	STANDARD.pe_raise_
+;@160
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@161
  hexa_show 'var elab TEMP ', $
 VAR TEMP_disp, B
 	LA 1, -FILE_ofs
@@ -4252,6 +4540,7 @@ VAR TEMP_disp, B
  hexa_show ' disp ', TEMP_disp
 
 begin:
+;@164
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4264,13 +4553,16 @@ begin:
 	BRA	L196
 L197:
 L196:
+;@165
 	LA  1,	-FILE_ofs
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,CLOSE_L3
+;@166
 
 	ULB 1,	TEMP_disp
 	LI	1
 	OUX
 	BF	L199
+;@167
 	LI	0
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.NAME
@@ -4341,6 +4633,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@175
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.RESET_L5__elab
 
@@ -4354,12 +4647,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.DTT_IO.RESET_L5__elab
 	BF	STANDARD.pe_raise_
+;@178
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
 
 begin:
+;@181
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4372,16 +4667,19 @@ begin:
 	BRA	L203
 L204:
 L203:
+;@182
 
 	ULB  1,	-MODE_ofs
 	LI	1
 	CEQ
 	BF	L206
+;@183
 	LI	0
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.ID
 	CALL	STANDARD.APPELS_SYSTEME. ,FERMER_L3
 	SD  1,	ERR_CODE_disp
+;@184
 	LI	0
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.NAME
@@ -4443,27 +4741,32 @@ VAR _LST_1, D
 end namespace
 	CALL	STANDARD.APPELS_SYSTEME. ,CREER_L1
 	SD  1,	ERR_CODE_disp
+;@185
 
 	LD 1,	ERR_CODE_disp
 	LI	0
 	CLT
 	BF	L209
+;@186
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
 	LI	0
 	SB
+;@187
 	LCA	STANDARD.IO_EXCEPTIONS.USE_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L208
 L209:
 L208:
+;@189
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.ID
 	LD 1,	ERR_CODE_disp
 	SD
 	BRA	L205
 L206:
+;@191
 	LI	0
 	LI	0
 	LA 1, -FILE_ofs
@@ -4471,10 +4774,12 @@ L206:
 	CALL	STANDARD.APPELS_SYSTEME. ,POSITIONNER_L5
 	SD  1,	ERR_CODE_disp
 L205:
+;@193
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.MODE
 	ULB  1,	-MODE_ofs
 	SB
+;@194
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.AT_END_OF_FILE
 	LI	0
@@ -4485,6 +4790,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@201
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.RESET_L6__elab
 
@@ -4499,6 +4805,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@204
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4511,6 +4818,7 @@ begin:
 	BRA	L212
 L213:
 L212:
+;@205
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.MODE
 	LA  1,	-FILE_ofs
@@ -4521,6 +4829,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@212
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.MODE_L7__elab
 
@@ -4536,6 +4845,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@215
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4548,6 +4858,7 @@ begin:
 	BRA	L216
 L217:
 L216:
+;@216
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.MODE
 	SQ  1,	-result__ofs
@@ -4559,6 +4870,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@223
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.NAME_L8__elab
 
@@ -4574,6 +4886,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@226
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4586,6 +4899,7 @@ begin:
 	BRA	L220
 L221:
 L220:
+;@227
 	LA 1, -FILE_ofs
 	LIVA 	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.NAME
 	LA 1, -FILE_ofs
@@ -4665,6 +4979,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@234
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.FORM_L9__elab
 
@@ -4680,6 +4995,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@237
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4692,6 +5008,7 @@ begin:
 	BRA	L226
 L227:
 L226:
+;@238
 STR RET_STR_L228, ""
 	LCA	RET_STR_L228.data_ptr
 VAR	RET_INFO_L229, Q
@@ -4715,6 +5032,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@245
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.IS_OPEN_L10__elab
 
@@ -4730,6 +5048,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@248
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
 	SQ  1,	-result__ofs
@@ -4741,6 +5060,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@258
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.READ_L11__elab
 
@@ -4754,10 +5074,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.DTT_IO.READ_L11__elab
 	BF	STANDARD.pe_raise_
+;@263
  hexa_show 'var elab BYTES_READ ', $
 VAR BYTES_READ_disp, D
 
  hexa_show ' disp ', BYTES_READ_disp
+;@264
  hexa_show 'var elab SIZE_BYTES ', $
 VAR SIZE_BYTES_disp, D
 	LI	0
@@ -4765,12 +5087,14 @@ VAR SIZE_BYTES_disp, D
 	SD  1,	SIZE_BYTES_disp
 
  hexa_show ' disp ', SIZE_BYTES_disp
+;@265
  hexa_show 'var elab MOTIF ', $
 VAR MOTIF_disp, D
 
  hexa_show ' disp ', MOTIF_disp
 
 begin:
+;@268
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4783,6 +5107,7 @@ begin:
 	BRA	L234
 L235:
 L234:
+;@269
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.MODE
@@ -4795,10 +5120,12 @@ L234:
 	BRA	L236
 L237:
 L236:
+;@271
 
 	LI	0
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,EST_SIMPLE_L142
 	BF	L239
+;@272
 	LI	0
 	LVA	1, STANDARD.IDL.IDL_TBL.DTT_IO.READ_L11.MOTIF_disp
 	LI	4
@@ -4806,11 +5133,13 @@ L236:
 	LID	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.ID
 	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
 	SD  1,	BYTES_READ_disp
+;@273
 
 	LD 1,	BYTES_READ_disp
 	LI	4
 	CEQ
 	BF	L241
+;@274
 	LI	0
 	LD 1,	MOTIF_disp
 	CALL	STANDARD.APPELS_SYSTEME. ,DE_SIMPLE_L14
@@ -4822,6 +5151,7 @@ L241:
 L240:
 	BRA	L238
 L239:
+;@277
 	LI	0
 	LA	1, -ITEM_ofs
 	LA	, 0
@@ -4831,11 +5161,13 @@ L239:
 	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_L8
 	SD  1,	BYTES_READ_disp
 L238:
+;@279
 
 	LD 1,	BYTES_READ_disp
 	LD 1,	SIZE_BYTES_disp
 	CLT
 	BF	L243
+;@280
 	LCA	STANDARD.IO_EXCEPTIONS.END_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -4848,6 +5180,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@288
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.WRITE_L12__elab
 
@@ -4861,10 +5194,12 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.DTT_IO.WRITE_L12__elab
 	BF	STANDARD.pe_raise_
+;@293
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@294
  hexa_show 'var elab SIZE_BYTES ', $
 VAR SIZE_BYTES_disp, D
 	LI	0
@@ -4872,12 +5207,14 @@ VAR SIZE_BYTES_disp, D
 	SD  1,	SIZE_BYTES_disp
 
  hexa_show ' disp ', SIZE_BYTES_disp
+;@295
  hexa_show 'var elab MOTIF ', $
 VAR MOTIF_disp, D
 
  hexa_show ' disp ', MOTIF_disp
 
 begin:
+;@298
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4890,6 +5227,7 @@ begin:
 	BRA	L246
 L247:
 L246:
+;@299
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.MODE
@@ -4902,10 +5240,12 @@ L246:
 	BRA	L248
 L249:
 L248:
+;@301
 
 	LI	0
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,EST_SIMPLE_L142
 	BF	L251
+;@302
 	LI	0
 	LI	0
 	LA	1, -ITEM_ofs
@@ -4913,6 +5253,7 @@ L248:
 	CALL	STANDARD.APPELS_SYSTEME. ,LIRE_DOUBLE_L11
 	CALL	STANDARD.APPELS_SYSTEME. ,EN_SIMPLE_L13
 	SD  1,	MOTIF_disp
+;@303
 	LI	0
 	LVA	1, STANDARD.IDL.IDL_TBL.DTT_IO.WRITE_L12.MOTIF_disp
 	LI	4
@@ -4922,6 +5263,7 @@ L248:
 	SD  1,	ERR_CODE_disp
 	BRA	L250
 L251:
+;@305
 	LI	0
 	LA	1, -ITEM_ofs
 	LA	, 0
@@ -4931,6 +5273,7 @@ L251:
 	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
 	SD  1,	ERR_CODE_disp
 L250:
+;@307
 
 	LD 1,	ERR_CODE_disp
 	LD 1,	SIZE_BYTES_disp
@@ -4948,6 +5291,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@314
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.DTT_IO.END_OF_FILE_L13__elab
 
@@ -4961,16 +5305,19 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.DTT_IO.END_OF_FILE_L13__elab
 	BF	STANDARD.pe_raise_
+;@317
  hexa_show 'var elab POS_BYTES ', $
 VAR POS_BYTES_disp, D
 
  hexa_show ' disp ', POS_BYTES_disp
+;@318
  hexa_show 'var elab SIZ_BYTES ', $
 VAR SIZ_BYTES_disp, D
 
  hexa_show ' disp ', SIZ_BYTES_disp
 
 begin:
+;@321
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.IS_OPENED
@@ -4983,6 +5330,7 @@ begin:
 	BRA	L256
 L257:
 L256:
+;@322
 
 	LA 1, -FILE_ofs
 	ULIB	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.MODE
@@ -4995,16 +5343,19 @@ L256:
 	BRA	L258
 L259:
 L258:
+;@323
 	LI	0
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.ID
 	CALL	STANDARD.APPELS_SYSTEME. ,POSITION_L6
 	SD  1,	POS_BYTES_disp
+;@324
 	LI	0
 	LA 1, -FILE_ofs
 	LID	, 0, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.ID
 	CALL	STANDARD.APPELS_SYSTEME. ,TAILLE_L7
 	SD  1,	SIZ_BYTES_disp
+;@325
 	LD 1,	POS_BYTES_disp
 	LD 1,	SIZ_BYTES_disp
 	CGE
@@ -5019,6 +5370,8 @@ endPRO
 end if
 begin:
 end namespace 
+;@F ../../../src/communs/idl-idl_tbl.adb
+;@135
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.WRITE_SPEC_L170__elab
 
@@ -5031,6 +5384,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.WRITE_SPEC_L170__elab
 	BF	STANDARD.pe_raise_
+;@138
  hexa_show 'var elab SFILE ', $
 VAR SFILE_disp, Q
 VAR SFILE__u, Q
@@ -5075,6 +5429,7 @@ VAR SFILE__dat, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.size
  hexa_show ' disp ', SFILE_disp
 
 begin:
+;@140
 STR STR_L264, ""
 	LCA	STR_L264.data_ptr
 VAR	ANON_140_35_L265_G_data, Q
@@ -5105,9 +5460,11 @@ STR ANON_140_47_L265_D, ".bin"
 	LI  1
 	LVA  1,	STANDARD.IDL.IDL_TBL.WRITE_SPEC_L170.SFILE_disp
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,CREATE_L1
+;@141
 	LVA 0,	STANDARD.IDL.IDL_TBL.DIANA_TABLE_AREA_disp
 	LVA 1,	SFILE_disp
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,WRITE_L12
+;@142
 	LVA  1,	STANDARD.IDL.IDL_TBL.WRITE_SPEC_L170.SFILE_disp
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,CLOSE_L3
 ret_lbl:
@@ -5116,6 +5473,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@149
 	LI	1
 	SD	0, STANDARD.IDL.IDL_TBL.READ_SPEC_L171__elab
 
@@ -5128,6 +5486,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.IDL.IDL_TBL.READ_SPEC_L171__elab
 	BF	STANDARD.pe_raise_
+;@152
  hexa_show 'var elab SFILE ', $
 VAR SFILE_disp, Q
 VAR SFILE__u, Q
@@ -5172,6 +5531,7 @@ VAR SFILE__dat, STANDARD.IDL.IDL_TBL.DTT_IO._FILE_TYPE.size
  hexa_show ' disp ', SFILE_disp
 
 begin:
+;@154
 STR STR_L268, ""
 	LCA	STR_L268.data_ptr
 VAR	ANON_154_33_L269_G_data, Q
@@ -5202,9 +5562,11 @@ STR ANON_154_45_L269_D, ".bin"
 	LI  0
 	LVA  1,	STANDARD.IDL.IDL_TBL.READ_SPEC_L171.SFILE_disp
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,OPEN_L2
+;@155
 	LVA  0,	STANDARD.IDL.IDL_TBL.DIANA_TABLE_AREA_disp
 	LVA 1,	SFILE_disp
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,READ_L11
+;@156
 	LVA  1,	STANDARD.IDL.IDL_TBL.READ_SPEC_L171.SFILE_disp
 	CALL	STANDARD.IDL.IDL_TBL.DTT_IO. ,CLOSE_L3
 ret_lbl:

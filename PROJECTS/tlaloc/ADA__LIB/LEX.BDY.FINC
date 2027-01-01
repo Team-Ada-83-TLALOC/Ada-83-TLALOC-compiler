@@ -12,18 +12,22 @@ display 'including trans withed unit TEXT_IO.FINC', 10
 end if
 namespace LEX
 
+;@F ../../../src/par_phase/lex.adb
+;@13
  hexa_show 'var elab CHAR_CONTEXT ', $
 VAR CHAR_CONTEXT_disp, B
 	LI	1
 	SB  0,	STANDARD.LEX.CHAR_CONTEXT_disp
 
  hexa_show ' disp ', CHAR_CONTEXT_disp
+;@14
  hexa_show 'var elab ATTRIBUTE_CONTEXT ', $
 VAR ATTRIBUTE_CONTEXT_disp, B
 	LI	0
 	SB  0,	STANDARD.LEX.ATTRIBUTE_CONTEXT_disp
 
  hexa_show ' disp ', ATTRIBUTE_CONTEXT_disp
+;@16
 _TOKEN_TYPE = '_TOKEN_TYPE'
 namespace _TOKEN_TYPE
 VAR use__info, Q
@@ -41,6 +45,7 @@ END_BLOC_DEF 8, 0, 7
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@17
  hexa_show 'var elab TEXT ', $
 _TEXT__type = '_TEXT__type'
 namespace _TEXT__type
@@ -97,16 +102,19 @@ VAR TEXT__u, Q
 	SA	0, TEXT_disp
 
  hexa_show ' disp ', TEXT_disp
+;@18
  hexa_show 'var elab TOKEN_LENGTH ', $
 VAR TOKEN_LENGTH_disp, D
 
  hexa_show ' disp ', TOKEN_LENGTH_disp
+;@20
  hexa_show 'var elab HASH_SIZE ', $
 VAR HASH_SIZE_disp, D
 	LI	311
 	SD  0,	STANDARD.LEX.HASH_SIZE_disp
 
  hexa_show ' disp ', HASH_SIZE_disp
+;@21
  hexa_show 'var elab HASH_TABLE ', $
 _HASH_TABLE__type = '_HASH_TABLE__type'
 namespace _HASH_TABLE__type
@@ -241,6 +249,7 @@ L2:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', HASH_TABLE_disp
+;@25
 
 if defined HASH_POS_L5_
 PRO	HASH_POS_L5
@@ -250,12 +259,14 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@27
  hexa_show 'var elab I ', $
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
 
 begin:
+;@30
 	LVA	1, -TXT_ofs
 	LIA	, , 8
 	LD	, 12
@@ -314,6 +325,7 @@ begin:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@31
 	LD 1,	I_disp
 	LD 0,	STANDARD.LEX.HASH_SIZE_disp
 	DUP
@@ -322,6 +334,7 @@ begin:
 	BT	STANDARD.ne_raise_
 	MODI
 	SD  1,	I_disp
+;@32
 LOOP__1:
 	LA	 0, STANDARD.LEX.HASH_TABLE_disp
 	LD 1,	I_disp
@@ -408,6 +421,7 @@ L11:
 	OUX
 L9:
 	BF	L8
+;@33
 	LD 1,	I_disp
 	LI	1
 	ADD
@@ -420,18 +434,22 @@ L9:
 	CGT
 	BT	STANDARD.ne_raise_
 	SD  1,	I_disp
+;@34
 
 	LD 1,	I_disp
 	LD 0,	STANDARD.LEX.HASH_SIZE_disp
 	CEQ
 	BF	L13
+;@35
 	LI	0
 	SD  1,	I_disp
 	BRA	L12
 L13:
 L12:
+;@32
 	BRA	LOOP__1
 L8:
+;@38
 	LD 1,	I_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -442,6 +460,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@45
 
 if defined HASH_SEARCH_L14_
 PRO	HASH_SEARCH_L14
@@ -453,6 +472,7 @@ endPRMS
 ELB 1
 
 begin:
+;@48
 	LA	 0, STANDARD.LEX.HASH_TABLE_disp
 	LI	0
 	LA  1,	-TXT_ofs
@@ -476,6 +496,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@55
 
 if defined NEXT_TOKEN_L17_
 PRO	NEXT_TOKEN_L17
@@ -486,42 +507,53 @@ PRMS
 	PRM TOK_LEN_ofs
 endPRMS
 ELB 1
+;@61
+;@63
  hexa_show 'var elab W_COL ', $
 VAR W_COL_disp, D
 
  hexa_show ' disp ', W_COL_disp
+;@64
  hexa_show 'var elab START_COL ', $
 VAR START_COL_disp, D
 
  hexa_show ' disp ', START_COL_disp
+;@65
  hexa_show 'var elab TOK_TYP ', $
 VAR TOK_TYP_disp, B
 
  hexa_show ' disp ', TOK_TYP_disp
+;@66
  hexa_show 'var elab CHR ', $
 VAR CHR_disp, B
 
  hexa_show ' disp ', CHR_disp
+;@67
  hexa_show 'var elab QUOTE_CHR ', $
 VAR QUOTE_CHR_disp, B
 
  hexa_show ' disp ', QUOTE_CHR_disp
+;@68
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, D
 
  hexa_show ' disp ', BASE_disp
+;@69
  hexa_show 'var elab BASE_DIGIT ', $
 VAR BASE_DIGIT_disp, B
 
  hexa_show ' disp ', BASE_DIGIT_disp
+;@70
  hexa_show 'var elab BASE_LETTER ', $
 VAR BASE_LETTER_disp, B
 
  hexa_show ' disp ', BASE_LETTER_disp
+;@71
  hexa_show 'var elab LINE_LENGTH ', $
 VAR LINE_LENGTH_disp, D
 
  hexa_show ' disp ', LINE_LENGTH_disp
+;@74
 VAR SL_disp, Q
 	LA	0, STANDARD.LEX.SLINE_disp
 	SA	1, SL_disp
@@ -530,8 +562,10 @@ VAR SL__u, Q
 	SA	1, SL__u
 
 begin:
+;@77
 	LID	0, STANDARD.LEX.SLINE_disp, STANDARD.LEX._LINE_OF_SOURCE.LEN
 	SD  1,	LINE_LENGTH_disp
+;@78
 	LD 0,	STANDARD.LEX.COL_disp
 	LI	1
 	ADD
@@ -552,11 +586,13 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@80
 LOOP__2:
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
 	CLE
 	BF	L20
+;@81
 	LIVA 	1, STANDARD.LEX.NEXT_TOKEN_L17.SL_disp, STANDARD.LEX._LINE_OF_SOURCE.BDY
 	LD 1,	W_COL_disp
 	DUP
@@ -572,6 +608,7 @@ LOOP__2:
 	ADD
 	ULB
 	SB  1,	CHR_disp
+;@82
 	ULB 1,	CHR_disp
 	LI	32
 	CNE
@@ -592,6 +629,7 @@ VAR __MBSL23, Q
 	OUX
 L22:
 	BT	L20
+;@83
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -612,8 +650,10 @@ L22:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@80
 	BRA	LOOP__2
 L20:
+;@86
 	LD 1,	W_COL_disp
 	DUP
 	LD	0, STANDARD._POSITIVE.FST
@@ -624,11 +664,13 @@ L20:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	START_COL_disp
+;@88
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
 	CGT
 	BF	L25
+;@89
 	LI	0
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -639,18 +681,23 @@ L20:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@90
 	LI	0
 	SB  1,	TOK_TYP_disp
+;@91
 	BRA	L27
 	BRA	L24
 L25:
 L24:
+;@94
 	LA	 0, STANDARD.LEX.TEXT_disp
 	ULB 1,	CHR_disp
 	SB
+;@96
 
 	ULB 0,	STANDARD.LEX.LEX_DEBUG_disp
 	BF	L29
+;@97
 	LI	1
 	DUP
 	ULD	0, STANDARD.TEXT_IO._POSITIVE_COUNT.FST
@@ -661,6 +708,7 @@ L24:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TEXT_IO. ,NEW_LINE_L27
+;@98
 STR STR_L30, "LEX line<"
 	LCA	STR_L30.data_ptr
 	CALL	STANDARD.TEXT_IO. ,PUT_L57
@@ -745,6 +793,7 @@ end namespace
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TEXT_IO. ,NEW_LINE_L27
+;@99
 	LI	91
 	CALL	STANDARD.TEXT_IO. ,PUT_L53
 	ULB 1,	CHR_disp
@@ -752,6 +801,7 @@ end namespace
 	BRA	L28
 L29:
 L28:
+;@102
 	LI	1
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -762,8 +812,10 @@ L28:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@103
 	LI	2
 	SB  1,	TOK_TYP_disp
+;@104
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -784,11 +836,13 @@ L28:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@105
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
 	CLE
 	BF	L33
+;@106
 	LIVA 	1, STANDARD.LEX.NEXT_TOKEN_L17.SL_disp, STANDARD.LEX._LINE_OF_SOURCE.BDY
 	LD 1,	W_COL_disp
 	DUP
@@ -806,9 +860,11 @@ L28:
 	SB  1,	CHR_disp
 	BRA	L32
 L33:
+;@108
 	LI	32
 	SB  1,	CHR_disp
 L32:
+;@111
 	LA	 0, STANDARD.LEX.TEXT_disp
 	ULB
 	DUP
@@ -922,90 +978,115 @@ L53:
 	BRA	L50
 L35:
 	DROP
+;@113
 	LI	1
 	SB  1,	TOK_TYP_disp
+;@114
 	BRA	L55
 	BRA	L34
 L36:
 	DROP
+;@116
 	LI	1
 	SB  1,	TOK_TYP_disp
+;@117
 	BRA	L56
 	BRA	L34
 L37:
 	DROP
+;@119
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LA	 0, STANDARD.LEX.TEXT_disp
 	ULB
 	LI	32
 	SUB
 	SB
+;@120
 	LI	1
 	SB  1,	TOK_TYP_disp
+;@121
 	BRA	L57
 	BRA	L34
 L38:
 	DROP
+;@123
 	LI	4
 	SB  1,	TOK_TYP_disp
+;@124
 	BRA	L59
 	BRA	L34
 L39:
 	DROP
+;@126
 	LI	3
 	SB  1,	TOK_TYP_disp
+;@127
 	LA	 0, STANDARD.LEX.TEXT_disp
 	ULB
 	SB  1,	QUOTE_CHR_disp
+;@128
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	34
 	SB
+;@129
 	BRA	L61
 	BRA	L34
 L40:
 	DROP
+;@131
 	BRA	L63
 	BRA	L34
 L41:
 	DROP
+;@133
 	BRA	L65
 	BRA	L34
 L42:
 	DROP
+;@135
 	BRA	L67
 	BRA	L34
 L43:
 	DROP
+;@137
 	BRA	L69
 	BRA	L34
 L44:
 	DROP
+;@139
 	BRA	L71
 	BRA	L34
 L45:
 	DROP
+;@141
 	BRA	L73
 	BRA	L34
 L46:
 	DROP
+;@143
 	BRA	L75
 	BRA	L34
 L47:
 	DROP
+;@145
 	BRA	L77
 	BRA	L34
 L48:
 	DROP
+;@147
 	BRA	L78
 	BRA	L34
 L49:
 	DROP
+;@149
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	124
 	SB
+;@150
 	BRA	L79
 	BRA	L34
 L50:
+;@152
 
 VAR __MBSL82, Q
 	LA	 0, STANDARD.LEX.TEXT_disp
@@ -1021,19 +1102,23 @@ VAR __MBSL82, Q
 	LI	1
 	OUX
 	BF	L81
+;@153
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	63
 	SB
 	BRA	L80
 L81:
 L80:
+;@155
 	BRA	L84
 	BRA	L34
 L34:
+;@158
 L55:
 L56:
 L57:
 L54:
+;@159
 
 	ULB 0,	STANDARD.LEX.LEX_DEBUG_disp
 	BF	L86
@@ -1042,6 +1127,7 @@ L54:
 	BRA	L85
 L86:
 L85:
+;@160
 	ULB 1,	CHR_disp
 	DUP
 	LI	95
@@ -1078,24 +1164,29 @@ L94:
 	BRA	L91
 L88:
 	DROP
+;@162
 	BRA	L96
 	BRA	L87
 L89:
 	DROP
+;@164
 	BRA	L87
 L90:
 	DROP
+;@166
 	ULB 1,	CHR_disp
 	LI	32
 	SUB
 	SB  1,	CHR_disp
 	BRA	L87
 L91:
+;@168
 
 	ULB 0,	STANDARD.LEX.LEX_DEBUG_disp
 	BF	L98
 	LI	91
 	CALL	STANDARD.TEXT_IO. ,PUT_L53
+;@169
 STR STR_L99, "LEX line>"
 	LCA	STR_L99.data_ptr
 	CALL	STANDARD.TEXT_IO. ,PUT_L57
@@ -1183,9 +1274,11 @@ end namespace
 	BRA	L97
 L98:
 L97:
+;@172
 	BRA	L101
 	BRA	L87
 L87:
+;@174
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -1206,6 +1299,7 @@ L87:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@175
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -1221,6 +1315,7 @@ L87:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@177
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -1241,6 +1336,7 @@ L87:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@178
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -1263,12 +1359,16 @@ L87:
 	SB  1,	CHR_disp
 	BRA	L102
 L103:
+;@179
 	LI	32
 	SB  1,	CHR_disp
 L102:
+;@180
 	BRA	L54
+;@182
 L96:
 L95:
+;@183
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -1289,6 +1389,7 @@ L95:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@184
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -1304,6 +1405,7 @@ L95:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@185
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -1324,6 +1426,7 @@ L95:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@186
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -1346,9 +1449,11 @@ L95:
 	SB  1,	CHR_disp
 	BRA	L104
 L105:
+;@187
 	LI	32
 	SB  1,	CHR_disp
 L104:
+;@188
 
 VAR __MBSL110, Q
 	ULB 1,	CHR_disp
@@ -1395,14 +1500,18 @@ VAR __MBSL112, Q
 	OUX
 L108:
 	BF	L107
+;@190
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L106
 L107:
 L106:
+;@192
 	BRA	L54
+;@194
 L59:
 L58:
+;@195
 	ULB 1,	CHR_disp
 	DUP
 	LI	48
@@ -1441,6 +1550,7 @@ L120:
 	BRA	L119
 L114:
 	DROP
+;@197
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -1461,6 +1571,7 @@ L114:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@198
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -1476,6 +1587,7 @@ L114:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@199
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -1496,6 +1608,7 @@ L114:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@200
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -1518,35 +1631,45 @@ L114:
 	SB  1,	CHR_disp
 	BRA	L121
 L122:
+;@201
 	LI	32
 	SB  1,	CHR_disp
 L121:
+;@202
 	BRA	L58
 	BRA	L113
 L115:
 	DROP
+;@204
 	BRA	L124
 	BRA	L113
 L116:
 	DROP
+;@206
 	BRA	L126
 	BRA	L113
 L117:
 	DROP
+;@208
 	BRA	L128
 	BRA	L113
 L118:
 	DROP
+;@210
 	ULB 1,	CHR_disp
 	SB  1,	QUOTE_CHR_disp
+;@211
 	BRA	L130
 	BRA	L113
 L119:
+;@213
 	BRA	L132
 	BRA	L113
 L113:
+;@216
 L124:
 L123:
+;@217
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -1567,6 +1690,7 @@ L123:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@218
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -1582,6 +1706,7 @@ L123:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@219
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -1602,6 +1727,7 @@ L123:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@220
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -1624,9 +1750,11 @@ L123:
 	SB  1,	CHR_disp
 	BRA	L133
 L134:
+;@221
 	LI	32
 	SB  1,	CHR_disp
 L133:
+;@222
 
 VAR __MBSL137, Q
 	ULB 1,	CHR_disp
@@ -1641,14 +1769,18 @@ VAR __MBSL137, Q
 	LI	1
 	OUX
 	BF	L136
+;@223
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L135
 L136:
 L135:
+;@225
 	BRA	L58
+;@227
 L126:
 L125:
+;@228
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -1691,6 +1823,7 @@ VAR __MBSL141, Q
 	ET
 L140:
 	BF	L139
+;@229
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -1711,6 +1844,7 @@ L140:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@230
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -1726,6 +1860,7 @@ L140:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@231
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -1746,6 +1881,7 @@ L140:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@232
 	LIVA 	1, STANDARD.LEX.NEXT_TOKEN_L17.SL_disp, STANDARD.LEX._LINE_OF_SOURCE.BDY
 	LD 1,	W_COL_disp
 	DUP
@@ -1761,11 +1897,13 @@ L140:
 	ADD
 	ULB
 	SB  1,	CHR_disp
+;@233
 
 	ULB 1,	TOK_TYP_disp
 	LI	4
 	CEQ
 	BF	L143
+;@234
 	LI	5
 	SB  1,	TOK_TYP_disp
 	BRA	L142
@@ -1773,9 +1911,12 @@ L143:
 L142:
 	BRA	L138
 L139:
+;@238
 	BRA	L144
 L138:
+;@241
 L145:
+;@242
 	ULB 1,	CHR_disp
 	DUP
 	LI	48
@@ -1802,6 +1943,7 @@ L151:
 	BRA	L150
 L147:
 	DROP
+;@244
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -1822,6 +1964,7 @@ L147:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@245
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -1837,6 +1980,7 @@ L147:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@246
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -1857,6 +2001,7 @@ L147:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@247
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -1879,25 +2024,32 @@ L147:
 	SB  1,	CHR_disp
 	BRA	L152
 L153:
+;@248
 	LI	32
 	SB  1,	CHR_disp
 L152:
+;@249
 	BRA	L145
 	BRA	L146
 L148:
 	DROP
+;@251
 	BRA	L155
 	BRA	L146
 L149:
 	DROP
+;@253
 	BRA	L157
 	BRA	L146
 L150:
+;@255
 	BRA	L158
 	BRA	L146
 L146:
+;@258
 L155:
 L154:
+;@259
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -1918,6 +2070,7 @@ L154:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@260
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -1933,6 +2086,7 @@ L154:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@261
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -1953,6 +2107,7 @@ L154:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@262
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -1975,9 +2130,11 @@ L154:
 	SB  1,	CHR_disp
 	BRA	L159
 L160:
+;@263
 	LI	32
 	SB  1,	CHR_disp
 L159:
+;@264
 
 VAR __MBSL163, Q
 	ULB 1,	CHR_disp
@@ -1992,16 +2149,21 @@ VAR __MBSL163, Q
 	LI	1
 	OUX
 	BF	L162
+;@265
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L161
 L162:
 L161:
+;@267
 	BRA	L145
+;@269
 L130:
 L129:
+;@270
 	LI	0
 	SD  1,	BASE_disp
+;@271
 VAR	IL165_disp, D
 	LI	1
 	SD  1,	IL165_disp
@@ -2013,6 +2175,7 @@ VAR	LMT_IL165_disp, D
 	CGT
 	BT	L164
 LOOP__3:
+;@272
 
 VAR __MBSL169, Q
 	LA	 0, STANDARD.LEX.TEXT_disp
@@ -2045,6 +2208,7 @@ VAR __MBSL169, Q
 	CLE
 L168:
 	BF	L167
+;@273
 	LD 1,	BASE_disp
 	LI	10
 	MUL
@@ -2093,6 +2257,7 @@ L168:
 	BRA	L166
 L167:
 L166:
+;@271
 	LD  1,	IL165_disp
 	LD  1,	LMT_IL165_disp
 	CEQ
@@ -2102,6 +2267,7 @@ L166:
 	SD  1,	IL165_disp
 	BRA	LOOP__3
 L164:
+;@276
 
 VAR __MBSL172, Q
 	LD 1,	BASE_disp
@@ -2116,18 +2282,22 @@ VAR __MBSL172, Q
 	LI	1
 	OUX
 	BF	L171
+;@277
 	LI	7
 	SB  1,	TOK_TYP_disp
+;@278
 	LI	16
 	SD  1,	BASE_disp
 	BRA	L170
 L171:
 L170:
+;@281
 
 	LD 1,	BASE_disp
 	LI	9
 	CLE
 	BF	L174
+;@282
 	LI	48
 	LD 1,	BASE_disp
 	ADD
@@ -2152,9 +2322,11 @@ L170:
 	SB  1,	BASE_DIGIT_disp
 	BRA	L173
 L174:
+;@284
 	LI	57
 	SB  1,	BASE_DIGIT_disp
 L173:
+;@286
 	LI	65
 	LD 1,	BASE_disp
 	ADD
@@ -2177,6 +2349,7 @@ L173:
 	CGT
 	BT	STANDARD.ne_raise_
 	SB  1,	BASE_LETTER_disp
+;@288
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -2197,6 +2370,7 @@ L173:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@289
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -2212,6 +2386,7 @@ L173:
 	ADD
 	LI	35
 	SB
+;@290
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -2232,6 +2407,7 @@ L173:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@291
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -2254,9 +2430,11 @@ L173:
 	SB  1,	CHR_disp
 	BRA	L175
 L176:
+;@292
 	LI	32
 	SB  1,	CHR_disp
 L175:
+;@293
 
 VAR __MBSL181, Q
 	ULB 1,	CHR_disp
@@ -2297,11 +2475,15 @@ VAR __MBSL183, Q
 	ET
 L179:
 	BF	L178
+;@294
 	BRA	L177
 L178:
+;@296
 	BRA	L184
 L177:
+;@299
 L185:
+;@300
 	ULB 1,	CHR_disp
 	DUP
 	LI	48
@@ -2350,16 +2532,19 @@ L196:
 	BRA	L193
 L187:
 	DROP
+;@302
 
 	ULB 1,	CHR_disp
 	ULB 1,	BASE_DIGIT_disp
 	CGT
 	BF	L198
+;@303
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L197
 L198:
 L197:
+;@305
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -2380,6 +2565,7 @@ L197:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@306
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -2395,6 +2581,7 @@ L197:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@307
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -2415,6 +2602,7 @@ L197:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@308
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -2437,23 +2625,28 @@ L197:
 	SB  1,	CHR_disp
 	BRA	L199
 L200:
+;@309
 	LI	32
 	SB  1,	CHR_disp
 L199:
+;@310
 	BRA	L185
 	BRA	L186
 L188:
 	DROP
+;@312
 
 	ULB 1,	CHR_disp
 	ULB 1,	BASE_LETTER_disp
 	CGT
 	BF	L202
+;@313
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L201
 L202:
 L201:
+;@315
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -2474,6 +2667,7 @@ L201:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@316
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -2489,6 +2683,7 @@ L201:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@317
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -2509,6 +2704,7 @@ L201:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@318
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -2531,21 +2727,26 @@ L201:
 	SB  1,	CHR_disp
 	BRA	L203
 L204:
+;@319
 	LI	32
 	SB  1,	CHR_disp
 L203:
+;@320
 	BRA	L185
 	BRA	L186
 L189:
 	DROP
+;@322
 	ULB 1,	CHR_disp
 	LI	32
 	SUB
 	SB  1,	CHR_disp
+;@323
 	BRA	L185
 	BRA	L186
 L190:
 	DROP
+;@325
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -2566,6 +2767,7 @@ L190:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@326
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -2581,6 +2783,7 @@ L190:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@327
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -2601,6 +2804,7 @@ L190:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@328
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -2623,9 +2827,11 @@ L190:
 	SB  1,	CHR_disp
 	BRA	L205
 L206:
+;@329
 	LI	32
 	SB  1,	CHR_disp
 L205:
+;@330
 
 VAR __MBSL211, Q
 	ULB 1,	CHR_disp
@@ -2672,25 +2878,30 @@ VAR __MBSL213, Q
 	OUX
 L209:
 	BF	L208
+;@332
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L207
 L208:
 L207:
+;@334
 	BRA	L185
 	BRA	L186
 L191:
 	DROP
+;@336
 
 	ULB 1,	CHR_disp
 	ULB 1,	QUOTE_CHR_disp
 	CNE
 	BF	L215
+;@337
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L214
 L215:
 L214:
+;@339
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -2711,6 +2922,7 @@ L214:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@340
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -2726,6 +2938,7 @@ L214:
 	ADD
 	LI	35
 	SB
+;@341
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -2746,6 +2959,7 @@ L214:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@342
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -2768,9 +2982,11 @@ L214:
 	SB  1,	CHR_disp
 	BRA	L216
 L217:
+;@343
 	LI	32
 	SB  1,	CHR_disp
 L216:
+;@344
 
 	ULB 1,	CHR_disp
 	LI	69
@@ -2783,14 +2999,17 @@ L216:
 	CEQ
 L220:
 	BF	L219
+;@345
 	BRA	L221
 	BRA	L218
 L219:
+;@347
 	BRA	L222
 L218:
 	BRA	L186
 L192:
 	DROP
+;@350
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -2811,6 +3030,7 @@ L192:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@351
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -2826,6 +3046,7 @@ L192:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@352
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -2846,6 +3067,7 @@ L192:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@353
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -2868,9 +3090,11 @@ L192:
 	SB  1,	CHR_disp
 	BRA	L223
 L224:
+;@354
 	LI	32
 	SB  1,	CHR_disp
 L223:
+;@355
 
 VAR __MBSL229, Q
 	ULB 1,	CHR_disp
@@ -2917,29 +3141,36 @@ VAR __MBSL231, Q
 	OUX
 L227:
 	BF	L226
+;@357
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L225
 L226:
 L225:
+;@359
 
 	ULB 1,	TOK_TYP_disp
 	LI	4
 	CEQ
 	BF	L233
+;@360
 	LI	5
 	SB  1,	TOK_TYP_disp
 	BRA	L232
 L233:
 L232:
+;@362
 	BRA	L235
 	BRA	L186
 L193:
+;@364
 	BRA	L236
 	BRA	L186
 L186:
+;@367
 L235:
 L234:
+;@368
 	ULB 1,	CHR_disp
 	DUP
 	LI	48
@@ -2984,16 +3215,19 @@ L246:
 	BRA	L243
 L238:
 	DROP
+;@370
 
 	ULB 1,	CHR_disp
 	ULB 1,	BASE_DIGIT_disp
 	CGT
 	BF	L248
+;@371
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L247
 L248:
 L247:
+;@373
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -3014,6 +3248,7 @@ L247:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@374
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -3029,6 +3264,7 @@ L247:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@375
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -3049,6 +3285,7 @@ L247:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@376
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3071,23 +3308,28 @@ L247:
 	SB  1,	CHR_disp
 	BRA	L249
 L250:
+;@377
 	LI	32
 	SB  1,	CHR_disp
 L249:
+;@378
 	BRA	L234
 	BRA	L237
 L239:
 	DROP
+;@380
 
 	ULB 1,	CHR_disp
 	ULB 1,	BASE_LETTER_disp
 	CGT
 	BF	L252
+;@381
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L251
 L252:
 L251:
+;@383
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -3108,6 +3350,7 @@ L251:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@384
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -3123,6 +3366,7 @@ L251:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@385
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -3143,6 +3387,7 @@ L251:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@386
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3165,21 +3410,26 @@ L251:
 	SB  1,	CHR_disp
 	BRA	L253
 L254:
+;@387
 	LI	32
 	SB  1,	CHR_disp
 L253:
+;@388
 	BRA	L234
 	BRA	L237
 L240:
 	DROP
+;@390
 	ULB 1,	CHR_disp
 	LI	32
 	SUB
 	SB  1,	CHR_disp
+;@391
 	BRA	L234
 	BRA	L237
 L241:
 	DROP
+;@393
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -3200,6 +3450,7 @@ L241:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@394
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -3215,6 +3466,7 @@ L241:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@395
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -3235,6 +3487,7 @@ L241:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@396
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3257,9 +3510,11 @@ L241:
 	SB  1,	CHR_disp
 	BRA	L255
 L256:
+;@397
 	LI	32
 	SB  1,	CHR_disp
 L255:
+;@398
 
 VAR __MBSL261, Q
 	ULB 1,	CHR_disp
@@ -3306,25 +3561,30 @@ VAR __MBSL263, Q
 	OUX
 L259:
 	BF	L258
+;@400
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L257
 L258:
 L257:
+;@402
 	BRA	L234
 	BRA	L237
 L242:
 	DROP
+;@404
 
 	ULB 1,	CHR_disp
 	ULB 1,	QUOTE_CHR_disp
 	CNE
 	BF	L265
+;@405
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L264
 L265:
 L264:
+;@407
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -3345,6 +3605,7 @@ L264:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@408
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -3360,6 +3621,7 @@ L264:
 	ADD
 	LI	35
 	SB
+;@409
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -3380,6 +3642,7 @@ L264:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@410
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3402,9 +3665,11 @@ L264:
 	SB  1,	CHR_disp
 	BRA	L266
 L267:
+;@411
 	LI	32
 	SB  1,	CHR_disp
 L266:
+;@412
 
 	ULB 1,	CHR_disp
 	LI	69
@@ -3417,19 +3682,24 @@ L266:
 	CEQ
 L270:
 	BF	L269
+;@413
 	BRA	L271
 	BRA	L268
 L269:
+;@415
 	BRA	L272
 L268:
 	BRA	L237
 L243:
+;@418
 	BRA	L273
 	BRA	L237
 L237:
+;@421
 L128:
 L221:
 L127:
+;@422
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3465,25 +3735,31 @@ L127:
 	CEQ
 L276:
 	BF	L275
+;@423
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L274
 L275:
 L274:
+;@427
 L157:
 L271:
 L156:
+;@428
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
 	CGE
 	BF	L278
+;@429
 	LI	7
 	SB  1,	TOK_TYP_disp
+;@430
 	BRA	L279
 	BRA	L277
 L278:
 L277:
+;@432
 	LIVA 	1, STANDARD.LEX.NEXT_TOKEN_L17.SL_disp, STANDARD.LEX._LINE_OF_SOURCE.BDY
 	LD 1,	W_COL_disp
 	LI	1
@@ -3509,6 +3785,7 @@ L277:
 	ADD
 	ULB
 	SB  1,	CHR_disp
+;@433
 
 VAR __MBSL284, Q
 	ULB 1,	CHR_disp
@@ -3535,6 +3812,7 @@ L283:
 	CEQ
 L282:
 	BF	L281
+;@434
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -3555,6 +3833,7 @@ L282:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@435
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	2
 	ADD
@@ -3575,6 +3854,7 @@ L282:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@436
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
@@ -3600,6 +3880,7 @@ L282:
 	ADD
 	LI	69
 	SB
+;@437
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -3615,6 +3896,7 @@ L282:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@438
 
 	ULB 1,	CHR_disp
 	LI	43
@@ -3673,11 +3955,13 @@ VAR __MBSL290, Q
 L289:
 L287:
 	BF	L286
+;@441
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L285
 L286:
 L285:
+;@443
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -3698,6 +3982,7 @@ L285:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@444
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3720,16 +4005,21 @@ L285:
 	SB  1,	CHR_disp
 	BRA	L291
 L292:
+;@445
 	LI	32
 	SB  1,	CHR_disp
 L291:
 	BRA	L280
 L281:
+;@448
 	LI	7
 	SB  1,	TOK_TYP_disp
+;@449
 	BRA	L293
 L280:
+;@452
 L294:
+;@453
 
 VAR __MBSL298, Q
 	ULB 1,	CHR_disp
@@ -3749,6 +4039,7 @@ VAR __MBSL298, Q
 	CEQ
 L297:
 	BF	L296
+;@454
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -3769,6 +4060,7 @@ L297:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@455
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -3784,6 +4076,7 @@ L297:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@456
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -3804,11 +4097,13 @@ L297:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@457
 
 	ULB 1,	CHR_disp
 	LI	95
 	CEQ
 	BF	L300
+;@458
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3843,6 +4138,7 @@ VAR __MBSL304, Q
 	OUX
 L303:
 	BF	L302
+;@459
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L301
@@ -3851,6 +4147,7 @@ L301:
 	BRA	L299
 L300:
 L299:
+;@462
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3873,21 +4170,27 @@ L299:
 	SB  1,	CHR_disp
 	BRA	L305
 L306:
+;@463
 	LI	32
 	SB  1,	CHR_disp
 L305:
+;@464
 	BRA	L145
 	BRA	L295
 L296:
 L295:
+;@466
 	BRA	L307
+;@468
 L61:
 L60:
+;@469
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
 	CLE
 	BF	L309
+;@470
 	LIVA 	1, STANDARD.LEX.NEXT_TOKEN_L17.SL_disp, STANDARD.LEX._LINE_OF_SOURCE.BDY
 	LD 1,	W_COL_disp
 	DUP
@@ -3903,6 +4206,7 @@ L60:
 	ADD
 	ULB
 	SB  1,	CHR_disp
+;@471
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -3923,6 +4227,7 @@ L60:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@472
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -3938,6 +4243,7 @@ L60:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@473
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -3958,11 +4264,13 @@ L60:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@474
 
 	ULB 1,	CHR_disp
 	ULB 1,	QUOTE_CHR_disp
 	CEQ
 	BF	L311
+;@476
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -3988,11 +4296,13 @@ L60:
 	CEQ
 L314:
 	BF	L313
+;@477
 
 	ULB 1,	QUOTE_CHR_disp
 	LI	34
 	CEQ
 	BF	L316
+;@478
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -4013,6 +4323,7 @@ L314:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@479
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -4031,6 +4342,7 @@ L314:
 	BRA	L315
 L316:
 L315:
+;@481
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4053,6 +4365,7 @@ L315:
 	SD  1,	W_COL_disp
 	BRA	L312
 L313:
+;@483
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -4068,28 +4381,36 @@ L313:
 	ADD
 	LI	34
 	SB
+;@484
 	BRA	L317
 L312:
 	BRA	L310
 L311:
+;@486
 	ULB 1,	CHR_disp
 	LI	34
 	CEQ
 	BF	L318
+;@487
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L310
 L318:
 L310:
+;@489
 	BRA	L60
 	BRA	L308
 L309:
+;@491
 	LI	7
 	SB  1,	TOK_TYP_disp
+;@492
 	BRA	L319
 L308:
+;@495
 L63:
 L62:
+;@496
 
 	ULB  1,	-CHAR_CONTEXT_ofs
 	DUP
@@ -4130,8 +4451,10 @@ L323:
 	CEQ
 L322:
 	BF	L321
+;@499
 	LI	6
 	SB  1,	TOK_TYP_disp
+;@500
 	LI	3
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4142,6 +4465,7 @@ L322:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@501
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 1
 	ADD
@@ -4160,11 +4484,13 @@ L322:
 	ADD
 	ULB
 	SB
+;@502
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 2
 	ADD
 	LI	39
 	SB
+;@503
 	LD 1,	W_COL_disp
 	LI	2
 	ADD
@@ -4185,6 +4511,7 @@ L322:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@504
 
 VAR __MBSL326, Q
 	LA	 0, STANDARD.LEX.TEXT_disp
@@ -4202,8 +4529,10 @@ VAR __MBSL326, Q
 	LI	1
 	OUX
 	BF	L325
+;@505
 	LI	7
 	SB  1,	TOK_TYP_disp
+;@506
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 1
 	ADD
@@ -4215,21 +4544,27 @@ L324:
 	BRA	L320
 L321:
 L320:
+;@509
 	BRA	L327
+;@511
 L65:
 L64:
+;@512
 
 	ULB 1,	CHR_disp
 	LI	45
 	CEQ
 	BF	L329
+;@513
 	LI	0
 	SB  1,	TOK_TYP_disp
+;@515
 LOOP__4:
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
 	CLE
 	BF	L330
+;@516
 	LIVA 	1, STANDARD.LEX.NEXT_TOKEN_L17.SL_disp, STANDARD.LEX._LINE_OF_SOURCE.BDY
 	LD 1,	W_COL_disp
 	DUP
@@ -4245,6 +4580,7 @@ LOOP__4:
 	ADD
 	ULB
 	SB  1,	CHR_disp
+;@517
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4265,19 +4601,24 @@ LOOP__4:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@515
 	BRA	LOOP__4
 L330:
 	BRA	L328
 L329:
 L328:
+;@523
 	BRA	L331
+;@525
 L67:
 L66:
+;@526
 
 	ULB 1,	CHR_disp
 	LI	62
 	CEQ
 	BF	L333
+;@527
 	LI	2
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4288,11 +4629,13 @@ L66:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@528
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 1
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@529
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4316,14 +4659,18 @@ L66:
 	BRA	L332
 L333:
 L332:
+;@531
 	BRA	L334
+;@533
 L69:
 L68:
+;@534
 
 	ULB 1,	CHR_disp
 	LI	46
 	CEQ
 	BF	L336
+;@535
 	LI	2
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4334,11 +4681,13 @@ L68:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@536
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 1
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@537
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4362,14 +4711,18 @@ L68:
 	BRA	L335
 L336:
 L335:
+;@539
 	BRA	L337
+;@541
 L71:
 L70:
+;@542
 
 	ULB 1,	CHR_disp
 	LI	42
 	CEQ
 	BF	L339
+;@543
 	LI	2
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4380,11 +4733,13 @@ L70:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@544
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 1
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@545
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4408,14 +4763,18 @@ L70:
 	BRA	L338
 L339:
 L338:
+;@547
 	BRA	L340
+;@549
 L73:
 L72:
+;@550
 
 	ULB 1,	CHR_disp
 	LI	61
 	CEQ
 	BF	L342
+;@551
 	LI	2
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4426,11 +4785,13 @@ L72:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@552
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 1
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@553
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4454,9 +4815,12 @@ L72:
 	BRA	L341
 L342:
 L341:
+;@555
 	BRA	L343
+;@557
 L75:
 L74:
+;@558
 
 	ULB 1,	CHR_disp
 	LI	61
@@ -4466,6 +4830,7 @@ L74:
 	CEQ
 	OU
 	BF	L345
+;@559
 	LI	2
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4476,11 +4841,13 @@ L74:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@560
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 1
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@561
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4504,9 +4871,12 @@ L74:
 	BRA	L344
 L345:
 L344:
+;@563
 	BRA	L346
+;@565
 L77:
 L76:
+;@566
 
 	ULB 1,	CHR_disp
 	LI	61
@@ -4520,6 +4890,7 @@ L76:
 	CEQ
 	OU
 	BF	L348
+;@567
 	LI	2
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4530,11 +4901,13 @@ L76:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@568
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	 1
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@569
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4558,14 +4931,18 @@ L76:
 	BRA	L347
 L348:
 L347:
+;@571
 	BRA	L349
+;@573
 L84:
 L184:
 L236:
 L273:
 L83:
+;@574
 	LI	7
 	SB  1,	TOK_TYP_disp
+;@575
 	ULB 1,	CHR_disp
 	DUP
 	LI	32
@@ -4674,9 +5051,11 @@ L355:
 	BRA	L352
 L351:
 	DROP
+;@580
 	BRA	L356
 	BRA	L350
 L352:
+;@582
 
 VAR __MBSL359, Q
 	ULB 1,	CHR_disp
@@ -4691,11 +5070,13 @@ VAR __MBSL359, Q
 	LI	1
 	OUX
 	BF	L358
+;@583
 	LI	63
 	SB  1,	CHR_disp
 	BRA	L357
 L358:
 L357:
+;@585
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	ADD
@@ -4716,6 +5097,7 @@ L357:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
+;@586
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
@@ -4731,6 +5113,7 @@ L357:
 	ADD
 	ULB 1,	CHR_disp
 	SB
+;@587
 	LD 1,	W_COL_disp
 	LI	1
 	ADD
@@ -4751,6 +5134,7 @@ L357:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	W_COL_disp
+;@588
 
 	LD 1,	W_COL_disp
 	LD 1,	LINE_LENGTH_disp
@@ -4773,12 +5157,15 @@ L357:
 	SB  1,	CHR_disp
 	BRA	L360
 L361:
+;@589
 	LI	32
 	SB  1,	CHR_disp
 L360:
+;@590
 	BRA	L83
 	BRA	L350
 L350:
+;@593
 L132:
 L144:
 L158:
@@ -4786,6 +5173,7 @@ L222:
 L272:
 L307:
 L131:
+;@594
 
 VAR __MBSL367, Q
 	ULB 1,	CHR_disp
@@ -4833,11 +5221,13 @@ L365:
 	CEQ
 L364:
 	BF	L363
+;@597
 	LI	7
 	SB  1,	TOK_TYP_disp
 	BRA	L362
 L363:
 L362:
+;@600
 L27:
 L78:
 L79:
@@ -4856,6 +5246,7 @@ L346:
 L349:
 L356:
 L26:
+;@601
 	LD 1,	W_COL_disp
 	LI	1
 	SUB
@@ -4876,8 +5267,10 @@ L26:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.COL_disp
+;@602
 	ULB 1,	TOK_TYP_disp
 	SIB  1,	-TTYPE_OUT_ofs
+;@603
 	LD 1,	START_COL_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4888,6 +5281,7 @@ L26:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.F_COL_disp
+;@604
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4904,6 +5298,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@611
 	LI	1
 	SD	0, STANDARD.LEX.LEX_SCAN_L1__elab
 
@@ -4913,16 +5308,19 @@ PRO	LEX_SCAN_L1
 ELB 1
 	LD	0, STANDARD.LEX.LEX_SCAN_L1__elab
 	BF	STANDARD.pe_raise_
+;@614
  hexa_show 'var elab TOK_TYP ', $
 VAR TOK_TYP_disp, B
 
  hexa_show ' disp ', TOK_TYP_disp
+;@615
  hexa_show 'var elab TOK_LEN ', $
 VAR TOK_LEN_disp, D
 
  hexa_show ' disp ', TOK_LEN_disp
 
 begin:
+;@618
 	LVA  1,	STANDARD.LEX.LEX_SCAN_L1.TOK_LEN_disp
 VAR __CAL372, Q
 VAR __CPL372, D
@@ -4951,6 +5349,7 @@ VAR __CPL373, B
 	SID	1, __CAL372, 0
 	ULB	1, __CPL373
 	SIB	1, __CAL373, 0
+;@619
 	LD 0,	STANDARD.LEX.F_COL_disp
 	LD 1,	TOK_LEN_disp
 	ADD
@@ -4981,26 +5380,32 @@ VAR __CPL373, B
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.E_COL_disp
+;@621
 
 	ULB 1,	TOK_TYP_disp
 	LI	0
 	CEQ
 	BF	L375
+;@622
 	LI	94
 	SB  0,	STANDARD.LEX.LTYPE_disp
 	BRA	L374
 L375:
+;@624
 	LI	1
 	SB  0,	STANDARD.LEX.CHAR_CONTEXT_disp
+;@625
 
 	ULB 1,	TOK_TYP_disp
 	LI	3
 	CEQ
 	BF	L377
+;@626
 	LI	92
 	SB  0,	STANDARD.LEX.LTYPE_disp
 	BRA	L376
 L377:
+;@627
 	ULB 1,	TOK_TYP_disp
 	LI	4
 	CEQ
@@ -5009,18 +5414,22 @@ L377:
 	CEQ
 	OU
 	BF	L378
+;@628
 	LI	91
 	SB  0,	STANDARD.LEX.LTYPE_disp
 	BRA	L376
 L378:
+;@629
 	ULB 1,	TOK_TYP_disp
 	LI	6
 	CEQ
 	BF	L379
+;@630
 	LI	93
 	SB  0,	STANDARD.LEX.LTYPE_disp
 	BRA	L376
 L379:
+;@631
 	ULB 1,	TOK_TYP_disp
 	LI	7
 	CEQ
@@ -5047,8 +5456,10 @@ VAR __MBSL383, Q
 	ET
 L381:
 	BF	L380
+;@632
 namespace	BLOCK__5
 ELB 2
+;@633
  hexa_show 'var elab REEL ', $
 VAR REEL_disp, B
 	LI	0
@@ -5057,6 +5468,7 @@ VAR REEL_disp, B
  hexa_show ' disp ', REEL_disp
 
 begin:
+;@635
 LOOP__6:
 	LD 0,	STANDARD.LEX.COL_disp
 	LID	0, STANDARD.LEX.SLINE_disp, STANDARD.LEX._LINE_OF_SOURCE.LEN
@@ -5340,6 +5752,7 @@ L397:
 L388:
 L387:
 	BF	L386
+;@642
 	LD 0,	STANDARD.LEX.COL_disp
 	LI	1
 	ADD
@@ -5360,8 +5773,10 @@ L387:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.COL_disp
+;@635
 	BRA	LOOP__6
 L386:
+;@644
 	LD 0,	STANDARD.LEX.COL_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -5372,6 +5787,7 @@ L386:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.E_COL_disp
+;@645
 VAR	KL400_disp, D
 	LD 0,	STANDARD.LEX.F_COL_disp
 	SD  2,	KL400_disp
@@ -5383,6 +5799,7 @@ VAR	LMT_KL400_disp, D
 	CGT
 	BT	L399
 LOOP__7:
+;@646
 
 	LIVA 	0, STANDARD.LEX.SLINE_disp, STANDARD.LEX._LINE_OF_SOURCE.BDY
 	LD 2,	KL400_disp
@@ -5401,11 +5818,13 @@ LOOP__7:
 	LI	46
 	CEQ
 	BF	L402
+;@647
 	LI	1
 	SB  2,	REEL_disp
 	BRA	L401
 L402:
 L401:
+;@645
 	LD  2,	KL400_disp
 	LD  2,	LMT_KL400_disp
 	CEQ
@@ -5415,9 +5834,11 @@ L401:
 	SD  2,	KL400_disp
 	BRA	LOOP__7
 L399:
+;@650
 
 	ULB 2,	REEL_disp
 	BF	L404
+;@651
 VAR __AFVL405, Q
 VAR __AFWL405, Q
 	LI	3
@@ -5532,6 +5953,7 @@ __CTVL407:
 	SAR
 	LA	2, __CTSL407
 	BLKMOV
+;@652
 	LI	3
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -5544,9 +5966,11 @@ __CTVL407:
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	BRA	L403
 L404:
+;@654
 	LA	 0, STANDARD.LEX.TEXT_disp
 	LI	48
 	SB
+;@655
 	LI	1
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -5558,24 +5982,30 @@ L404:
 	BT	STANDARD.ce_raise_
 	SD  0,	STANDARD.LEX.TOKEN_LENGTH_disp
 L403:
+;@657
 	LI	1
 	SB  0,	STANDARD.LEX.NOMBRE_FAUTIF_disp
+;@658
 	LI	91
 	SB  0,	STANDARD.LEX.LTYPE_disp
+;@659
 	LI	0
 	SB  0,	STANDARD.LEX.CHAR_CONTEXT_disp
 	UNLINKR 2
 endPRO
 	BRA	L376
 L380:
+;@661
 	ULB 1,	TOK_TYP_disp
 	LI	7
 	CEQ
 	BF	L408
+;@662
 	LI	0
 	SB  0,	STANDARD.LEX.LTYPE_disp
 	BRA	L376
 L408:
+;@664
 
 	ULB 0,	STANDARD.LEX.ATTRIBUTE_CONTEXT_disp
 	DUP
@@ -5586,10 +6016,12 @@ L408:
 	CEQ
 L411:
 	BF	L410
+;@665
 	LI	90
 	SB  0,	STANDARD.LEX.LTYPE_disp
 	BRA	L409
 L410:
+;@667
 	LI	0
 	LD 1,	TOK_LEN_disp
 	LI	1
@@ -5648,20 +6080,24 @@ end namespace
 	CALL	STANDARD.LEX. ,HASH_SEARCH_L14
 	SB  0,	STANDARD.LEX.LTYPE_disp
 L409:
+;@669
 
 	ULB 0,	STANDARD.LEX.LTYPE_disp
 	LI	90
 	CEQ
 	BF	L414
+;@670
 
 	ULB 1,	TOK_TYP_disp
 	LI	1
 	CEQ
 	BF	L416
+;@671
 	LI	0
 	SB  0,	STANDARD.LEX.CHAR_CONTEXT_disp
 	BRA	L415
 L416:
+;@673
 	LI	0
 	SB  0,	STANDARD.LEX.LTYPE_disp
 L415:
@@ -5670,10 +6106,12 @@ L414:
 L413:
 L376:
 L374:
+;@679
 	ULB 0,	STANDARD.LEX.LTYPE_disp
 	LI	65
 	CEQ
 	SB  0,	STANDARD.LEX.ATTRIBUTE_CONTEXT_disp
+;@681
 
 	ULB 0,	STANDARD.LEX.LEX_DEBUG_disp
 	BF	L418
@@ -5829,6 +6267,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@688
 	LI	1
 	SD	0, STANDARD.LEX.TOKEN_STRING_L2__elab
 
@@ -5843,6 +6282,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@691
 	LD 0,	STANDARD.LEX.TOKEN_LENGTH_disp
 	LI	1
 	CLT
@@ -5918,6 +6358,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@698
 	LI	1
 	SD	0, STANDARD.LEX.LEX_IMAGE_L3__elab
 
@@ -5933,6 +6374,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@701
 	ULB  1,	-LT_ofs
 	DUP
 	LI	64
@@ -5980,8 +6422,10 @@ L438:
 	BRA	L428
 L429:
 	DROP
+;@703
 namespace	BLOCK__8
 ELB 2
+;@704
  hexa_show 'var elab OP_TEXT ', $
 _OP_TEXT__type = '_OP_TEXT__type'
 namespace _OP_TEXT__type
@@ -6091,6 +6535,7 @@ __CTVL439:
 	BLKMOV
 
  hexa_show ' disp ', OP_TEXT_disp
+;@706
  hexa_show 'var elab II ', $
 VAR II_disp, D
 	ULB  1,	-LT_ofs
@@ -6137,6 +6582,7 @@ VAR II_disp, D
 	SD  2,	II_disp
 
  hexa_show ' disp ', II_disp
+;@708
  hexa_show 'var elab TEMP_STRING ', $
 _TEMP_STRING__type = '_TEMP_STRING__type'
 namespace _TEMP_STRING__type
@@ -6330,6 +6776,7 @@ __CTVL440:
  hexa_show ' disp ', TEMP_STRING_disp
 
 begin:
+;@711
 
 	LA	 2, STANDARD.LEX.LEX_IMAGE_L3.BLOCK__8.TEMP_STRING_disp
 	LI	 1
@@ -6409,6 +6856,7 @@ VAR	RET_INFO_L447, Q
 	BRA ret_lbl
 	BRA	L444
 L445:
+;@712
 	LI	2
 	LI	1
 	CLT
@@ -6484,8 +6932,10 @@ endPRO
 	BRA	L428
 L430:
 	DROP
+;@717
 namespace	BLOCK__9
 ELB 2
+;@718
  hexa_show 'var elab IMAGE ', $
 VAR IMAGE_disp, Q
 VAR IMAGE__u, Q
@@ -6514,6 +6964,7 @@ end namespace
 	SA	2, IMAGE__u
 
  hexa_show ' disp ', IMAGE_disp
+;@719
  hexa_show 'var elab TRONQ ', $
 _TRONQ__type = '_TRONQ__type'
 namespace _TRONQ__type
@@ -6716,6 +7167,7 @@ __CTVL451:
  hexa_show ' disp ', TRONQ_disp
 
 begin:
+;@721
 	LVA 2,	TRONQ_disp
 VAR	RET_INFO_L455, Q
 	DUP
@@ -6737,6 +7189,7 @@ endPRO
 	BRA	L428
 L431:
 	DROP
+;@724
 STR RET_STR_L456, "identifier"
 	LCA	RET_STR_L456.data_ptr
 VAR	RET_INFO_L457, Q
@@ -6756,6 +7209,7 @@ VAR	RET_INFO_L457, Q
 	BRA	L428
 L432:
 	DROP
+;@725
 STR RET_STR_L458, "numeric_literal"
 	LCA	RET_STR_L458.data_ptr
 VAR	RET_INFO_L459, Q
@@ -6775,6 +7229,7 @@ VAR	RET_INFO_L459, Q
 	BRA	L428
 L433:
 	DROP
+;@726
 STR RET_STR_L460, "string_literal"
 	LCA	RET_STR_L460.data_ptr
 VAR	RET_INFO_L461, Q
@@ -6794,6 +7249,7 @@ VAR	RET_INFO_L461, Q
 	BRA	L428
 L434:
 	DROP
+;@727
 STR RET_STR_L462, "character_literal"
 	LCA	RET_STR_L462.data_ptr
 VAR	RET_INFO_L463, Q
@@ -6813,6 +7269,7 @@ VAR	RET_INFO_L463, Q
 	BRA	L428
 L435:
 	DROP
+;@728
 STR RET_STR_L464, "*end*"
 	LCA	RET_STR_L464.data_ptr
 VAR	RET_INFO_L465, Q
@@ -6832,6 +7289,7 @@ VAR	RET_INFO_L465, Q
 	BRA	L428
 L436:
 	DROP
+;@729
 STR RET_STR_L466, "*error*"
 	LCA	RET_STR_L466.data_ptr
 VAR	RET_INFO_L467, Q
@@ -6858,6 +7316,7 @@ excep:
 endPRO
 end if
 begin:
+;@737
 VAR	LTL471_disp, B
 	LI	1
 	SB  0,	LTL471_disp
@@ -6869,6 +7328,7 @@ VAR	LMT_LTL471_disp, B
 	CGT
 	BT	L470
 LOOP__10:
+;@738
 	LA	 0, STANDARD.LEX.HASH_TABLE_disp
 	LI	0
 VAR	ANON_738_27_disp, Q
@@ -6896,6 +7356,7 @@ end namespace
 	ADD
 	ULB 0,	LTL471_disp
 	SB
+;@737
 	ULB  0,	LTL471_disp
 	ULB  0,	LMT_LTL471_disp
 	CEQ

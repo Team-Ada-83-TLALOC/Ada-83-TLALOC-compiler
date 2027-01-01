@@ -1,6 +1,8 @@
 COMMAND_ACCESS = 'COMMAND_ACCESS'
 namespace COMMAND_ACCESS
 
+;@F ../../../src/cli/cli-command_access.adb
+;@14
 
 if defined LOOKUP_L1_
 PRO	LOOKUP_L1
@@ -10,6 +12,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@17
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LI	0
@@ -37,17 +40,20 @@ VAR I_disp, D
  hexa_show ' disp ', I_disp
 
 begin:
+;@19
 
 	LD 1,	I_disp
 	LI	0
 	CEQ
 	BF	L5
+;@20
 	LCA	STANDARD.CLI.COMMAND_ACCESS.NO_SUCH_NAME__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L4
 L5:
 L4:
+;@22
 	LD 1,	I_disp
 	DUP
 	LD	0, STANDARD._POSITIVE.FST
@@ -66,6 +72,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@29
 	LI	1
 	SD	0, STANDARD.CLI.COMMAND_ACCESS.TOOL_NAME_L13__elab
 
@@ -80,6 +87,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@32
 VAR	ANON_32_12_disp, Q
 VAR	ANON_32_12__u, Q
 namespace ANON_32_12_info
@@ -114,6 +122,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@39
 	LI	1
 	SD	0, STANDARD.CLI.COMMAND_ACCESS.GET_VERB_L14__elab
 
@@ -128,11 +137,13 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@42
 
 	LD 0,	STANDARD.CLI.CURRENT_VERB_disp
 	LI	0
 	CEQ
 	BF	L12
+;@43
 STR RET_STR_L13, ""
 	LCA	RET_STR_L13.data_ptr
 VAR	RET_INFO_L14, Q
@@ -152,6 +163,7 @@ VAR	RET_INFO_L14, Q
 	BRA	L11
 L12:
 L11:
+;@45
 VAR	ANON_45_13_disp, Q
 VAR	ANON_45_13__u, Q
 namespace ANON_45_13_info
@@ -207,6 +219,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@52
 	LI	1
 	SD	0, STANDARD.CLI.COMMAND_ACCESS.IS_PRESENT_L15__elab
 
@@ -222,6 +235,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@55
 	LA	 0, STANDARD.CLI.ENTRIES_disp
 	LI	0
 	LA  1,	-NAME_ofs
@@ -251,6 +265,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@62
 	LI	1
 	SD	0, STANDARD.CLI.COMMAND_ACCESS.STATUS_OF_L16__elab
 
@@ -266,6 +281,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@65
 	LA	 0, STANDARD.CLI.ENTRIES_disp
 	LI	0
 	LA  1,	-QUALIFIER_ofs
@@ -293,6 +309,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@72
 	LI	1
 	SD	0, STANDARD.CLI.COMMAND_ACCESS.VALUE_COUNT_L17__elab
 
@@ -308,6 +325,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@75
 	LA	 0, STANDARD.CLI.ENTRIES_disp
 	LI	0
 	LA  1,	-NAME_ofs
@@ -343,6 +361,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@82
 	LI	1
 	SD	0, STANDARD.CLI.COMMAND_ACCESS.GET_VALUE_L18__elab
 
@@ -357,6 +376,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_ACCESS.GET_VALUE_L18__elab
 	BF	STANDARD.pe_raise_
+;@85
  hexa_show 'var elab I ', $
 VAR I_disp, D
 	LI	0
@@ -373,6 +393,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@86
  hexa_show 'var elab N ', $
 VAR N_disp, D
 	LI	0
@@ -389,6 +410,7 @@ VAR N_disp, D
  hexa_show ' disp ', N_disp
 
 begin:
+;@89
 
 	LD  1,	-INDEX_ofs
 	LA	 0, STANDARD.CLI.ENTRIES_disp
@@ -409,12 +431,14 @@ begin:
 	LD	, STANDARD.CLI._ENTRY_RECORD.VALUES_FOUND
 	CGT
 	BF	L26
+;@90
 	LCA	STANDARD.CLI.COMMAND_ACCESS.NO_VALUE__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L25
 L26:
 L25:
+;@93
 VAR	VL28_disp, D
 	LI	1
 	SD  1,	VL28_disp
@@ -426,6 +450,7 @@ VAR	LMT_VL28_disp, D
 	CGT
 	BT	L27
 LOOP__1:
+;@94
 
 	LA	 0, STANDARD.CLI.VALUES_disp
 	LD 1,	VL28_disp
@@ -446,6 +471,7 @@ LOOP__1:
 	LD 1,	I_disp
 	CEQ
 	BF	L30
+;@95
 	LD 1,	N_disp
 	LI	1
 	ADD
@@ -466,11 +492,13 @@ LOOP__1:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	N_disp
+;@96
 
 	LD 1,	N_disp
 	LD  1,	-INDEX_ofs
 	CEQ
 	BF	L32
+;@97
 VAR	ANON_97_12_disp, Q
 VAR	ANON_97_12__u, Q
 namespace ANON_97_12_info
@@ -525,6 +553,7 @@ L31:
 	BRA	L29
 L30:
 L29:
+;@93
 	LD  1,	VL28_disp
 	LD  1,	LMT_VL28_disp
 	CEQ
@@ -534,6 +563,7 @@ L29:
 	SD  1,	VL28_disp
 	BRA	LOOP__1
 L27:
+;@101
 	LCA	STANDARD.CLI.COMMAND_ACCESS.NO_VALUE__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_

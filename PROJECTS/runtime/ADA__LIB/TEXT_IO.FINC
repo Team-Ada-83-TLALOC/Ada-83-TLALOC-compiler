@@ -10,6 +10,9 @@ TEXT_IO = 'TEXT_IO'
 namespace TEXT_IO
 
  hexa_show ' spec ', $
+;@F ../../../src/runtime/text_io.ads
+;@6
+;@8
 _FILE_MODE = '_FILE_MODE'
 namespace _FILE_MODE
 VAR use__info, Q
@@ -21,6 +24,7 @@ END_BLOC_DEF 8, 0, 1
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@10
 _COUNT = '_COUNT'
 namespace _COUNT
 VAR use__info, Q
@@ -48,6 +52,7 @@ __TZ0B:
 	LI	002147483647
 	SD	0, LST
 end namespace
+;@11
 _POSITIVE_COUNT = '_POSITIVE_COUNT'
 namespace _POSITIVE_COUNT
 VAR use__info, Q
@@ -91,6 +96,7 @@ end namespace
 	CGT
 	BT	STANDARD.ce_raise_
 L1:
+;@12
  hexa_show 'var elab UNBOUNDED ', $
 VAR UNBOUNDED_disp, D
 	LI	0
@@ -105,6 +111,7 @@ VAR UNBOUNDED_disp, D
 	SD  0,	STANDARD.TEXT_IO.UNBOUNDED_disp
 
  hexa_show ' disp ', UNBOUNDED_disp
+;@16
 _FIELD = '_FIELD'
 namespace _FIELD
 VAR use__info, Q
@@ -135,6 +142,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD._INTEGER.use__info
 	SA	0, PARENT__u
 end namespace
+;@17
 _NUMBER_BASE = '_NUMBER_BASE'
 namespace _NUMBER_BASE
 VAR use__info, Q
@@ -165,6 +173,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD._INTEGER.use__info
 	SA	0, PARENT__u
 end namespace
+;@21
 _TYPE_SET = '_TYPE_SET'
 namespace _TYPE_SET
 VAR use__info, Q
@@ -176,250 +185,323 @@ END_BLOC_DEF 8, 0, 1
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@25
 
 VAR CREATE_L2__elab, D
 	LI	0
 	SD	0, CREATE_L2__elab
+;@30
 
 VAR OPEN_L3__elab, D
 	LI	0
 	SD	0, OPEN_L3__elab
+;@35
 
 VAR CLOSE_L4__elab, D
 	LI	0
 	SD	0, CLOSE_L4__elab
+;@36
 
 VAR DELETE_L5__elab, D
 	LI	0
 	SD	0, DELETE_L5__elab
+;@38
 
 VAR RESET_L6__elab, D
 	LI	0
 	SD	0, RESET_L6__elab
+;@39
 
 VAR RESET_L7__elab, D
 	LI	0
 	SD	0, RESET_L7__elab
+;@41
 
 VAR MODE_L8__elab, D
 	LI	0
 	SD	0, MODE_L8__elab
+;@42
 
 VAR NAME_L9__elab, D
 	LI	0
 	SD	0, NAME_L9__elab
+;@43
 
 VAR FORM_L10__elab, D
 	LI	0
 	SD	0, FORM_L10__elab
+;@45
 
 VAR IS_OPEN_L11__elab, D
 	LI	0
 	SD	0, IS_OPEN_L11__elab
+;@49
 
 VAR SET_INPUT_L12__elab, D
 	LI	0
 	SD	0, SET_INPUT_L12__elab
+;@50
 
 VAR SET_OUTPUT_L13__elab, D
 	LI	0
 	SD	0, SET_OUTPUT_L13__elab
+;@52
 
 VAR STANDARD_INPUT_L14__elab, D
 	LI	0
 	SD	0, STANDARD_INPUT_L14__elab
+;@53
 
 VAR STANDARD_OUTPUT_L15__elab, D
 	LI	0
 	SD	0, STANDARD_OUTPUT_L15__elab
+;@55
 
 VAR CURRENT_INPUT_L16__elab, D
 	LI	0
 	SD	0, CURRENT_INPUT_L16__elab
+;@56
 
 VAR CURRENT_OUTPUT_L17__elab, D
 	LI	0
 	SD	0, CURRENT_OUTPUT_L17__elab
+;@60
 
 VAR SET_LINE_LENGTH_L18__elab, D
 	LI	0
 	SD	0, SET_LINE_LENGTH_L18__elab
+;@61
 
 VAR SET_LINE_LENGTH_L19__elab, D
 	LI	0
 	SD	0, SET_LINE_LENGTH_L19__elab
+;@63
 
 VAR SET_PAGE_LENGTH_L20__elab, D
 	LI	0
 	SD	0, SET_PAGE_LENGTH_L20__elab
+;@64
 
 VAR SET_PAGE_LENGTH_L21__elab, D
 	LI	0
 	SD	0, SET_PAGE_LENGTH_L21__elab
+;@66
 
 VAR LINE_LENGTH_L22__elab, D
 	LI	0
 	SD	0, LINE_LENGTH_L22__elab
+;@67
 
 VAR LINE_LENGTH_L23__elab, D
 	LI	0
 	SD	0, LINE_LENGTH_L23__elab
+;@69
 
 VAR PAGE_LENGTH_L24__elab, D
 	LI	0
 	SD	0, PAGE_LENGTH_L24__elab
+;@70
 
 VAR PAGE_LENGTH_L25__elab, D
 	LI	0
 	SD	0, PAGE_LENGTH_L25__elab
+;@74
 
 VAR NEW_LINE_L26__elab, D
 	LI	0
 	SD	0, NEW_LINE_L26__elab
+;@76
 
 VAR NEW_LINE_L27__elab, D
 	LI	0
 	SD	0, NEW_LINE_L27__elab
+;@78
 
 VAR SKIP_LINE_L28__elab, D
 	LI	0
 	SD	0, SKIP_LINE_L28__elab
+;@80
 
 VAR SKIP_LINE_L29__elab, D
 	LI	0
 	SD	0, SKIP_LINE_L29__elab
+;@82
 
 VAR END_OF_LINE_L30__elab, D
 	LI	0
 	SD	0, END_OF_LINE_L30__elab
+;@83
 
 VAR END_OF_LINE_L31__elab, D
 	LI	0
 	SD	0, END_OF_LINE_L31__elab
+;@85
 
 VAR NEW_PAGE_L32__elab, D
 	LI	0
 	SD	0, NEW_PAGE_L32__elab
+;@86
 
 VAR NEW_PAGE_L33__elab, D
 	LI	0
 	SD	0, NEW_PAGE_L33__elab
+;@88
 
 VAR SKIP_PAGE_L34__elab, D
 	LI	0
 	SD	0, SKIP_PAGE_L34__elab
+;@89
 
 VAR SKIP_PAGE_L35__elab, D
 	LI	0
 	SD	0, SKIP_PAGE_L35__elab
+;@91
 
 VAR END_OF_PAGE_L36__elab, D
 	LI	0
 	SD	0, END_OF_PAGE_L36__elab
+;@92
 
 VAR END_OF_PAGE_L37__elab, D
 	LI	0
 	SD	0, END_OF_PAGE_L37__elab
+;@94
 
 VAR END_OF_FILE_L38__elab, D
 	LI	0
 	SD	0, END_OF_FILE_L38__elab
+;@95
 
 VAR END_OF_FILE_L39__elab, D
 	LI	0
 	SD	0, END_OF_FILE_L39__elab
+;@97
 
 VAR SET_COL_L40__elab, D
 	LI	0
 	SD	0, SET_COL_L40__elab
+;@98
 
 VAR SET_COL_L41__elab, D
 	LI	0
 	SD	0, SET_COL_L41__elab
+;@100
 
 VAR SET_LINE_L42__elab, D
 	LI	0
 	SD	0, SET_LINE_L42__elab
+;@101
 
 VAR SET_LINE_L43__elab, D
 	LI	0
 	SD	0, SET_LINE_L43__elab
+;@103
 
 VAR COL_L44__elab, D
 	LI	0
 	SD	0, COL_L44__elab
+;@104
 
 VAR COL_L45__elab, D
 	LI	0
 	SD	0, COL_L45__elab
+;@106
 
 VAR LINE_L46__elab, D
 	LI	0
 	SD	0, LINE_L46__elab
+;@107
 
 VAR LINE_L47__elab, D
 	LI	0
 	SD	0, LINE_L47__elab
+;@109
 
 VAR PAGE_L48__elab, D
 	LI	0
 	SD	0, PAGE_L48__elab
+;@110
 
 VAR PAGE_L49__elab, D
 	LI	0
 	SD	0, PAGE_L49__elab
+;@114
 
 VAR GET_L50__elab, D
 	LI	0
 	SD	0, GET_L50__elab
+;@115
 
 VAR GET_L51__elab, D
 	LI	0
 	SD	0, GET_L51__elab
+;@116
 
 VAR PUT_L52__elab, D
 	LI	0
 	SD	0, PUT_L52__elab
+;@117
 
 VAR PUT_L53__elab, D
 	LI	0
 	SD	0, PUT_L53__elab
+;@121
 
 VAR GET_L54__elab, D
 	LI	0
 	SD	0, GET_L54__elab
+;@122
 
 VAR GET_L55__elab, D
 	LI	0
 	SD	0, GET_L55__elab
+;@123
 
 VAR PUT_L56__elab, D
 	LI	0
 	SD	0, PUT_L56__elab
+;@124
 
 VAR PUT_L57__elab, D
 	LI	0
 	SD	0, PUT_L57__elab
+;@126
 
 VAR GET_LINE_L58__elab, D
 	LI	0
 	SD	0, GET_LINE_L58__elab
+;@130
 
 VAR GET_LINE_L59__elab, D
 	LI	0
 	SD	0, GET_LINE_L59__elab
+;@131
 
 VAR PUT_LINE_L60__elab, D
 	LI	0
 	SD	0, PUT_LINE_L60__elab
+;@132
 
 VAR PUT_LINE_L61__elab, D
 	LI	0
 	SD	0, PUT_LINE_L61__elab
+;@136
 INTEGER_IO = 'INTEGER_IO'
+;@174
 FLOAT_IO = 'FLOAT_IO'
+;@215
 FIXED_IO = 'FIXED_IO'
+;@258
 ENUMERATION_IO = 'ENUMERATION_IO'
+;@294
+;@295
+;@296
+;@297
+;@298
+;@299
+;@300
+;@301
+;@305
 _FILE_NAME_BUFFER = '_FILE_NAME_BUFFER'
 namespace _FILE_NAME_BUFFER
 VAR use__info, Q
@@ -464,6 +546,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@307
 _FILE_TYPE = '_FILE_TYPE'
 namespace _FILE_TYPE
 VAR use__info, Q

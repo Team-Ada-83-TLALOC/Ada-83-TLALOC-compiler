@@ -28,6 +28,23 @@ display 'including trans withed unit APPELS_SYSTEME.FINC', 10
 end if
 namespace TASKING
 
+;@F ../../../src/runtime/tasking.adb
+;@17
+;@18
+;@19
+;@20
+;@21
+;@22
+;@23
+;@24
+;@25
+;@26
+;@27
+;@28
+;@30
+;@31
+;@32
+;@34
 _CONTEXTE = '_CONTEXTE'
 namespace _CONTEXTE
 VAR use__info, Q
@@ -72,6 +89,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@36
 _BLOC = '_BLOC'
 namespace _BLOC
 VAR use__info, Q
@@ -102,6 +120,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@37
 _ACCES_BLOC = '_ACCES_BLOC'
 namespace _ACCES_BLOC
 VAR use__info, Q
@@ -126,6 +145,7 @@ VAR DESIG__u, Q
 	LA 0, STANDARD.TASKING._BLOC.use__info
 	SA	0, DESIG__u
 end namespace
+;@39
 _DESCRIPTEUR = '_DESCRIPTEUR'
 namespace _DESCRIPTEUR
 VAR use__info, Q
@@ -158,24 +178,28 @@ __TZ6H:
 __TZ6B:
 	SD	0, SIZ__
 end namespace
+;@46
  hexa_show 'var elab COURANT ', $
 VAR COURANT_disp, Q
 	LI	0
 	SA	0, COURANT_disp
 
  hexa_show ' disp ', COURANT_disp
+;@47
  hexa_show 'var elab LIBRES ', $
 VAR LIBRES_disp, Q
 	LI	0
 	SA	0, LIBRES_disp
 
  hexa_show ' disp ', LIBRES_disp
+;@48
  hexa_show 'var elab A_RENDRE ', $
 VAR A_RENDRE_disp, Q
 	LI	0
 	SA	0, A_RENDRE_disp
 
  hexa_show ' disp ', A_RENDRE_disp
+;@53
 _STATUT_DE_TACHE = '_STATUT_DE_TACHE'
 namespace _STATUT_DE_TACHE
 VAR use__info, Q
@@ -197,6 +221,7 @@ END_BLOC_DEF 8, 0, 11
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@66
 _EVENEMENT_DE_TACHE = '_EVENEMENT_DE_TACHE'
 namespace _EVENEMENT_DE_TACHE
 VAR use__info, Q
@@ -213,6 +238,7 @@ END_BLOC_DEF 8, 0, 6
 	LCA	SIZ
 	SA	0, use__info
 end namespace
+;@69
 _FILE_D_ENTREE = '_FILE_D_ENTREE'
 namespace _FILE_D_ENTREE
 VAR use__info, Q
@@ -245,6 +271,7 @@ __TZ7H:
 __TZ7B:
 	SD	0, SIZ__
 end namespace
+;@76
 _TABLE_D_ENTREES = '_TABLE_D_ENTREES'
 namespace _TABLE_D_ENTREES
 VAR use__info, Q
@@ -275,6 +302,7 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@77
 _ACCES_ENTREES = '_ACCES_ENTREES'
 namespace _ACCES_ENTREES
 VAR use__info, Q
@@ -299,6 +327,7 @@ VAR DESIG__u, Q
 	LA 0, STANDARD.TASKING._TABLE_D_ENTREES.use__info
 	SA	0, DESIG__u
 end namespace
+;@79
 _BLOC_DE_CONTROLE = '_BLOC_DE_CONTROLE'
 namespace _BLOC_DE_CONTROLE
 VAR use__info, Q
@@ -387,6 +416,8 @@ __TZ10H:
 __TZ10B:
 	SD	0, SIZ__
 end namespace
+;@118
+;@119
 _RANG_DE_PRIORITE = '_RANG_DE_PRIORITE'
 namespace _RANG_DE_PRIORITE
 VAR use__info, Q
@@ -430,6 +461,7 @@ end namespace
 	CGT
 	BT	STANDARD.ce_raise_
 L1:
+;@121
 _FILES_CHAUDES = '_FILES_CHAUDES'
 namespace _FILES_CHAUDES
 VAR use__info, Q
@@ -487,12 +519,14 @@ LST_1 = $
 	rd 1 
   end virtual
 end namespace
+;@123
  hexa_show 'var elab COURANTE ', $
 VAR COURANTE_disp, Q
 	LI	0
 	SA	0, COURANTE_disp
 
  hexa_show ' disp ', COURANTE_disp
+;@124
  hexa_show 'var elab PREMIERE_CHAUDE ', $
 VAR PREMIERE_CHAUDE_disp, Q
 VAR PREMIERE_CHAUDE__u, Q
@@ -531,6 +565,7 @@ L4:
 L5:
 
  hexa_show ' disp ', PREMIERE_CHAUDE_disp
+;@125
  hexa_show 'var elab DERNIERE_CHAUDE ', $
 VAR DERNIERE_CHAUDE_disp, Q
 VAR DERNIERE_CHAUDE__u, Q
@@ -569,28 +604,33 @@ L7:
 L8:
 
  hexa_show ' disp ', DERNIERE_CHAUDE_disp
+;@126
  hexa_show 'var elab HORLOGE ', $
 VAR HORLOGE_disp, Q
 	LI	0
 	SA	0, HORLOGE_disp
 
  hexa_show ' disp ', HORLOGE_disp
+;@127
  hexa_show 'var elab DEBUT ', $
 VAR DEBUT_disp, Q
 
  hexa_show ' disp ', DEBUT_disp
+;@128
  hexa_show 'var elab DEBUT_PRIS ', $
 VAR DEBUT_PRIS_disp, B
 	LI	0
 	SB  0,	STANDARD.TASKING.DEBUT_PRIS_disp
 
  hexa_show ' disp ', DEBUT_PRIS_disp
+;@129
  hexa_show 'var elab CEDER ', $
 VAR CEDER_disp, B
 	LI	0
 	SB  0,	STANDARD.TASKING.CEDER_disp
 
  hexa_show ' disp ', CEDER_disp
+;@135
 
 if defined PHOTOGRAPHIER_L9_
 PRO	PHOTOGRAPHIER_L9
@@ -601,10 +641,15 @@ endPRMS
 ELB 1
 
 begin:
+;@138
 	LA 1 ,	-8
+;@139
 	SYS_CTX_SAVE
+;@140
 	DROP
+;@141
 	LIA 1 ,	0,	0
+;@142
 	SIA 1 ,	-8,	80
 ret_lbl:
 	UNLINKR 1
@@ -612,6 +657,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@149
 
 if defined COMMUTER_L12_
 PRO	COMMUTER_L12
@@ -623,18 +669,31 @@ endPRMS
 ELB 1
 
 begin:
+;@152
 	LA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
+;@153
 	SIA 1 ,	-8,	192
+;@154
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+;@155
 	SIA 1 ,	-8,	200
+;@156
 	LA 1 ,	-8
+;@157
 	SYS_CTX_SAVE
+;@158
 	BT	ret_lbl
+;@159
 	LIA 1 ,	-16,	192
+;@160
 	SA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
+;@161
 	LIA 1 ,	-16,	200
+;@162
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+;@163
 	LA 1 ,	-16
+;@164
 	SYS_CTX_RESTORE
 ret_lbl:
 	UNLINKR 1
@@ -642,6 +701,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@171
 
 if defined LIRE_EXCEPTION_L15_
 PRO	LIRE_EXCEPTION_L15
@@ -652,7 +712,9 @@ endPRMS
 ELB 1
 
 begin:
+;@174
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+;@175
 	SIA 1 ,	-8,	0
 ret_lbl:
 	UNLINKR 1
@@ -660,6 +722,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@182
 
 if defined LEVER_L18_
 PRO	LEVER_L18
@@ -670,8 +733,11 @@ endPRMS
 ELB 1
 
 begin:
+;@185
 	LA 1 ,	-8
+;@186
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+;@187
 	BRA	STANDARD.exc_raise_
 ret_lbl:
 	UNLINKR 1
@@ -679,6 +745,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@194
 
 if defined SORTIR_L21_
 PRO	SORTIR_L21
@@ -689,6 +756,7 @@ endPRMS
 ELB 1
 
 begin:
+;@197
 	SYS_EXIT	1
 ret_lbl:
 	UNLINKR 1
@@ -696,6 +764,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@209
 	LI	1
 	SD	0, STANDARD.TASKING.POINT_COURANT_L28__elab
 
@@ -710,6 +779,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@212
 	LQ 0,	STANDARD.TASKING.COURANT_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -720,6 +790,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@218
 	LI	1
 	SD	0, STANDARD.TASKING.BASCULER_L30__elab
 
@@ -732,6 +803,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.BASCULER_L30__elab
 	BF	STANDARD.pe_raise_
+;@220
  hexa_show 'var elab DE ', $
 VAR DE_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANT_disp
@@ -740,13 +812,16 @@ VAR DE_disp, Q
  hexa_show ' disp ', DE_disp
 
 begin:
+;@222
 
 	LA  1,	-VERS_ofs
 	LQ 1,	DE_disp
 	CNE
 	BF	L29
+;@223
 	LA  1,	-VERS_ofs
 	SQ  0,	STANDARD.TASKING.COURANT_disp
+;@224
 	LVA 1, -VERS_ofs
 	LA	, 0
 	DUP
@@ -770,6 +845,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@232
 
 if defined NOUVEAU_POINT_L30_
 PRO	NOUVEAU_POINT_L30
@@ -779,6 +855,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@234
  hexa_show 'var elab P ', $
 VAR P_disp, Q
 	LI	0
@@ -793,13 +870,16 @@ VAR AVANT_disp, Q
  hexa_show ' disp ', AVANT_disp
 
 begin:
+;@236
 	LQ 0,	STANDARD.TASKING.LIBRES_disp
 	SQ  1,	P_disp
+;@237
 LOOP__1:
 	LQ 1,	P_disp
 	LI	0
 	CNE
 	BF	L33
+;@238
 
 	LA	1, STANDARD.TASKING.NOUVEAU_POINT_L30.P_disp
 	DUP
@@ -810,6 +890,7 @@ LOOP__1:
 	LD  1,	-TAILLE_ofs
 	CEQ
 	BF	L35
+;@239
 
 	LQ 1,	AVANT_disp
 	LI	0
@@ -838,6 +919,7 @@ L37:
 	LQ	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	SA
 L36:
+;@240
 	LA	1, STANDARD.TASKING.NOUVEAU_POINT_L30.P_disp
 	DUP
 	LI	0
@@ -846,14 +928,17 @@ L36:
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	LI	0
 	SA
+;@241
 	LQ 1,	P_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L34
 L35:
 L34:
+;@243
 	LQ 1,	P_disp
 	SQ  1,	AVANT_disp
+;@244
 	LA	1, STANDARD.TASKING.NOUVEAU_POINT_L30.P_disp
 	DUP
 	LI	0
@@ -861,8 +946,10 @@ L34:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	SQ  1,	P_disp
+;@237
 	BRA	LOOP__1
 L33:
+;@247
 	LI	STANDARD.TASKING._DESCRIPTEUR.size
 VAR __RES1, Q
 	SQ	1, __RES1
@@ -879,6 +966,7 @@ VAR __INIL38, Q
 	LI	0
 	SQ
 	SQ  1,	P_disp
+;@248
 	LA	1, STANDARD.TASKING.NOUVEAU_POINT_L30.P_disp
 	DUP
 	LI	0
@@ -977,6 +1065,7 @@ VAR __RES2, Q
 	LI	16
 	ADD
 	SA
+;@249
 	LA	1, STANDARD.TASKING.NOUVEAU_POINT_L30.P_disp
 	DUP
 	LI	0
@@ -993,6 +1082,7 @@ VAR __RES2, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@250
 	LA	1, STANDARD.TASKING.NOUVEAU_POINT_L30.P_disp
 	DUP
 	LI	0
@@ -1001,6 +1091,7 @@ VAR __RES2, Q
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	LI	0
 	SA
+;@251
 	LQ 1,	P_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -1011,6 +1102,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@258
 
 if defined PREPARER_L41_
 PRO	PREPARER_L41
@@ -1020,6 +1112,7 @@ PRMS
 	PRM ENTREE_ofs
 endPRMS
 ELB 1
+;@260
  hexa_show 'var elab MOTS ', $
 VAR MOTS_disp, D
 	LVA 1, -P_ofs
@@ -1054,6 +1147,7 @@ VAR MOTS_disp, D
 	SD  1,	MOTS_disp
 
  hexa_show ' disp ', MOTS_disp
+;@261
  hexa_show 'var elab HUIT ', $
 VAR HUIT_disp, D
 	LD 1,	MOTS_disp
@@ -1082,6 +1176,7 @@ VAR HUIT_disp, D
 	SD  1,	HUIT_disp
 
  hexa_show ' disp ', HUIT_disp
+;@262
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 	LVA 1, -P_ofs
@@ -1094,16 +1189,19 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@263
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, Q
 
  hexa_show ' disp ', BASE_disp
+;@264
  hexa_show 'var elab COP ', $
 VAR COP_disp, Q
 
  hexa_show ' disp ', COP_disp
 
 begin:
+;@266
 VAR __INFL44, Q
 	LQ 1,	M_disp
 	DUP
@@ -1131,6 +1229,7 @@ VAR __INFL44, Q
 	MUL
 	ADD
 	SQ  1,	BASE_disp
+;@267
 	LQ 1,	BASE_disp
 	LI	8
 	LI	6
@@ -1155,6 +1254,7 @@ VAR __INFL44, Q
 	BT	STANDARD.ne_raise_
 	ADD
 	SQ  1,	COP_disp
+;@269
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1164,6 +1264,7 @@ VAR __INFL44, Q
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.CTX
 	LQ  1,	-ENTREE_ofs
 	SQ
+;@270
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1175,6 +1276,7 @@ VAR __INFL44, Q
 	ADD
 	LQ 1,	BASE_disp
 	SQ
+;@271
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1194,6 +1296,7 @@ VAR __INFL44, Q
 	MODI
 	SUB
 	SQ
+;@273
 VAR __INFL45, Q
 	LQ 1,	M_disp
 	DUP
@@ -1232,6 +1335,7 @@ VAR __INFL45, Q
 	ADD
 	LQ 1,	COP_disp
 	SQ
+;@274
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1243,6 +1347,7 @@ VAR __INFL45, Q
 	ADD
 	LQ 1,	COP_disp
 	SQ
+;@275
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1256,6 +1361,7 @@ VAR __INFL45, Q
 	LI	8
 	ADD
 	SQ
+;@276
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1267,6 +1373,7 @@ VAR __INFL45, Q
 	ADD
 	LI	0
 	SQ
+;@277
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1302,6 +1409,7 @@ VAR __INFL45, Q
 	LI	1024
 	SUB
 	SQ
+;@278
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1337,6 +1445,7 @@ VAR __INFL45, Q
 	LI	256
 	ADD
 	SQ
+;@279
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1362,6 +1471,7 @@ VAR __INFL45, Q
 	LI	1024
 	SUB
 	SQ
+;@280
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1373,6 +1483,7 @@ VAR __INFL45, Q
 	ADD
 	LI	0
 	SQ
+;@281
 	LVA 1, -P_ofs
 	LA	, 0
 	DUP
@@ -1390,6 +1501,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@288
 	LI	1
 	SD	0, STANDARD.TASKING.CREER_L29__elab
 
@@ -1404,6 +1516,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.CREER_L29__elab
 	BF	STANDARD.pe_raise_
+;@291
  hexa_show 'var elab P ', $
 VAR P_disp, Q
 	LI	0
@@ -1422,6 +1535,7 @@ VAR P_disp, Q
  hexa_show ' disp ', P_disp
 
 begin:
+;@293
 	LA	1, STANDARD.TASKING.CREER_L29.P_disp
 	DUP
 	LI	0
@@ -1429,9 +1543,11 @@ begin:
 	BT	STANDARD.ce_raise_
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.CTX
 	CALL	STANDARD.TASKING. ,PHOTOGRAPHIER_L9
+;@294
 	LQ  1,	-ENTREE_ofs
 	LQ 1,	P_disp
 	CALL	STANDARD.TASKING. ,PREPARER_L41
+;@295
 	LQ 1,	P_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -1442,6 +1558,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@308
 
 if defined HEURE_L48_
 PRO	HEURE_L48
@@ -1452,19 +1569,23 @@ endPRMS
 ELB 1
 
 begin:
+;@311
 
 	ULB 0,	STANDARD.TASKING.DEBUT_PRIS_disp
 	LI	1
 	OUX
 	BF	L52
+;@312
 	LI	0
 	CALL	STANDARD.CALENDAR. ,CLOCK_L2
 	SQ  0,	STANDARD.TASKING.DEBUT_disp
+;@313
 	LI	1
 	SB  0,	STANDARD.TASKING.DEBUT_PRIS_disp
 	BRA	L51
 L52:
 L51:
+;@315
 	LI	0
 	LQ 0,	STANDARD.TASKING.DEBUT_disp
 	LI	0
@@ -1487,6 +1608,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@322
 
 if defined RETIRER_HORLOGE_L53_
 PRO	RETIRER_HORLOGE_L53
@@ -1495,6 +1617,7 @@ PRMS
 	PRM T_ofs
 endPRMS
 ELB 1
+;@324
  hexa_show 'var elab H ', $
 VAR H_disp, Q
 	LI	0
@@ -1509,6 +1632,7 @@ VAR AVANT_disp, Q
  hexa_show ' disp ', AVANT_disp
 
 begin:
+;@326
 
 	LVA 1, -T_ofs
 	LA	, 0
@@ -1518,15 +1642,19 @@ begin:
 	BT	STANDARD.ce_raise_
 	ULB	, STANDARD.TASKING._BLOC_DE_CONTROLE.EN_HORLOGE
 	BF	L57
+;@327
 	LQ 0,	STANDARD.TASKING.HORLOGE_disp
 	SQ  1,	H_disp
+;@328
 LOOP__2:
 	LQ 1,	H_disp
 	LA  1,	-T_ofs
 	CNE
 	BF	L58
+;@329
 	LQ 1,	H_disp
 	SQ  1,	AVANT_disp
+;@330
 	LA	1, STANDARD.TASKING.RETIRER_HORLOGE_L53.H_disp
 	DUP
 	LI	0
@@ -1534,8 +1662,10 @@ LOOP__2:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.HORLOGE_SUIVANTE
 	SQ  1,	H_disp
+;@328
 	BRA	LOOP__2
 L58:
+;@332
 
 	LQ 1,	AVANT_disp
 	LI	0
@@ -1566,6 +1696,7 @@ L60:
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.HORLOGE_SUIVANTE
 	SA
 L59:
+;@333
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -1575,6 +1706,7 @@ L59:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.HORLOGE_SUIVANTE
 	LI	0
 	SA
+;@334
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -1593,6 +1725,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@342
 
 if defined METTRE_HORLOGE_L61_
 PRO	METTRE_HORLOGE_L61
@@ -1602,6 +1735,7 @@ PRMS
 	PRM ECHEANCE_ofs
 endPRMS
 ELB 1
+;@344
  hexa_show 'var elab H ', $
 VAR H_disp, Q
 	LI	0
@@ -1616,6 +1750,7 @@ VAR AVANT_disp, Q
  hexa_show ' disp ', AVANT_disp
 
 begin:
+;@346
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -1633,8 +1768,10 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SQ
+;@347
 	LQ 0,	STANDARD.TASKING.HORLOGE_disp
 	SQ  1,	H_disp
+;@348
 LOOP__3:
 	LQ 1,	H_disp
 	LI	0
@@ -1652,8 +1789,10 @@ LOOP__3:
 	CLE
 L65:
 	BF	L64
+;@349
 	LQ 1,	H_disp
 	SQ  1,	AVANT_disp
+;@350
 	LA	1, STANDARD.TASKING.METTRE_HORLOGE_L61.H_disp
 	DUP
 	LI	0
@@ -1661,8 +1800,10 @@ L65:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.HORLOGE_SUIVANTE
 	SQ  1,	H_disp
+;@348
 	BRA	LOOP__3
 L64:
+;@352
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -1672,6 +1813,7 @@ L64:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.HORLOGE_SUIVANTE
 	LQ 1,	H_disp
 	SA
+;@353
 
 	LQ 1,	AVANT_disp
 	LI	0
@@ -1690,6 +1832,7 @@ L67:
 	LA  1,	-T_ofs
 	SA
 L66:
+;@354
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -1705,6 +1848,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@363
 
 if defined METTRE_EN_FILE_L68_
 PRO	METTRE_EN_FILE_L68
@@ -1715,6 +1859,7 @@ PRMS
 	PRM C_ofs
 endPRMS
 ELB 1
+;@365
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LVA 1, -T_ofs
@@ -1729,6 +1874,7 @@ VAR E_disp, Q
  hexa_show ' disp ', E_disp
 
 begin:
+;@367
 	LVA 1, -C_ofs
 	LA	, 0
 	DUP
@@ -1738,6 +1884,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	LI	0
 	SA
+;@368
 	LVA 1, -C_ofs
 	LA	, 0
 	DUP
@@ -1747,6 +1894,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVEUR
 	LA  1,	-T_ofs
 	SA
+;@369
 	LVA 1, -C_ofs
 	LA	, 0
 	DUP
@@ -1764,6 +1912,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@370
 
 VAR __INFL73, Q
 	LQ 1,	E_disp
@@ -1795,6 +1944,7 @@ VAR __INFL73, Q
 	LI	0
 	CEQ
 	BF	L72
+;@371
 VAR __INFL74, Q
 	LQ 1,	E_disp
 	DUP
@@ -1826,6 +1976,7 @@ VAR __INFL74, Q
 	SA
 	BRA	L71
 L72:
+;@373
 VAR __INFL75, Q
 	LQ 1,	E_disp
 	DUP
@@ -1861,6 +2012,7 @@ VAR __INFL75, Q
 	LA  1,	-C_ofs
 	SA
 L71:
+;@375
 VAR __INFL76, Q
 	LQ 1,	E_disp
 	DUP
@@ -1896,6 +2048,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@382
 
 if defined RETIRER_DE_FILE_L77_
 PRO	RETIRER_DE_FILE_L77
@@ -1904,6 +2057,7 @@ PRMS
 	PRM C_ofs
 endPRMS
 ELB 1
+;@384
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LVA 1, -C_ofs
@@ -1921,6 +2075,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@385
  hexa_show 'var elab N ', $
 VAR N_disp, D
 	LVA 1, -C_ofs
@@ -1941,6 +2096,7 @@ VAR N_disp, D
 	SD  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@386
  hexa_show 'var elab F ', $
 VAR F_disp, Q
 	LI	0
@@ -1955,6 +2111,7 @@ VAR AVANT_disp, Q
  hexa_show ' disp ', AVANT_disp
 
 begin:
+;@388
 VAR __INFL80, Q
 	LQ 1,	E_disp
 	DUP
@@ -1983,13 +2140,16 @@ VAR __INFL80, Q
 	ADD
 	LQ	, STANDARD.TASKING._FILE_D_ENTREE.PREMIER
 	SQ  1,	F_disp
+;@389
 LOOP__4:
 	LQ 1,	F_disp
 	LA  1,	-C_ofs
 	CNE
 	BF	L81
+;@390
 	LQ 1,	F_disp
 	SQ  1,	AVANT_disp
+;@391
 	LA	1, STANDARD.TASKING.RETIRER_DE_FILE_L77.F_disp
 	DUP
 	LI	0
@@ -1997,8 +2157,10 @@ LOOP__4:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	SQ  1,	F_disp
+;@389
 	BRA	LOOP__4
 L81:
+;@393
 
 	LQ 1,	AVANT_disp
 	LI	0
@@ -2056,6 +2218,7 @@ L83:
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	SA
 L82:
+;@394
 
 VAR __INFL87, Q
 	LQ 1,	E_disp
@@ -2087,6 +2250,7 @@ VAR __INFL87, Q
 	LA  1,	-C_ofs
 	CEQ
 	BF	L86
+;@395
 VAR __INFL88, Q
 	LQ 1,	E_disp
 	DUP
@@ -2119,6 +2283,7 @@ VAR __INFL88, Q
 	BRA	L85
 L86:
 L85:
+;@397
 	LVA 1, -C_ofs
 	LA	, 0
 	DUP
@@ -2128,6 +2293,7 @@ L85:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	LI	0
 	SA
+;@398
 	LVA 1, -C_ofs
 	LA	, 0
 	DUP
@@ -2137,6 +2303,7 @@ L85:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVEUR
 	LI	0
 	SA
+;@399
 	LVA 1, -C_ofs
 	LA	, 0
 	DUP
@@ -2160,6 +2327,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@408
 
 if defined METTRE_CHAUDE_L89_
 PRO	METTRE_CHAUDE_L89
@@ -2168,6 +2336,7 @@ PRMS
 	PRM T_ofs
 endPRMS
 ELB 1
+;@410
  hexa_show 'var elab R ', $
 VAR R_disp, D
 	LVA 1, -T_ofs
@@ -2190,6 +2359,7 @@ VAR R_disp, D
  hexa_show ' disp ', R_disp
 
 begin:
+;@412
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -2199,6 +2369,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	LI	0
 	SA
+;@413
 
 	LA	 0, STANDARD.TASKING.PREMIERE_CHAUDE_disp
 	LD 1,	R_disp
@@ -2217,6 +2388,7 @@ begin:
 	LI	0
 	CEQ
 	BF	L93
+;@414
 	LA	 0, STANDARD.TASKING.PREMIERE_CHAUDE_disp
 	LD 1,	R_disp
 	DUP
@@ -2234,6 +2406,7 @@ begin:
 	SA
 	BRA	L92
 L93:
+;@416
 	LA	 0, STANDARD.TASKING.DERNIERE_CHAUDE_disp
 	LD 1,	R_disp
 	DUP
@@ -2256,6 +2429,7 @@ L93:
 	LA  1,	-T_ofs
 	SA
 L92:
+;@418
 	LA	 0, STANDARD.TASKING.DERNIERE_CHAUDE_disp
 	LD 1,	R_disp
 	DUP
@@ -2277,6 +2451,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@425
 
 if defined RECHAUFFER_L94_
 PRO	RECHAUFFER_L94
@@ -2288,6 +2463,7 @@ endPRMS
 ELB 1
 
 begin:
+;@428
 
 	LVA 1, -T_ofs
 	LA	, 0
@@ -2297,6 +2473,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	ULB	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	BF	L98
+;@429
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -2306,6 +2483,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	0
 	SB
+;@430
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -2315,10 +2493,13 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EVENEMENT
 	ULB  1,	-EVENEMENT_ofs
 	SB
+;@431
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RETIRER_HORLOGE_L53
+;@432
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,METTRE_CHAUDE_L89
+;@433
 
 	LVA 1, -T_ofs
 	LA	, 0
@@ -2335,6 +2516,7 @@ begin:
 	LD	, STANDARD.TASKING._BLOC_DE_CONTROLE.PRIORITE
 	CGT
 	BF	L100
+;@434
 	LI	1
 	SB  0,	STANDARD.TASKING.CEDER_disp
 	BRA	L99
@@ -2349,28 +2531,33 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@443
 
 if defined REVEILLER_ECHEANCES_L101_
 PRO	REVEILLER_ECHEANCES_L101
  hexa_show 'REVEILLER_ECHEANCES_L101 ', $
 ELB 1
+;@445
  hexa_show 'var elab T ', $
 VAR T_disp, Q
 	LI	0
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@446
  hexa_show 'var elab H ', $
 VAR H_disp, Q
 
  hexa_show ' disp ', H_disp
 
 begin:
+;@448
 
 	LQ 0,	STANDARD.TASKING.HORLOGE_disp
 	LI	0
 	CNE
 	BF	L105
+;@449
 	LI	0
 	CALL	STANDARD.TASKING. ,HEURE_L48
 	DUP
@@ -2382,6 +2569,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SQ  1,	H_disp
+;@450
 LOOP__5:
 	LQ 0,	STANDARD.TASKING.HORLOGE_disp
 	LI	0
@@ -2399,8 +2587,10 @@ LOOP__5:
 	CLE
 L107:
 	BF	L106
+;@451
 	LQ 0,	STANDARD.TASKING.HORLOGE_disp
 	SQ  1,	T_disp
+;@452
 
 	LA	1, STANDARD.TASKING.REVEILLER_ECHEANCES_L101.T_disp
 	DUP
@@ -2411,16 +2601,20 @@ L107:
 	LI	4
 	CEQ
 	BF	L109
+;@453
 	LQ 1,	T_disp
 	CALL	STANDARD.TASKING. ,RETIRER_DE_FILE_L77
 	BRA	L108
 L109:
 L108:
+;@455
 	LI  5
 	LQ 1,	T_disp
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
+;@456
 	LQ 1,	T_disp
 	CALL	STANDARD.TASKING. ,RETIRER_HORLOGE_L53
+;@450
 	BRA	LOOP__5
 L106:
 	BRA	L104
@@ -2432,11 +2626,13 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@465
 
 if defined ETREINTE_FATALE_L110_
 PRO	ETREINTE_FATALE_L110
  hexa_show 'ETREINTE_FATALE_L110 ', $
 ELB 1
+;@467
  hexa_show 'var elab MESSAGE ', $
 VAR MESSAGE_disp, Q
 VAR MESSAGE__u, Q
@@ -2505,12 +2701,14 @@ end namespace
 	SA	1, MESSAGE__u
 
  hexa_show ' disp ', MESSAGE_disp
+;@468
  hexa_show 'var elab R ', $
 VAR R_disp, D
 
  hexa_show ' disp ', R_disp
 
 begin:
+;@470
 	LI	0
 	LA	1, STANDARD.TASKING.ETREINTE_FATALE_L110.MESSAGE_disp
 	LID	1, STANDARD.TASKING.ETREINTE_FATALE_L110.MESSAGE__u, 12
@@ -2521,6 +2719,7 @@ begin:
 	LI	2
 	CALL	STANDARD.APPELS_SYSTEME. ,ECRIRE_L9
 	SD  1,	R_disp
+;@471
 	LI	1
 	CALL	STANDARD.TASKING. ,SORTIR_L21
 ret_lbl:
@@ -2529,11 +2728,13 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@478
 
 if defined RENDRE_LES_POINTS_L114_
 PRO	RENDRE_LES_POINTS_L114
  hexa_show 'RENDRE_LES_POINTS_L114 ', $
 ELB 1
+;@480
  hexa_show 'var elab P ', $
 VAR P_disp, Q
 	LI	0
@@ -2542,13 +2743,16 @@ VAR P_disp, Q
  hexa_show ' disp ', P_disp
 
 begin:
+;@482
 LOOP__6:
 	LQ 0,	STANDARD.TASKING.A_RENDRE_disp
 	LI	0
 	CNE
 	BF	L117
+;@483
 	LQ 0,	STANDARD.TASKING.A_RENDRE_disp
 	SQ  1,	P_disp
+;@484
 	LA	1, STANDARD.TASKING.RENDRE_LES_POINTS_L114.P_disp
 	DUP
 	LI	0
@@ -2556,6 +2760,7 @@ LOOP__6:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	SQ  0,	STANDARD.TASKING.A_RENDRE_disp
+;@485
 	LA	1, STANDARD.TASKING.RENDRE_LES_POINTS_L114.P_disp
 	DUP
 	LI	0
@@ -2564,8 +2769,10 @@ LOOP__6:
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	LQ 0,	STANDARD.TASKING.LIBRES_disp
 	SA
+;@486
 	LQ 1,	P_disp
 	SQ  0,	STANDARD.TASKING.LIBRES_disp
+;@482
 	BRA	LOOP__6
 L117:
 ret_lbl:
@@ -2574,11 +2781,13 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@494
 
 if defined PASSER_LA_MAIN_L118_
 PRO	PASSER_LA_MAIN_L118
  hexa_show 'PASSER_LA_MAIN_L118 ', $
 ELB 1
+;@496
  hexa_show 'var elab SUIVANTE ', $
 VAR SUIVANTE_disp, Q
 	LI	0
@@ -2587,10 +2796,14 @@ VAR SUIVANTE_disp, Q
  hexa_show ' disp ', SUIVANTE_disp
 
 begin:
+;@498
 	LI	0
 	SB  0,	STANDARD.TASKING.CEDER_disp
+;@499
 LOOP__7:
+;@500
 	CALL	STANDARD.TASKING. ,REVEILLER_ECHEANCES_L101
+;@501
 VAR	RL123_disp, D
 	LI	0
 	SD  1,	RL123_disp
@@ -2606,6 +2819,7 @@ VAR	LMT_RL123_disp, D
 	SD  1,	RL123_disp
 	SD  1,	LMT_RL123_disp
 LOOP__8:
+;@502
 	LA	 0, STANDARD.TASKING.PREMIERE_CHAUDE_disp
 	LD 1,	RL123_disp
 	LI	 8
@@ -2613,11 +2827,13 @@ LOOP__8:
 	ADD
 	LQ
 	SQ  1,	SUIVANTE_disp
+;@503
 
 	LQ 1,	SUIVANTE_disp
 	LI	0
 	CNE
 	BF	L125
+;@504
 	LA	 0, STANDARD.TASKING.PREMIERE_CHAUDE_disp
 	LD 1,	RL123_disp
 	LI	 8
@@ -2630,6 +2846,7 @@ LOOP__8:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	SA
+;@505
 	LA	1, STANDARD.TASKING.PASSER_LA_MAIN_L118.SUIVANTE_disp
 	DUP
 	LI	0
@@ -2638,10 +2855,12 @@ LOOP__8:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	LI	0
 	SA
+;@506
 	BRA	L122
 	BRA	L124
 L125:
 L124:
+;@501
 	LD  1,	RL123_disp
 	LD  1,	LMT_RL123_disp
 	CEQ
@@ -2651,28 +2870,35 @@ L124:
 	SD  1,	RL123_disp
 	BRA	LOOP__8
 L122:
+;@509
 	LQ 1,	SUIVANTE_disp
 	LI	0
 	CNE
 	BT	L121
+;@510
 
 	LQ 0,	STANDARD.TASKING.HORLOGE_disp
 	LI	0
 	CEQ
 	BF	L129
+;@511
 	CALL	STANDARD.TASKING. ,ETREINTE_FATALE_L110
 	BRA	L128
 L129:
 L128:
+;@499
 	BRA	LOOP__7
 L121:
+;@515
 
 	LQ 1,	SUIVANTE_disp
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	CNE
 	BF	L131
+;@516
 	LQ 1,	SUIVANTE_disp
 	SQ  0,	STANDARD.TASKING.COURANTE_disp
+;@517
 	LA	1, STANDARD.TASKING.PASSER_LA_MAIN_L118.SUIVANTE_disp
 	DUP
 	LI	0
@@ -2680,6 +2906,7 @@ L121:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.PT
 	CALL	STANDARD.TASKING. ,BASCULER_L30
+;@518
 	CALL	STANDARD.TASKING. ,RENDRE_LES_POINTS_L114
 	BRA	L130
 L131:
@@ -2690,6 +2917,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@526
 
 if defined REFROIDIR_L132_
 PRO	REFROIDIR_L132
@@ -2698,12 +2926,14 @@ PRMS
 	PRM STATUT_ofs
 endPRMS
 ELB 1
+;@528
  hexa_show 'var elab T ', $
 VAR T_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@529
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, B
 	LA	1, STANDARD.TASKING.REFROIDIR_L132.T_disp
@@ -2717,6 +2947,7 @@ VAR AVANT_disp, B
  hexa_show ' disp ', AVANT_disp
 
 begin:
+;@531
 	LA	1, STANDARD.TASKING.REFROIDIR_L132.T_disp
 	DUP
 	LI	0
@@ -2725,6 +2956,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	ULB  1,	-STATUT_ofs
 	SB
+;@532
 	LA	1, STANDARD.TASKING.REFROIDIR_L132.T_disp
 	DUP
 	LI	0
@@ -2733,6 +2965,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EVENEMENT
 	LI	0
 	SB
+;@533
 	LA	1, STANDARD.TASKING.REFROIDIR_L132.T_disp
 	DUP
 	LI	0
@@ -2741,7 +2974,9 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	1
 	SB
+;@534
 	CALL	STANDARD.TASKING. ,PASSER_LA_MAIN_L118
+;@535
 	LA	1, STANDARD.TASKING.REFROIDIR_L132.T_disp
 	DUP
 	LI	0
@@ -2756,6 +2991,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@542
 
 if defined ENTRER_NOYAU_L135_
 PRO	ENTRER_NOYAU_L135
@@ -2763,7 +2999,9 @@ PRO	ENTRER_NOYAU_L135
 ELB 1
 
 begin:
+;@545
 	CALL	STANDARD.TASKING. ,RENDRE_LES_POINTS_L114
+;@546
 	CALL	STANDARD.TASKING. ,REVEILLER_ECHEANCES_L101
 ret_lbl:
 	UNLINKR 1
@@ -2771,17 +3009,20 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@553
 
 if defined SORTIR_NOYAU_L138_
 PRO	SORTIR_NOYAU_L138
  hexa_show 'SORTIR_NOYAU_L138 ', $
 ELB 1
+;@555
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@556
  hexa_show 'var elab R ', $
 VAR R_disp, D
 	LA	1, STANDARD.TASKING.SORTIR_NOYAU_L138.MOI_disp
@@ -2803,9 +3044,11 @@ VAR R_disp, D
  hexa_show ' disp ', R_disp
 
 begin:
+;@558
 
 	ULB 0,	STANDARD.TASKING.CEDER_disp
 	BF	L142
+;@559
 	LA	1, STANDARD.TASKING.SORTIR_NOYAU_L138.MOI_disp
 	DUP
 	LI	0
@@ -2827,6 +3070,7 @@ begin:
 	ADD
 	LQ
 	SA
+;@560
 	LA	 0, STANDARD.TASKING.PREMIERE_CHAUDE_disp
 	LD 1,	R_disp
 	DUP
@@ -2842,6 +3086,7 @@ begin:
 	ADD
 	LQ 1,	MOI_disp
 	SA
+;@561
 
 	LA	1, STANDARD.TASKING.SORTIR_NOYAU_L138.MOI_disp
 	DUP
@@ -2852,6 +3097,7 @@ begin:
 	LI	0
 	CEQ
 	BF	L144
+;@562
 	LA	 0, STANDARD.TASKING.DERNIERE_CHAUDE_disp
 	LD 1,	R_disp
 	DUP
@@ -2870,6 +3116,7 @@ begin:
 	BRA	L143
 L144:
 L143:
+;@564
 	CALL	STANDARD.TASKING. ,PASSER_LA_MAIN_L118
 	BRA	L141
 L142:
@@ -2880,6 +3127,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@572
 	LI	1
 	SD	0, STANDARD.TASKING.MOI_L2__elab
 
@@ -2894,6 +3142,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@575
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -2904,7 +3153,9 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@582
 
+;@586
 
 if defined FINIE_L148_
 PRO	FINIE_L148
@@ -2916,6 +3167,7 @@ endPRMS
 ELB 1
 
 begin:
+;@589
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -2960,6 +3212,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@595
 
 if defined PREVENIR_MAITRES_L153_
 PRO	PREVENIR_MAITRES_L153
@@ -2968,6 +3221,7 @@ PRMS
 	PRM T_ofs
 endPRMS
 ELB 1
+;@597
  hexa_show 'var elab A ', $
 VAR A_disp, Q
 	LVA 1, -T_ofs
@@ -2982,6 +3236,7 @@ VAR A_disp, Q
  hexa_show ' disp ', A_disp
 
 begin:
+;@599
 LOOP__9:
 	LQ 1,	A_disp
 	LI	0
@@ -3009,6 +3264,7 @@ L158:
 	CEQ
 L157:
 	BF	L156
+;@600
 	LA	1, STANDARD.TASKING.PREVENIR_MAITRES_L153.A_disp
 	DUP
 	LI	0
@@ -3016,8 +3272,10 @@ L157:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.MAITRE
 	SQ  1,	A_disp
+;@599
 	BRA	LOOP__9
 L156:
+;@602
 
 	LQ 1,	A_disp
 	LI	0
@@ -3057,6 +3315,7 @@ L162:
 L163:
 L161:
 	BF	L160
+;@604
 	LI  6
 	LQ 1,	A_disp
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
@@ -3069,6 +3328,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@612
 
 if defined FIN_D_ANORMALE_L164_
 PRO	FIN_D_ANORMALE_L164
@@ -3077,6 +3337,7 @@ PRMS
 	PRM C_ofs
 endPRMS
 ELB 1
+;@614
  hexa_show 'var elab A ', $
 VAR A_disp, Q
 	LA  1,	-C_ofs
@@ -3085,6 +3346,7 @@ VAR A_disp, Q
  hexa_show ' disp ', A_disp
 
 begin:
+;@616
 LOOP__10:
 	LA	1, STANDARD.TASKING.FIN_D_ANORMALE_L164.A_disp
 	DUP
@@ -3112,6 +3374,7 @@ LOOP__10:
 	CEQ
 L168:
 	BF	L167
+;@617
 	LA	1, STANDARD.TASKING.FIN_D_ANORMALE_L164.A_disp
 	DUP
 	LI	0
@@ -3119,8 +3382,10 @@ L168:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.MAITRE
 	SQ  1,	A_disp
+;@616
 	BRA	LOOP__10
 L167:
+;@619
 	LQ 1,	A_disp
 	CALL	STANDARD.TASKING. ,TUER_L147
 ret_lbl:
@@ -3129,6 +3394,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@626
 
 if defined REFUSER_LES_APPELANTS_L169_
 PRO	REFUSER_LES_APPELANTS_L169
@@ -3137,6 +3403,7 @@ PRMS
 	PRM T_ofs
 endPRMS
 ELB 1
+;@628
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LVA 1, -T_ofs
@@ -3149,6 +3416,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@629
  hexa_show 'var elab C ', $
 VAR C_disp, Q
 	LI	0
@@ -3163,6 +3431,7 @@ VAR S_disp, Q
  hexa_show ' disp ', S_disp
 
 begin:
+;@631
 VAR	IL173_disp, D
 	LI	1
 	SD  1,	IL173_disp
@@ -3180,6 +3449,7 @@ VAR	LMT_IL173_disp, D
 	CGT
 	BT	L172
 LOOP__11:
+;@632
 VAR __INFL174, Q
 	LQ 1,	E_disp
 	DUP
@@ -3208,6 +3478,7 @@ VAR __INFL174, Q
 	ADD
 	LQ	, STANDARD.TASKING._FILE_D_ENTREE.PREMIER
 	SQ  1,	C_disp
+;@633
 VAR __INFL175, Q
 	LQ 1,	E_disp
 	DUP
@@ -3237,6 +3508,7 @@ VAR __INFL175, Q
 	LVA	, STANDARD.TASKING._FILE_D_ENTREE.PREMIER
 	LI	0
 	SA
+;@634
 VAR __INFL176, Q
 	LQ 1,	E_disp
 	DUP
@@ -3266,6 +3538,7 @@ VAR __INFL176, Q
 	LVA	, STANDARD.TASKING._FILE_D_ENTREE.DERNIER
 	LI	0
 	SA
+;@635
 VAR __INFL177, Q
 	LQ 1,	E_disp
 	DUP
@@ -3295,11 +3568,13 @@ VAR __INFL177, Q
 	LVA	, STANDARD.TASKING._FILE_D_ENTREE.OUVERTE
 	LI	0
 	SB
+;@636
 LOOP__12:
 	LQ 1,	C_disp
 	LI	0
 	CNE
 	BF	L178
+;@637
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
 	LI	0
@@ -3307,6 +3582,7 @@ LOOP__12:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	SQ  1,	S_disp
+;@638
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
 	LI	0
@@ -3315,6 +3591,7 @@ LOOP__12:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	LI	0
 	SA
+;@639
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
 	LI	0
@@ -3323,6 +3600,7 @@ LOOP__12:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVEUR
 	LI	0
 	SA
+;@640
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
 	LI	0
@@ -3331,13 +3609,17 @@ LOOP__12:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ERREUR
 	LI	1
 	SB
+;@641
 	LI  4
 	LQ 1,	C_disp
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
+;@642
 	LQ 1,	S_disp
 	SQ  1,	C_disp
+;@636
 	BRA	LOOP__12
 L178:
+;@631
 	LD  1,	IL173_disp
 	LD  1,	LMT_IL173_disp
 	CEQ
@@ -3347,6 +3629,7 @@ L178:
 	SD  1,	IL173_disp
 	BRA	LOOP__11
 L172:
+;@646
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3355,6 +3638,7 @@ L172:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVIS
 	SQ  1,	C_disp
+;@647
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3364,11 +3648,13 @@ L172:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVIS
 	LI	0
 	SA
+;@648
 LOOP__13:
 	LQ 1,	C_disp
 	LI	0
 	CNE
 	BF	L179
+;@649
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
 	LI	0
@@ -3376,6 +3662,7 @@ LOOP__13:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVI_SUIVANT
 	SQ  1,	S_disp
+;@650
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
 	LI	0
@@ -3384,6 +3671,7 @@ LOOP__13:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVI_SUIVANT
 	LI	0
 	SA
+;@651
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
 	LI	0
@@ -3392,6 +3680,7 @@ LOOP__13:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EN_SERVICE
 	LI	0
 	SB
+;@652
 
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
@@ -3402,10 +3691,12 @@ LOOP__13:
 	LI	10
 	CEQ
 	BF	L181
+;@653
 	LQ 1,	C_disp
 	CALL	STANDARD.TASKING. ,FIN_D_ANORMALE_L164
 	BRA	L180
 L181:
+;@655
 	LA	1, STANDARD.TASKING.REFUSER_LES_APPELANTS_L169.C_disp
 	DUP
 	LI	0
@@ -3414,12 +3705,15 @@ L181:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ERREUR
 	LI	1
 	SB
+;@656
 	LI  4
 	LQ 1,	C_disp
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
 L180:
+;@658
 	LQ 1,	S_disp
 	SQ  1,	C_disp
+;@648
 	BRA	LOOP__13
 L179:
 ret_lbl:
@@ -3428,6 +3722,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@666
 
 if defined RETIRER_CHAUDE_L182_
 PRO	RETIRER_CHAUDE_L182
@@ -3436,6 +3731,7 @@ PRMS
 	PRM T_ofs
 endPRMS
 ELB 1
+;@668
  hexa_show 'var elab F ', $
 VAR F_disp, Q
 	LI	0
@@ -3450,6 +3746,7 @@ VAR AVANT_disp, Q
  hexa_show ' disp ', AVANT_disp
 
 begin:
+;@670
 VAR	RL186_disp, D
 	LI	0
 	SD  1,	RL186_disp
@@ -3461,6 +3758,7 @@ VAR	LMT_RL186_disp, D
 	CGT
 	BT	L185
 LOOP__14:
+;@671
 	LA	 0, STANDARD.TASKING.PREMIERE_CHAUDE_disp
 	LD 1,	RL186_disp
 	LI	 8
@@ -3468,18 +3766,22 @@ LOOP__14:
 	ADD
 	LQ
 	SQ  1,	F_disp
+;@672
 	LI	0
 	SQ  1,	AVANT_disp
+;@673
 LOOP__15:
 	LQ 1,	F_disp
 	LI	0
 	CNE
 	BF	L187
+;@674
 
 	LQ 1,	F_disp
 	LA  1,	-T_ofs
 	CEQ
 	BF	L189
+;@675
 
 	LQ 1,	AVANT_disp
 	LI	0
@@ -3515,6 +3817,7 @@ L191:
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	SA
 L190:
+;@676
 
 	LA	 0, STANDARD.TASKING.DERNIERE_CHAUDE_disp
 	LD 1,	RL186_disp
@@ -3525,6 +3828,7 @@ L190:
 	LA  1,	-T_ofs
 	CEQ
 	BF	L193
+;@677
 	LA	 0, STANDARD.TASKING.DERNIERE_CHAUDE_disp
 	LD 1,	RL186_disp
 	LI	 8
@@ -3535,6 +3839,7 @@ L190:
 	BRA	L192
 L193:
 L192:
+;@679
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3544,12 +3849,15 @@ L192:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	LI	0
 	SA
+;@680
 	BRA ret_lbl
 	BRA	L188
 L189:
 L188:
+;@682
 	LQ 1,	F_disp
 	SQ  1,	AVANT_disp
+;@683
 	LA	1, STANDARD.TASKING.RETIRER_CHAUDE_L182.F_disp
 	DUP
 	LI	0
@@ -3557,8 +3865,10 @@ L188:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	SQ  1,	F_disp
+;@673
 	BRA	LOOP__15
 L187:
+;@670
 	LD  1,	RL186_disp
 	LD  1,	LMT_RL186_disp
 	CEQ
@@ -3574,6 +3884,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@692
 
 if defined RENDRE_LE_POINT_L194_
 PRO	RENDRE_LE_POINT_L194
@@ -3584,6 +3895,7 @@ endPRMS
 ELB 1
 
 begin:
+;@695
 
 	LVA 1, -T_ofs
 	LA	, 0
@@ -3595,11 +3907,13 @@ begin:
 	LI	0
 	CNE
 	BF	L198
+;@696
 
 	LA  1,	-T_ofs
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	CEQ
 	BF	L200
+;@697
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3614,6 +3928,7 @@ begin:
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	LQ 0,	STANDARD.TASKING.A_RENDRE_disp
 	SA
+;@698
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3624,6 +3939,7 @@ begin:
 	SQ  0,	STANDARD.TASKING.A_RENDRE_disp
 	BRA	L199
 L200:
+;@700
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3638,6 +3954,7 @@ L200:
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	LQ 0,	STANDARD.TASKING.LIBRES_disp
 	SA
+;@701
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3647,6 +3964,7 @@ L200:
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.PT
 	SQ  0,	STANDARD.TASKING.LIBRES_disp
 L199:
+;@703
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3665,6 +3983,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@711
 
 if defined TERMINABLE_L201_
 PRO	TERMINABLE_L201
@@ -3674,6 +3993,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@713
  hexa_show 'var elab F ', $
 VAR F_disp, Q
 	LVA 1, -T_ofs
@@ -3688,6 +4008,7 @@ VAR F_disp, Q
  hexa_show ' disp ', F_disp
 
 begin:
+;@715
 
 	LVA 1, -T_ofs
 	LA	, 0
@@ -3712,17 +4033,20 @@ begin:
 	CNE
 L206:
 	BF	L205
+;@716
 	LI	0
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L204
 L205:
 L204:
+;@718
 LOOP__16:
 	LQ 1,	F_disp
 	LI	0
 	CNE
 	BF	L207
+;@719
 
 	LA	1, STANDARD.TASKING.TERMINABLE_L201.F_disp
 	DUP
@@ -3742,12 +4066,14 @@ LOOP__16:
 	OUX
 L210:
 	BF	L209
+;@720
 	LI	0
 	SQ  1,	-result__ofs
 	BRA ret_lbl
 	BRA	L208
 L209:
 L208:
+;@722
 	LA	1, STANDARD.TASKING.TERMINABLE_L201.F_disp
 	DUP
 	LI	0
@@ -3755,8 +4081,10 @@ L208:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FRERE
 	SQ  1,	F_disp
+;@718
 	BRA	LOOP__16
 L207:
+;@724
 	LI	1
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -3767,6 +4095,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@731
 
 if defined TERMINER_PAR_LE_MAITRE_L211_
 PRO	TERMINER_PAR_LE_MAITRE_L211
@@ -3775,6 +4104,7 @@ PRMS
 	PRM T_ofs
 endPRMS
 ELB 1
+;@733
  hexa_show 'var elab F ', $
 VAR F_disp, Q
 	LVA 1, -T_ofs
@@ -3789,11 +4119,13 @@ VAR F_disp, Q
  hexa_show ' disp ', F_disp
 
 begin:
+;@735
 LOOP__17:
 	LQ 1,	F_disp
 	LI	0
 	CNE
 	BF	L214
+;@736
 
 	LA	1, STANDARD.TASKING.TERMINER_PAR_LE_MAITRE_L211.F_disp
 	DUP
@@ -3804,11 +4136,13 @@ LOOP__17:
 	LI	11
 	CNE
 	BF	L216
+;@737
 	LQ 1,	F_disp
 	CALL	STANDARD.TASKING. ,TERMINER_PAR_LE_MAITRE_L211
 	BRA	L215
 L216:
 L215:
+;@739
 	LA	1, STANDARD.TASKING.TERMINER_PAR_LE_MAITRE_L211.F_disp
 	DUP
 	LI	0
@@ -3816,8 +4150,10 @@ L215:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FRERE
 	SQ  1,	F_disp
+;@735
 	BRA	LOOP__17
 L214:
+;@741
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3827,6 +4163,7 @@ L214:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	11
 	SB
+;@742
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3836,8 +4173,10 @@ L214:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	0
 	SB
+;@743
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,REFUSER_LES_APPELANTS_L169
+;@744
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RENDRE_LE_POINT_L194
 ret_lbl:
@@ -3846,6 +4185,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@751
 
 if defined TUER_L147_
 PRO	TUER_L147
@@ -3854,18 +4194,21 @@ PRMS
 	PRM T_ofs
 endPRMS
 ELB 1
+;@753
  hexa_show 'var elab F ', $
 VAR F_disp, Q
 	LI	0
 	SA	1, F_disp
 
  hexa_show ' disp ', F_disp
+;@754
  hexa_show 'var elab A ', $
 VAR A_disp, Q
 	LI	0
 	SA	1, A_disp
 
  hexa_show ' disp ', A_disp
+;@755
  hexa_show 'var elab VIVANTE ', $
 VAR VIVANTE_disp, B
 	LVA 1, -T_ofs
@@ -3880,6 +4223,7 @@ VAR VIVANTE_disp, B
  hexa_show ' disp ', VIVANTE_disp
 
 begin:
+;@757
 
 	LVA 1, -T_ofs
 	LA	, 0
@@ -3891,10 +4235,12 @@ begin:
 	LI	11
 	CEQ
 	BF	L220
+;@758
 	BRA ret_lbl
 	BRA	L219
 L220:
 L219:
+;@761
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3903,13 +4249,16 @@ L219:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FILLES
 	SQ  1,	F_disp
+;@762
 LOOP__18:
 	LQ 1,	F_disp
 	LI	0
 	CNE
 	BF	L221
+;@763
 	LQ 1,	F_disp
 	CALL	STANDARD.TASKING. ,TUER_L147
+;@764
 
 	LA	1, STANDARD.TASKING.TUER_L147.F_disp
 	DUP
@@ -3920,11 +4269,13 @@ LOOP__18:
 	LI	11
 	CNE
 	BF	L223
+;@765
 	LI	1
 	SB  1,	VIVANTE_disp
 	BRA	L222
 L223:
 L222:
+;@767
 	LA	1, STANDARD.TASKING.TUER_L147.F_disp
 	DUP
 	LI	0
@@ -3932,12 +4283,16 @@ L222:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FRERE
 	SQ  1,	F_disp
+;@762
 	BRA	LOOP__18
 L221:
+;@770
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RETIRER_CHAUDE_L182
+;@771
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RETIRER_HORLOGE_L53
+;@772
 
 	LVA 1, -T_ofs
 	LA	, 0
@@ -3949,11 +4304,13 @@ L221:
 	LI	0
 	CNE
 	BF	L225
+;@773
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RETIRER_DE_FILE_L77
 	BRA	L224
 L225:
 L224:
+;@775
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3963,6 +4320,7 @@ L224:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	0
 	SB
+;@777
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3971,11 +4329,13 @@ L224:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.ACTIVATRICE
 	SQ  1,	A_disp
+;@778
 
 	LQ 1,	A_disp
 	LI	0
 	CNE
 	BF	L227
+;@779
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -3985,6 +4345,7 @@ L224:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ACTIVATRICE
 	LI	0
 	SA
+;@780
 	LA	1, STANDARD.TASKING.TUER_L147.A_disp
 	DUP
 	LI	0
@@ -4016,6 +4377,7 @@ L224:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@781
 
 	LA	1, STANDARD.TASKING.TUER_L147.A_disp
 	DUP
@@ -4048,6 +4410,7 @@ L231:
 	CEQ
 L230:
 	BF	L229
+;@782
 	LI  1
 	LQ 1,	A_disp
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
@@ -4057,11 +4420,14 @@ L228:
 	BRA	L226
 L227:
 L226:
+;@786
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,REFUSER_LES_APPELANTS_L169
+;@788
 
 	ULB 1,	VIVANTE_disp
 	BF	L233
+;@789
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -4073,6 +4439,7 @@ L226:
 	SB
 	BRA	L232
 L233:
+;@791
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -4082,8 +4449,10 @@ L233:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	11
 	SB
+;@792
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RENDRE_LE_POINT_L194
+;@793
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,PREVENIR_MAITRES_L153
 L232:
@@ -4093,6 +4462,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@803
 
 if defined POINT_DE_TACHE_L234_
 PRO	POINT_DE_TACHE_L234
@@ -4102,6 +4472,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@805
  hexa_show 'var elab TAILLE ', $
 VAR TAILLE_disp, D
 	LD  1,	-TAILLE_DEMANDEE_ofs
@@ -4118,11 +4489,13 @@ VAR TAILLE_disp, D
  hexa_show ' disp ', TAILLE_disp
 
 begin:
+;@807
 
 	LD 1,	TAILLE_disp
 	LI	0
 	CEQ
 	BF	L238
+;@808
 	LI	131072
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4135,10 +4508,12 @@ begin:
 	SD  1,	TAILLE_disp
 	BRA	L237
 L238:
+;@809
 	LD 1,	TAILLE_disp
 	LI	32768
 	CLT
 	BF	L239
+;@810
 	LI	32768
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -4151,6 +4526,7 @@ L238:
 	SD  1,	TAILLE_disp
 	BRA	L237
 L239:
+;@812
 	LD 1,	TAILLE_disp
 	LI	63
 	ADD
@@ -4196,6 +4572,7 @@ L239:
 	BT	STANDARD.ce_raise_
 	SD  1,	TAILLE_disp
 L237:
+;@814
 	LI	0
 	LD 1,	TAILLE_disp
 	DUP
@@ -4216,6 +4593,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@821
 
 if defined FABRIQUER_L240_
 PRO	FABRIQUER_L240
@@ -4229,12 +4607,14 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@827
  hexa_show 'var elab B ', $
 VAR B_disp, Q
 	LI	0
 	SA	1, B_disp
 
  hexa_show ' disp ', B_disp
+;@828
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LI	0
@@ -4243,10 +4623,12 @@ VAR E_disp, Q
  hexa_show ' disp ', E_disp
 
 begin:
+;@830
 	LA 1, -PATRON_ofs
 	LIQ	, 0, STANDARD.TASKING._PATRON_DE_TACHE.CORPS
 	LA  1,	-P_ofs
 	CALL	STANDARD.TASKING. ,PREPARER_L41
+;@832
 	LI	STANDARD.TASKING._BLOC_DE_CONTROLE.size
 VAR __RES3, Q
 	SQ	1, __RES3
@@ -4299,6 +4681,7 @@ VAR __INIL243, Q
 	LI	0
 	SQ
 	SQ  1,	B_disp
+;@833
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4307,6 +4690,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.PT
 	LA  1,	-P_ofs
 	SA
+;@834
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4315,6 +4699,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	0
 	SB
+;@835
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4323,6 +4708,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EVENEMENT
 	LI	0
 	SB
+;@836
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4331,6 +4717,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	1
 	SB
+;@837
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4339,6 +4726,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	LI	0
 	SA
+;@838
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4356,6 +4744,7 @@ VAR __INIL243, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@839
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4372,6 +4761,7 @@ VAR __INIL243, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@840
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4380,6 +4770,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVEUR
 	LI	0
 	SA
+;@841
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4396,6 +4787,7 @@ VAR __INIL243, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@842
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4412,6 +4804,7 @@ VAR __INIL243, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@843
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4420,6 +4813,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ECHEC
 	LI	0
 	SB
+;@844
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4428,6 +4822,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.MAITRE
 	LA  1,	-MAITRE_ofs
 	SA
+;@845
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4444,6 +4839,7 @@ VAR __INIL243, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@846
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4458,6 +4854,7 @@ VAR __INIL243, Q
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FILLES
 	SA
+;@847
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4466,6 +4863,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FILLES
 	LI	0
 	SA
+;@848
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4482,6 +4880,7 @@ VAR __INIL243, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@849
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4490,6 +4889,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ACTIVATRICE
 	LI	0
 	SA
+;@850
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4498,6 +4898,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	LI	0
 	SA
+;@851
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4515,6 +4916,7 @@ VAR __INIL243, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@852
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4523,6 +4925,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ENTREES
 	LI	0
 	SA
+;@853
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4531,6 +4934,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVIS
 	LI	0
 	SA
+;@854
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4539,6 +4943,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVI_SUIVANT
 	LI	0
 	SA
+;@855
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4547,6 +4952,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ERREUR
 	LI	0
 	SB
+;@856
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4555,6 +4961,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EN_SERVICE
 	LI	0
 	SB
+;@857
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4563,6 +4970,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EXCEPTION_RECUE
 	LI	0
 	SQ
+;@858
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4571,6 +4979,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.PATRON
 	LQ  1,	-ADRESSE_DU_PATRON_ofs
 	SQ
+;@859
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4579,6 +4988,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEES
 	LI	0
 	SA
+;@860
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4587,6 +4997,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEE_SUIVANTE
 	LI	0
 	SA
+;@861
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4595,6 +5006,7 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EN_HORLOGE
 	LI	0
 	SB
+;@862
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4603,12 +5015,14 @@ VAR __INIL243, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.HORLOGE_SUIVANTE
 	LI	0
 	SA
+;@863
 
 	LA 1, -PATRON_ofs
 	LID	, 0, STANDARD.TASKING._PATRON_DE_TACHE.ENTREES
 	LI	0
 	CGT
 	BF	L245
+;@864
 VAR __ABL246, Q
 VAR __ASIZL246, D
 VAR __AFL246_1, D
@@ -4678,6 +5092,7 @@ VAR __RES4, Q
 	LI	16
 	ADD
 	SQ  1,	E_disp
+;@865
 VAR	IL249_disp, D
 	LI	1
 	SD  1,	IL249_disp
@@ -4690,6 +5105,7 @@ VAR	LMT_IL249_disp, D
 	CGT
 	BT	L248
 LOOP__19:
+;@866
 VAR __INFL250, Q
 	LQ 1,	E_disp
 	DUP
@@ -4719,6 +5135,7 @@ VAR __INFL250, Q
 	LVA	, STANDARD.TASKING._FILE_D_ENTREE.PREMIER
 	LI	0
 	SA
+;@867
 VAR __INFL251, Q
 	LQ 1,	E_disp
 	DUP
@@ -4748,6 +5165,7 @@ VAR __INFL251, Q
 	LVA	, STANDARD.TASKING._FILE_D_ENTREE.DERNIER
 	LI	0
 	SA
+;@868
 VAR __INFL252, Q
 	LQ 1,	E_disp
 	DUP
@@ -4777,6 +5195,7 @@ VAR __INFL252, Q
 	LVA	, STANDARD.TASKING._FILE_D_ENTREE.OUVERTE
 	LI	0
 	SB
+;@869
 VAR __INFL253, Q
 	LQ 1,	E_disp
 	DUP
@@ -4814,6 +5233,7 @@ VAR __INFL253, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@865
 	LD  1,	IL249_disp
 	LD  1,	LMT_IL249_disp
 	CEQ
@@ -4823,6 +5243,7 @@ VAR __INFL253, Q
 	SD  1,	IL249_disp
 	BRA	LOOP__19
 L248:
+;@871
 	LA	1, STANDARD.TASKING.FABRIQUER_L240.B_disp
 	DUP
 	LI	0
@@ -4834,6 +5255,7 @@ L248:
 	BRA	L244
 L245:
 L244:
+;@873
 	LVA 1, -MAITRE_ofs
 	LA	, 0
 	DUP
@@ -4843,6 +5265,7 @@ L244:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FILLES
 	LQ 1,	B_disp
 	SA
+;@874
 	LQ 1,	B_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -4853,6 +5276,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@885
 	LI	1
 	SD	0, STANDARD.TASKING.CREER_TACHE_L3__elab
 
@@ -4867,12 +5291,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.CREER_TACHE_L3__elab
 	BF	STANDARD.pe_raise_
+;@889
  hexa_show 'var elab B ', $
 VAR B_disp, Q
 	LI	0
 	SA	1, B_disp
 
  hexa_show ' disp ', B_disp
+;@890
  hexa_show 'var elab P ', $
 VAR P_disp, Q
 	LI	0
@@ -4881,7 +5307,9 @@ VAR P_disp, Q
  hexa_show ' disp ', P_disp
 
 begin:
+;@892
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@893
 	LI	0
 	LA 1, -PATRON_ofs
 	LID	, 0, STANDARD.TASKING._PATRON_DE_TACHE.TAILLE
@@ -4895,6 +5323,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TASKING. ,POINT_DE_TACHE_L234
 	SQ  1,	P_disp
+;@894
 	LA	1, STANDARD.TASKING.CREER_TACHE_L3.P_disp
 	DUP
 	LI	0
@@ -4902,6 +5331,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.CTX
 	CALL	STANDARD.TASKING. ,PHOTOGRAPHIER_L9
+;@895
 	LI	0
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
@@ -4924,6 +5354,7 @@ begin:
 	LQ 1,	P_disp
 	CALL	STANDARD.TASKING. ,FABRIQUER_L240
 	SQ  1,	B_disp
+;@896
 	LA	1, STANDARD.TASKING.CREER_TACHE_L3.B_disp
 	DUP
 	LI	0
@@ -4932,8 +5363,10 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	LIQ  1,	-LISTE_ofs
 	SA
+;@897
 	LQ 1,	B_disp
 	SIQ  1,	-LISTE_ofs
+;@898
 	LQ 1,	B_disp
 	SIQ  1,	-T_ofs
 ret_lbl:
@@ -4942,6 +5375,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@905
 	LI	1
 	SD	0, STANDARD.TASKING.NOUVELLE_TACHE_L4__elab
 
@@ -4956,12 +5390,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.NOUVELLE_TACHE_L4__elab
 	BF	STANDARD.pe_raise_
+;@908
  hexa_show 'var elab B ', $
 VAR B_disp, Q
 	LI	0
 	SA	1, B_disp
 
  hexa_show ' disp ', B_disp
+;@909
  hexa_show 'var elab P ', $
 VAR P_disp, Q
 	LI	0
@@ -4970,7 +5406,9 @@ VAR P_disp, Q
  hexa_show ' disp ', P_disp
 
 begin:
+;@911
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@912
 	LI	0
 	LA 1, -PATRON_ofs
 	LID	, 0, STANDARD.TASKING._PATRON_DE_TACHE.TAILLE
@@ -4984,6 +5422,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TASKING. ,POINT_DE_TACHE_L234
 	SQ  1,	P_disp
+;@913
 	LA	1, STANDARD.TASKING.NOUVELLE_TACHE_L4.P_disp
 	DUP
 	LI	0
@@ -4991,6 +5430,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.CTX
 	CALL	STANDARD.TASKING. ,PHOTOGRAPHIER_L9
+;@914
 	LI	0
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
@@ -5013,6 +5453,7 @@ begin:
 	LQ 1,	P_disp
 	CALL	STANDARD.TASKING. ,FABRIQUER_L240
 	SQ  1,	B_disp
+;@915
 	LA	1, STANDARD.TASKING.NOUVELLE_TACHE_L4.B_disp
 	DUP
 	LI	0
@@ -5021,6 +5462,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	LA  1,	-LISTE_ofs
 	SA
+;@916
 	LQ 1,	B_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -5031,6 +5473,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@923
 	LI	1
 	SD	0, STANDARD.TASKING.NOUVELLE_TACHE_DE_L5__elab
 
@@ -5047,12 +5490,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.NOUVELLE_TACHE_DE_L5__elab
 	BF	STANDARD.pe_raise_
+;@928
  hexa_show 'var elab B ', $
 VAR B_disp, Q
 	LI	0
 	SA	1, B_disp
 
  hexa_show ' disp ', B_disp
+;@929
  hexa_show 'var elab P ', $
 VAR P_disp, Q
 	LI	0
@@ -5061,7 +5506,9 @@ VAR P_disp, Q
  hexa_show ' disp ', P_disp
 
 begin:
+;@931
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@932
 	LI	0
 	LA 1, -PATRON_ofs
 	LID	, 0, STANDARD.TASKING._PATRON_DE_TACHE.TAILLE
@@ -5075,6 +5522,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TASKING. ,POINT_DE_TACHE_L234
 	SQ  1,	P_disp
+;@933
 	LA	1, STANDARD.TASKING.NOUVELLE_TACHE_DE_L5.P_disp
 	DUP
 	LI	0
@@ -5082,6 +5530,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.CTX
 	CALL	STANDARD.TASKING. ,PHOTOGRAPHIER_L9
+;@934
 	LI	0
 	LD  1,	-NIVEAU_ofs
 	DUP
@@ -5099,6 +5548,7 @@ begin:
 	LQ 1,	P_disp
 	CALL	STANDARD.TASKING. ,FABRIQUER_L240
 	SQ  1,	B_disp
+;@935
 	LA	1, STANDARD.TASKING.NOUVELLE_TACHE_DE_L5.B_disp
 	DUP
 	LI	0
@@ -5107,6 +5557,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	LA  1,	-LISTE_ofs
 	SA
+;@936
 	LQ 1,	B_disp
 	SQ  1,	-result__ofs
 	BRA ret_lbl
@@ -5117,6 +5568,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@943
 	LI	1
 	SD	0, STANDARD.TASKING.NIVEAU_DE_MAITRE_L6__elab
 
@@ -5131,6 +5583,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@946
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -5154,6 +5607,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@954
 	LI	1
 	SD	0, STANDARD.TASKING.ACTIVER_L7__elab
 
@@ -5166,12 +5620,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.ACTIVER_L7__elab
 	BF	STANDARD.pe_raise_
+;@956
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@957
  hexa_show 'var elab T ', $
 VAR T_disp, Q
 	LI	0
@@ -5184,12 +5640,14 @@ VAR S_disp, Q
 	SA	1, S_disp
 
  hexa_show ' disp ', S_disp
+;@958
  hexa_show 'var elab PREC ', $
 VAR PREC_disp, Q
 	LI	0
 	SA	1, PREC_disp
 
  hexa_show ' disp ', PREC_disp
+;@959
  hexa_show 'var elab SANS_CORPS ', $
 VAR SANS_CORPS_disp, B
 	LI	0
@@ -5198,18 +5656,24 @@ VAR SANS_CORPS_disp, B
  hexa_show ' disp ', SANS_CORPS_disp
 
 begin:
+;@961
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@962
 	LIQ  1,	-LISTE_ofs
 	SQ  1,	S_disp
+;@963
 	LI	0
 	SIQ  1,	-LISTE_ofs
+;@964
 	LI	0
 	SQ  1,	T_disp
+;@965
 LOOP__20:
 	LQ 1,	S_disp
 	LI	0
 	CNE
 	BF	L264
+;@966
 	LA	1, STANDARD.TASKING.ACTIVER_L7.S_disp
 	DUP
 	LI	0
@@ -5217,6 +5681,7 @@ LOOP__20:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	SQ  1,	PREC_disp
+;@967
 	LA	1, STANDARD.TASKING.ACTIVER_L7.S_disp
 	DUP
 	LI	0
@@ -5225,12 +5690,16 @@ LOOP__20:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	LQ 1,	T_disp
 	SA
+;@968
 	LQ 1,	S_disp
 	SQ  1,	T_disp
+;@969
 	LQ 1,	PREC_disp
 	SQ  1,	S_disp
+;@965
 	BRA	LOOP__20
 L264:
+;@971
 	LA	1, STANDARD.TASKING.ACTIVER_L7.MOI_disp
 	DUP
 	LI	0
@@ -5239,13 +5708,16 @@ L264:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ECHEC
 	LI	0
 	SB
+;@972
 	LQ 1,	T_disp
 	SQ  1,	S_disp
+;@973
 LOOP__21:
 	LQ 1,	S_disp
 	LI	0
 	CNE
 	BF	L265
+;@974
 
 	LA	1, STANDARD.TASKING.ACTIVER_L7.S_disp
 	DUP
@@ -5256,8 +5728,10 @@ LOOP__21:
 	LI	0
 	CEQ
 	BF	L267
+;@975
 namespace	BLOCK__22
 ELB 2
+;@976
  hexa_show 'var elab P ', $
 VAR P_disp, Q
 	LA	1, STANDARD.TASKING.ACTIVER_L7.S_disp
@@ -5274,11 +5748,13 @@ VAR P__u, Q
  hexa_show ' disp ', P_disp
 
 begin:
+;@979
 
 	LIQ	2, STANDARD.TASKING.ACTIVER_L7.BLOCK__22.P_disp, STANDARD.TASKING._PATRON_DE_TACHE.CORPS
 	LI	0
 	CEQ
 	BF	L271
+;@980
 	LI	1
 	SB  1,	STANDARD.TASKING.ACTIVER_L7.SANS_CORPS_disp
 	BRA	L270
@@ -5289,6 +5765,7 @@ endPRO
 	BRA	L266
 L267:
 L266:
+;@984
 	LA	1, STANDARD.TASKING.ACTIVER_L7.S_disp
 	DUP
 	LI	0
@@ -5296,13 +5773,16 @@ L266:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	SQ  1,	S_disp
+;@973
 	BRA	LOOP__21
 L265:
+;@986
 LOOP__23:
 	LQ 1,	T_disp
 	LI	0
 	CNE
 	BF	L272
+;@987
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
 	DUP
 	LI	0
@@ -5310,6 +5790,7 @@ LOOP__23:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	SQ  1,	S_disp
+;@988
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
 	DUP
 	LI	0
@@ -5318,6 +5799,7 @@ LOOP__23:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	LI	0
 	SA
+;@989
 
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
 	DUP
@@ -5328,8 +5810,10 @@ LOOP__23:
 	LI	0
 	CEQ
 	BF	L274
+;@990
 namespace	BLOCK__24
 ELB 2
+;@991
  hexa_show 'var elab P ', $
 VAR P_disp, Q
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
@@ -5346,9 +5830,11 @@ VAR P__u, Q
  hexa_show ' disp ', P_disp
 
 begin:
+;@994
 
 	ULB 1,	STANDARD.TASKING.ACTIVER_L7.SANS_CORPS_disp
 	BF	L278
+;@995
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
 	DUP
 	LI	0
@@ -5357,6 +5843,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	11
 	SB
+;@996
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
 	DUP
 	LI	0
@@ -5365,12 +5852,15 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	0
 	SB
+;@997
 	LQ 1,	STANDARD.TASKING.ACTIVER_L7.T_disp
 	CALL	STANDARD.TASKING. ,REFUSER_LES_APPELANTS_L169
+;@998
 	LQ 1,	STANDARD.TASKING.ACTIVER_L7.T_disp
 	CALL	STANDARD.TASKING. ,RENDRE_LE_POINT_L194
 	BRA	L277
 L278:
+;@1000
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
 	DUP
 	LI	0
@@ -5384,6 +5874,7 @@ L278:
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.CTX
 	LIQ	2, STANDARD.TASKING.ACTIVER_L7.BLOCK__24.P_disp, STANDARD.TASKING._PATRON_DE_TACHE.CORPS
 	SQ
+;@1001
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
 	DUP
 	LI	0
@@ -5392,6 +5883,7 @@ L278:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	1
 	SB
+;@1002
 	LA	1, STANDARD.TASKING.ACTIVER_L7.T_disp
 	DUP
 	LI	0
@@ -5400,6 +5892,7 @@ L278:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ACTIVATRICE
 	LQ 1,	STANDARD.TASKING.ACTIVER_L7.MOI_disp
 	SA
+;@1003
 	LA	1, STANDARD.TASKING.ACTIVER_L7.MOI_disp
 	DUP
 	LI	0
@@ -5431,6 +5924,7 @@ L278:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1004
 	LI  0
 	LQ 1,	STANDARD.TASKING.ACTIVER_L7.T_disp
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
@@ -5440,10 +5934,13 @@ endPRO
 	BRA	L273
 L274:
 L273:
+;@1008
 	LQ 1,	S_disp
 	SQ  1,	T_disp
+;@986
 	BRA	LOOP__23
 L272:
+;@1011
 LOOP__25:
 	LA	1, STANDARD.TASKING.ACTIVER_L7.MOI_disp
 	DUP
@@ -5454,13 +5951,17 @@ LOOP__25:
 	LI	0
 	CGT
 	BF	L279
+;@1012
 	LI  3
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
+;@1011
 	BRA	LOOP__25
 L279:
+;@1015
 
 	ULB 1,	SANS_CORPS_disp
 	BF	L281
+;@1016
 	LA	1, STANDARD.TASKING.ACTIVER_L7.MOI_disp
 	DUP
 	LI	0
@@ -5469,12 +5970,14 @@ L279:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ECHEC
 	LI	0
 	SB
+;@1017
 	LCA	STANDARD.PROGRAM_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L280
 L281:
 L280:
+;@1019
 
 	LA	1, STANDARD.TASKING.ACTIVER_L7.MOI_disp
 	DUP
@@ -5483,6 +5986,7 @@ L280:
 	BT	STANDARD.ce_raise_
 	ULB	, STANDARD.TASKING._BLOC_DE_CONTROLE.ECHEC
 	BF	L283
+;@1020
 	LA	1, STANDARD.TASKING.ACTIVER_L7.MOI_disp
 	DUP
 	LI	0
@@ -5491,12 +5995,14 @@ L280:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ECHEC
 	LI	0
 	SB
+;@1021
 	LCA	STANDARD.TASKING_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L282
 L283:
 L282:
+;@1023
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -5504,6 +6010,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1030
 	LI	1
 	SD	0, STANDARD.TASKING.FIN_D_ACTIVATION_L8__elab
 
@@ -5516,12 +6023,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.FIN_D_ACTIVATION_L8__elab
 	BF	STANDARD.pe_raise_
+;@1032
  hexa_show 'var elab T ', $
 VAR T_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@1033
  hexa_show 'var elab A ', $
 VAR A_disp, Q
 	LI	0
@@ -5530,7 +6039,9 @@ VAR A_disp, Q
  hexa_show ' disp ', A_disp
 
 begin:
+;@1035
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1036
 
 	LA	1, STANDARD.TASKING.FIN_D_ACTIVATION_L8.T_disp
 	DUP
@@ -5541,6 +6052,7 @@ begin:
 	LI	1
 	CEQ
 	BF	L287
+;@1037
 	LA	1, STANDARD.TASKING.FIN_D_ACTIVATION_L8.T_disp
 	DUP
 	LI	0
@@ -5549,6 +6061,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	2
 	SB
+;@1038
 	LA	1, STANDARD.TASKING.FIN_D_ACTIVATION_L8.T_disp
 	DUP
 	LI	0
@@ -5556,6 +6069,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.ACTIVATRICE
 	SQ  1,	A_disp
+;@1039
 	LA	1, STANDARD.TASKING.FIN_D_ACTIVATION_L8.T_disp
 	DUP
 	LI	0
@@ -5564,11 +6078,13 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ACTIVATRICE
 	LI	0
 	SA
+;@1040
 
 	ULB  1,	-REUSSIE_ofs
 	LI	1
 	OUX
 	BF	L289
+;@1041
 	LA	1, STANDARD.TASKING.FIN_D_ACTIVATION_L8.A_disp
 	DUP
 	LI	0
@@ -5580,6 +6096,7 @@ begin:
 	BRA	L288
 L289:
 L288:
+;@1043
 	LA	1, STANDARD.TASKING.FIN_D_ACTIVATION_L8.A_disp
 	DUP
 	LI	0
@@ -5611,6 +6128,7 @@ L288:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1044
 
 	LA	1, STANDARD.TASKING.FIN_D_ACTIVATION_L8.A_disp
 	DUP
@@ -5621,6 +6139,7 @@ L288:
 	LI	0
 	CEQ
 	BF	L291
+;@1045
 	LI  1
 	LQ 1,	A_disp
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
@@ -5630,6 +6149,7 @@ L290:
 	BRA	L286
 L287:
 L286:
+;@1048
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -5637,6 +6157,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1055
 	LI	1
 	SD	0, STANDARD.TASKING.EXCEPTION_NON_TRAITEE_L9__elab
 
@@ -5648,6 +6169,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1058
 	LI  0
 	CALL	STANDARD.TASKING. ,FIN_D_ACTIVATION_L8
 ret_lbl:
@@ -5656,6 +6178,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1067
 
 if defined ATTENDRE_DEPENDANTES_L294_
 PRO	ATTENDRE_DEPENDANTES_L294
@@ -5665,12 +6188,14 @@ PRMS
 	PRM STATUT_ofs
 endPRMS
 ELB 1
+;@1069
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@1070
  hexa_show 'var elab F ', $
 VAR F_disp, Q
 	LI	0
@@ -5683,15 +6208,19 @@ VAR AVANT_disp, Q
 	SA	1, AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@1071
  hexa_show 'var elab VIVANTE ', $
 VAR VIVANTE_disp, B
 
  hexa_show ' disp ', VIVANTE_disp
 
 begin:
+;@1073
 LOOP__26:
+;@1074
 	LI	0
 	SB  1,	VIVANTE_disp
+;@1075
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.MOI_disp
 	DUP
 	LI	0
@@ -5699,11 +6228,13 @@ LOOP__26:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FILLES
 	SQ  1,	F_disp
+;@1076
 LOOP__27:
 	LQ 1,	F_disp
 	LI	0
 	CNE
 	BF	L298
+;@1077
 
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
@@ -5714,6 +6245,7 @@ LOOP__27:
 	LD  1,	-NIVEAU_ofs
 	CGE
 	BF	L300
+;@1078
 
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
@@ -5724,6 +6256,7 @@ LOOP__27:
 	LI	0
 	CEQ
 	BF	L302
+;@1079
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
 	LI	0
@@ -5732,6 +6265,7 @@ LOOP__27:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	11
 	SB
+;@1080
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
 	LI	0
@@ -5740,12 +6274,15 @@ LOOP__27:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	0
 	SB
+;@1081
 	LQ 1,	F_disp
 	CALL	STANDARD.TASKING. ,REFUSER_LES_APPELANTS_L169
+;@1082
 	LQ 1,	F_disp
 	CALL	STANDARD.TASKING. ,RENDRE_LE_POINT_L194
 	BRA	L301
 L302:
+;@1083
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
 	LI	0
@@ -5764,6 +6301,7 @@ L302:
 	OUX
 L304:
 	BF	L303
+;@1084
 	LI	1
 	SB  1,	VIVANTE_disp
 	BRA	L301
@@ -5772,6 +6310,7 @@ L301:
 	BRA	L299
 L300:
 L299:
+;@1087
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
 	LI	0
@@ -5779,16 +6318,21 @@ L299:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FRERE
 	SQ  1,	F_disp
+;@1076
 	BRA	LOOP__27
 L298:
+;@1089
 	ULB 1,	VIVANTE_disp
 	LI	1
 	OUX
 	BT	L297
+;@1090
 	ULB  1,	-STATUT_ofs
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
+;@1073
 	BRA	LOOP__26
 L297:
+;@1093
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.MOI_disp
 	DUP
 	LI	0
@@ -5796,13 +6340,16 @@ L297:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FILLES
 	SQ  1,	F_disp
+;@1094
 	LI	0
 	SQ  1,	AVANT_disp
+;@1095
 LOOP__28:
 	LQ 1,	F_disp
 	LI	0
 	CNE
 	BF	L306
+;@1096
 
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
@@ -5813,6 +6360,7 @@ LOOP__28:
 	LD  1,	-NIVEAU_ofs
 	CGE
 	BF	L308
+;@1097
 
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
@@ -5823,11 +6371,13 @@ LOOP__28:
 	LI	11
 	CNE
 	BF	L310
+;@1098
 	LQ 1,	F_disp
 	CALL	STANDARD.TASKING. ,TERMINER_PAR_LE_MAITRE_L211
 	BRA	L309
 L310:
 L309:
+;@1100
 
 	LQ 1,	AVANT_disp
 	LI	0
@@ -5864,9 +6414,11 @@ L312:
 L311:
 	BRA	L307
 L308:
+;@1102
 	LQ 1,	F_disp
 	SQ  1,	AVANT_disp
 L307:
+;@1104
 	LA	1, STANDARD.TASKING.ATTENDRE_DEPENDANTES_L294.F_disp
 	DUP
 	LI	0
@@ -5874,6 +6426,7 @@ L307:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.FRERE
 	SQ  1,	F_disp
+;@1095
 	BRA	LOOP__28
 L306:
 ret_lbl:
@@ -5882,6 +6435,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1112
 	LI	1
 	SD	0, STANDARD.TASKING.ENTRER_MAITRE_L11__elab
 
@@ -5893,6 +6447,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1115
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -5930,6 +6485,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1122
 	LI	1
 	SD	0, STANDARD.TASKING.QUITTER_MAITRE_L12__elab
 
@@ -5941,7 +6497,9 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1125
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1126
 	LI  8
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
@@ -5958,6 +6516,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TASKING. ,ATTENDRE_DEPENDANTES_L294
+;@1127
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -5989,6 +6548,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1128
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -5996,6 +6556,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1135
 	LI	1
 	SD	0, STANDARD.TASKING.ACHEVER_L10__elab
 
@@ -6005,6 +6566,7 @@ PRO	ACHEVER_L10
 ELB 1
 	LD	0, STANDARD.TASKING.ACHEVER_L10__elab
 	BF	STANDARD.pe_raise_
+;@1137
  hexa_show 'var elab T ', $
 VAR T_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
@@ -6013,7 +6575,9 @@ VAR T_disp, Q
  hexa_show ' disp ', T_disp
 
 begin:
+;@1139
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1140
 	LA	1, STANDARD.TASKING.ACHEVER_L10.T_disp
 	DUP
 	LI	0
@@ -6022,8 +6586,10 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	9
 	SB
+;@1142
 	LQ 1,	T_disp
 	CALL	STANDARD.TASKING. ,REFUSER_LES_APPELANTS_L169
+;@1144
 	LI  9
 	LI	0
 	DUP
@@ -6035,6 +6601,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TASKING. ,ATTENDRE_DEPENDANTES_L294
+;@1146
 	LA	1, STANDARD.TASKING.ACHEVER_L10.T_disp
 	DUP
 	LI	0
@@ -6043,6 +6610,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	11
 	SB
+;@1147
 	LA	1, STANDARD.TASKING.ACHEVER_L10.T_disp
 	DUP
 	LI	0
@@ -6051,10 +6619,13 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	0
 	SB
+;@1148
 	LQ 1,	T_disp
 	CALL	STANDARD.TASKING. ,PREVENIR_MAITRES_L153
+;@1149
 	LQ 1,	T_disp
 	CALL	STANDARD.TASKING. ,RENDRE_LE_POINT_L194
+;@1150
 	CALL	STANDARD.TASKING. ,PASSER_LA_MAIN_L118
 ret_lbl:
 	UNLINKR 1
@@ -6062,6 +6633,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1159
 
 if defined SERVEUR_PRET_L319_
 PRO	SERVEUR_PRET_L319
@@ -6072,6 +6644,7 @@ PRMS
 	PRM result__ofs
 endPRMS
 ELB 1
+;@1161
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LVA 1, -T_ofs
@@ -6086,6 +6659,7 @@ VAR E_disp, Q
  hexa_show ' disp ', E_disp
 
 begin:
+;@1163
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -6159,6 +6733,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1171
 
 if defined PRENDRE_L326_
 PRO	PRENDRE_L326
@@ -6168,12 +6743,14 @@ PRMS
 	PRM PARAMETRES_ofs
 endPRMS
 ELB 1
+;@1174
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@1175
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LA	1, STANDARD.TASKING.PRENDRE_L326.MOI_disp
@@ -6185,6 +6762,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@1176
  hexa_show 'var elab C ', $
 VAR C_disp, Q
 VAR __INFL327, Q
@@ -6219,10 +6797,13 @@ VAR __INFL327, Q
  hexa_show ' disp ', C_disp
 
 begin:
+;@1178
 	LQ 1,	C_disp
 	CALL	STANDARD.TASKING. ,RETIRER_DE_FILE_L77
+;@1179
 	LQ 1,	C_disp
 	CALL	STANDARD.TASKING. ,RETIRER_HORLOGE_L53
+;@1180
 	LA	1, STANDARD.TASKING.PRENDRE_L326.C_disp
 	DUP
 	LI	0
@@ -6236,6 +6817,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVIS
 	SA
+;@1181
 	LA	1, STANDARD.TASKING.PRENDRE_L326.C_disp
 	DUP
 	LI	0
@@ -6244,6 +6826,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EN_SERVICE
 	LI	1
 	SB
+;@1182
 	LA	1, STANDARD.TASKING.PRENDRE_L326.MOI_disp
 	DUP
 	LI	0
@@ -6252,6 +6835,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVIS
 	LQ 1,	C_disp
 	SA
+;@1183
 	LA	1, STANDARD.TASKING.PRENDRE_L326.C_disp
 	DUP
 	LI	0
@@ -6273,6 +6857,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1184
 
 	LA	1, STANDARD.TASKING.PRENDRE_L326.C_disp
 	DUP
@@ -6288,6 +6873,7 @@ begin:
 	LD	, STANDARD.TASKING._BLOC_DE_CONTROLE.PRIORITE
 	CGT
 	BF	L331
+;@1185
 	LA	1, STANDARD.TASKING.PRENDRE_L326.MOI_disp
 	DUP
 	LI	0
@@ -6312,6 +6898,7 @@ begin:
 	BRA	L330
 L331:
 L330:
+;@1187
 	LA	1, STANDARD.TASKING.PRENDRE_L326.C_disp
 	DUP
 	LI	0
@@ -6325,23 +6912,27 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1194
 
 if defined SUITE_D_APPEL_L332_
 PRO	SUITE_D_APPEL_L332
  hexa_show 'SUITE_D_APPEL_L332 ', $
 ELB 1
+;@1196
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@1197
  hexa_show 'var elab IDENTITE ', $
 VAR IDENTITE_disp, Q
 
  hexa_show ' disp ', IDENTITE_disp
 
 begin:
+;@1199
 
 	LA	1, STANDARD.TASKING.SUITE_D_APPEL_L332.MOI_disp
 	DUP
@@ -6350,6 +6941,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	ULB	, STANDARD.TASKING._BLOC_DE_CONTROLE.ERREUR
 	BF	L336
+;@1200
 	LA	1, STANDARD.TASKING.SUITE_D_APPEL_L332.MOI_disp
 	DUP
 	LI	0
@@ -6358,12 +6950,14 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ERREUR
 	LI	0
 	SB
+;@1201
 	LCA	STANDARD.TASKING_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L335
 L336:
 L335:
+;@1203
 
 	LA	1, STANDARD.TASKING.SUITE_D_APPEL_L332.MOI_disp
 	DUP
@@ -6374,6 +6968,7 @@ L335:
 	LI	0
 	CNE
 	BF	L338
+;@1204
 	LA	1, STANDARD.TASKING.SUITE_D_APPEL_L332.MOI_disp
 	DUP
 	LI	0
@@ -6381,6 +6976,7 @@ L335:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.EXCEPTION_RECUE
 	SQ  1,	IDENTITE_disp
+;@1205
 	LA	1, STANDARD.TASKING.SUITE_D_APPEL_L332.MOI_disp
 	DUP
 	LI	0
@@ -6389,6 +6985,7 @@ L335:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EXCEPTION_RECUE
 	LI	0
 	SQ
+;@1206
 	LQ 1,	IDENTITE_disp
 	CALL	STANDARD.TASKING. ,LEVER_L18
 	BRA	L337
@@ -6400,6 +6997,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1214
 	LI	1
 	SD	0, STANDARD.TASKING.APPELER_L13__elab
 
@@ -6414,6 +7012,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.APPELER_L13__elab
 	BF	STANDARD.pe_raise_
+;@1218
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
@@ -6422,18 +7021,22 @@ VAR MOI_disp, Q
  hexa_show ' disp ', MOI_disp
 
 begin:
+;@1220
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1221
 
 	LI	0
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,FINIE_L148
 	BF	L342
+;@1222
 	LCA	STANDARD.TASKING_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L341
 L342:
 L341:
+;@1225
 	LA	1, STANDARD.TASKING.APPELER_L13.MOI_disp
 	DUP
 	LI	0
@@ -6442,6 +7045,7 @@ L341:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.PARAMETRES
 	LQ  1,	-PARAMETRES_ofs
 	SQ
+;@1226
 	LA	1, STANDARD.TASKING.APPELER_L13.MOI_disp
 	DUP
 	LI	0
@@ -6450,6 +7054,7 @@ L341:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ERREUR
 	LI	0
 	SB
+;@1227
 	LQ 1,	MOI_disp
 	LD  1,	-ENTREE_ofs
 	DUP
@@ -6462,6 +7067,7 @@ L341:
 	BT	STANDARD.ce_raise_
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,METTRE_EN_FILE_L68
+;@1228
 
 	LI	0
 	LD  1,	-ENTREE_ofs
@@ -6476,15 +7082,19 @@ L341:
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,SERVEUR_PRET_L319
 	BF	L344
+;@1229
 	LI  2
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
 	BRA	L343
 L344:
 L343:
+;@1232
 	LI  4
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
+;@1234
 	CALL	STANDARD.TASKING. ,SUITE_D_APPEL_L332
+;@1235
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -6492,6 +7102,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1242
 	LI	1
 	SD	0, STANDARD.TASKING.APPELER_AVANT_L17__elab
 
@@ -6508,6 +7119,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.APPELER_AVANT_L17__elab
 	BF	STANDARD.pe_raise_
+;@1248
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
@@ -6516,18 +7128,22 @@ VAR MOI_disp, Q
  hexa_show ' disp ', MOI_disp
 
 begin:
+;@1250
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1251
 
 	LI	0
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,FINIE_L148
 	BF	L348
+;@1252
 	LCA	STANDARD.TASKING_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L347
 L348:
 L347:
+;@1254
 	LA	1, STANDARD.TASKING.APPELER_AVANT_L17.MOI_disp
 	DUP
 	LI	0
@@ -6536,6 +7152,7 @@ L347:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.PARAMETRES
 	LQ  1,	-PARAMETRES_ofs
 	SQ
+;@1255
 	LA	1, STANDARD.TASKING.APPELER_AVANT_L17.MOI_disp
 	DUP
 	LI	0
@@ -6544,11 +7161,13 @@ L347:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ERREUR
 	LI	0
 	SB
+;@1257
 
 	LQ  1,	-DELAI_ofs
 	LI	0
 	CLE
 	BF	L350
+;@1258
 
 	LI	0
 	LD  1,	-ENTREE_ofs
@@ -6565,14 +7184,18 @@ L347:
 	LI	1
 	OUX
 	BF	L352
+;@1259
 	LQ 1,	MOI_disp
 	CALL	STANDARD.TASKING. ,METTRE_CHAUDE_L89
+;@1260
 	CALL	STANDARD.TASKING. ,PASSER_LA_MAIN_L118
+;@1261
 
 	LI	0
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,FINIE_L148
 	BF	L354
+;@1262
 	LCA	STANDARD.TASKING_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
@@ -6582,6 +7205,7 @@ L353:
 	BRA	L351
 L352:
 L351:
+;@1265
 
 	LI	0
 	LD  1,	-ENTREE_ofs
@@ -6598,13 +7222,17 @@ L351:
 	LI	1
 	OUX
 	BF	L356
+;@1266
 	LI	0
 	SIB  1,	-ACCEPTEE_ofs
+;@1267
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
+;@1268
 	BRA ret_lbl
 	BRA	L355
 L356:
 L355:
+;@1270
 	LQ 1,	MOI_disp
 	LD  1,	-ENTREE_ofs
 	DUP
@@ -6617,13 +7245,16 @@ L355:
 	BT	STANDARD.ce_raise_
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,METTRE_EN_FILE_L68
+;@1271
 	LI  2
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
+;@1272
 	LI  4
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
 	BRA	L349
 L350:
+;@1275
 	LQ 1,	MOI_disp
 	LD  1,	-ENTREE_ofs
 	DUP
@@ -6636,6 +7267,7 @@ L350:
 	BT	STANDARD.ce_raise_
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,METTRE_EN_FILE_L68
+;@1276
 
 	LI	0
 	LD  1,	-ENTREE_ofs
@@ -6650,12 +7282,14 @@ L350:
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,SERVEUR_PRET_L319
 	BF	L358
+;@1277
 	LI  2
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
 	BRA	L357
 L358:
 L357:
+;@1279
 	LI	0
 	CALL	STANDARD.TASKING. ,HEURE_L48
 	LQ  1,	-DELAI_ofs
@@ -6670,8 +7304,10 @@ L357:
 	BT	STANDARD.ce_raise_
 	LQ 1,	MOI_disp
 	CALL	STANDARD.TASKING. ,METTRE_HORLOGE_L61
+;@1280
 	LI  4
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
+;@1281
 
 	LA	1, STANDARD.TASKING.APPELER_AVANT_L17.MOI_disp
 	DUP
@@ -6682,17 +7318,23 @@ L357:
 	LI	5
 	CEQ
 	BF	L360
+;@1282
 	LI	0
 	SIB  1,	-ACCEPTEE_ofs
+;@1283
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
+;@1284
 	BRA ret_lbl
 	BRA	L359
 L360:
 L359:
 L349:
+;@1288
 	CALL	STANDARD.TASKING. ,SUITE_D_APPEL_L332
+;@1289
 	LI	1
 	SIB  1,	-ACCEPTEE_ofs
+;@1290
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -6700,6 +7342,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1297
 	LI	1
 	SD	0, STANDARD.TASKING.ACCEPTER_L14__elab
 
@@ -6713,12 +7356,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.ACCEPTER_L14__elab
 	BF	STANDARD.pe_raise_
+;@1300
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@1301
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LA	1, STANDARD.TASKING.ACCEPTER_L14.MOI_disp
@@ -6732,7 +7377,9 @@ VAR E_disp, Q
  hexa_show ' disp ', E_disp
 
 begin:
+;@1303
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1304
 LOOP__29:
 VAR __INFL364, Q
 	LQ 1,	E_disp
@@ -6764,6 +7411,7 @@ VAR __INFL364, Q
 	LI	0
 	CEQ
 	BF	L363
+;@1305
 VAR __INFL365, Q
 	LQ 1,	E_disp
 	DUP
@@ -6793,8 +7441,10 @@ VAR __INFL365, Q
 	LVA	, STANDARD.TASKING._FILE_D_ENTREE.OUVERTE
 	LI	1
 	SB
+;@1306
 	LI  5
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
+;@1307
 VAR __INFL366, Q
 	LQ 1,	E_disp
 	DUP
@@ -6824,8 +7474,10 @@ VAR __INFL366, Q
 	LVA	, STANDARD.TASKING._FILE_D_ENTREE.OUVERTE
 	LI	0
 	SB
+;@1304
 	BRA	LOOP__29
 L363:
+;@1309
 	LA  1,	-PARAMETRES_ofs
 VAR __CAL367, Q
 VAR __CPL367, Q
@@ -6845,6 +7497,7 @@ VAR __CPL367, Q
 	CALL	STANDARD.TASKING. ,PRENDRE_L326
 	LQ	1, __CPL367
 	SIQ	1, __CAL367, 0
+;@1310
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -6852,6 +7505,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1317
 	LI	1
 	SD	0, STANDARD.TASKING.OUVRIR_L18__elab
 
@@ -6865,6 +7519,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.OUVRIR_L18__elab
 	BF	STANDARD.pe_raise_
+;@1320
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LA	0, STANDARD.TASKING.COURANTE_disp
@@ -6878,6 +7533,7 @@ VAR E_disp, Q
  hexa_show ' disp ', E_disp
 
 begin:
+;@1322
 
 VAR __INFL372, Q
 	LQ 1,	E_disp
@@ -6909,6 +7565,7 @@ VAR __INFL372, Q
 	LI	0
 	CEQ
 	BF	L371
+;@1323
 VAR __INFL373, Q
 	LQ 1,	E_disp
 	DUP
@@ -6955,6 +7612,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1331
 	LI	1
 	SD	0, STANDARD.TASKING.SELECTIONNER_L19__elab
 
@@ -6970,12 +7628,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.SELECTIONNER_L19__elab
 	BF	STANDARD.pe_raise_
+;@1336
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@1337
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LA	1, STANDARD.TASKING.SELECTIONNER_L19.MOI_disp
@@ -6987,20 +7647,24 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@1338
  hexa_show 'var elab UNE_OUVERTE ', $
 VAR UNE_OUVERTE_disp, B
 
  hexa_show ' disp ', UNE_OUVERTE_disp
+;@1339
  hexa_show 'var elab PREMIER_TOUR ', $
 VAR PREMIER_TOUR_disp, B
 	LI	1
 	SB  1,	PREMIER_TOUR_disp
 
  hexa_show ' disp ', PREMIER_TOUR_disp
+;@1340
  hexa_show 'var elab ECHEANCE ', $
 VAR ECHEANCE_disp, Q
 
  hexa_show ' disp ', ECHEANCE_disp
+;@1341
  hexa_show 'var elab RESULTAT ', $
 VAR RESULTAT_disp, D
 	LI	0
@@ -7015,12 +7679,14 @@ VAR RESULTAT_disp, D
 	SD  1,	RESULTAT_disp
 
  hexa_show ' disp ', RESULTAT_disp
+;@1342
  hexa_show 'var elab ADRESSE ', $
 VAR ADRESSE_disp, Q
 	LI	0
 	SQ  1,	ADRESSE_disp
 
  hexa_show ' disp ', ADRESSE_disp
+;@1344
 
 if defined GUETTER_L374_
 PRO	GUETTER_L374
@@ -7031,6 +7697,7 @@ endPRMS
 ELB 2
 
 begin:
+;@1347
 VAR	IL378_disp, D
 	LI	1
 	SD  2,	IL378_disp
@@ -7047,6 +7714,7 @@ VAR	LMT_IL378_disp, D
 	CGT
 	BT	L377
 LOOP__30:
+;@1348
 
 VAR __INFL381, Q
 	LQ 1,	STANDARD.TASKING.SELECTIONNER_L19.E_disp
@@ -7078,6 +7746,7 @@ VAR __INFL381, Q
 	LI	0
 	CNE
 	BF	L380
+;@1349
 VAR __INFL382, Q
 	LQ 1,	STANDARD.TASKING.SELECTIONNER_L19.E_disp
 	DUP
@@ -7110,6 +7779,7 @@ VAR __INFL382, Q
 	BRA	L379
 L380:
 L379:
+;@1347
 	LD  2,	IL378_disp
 	LD  2,	LMT_IL378_disp
 	CEQ
@@ -7125,6 +7795,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1354
 
 if defined CLORE_L383_
 PRO	CLORE_L383
@@ -7132,6 +7803,7 @@ PRO	CLORE_L383
 ELB 2
 
 begin:
+;@1357
 VAR	IL387_disp, D
 	LI	1
 	SD  2,	IL387_disp
@@ -7148,6 +7820,7 @@ VAR	LMT_IL387_disp, D
 	CGT
 	BT	L386
 LOOP__31:
+;@1358
 VAR __INFL388, Q
 	LQ 1,	STANDARD.TASKING.SELECTIONNER_L19.E_disp
 	DUP
@@ -7185,6 +7858,7 @@ VAR __INFL388, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1357
 	LD  2,	IL387_disp
 	LD  2,	LMT_IL387_disp
 	CEQ
@@ -7210,10 +7884,14 @@ VAR	exc_ctx_L389, Q, 9
 	EXC_MACH  1,	exc_ctx_L389
 	LVA  1,	exc_ctx_L389
 	SA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
+;@1363
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1364
 LOOP__32:
+;@1365
 	LI	0
 	SB  1,	UNE_OUVERTE_disp
+;@1366
 VAR	IL393_disp, D
 	LI	1
 	SD  1,	IL393_disp
@@ -7230,6 +7908,7 @@ VAR	LMT_IL393_disp, D
 	CGT
 	BT	L392
 LOOP__33:
+;@1367
 
 VAR __INFL396, Q
 	LQ 1,	E_disp
@@ -7261,8 +7940,10 @@ VAR __INFL396, Q
 	LI	0
 	CNE
 	BF	L395
+;@1368
 	LI	1
 	SB  1,	UNE_OUVERTE_disp
+;@1369
 
 VAR __INFL399, Q
 	LQ 1,	E_disp
@@ -7294,6 +7975,7 @@ VAR __INFL399, Q
 	LI	0
 	CNE
 	BF	L398
+;@1370
 VAR __INFL400, Q
 	LQ 1,	E_disp
 	DUP
@@ -7330,6 +8012,7 @@ VAR __INFL400, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	RESULTAT_disp
+;@1371
 	LVA  1,	STANDARD.TASKING.SELECTIONNER_L19.ADRESSE_disp
 VAR __CAL401, Q
 VAR __CPL401, Q
@@ -7349,6 +8032,7 @@ VAR __CPL401, Q
 	CALL	STANDARD.TASKING. ,PRENDRE_L326
 	LQ	1, __CPL401
 	SIQ	1, __CAL401, 0
+;@1372
 	BRA	L392
 	BRA	L397
 L398:
@@ -7356,6 +8040,7 @@ L397:
 	BRA	L394
 L395:
 L394:
+;@1366
 	LD  1,	IL393_disp
 	LD  1,	LMT_IL393_disp
 	CEQ
@@ -7365,15 +8050,18 @@ L394:
 	SD  1,	IL393_disp
 	BRA	LOOP__33
 L392:
+;@1376
 	LD 1,	RESULTAT_disp
 	LI	0
 	CNE
 	BT	L391
+;@1378
 
 	LQ  1,	-DELAI_ofs
 	LQ 0,	STANDARD.TASKING.SANS_FIN_disp
 	CEQ
 	BF	L405
+;@1379
 
 	ULB 1,	UNE_OUVERTE_disp
 	LI	1
@@ -7386,46 +8074,59 @@ L392:
 	OUX
 L408:
 	BF	L407
+;@1380
 	LCA	STANDARD.PROGRAM_ERROR__exc.data_ptr
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	BRA	STANDARD.exc_raise_
 	BRA	L406
 L407:
 L406:
+;@1382
 	LI  1
 	CALL	STANDARD.TASKING.SELECTIONNER_L19. ,GUETTER_L374
+;@1383
 
 	ULB  1,	-TERMINAISON_ofs
 	BF	L410
+;@1384
 	LQ 1,	MOI_disp
 	CALL	STANDARD.TASKING. ,PREVENIR_MAITRES_L153
+;@1385
 	LI  6
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
 	BRA	L409
 L410:
+;@1387
 	LI  5
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
 L409:
+;@1389
 	LI  0
 	CALL	STANDARD.TASKING.SELECTIONNER_L19. ,GUETTER_L374
 	BRA	L404
 L405:
+;@1391
 	LQ  1,	-DELAI_ofs
 	LI	0
 	CLE
 	BF	L411
+;@1392
 	ULB 1,	PREMIER_TOUR_disp
 	LI	1
 	OUX
 	BT	L391
+;@1393
 	LQ 1,	MOI_disp
 	CALL	STANDARD.TASKING. ,METTRE_CHAUDE_L89
+;@1394
 	CALL	STANDARD.TASKING. ,PASSER_LA_MAIN_L118
 	BRA	L404
 L411:
+;@1397
 
 	ULB 1,	PREMIER_TOUR_disp
 	BF	L414
+;@1398
 	LI	0
 	CALL	STANDARD.TASKING. ,HEURE_L48
 	LQ  1,	-DELAI_ofs
@@ -7442,8 +8143,10 @@ L411:
 	BRA	L413
 L414:
 L413:
+;@1400
 	LI  1
 	CALL	STANDARD.TASKING.SELECTIONNER_L19. ,GUETTER_L374
+;@1401
 	LQ 1,	ECHEANCE_disp
 	DUP
 	LQ	0, STANDARD._DURATION.FST
@@ -7455,10 +8158,13 @@ L413:
 	BT	STANDARD.ce_raise_
 	LQ 1,	MOI_disp
 	CALL	STANDARD.TASKING. ,METTRE_HORLOGE_L61
+;@1402
 	LI  5
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
+;@1403
 	LI  0
 	CALL	STANDARD.TASKING.SELECTIONNER_L19. ,GUETTER_L374
+;@1404
 	LA	1, STANDARD.TASKING.SELECTIONNER_L19.MOI_disp
 	DUP
 	LI	0
@@ -7469,11 +8175,15 @@ L413:
 	CEQ
 	BT	L391
 L404:
+;@1406
 	LI	0
 	SB  1,	PREMIER_TOUR_disp
+;@1364
 	BRA	LOOP__32
 L391:
+;@1409
 	CALL	STANDARD.TASKING.SELECTIONNER_L19. ,CLORE_L383
+;@1410
 	LD 1,	RESULTAT_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -7484,8 +8194,10 @@ L391:
 	CGT
 	BT	STANDARD.ce_raise_
 	SID  1,	-CHOISIE_ofs
+;@1411
 	LQ 1,	ADRESSE_disp
 	SIQ  1,	-PARAMETRES_ofs
+;@1412
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 	LA 0,	STANDARD.EXCEPTIONS_TOP_CTX_disp
 	LA , 0
@@ -7494,18 +8206,23 @@ L391:
 L389:
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	SA  1,	exc_ctx_L389
+;@1415
 	LA	0, STANDARD.EXCEPTIONS_CURRENT_disp
 	LCA	STANDARD.PROGRAM_ERROR__exc.data_ptr
 	CEQ
 	BT	L417
 	BRA	L418
 L417:
+;@1416
 	CALL	STANDARD.TASKING.SELECTIONNER_L19. ,CLORE_L383
+;@1417
 	LA 1,	exc_ctx_L389
 	SA	0, STANDARD.EXCEPTIONS_CURRENT_disp
+;@R
 	BRA	STANDARD.exc_raise_
 	BRA	L416
 L418:
+;@R
 	BRA	STANDARD.exc_raise_
 L416:
 L390:
@@ -7515,6 +8232,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1424
 
 if defined RENDRE_L_APPELANT_L419_
 PRO	RENDRE_L_APPELANT_L419
@@ -7523,12 +8241,14 @@ PRMS
 	PRM IDENTITE_ofs
 endPRMS
 ELB 1
+;@1426
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@1427
  hexa_show 'var elab C ', $
 VAR C_disp, Q
 	LA	1, STANDARD.TASKING.RENDRE_L_APPELANT_L419.MOI_disp
@@ -7542,6 +8262,7 @@ VAR C_disp, Q
  hexa_show ' disp ', C_disp
 
 begin:
+;@1429
 	LA	1, STANDARD.TASKING.RENDRE_L_APPELANT_L419.MOI_disp
 	DUP
 	LI	0
@@ -7555,6 +8276,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVI_SUIVANT
 	SA
+;@1430
 	LA	1, STANDARD.TASKING.RENDRE_L_APPELANT_L419.C_disp
 	DUP
 	LI	0
@@ -7563,6 +8285,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVI_SUIVANT
 	LI	0
 	SA
+;@1431
 	LA	1, STANDARD.TASKING.RENDRE_L_APPELANT_L419.C_disp
 	DUP
 	LI	0
@@ -7571,6 +8294,7 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EN_SERVICE
 	LI	0
 	SB
+;@1432
 	LA	1, STANDARD.TASKING.RENDRE_L_APPELANT_L419.MOI_disp
 	DUP
 	LI	0
@@ -7592,6 +8316,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1433
 
 	LA	1, STANDARD.TASKING.RENDRE_L_APPELANT_L419.C_disp
 	DUP
@@ -7602,10 +8327,12 @@ begin:
 	LI	10
 	CEQ
 	BF	L423
+;@1434
 	LQ 1,	C_disp
 	CALL	STANDARD.TASKING. ,FIN_D_ANORMALE_L164
 	BRA	L422
 L423:
+;@1436
 	LA	1, STANDARD.TASKING.RENDRE_L_APPELANT_L419.C_disp
 	DUP
 	LI	0
@@ -7614,6 +8341,7 @@ L423:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EXCEPTION_RECUE
 	LQ  1,	-IDENTITE_ofs
 	SQ
+;@1437
 	LI  3
 	LQ 1,	C_disp
 	CALL	STANDARD.TASKING. ,RECHAUFFER_L94
@@ -7624,6 +8352,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1445
 	LI	1
 	SD	0, STANDARD.TASKING.FIN_DE_RENDEZ_VOUS_L15__elab
 
@@ -7635,9 +8364,12 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1448
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1449
 	LI	0
 	CALL	STANDARD.TASKING. ,RENDRE_L_APPELANT_L419
+;@1450
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -7645,6 +8377,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1457
 	LI	1
 	SD	0, STANDARD.TASKING.FIN_DE_RENDEZ_VOUS_EN_EXCEPTION_L16__elab
 
@@ -7654,17 +8387,22 @@ PRO	FIN_DE_RENDEZ_VOUS_EN_EXCEPTION_L16
 ELB 1
 	LD	0, STANDARD.TASKING.FIN_DE_RENDEZ_VOUS_EN_EXCEPTION_L16__elab
 	BF	STANDARD.pe_raise_
+;@1459
  hexa_show 'var elab IDENTITE ', $
 VAR IDENTITE_disp, Q
 
  hexa_show ' disp ', IDENTITE_disp
 
 begin:
+;@1461
 	LVA	1, STANDARD.TASKING.FIN_DE_RENDEZ_VOUS_EN_EXCEPTION_L16.IDENTITE_disp
 	CALL	STANDARD.TASKING. ,LIRE_EXCEPTION_L15
+;@1462
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1463
 	LQ 1,	IDENTITE_disp
 	CALL	STANDARD.TASKING. ,RENDRE_L_APPELANT_L419
+;@1464
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -7672,6 +8410,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1471
 	LI	1
 	SD	0, STANDARD.TASKING.DESIGNER_L20__elab
 
@@ -7684,12 +8423,14 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.DESIGNER_L20__elab
 	BF	STANDARD.pe_raise_
+;@1473
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@1474
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 	LA	1, STANDARD.TASKING.DESIGNER_L20.MOI_disp
@@ -7703,20 +8444,24 @@ VAR D_disp, Q
  hexa_show ' disp ', D_disp
 
 begin:
+;@1476
 LOOP__34:
 	LQ 1,	D_disp
 	LI	0
 	CNE
 	BF	L430
+;@1477
 
 	LQ 1,	D_disp
 	LA  1,	-T_ofs
 	CEQ
 	BF	L432
+;@1478
 	BRA ret_lbl
 	BRA	L431
 L432:
 L431:
+;@1480
 	LA	1, STANDARD.TASKING.DESIGNER_L20.D_disp
 	DUP
 	LI	0
@@ -7724,8 +8469,10 @@ L431:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEE_SUIVANTE
 	SQ  1,	D_disp
+;@1476
 	BRA	LOOP__34
 L430:
+;@1482
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -7740,6 +8487,7 @@ L430:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEES
 	SA
+;@1483
 	LA	1, STANDARD.TASKING.DESIGNER_L20.MOI_disp
 	DUP
 	LI	0
@@ -7754,6 +8502,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1490
 	LI	1
 	SD	0, STANDARD.TASKING.AVORTER_L21__elab
 
@@ -7763,12 +8512,14 @@ PRO	AVORTER_L21
 ELB 1
 	LD	0, STANDARD.TASKING.AVORTER_L21__elab
 	BF	STANDARD.pe_raise_
+;@1492
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@1493
  hexa_show 'var elab T ', $
 VAR T_disp, Q
 	LI	0
@@ -7783,7 +8534,9 @@ VAR S_disp, Q
  hexa_show ' disp ', S_disp
 
 begin:
+;@1495
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1496
 	LA	1, STANDARD.TASKING.AVORTER_L21.MOI_disp
 	DUP
 	LI	0
@@ -7791,6 +8544,7 @@ begin:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEES
 	SQ  1,	T_disp
+;@1497
 	LA	1, STANDARD.TASKING.AVORTER_L21.MOI_disp
 	DUP
 	LI	0
@@ -7799,11 +8553,13 @@ begin:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEES
 	LI	0
 	SA
+;@1498
 LOOP__35:
 	LQ 1,	T_disp
 	LI	0
 	CNE
 	BF	L435
+;@1499
 	LA	1, STANDARD.TASKING.AVORTER_L21.T_disp
 	DUP
 	LI	0
@@ -7811,6 +8567,7 @@ LOOP__35:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEE_SUIVANTE
 	SQ  1,	S_disp
+;@1500
 	LA	1, STANDARD.TASKING.AVORTER_L21.T_disp
 	DUP
 	LI	0
@@ -7819,12 +8576,16 @@ LOOP__35:
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEE_SUIVANTE
 	LI	0
 	SA
+;@1501
 	LQ 1,	T_disp
 	CALL	STANDARD.TASKING. ,TUER_L147
+;@1502
 	LQ 1,	S_disp
 	SQ  1,	T_disp
+;@1498
 	BRA	LOOP__35
 L435:
+;@1504
 
 	LA	1, STANDARD.TASKING.AVORTER_L21.MOI_disp
 	DUP
@@ -7847,10 +8608,12 @@ L435:
 	CEQ
 L438:
 	BF	L437
+;@1505
 	CALL	STANDARD.TASKING. ,PASSER_LA_MAIN_L118
 	BRA	L436
 L437:
 L436:
+;@1507
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -7858,6 +8621,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1514
 	LI	1
 	SD	0, STANDARD.TASKING.FIN_DU_PROGRAMME_L1__elab
 
@@ -7869,7 +8633,9 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1517
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1518
 	LI  8
 	LI	0
 	DUP
@@ -7881,6 +8647,7 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	CALL	STANDARD.TASKING. ,ATTENDRE_DEPENDANTES_L294
+;@1519
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -7888,6 +8655,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1528
 	LI	1
 	SD	0, STANDARD.TASKING.SANS_DELAI_L23__elab
 
@@ -7902,6 +8670,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1531
 	LQ 0,	STANDARD.TASKING.SANS_FIN_disp
 	DUP
 	LQ	0, STANDARD._DURATION.FST
@@ -7920,6 +8689,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1537
 	LI	1
 	SD	0, STANDARD.TASKING.FIXER_PRIORITE_L24__elab
 
@@ -7932,6 +8702,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.FIXER_PRIORITE_L24__elab
 	BF	STANDARD.pe_raise_
+;@1539
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
@@ -7940,7 +8711,9 @@ VAR MOI_disp, Q
  hexa_show ' disp ', MOI_disp
 
 begin:
+;@1541
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1542
 	LA	1, STANDARD.TASKING.FIXER_PRIORITE_L24.MOI_disp
 	DUP
 	LI	0
@@ -7957,9 +8730,12 @@ begin:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1543
 	LQ 1,	MOI_disp
 	CALL	STANDARD.TASKING. ,METTRE_CHAUDE_L89
+;@1544
 	CALL	STANDARD.TASKING. ,PASSER_LA_MAIN_L118
+;@1545
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -7967,6 +8743,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1552
 	LI	1
 	SD	0, STANDARD.TASKING.ATTENDRE_L22__elab
 
@@ -7979,6 +8756,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.ATTENDRE_L22__elab
 	BF	STANDARD.pe_raise_
+;@1554
  hexa_show 'var elab MOI ', $
 VAR MOI_disp, Q
 	LQ 0,	STANDARD.TASKING.COURANTE_disp
@@ -7987,17 +8765,22 @@ VAR MOI_disp, Q
  hexa_show ' disp ', MOI_disp
 
 begin:
+;@1556
 	CALL	STANDARD.TASKING. ,ENTRER_NOYAU_L135
+;@1557
 
 	LQ  1,	-DELAI_ofs
 	LI	0
 	CLE
 	BF	L448
+;@1558
 	LQ 1,	MOI_disp
 	CALL	STANDARD.TASKING. ,METTRE_CHAUDE_L89
+;@1559
 	CALL	STANDARD.TASKING. ,PASSER_LA_MAIN_L118
 	BRA	L447
 L448:
+;@1561
 	LI	0
 	CALL	STANDARD.TASKING. ,HEURE_L48
 	LQ  1,	-DELAI_ofs
@@ -8012,9 +8795,11 @@ L448:
 	BT	STANDARD.ce_raise_
 	LQ 1,	MOI_disp
 	CALL	STANDARD.TASKING. ,METTRE_HORLOGE_L61
+;@1562
 	LI  7
 	CALL	STANDARD.TASKING. ,REFROIDIR_L132
 L447:
+;@1564
 	CALL	STANDARD.TASKING. ,SORTIR_NOYAU_L138
 ret_lbl:
 	UNLINKR 1
@@ -8022,6 +8807,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1571
 	LI	1
 	SD	0, STANDARD.TASKING.APPELABLE_L25__elab
 
@@ -8037,6 +8823,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1574
 	LI	0
 	LA  1,	-T_ofs
 	CALL	STANDARD.TASKING. ,FINIE_L148
@@ -8051,6 +8838,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1580
 	LI	1
 	SD	0, STANDARD.TASKING.TERMINEE_L26__elab
 
@@ -8066,6 +8854,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
+;@1583
 	LVA 1, -T_ofs
 	LA	, 0
 	DUP
@@ -8084,6 +8873,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@1589
 	LI	1
 	SD	0, STANDARD.TASKING.NOMBRE_D_APPELANTS_L27__elab
 
@@ -8097,6 +8887,7 @@ endPRMS
 ELB 1
 	LD	0, STANDARD.TASKING.NOMBRE_D_APPELANTS_L27__elab
 	BF	STANDARD.pe_raise_
+;@1591
  hexa_show 'var elab E ', $
 VAR E_disp, Q
 	LA	0, STANDARD.TASKING.COURANTE_disp
@@ -8108,6 +8899,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@1592
  hexa_show 'var elab C ', $
 VAR C_disp, Q
 VAR __INFL453, Q
@@ -8140,6 +8932,7 @@ VAR __INFL453, Q
 	SA	1, C_disp
 
  hexa_show ' disp ', C_disp
+;@1593
  hexa_show 'var elab N ', $
 VAR N_disp, D
 	LI	0
@@ -8156,11 +8949,13 @@ VAR N_disp, D
  hexa_show ' disp ', N_disp
 
 begin:
+;@1595
 LOOP__36:
 	LQ 1,	C_disp
 	LI	0
 	CNE
 	BF	L456
+;@1596
 	LD 1,	N_disp
 	LI	1
 	ADD
@@ -8181,6 +8976,7 @@ LOOP__36:
 	CGT
 	BT	STANDARD.ce_raise_
 	SD  1,	N_disp
+;@1597
 	LA	1, STANDARD.TASKING.NOMBRE_D_APPELANTS_L27.C_disp
 	DUP
 	LI	0
@@ -8188,8 +8984,10 @@ LOOP__36:
 	BT	STANDARD.ce_raise_
 	LQ	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	SQ  1,	C_disp
+;@1595
 	BRA	LOOP__36
 L456:
+;@1599
 	LD 1,	N_disp
 	DUP
 	LD	0, STANDARD._NATURAL.FST
@@ -8209,6 +9007,7 @@ excep:
 endPRO
 end if
 begin:
+;@1606
 	LI	STANDARD.TASKING._DESCRIPTEUR.size
 VAR __RES5, Q
 	SQ	0, __RES5
@@ -8225,6 +9024,7 @@ VAR __INIL459, Q
 	LI	0
 	SQ
 	SQ  0,	STANDARD.TASKING.COURANT_disp
+;@1607
 	LA	0, STANDARD.TASKING.COURANT_disp
 	DUP
 	LI	0
@@ -8233,6 +9033,7 @@ VAR __INIL459, Q
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.MEMOIRE
 	LI	0
 	SA
+;@1608
 	LA	0, STANDARD.TASKING.COURANT_disp
 	DUP
 	LI	0
@@ -8249,6 +9050,7 @@ VAR __INIL459, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1609
 	LA	0, STANDARD.TASKING.COURANT_disp
 	DUP
 	LI	0
@@ -8257,6 +9059,7 @@ VAR __INIL459, Q
 	LVA	, STANDARD.TASKING._DESCRIPTEUR.SUIVANT
 	LI	0
 	SA
+;@1611
 	LI	STANDARD.TASKING._BLOC_DE_CONTROLE.size
 VAR __RES6, Q
 	SQ	0, __RES6
@@ -8309,6 +9112,7 @@ VAR __INIL460, Q
 	LI	0
 	SQ
 	SQ  0,	STANDARD.TASKING.COURANTE_disp
+;@1612
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8317,6 +9121,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.PT
 	LQ 0,	STANDARD.TASKING.COURANT_disp
 	SA
+;@1613
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8325,6 +9130,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.STATUT
 	LI	2
 	SB
+;@1614
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8333,6 +9139,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EVENEMENT
 	LI	0
 	SB
+;@1615
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8341,6 +9148,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FROIDE
 	LI	0
 	SB
+;@1616
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8349,6 +9157,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SUIVANT
 	LI	0
 	SA
+;@1617
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8365,6 +9174,7 @@ VAR __INIL460, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1618
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8381,6 +9191,7 @@ VAR __INIL460, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1619
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8389,6 +9200,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVEUR
 	LI	0
 	SA
+;@1620
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8405,6 +9217,7 @@ VAR __INIL460, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1621
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8421,6 +9234,7 @@ VAR __INIL460, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1622
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8429,6 +9243,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ECHEC
 	LI	0
 	SB
+;@1623
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8437,6 +9252,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.MAITRE
 	LI	0
 	SA
+;@1624
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8453,6 +9269,7 @@ VAR __INIL460, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1625
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8461,6 +9278,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FRERE
 	LI	0
 	SA
+;@1626
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8469,6 +9287,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.FILLES
 	LI	0
 	SA
+;@1627
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8485,6 +9304,7 @@ VAR __INIL460, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1628
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8493,6 +9313,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ACTIVATRICE
 	LI	0
 	SA
+;@1629
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8501,6 +9322,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.A_ACTIVER
 	LI	0
 	SA
+;@1630
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8517,6 +9339,7 @@ VAR __INIL460, Q
 	CGT
 	BT	STANDARD.ce_raise_
 	SD
+;@1631
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8525,6 +9348,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ENTREES
 	LI	0
 	SA
+;@1632
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8533,6 +9357,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVIS
 	LI	0
 	SA
+;@1633
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8541,6 +9366,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.SERVI_SUIVANT
 	LI	0
 	SA
+;@1634
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8549,6 +9375,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.ERREUR
 	LI	0
 	SB
+;@1635
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8557,6 +9384,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EN_SERVICE
 	LI	0
 	SB
+;@1636
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8565,6 +9393,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EXCEPTION_RECUE
 	LI	0
 	SQ
+;@1637
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8573,6 +9402,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.PATRON
 	LI	0
 	SQ
+;@1638
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8581,6 +9411,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEES
 	LI	0
 	SA
+;@1639
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8589,6 +9420,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.DESIGNEE_SUIVANTE
 	LI	0
 	SA
+;@1640
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0
@@ -8597,6 +9429,7 @@ VAR __INIL460, Q
 	LVA	, STANDARD.TASKING._BLOC_DE_CONTROLE.EN_HORLOGE
 	LI	0
 	SB
+;@1641
 	LA	0, STANDARD.TASKING.COURANTE_disp
 	DUP
 	LI	0

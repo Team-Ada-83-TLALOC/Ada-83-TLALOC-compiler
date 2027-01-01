@@ -603,6 +603,9 @@ is
     ELABORATION_SANS_TEST( ITEM_S );									--| lot 87
     while  not IS_EMPTY( ITEM_SEQ )  loop
       POP( ITEM_SEQ, ITEM );
+      if  ITEM.TY in CLASS_SUBUNIT_BODY  then								--| lot 7 (une declaration se marque dans CODE_DECL)
+        CODI.MARQUER( ITEM );
+      end if;
 
       if  ITEM.TY in CLASS_DECL
       then  DECLARATIONS.CODE_DECL( ITEM );
@@ -828,6 +831,7 @@ is
       IS_OTHERS		: BOOLEAN			:= FALSE;
 
     begin
+      CODI.MARQUER( ALTERNATIVE );									--| lot 7
       while  not IS_EMPTY( CHOICE_SEQ )  loop
         POP( CHOICE_SEQ, CHOICE );
 
@@ -877,6 +881,7 @@ is
     end loop;
 
     if  not SEEN_OTHERS  then
+      CODI.MARQUER_RELANCE;										--| lot 7
       PUT_LINE( tab & "BRA" & tab & "STANDARD.exc_raise_" );						-- non-appariement : propager (contexte deja depile)
     end if;
     PUT_LINE( END_LBL & ':' );

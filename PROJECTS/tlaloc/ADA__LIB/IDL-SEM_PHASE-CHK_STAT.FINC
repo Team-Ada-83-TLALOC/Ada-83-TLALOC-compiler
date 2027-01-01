@@ -1,6 +1,8 @@
 CHK_STAT = 'CHK_STAT'
 namespace CHK_STAT
 
+;@F ../../../src/sem_phase/idl-sem_phase-chk_stat.adb
+;@18
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_RANGE_L249__elab
 
@@ -16,6 +18,7 @@ ELB 2
 	BF	STANDARD.pe_raise_
 
 begin:
+;@20
 	LA 2, -A_ofs
 	LA	-1, 0
 	LD
@@ -101,6 +104,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@23
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_SUBTYPE_L250__elab
 
@@ -116,6 +120,7 @@ ELB 2
 	BF	STANDARD.pe_raise_
 
 begin:
+;@25
 
 VAR __MBSL9, Q
 	LA 2, -A_ofs
@@ -133,6 +138,7 @@ VAR __MBSL9, Q
 	CGE
 	ET
 	BF	L8
+;@26
 VAR __MBSL11, Q
 VAR	ANON_26_14_disp, Q
 VAR	ANON_26_14__u, Q
@@ -180,6 +186,7 @@ L10:
 	BRA ret_lbl
 	BRA	L7
 L8:
+;@27
 	LA 2, -A_ofs
 	LA	-1, 0
 	LD
@@ -189,6 +196,7 @@ L8:
 	LI	214
 	CEQ
 	BF	L12
+;@28
 VAR __MBSL14, Q
 VAR	ANON_28_14_disp, Q
 VAR	ANON_28_14__u, Q
@@ -237,6 +245,7 @@ L13:
 	BRA	L7
 L12:
 L7:
+;@31
 
 VAR __MBSL17, Q
 	LA 2, -A_ofs
@@ -256,12 +265,14 @@ VAR __MBSL17, Q
 	LI	1
 	OUX
 	BF	L16
+;@32
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L15
 L16:
 L15:
+;@35
 
 VAR	ANON_35_8_disp, Q
 VAR	ANON_35_8__u, Q
@@ -282,6 +293,7 @@ VAR	ANON_35_8__dat, STANDARD.IDL._TREE.size
 	LD
 	CEQ
 	BF	L19
+;@37
 VAR	ANON_37_14_disp, Q
 VAR	ANON_37_14__u, Q
 VAR	ANON_37_14__dat, STANDARD.IDL._TREE.size
@@ -306,6 +318,7 @@ VAR	ANON_37_14__dat, STANDARD.IDL._TREE.size
 	BRA ret_lbl
 	BRA	L18
 L19:
+;@40
 	LI	0
 VAR	ANON_40_31_disp, Q
 VAR	ANON_40_31__u, Q
@@ -359,6 +372,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@44
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_DISCRETE_RANGE_L251__elab
 
@@ -374,6 +388,7 @@ ELB 2
 	BF	STANDARD.pe_raise_
 
 begin:
+;@46
 	LA 2, -A_ofs
 	LA	-1, 0
 	LD
@@ -404,6 +419,7 @@ begin:
 	BRA	L29
 L24:
 	DROP
+;@48
 	LI	0
 VAR	ANON_48_42_disp, Q
 VAR	ANON_48_42__u, Q
@@ -423,6 +439,7 @@ VAR	ANON_48_42__dat, STANDARD.IDL._TREE.size
 	BRA	L23
 L25:
 	DROP
+;@50
 
 VAR	ANON_50_12_disp, Q
 VAR	ANON_50_12__u, Q
@@ -443,6 +460,7 @@ VAR	ANON_50_12__dat, STANDARD.IDL._TREE.size
 	LD
 	CEQ
 	BF	L31
+;@51
 	LI	0
 VAR	ANON_51_35_disp, Q
 VAR	ANON_51_35__u, Q
@@ -461,6 +479,7 @@ VAR	ANON_51_35__dat, STANDARD.IDL._TREE.size
 	BRA ret_lbl
 	BRA	L30
 L31:
+;@53
 	LI	0
 VAR	ANON_53_35_disp, Q
 VAR	ANON_53_35__u, Q
@@ -499,6 +518,7 @@ L30:
 	BRA	L23
 L26:
 	DROP
+;@56
 	LI	0
 	LA  2,	-A_ofs
 	CALL	STANDARD.IDL.SEM_PHASE_L17.CHK_STAT. ,IS_STATIC_RANGE_L249
@@ -507,6 +527,7 @@ L26:
 	BRA	L23
 L27:
 	DROP
+;@58
 VAR	ANON_58_16_disp, Q
 VAR	ANON_58_16__u, Q
 VAR	ANON_58_16__dat, STANDARD.IDL._TREE.size
@@ -561,6 +582,7 @@ L33:
 	BRA	L23
 L28:
 	DROP
+;@60
 	LI	0
 VAR	ANON_60_42_disp, Q
 VAR	ANON_60_42__u, Q
@@ -579,6 +601,7 @@ VAR	ANON_60_42__dat, STANDARD.IDL._TREE.size
 	BRA ret_lbl
 	BRA	L23
 L29:
+;@62
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
@@ -591,6 +614,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@66
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252__elab
 
@@ -605,6 +629,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252__elab
 	BF	STANDARD.pe_raise_
+;@67
  hexa_show 'var elab INDEX_LIST ', $
 VAR INDEX_LIST_disp, Q
 VAR INDEX_LIST__u, Q
@@ -641,6 +666,7 @@ VAR	ANON_67_36__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', INDEX_LIST_disp
+;@68
  hexa_show 'var elab INDEX ', $
 VAR INDEX_disp, Q
 VAR INDEX__u, Q
@@ -659,6 +685,7 @@ VAR INDEX__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', INDEX_disp
+;@69
  hexa_show 'var elab ARRAY_TYPE_SPEC ', $
 VAR ARRAY_TYPE_SPEC_disp, Q
 VAR ARRAY_TYPE_SPEC__u, Q
@@ -676,6 +703,7 @@ VAR ARRAY_TYPE_SPEC__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', ARRAY_TYPE_SPEC_disp
 
 begin:
+;@71
 LOOP__1:
 	LI	0
 	LVA 2,	INDEX_LIST_disp
@@ -683,9 +711,11 @@ LOOP__1:
 	LI	1
 	OUX
 	BF	L36
+;@72
 	LVA  2,	STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252.INDEX_disp
 	LVA  2,	STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252.INDEX_LIST_disp
 	CALL	STANDARD.IDL. ,POP_L31
+;@74
 
 	LI	0
 	LVA 2,	INDEX_disp
@@ -693,14 +723,17 @@ LOOP__1:
 	LI	1
 	OUX
 	BF	L38
+;@75
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L37
 L38:
 L37:
+;@71
 	BRA	LOOP__1
 L36:
+;@79
 
 VAR __MBSL41, Q
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252.ARRAY_TYPE_SPEC_disp
@@ -717,6 +750,7 @@ VAR __MBSL41, Q
 	CGE
 	ET
 	BF	L40
+;@80
 	LVA 2,	ARRAY_TYPE_SPEC_disp
 	LA
 	LI	STANDARD.IDL._TREE.size
@@ -736,6 +770,7 @@ VAR	ANON_80_26__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 	BRA	L39
 L40:
+;@81
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252.ARRAY_TYPE_SPEC_disp
 	LD
 	LI	24
@@ -744,6 +779,7 @@ L40:
 	LI	214
 	CEQ
 	BF	L42
+;@82
 	LVA 2,	ARRAY_TYPE_SPEC_disp
 	LA
 	LI	STANDARD.IDL._TREE.size
@@ -764,6 +800,7 @@ VAR	ANON_82_26__dat, STANDARD.IDL._TREE.size
 	BRA	L39
 L42:
 L39:
+;@85
 
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252.ARRAY_TYPE_SPEC_disp
 	LD
@@ -773,12 +810,14 @@ L39:
 	LI	209
 	CEQ
 	BF	L44
+;@87
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L43
 L44:
 L43:
+;@90
 	LVA 2,	INDEX_LIST_disp
 	LA
 	LI	STANDARD.IDL._SEQ_TYPE.size
@@ -806,6 +845,7 @@ VAR	ANON_90_25__dat, STANDARD.IDL._TREE.size
 	CALL	STANDARD.IDL. ,LIST_L29
 	LA
 	BLKMOV
+;@91
 LOOP__2:
 	LI	0
 	LVA 2,	INDEX_LIST_disp
@@ -813,9 +853,11 @@ LOOP__2:
 	LI	1
 	OUX
 	BF	L45
+;@92
 	LVA  2,	STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252.INDEX_disp
 	LVA  2,	STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.IS_STATIC_INDEX_CONSTRAINT_L252.INDEX_LIST_disp
 	CALL	STANDARD.IDL. ,POP_L31
+;@93
 
 	LI	0
 VAR	ANON_93_33_disp, Q
@@ -834,14 +876,17 @@ VAR	ANON_93_33__dat, STANDARD.IDL._TREE.size
 	LI	1
 	OUX
 	BF	L47
+;@94
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L46
 L47:
 L46:
+;@91
 	BRA	LOOP__2
 L45:
+;@98
 	LI	1
 	SQ  2,	-result__ofs
 	BRA ret_lbl
@@ -852,6 +897,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@108
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253__elab
 
@@ -865,6 +911,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253__elab
 	BF	STANDARD.pe_raise_
+;@109
  hexa_show 'var elab DEFN ', $
 VAR DEFN_disp, Q
 VAR DEFN__u, Q
@@ -883,6 +930,7 @@ VAR DEFN__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', DEFN_disp
+;@110
  hexa_show 'var elab SEQ ', $
 VAR SEQ_disp, Q
 VAR SEQ__u, Q
@@ -893,6 +941,7 @@ VAR SEQ__dat, STANDARD.IDL._SEQ_TYPE.size
 	SA	2, SEQ__u
 
  hexa_show ' disp ', SEQ_disp
+;@111
  hexa_show 'var elab X ', $
 VAR X_disp, Q
 VAR X__u, Q
@@ -913,6 +962,7 @@ VAR X__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', X_disp
 
 begin:
+;@113
 
 	LA  2,	-EXP_ofs
 	LA
@@ -955,12 +1005,14 @@ VAR __MBSL54, Q
 	OUX
 L52:
 	BF	L51
+;@114
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L50
 L51:
 L50:
+;@116
 
 VAR	ANON_116_8_disp, Q
 VAR	ANON_116_8__u, Q
@@ -980,12 +1032,14 @@ VAR	ANON_116_8__dat, STANDARD.IDL._TREE.size
 	LD
 	CEQ
 	BF	L56
+;@117
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L55
 L56:
 L55:
+;@119
 	LA 2, -EXP_ofs
 	LA	-1, 0
 	LD
@@ -1036,6 +1090,7 @@ L55:
 	BRA	L65
 L58:
 	DROP
+;@121
 	LVA 2,	DEFN_disp
 	LA
 	LI	STANDARD.IDL._TREE.size
@@ -1053,6 +1108,7 @@ VAR	ANON_121_17__dat, STANDARD.IDL._TREE.size
 	CALL	STANDARD.IDL. ,D_L23
 	LA
 	BLKMOV
+;@122
 
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253.DEFN_disp
 	LD
@@ -1073,6 +1129,7 @@ VAR	ANON_121_17__dat, STANDARD.IDL._TREE.size
 	CEQ
 L68:
 	BF	L67
+;@123
 	LI	0
 	LVA 2,	DEFN_disp
 	LI  25
@@ -1120,12 +1177,14 @@ L69:
 	BRA	L66
 L67:
 L66:
+;@127
 	LI	1
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L57
 L59:
 	DROP
+;@129
 	LI	0
 VAR	ANON_129_30_disp, Q
 VAR	ANON_129_30__u, Q
@@ -1145,6 +1204,7 @@ VAR	ANON_129_30__dat, STANDARD.IDL._TREE.size
 	BRA	L57
 L60:
 	DROP
+;@131
 	LI	0
 VAR	ANON_131_30_disp, Q
 VAR	ANON_131_30__u, Q
@@ -1164,6 +1224,7 @@ VAR	ANON_131_30__dat, STANDARD.IDL._TREE.size
 	BRA	L57
 L61:
 	DROP
+;@133
 	LI	0
 VAR	ANON_133_35_disp, Q
 VAR	ANON_133_35__u, Q
@@ -1201,12 +1262,14 @@ L71:
 	BRA	L57
 L62:
 	DROP
+;@135
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L57
 L63:
 	DROP
+;@137
 
 VAR	ANON_137_12_disp, Q
 VAR	ANON_137_12__u, Q
@@ -1228,6 +1291,7 @@ VAR	ANON_137_12__dat, STANDARD.IDL._TREE.size
 	LI	0
 	CEQ
 	BF	L73
+;@138
 	LVA 2,	SEQ_disp
 	LA
 	LI	STANDARD.IDL._SEQ_TYPE.size
@@ -1255,6 +1319,7 @@ VAR	ANON_138_15__dat, STANDARD.IDL._TREE.size
 	CALL	STANDARD.IDL. ,LIST_L29
 	LA
 	BLKMOV
+;@139
 LOOP__3:
 	LI	0
 	LVA 2,	SEQ_disp
@@ -1262,9 +1327,11 @@ LOOP__3:
 	LI	1
 	OUX
 	BF	L74
+;@140
 	LVA  2,	STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253.X_disp
 	LVA  2,	STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253.SEQ_disp
 	CALL	STANDARD.IDL. ,POP_L31
+;@141
 
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253.X_disp
 	LD
@@ -1285,6 +1352,7 @@ LOOP__3:
 	CEQ
 L77:
 	BF	L76
+;@142
 	LVA 2,	X_disp
 	LA
 	LI	STANDARD.IDL._TREE.size
@@ -1305,6 +1373,7 @@ VAR	ANON_142_11__dat, STANDARD.IDL._TREE.size
 	BRA	L75
 L76:
 L75:
+;@144
 
 	LI	0
 	LVA 2,	X_disp
@@ -1312,23 +1381,27 @@ L75:
 	LI	1
 	OUX
 	BF	L79
+;@145
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L78
 L79:
 L78:
+;@139
 	BRA	LOOP__3
 L74:
 	BRA	L72
 L73:
 L72:
+;@149
 	LI	1
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L57
 L64:
 	DROP
+;@151
 	LVA 2,	X_disp
 	LA
 	LI	STANDARD.IDL._TREE.size
@@ -1346,6 +1419,7 @@ VAR	ANON_151_14__dat, STANDARD.IDL._TREE.size
 	CALL	STANDARD.IDL. ,D_L23
 	LA
 	BLKMOV
+;@152
 
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253.X_disp
 	LD
@@ -1366,6 +1440,7 @@ VAR	ANON_151_14__dat, STANDARD.IDL._TREE.size
 	CEQ
 L82:
 	BF	L81
+;@153
 	LVA 2,	X_disp
 	LA
 	LI	STANDARD.IDL._TREE.size
@@ -1386,6 +1461,7 @@ VAR	ANON_153_7__dat, STANDARD.IDL._TREE.size
 	BRA	L80
 L81:
 L80:
+;@155
 
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253.X_disp
 	LD
@@ -1413,6 +1489,7 @@ VAR __MBSL86, Q
 	ET
 L85:
 	BF	L84
+;@156
 	LVA 2,	DEFN_disp
 	LA
 	LI	STANDARD.IDL._TREE.size
@@ -1430,6 +1507,7 @@ VAR	ANON_156_10__dat, STANDARD.IDL._TREE.size
 	CALL	STANDARD.IDL. ,D_L23
 	LA
 	BLKMOV
+;@157
 
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.EST_STATIQUE_L253.DEFN_disp
 	LD
@@ -1479,6 +1557,7 @@ VAR	ANON_158_35__dat, STANDARD.IDL._TREE.size
 	OUX
 L89:
 	BF	L88
+;@160
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
@@ -1488,6 +1567,7 @@ L87:
 	BRA	L83
 L84:
 L83:
+;@163
 VAR	ANON_163_16_disp, Q
 VAR	ANON_163_16__u, Q
 VAR	ANON_163_16__dat, STANDARD.IDL._TREE.size
@@ -1528,6 +1608,7 @@ L92:
 	BRA ret_lbl
 	BRA	L57
 L65:
+;@165
 	LI	1
 	SQ  2,	-result__ofs
 	BRA ret_lbl
@@ -1540,6 +1621,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@169
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.VALEUR_STATIQUE_L254__elab
 
@@ -1555,11 +1637,13 @@ ELB 2
 	BF	STANDARD.pe_raise_
 
 begin:
+;@171
 
 	LI	0
 	LA  2,	-EXP_ofs
 	CALL	STANDARD.IDL.SEM_PHASE_L17.CHK_STAT. ,EST_STATIQUE_L253
 	BF	L96
+;@172
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1580,6 +1664,7 @@ VAR	ANON_172_14__dat, STANDARD.IDL._TREE.size
 	BRA	L95
 L96:
 L95:
+;@174
 	LA   2,	-result__ofs
 	LA  ,  0
 	LI	STANDARD.IDL._TREE.size
@@ -1594,6 +1679,7 @@ ret_lbl:
 excep:
 endPRO
 end if
+;@178
 	LI	1
 	SD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.INTERVALLE_STATIQUE_L255__elab
 
@@ -1607,6 +1693,7 @@ endPRMS
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.INTERVALLE_STATIQUE_L255__elab
 	BF	STANDARD.pe_raise_
+;@179
  hexa_show 'var elab DEFN ', $
 VAR DEFN_disp, Q
 VAR DEFN__u, Q
@@ -1627,6 +1714,7 @@ VAR DEFN__dat, STANDARD.IDL._TREE.size
  hexa_show ' disp ', DEFN_disp
 
 begin:
+;@181
 
 	LA  2,	-R_ofs
 	LA
@@ -1648,12 +1736,14 @@ begin:
 	CNE
 L101:
 	BF	L100
+;@182
 	LI	1
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L99
 L100:
 L99:
+;@184
 	LA 2, -R_ofs
 	LA	-1, 0
 	LD
@@ -1688,6 +1778,7 @@ L99:
 	BRA	L109
 L103:
 	DROP
+;@186
 	LI	0
 VAR	ANON_186_30_disp, Q
 VAR	ANON_186_30__u, Q
@@ -1725,12 +1816,14 @@ L110:
 	BRA	L102
 L104:
 	DROP
+;@188
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L102
 L105:
 	DROP
+;@190
 	LI	0
 VAR	ANON_190_37_disp, Q
 VAR	ANON_190_37__u, Q
@@ -1750,6 +1843,7 @@ VAR	ANON_190_37__dat, STANDARD.IDL._TREE.size
 	BRA	L102
 L106:
 	DROP
+;@192
 
 VAR	ANON_192_12_disp, Q
 VAR	ANON_192_12__u, Q
@@ -1792,12 +1886,14 @@ VAR	ANON_192_80__dat, STANDARD.IDL._TREE.size
 	OUX
 L113:
 	BF	L112
+;@193
 	LI	0
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L111
 L112:
 L111:
+;@195
 	LI	0
 VAR	ANON_195_37_disp, Q
 VAR	ANON_195_37__u, Q
@@ -1817,6 +1913,7 @@ VAR	ANON_195_37__dat, STANDARD.IDL._TREE.size
 	BRA	L102
 L107:
 	DROP
+;@197
 	LI	0
 VAR	ANON_197_37_disp, Q
 VAR	ANON_197_37__u, Q
@@ -1836,6 +1933,7 @@ VAR	ANON_197_37__dat, STANDARD.IDL._TREE.size
 	BRA	L102
 L108:
 	DROP
+;@199
 	LVA 2,	DEFN_disp
 	LA
 	LI	STANDARD.IDL._TREE.size
@@ -1853,6 +1951,7 @@ VAR	ANON_199_17__dat, STANDARD.IDL._TREE.size
 	CALL	STANDARD.IDL. ,D_L23
 	LA
 	BLKMOV
+;@200
 
 	LA	2, STANDARD.IDL.SEM_PHASE_L17.CHK_STAT.INTERVALLE_STATIQUE_L255.DEFN_disp
 	LD
@@ -1880,6 +1979,7 @@ VAR __MBSL117, Q
 	ET
 L116:
 	BF	L115
+;@201
 	LI	0
 VAR	ANON_201_28_disp, Q
 VAR	ANON_201_28__u, Q
@@ -1899,11 +1999,13 @@ VAR	ANON_201_28__dat, STANDARD.IDL._TREE.size
 	BRA	L114
 L115:
 L114:
+;@203
 	LI	1
 	SQ  2,	-result__ofs
 	BRA ret_lbl
 	BRA	L102
 L109:
+;@205
 	LI	1
 	SQ  2,	-result__ofs
 	BRA ret_lbl
