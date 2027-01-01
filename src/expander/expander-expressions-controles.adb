@@ -200,7 +200,7 @@ is
 	  NDIM := NDIM + 1;
 	end loop;
 	CODE_ARRAY_OPERAND( RAW_PREFIX, "__RAF" & NEW_LABEL, ARR );					-- @doublet de la valeur
-	PUT_LINE( tab & "LA" & tab & "-1, 8" );								-- @info
+	PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );						-- @info
 	if  IS_LAST  then
 	  PUT_LINE( tab & "LD" & tab & "," & INTEGER'IMAGE( CODI.DESC_LST( NUM_DIM, NDIM ) ) );
 	else
@@ -654,7 +654,7 @@ is
       ID	: TREE;
       K	: NATURAL	:= 0;
     begin
-      PUT_LINE( "VAR " & OBJ & ", Q" );
+      PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
       PUT_LINE( tab & "DUP" );
       if  not DONNEES  then
         PUT_LINE( tab & "LA" );									-- @doublet -> @donnees
@@ -670,7 +670,7 @@ is
 	PUT( tab & OPER_LOADI_STR( D( SM_OBJ_TYPE, ID ) ) & tab & LVL & ", " & OBJ & ", " );
 	REGIONS_PATH( ID );  PUT_LINE( PRINT_NAME( D( LX_SYMREP, ID ) ) );
 	if  PRE'LENGTH > 0  then
-	  PUT_LINE( tab & "LQ" & tab & LVL & ", " & PRE & '_' & IMAGE( K ) );
+	  PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & PRE & '_' & IMAGE( K ) );
 	else
 	  CODE_VALEUR_DISCRIMINANT( C, TREE_VOID, ID, EXP );
 	end if;
@@ -736,9 +736,9 @@ is
 	POP( ID_S, ID );
 	POP( EXP_S, EXP );
 	K := K + 1;
-	PUT_LINE( "VAR " & PRE & '_' & IMAGE( K ) & ", Q" );
+	PUT_LINE( "VAR " & PRE & '_' & IMAGE( K ) & ", " & CODI.T_MOT );
 	CODE_VALEUR_DISCRIMINANT( C, TREE_VOID, ID, EXP );
-	PUT_LINE( tab & "SQ" & tab & LVL & ", " & PRE & '_' & IMAGE( K ) );
+	PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & PRE & '_' & IMAGE( K ) );
         end loop;
       end loop;
       return  PRE;
@@ -788,7 +788,7 @@ is
 	    CODE_DISCRETE_RANGE_BOUND( D( SM_RANGE, CODI.VUE_COMPLETE( IDX ) ), IS_LAST );
 	    return;
 	  end if;
-	  PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, OBJ ) ) & ", " );
+	  PUT( tab & "L" & CODI.T_MOT & tab & IMAGE( DI( CD_LEVEL, OBJ ) ) & ", " );
 	  if  DI( CD_LEVEL, OBJ ) /= INTEGER( CODI.CUR_LEVEL )
 	    or else  D( XD_REGION, OBJ ).TY = DN_PACKAGE_ID  or else  CODI.DANS_PAQUETAGE
 	  then
@@ -800,8 +800,8 @@ is
         end	CONTRAINTE;
 
       begin
-        PUT_LINE( "VAR " & ACC & ", Q" );
-        PUT_LINE( "VAR " & INF & ", Q" );
+        PUT_LINE( "VAR " & ACC & ", " & CODI.T_ADR );
+        PUT_LINE( "VAR " & INF & ", " & CODI.T_ADR );
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & ACC );
         PUT_LINE( tab & "LA" & tab & LVL & ", " & ACC );
@@ -848,7 +848,7 @@ is
       ID_S	: SEQ_TYPE;
       ID	: TREE;
     begin
-      PUT_LINE( "VAR " & ACC & ", Q" );
+      PUT_LINE( "VAR " & ACC & ", " & CODI.T_ADR );
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "SA" & tab & LVL & ", " & ACC );
       PUT_LINE( tab & "LA" & tab & LVL & ", " & ACC );

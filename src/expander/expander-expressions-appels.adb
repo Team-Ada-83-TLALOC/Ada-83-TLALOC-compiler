@@ -50,8 +50,8 @@ is
       if  N = 0  then
         N := 1;
       end if;
-      PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-      PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+      PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+      PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
       PUT_LINE( "namespace " & ANON & "_info" );
       PUT_LINE( "  VAR SIZ__, D" );
       PUT_LINE( "  VAR _COMP_SIZ, D" );
@@ -151,8 +151,8 @@ is
 	  ANON_STR	: constant STRING	:= RESULT_ANON_NAME;
 	  LVL_STR		: constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	begin
-	  PUT_LINE( "VAR" & tab & ANON_STR & "_disp, Q" );
-	  PUT_LINE( "VAR" & tab & ANON_STR & "__u,    Q" );
+	  PUT_LINE( "VAR" & tab & ANON_STR & "_disp, " & CODI.T_ADR );
+	  PUT_LINE( "VAR" & tab & ANON_STR & "__u, " & CODI.T_ADR );
 	  PUT_LINE( tab & "LVA " & LVL_STR & ", " & ANON_STR & "_disp" );
 	end;
 
@@ -164,8 +164,8 @@ is
 	  TN_STR		: constant STRING	:= TYPE_INFO_STR( RET_TS );
 	  LVL_STR		: constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	begin
-	  PUT_LINE( "VAR" & tab & ANON_STR & "_disp, Q" );
-	  PUT_LINE( "VAR" & tab & ANON_STR & "__u,    Q" );
+	  PUT_LINE( "VAR" & tab & ANON_STR & "_disp, " & CODI.T_ADR );
+	  PUT_LINE( "VAR" & tab & ANON_STR & "__u, " & CODI.T_ADR );
 	  PUT( "VAR" & tab & ANON_STR & "__dat, " );
 	  CODI.REGIONS_PATH( TYPE_NAME );
 	  PUT_LINE( TN_STR & ".size" );
@@ -198,8 +198,8 @@ is
 	    LVL_STR	: constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 
 	  begin
-	    PUT_LINE( "VAR" & tab & ANON_STR & "_disp, Q" );
-	    PUT_LINE( "VAR" & tab & ANON_STR & "__u,   Q" );
+	    PUT_LINE( "VAR" & tab & ANON_STR & "_disp, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON_STR & "__u, " & CODI.T_ADR );
 
 	    -- info du doublet := info du TYPE (bornes deja elaborees)
 	    PUT( tab & "LA  " & TYPE_LVL & ", " );
@@ -482,14 +482,14 @@ is
 			--| disposition du cadre : ce3905c revele sinon un defaut latent des
 			--| generiques, sensible aux deplacements dans le cadre -- voir la
 			--| passation) ; _data recoit ici l'@doublet de l'operande.
-	    PUT_LINE( "VAR" & tab & ANON_G & "_data, Q" );					-- @doublet gauche
-	    PUT_LINE( "VAR" & tab & ANON_G & "_info, Q" );
-	    PUT_LINE( "VAR" & tab & ANON_D & "_data, Q" );					-- @doublet droit
-	    PUT_LINE( "VAR" & tab & ANON_D & "_info, Q" );
-	    PUT_LINE( "VAR" & tab & ANON_G & "_len,  Q" );
-	    PUT_LINE( "VAR" & tab & ANON_D & "_len,  Q" );
-	    PUT_LINE( "VAR" & tab & ANON_R & "_disp, Q" );
-	    PUT_LINE( "VAR" & tab & ANON_R & "__u,   Q" );
+	    PUT_LINE( "VAR" & tab & ANON_G & "_data, " & CODI.T_ADR );				-- @doublet gauche
+	    PUT_LINE( "VAR" & tab & ANON_G & "_info, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON_D & "_data, " & CODI.T_ADR );				-- @doublet droit
+	    PUT_LINE( "VAR" & tab & ANON_D & "_info, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON_G & "_len, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON_D & "_len, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON_R & "_disp, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON_R & "__u, " & CODI.T_ADR );
 	    PUT_LINE( "namespace " & ANON_R & "_info" );
 	    PUT_LINE( "  VAR SIZ__, D" );
 	    PUT_LINE( "  VAR _COMP_SIZ, D" );
@@ -508,15 +508,15 @@ is
 	    PUT_LINE( tab & "CALL" & tab & "STANDARD. ,CONCAT_STRING_L8" );		-- ATTENTION a ceci : changer synchro avec STANDARD
 	  else
 	  -- ---- Variables de travail dans la VARzone ----
-	  PUT_LINE( "VAR" & tab & ANON_G & "_data, Q" );	 -- data_ptr gauche
-	  PUT_LINE( "VAR" & tab & ANON_G & "_info, Q" );	 -- info_ptr gauche
-	  PUT_LINE( "VAR" & tab & ANON_D & "_data, Q" );	 -- data_ptr droit
-	  PUT_LINE( "VAR" & tab & ANON_D & "_info, Q" );	 -- info_ptr droit
-	  PUT_LINE( "VAR" & tab & ANON_G & "_len,  Q" );	 -- longueur g en octets
-	  PUT_LINE( "VAR" & tab & ANON_D & "_len,  Q" );	 -- longueur d en octets
+	  PUT_LINE( "VAR" & tab & ANON_G & "_data, " & CODI.T_ADR );	-- data_ptr gauche
+	  PUT_LINE( "VAR" & tab & ANON_G & "_info, " & CODI.T_ADR );	-- info_ptr gauche
+	  PUT_LINE( "VAR" & tab & ANON_D & "_data, " & CODI.T_ADR );	-- data_ptr droit
+	  PUT_LINE( "VAR" & tab & ANON_D & "_info, " & CODI.T_ADR );	-- info_ptr droit
+	  PUT_LINE( "VAR" & tab & ANON_G & "_len, " & CODI.T_ADR );	-- longueur g en octets
+	  PUT_LINE( "VAR" & tab & ANON_D & "_len, " & CODI.T_ADR );	-- longueur d en octets
 	  -- Descripteur resultat
-	  PUT_LINE( "VAR" & tab & ANON_R & "_disp, Q" );
-	  PUT_LINE( "VAR" & tab & ANON_R & "__u,   Q" );
+	  PUT_LINE( "VAR" & tab & ANON_R & "_disp, " & CODI.T_ADR );
+	  PUT_LINE( "VAR" & tab & ANON_R & "__u, " & CODI.T_ADR );
 	  -- Bloc info inline pour le resultat
 	  PUT_LINE( "namespace " & ANON_R & "_info" );
 	  PUT_LINE( "  VAR SIZ__, D" );
@@ -531,7 +531,7 @@ is
 	  PUT_LINE( tab & "DUP" );
 	  PUT_LINE( tab & "LA  ,  0" );
 	  PUT_LINE( tab & "SA  " & LVL & ", " & ANON_G & "_data" );
-	  PUT_LINE( tab & "LA  ,  8" );
+	  PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );
 	  PUT_LINE( tab & "SA  " & LVL & ", " & ANON_G & "_info" );
 
 	  -- LEN_G = (LST_1 - FST_1 + 1) * COMP_BYTES
@@ -551,7 +551,7 @@ is
 	  PUT_LINE( tab & "DUP" );
 	  PUT_LINE( tab & "LA  ,  0" );
 	  PUT_LINE( tab & "SA  " & LVL & ", " & ANON_D & "_data" );
-	  PUT_LINE( tab & "LA  ,  8" );
+	  PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );
 	  PUT_LINE( tab & "SA  " & LVL & ", " & ANON_D & "_info" );
 
 	  CHAMP_TYPE( ANON_D, ".LST_1" );
@@ -873,24 +873,24 @@ is
 	      FIN	:constant STRING	:= NEW_LABEL;
 	      LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	    begin
-	      PUT_LINE( "VAR" & tab & FN & ", Q" );
-	      PUT_LINE( "VAR" & tab & FX & ", Q" );
-	      PUT_LINE( tab & "SQ  " & LVL_STR & ", " & FN );					-- depiler N ; reste [A]
-	      PUT_LINE( tab & "LQ  " & LVL_STR & ", " & FN );
+	      PUT_LINE( "VAR" & tab & FN & ", " & CODI.T_MOT );
+	      PUT_LINE( "VAR" & tab & FX & ", " & CODI.T_MOT );
+	      PUT_LINE( tab & "S" & CODI.T_MOT & "  " & LVL_STR & ", " & FN );			-- depiler N ; reste [A]
+	      PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL_STR & ", " & FN );
 	      PUT_LINE( tab & "LI" & tab & "0" );
 	      PUT_LINE( tab & "CLT" );
 	      PUT_LINE( tab & "BF" & tab & POSITIF );
-	      PUT_LINE( tab & "LQ  " & LVL_STR & ", " & FN );					-- N < 0 : [A, -N]
+	      PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL_STR & ", " & FN );			-- N < 0 : [A, -N]
 	      PUT_LINE( tab & "NEG" );
 	      PUT_LINE( tab & "FEXP" );								-- [A ** (-N)]
-	      PUT_LINE( tab & "SQ  " & LVL_STR & ", " & FX );
+	      PUT_LINE( tab & "S" & CODI.T_MOT & "  " & LVL_STR & ", " & FX );
 	      PUT_LINE( tab & "LIF" & tab & "1.0" );
-	      PUT_LINE( tab & "LQ  " & LVL_STR & ", " & FX );
+	      PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL_STR & ", " & FX );
 	      CONTROLES.CODE_FLOAT_ZERO_DIVIDE_CHECK;						--| lot 108 : 0.0 ** (-N) (c4a012b)
 	      PUT_LINE( tab & "FDIV" );								-- [1.0 / (A ** (-N))]
 	      PUT_LINE( tab & "BRA" & tab & FIN );
 	      PUT_LINE( POSITIF & ':' );
-	      PUT_LINE( tab & "LQ  " & LVL_STR & ", " & FN );					-- N >= 0 : [A, N]
+	      PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL_STR & ", " & FN );			-- N >= 0 : [A, N]
 	      PUT_LINE( tab & "FEXP" );
 	      PUT_LINE( FIN & ':' );
 	    end;
@@ -915,15 +915,15 @@ is
 	      POW_X	:constant STRING	:= "POWX_" & NEW_LABEL;
 	      LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	    begin
-	      PUT_LINE( "VAR" & tab & POW_N & ", Q" );
-	      PUT_LINE( "VAR" & tab & POW_X & ", Q" );
-	      PUT_LINE( tab & "SQ  " & LVL_STR & ", " & POW_N );					-- depiler N
-	      PUT_LINE( tab & "SQ  " & LVL_STR & ", " & POW_X );					-- depiler X
+	      PUT_LINE( "VAR" & tab & POW_N & ", " & CODI.T_MOT );
+	      PUT_LINE( "VAR" & tab & POW_X & ", " & CODI.T_MOT );
+	      PUT_LINE( tab & "S" & CODI.T_MOT & "  " & LVL_STR & ", " & POW_N );			-- depiler N
+	      PUT_LINE( tab & "S" & CODI.T_MOT & "  " & LVL_STR & ", " & POW_X );			-- depiler X
 	      PUT( tab & "LI" & tab & '0' );
 	      if  CODI.DEBUG  then  PUT( tab50 & "; lieu resultat sur pile" );  end if;
 	      NEW_LINE;
-	      PUT_LINE( tab & "LQ  " & LVL_STR & ", " & POW_N );					-- re-empiler X (ordre source)
-	      PUT_LINE( tab & "LQ  " & LVL_STR & ", " & POW_X );					-- puis N (sommet)
+	      PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL_STR & ", " & POW_N );			-- re-empiler X (ordre source)
+	      PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL_STR & ", " & POW_X );			-- puis N (sommet)
 	      PUT_LINE( tab & "CALL" & tab & "STANDARD. ,INTEGER_POW_L7" );				-- ATTENTION a ceci : changer synchro avec STANDARD
 	    end;
 	    CODE_CONTROLE_TYPE_DE_BASE( RES_TYPE );						--| lot 48

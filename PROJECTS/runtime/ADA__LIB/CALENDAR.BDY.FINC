@@ -1476,7 +1476,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
-VAR	exc_ctx_L63, q, 9
+VAR	exc_ctx_L63, Q, 9
 	LA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
 	SA  1,	exc_ctx_L63
 	LCA	L63
@@ -1559,7 +1559,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
-VAR	exc_ctx_L68, q, 9
+VAR	exc_ctx_L68, Q, 9
 	LA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
 	SA  1,	exc_ctx_L68
 	LCA	L68
@@ -1642,7 +1642,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
-VAR	exc_ctx_L73, q, 9
+VAR	exc_ctx_L73, Q, 9
 	LA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
 	SA  1,	exc_ctx_L73
 	LCA	L73
@@ -1725,7 +1725,7 @@ ELB 1
 	BF	STANDARD.pe_raise_
 
 begin:
-VAR	exc_ctx_L78, q, 9
+VAR	exc_ctx_L78, Q, 9
 	LA	0, STANDARD.EXCEPTIONS_TOP_CTX_disp
 	SA  1,	exc_ctx_L78
 	LCA	L78

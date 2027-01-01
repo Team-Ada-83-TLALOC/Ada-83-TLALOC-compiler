@@ -361,8 +361,8 @@ separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 	      CA	:constant STRING	:= "__EQC" & NEW_LABEL;				--| a objet + OFS (cellules)
 	      CB	:constant STRING	:= "__EQD" & NEW_LABEL;
 	    begin
-	      PUT_LINE( "VAR " & CA & ", Q" );
-	      PUT_LINE( "VAR " & CB & ", Q" );
+	      PUT_LINE( "VAR " & CA & ", " & CODI.T_ADR );
+	      PUT_LINE( "VAR " & CB & ", " & CODI.T_ADR );
 	      PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );
 	      PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );  NEW_LINE;
 	      CODI.DESC_REC_VERS_OBJET( COMP_ID );
@@ -464,8 +464,8 @@ separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 		---------
 
         begin
-	PUT_LINE( "VAR " & A_VAR & ", Q" );
-	PUT_LINE( "VAR " & B_VAR & ", Q" );
+	PUT_LINE( "VAR " & A_VAR & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & B_VAR & ", " & CODI.T_ADR );
 	OPERAND_DATA_ADDRESS( PRM_1 );
 	PUT_LINE( tab & "SA  " & LVL & ", " & A_VAR );
 	OPERAND_DATA_ADDRESS( PRM_2 );
@@ -542,8 +542,8 @@ separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 		AV2	:constant STRING	:= AV & "_" & NEW_LABEL;			--| egalite 4.5.2 (variante active seule)
 		BV2	:constant STRING	:= BV & "_" & NEW_LABEL;
 	      begin
-		PUT_LINE( "VAR" & tab & AV2 & ", Q" );
-		PUT_LINE( "VAR" & tab & BV2 & ", Q" );
+		PUT_LINE( "VAR" & tab & AV2 & ", " & CODI.T_ADR );
+		PUT_LINE( "VAR" & tab & BV2 & ", " & CODI.T_ADR );
 		ADR_CHAMP( AV );  PUT_LINE( tab & "SA  " & LVL & ", " & AV2 );
 		ADR_CHAMP( BV );  PUT_LINE( tab & "SA  " & LVL & ", " & BV2 );
 		CODE_RECORD_EQUALITY( """=""", TREE_VOID, TREE_NIL, F_TYPE, AV2, BV2 );
@@ -554,8 +554,8 @@ separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 	        AV2	:constant STRING	:= AV & "_" & NEW_LABEL;
 	        BV2	:constant STRING	:= BV & "_" & NEW_LABEL;
 	      begin
-	        PUT_LINE( "VAR" & tab & AV2 & ", Q" );
-	        PUT_LINE( "VAR" & tab & BV2 & ", Q" );
+	        PUT_LINE( "VAR" & tab & AV2 & ", " & CODI.T_ADR );
+	        PUT_LINE( "VAR" & tab & BV2 & ", " & CODI.T_ADR );
 	        ADR_CHAMP( AV );  PUT_LINE( tab & "SA  " & LVL & ", " & AV2 );
 	        ADR_CHAMP( BV );  PUT_LINE( tab & "SA  " & LVL & ", " & BV2 );
 	        PUT_LINE( tab & "LI" & tab & "1" );
@@ -609,8 +609,8 @@ separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 		--------
 
         begin
-	PUT_LINE( "VAR" & tab & A_VAR & ", Q" );
-	PUT_LINE( "VAR" & tab & B_VAR & ", Q" );
+	PUT_LINE( "VAR" & tab & A_VAR & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR" & tab & B_VAR & ", " & CODI.T_ADR );
 	OPERAND_DATA_ADDRESS( PRM_1 );
 	PUT_LINE( tab & "SA  " & LVL & ", " & A_VAR );
 	OPERAND_DATA_ADDRESS( PRM_2 );
@@ -669,8 +669,8 @@ separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 		  CA	:constant STRING	:= "__EQV" & NEW_LABEL;
 		  CB	:constant STRING	:= "__EQW" & NEW_LABEL;
 		begin
-		  PUT_LINE( "VAR " & CA & ", Q" );
-		  PUT_LINE( "VAR " & CB & ", Q" );
+		  PUT_LINE( "VAR " & CA & ", " & CODI.T_ADR );
+		  PUT_LINE( "VAR " & CB & ", " & CODI.T_ADR );
 		  PUT_LINE( tab & "LA  " & LVL & ", " & A_VAR );
 		  PUT( tab & "LVA" & tab & ", " );  PATH_FIELD( F_STR );    NEW_LINE;
 		  PUT_LINE( tab & "SA  " & LVL & ", " & CA );
@@ -805,8 +805,8 @@ separate ( EXPANDER.EXPRESSIONS.COMPOSITES )
 		-------
 
         begin
-	PUT_LINE( "VAR" & tab & A_VAR & ", Q" );
-	PUT_LINE( "VAR" & tab & B_VAR & ", Q" );
+	PUT_LINE( "VAR" & tab & A_VAR & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR" & tab & B_VAR & ", " & CODI.T_ADR );
 
 	OPERAND_DATA_ADDRESS( PRM_1 );
 	PUT_LINE( tab & "SA  " & LVL & ", " & A_VAR );					-- @dataA

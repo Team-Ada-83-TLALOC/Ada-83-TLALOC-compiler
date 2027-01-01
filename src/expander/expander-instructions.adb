@@ -851,9 +851,9 @@ separate ( EXPANDER )
         POP( IDX_S, IDX );
         NDIM := NDIM + 1;
       end loop;
-      PUT_LINE( "VAR " & PB & ", Q" );
+      PUT_LINE( "VAR " & PB & ", " & CODI.T_ADR );
       PUT_LINE( tab & "DUP" );
-      PUT_LINE( tab & "LA" & tab & "-1, 8" );
+      PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
       PUT_LINE( tab & "SA" & tab & LVL & ", " & PB );
       IDX_S := LIST( D( SM_INDEX_SUBTYPE_S, FT ) );
       while  not IS_EMPTY( IDX_S )  loop
@@ -924,8 +924,8 @@ separate ( EXPANDER )
 	LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
         begin
 	-- doublet = 2 qwords ADJACENTS (meme motif que TTR_disp/TTR__u)
-	PUT_LINE( "VAR" & tab & ANON & "_disp, q" );
-	PUT_LINE( "VAR" & tab & ANON & "__u,   q" );
+	PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 
 	PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_disp" );		-- consomme l'@element de CODE_EXP
 	if  DECLARATIONS.A_PATRON_CONTRAINTE( FRM_TYPE )					--| lot 51 (LRM 3.7.4) : composant de
@@ -1038,8 +1038,8 @@ separate ( EXPANDER )
 	      TYPE_NAME	: TREE		:= D( XD_SOURCE_NAME, ACT_TYPE );
 	      TYPE_NAME_STR :constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
 	    begin
-	      PUT_LINE( tab & "VAR " & ANON & "_disp, q" );
-	      PUT_LINE( tab & "VAR " & ANON & "__u, q" );
+	      PUT_LINE( tab & "VAR " & ANON & "_disp, " & CODI.T_ADR );
+	      PUT_LINE( tab & "VAR " & ANON & "__u, " & CODI.T_ADR );
 
 		      if  ACT_PRM.TY = DN_SELECTED  then
 		        EXPRESSIONS.CODE_SELECTED( ACT_PRM, IS_SOURCE => FALSE );
@@ -1318,8 +1318,8 @@ separate ( EXPANDER )
 	      if  B_TYPE.TY = DN_CONSTRAINED_RECORD  then
 	        B_TYPE := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, B_TYPE ) );
 	      end if;
-	      PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "_disp, q" );
-	      PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "__u, q" );
+	      PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "_disp, " & CODI.T_ADR );
+	      PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "__u, " & CODI.T_ADR );
 	      DECLARATIONS.CODE_OBJET_DYNAMIQUE( TYPE_SPEC, LIST( D( SM_NORMALIZED_COMP_S, ACT_PRM ) ), SUR_LE_TAS => FALSE );
 	      PUT_LINE( tab & "DUP" );
 	      PUT_LINE( tab & "SA " & IMAGE( CODI.CUR_LEVEL ) & ", " & ANONYMOUS_STR & "_disp" );
@@ -1332,8 +1332,8 @@ separate ( EXPANDER )
 	    end;
 
 	  else
-	  PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "_disp, q" );
-	  PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "__u, q" );
+	  PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "_disp, " & CODI.T_ADR );
+	  PUT_LINE( tab & "VAR " & ANONYMOUS_STR & "__u, " & CODI.T_ADR );
 			--| Lot 74 : espace des donnees de l'agregat.  Avant : << VAR __dat,
 			--| T.SIZ__ >> -- or SIZ__ est une CELLULE du patron : le symbole
 			--| vaut son DEPLACEMENT dans le cadre, pas la taille ; la reserve,
@@ -1420,7 +1420,7 @@ separate ( EXPANDER )
 	  COPIE := TRUE;
 	  NB_COPIES := NB_COPIES + 1;
 	  COPIES( NB_COPIES ) := ( FRM_PRM_ID, ACT_PRM, V_TYPE, LBL );
-	  PUT_LINE( "VAR " & CA & ", Q" );
+	  PUT_LINE( "VAR " & CA & ", " & CODI.T_ADR );
 	  PUT_LINE( "VAR " & CP & ", " & OPER_SIZ_CHAR( F_TYPE ) );
 	  PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & CA );					-- @actuel
 	  if  V_TYPE = TREE_VOID  then
@@ -1457,7 +1457,7 @@ separate ( EXPANDER )
 	  DECL		: TREE;
 	begin
 	  if  F_BASE.TY = DN_RECORD  and then  not REPRESENTED_ITEMS.HAS_RECORD_REP( F_BASE )  then
-	    PUT_LINE( "VAR " & ADR & ", Q" );
+	    PUT_LINE( "VAR " & ADR & ", " & CODI.T_ADR );
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "LA" & tab & "-1, 0" );						-- @donnees de l'actuel
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & ADR );
@@ -1662,7 +1662,7 @@ separate ( EXPANDER )
 			--| est imul 64) : ecrire le slot PLEIN, Sq, toujours -- l'acces
 			--| (Sa = Sq) ne change pas.  Les VARIABLES d/w/b ne sont pas
 			--| concernees : leurs relectures re-etendent (FETCH_DWORD signe).
-	  PUT_LINE( tab & "SQ " & INTEGER'IMAGE( ENCLOSING_LEVEL ) & ',' & tab & "-result__ofs" );
+	  PUT_LINE( tab & "S" & CODI.T_MOT & " " & INTEGER'IMAGE( ENCLOSING_LEVEL ) & ',' & tab & "-result__ofs" );
 
 	elsif  FULL_TYPE.TY = DN_ARRAY  or  FULL_TYPE.TY = DN_CONSTRAINED_ARRAY
 	or     EXP.TY = DN_STRING_LITERAL								-- return "..." : SM_EXP_TYPE est DN_VOID
@@ -1705,8 +1705,8 @@ separate ( EXPANDER )
 		  ANON	:constant STRING	:= "RET_DBL_" & NEW_LABEL;
 		begin
 		  EXPRESSIONS.CODE_EXP( EXP );							-- @data
-		  PUT_LINE( "VAR" & tab & ANON & "_disp, q" );
-		  PUT_LINE( "VAR" & tab & ANON & "__u,   q" );
+		  PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+		  PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 		  PUT_LINE( tab & "SA  " & SRC_LVL_STR & ", " & ANON & "_disp" );
 		  PUT( tab & "LA  " & IMAGE( DI( CD_LEVEL, COMP_TYPE ) ) & ", " );
 		  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, COMP_TYPE ) );
@@ -1751,24 +1751,24 @@ separate ( EXPANDER )
 	    declare
 	      INFO_SRC : constant STRING := "RET_INFO_" & NEW_LABEL;
 	    begin
-	      PUT_LINE( "VAR" & tab & INFO_SRC & ", Q" );
+	      PUT_LINE( "VAR" & tab & INFO_SRC & ", " & CODI.T_ADR );
 
 		-- Copier data_ptr : data_ptr_dest <- data_ptr_src
 		-- EXP laisse @doublet_src sur pile ; on en garde une copie.
 	      PUT_LINE( tab & "DUP" );
 	      PUT_LINE( tab & "LA  ,  0" );
-	      PUT_LINE( tab & "SIQ  " & RES_LVL_STR & ", -result__ofs,  0" );
+	      PUT_LINE( tab & "SI" & CODI.T_ADR & "  " & RES_LVL_STR & ", -result__ofs,  0" );
 
       -- Sauver info_ptr_src = [@doublet_src + 8].
 	      PUT_LINE( tab & "DUP" );
-	      PUT_LINE( tab & "LA  ,  8" );
+	      PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );
 	      PUT_LINE( tab & "SA  " & SRC_LVL_STR & ", " & INFO_SRC );
 	      PUT_LINE( tab & "DROP" );
 
       -- Copier l'info vers info_ptr_dest = [@doublet_dest + 8] : 16 octets pour une
       -- dimension, + 12 par dimension de plus (lot 35 : SIZ_K, FST_K, LST_K).
 	      PUT_LINE( tab & "LA  " & RES_LVL_STR & ", -result__ofs" );
-	      PUT_LINE( tab & "LA  ,  8" );
+	      PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );
 	      declare
 	        IDX_S	: SEQ_TYPE	:= LIST( D( SM_INDEX_S, CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, CODI.FULL_TYPE_VIEW( RETURN_SUBTYPE ) ) ) ) );
 	        IDX	: TREE;
@@ -1817,7 +1817,7 @@ separate ( EXPANDER )
 		RES	:constant STRING	:= "__RES" & NEW_LABEL;
 		CUR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	        begin
-		PUT_LINE( "VAR " & RES & ", Q" );
+		PUT_LINE( "VAR " & RES & ", " & CODI.T_ADR );
 		if  EXP.TY = DN_AGGREGATE  then
 		  DECLARATIONS.CODE_OBJET_DYNAMIQUE( TYPE_SPEC, LIST( D( SM_NORMALIZED_COMP_S, EXP ) ), SUR_LE_TAS => FALSE );
 		  PUT_LINE( tab & "DUP" );
@@ -1827,7 +1827,7 @@ separate ( EXPANDER )
 		  declare
 		    SRC	:constant STRING	:= "__SRC" & NEW_LABEL;
 		  begin
-		    PUT_LINE( "VAR " & SRC & ", Q" );
+		    PUT_LINE( "VAR " & SRC & ", " & CODI.T_ADR );
 		    EXPRESSIONS.CODE_COMPOSITE_DATA_ADDRESS( EXP );
 		    PUT_LINE( tab & "SA" & tab & CUR & ", " & SRC );
 		    PUT( tab & "LID" & tab & CUR & ", " & SRC & ", " );
@@ -1848,7 +1848,7 @@ separate ( EXPANDER )
 		CODI.REGIONS_PATH( TYPE_NAME );
 		PUT_LINE( TN_STR & ".__MUTABLE" );
 		PUT_LINE( tab & "LA" & tab & CUR & ", " & RES );						-- data_ptr := @objet
-		PUT_LINE( tab & "SIQ  " & LVL_STR & ", -result__ofs,  0" );
+		PUT_LINE( tab & "SI" & CODI.T_ADR & "  " & LVL_STR & ", -result__ofs,  0" );
 	        end;
 
 	      elsif  EXP.TY = DN_AGGREGATE  then
@@ -2541,8 +2541,8 @@ separate ( EXPANDER )
     	    & PRINT_NAME( D( LX_SYMREP, DISCR ) ) );
     end	CHAMP;
   begin
-    PUT_LINE( "VAR " & DST & ", Q" );
-    PUT_LINE( "VAR " & SRC & ", Q" );
+    PUT_LINE( "VAR " & DST & ", " & CODI.T_ADR );
+    PUT_LINE( "VAR " & SRC & ", " & CODI.T_ADR );
     PUT_LINE( tab & "SA" & tab & LVL & ", " & DST );
     if  SRC_EXP.TY = DN_AGGREGATE  then							--| agregat : temporaire de cadre
       PUT( "VAR " & TMP & "__dat, " );
@@ -2642,11 +2642,11 @@ separate ( EXPANDER )
 
       begin
         if  ( ARTICLE  or else  DYNAMIQUE  or else  TABLEAU )  and then  LIT_LA_DESTINATION( SRC_EXP, DST_NAME )  then
-	PUT_LINE( "VAR " & TMP & ", Q" );
-	PUT_LINE( "VAR " & DST & ", Q" );
+	PUT_LINE( "VAR " & TMP & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & DST & ", " & CODI.T_ADR );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & DST );
 	if  DYNAMIQUE  then									--| option B : __TAILLE de l'objet ; objet
-	  PUT_LINE( "VAR " & LEN & ", Q" );							--| MUTABLE (lot A12b) : taille maximale du
+	  PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );						--| MUTABLE (lot A12b) : taille maximale du
 	  PUT( tab & "LID" & tab & LVL & ", " & DST & ", " );					--| type, celle de sa place
 	  CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TYP ) );
 	  PUT_LINE( CODI.TYPE_INFO_STR( TYP ) & ".__TAILLE" );
@@ -2826,7 +2826,7 @@ separate ( EXPANDER )
 	    DESC	:constant STRING	:= "__DESC" & NEW_LABEL;
 	    LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	  begin
-	    PUT_LINE( "VAR " & DESC & ", Q" );
+	    PUT_LINE( "VAR " & DESC & ", " & CODI.T_ADR );
 	    EXPRESSIONS.CODE_SELECTED( DST_NAME, IS_SOURCE => FALSE );				-- @descripteur
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & DESC );
@@ -2835,7 +2835,7 @@ separate ( EXPANDER )
 	      declare									--| disposition d'un patron (lot 55) : c'est
 	        DD	:constant STRING	:= "__AFV" & NEW_LABEL;			--| l'info de la destination ; longueurs
 	      begin									--| controlees (tranche, fonction, objet)
-	        PUT_LINE( "VAR " & DD & ", Q" );
+	        PUT_LINE( "VAR " & DD & ", " & CODI.T_ADR );
 	        PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );
 	        EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, DST_TYPE, DD, DESC );
 	      end;
@@ -2847,7 +2847,7 @@ separate ( EXPANDER )
 	        TMP	:constant STRING	:= "__AFT" & NEW_LABEL;				--| ni controle de longueur
 	      begin
 	        if  LIT_LA_DESTINATION( SRC_EXP, DST_NAME )  then					--| LRM 5.2 : l'agregat lit l'objet --
-		PUT_LINE( "VAR " & TMP & ", Q" );						--| construit dans un temporaire de la
+		PUT_LINE( "VAR " & TMP & ", " & CODI.T_ADR );					--| construit dans un temporaire de la
 		PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_SIZ ) );	--| co-pile, puis copie (comme le lot 88)
 		PUT_LINE( tab & "LI" & tab & "3" );
 		PUT_LINE( tab & "SAR" );
@@ -2872,11 +2872,11 @@ separate ( EXPANDER )
 	    declare										--| agregat : doublet a bornes propres (choix,
 	      SRCI	:constant STRING	:= "__AFI" & NEW_LABEL;					--| ou S'FIRST) ; longueur controlee (SIZ egales)
 	    begin
-	      PUT_LINE( "VAR " & SRCI & ", Q" );
+	      PUT_LINE( "VAR " & SRCI & ", " & CODI.T_ADR );
 	      EXPRESSIONS.CODE_ARRAY_OPERAND( SRC_EXP, "AFDYN_" & NEW_LABEL,
 					  CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, D( SM_EXP_TYPE, DST_NAME ) ) ) );
 	      PUT_LINE( tab & "DUP" );
-	      PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	      PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
 	      PUT_LINE( tab & "SA" & tab & LVL & ", " & SRCI );
 	      PUT_LINE( tab & "LA" & tab & "-1, 0" );						-- @SRC
 	      if  CODI.CHECKS_ENABLED  then
@@ -2928,8 +2928,8 @@ separate ( EXPANDER )
 	      DD	:constant STRING	:= "__AFV" & N;
 	      DIC	:constant STRING	:= "__AFW" & N;
 	    begin
-	      PUT_LINE( "VAR " & DD & ", Q" );
-	      PUT_LINE( "VAR " & DIC & ", Q" );
+	      PUT_LINE( "VAR " & DD & ", " & CODI.T_ADR );
+	      PUT_LINE( "VAR " & DIC & ", " & CODI.T_ADR );
 	      PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );					-- @donnees du composant (deja empilee)
 	      EXPRESSIONS.CODE_INFO_COMPOSANT( DST_NAME, "AFC_" & N );				-- @info
 	      PUT_LINE( tab & "SA" & tab & LVL & ", " & DIC );
@@ -3002,8 +3002,8 @@ separate ( EXPANDER )
 	      DD	:constant STRING	:= "__AFV" & N;
 	      DIC	:constant STRING	:= "__AFW" & N;
 	    begin
-	      PUT_LINE( "VAR " & DD & ", Q" );
-	      PUT_LINE( "VAR " & DIC & ", Q" );
+	      PUT_LINE( "VAR " & DD & ", " & CODI.T_ADR );
+	      PUT_LINE( "VAR " & DIC & ", " & CODI.T_ADR );
 	      PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );
 	      EXPRESSIONS.CODE_INFO_COMPOSANT( DST_NAME, "AFC_" & N );
 	      PUT_LINE( tab & "SA" & tab & LVL & ", " & DIC );
@@ -3095,7 +3095,7 @@ separate ( EXPANDER )
 	      PUT_LINE( "  VAR _LST_" & IMAGE( K ) & ", D" );
 	    end loop;
 	    PUT_LINE( "end namespace" );
-	    PUT_LINE( "VAR " & P & ", Q" );
+	    PUT_LINE( "VAR " & P & ", " & CODI.T_ADR );
 	    if  DEFN.TY in CLASS_PARAM_NAME  then							-- @info : seconde moitie du doublet
 	      PUT_LINE( tab & "LVA" & tab & IMAGE( DI( CD_LEVEL, DEFN ) )
 		      & ", -" & PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );
@@ -3192,7 +3192,7 @@ separate ( EXPANDER )
 	      end  LONGUEUR;
 
 	    begin
-	      PUT_LINE( "VAR " & TMP & ", Q" );
+	      PUT_LINE( "VAR " & TMP & ", " & CODI.T_ADR );
 	      LONGUEUR;
 	      PUT_LINE( tab & "CO_VAR" );
 	      PUT_LINE( tab & "SA" & tab & LVL & ", " & TMP );
@@ -3277,8 +3277,8 @@ separate ( EXPANDER )
 	      DD	:constant STRING	:= "__AFV" & N;
 	      DIC	:constant STRING	:= "__AFW" & N;
 	    begin
-	      PUT_LINE( "VAR " & DD & ", Q" );
-	      PUT_LINE( "VAR " & DIC & ", Q" );
+	      PUT_LINE( "VAR " & DD & ", " & CODI.T_ADR );
+	      PUT_LINE( "VAR " & DIC & ", " & CODI.T_ADR );
 	      CODI.LOAD_MEM( DEFN );							-- @doublet destination (variable ou parametre)
 	      PUT_LINE( tab & "DUP" );
 	      PUT_LINE( tab & "LA" );							-- @donnees
@@ -3326,10 +3326,10 @@ separate ( EXPANDER )
 	      declare
 		PAT	:constant STRING	:= "__PAT" & NEW_LABEL;
 	      begin
-		PUT_LINE( "VAR " & PAT & ", Q" );
+		PUT_LINE( "VAR " & PAT & ", " & CODI.T_ADR );
 		PUT_LINE( tab & "LA  " & IMAGE( DI( CD_LEVEL, DEFN ) ) & ", -"
 			& PRINT_NAME( D( LX_SYMREP, DEFN ) ) & "_ofs" );				-- @doublet de l'actuel
-		PUT_LINE( tab & "LA  ,  8" );							-- @patron
+		PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );					-- @patron
 		PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & PAT );
 		COPIE_RECORD_CONTROLEE( SRC_EXP, REC_TYPE, PAT );
 	      end;
@@ -3401,9 +3401,9 @@ separate ( EXPANDER )
 	  DST	:constant STRING	:= "__TAD" & N;
 	  LEN	:constant STRING	:= "__TAL" & N;
 	begin
-	  PUT_LINE( "VAR " & TMP & ", Q" );
-	  PUT_LINE( "VAR " & DST & ", Q" );
-	  PUT_LINE( "VAR " & LEN & ", Q" );
+	  PUT_LINE( "VAR " & TMP & ", " & CODI.T_ADR );
+	  PUT_LINE( "VAR " & DST & ", " & CODI.T_ADR );
+	  PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );
 	  EXPRESSIONS.CODE_SLICE( DST_NAME );							-- @donnees, octets
 	  PUT_LINE( tab & "SA" & tab & LVL & ", " & LEN );
 	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DST );
@@ -3430,13 +3430,13 @@ separate ( EXPANDER )
 	  DD	:constant STRING	:= "__AFV" & N;					--| controlees (c52104c, sous-test 8 :
 	  DIC	:constant STRING	:= "__AFW" & N;					--| avant, longueur de la destination
 	begin									--| sans controle)
-	  PUT_LINE( "VAR " & DD & ", Q" );
-	  PUT_LINE( "VAR " & DIC & ", Q" );
+	  PUT_LINE( "VAR " & DD & ", " & CODI.T_ADR );
+	  PUT_LINE( "VAR " & DIC & ", " & CODI.T_ADR );
 	  EXPRESSIONS.CODE_SLICE( DST_NAME, IS_DESTINATION => FALSE );			-- @doublet de la tranche
 	  PUT_LINE( tab & "DUP" );
 	  PUT_LINE( tab & "LA" & tab & "-1, 0" );
 	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DD );
-	  PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	  PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
 	  PUT_LINE( tab & "SA" & tab & LVL & ", " & DIC );
 	  EXPRESSIONS.CODE_COPIE_TABLEAU( SRC_EXP, D( SM_EXP_TYPE, DST_NAME ), DD, DIC,
 			RECOUVREMENT => LIT_LA_DESTINATION( SRC_EXP, DST_NAME ) );			--| lot 88 : tranches d'un meme objet ; lot

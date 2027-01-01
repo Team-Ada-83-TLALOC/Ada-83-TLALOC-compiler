@@ -380,11 +380,11 @@ is
       end if;
     end loop;
 
-    PUT_LINE( "VAR " & CUR & ", Q" );
+    PUT_LINE( "VAR " & CUR & ", " & CODI.T_ADR );
     PUT_LINE( "VAR " & IDX & ", D" );
     PUT_LINE( "VAR " & HAUT & ", D" );
     PUT_LINE( "VAR " & DECAL & ", D" );
-    PUT_LINE( "VAR " & GAB & ", Q" );
+    PUT_LINE( "VAR " & GAB & ", " & CODI.T_ADR );
     PUT_LINE( tab & "LI" & tab & "0" );
     PUT_LINE( tab & "SD  " & LVL & ", " & DECAL );
 
@@ -750,8 +750,8 @@ is
 	        PROPRIO := FULL_TYPE_VIEW( D( SM_BASE_TYPE, PROPRIO ) );
 	      end loop;
 	    end loop;
-	    PUT_LINE( "VAR " & AGD & ", Q" );
-	    PUT_LINE( "VAR " & AGC & ", Q" );
+	    PUT_LINE( "VAR " & AGD & ", " & CODI.T_ADR );
+	    PUT_LINE( "VAR " & AGC & ", " & CODI.T_ADR );
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & AGD );						-- @record en construction
 	    PUT( tab & "LIVA" & tab & LVL & ", " & AGD & ", " );
@@ -839,7 +839,7 @@ is
 	      declare
 	        DAG	:constant STRING	:= "__DAG" & LABEL_STR( NEW_LABEL );
 	      begin
-	        PUT_LINE( "VAR " & DAG & ", Q" );
+	        PUT_LINE( "VAR " & DAG & ", " & CODI.T_ADR );
 	        PUT_LINE( tab & "DUP" );
 	        PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & DAG );				-- @descripteur
 	        CODI.DESC_VERS_DONNEES( COMP_ID );							-- @donnees
@@ -1095,7 +1095,7 @@ is
 	if  not IS_EMPTY( NORM_SEQ )  then
 
 	  if  EST_DYN  then									--| option B : @record garde pour les
-	    PUT_LINE( "VAR " & REC_VAR & ", Q" );						--| composants dynamiques
+	    PUT_LINE( "VAR " & REC_VAR & ", " & CODI.T_ADR );					--| composants dynamiques
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & REC_VAR );
 	  end if;
@@ -1381,8 +1381,8 @@ SCAN_IDS:
     PUT_LINE( "  VAR _FST_1, D" );
     PUT_LINE( "  VAR _LST_1, D" );
     PUT_LINE( "end namespace" );
-    PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-    PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+    PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+    PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 
     -- ---- Calculer et stocker FST et LST ----
     -- Pour STRING'(1..COMPL=>'0'), SM_DISCRETE_RANGE de l'agrégat
@@ -1464,7 +1464,7 @@ SCAN_IDS:
     LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
     DAG		:constant STRING	:= "__DAG" & LABEL_STR( NEW_LABEL );
   begin
-    PUT_LINE( "VAR " & DAG & ", Q" );
+    PUT_LINE( "VAR " & DAG & ", " & CODI.T_ADR );
     PUT_LINE( tab & "DUP" );
     PUT_LINE( tab & "SA" & tab & LVL & ", " & DAG );
     CODI.DESC_VERS_DONNEES( COMP_ID );									-- @donnees
@@ -1490,13 +1490,13 @@ SCAN_IDS:
 	end  OFS_BORNE;
       begin
 	PUT_LINE( tab & "DROP" );									-- @donnees, reprises du descripteur
-	PUT_LINE( "VAR " & SI & ", Q" );
-	PUT_LINE( "VAR " & SD & ", Q" );
+	PUT_LINE( "VAR " & SI & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & SD & ", " & CODI.T_ADR );
 	CODE_ARRAY_OPERAND( VALEUR, "VCD_" & NEW_LABEL, FULL_TYPE_VIEW( D( SM_OBJ_TYPE, COMP_ID ) ) );	-- @doublet de la valeur
 	PUT_LINE( tab & "DUP" );
 	PUT_LINE( tab & "LA" & tab & "-1, 0" );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & SD );
-	PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & SI );
 	for  K in 1 .. N  loop
 	  for  B in BOOLEAN  loop

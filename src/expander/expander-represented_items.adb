@@ -480,7 +480,7 @@ is
 
     -- Patron minimal compatible avec les records ordinaires :
     -- SIZ reste exprimé en bits, comme les autres patrons de type.
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
     PUT_LINE( "VAR SIZ__, D" );
     PUT_LINE( tab & "LVA" & CODI.tab & LVL_STR & ", SIZ__" );
     PUT_LINE( tab & "SA"  & CODI.tab & LVL_STR & ", use__info" );
@@ -847,7 +847,7 @@ is
       if SIZE_BYTES <= 1 then  PUT_LINE( tab & "LB" );
       elsif SIZE_BYTES <= 2 then  PUT_LINE( tab & "LW" );
       elsif SIZE_BYTES <= 4 then  PUT_LINE( tab & "LD" );
-      else  PUT_LINE( TAB & "LQ" );
+      else  PUT_LINE( TAB & "L" & CODI.T_MOT );
       end if;
 
     end	EMIT_LOAD_OLD_WORD;
@@ -860,7 +860,7 @@ is
       if SIZE_BYTES <= 1 then  PUT_LINE( tab & "SB" );
       elsif SIZE_BYTES <= 2 then  PUT_LINE( tab & "SW" );
       elsif SIZE_BYTES <= 4 then  PUT_LINE( tab & "SD" );
-      else  PUT_LINE( tab & "SQ" );
+      else  PUT_LINE( tab & "S" & CODI.T_MOT );
       end if;
 
     end	EMIT_STORE_NEW_WORD;

@@ -664,7 +664,7 @@ is
 	      --| du doublet recu : _CONTR (deplacement 4, apres SIZ__)
 	      PUT_LINE( tab & "LA  " & IMAGE( DI( CD_LEVEL, PREFIX_DEFN ) ) & ", -"
 		      & PRINT_NAME( D( LX_SYMREP, PREFIX_DEFN ) ) & "_ofs" );			-- @doublet de l'actuel
-	      PUT_LINE( tab & "LA  ,  8" );							-- @patron
+	      PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );					-- @patron
 	      PUT_LINE( tab & "LD  ,  4" );							-- _CONTR
 	      PUT_LINE( tab & "LI" & tab & "0" );
 	      PUT_LINE( tab & "CNE" );
@@ -753,17 +753,17 @@ is
       L_MAX	:constant STRING	:= LABEL_STR( NEW_LABEL );
       L_FIN	:constant STRING	:= LABEL_STR( NEW_LABEL );
     begin
-      PUT_LINE( "VAR " & M & ", Q" );
+      PUT_LINE( "VAR " & M & ", " & CODI.T_MOT );
       CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID => DEFN, TYPE_SPEC => SPEC, IS_LAST => FALSE );
       PUT_LINE( tab & "ABS" );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & M );
       CODE_SCALAR_SUBTYPE_FIRST_LAST( SUBTYPE_ID => DEFN, TYPE_SPEC => SPEC, IS_LAST => TRUE );
       PUT_LINE( tab & "ABS" );
       PUT_LINE( tab & "DUP" );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & M );
       PUT_LINE( tab & "CGT" );
       PUT_LINE( tab & "BF" & tab & L_MAX );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & M );
       PUT_LINE( tab & "BRA" & tab & L_FIN );
       PUT_LINE( L_MAX & ':' );
       PUT_LINE( tab & "DROP" );
@@ -876,27 +876,27 @@ is
       MODELE_RAPPORT( SPEC, R, MSN, MSD );
       FAIT := R > 0;
       if  R <= 0  then  return;  end if;
-      PUT_LINE( "VAR " & B & ", Q" );
-      PUT_LINE( "VAR " & P & ", Q" );
+      PUT_LINE( "VAR " & B & ", " & CODI.T_MOT );
+      PUT_LINE( "VAR " & P & ", " & CODI.T_MOT );
       MAX_ABS_BORNES( DEFN, SPEC, M );
       PUT_LINE( tab & "LI" & tab & "1" );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & B );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & B );
       PUT_LINE( tab & "LI" & tab & "2" );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & P );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & P );
       PUT_LINE( L_BCL & ':' );							-- tant que M > r * P (P = 2**B)
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & M );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & P );
       PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( R ) );
       PUT_LINE( tab & "MUL" );
       PUT_LINE( tab & "CGT" );
       PUT_LINE( tab & "BF" & tab & L_SORT );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & P );
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "ADD" );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & P );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & B );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & P );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & B );
       PUT_LINE( tab & "INC" );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & B );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & B );
       PUT_LINE( tab & "BRA" & tab & L_BCL );
       PUT_LINE( L_SORT & ':' );
       if  LARGE  then
@@ -912,7 +912,7 @@ is
 	  RAPPORT_SMALLS( D( CD_IMPL_SMALL, SPEC ), D( CD_IMPL_SMALL, CONTEXTE ), K, INVERSE );
 	end if;
 	if  K > 0  then
-	  PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+	  PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & P );
 	  PUT_LINE( tab & "DEC" );
 	  if  R /= 1  then
 	    PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( R ) );
@@ -923,7 +923,7 @@ is
 	    if  INVERSE  then  PUT_LINE( tab & "DIV" );  else  PUT_LINE( tab & "MUL" );  end if;
 	  end if;
 	elsif  MSN /= 0  then
-	  PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );
+	  PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & P );
 	  PUT_LINE( tab & "DEC" );
 	  PUT_LINE( tab & "CVTIF" );
 	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( MSN ) );
@@ -933,7 +933,7 @@ is
 	  PUT_LINE( tab & "FDIV" );
 	  PUT_LINE( tab & "FMUL" );
 	else											--| small modele hors de 64 bits :
-	  PUT_LINE( tab & "LQ" & tab & LVL & ", " & P );					--| (2**B - 1) * R smalls d'implementation
+	  PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & P );				--| (2**B - 1) * R smalls d'implementation
 	  PUT_LINE( tab & "DEC" );
 	  PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( R ) );
 	  PUT_LINE( tab & "MUL" );
@@ -943,7 +943,7 @@ is
 	end if;
         end;
       else
-        PUT_LINE( tab & "LQ" & tab & LVL & ", " & B );
+        PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & B );
       end if;
     end	MANTISSE_DYNAMIQUE;
 	------------------
@@ -962,33 +962,33 @@ is
       L_BCL	:constant STRING	:= LABEL_STR( NEW_LABEL );
       L_SORT	:constant STRING	:= LABEL_STR( NEW_LABEL );
     begin
-      PUT_LINE( "VAR " & N & ", Q" );
+      PUT_LINE( "VAR " & N & ", " & CODI.T_MOT );
       MAX_ABS_BORNES( DEFN, SPEC, M );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );					-- partie entiere
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & M );			-- partie entiere
       if  PRINT_NUM( D( XD_NUMER, SMALL ) ) /= " 1"  and then  PRINT_NUM( D( XD_NUMER, SMALL ) ) /= "1"  then
         PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, SMALL ) ) );
         PUT_LINE( tab & "MUL" );
       end if;
       PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, SMALL ) ) );
       PUT_LINE( tab & "DIV" );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & M );
       PUT_LINE( tab & "LI" & tab & "2" );							-- signe + un chiffre
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & N );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & N );
       PUT_LINE( L_BCL & ':' );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & M );
       PUT_LINE( tab & "LI" & tab & "10" );
       PUT_LINE( tab & "CLT" );
       PUT_LINE( tab & "BT" & tab & L_SORT );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & M );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & M );
       PUT_LINE( tab & "LI" & tab & "10" );
       PUT_LINE( tab & "DIV" );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & M );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & N );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & M );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & N );
       PUT_LINE( tab & "INC" );
-      PUT_LINE( tab & "SQ" & tab & LVL & ", " & N );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & N );
       PUT_LINE( tab & "BRA" & tab & L_BCL );
       PUT_LINE( L_SORT & ':' );
-      PUT_LINE( tab & "LQ" & tab & LVL & ", " & N );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & LVL & ", " & N );
     end	FORE_DYNAMIQUE;
 	--------------
 
@@ -1174,7 +1174,7 @@ is
 	  begin
 
 	    if  TYPE_SPEC.TY = DN_FLOAT  and then  PREFIX_HAS_BASE  then				--| lot 92 (LRM 3.5.7) : T'BASE'FIRST d'un
-	      PUT( tab & "LQ" & tab & "0, STANDARD." );						--| flottant -- bornes du flottant predefini
+	      PUT( tab & "L" & CODI.T_MOT & tab & "0, STANDARD." );				--| flottant -- bornes du flottant predefini
 	      if  MODELE_FLOTTANT( TYPE_SPEC, 'd' ) <= 6  then						--| qui porte la base (FLOAT : 6 chiffres ;
 	        PUT( "_FLOAT" );									--| BASE_DIGITS) ; la base anonyme n'a pas
 	      else											--| de niveau propre (c34003a/c)
@@ -1192,7 +1192,7 @@ is
 	        TYPE_STR	: constant STRING	:= TYPE_INFO_STR( TYPE_SPEC );
 	        TYPE_LVL	: INTEGER		:= DI( CD_LEVEL, TYPE_SPEC );
 	      begin
-	        PUT( tab & "LQ" & tab & IMAGE( TYPE_LVL ) & ", " );
+	        PUT( tab & "L" & CODI.T_MOT & tab & IMAGE( TYPE_LVL ) & ", " );
 
 	        if  TYPE_LVL /= INTEGER( CODI.CUR_LEVEL )  or else  D( XD_REGION, TYPE_NAME ).TY = DN_PACKAGE_ID
 	        then
@@ -1326,7 +1326,7 @@ is
 	  PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );
 	  CODI.REGIONS_PATH( TYPE_NAME );
 	  PUT_LINE( TYPE_NAME_STR & ".use__info" );
-	  PUT_LINE( tab & "LI" & tab & "16" );
+	  PUT_LINE( tab & "LI" & tab & CODI.OFS_IMAGES );
 	  PUT_LINE( tab & "ADD" );
 	  PUT_LINE( tab & "CALL" & tab & "STANDARD. ,ENUM_IMAGE_L5" );					-- ATTENTION a ceci : changer avec STANDARD
 	end;
@@ -1383,7 +1383,7 @@ is
 	if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
 	  K := DI( SM_VALUE, D( AS_EXP, ATTRIBUTE ) );
 	end if;
-	PUT_LINE( "VAR " & DESC & ", Q" );
+	PUT_LINE( "VAR " & DESC & ", " & CODI.T_ADR );
 	CODE_SELECTED( RAW_PREFIX, IS_SOURCE => FALSE );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & DESC );
 	PUT_LINE( tab & "LID" & tab & LVL & ", " & DESC & "," & INTEGER'IMAGE( CODI.DESC_LST( K, CODI.DESC_DIMS( CID ) ) ) );
@@ -1674,7 +1674,7 @@ is
 	TYPE_SPEC := FULL_TYPE_VIEW( TYPE_SPEC );							--| lot 81 : prive, incomplet, derive d'un prive
 												--| hors paquetage (c34009a, cd1009v)
 	if  TYPE_SPEC.TY = DN_ACCESS  or else  TYPE_SPEC.TY = DN_CONSTRAINED_ACCESS  then		--| lot 92 : acces -- 64 bits ; le
-	  PUT_LINE( tab & "LI" & tab & "64" );								--| patron d'un derive contraint
+	  PUT_LINE( tab & "LI" & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );								--| patron d'un derive contraint
 	  return;											--| (NEW PARENT (5 .. 7)) n'a pas
 	end if;												--| de niveau propre (c34007d)
 	declare											--| lot 106 : sous-type anonyme sans
@@ -1789,7 +1789,7 @@ is
       end loop;
 
       if  TS /= TREE_VOID  and then  TS.TY = DN_INTEGER  then
-        PUT_LINE( "VAR" & tab & ARG_TMP & ", Q" );
+        PUT_LINE( "VAR" & tab & ARG_TMP & ", " & CODI.T_ADR );
         PUT_LINE( tab & "SA  " & LVL_STR & ", " & ARG_TMP );			-- depiler @doublet chaine
         PUT( tab & "LI" & tab & '0' );
         if  CODI.DEBUG  then  PUT( tab50 & "; lieu resultat sur pile" );  end if;
@@ -1803,14 +1803,14 @@ is
 			--| Lot 61 : ENUMERE (CHARACTER et BOOLEAN compris) : primitive cachee
 			--| ENUM_VALUE( IMAGES, S ) -- la table de CODE_IMAGE parcourue en sens
 			--| inverse ; parametres empiles en ordre inverse (S, puis IMAGES).
-        PUT_LINE( "VAR" & tab & ARG_TMP & ", Q" );
+        PUT_LINE( "VAR" & tab & ARG_TMP & ", " & CODI.T_ADR );
         PUT_LINE( tab & "SA  " & LVL_STR & ", " & ARG_TMP );			-- depiler @doublet chaine
         PUT_LINE( tab & "LI" & tab & '0' );						-- lieu resultat
         PUT_LINE( tab & "LA  " & LVL_STR & ", " & ARG_TMP );			-- S
         PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );			-- IMAGES = use__info + 16
         CODI.REGIONS_PATH( D( XD_SOURCE_NAME, TS ) );
         PUT_LINE( TYPE_INFO_STR( TS ) & ".use__info" );
-        PUT_LINE( tab & "LI" & tab & "16" );
+        PUT_LINE( tab & "LI" & tab & CODI.OFS_IMAGES );
         PUT_LINE( tab & "ADD" );
         PUT_LINE( tab & "CALL" & tab & "STANDARD. ,ENUM_VALUE_L9" );		-- ATTENTION a ceci : changer synchro avec STANDARD
 
@@ -1942,7 +1942,7 @@ is
 	      PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, BASE ) ) & ", " );				-- IMAGES = use__info + 16
 	      CODI.REGIONS_PATH( D( XD_SOURCE_NAME, BASE ) );
 	      PUT_LINE( TYPE_INFO_STR( BASE ) & ".use__info" );
-	      PUT_LINE( tab & "LI" & tab & "16" );
+	      PUT_LINE( tab & "LI" & tab & CODI.OFS_IMAGES );
 	      PUT_LINE( tab & "ADD" );
 	      PUT_LINE( tab & "CALL" & tab & "STANDARD. ,ENUM_WIDTH_L10" );			-- ATTENTION : synchro avec STANDARD
 	      return;
@@ -2085,8 +2085,8 @@ is
       end if;
 
       CODE_EXP( PREFIX_NAME );						-- appel : laisse @doublet
-      PUT_LINE( tab & "LA  ,  8" );						--| lot 35 : bornes lues par l'info du DOUBLET,
-      PUT_LINE( "VAR" & tab & ANON & "_inf, Q" );					--| aux offsets du type du resultat (lieu-resultat
+      PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );				--| lot 35 : bornes lues par l'info du DOUBLET,
+      PUT_LINE( "VAR" & tab & ANON & "_inf, " & CODI.T_ADR );				--| aux offsets du type du resultat (lieu-resultat
       PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_inf" );			--| anonyme, ou patron d'un sous-type contraint)
 
       if	   CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'I'  then -- FIRST
@@ -2148,8 +2148,8 @@ is
       end if;
 
       CODE_ARRAY_OPERAND( PREFIX_NAME, ANON, ARR );						-- @doublet du prefixe evalue
-      PUT_LINE( tab & "LA" & tab & "-1, 8" );							-- @info
-      PUT_LINE( "VAR" & tab & ANON & "_inf, Q" );
+      PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );					-- @info
+      PUT_LINE( "VAR" & tab & ANON & "_inf, " & CODI.T_ADR );
       PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_inf" );
 
       if	   CHN_ATTR( 1 ) = 'F'  and then  CHN_ATTR( 2 ) = 'I'  then				-- FIRST

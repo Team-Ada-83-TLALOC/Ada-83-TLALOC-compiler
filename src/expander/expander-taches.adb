@@ -178,7 +178,7 @@ separate ( EXPANDER )
   is			-----------								--| cadre courant (PILIER 11)
     LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
   begin
-    PUT_LINE( "VAR" & tab & CTX & ", q," & INTEGER'IMAGE( 8 + CODI.CUR_LEVEL ) );
+    PUT_LINE( "VAR" & tab & CTX & ", " & CODI.T_ADR & "," & INTEGER'IMAGE( 8 + CODI.CUR_LEVEL ) );
     PUT_LINE( tab & "LA" & tab & "0, STANDARD.EXCEPTIONS_TOP_CTX_disp" );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & CTX );
     PUT_LINE( tab & "LCA" & tab & DISPATCH );
@@ -521,9 +521,9 @@ separate ( EXPANDER )
         NB_PAQUETAGES := NB_PAQUETAGES + 1;
         I := NB_PAQUETAGES;
         PAQUETAGES( I ) := ( PACK_ID => PACK_ID, TEMOIN => OBJET_EN_COURS, NIVEAU => CODI.CUR_LEVEL );
-        PUT_LINE( "VAR act__liste, Q" );
+        PUT_LINE( "VAR act__liste, " & CODI.T_ADR );
         PUT_LINE( tab & "LI" & tab & "0" );
-        PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", act__liste" );
+        PUT_LINE( tab & "S" & CODI.T_ADR & tab & IMAGE( CODI.CUR_LEVEL ) & ", act__liste" );
       end if;
 
     else												--| 3. bloc, sous-programme, corps de tache
@@ -532,9 +532,9 @@ separate ( EXPANDER )
       end if;
       if  REGIONS( NB_REGIONS ).LISTE = 0  then
         REGIONS( NB_REGIONS ).LISTE := NEW_LABEL;
-        PUT_LINE( "VAR act__" & LABEL_STR( REGIONS( NB_REGIONS ).LISTE ) & ", Q" );
+        PUT_LINE( "VAR act__" & LABEL_STR( REGIONS( NB_REGIONS ).LISTE ) & ", " & CODI.T_ADR );
         PUT_LINE( tab & "LI" & tab & "0" );
-        PUT_LINE( tab & "SQ" & tab & IMAGE( REGIONS( NB_REGIONS ).NIVEAU )
+        PUT_LINE( tab & "S" & CODI.T_ADR & tab & IMAGE( REGIONS( NB_REGIONS ).NIVEAU )
 		  & ", act__" & LABEL_STR( REGIONS( NB_REGIONS ).LISTE ) );
       end if;
     end if;
@@ -576,15 +576,15 @@ separate ( EXPANDER )
         A_ID	: TREE		:= D( XD_SOURCE_NAME, TYPE_ALLOC );
         NOM	:constant STRING	:= LETTERED_SUBNAME( PRINT_NAME( D( LX_SYMREP, A_ID ) ) );
       begin
-        PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, TYPE_ALLOC ) ) & ", " );				--| NIVEAU
+        PUT( tab & "L" & CODI.T_MOT & tab & IMAGE( DI( CD_LEVEL, TYPE_ALLOC ) ) & ", " );		--| NIVEAU
         REGIONS_PATH( A_ID );
         PUT_LINE( NOM & "__niv" );
-        PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, TYPE_ALLOC ) ) & ", " );				--| MAITRE
+        PUT( tab & "L" & CODI.T_ADR & tab & IMAGE( DI( CD_LEVEL, TYPE_ALLOC ) ) & ", " );		--| MAITRE
         REGIONS_PATH( A_ID );
         PUT_LINE( NOM & "__mtr" );
       end;
     end if;
-    CELLULE_DE_LISTE( "LQ" );										--| LISTE
+    CELLULE_DE_LISTE( "L" & CODI.T_ADR );								--| LISTE
     ADRESSE_PATRON( TACHE_ID );										--| PATRON
     if  ALLOCATEUR /= 0  then
       CODI.APPEL_NOYAU( "NOUVELLE_TACHE_DE" );
@@ -592,7 +592,7 @@ separate ( EXPANDER )
       CODI.APPEL_NOYAU( "NOUVELLE_TACHE" );
     end if;
     PUT_LINE( tab & "DUP" );										--| elle est la nouvelle tete de la liste
-    CELLULE_DE_LISTE( "SQ" );
+    CELLULE_DE_LISTE( "S" & CODI.T_ADR );
 
   end	EMPILER_NOUVELLE_TACHE;
 	----------------------
@@ -634,7 +634,7 @@ separate ( EXPANDER )
   begin
     OBJET_EN_COURS := VAR_ID;
     EMPILER_NOUVELLE_TACHE( SPEC_DE( TYPE_OU_TACHE_ID ) );
-    PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & PRINT_NAME( D( LX_SYMREP, VAR_ID ) ) & "_disp" );
+    PUT_LINE( tab & "S" & CODI.T_ADR & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & PRINT_NAME( D( LX_SYMREP, VAR_ID ) ) & "_disp" );
 
   end	CREER;
 	-----
@@ -666,7 +666,7 @@ separate ( EXPANDER )
   begin
     PUT_LINE( '_' & NOM & " = '_" & NOM & "'" );
     PUT_LINE( "namespace _" & NOM );
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
     PUT_LINE( "VAR SIZ__, D" );
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -707,7 +707,7 @@ separate ( EXPANDER )
       DESCRIPTEUR_DE_TYPE( NOM );									--| corps de la tache
     end if;
 
-    PUT_LINE( "VAR " & P & "_disp, Q" );								--| le patron
+    PUT_LINE( "VAR " & P & "_disp, " & CODI.T_ADR );							--| le patron
     PUT_LINE( "VAR " & P & "__dat, " & PATRON & "size" );
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & P & "__dat" );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & P & "_disp" );
@@ -793,7 +793,7 @@ separate ( EXPANDER )
     if  ID.TY = DN_VARIABLE_ID  then									--| tache simple : aussi l'objet
       DI( CD_LEVEL, ID, INTEGER( CODI.CUR_LEVEL ) );
       DB( CD_COMPILED, ID, TRUE );
-      PUT_LINE( "VAR " & PRINT_NAME( D( LX_SYMREP, ID ) ) & "_disp, Q" );
+      PUT_LINE( "VAR " & PRINT_NAME( D( LX_SYMREP, ID ) ) & "_disp, " & CODI.T_ADR );
       CREER( ID, ID );
     end if;
 
@@ -807,7 +807,7 @@ separate ( EXPANDER )
   begin
     DI( CD_LEVEL, VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
     DB( CD_COMPILED, VC_NAME, TRUE );
-    PUT_LINE( "VAR " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp, Q" );
+    PUT_LINE( "VAR " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp, " & CODI.T_ADR );
     CREER( VC_NAME, D( XD_SOURCE_NAME, TASK_SPEC ) );
 
   end	CODE_TASK_VAR;
@@ -931,7 +931,7 @@ separate ( EXPANDER )
     declare												--| la cellule moi__ du cadre de ce corps : le
       ID	: TREE	:= D( XD_SOURCE_NAME, RACINE( TS ) );							--| nom peut venir d'une tache interieure, qui
     begin												--| n'est pas celle-la
-      PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, RACINE( TS ) ) + 1 ) & ", " );
+      PUT( tab & "L" & CODI.T_ADR & tab & IMAGE( DI( CD_LEVEL, RACINE( TS ) ) + 1 ) & ", " );
       REGIONS_PATH( ID );
       PUT_LINE( NOM_REGION( ID ) & ".moi__" );
     end;
@@ -1014,10 +1014,10 @@ separate ( EXPANDER )
 	    and then  CODI.ENCLOSING_BODY /= TREE_VOID							--| tache attend les siennes dans ACHEVER
 	    and then  DECLARE_DES_TACHES( D( AS_ITEM_S, BLOCK_BODY ) );
     if  BLOCK_BODY = CORPS_EN_COURS  then								--| lot E5 : corps de tache : la tache qui
-      PUT_LINE( "VAR moi__, Q" );									--| l'execute, pour CODE_NOM_D_UNITE
+      PUT_LINE( "VAR moi__, " & CODI.T_ADR );								--| l'execute, pour CODE_NOM_D_UNITE
       PUT_LINE( tab & "LI" & tab & "0" );
       CODI.APPEL_NOYAU( "MOI" );
-      PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", moi__" );
+      PUT_LINE( tab & "S" & CODI.T_ADR & tab & IMAGE( CODI.CUR_LEVEL ) & ", moi__" );
     end if;
     if  MAITRE  then
       REGIONS( NB_REGIONS ).CTX := NEW_LABEL;
@@ -1187,14 +1187,14 @@ separate ( EXPANDER )
       return;
     end if;
     DI( CD_LEVEL, TS, INTEGER( CODI.CUR_LEVEL ) );
-    PUT_LINE( "VAR " & NOM & "__mtr, Q" );
-    PUT_LINE( "VAR " & NOM & "__niv, Q" );
+    PUT_LINE( "VAR " & NOM & "__mtr, " & CODI.T_ADR );
+    PUT_LINE( "VAR " & NOM & "__niv, " & CODI.T_MOT );
     PUT_LINE( tab & "LI" & tab & "0" );
     CODI.APPEL_NOYAU( "MOI" );
-    PUT_LINE( tab & "SQ" & tab & LVL & ", " & NOM & "__mtr" );
+    PUT_LINE( tab & "S" & CODI.T_ADR & tab & LVL & ", " & NOM & "__mtr" );
     PUT_LINE( tab & "LI" & tab & "0" );
     CODI.APPEL_NOYAU( "NIVEAU_DE_MAITRE" );
-    PUT_LINE( tab & "SQ" & tab & LVL & ", " & NOM & "__niv" );
+    PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & NOM & "__niv" );
 
   end	CODE_TYPE_ACCES;
 	---------------
@@ -1219,9 +1219,9 @@ separate ( EXPANDER )
     ALLOCATEUR   := NEW_LABEL;
     NIVEAU_ALLOC := CODI.CUR_LEVEL;
     TYPE_ALLOC   := TA;
-    PUT_LINE( "VAR alc__" & LABEL_STR( ALLOCATEUR ) & ", Q" );
+    PUT_LINE( "VAR alc__" & LABEL_STR( ALLOCATEUR ) & ", " & CODI.T_ADR );
     PUT_LINE( tab & "LI" & tab & "0" );
-    PUT_LINE( tab & "SQ" & tab & IMAGE( NIVEAU_ALLOC ) & ", alc__" & LABEL_STR( ALLOCATEUR ) );
+    PUT_LINE( tab & "S" & CODI.T_ADR & tab & IMAGE( NIVEAU_ALLOC ) & ", alc__" & LABEL_STR( ALLOCATEUR ) );
 
   end	DEBUT_D_ALLOCATEUR;
 	------------------
@@ -1236,11 +1236,11 @@ separate ( EXPANDER )
       declare											--| recoit la tache
         TMP	:constant STRING	:= "alt__" & NEW_LABEL;
       begin
-        PUT_LINE( "VAR " & TMP & ", Q" );
+        PUT_LINE( "VAR " & TMP & ", " & CODI.T_ADR );
         PUT_LINE( tab & "DUP" );
-        PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & TMP );
+        PUT_LINE( tab & "S" & CODI.T_ADR & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & TMP );
         EMPILER_NOUVELLE_TACHE( TD );
-        PUT_LINE( tab & "SIQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & TMP & ", 0" );
+        PUT_LINE( tab & "SI" & CODI.T_ADR & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & TMP & ", 0" );
       end;
     end if;
     PUT_LINE( tab & "LVA" & tab & IMAGE( NIVEAU_ALLOC ) & ", alc__" & LABEL_STR( ALLOCATEUR ) );		--| LRM 9.3(6) : activees aussitot
@@ -1303,7 +1303,7 @@ separate ( EXPANDER )
         if  PORTEUR.TY in CLASS_TYPE_NAME  then
 	CODE_NOM_D_UNITE( PORTEUR );
         else												--| tache simple : sa variable
-	PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, PORTEUR ) ) & ", " );
+	PUT( tab & "L" & CODI.T_ADR & tab & IMAGE( DI( CD_LEVEL, PORTEUR ) ) & ", " );
 	REGIONS_PATH( PORTEUR );
 	PUT_LINE( PRINT_NAME( D( LX_SYMREP, PORTEUR ) ) & "_disp" );
         end if;
@@ -1337,9 +1337,9 @@ separate ( EXPANDER )
       begin
         NOMMER_L_ENTREE( D( AS_NAME, ENTRY_CALL ), ENTRY_ID, INDICE );
         NUMERO_D_APPEL := NEW_LABEL;
-        PUT_LINE( "VAR nmr__" & LABEL_STR( NUMERO_D_APPEL ) & ", Q" );
+        PUT_LINE( "VAR nmr__" & LABEL_STR( NUMERO_D_APPEL ) & ", " & CODI.T_MOT );
         EMPILER_NUMERO( ENTRY_ID, INDICE );
-        PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", nmr__" & LABEL_STR( NUMERO_D_APPEL ) );
+        PUT_LINE( tab & "S" & CODI.T_MOT & tab & IMAGE( CODI.CUR_LEVEL ) & ", nmr__" & LABEL_STR( NUMERO_D_APPEL ) );
       end;
     end if;
 
@@ -1389,8 +1389,12 @@ separate ( EXPANDER )
 			--------------------
   procedure		CELLULE_DE_RENOMMAGE	( PROC_ID :TREE; QUOI :STRING )				--| LQ de la cellule tsk ou num de PROC_ID
   is			--------------------
+    T	: CHARACTER	:= CODI.T_MOT;								--| num : un numero
   begin
-    PUT( tab & "LQ" & tab & IMAGE( DI( CD_LEVEL, PROC_ID ) - 1 ) & ", " );
+    if  QUOI = "tsk"  then
+      T := CODI.T_ADR;										--| tsk : la tache, un acces
+    end if;
+    PUT( tab & "L" & T & tab & IMAGE( DI( CD_LEVEL, PROC_ID ) - 1 ) & ", " );
     REGIONS_PATH( PROC_ID );
     PUT_LINE( "ren__" & LABEL_STR( LABEL_TYPE( DI( CD_LABEL, PROC_ID ) ) ) & '_' & QUOI );
 
@@ -1414,12 +1418,12 @@ separate ( EXPANDER )
       CELLULE	:constant STRING	:= "ren__" & LABEL_STR( LABEL_TYPE( DI( CD_LABEL, PROC_ID ) ) ) & '_';
     begin
       NOMMER_L_ENTREE( NOM, ENTRY_ID, INDICE );
-      PUT_LINE( "VAR " & CELLULE & "tsk, Q" );
-      PUT_LINE( "VAR " & CELLULE & "num, Q" );
+      PUT_LINE( "VAR " & CELLULE & "tsk, " & CODI.T_ADR );
+      PUT_LINE( "VAR " & CELLULE & "num, " & CODI.T_MOT );
       EMPILER_TACHE_DU_NOM( NOM );
-      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", " & CELLULE & "tsk" );
+      PUT_LINE( tab & "S" & CODI.T_ADR & tab & LVL_STR & ", " & CELLULE & "tsk" );
       EMPILER_NUMERO( ENTRY_ID, INDICE );
-      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", " & CELLULE & "num" );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", " & CELLULE & "num" );
     end;
 
   end	CODE_RENOMMAGE_D_ENTREE;
@@ -1459,7 +1463,7 @@ separate ( EXPANDER )
     NUMERO_D_APPEL    := 0;
     RENOMMAGE_D_APPEL := TREE_VOID;
     if  BORNE  then
-      PUT_LINE( "VAR rdv__" & NUM & ", Q" );								--| l'appel a-t-il ete accepte
+      PUT_LINE( "VAR rdv__" & NUM & ", " & CODI.T_MOT );						--| l'appel a-t-il ete accepte
     end if;
     PUT_LINE( "namespace" & tab & "APPEL__" & NUM );
     INC_LEVEL;
@@ -1476,11 +1480,11 @@ separate ( EXPANDER )
     if  RENOMMAGE /= TREE_VOID  then									--| ENTREE
       CELLULE_DE_RENOMMAGE( RENOMMAGE, "num" );
     elsif  NUMERO /= 0  then
-      PUT_LINE( tab & "LQ" & tab & HORS & ", nmr__" & LABEL_STR( NUMERO ) );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & HORS & ", nmr__" & LABEL_STR( NUMERO ) );
     else
       EMPILER_NUMERO( ENTRY_ID, INDICE );
     end if;
-    PUT_LINE( tab & "LQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & IMAGE( 8 * ( N + 1 ) ) );		--| la tache, sous les parametres
+    PUT_LINE( tab & "L" & CODI.T_ADR & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & IMAGE( CODI.STACK_ELEMENT_SIZE * ( N + 1 ) ) );	--| la tache, sous les parametres
     if  BORNE  then
       CODI.APPEL_NOYAU( "APPELER_AVANT" );
     else
@@ -1557,18 +1561,18 @@ separate ( EXPANDER )
     ENTRY_ID	: TREE;
     INDICE	: TREE;
   begin
-    PUT_LINE( "VAR slc__" & N_STR & ", Q" );
-    PUT_LINE( "VAR sla__" & N_STR & ", Q" );
-    PUT_LINE( "VAR sld__" & N_STR & ", Q" );
-    PUT_LINE( "VAR slr__" & N_STR & ", Q" );
-    PUT_LINE( "VAR slt__" & N_STR & ", Q" );
+    PUT_LINE( "VAR slc__" & N_STR & ", " & CODI.T_MOT );
+    PUT_LINE( "VAR sla__" & N_STR & ", " & CODI.T_ADR );
+    PUT_LINE( "VAR sld__" & N_STR & ", " & CODI.T_MOT );
+    PUT_LINE( "VAR slr__" & N_STR & ", " & CODI.T_MOT );
+    PUT_LINE( "VAR slt__" & N_STR & ", " & CODI.T_MOT );
     PUT_LINE( tab & "LI" & tab & "0" );									--| pas de DELAY ouvert pour l'instant
     CODI.APPEL_NOYAU( "SANS_DELAI" );
-    PUT_LINE( tab & "SQ" & tab & DELAI );
+    PUT_LINE( tab & "S" & CODI.T_MOT & tab & DELAI );
     PUT_LINE( tab & "LI" & tab & "0" );
-    PUT_LINE( tab & "SQ" & tab & RANG_DELAI );
+    PUT_LINE( tab & "S" & CODI.T_MOT & tab & RANG_DELAI );
     PUT_LINE( tab & "LI" & tab & "0" );
-    PUT_LINE( tab & "SQ" & tab & TERMINAISON );
+    PUT_LINE( tab & "S" & CODI.T_MOT & tab & TERMINAISON );
 
 				--| 1. les gardes ; pour chaque alternative ouverte, son entree ou son delai
     ALT_S := LIST( D( AS_TEST_CLAUSE_ELEM_S, SELECTIVE_WAIT ) );
@@ -1594,18 +1598,18 @@ separate ( EXPANDER )
 	elsif  PREMIER.TY = DN_DELAY  then
 	  EXPRESSIONS.CODE_EXP( D( AS_EXP, PREMIER ) );							--| le plus court l'emporte
 	  PUT_LINE( tab & "DUP" );
-	  PUT_LINE( tab & "LQ" & tab & DELAI );
+	  PUT_LINE( tab & "L" & CODI.T_MOT & tab & DELAI );
 	  PUT_LINE( tab & "CLT" );
 	  PUT_LINE( tab & "BF" & tab & SUIVANTE & 'd' );
-	  PUT_LINE( tab & "SQ" & tab & DELAI );
+	  PUT_LINE( tab & "S" & CODI.T_MOT & tab & DELAI );
 	  PUT_LINE( tab & "LI" & tab & IMAGE( RANG ) );
-	  PUT_LINE( tab & "SQ" & tab & RANG_DELAI );
+	  PUT_LINE( tab & "S" & CODI.T_MOT & tab & RANG_DELAI );
 	  PUT_LINE( tab & "BRA" & tab & SUIVANTE );
 	  PUT_LINE( SUIVANTE & "d:" );
 	  PUT_LINE( tab & "DROP" );
 	else												--| terminate
 	  PUT_LINE( tab & "LI" & tab & "1" );
-	  PUT_LINE( tab & "SQ" & tab & TERMINAISON );
+	  PUT_LINE( tab & "S" & CODI.T_MOT & tab & TERMINAISON );
 	end if;
 	PUT_LINE( SUIVANTE & ':' );
         end;
@@ -1615,11 +1619,11 @@ separate ( EXPANDER )
 				--| 2. TASKING.SELECTIONNER( DELAI, TERMINAISON, CHOISIE, PARAMETRES )
     PUT_LINE( tab & "LVA" & tab & ADRESSE );
     PUT_LINE( tab & "LVA" & tab & CHOISIE );
-    PUT_LINE( tab & "LQ" & tab & TERMINAISON );
+    PUT_LINE( tab & "L" & CODI.T_MOT & tab & TERMINAISON );
     if  A_ELSE  then
       PUT_LINE( tab & "LI" & tab & "0" );								--| else : ne pas attendre
     else
-      PUT_LINE( tab & "LQ" & tab & DELAI );
+      PUT_LINE( tab & "L" & CODI.T_MOT & tab & DELAI );
     end if;
     CODI.APPEL_NOYAU( "SELECTIONNER" );
 
@@ -1650,7 +1654,7 @@ separate ( EXPANDER )
 	STM_S := LIST( D( AS_STM_S, ALT ) );
 	POP( STM_S, PREMIER );
 	if  PREMIER.TY = DN_DELAY  then
-	  PUT_LINE( tab & "LQ" & tab & RANG_DELAI );
+	  PUT_LINE( tab & "L" & CODI.T_MOT & tab & RANG_DELAI );
 	  PUT_LINE( tab & "LI" & tab & IMAGE( RANG ) );
 	  PUT_LINE( tab & "CEQ" );
 	  PUT_LINE( tab & "BT" & tab & "sla_" & N_STR & '_' & IMAGE( RANG ) );
@@ -1722,11 +1726,11 @@ separate ( EXPANDER )
     NOMMER_L_ENTREE( NOM, ENTRY_ID, INDICE );
     N := NOMBRE_DE_FORMELS( ENTRY_ID );
 
-    PUT_LINE( "VAR " & ADR & ", Q" );
+    PUT_LINE( "VAR " & ADR & ", " & CODI.T_ADR );
     if  ADA_ACCEPT = ACCEPT_PRIS  then									--| alternative d'un select : l'appel est pris
       ACCEPT_PRIS := TREE_VOID;
-      PUT_LINE( tab & "LQ" & tab & LVL_STR & ", sla__" & LABEL_STR( CELLULE_PRISE ) );
-      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", " & ADR );
+      PUT_LINE( tab & "L" & CODI.T_ADR & tab & LVL_STR & ", sla__" & LABEL_STR( CELLULE_PRISE ) );
+      PUT_LINE( tab & "S" & CODI.T_ADR & tab & LVL_STR & ", " & ADR );
     else
       PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & ADR );						--| PARAMETRES
       EMPILER_NUMERO( ENTRY_ID, INDICE );								--| ENTREE
@@ -1739,7 +1743,7 @@ separate ( EXPANDER )
     end if;
 
     for  K in reverse 1 .. N  loop									--| les cellules de l'appelant, recopiees :
-      PUT_LINE( tab & "LIQ" & tab & LVL_STR & ", " & ADR & ", -" & IMAGE( 8 * K ) );			--| valeurs des IN scalaires, adresses sinon
+      PUT_LINE( tab & "LI" & CODI.T_MOT & tab & LVL_STR & ", " & ADR & ", -" & IMAGE( CODI.STACK_ELEMENT_SIZE * K ) );	--| valeurs des IN scalaires, adresses sinon
     end loop;
 
     PUT_LINE( "namespace" & tab & "ACCEPT__" & N_STR );

@@ -263,7 +263,7 @@ is
         NDIM := NDIM + 1;
       end loop;
 
-      PUT_LINE( "VAR" & tab & CVI & ", Q" );
+      PUT_LINE( "VAR" & tab & CVI & ", " & CODI.T_ADR );
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "LA" & tab & "," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );					-- @info = [@doublet + 8]
       PUT_LINE( tab & "SA  " & LVL_STR & ", " & CVI );
@@ -287,8 +287,8 @@ is
       end loop;
       PUT_LINE( SAUT & ":" );
 
-      PUT_LINE( "VAR" & tab & CVD & "_disp, Q" );								-- nouveau doublet, 2 qwords adjacents
-      PUT_LINE( "VAR" & tab & CVD & "__u, Q" );
+      PUT_LINE( "VAR" & tab & CVD & "_disp, " & CODI.T_ADR );							-- nouveau doublet, 2 qwords adjacents
+      PUT_LINE( "VAR" & tab & CVD & "__u, " & CODI.T_ADR );
       PUT_LINE( tab & "LA" & tab & ", 0" );								-- @donnees de l'operande
       PUT_LINE( tab & "SA  " & LVL_STR & ", " & CVD & "_disp" );
       PUT( tab & "LA  " & TGT_NIV & ", " );
@@ -311,8 +311,8 @@ is
       declare
         ANON	:constant STRING	:= "__CVC" & NEW_LABEL;
       begin
-        PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-        PUT_LINE( "VAR" & tab & ANON & "__u, Q" );
+        PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+        PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
         PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_disp" );
         CODE_INFO_COMPOSANT( SRC_EXP, ANON );
         PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "__u" );
@@ -334,7 +334,7 @@ is
 
     CONTROLE_COMPOSANTS( D( SM_COMP_TYPE, SRC_BASE ), D( SM_COMP_TYPE, TGT ) );					-- 1. composants
 
-    PUT_LINE( "VAR" & tab & CVI & ", Q" );								-- 2. bornes, dimension par dimension
+    PUT_LINE( "VAR" & tab & CVI & ", " & CODI.T_ADR );							-- 2. bornes, dimension par dimension
     PUT_LINE( tab & "DUP" );
     PUT_LINE( tab & "LA" & tab & "," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );					-- @info = [@doublet + 8]
     PUT_LINE( tab & "SA  " & LVL_STR & ", " & CVI );
@@ -800,9 +800,9 @@ is
 	      PUT_LINE( tab & 'S' & C );
 	    end  UN;
 	  begin
-	    PUT_LINE( "VAR " & TMP & "_src, Q" );
-	    PUT_LINE( "VAR " & TMP & "_disp, Q" );						-- doublet du resultat :
-	    PUT_LINE( "VAR " & TMP & "__u, Q" );							-- donnees, patron de la cible
+	    PUT_LINE( "VAR " & TMP & "_src, " & CODI.T_ADR );
+	    PUT_LINE( "VAR " & TMP & "_disp, " & CODI.T_ADR );					-- doublet du resultat :
+	    PUT_LINE( "VAR " & TMP & "__u, " & CODI.T_ADR );						-- donnees, patron de la cible
 	    PUT( "VAR " & TMP & "_dat, " );
 	    REGIONS_PATH( D( XD_SOURCE_NAME, TGT_REC ) );
 	    PUT_LINE( TGT_STR & ".size" );
@@ -990,8 +990,8 @@ is
 	    PUT_LINE( "  VAR _FST_1, D" );
 	    PUT_LINE( "  VAR _LST_1, D" );
 	    PUT_LINE( "end namespace" );
-	    PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	    PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	    PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 
 	    -- ---- Calculer et stocker FST_1 ----
 	    CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );	         -- 1 (statique mais on le génère)
@@ -1055,8 +1055,8 @@ is
 	    TN_STR	:constant STRING	:= TYPE_INFO_STR( AGG_TYPE );
 
 	  begin
-	    PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	    PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	    PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 
 	    PUT( tab & "LA  " & TYPE_LVL & ", " );							-- __u := use__info du type
 	    CODI.REGIONS_PATH( TYPE_NAME );
@@ -1098,8 +1098,8 @@ is
 	      TN_STR	:constant STRING	:= TYPE_INFO_STR( REC_TS );
 
 	    begin
-	      PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	      PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	      PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	      PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 	      PUT( "VAR" & tab & ANON & "__dat, " );
 	      CODI.REGIONS_PATH( TYPE_NAME );
 	      PUT_LINE( TN_STR & ".size" );
@@ -1167,18 +1167,18 @@ is
     V    :constant STRING	:= "__MBS" & LABEL_STR( NEW_LABEL );			--| lot 60 (LRM 4.5.2) : EXP evaluee UNE
     LVL  :constant STRING	:= IMAGE( CODI.CUR_LEVEL );				--| fois (elle l'etait deux fois)
   begin
-    PUT_LINE( "VAR " & V & ", Q" );
+    PUT_LINE( "VAR " & V & ", " & CODI.T_MOT );
     CODE_EXP( EXP );
-    PUT_LINE( tab & "SQ  " & LVL & ", " & V );
+    PUT_LINE( tab & "S" & CODI.T_MOT & "  " & LVL & ", " & V );
 
   -- EXP >= FIRST
-    PUT_LINE( tab & "LQ  " & LVL & ", " & V );
+    PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL & ", " & V );
     CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
     PUT_LINE( tab & COMPARAISON_GE( EXP ) );
 
   -- LAST >= EXP, équivalent EXP <= LAST
     CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );
-    PUT_LINE( tab & "LQ  " & LVL & ", " & V );
+    PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL & ", " & V );
     PUT_LINE( tab & COMPARAISON_GE( EXP ) );
 
     PUT_LINE( tab & "ET" );
@@ -1321,15 +1321,15 @@ is
       begin
         case  TS.TY  is
         when DN_CONSTRAINED_RECORD =>
-	PUT_LINE( "VAR " & V & ", Q" );
+	PUT_LINE( "VAR " & V & ", " & CODI.T_ADR );
 	CODE_COMPOSITE_DATA_ADDRESS( EXP );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & V );
 	TEST_DISCRIMINANTS( V, TS );
 
         when DN_CONSTRAINED_ARRAY =>
-	PUT_LINE( "VAR " & V & ", Q" );
+	PUT_LINE( "VAR " & V & ", " & CODI.T_ADR );
 	CODE_ARRAY_OPERAND( EXP, "MBA_" & N, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TS ) ) );
-	PUT_LINE( tab & "LA" & tab & "-1, 8" );							-- @info
+	PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );					-- @info
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & V );
 	TEST_BORNES( V, TS, FULL_TYPE_VIEW( D( SM_BASE_TYPE, TS ) ) );
 
@@ -1339,7 +1339,7 @@ is
 	  VRAI	:constant STRING	:= LABEL_STR( NEW_LABEL );
 	  FIN	:constant STRING	:= LABEL_STR( NEW_LABEL );
 	begin
-	  PUT_LINE( "VAR " & V & ", Q" );
+	  PUT_LINE( "VAR " & V & ", " & CODI.T_ADR );
 	  CODE_EXP( EXP );
 	  PUT_LINE( tab & "SA" & tab & LVL & ", " & V );
 	  PUT_LINE( tab & "LA" & tab & LVL & ", " & V );
@@ -1393,14 +1393,14 @@ is
         V	:constant STRING	:= "__MBS" & LABEL_STR( NEW_LABEL );			--| lot 60 : EXP evaluee UNE fois
         LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
       begin
-        PUT_LINE( "VAR " & V & ", Q" );
+        PUT_LINE( "VAR " & V & ", " & CODI.T_MOT );
         CODE_EXP( EXP );
-        PUT_LINE( tab & "SQ  " & LVL & ", " & V );
-        PUT_LINE( tab & "LQ  " & LVL & ", " & V );						-- EXP >= FST
+        PUT_LINE( tab & "S" & CODI.T_MOT & "  " & LVL & ", " & V );
+        PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL & ", " & V );				-- EXP >= FST
         CODE_SCALAR_SUBTYPE_BOUND( TS, IS_LAST => FALSE );
         PUT_LINE( tab & COMPARAISON_GE( EXP ) );
         CODE_SCALAR_SUBTYPE_BOUND( TS, IS_LAST => TRUE );						-- LST >= EXP
-        PUT_LINE( tab & "LQ  " & LVL & ", " & V );
+        PUT_LINE( tab & "L" & CODI.T_MOT & "  " & LVL & ", " & V );
         PUT_LINE( tab & COMPARAISON_GE( EXP ) );
         PUT_LINE( tab & "ET" );
       end;

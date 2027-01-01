@@ -410,7 +410,7 @@ is
 			--| at Y'ADDRESS >> n'est qu'un cas particulier d'expression.
       VC_STR		:constant STRING	:= PRINT_NAME( D( LX_SYMREP, VC_NAME ) );
     begin
-      PUT( "VAR " & VC_STR & "_disp, Q" );
+      PUT( "VAR " & VC_STR & "_disp, " & CODI.T_ADR );
       if  CODI.DEBUG  then PUT( tab50 & "; clause d'adresse : cellule-adresse" ); end if;
       NEW_LINE;
       DI( CD_LEVEL, VC_NAME, INTEGER( CODI.CUR_LEVEL ) );
@@ -568,7 +568,7 @@ is
         if  VC_ADDRESS /= TREE_VOID  then								-- lot 72 : clause d'adresse (LRM 13.5)
 	CELLULE_ADRESSE;
         else
-	PUT_LINE( "VAR " & VAR_STR & "_disp, Q" );
+	PUT_LINE( "VAR " & VAR_STR & "_disp, " & CODI.T_ADR );
         end if;
 
         declare
@@ -677,12 +677,12 @@ is
 	--| numeriques de l'info (DESC_FST / DESC_LST, disposition d'un patron).
         NB_DIM	:constant INTEGER	:= NB_DIMENSIONS_TYPE;
       begin
-	PUT_LINE( "VAR " & VC_STR & "__isrc, Q" );
-	PUT_LINE( "VAR " & VC_STR & "__ilen, Q" );
+	PUT_LINE( "VAR " & VC_STR & "__isrc, " & CODI.T_ADR );
+	PUT_LINE( "VAR " & VC_STR & "__ilen, " & CODI.T_ADR );
 	EXPRESSIONS.CODE_ARRAY_OPERAND( INIT_EXP, VC_STR & "__init", TYPE_SPEC );		-- @doublet source
 	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
 	PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
-	PUT_LINE( tab & "LA , 8" );
+	PUT_LINE( tab & "LA , " & CODI.OFS_INFO );
 	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__u" );			-- __u := info de la valeur
 	PUT_LINE( tab & "LID " & LVL_STR & ", " & VC_STR & "__u, 4" );			-- COMP_SIZ (bits)
 	PUT_LINE( tab & "LI" & tab & '8' );
@@ -972,12 +972,12 @@ is
         if  PAR_ADRESSE  then										-- lot 72 : clause d'adresse (LRM 13.5) --
 	CELLULE_ADRESSE;									--| data_ptr := adresse donnee, pas d'allocation
         else
-	PUT( "VAR " & VC_STR & "_disp, Q" );
+	PUT( "VAR " & VC_STR & "_disp, " & CODI.T_ADR );
 	if  CODI.DEBUG  then PUT( tab50 & "; variable array : pointeur aux data" ); end if;
 	NEW_LINE;
         end if;
 
-        PUT( "VAR " & VC_STR & "__u, Q" );
+        PUT( "VAR " & VC_STR & "__u, " & CODI.T_ADR );
         if  CODI.DEBUG  then PUT( tab50 & "; variable array : useinfo pointeur au rec info" ); end if;
         NEW_LINE;
 
@@ -1029,7 +1029,7 @@ is
 	    EXPRESSIONS.CODE_DOUBLET_LITTERAL( INIT_EXP, VC_STR,						--| lot 88 (LRM 4.2) : info aux bornes
 			TYPE_CTX => CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, TYPE_SPEC ) ),		--| S'FIRST .. ; seul info_ptr est lu
 			CONTROLE_NUL => TRUE );
-	    PUT_LINE( tab & "LA , 8" );									--| du doublet (data_ptr : le STR)
+	    PUT_LINE( tab & "LA , " & CODI.OFS_INFO );							--| du doublet (data_ptr : le STR)
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__u" );
 
 	    if  VC_NAME.TY = DN_CONSTANT_ID  then							-- vraie constante chaine : donnees partagees
@@ -1060,7 +1060,7 @@ is
 	    if  CODI.DEBUG  then PUT( tab50 & "; array data ptr from function result" ); end if;
 	    NEW_LINE;
 
-	    PUT_LINE( tab & "LA , 8" );								-- offset +8 pour info_ptr
+	    PUT_LINE( tab & "LA , " & CODI.OFS_INFO );						-- offset +8 pour info_ptr
 	    PUT( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__u" );
 	    if  CODI.DEBUG  then PUT( tab50 & "; array info ptr from function result" ); end if;
 	    NEW_LINE;
@@ -1149,12 +1149,12 @@ is
 	    -- spec, commit 8) normalise le composant en DOUBLET -- bornes
 	    -- re-emises au perimetre du commit 3, bruyant au-dela -- puis meme
 	    -- modele que la tranche non contrainte (commit 6).
-	      PUT_LINE( "VAR " & VC_STR & "__isrc, Q" );
-	      PUT_LINE( "VAR " & VC_STR & "__ilen, Q" );
+	      PUT_LINE( "VAR " & VC_STR & "__isrc, " & CODI.T_ADR );
+	      PUT_LINE( "VAR " & VC_STR & "__ilen, " & CODI.T_ADR );
 	      EXPRESSIONS.CODE_ARRAY_OPERAND( INIT_EXP, VC_STR & "__init", TYPE_SPEC );		-- @doublet source
 	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
 	      PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
-	      PUT_LINE( tab & "LA , 8" );
+	      PUT_LINE( tab & "LA , " & CODI.OFS_INFO );
 	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__u" );			-- __u := info du composant normalise
 	      PUT_LINE( tab & "LID " & LVL_STR & ", " & VC_STR & "__u, " & TYPE_NAME_STR & ".LST_1" );
 	      PUT_LINE( tab & "LID " & LVL_STR & ", " & VC_STR & "__u, " & TYPE_NAME_STR & ".FST_1" );
@@ -1203,12 +1203,12 @@ is
 	    -- __u sur le patron.  Le doublet source de CODE_SLICE porte l'info
 	    -- NORMALISEE 1..len dans le frame courant : __u la partage, la longueur
 	    -- s'y lit par l'idiome LId du "&".
-	      PUT_LINE( "VAR " & VC_STR & "__isrc, Q" );						-- @doublet source (scratch)
-	      PUT_LINE( "VAR " & VC_STR & "__ilen, Q" );						-- longueur en octets (scratch)
+	      PUT_LINE( "VAR " & VC_STR & "__isrc, " & CODI.T_ADR );					-- @doublet source (scratch)
+	      PUT_LINE( "VAR " & VC_STR & "__ilen, " & CODI.T_ADR );					-- longueur en octets (scratch)
 	      EXPRESSIONS.CODE_SLICE( INIT_EXP, IS_DESTINATION => FALSE );
 	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
 	      PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & VC_STR & "__isrc" );
-	      PUT_LINE( tab & "LA , 8" );
+	      PUT_LINE( tab & "LA , " & CODI.OFS_INFO );
 	      PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & VC_STR & "__u" );			-- __u := info normalisee 1..len
 	      PUT_LINE( tab & "LID " & LVL_STR & ", " & VC_STR & "__u, " & TYPE_NAME_STR & ".LST_1" );
 	      PUT_LINE( tab & "LID " & LVL_STR & ", " & VC_STR & "__u, " & TYPE_NAME_STR & ".FST_1" );
@@ -1281,9 +1281,9 @@ is
 	      PAS	:constant STRING	:= VC_STR & "__ips";
 	      GAB	:constant STRING	:= VC_STR & "__igb";
 	    begin
-	      PUT_LINE( "VAR " & LEN & ", Q" );
-	      PUT_LINE( "VAR " & PAS & ", Q" );
-	      PUT_LINE( "VAR " & GAB & ", Q" );
+	      PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );
+	      PUT_LINE( "VAR " & PAS & ", " & CODI.T_ADR );
+	      PUT_LINE( "VAR " & GAB & ", " & CODI.T_ADR );
 	      PUT( tab & "LD" & tab & IMAGE( TYPE_LEVEL ) & ", " );					--| longueur en octets : SIZ / 8
 	      PUT_TYPE_INFO_PREFIX;
 	      PUT_LINE( ".SIZ__" );
@@ -1311,7 +1311,7 @@ is
 	    declare
 	      LEN	:constant STRING	:= VC_STR & "__ilg";
 	    begin
-	      PUT_LINE( "VAR " & LEN & ", Q" );								--| longueur en octets : SIZ / 8
+	      PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );						--| longueur en octets : SIZ / 8
 	      PUT( tab & "LD" & tab & IMAGE( TYPE_LEVEL ) & ", " );
 	      PUT_TYPE_INFO_PREFIX;
 	      PUT_LINE( ".SIZ__" );
@@ -1361,15 +1361,15 @@ is
 
 	if  PAR_ADRESSE  then										--| cellule-adresse = data_ptr, pas de __dat ;
 	  CELLULE_ADRESSE;									--| valeurs initiales ou implicites ecrites
-	  PUT( "VAR " & VC_STR & "__u, Q" );								--| A TRAVERS (agregat, BLKMOV, discriminants)
+	  PUT( "VAR " & VC_STR & "__u, " & CODI.T_ADR );						--| A TRAVERS (agregat, BLKMOV, discriminants)
 	  if  CODI.DEBUG  then  PUT( tab50 & "; variable record : pointeur aux useinfo" ); end if;
 	  NEW_LINE;
 
 	else
-	  PUT( "VAR " & VC_STR & "_disp, Q" );								-- Ptr to rec
+	  PUT( "VAR " & VC_STR & "_disp, " & CODI.T_ADR );						-- Ptr to rec
 	  if  CODI.DEBUG  then  PUT( tab50 & "; variable record : pointeur aux data record" ); end if;
 	  NEW_LINE;
-	  PUT( "VAR " & VC_STR & "__u, Q" );								-- Ptr to rec
+	  PUT( "VAR " & VC_STR & "__u, " & CODI.T_ADR );						-- Ptr to rec
 	  if  CODI.DEBUG  then  PUT( tab50 & "; variable record : pointeur aux useinfo" ); end if;
 	  NEW_LINE;
 
@@ -1443,7 +1443,7 @@ is
 	    if  BASE_REC.TY = DN_CONSTRAINED_RECORD  then
 	      BASE_REC := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, BASE_REC ) );
 	    end if;
-	    PUT_LINE( "VAR " & SRC & ", Q" );
+	    PUT_LINE( "VAR " & SRC & ", " & CODI.T_ADR );
 	    EXPRESSIONS.CODE_COMPOSITE_DATA_ADDRESS( INIT_EXP );					-- @data source (regle n 112)
 	    EXPRESSIONS.CODE_RECORD_CONSTRAINT_CHECK( TYPE_SPEC, DONNEES => TRUE, PRE => PRE );	--| lot 86 (LRM 3.2.1, 3.7.2)
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC );
@@ -1760,12 +1760,12 @@ is
 	    POP( IDX_S, IDX );
 	    K := K + 1;
 	    RNG := D( SM_RANGE, CODI.FULL_TYPE_VIEW( IDX ) );
-	    PUT_LINE( "VAR FST_" & IMAGE( K ) & ", Q" );
-	    PUT_LINE( "VAR LST_" & IMAGE( K ) & ", Q" );
+	    PUT_LINE( "VAR FST_" & IMAGE( K ) & ", " & CODI.T_MOT );
+	    PUT_LINE( "VAR LST_" & IMAGE( K ) & ", " & CODI.T_MOT );
 	    EXPRESSIONS.CODE_EXP( D( AS_EXP1, RNG ) );
-	    PUT_LINE( tab & "SQ" & tab & LVL_S & ", FST_" & IMAGE( K ) );
+	    PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_S & ", FST_" & IMAGE( K ) );
 	    EXPRESSIONS.CODE_EXP( D( AS_EXP2, RNG ) );
-	    PUT_LINE( tab & "SQ" & tab & LVL_S & ", LST_" & IMAGE( K ) );
+	    PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_S & ", LST_" & IMAGE( K ) );
 	  end loop;
 	  PUT_LINE( "end namespace" );
 	  IDX_S  := LIST( D( SM_INDEX_SUBTYPE_S, DES ) );					--| LRM 3.6.1 : intervalle non nul
@@ -1777,7 +1777,7 @@ is
 	    K := K + 1;
 	    BI := CODI.FULL_TYPE_VIEW( D( SM_TYPE_SPEC, BI ) );
 	    if  DI( CD_IMPL_SIZE, CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, BI ) ) ) <= 32  then
-	      TYPES_DECLS.CODE_COMPATIBILITE_BORNES( BI, BI, "LQ", LVL_S & ", " & NOM & ".FST_" & IMAGE( K ),
+	      TYPES_DECLS.CODE_COMPATIBILITE_BORNES( BI, BI, "L" & CODI.T_MOT, LVL_S & ", " & NOM & ".FST_" & IMAGE( K ),
 					       LVL_S & ", " & NOM & ".LST_" & IMAGE( K ) );
 	    end if;
 	  end loop;
@@ -1985,14 +1985,14 @@ is
 	    or else SRC_TYPE.TY = DN_CONSTRAINED_ARRAY;
         begin
 	  if  IS_COMPOSITE  and then  NAME.TY = DN_SLICE  then
-	    PUT_LINE( "VAR " & SRC_STR & "_disp, Q" );
-	    PUT_LINE( "VAR " & SRC_STR & "__u, Q" );
+	    PUT_LINE( "VAR " & SRC_STR & "_disp, " & CODI.T_ADR );
+	    PUT_LINE( "VAR " & SRC_STR & "__u, " & CODI.T_ADR );
 
 	    EXPRESSIONS.CODE_SLICE( NAME, IS_DESTINATION => FALSE );
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "LA" );
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "_disp" );
-	    PUT_LINE( tab & "LA" & tab & ", 8" );
+	    PUT_LINE( tab & "LA" & tab & ", " & CODI.OFS_INFO );
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "__u" );
 
 	  elsif  ( SRC_TYPE.TY = DN_ARRAY  or else  SRC_TYPE.TY = DN_CONSTRAINED_ARRAY )		--| tasking E5 (c85005e, c85006a) : tableau
@@ -2001,17 +2001,17 @@ is
 				  or else  D( SM_DEFN, NAME ).TY = DN_CONSTANT_ID			--| l'objet, dans le doublet de l'operande, non
 				  or else  D( SM_DEFN, NAME ).TY in CLASS_PARAM_NAME ) )		--| celles du type qui le nomme
 	  then
-	    PUT_LINE( "VAR " & SRC_STR & "_disp, Q" );
-	    PUT_LINE( "VAR " & SRC_STR & "__u, Q" );
+	    PUT_LINE( "VAR " & SRC_STR & "_disp, " & CODI.T_ADR );
+	    PUT_LINE( "VAR " & SRC_STR & "__u, " & CODI.T_ADR );
 	    EXPRESSIONS.CODE_ARRAY_OPERAND( NAME, SRC_STR & "__ren", D( SM_OBJ_TYPE, SOURCE_NAME ) );
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "LA" );
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "_disp" );
-	    PUT_LINE( tab & "LA" & tab & ", 8" );
+	    PUT_LINE( tab & "LA" & tab & ", " & CODI.OFS_INFO );
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "__u" );
 
 	  else
-	    PUT_LINE( "VAR " & SRC_STR & "_disp, Q" );
+	    PUT_LINE( "VAR " & SRC_STR & "_disp, " & CODI.T_ADR );
 
 	    EXPRESSIONS.CODE_OBJECT_ADDRESS( NAME );
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & SRC_STR & "_disp" );
@@ -2022,7 +2022,7 @@ is
 	      and then  ( D( SM_DEFN, NAME ).TY = DN_VARIABLE_ID					--| (formel in out STRING) : l'info est celle
 		        or else  D( SM_DEFN, NAME ).TY = DN_CONSTANT_ID )				--| de l'objet renomme, ses bornes
 	    then
-	      PUT_LINE( "VAR " & SRC_STR & "__u, Q" );
+	      PUT_LINE( "VAR " & SRC_STR & "__u, " & CODI.T_ADR );
 	      PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, D( SM_DEFN, NAME ) ) ) & ", " );
 	      CODI.REGIONS_PATH( D( SM_DEFN, NAME ) );
 	      PUT_LINE( PRINT_NAME( D( LX_SYMREP, D( SM_DEFN, NAME ) ) ) & "__u" );
@@ -2032,7 +2032,7 @@ is
 	      and then  NAME.TY = DN_USED_OBJECT_ID						--| tableau : l'info est la seconde
 	      and then  D( SM_DEFN, NAME ).TY in CLASS_PARAM_NAME					--| moitie du doublet du formel
 	    then											--| (ses bornes, pas celles du type)
-	      PUT_LINE( "VAR " & SRC_STR & "__u, Q" );
+	      PUT_LINE( "VAR " & SRC_STR & "__u, " & CODI.T_ADR );
 	      PUT_LINE( tab & "LVA" & tab & IMAGE( DI( CD_LEVEL, D( SM_DEFN, NAME ) ) ) & ", -"
 		      & PRINT_NAME( D( LX_SYMREP, D( SM_DEFN, NAME ) ) ) & "_ofs" );
 	      PUT_LINE( tab & "LIA" & tab & ", ," & INTEGER'IMAGE( CODI.ADDR_SIZE ) );
@@ -2044,7 +2044,7 @@ is
 	        TYPE_NAME_STR	:constant STRING	:= '_' & PRINT_NAME( D( LX_SYMREP, TYPE_NAME ) );
 	        TYPE_LVL_STR	:constant STRING	:= IMAGE( DI( CD_LEVEL, SRC_TYPE ) );			-- niveau du TYPE (frame de sa def)
 	      begin
-	        PUT_LINE( "VAR " & SRC_STR & "__u, Q" );
+	        PUT_LINE( "VAR " & SRC_STR & "__u, " & CODI.T_ADR );
 
 	        PUT( tab & "LVA" & tab & TYPE_LVL_STR & ", " );
 	        CODI.REGIONS_PATH( TYPE_NAME );
@@ -2263,10 +2263,10 @@ is
       POP( G_PARAMS, G_PARAM );
       if  G_PARAM.TY = DN_TYPE_DECL  then
         if  D( AS_TYPE_DEF, G_PARAM ).TY = DN_FORMAL_INTEGER_DEF  then
-	DI( CD_IMPL_SIZE, D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, G_PARAM ) ), INTG_SIZE * 8 );
+	DI( CD_IMPL_SIZE, D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, G_PARAM ) ), INTG_SIZE * STORAGE_UNIT );
 
         elsif  D( AS_TYPE_DEF, G_PARAM ).TY = DN_FORMAL_DSCRT_DEF  then
-	DI( CD_IMPL_SIZE, D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, G_PARAM ) ), INTG_SIZE * 8 );
+	DI( CD_IMPL_SIZE, D( SM_TYPE_SPEC, D( AS_SOURCE_NAME, G_PARAM ) ), INTG_SIZE * STORAGE_UNIT );
         end if;
       end if;
     end loop	TRAITE_FORMAL_PARAMETERS;
@@ -2812,7 +2812,7 @@ is
 	end loop;
 	PUT_LINE( FIN & ':' );
 	if  VERS_CODE  then
-	  PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & CELLULE );		-- code : la cellule entiere (8 octets)
+	  PUT_LINE( tab & "S" & CODI.T_MOT & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & CELLULE );	-- code : la cellule entiere (8 octets)
 	else
 	  PUT_LINE( tab & 'S' & OPER_SIZ_CHAR( T ) & tab & IMAGE( CODI.CUR_LEVEL ) & ", -" & CELLULE );
 	end if;
@@ -2871,7 +2871,7 @@ is
 	PUT_LINE( tab & "LA" );
 	PUT_LINE( tab & OPER_LOAD_STR( DST_TYPE ) );						-- octets bruts a la taille de la cible
 	EXTRAIRE_TAILLE( DST_TYPE );								--| lot 90
-	PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );			--| lot 90 : cellule entiere, valeur etendue (lue en Q)
+	PUT_LINE( tab & "S" & CODI.T_MOT & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );		--| lot 90 : cellule entiere, valeur etendue (lue en Q)
 
         elsif  ( SRC_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( SRC_TYPE ) )			--| lot 70 : source scalaire (copie d'un formel
 	and then  IS_COMPOSITE( DST_TYPE )								--| prive : ENUM_CHECK, LENGTH_CHECK de l'ACVC)
@@ -2888,7 +2888,7 @@ is
 	PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -S_ofs" );
 	PUT_LINE( tab & OPER_LOAD_STR( DST_TYPE ) );
 	EXTRAIRE_TAILLE( DST_TYPE );								--| lot 90
-	PUT_LINE( tab & "SQ" & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );			--| lot 90 : cellule entiere, valeur etendue (lue en Q)
+	PUT_LINE( tab & "S" & CODI.T_MOT & tab & IMAGE( CODI.CUR_LEVEL ) & ", -result__ofs" );		--| lot 90 : cellule entiere, valeur etendue (lue en Q)
 
         else
 	PUT_LINE( "; UNCHECKED_CONVERSION : cas non encore gere "
@@ -2954,7 +2954,7 @@ is
       if  CODI.NO_SUBP_PARAMS  then
         PUT_LINE( tab & "RTD" );
       elsif  SOURCE_NAME.TY = DN_FUNCTION_ID  or  SOURCE_NAME.TY = DN_OPERATOR_ID  then			--| symetrie avec l'epilogue des corps reels
-        PUT_LINE( tab & "RTD" & tab & "prm_siz-8" );
+        PUT_LINE( tab & "RTD" & tab & "prm_siz" & INTEGER'IMAGE( - CODI.STACK_ELEMENT_SIZE ) );
       else
         PUT_LINE( tab & "RTD" & tab & "prm_siz" );
       end if;
@@ -3758,7 +3758,7 @@ is
       PUT( "VAR " & TMP & "__dat, " );
       REGIONS_PATH( C_NAME );
       PUT_LINE( TYPE_INFO_STR( C_BASE ) & ".size" );
-      PUT_LINE( "VAR " & TMP & "_disp, Q" );
+      PUT_LINE( "VAR " & TMP & "_disp, " & CODI.T_ADR );
       PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & TMP & "__dat" );
       PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & TMP & "_disp" );
       if  COMP_TYPE.TY = DN_RECORD  then							--| lot 32 : composant MUTABLE -- taille
@@ -3950,7 +3950,7 @@ is
       C_BASE		: TREE		:= BASE_RECORD( COMP_TYPE );
       CELL		:constant STRING	:= "__CRP" & NEW_LABEL;
     begin
-      PUT_LINE( "VAR " & CELL & ", Q" );
+      PUT_LINE( "VAR " & CELL & ", " & CODI.T_ADR );
       PUT( tab & "LIVA" & tab & OBJ_LVL_STR & ", " & OBJ_VAR & ", " );				--| @descripteur
       REGIONS_PATH( COMP_ID );
       PUT_LINE( PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) );
@@ -4005,10 +4005,10 @@ is
       if  ELEMENT_TABLEAU( COMP_TYPE ).TY /= DN_CONSTRAINED_RECORD  then
 	CODI.TROU( "CODE_POSER_COMPOSANTS_RECORDS tableau de records dynamiques non contraints en composant", COMP_ID );
       end if;
-      PUT_LINE( "VAR " & CELL & "_d, Q" );
-      PUT_LINE( "VAR " & CELL & "_l, Q" );
-      PUT_LINE( "VAR " & CELL & "_p, Q" );
-      PUT_LINE( "VAR " & CELL & "_g, Q" );
+      PUT_LINE( "VAR " & CELL & "_d, " & CODI.T_ADR );
+      PUT_LINE( "VAR " & CELL & "_l, " & CODI.T_ADR );
+      PUT_LINE( "VAR " & CELL & "_p, " & CODI.T_ADR );
+      PUT_LINE( "VAR " & CELL & "_g, " & CODI.T_ADR );
       PUT( tab & "LIVA" & tab & OBJ_LVL_STR & ", " & OBJ_VAR & ", " );				--| @descripteur
       REGIONS_PATH( COMP_ID );
       PUT_LINE( PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) );
@@ -4120,7 +4120,7 @@ is
     PUT( "VAR " & TMP & "__dat, " );								-- partie statique temporaire
     REGIONS_PATH( BASE_NAME );
     PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".size" );
-    PUT_LINE( "VAR " & TMP & "_disp, Q" );
+    PUT_LINE( "VAR " & TMP & "_disp, " & CODI.T_ADR );
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & TMP & "__dat" );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & TMP & "_disp" );
     DECL_S2 := LIST( D( SM_DISCRIMINANT_S, BASE_REC ) );
@@ -4193,7 +4193,7 @@ is
       TYPES_DECLS.PROCESS_CONSTRAINED_ARRAY_TYPE_SPEC( T, CONTRAINTE );				--| lot 87 : contrainte SOURCE (controle de
     else												--| compatibilite des intervalles, c36104a)
       SIZE_CHAR := OPER_SIZ_CHAR( T );
-      PUT_LINE( "VAR use__info, Q" );
+      PUT_LINE( "VAR use__info, " & CODI.T_ADR );
       PUT_LINE( "VAR SIZ__, D" );
       PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );
       PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -4256,7 +4256,7 @@ is
     PUT( "VAR " & TMP & "__dat, " );
     REGIONS_PATH( BASE_NAME );
     PUT_LINE( TYPE_INFO_STR( BASE_REC ) & ".size" );
-    PUT_LINE( "VAR " & TMP & "_disp, Q" );
+    PUT_LINE( "VAR " & TMP & "_disp, " & CODI.T_ADR );
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & TMP & "__dat" );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & TMP & "_disp" );
 
@@ -4318,14 +4318,14 @@ is
     PUT_LINE( tab & "BLKMOV" );
 
     if  A_COMPOSANTS_RECORDS( BASE_REC )  then							--| lot 31 : composants records poses en place
-      PUT_LINE( "VAR " & TMP & "_obj, Q" );
+      PUT_LINE( "VAR " & TMP & "_obj, " & CODI.T_ADR );
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & TMP & "_obj" );
       CODE_POSER_COMPOSANTS_RECORDS( BASE_REC, CODI.CUR_LEVEL, TMP & "_obj" );
     end if;
 
     if  INITIALISER  and then  A_INIT_IMPLICITE( BASE_REC )  then				--| lot 34 : GABARIT d'un tableau de records
-      PUT_LINE( "VAR " & TMP & "_ini, Q" );							--| dynamiques -- valeurs implicites posees
+      PUT_LINE( "VAR " & TMP & "_ini, " & CODI.T_ADR );						--| dynamiques -- valeurs implicites posees
       PUT_LINE( tab & "DUP" );								--| avant les copies (evaluees une fois par
       PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & TMP & "_ini" );				--| gabarit, non par composant : ecart connu)
       CODE_INIT_IMPLICITE( REC_TYPE, TMP & "_ini" );
@@ -4627,8 +4627,8 @@ is
     if  GAB_VAR = ""  and then  not A_INIT_IMPLICITE_TYPE( TS )  then
       return;
     end if;
-    PUT_LINE( "VAR " & CUR & ", Q" );								-- @composant courant
-    PUT_LINE( "VAR " & FIN & ", Q" );								-- @fin des donnees
+    PUT_LINE( "VAR " & CUR & ", " & CODI.T_ADR );						-- @composant courant
+    PUT_LINE( "VAR " & FIN & ", " & CODI.T_ADR );						-- @fin des donnees
     PUT_LINE( tab & "LA  " & LVL_STR & ", " & DATA_VAR );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & CUR );
     PUT_LINE( tab & "LA  " & LVL_STR & ", " & DATA_VAR );
@@ -4651,12 +4651,12 @@ is
       end if;
     elsif  CODI.EST_ACCES( ELEM )  then								--| lot 87 : composant d'acces <- null
       TACHES.VALEUR_INITIALE( ELEM );									--| tasking E4 : composant tache <- une tache
-      PUT_LINE( tab & "SIQ" & tab & LVL_STR & ", " & CUR & ", 0" );
+      PUT_LINE( tab & "SI" & CODI.T_ADR & tab & LVL_STR & ", " & CUR & ", 0" );
     elsif  ELEM.TY = DN_CONSTRAINED_ARRAY  then
       declare
         E_LEN	:constant STRING	:= CUR & "_L";
       begin
-        PUT_LINE( "VAR " & E_LEN & ", Q" );
+        PUT_LINE( "VAR " & E_LEN & ", " & CODI.T_ADR );
         PUT_LINE( tab & "LI" & tab & IMAGE( TAILLE_STATIQUE( ELEM ) ) );
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & E_LEN );
         CODE_INIT_IMPLICITE_TABLEAU( ELEM, CUR, E_LEN );
@@ -4821,7 +4821,7 @@ is
 	  declare
 	    C_OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
 	  begin
-	    PUT_LINE( "VAR " & C_OBJ & ", Q" );
+	    PUT_LINE( "VAR " & C_OBJ & ", " & CODI.T_ADR );
 	    ADR_COMPOSANT( COMP_STR );
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & C_OBJ );
 	    INIT_RECORD_A( C_TYPE, C_OBJ, COMP_ID, RACINE_DISPOSITION( REC_BASE ), CONTROLES_SEULS => TRUE );
@@ -4841,7 +4841,7 @@ is
 	  declare
 	    C_OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
 	  begin
-	    PUT_LINE( "VAR " & C_OBJ & ", Q" );
+	    PUT_LINE( "VAR " & C_OBJ & ", " & CODI.T_ADR );
 	    ADR_COMPOSANT( COMP_STR );
 	    DESC_REC_VERS_OBJET( COMP_ID );
 	    PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & C_OBJ );
@@ -4872,8 +4872,8 @@ is
 	declare										--| conversion) : copie controlee
 	  N	:constant STRING	:= "__ICT" & NEW_LABEL;					--| (longueurs, LRM 3.2.1), comme
 	begin										--| pour un objet
-	  PUT_LINE( "VAR " & N & "_d, Q" );
-	  PUT_LINE( "VAR " & N & "_i, Q" );
+	  PUT_LINE( "VAR " & N & "_d, " & CODI.T_ADR );
+	  PUT_LINE( "VAR " & N & "_i, " & CODI.T_ADR );
 	  ADR_COMPOSANT( COMP_STR );
 	  PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & N & "_d" );
 	  PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, C_TYPE ) ) & ", " );
@@ -4921,7 +4921,7 @@ is
         declare
 	C_OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
         begin
-	PUT_LINE( "VAR " & C_OBJ & ", Q" );							-- @donnees du composant
+	PUT_LINE( "VAR " & C_OBJ & ", " & CODI.T_ADR );						-- @donnees du composant
 	ADR_COMPOSANT( COMP_STR );
 	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & C_OBJ );
 	INIT_RECORD_A( C_TYPE, C_OBJ, COMP_ID, RACINE_DISPOSITION( REC_BASE ) );
@@ -4937,9 +4937,9 @@ is
 	C_OBJ	:constant STRING	:= C_DSC & "_D";							--| descripteur, deja pose ; la boucle est
 	C_LEN	:constant STRING	:= C_DSC & "_L";							--| celle du lot 26
         begin
-	PUT_LINE( "VAR " & C_DSC & ", Q" );
-	PUT_LINE( "VAR " & C_OBJ & ", Q" );
-	PUT_LINE( "VAR " & C_LEN & ", Q" );
+	PUT_LINE( "VAR " & C_DSC & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & C_OBJ & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & C_LEN & ", " & CODI.T_ADR );
 	ADR_COMPOSANT( COMP_STR );								-- @descripteur dans l'objet
 	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & C_DSC );
 	PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & C_DSC );
@@ -4963,8 +4963,8 @@ is
 	C_OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
 	C_LEN	:constant STRING	:= C_OBJ & "_L";
         begin
-	PUT_LINE( "VAR " & C_OBJ & ", Q" );
-	PUT_LINE( "VAR " & C_LEN & ", Q" );
+	PUT_LINE( "VAR " & C_OBJ & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & C_LEN & ", " & CODI.T_ADR );
 	ADR_COMPOSANT( COMP_STR );
 	PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & C_OBJ );
 	PUT_LINE( tab & "LI" & tab & IMAGE( TAILLE_STATIQUE( C_TYPE ) ) );
@@ -5195,13 +5195,13 @@ is
       LVL_STR	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
       TMP	:constant STRING	:= "CDI" & LABEL_STR( NEW_LABEL );
     begin
-      PUT_LINE( "VAR" & tab & TMP & "_F, Q" );
-      PUT_LINE( "VAR" & tab & TMP & "_L, Q" );
+      PUT_LINE( "VAR" & tab & TMP & "_F, " & CODI.T_MOT );
+      PUT_LINE( "VAR" & tab & TMP & "_L, " & CODI.T_MOT );
       EXPRESSIONS.CODE_EXP( D( AS_EXP1, RNG ) );
-      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", " & TMP & "_F" );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", " & TMP & "_F" );
       EXPRESSIONS.CODE_EXP( D( AS_EXP2, RNG ) );
-      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", " & TMP & "_L" );
-      TYPES_DECLS.CODE_COMPATIBILITE_BORNES( MARQUE, MARQUE, "LQ",
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", " & TMP & "_L" );
+      TYPES_DECLS.CODE_COMPATIBILITE_BORNES( MARQUE, MARQUE, "L" & CODI.T_MOT,
 				LVL_STR & ", " & TMP & "_F", LVL_STR & ", " & TMP & "_L" );
     end;
   end	CONTROLER_DISCRET_IMMEDIAT;
@@ -5250,13 +5250,13 @@ is
 	  LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	  TMP	:constant STRING	:= "CIT" & LABEL_STR( NEW_LABEL );
 	begin
-	  PUT_LINE( "VAR" & tab & TMP & "_F, Q" );
-	  PUT_LINE( "VAR" & tab & TMP & "_L, Q" );
+	  PUT_LINE( "VAR" & tab & TMP & "_F, " & CODI.T_MOT );
+	  PUT_LINE( "VAR" & tab & TMP & "_L, " & CODI.T_MOT );
 	  EXPRESSIONS.CODE_EXP( D( AS_EXP1, RNG ) );
-	  PUT_LINE( tab & "SQ" & tab & LVL & ", " & TMP & "_F" );
+	  PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & TMP & "_F" );
 	  EXPRESSIONS.CODE_EXP( D( AS_EXP2, RNG ) );
-	  PUT_LINE( tab & "SQ" & tab & LVL & ", " & TMP & "_L" );
-	  TYPES_DECLS.CODE_COMPATIBILITE_BORNES( BI, BI, "LQ", LVL & ", " & TMP & "_F", LVL & ", " & TMP & "_L" );
+	  PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL & ", " & TMP & "_L" );
+	  TYPES_DECLS.CODE_COMPATIBILITE_BORNES( BI, BI, "L" & CODI.T_MOT, LVL & ", " & TMP & "_F", LVL & ", " & TMP & "_L" );
 	end;
         end if;
       end if;
@@ -5394,7 +5394,7 @@ is
       PUT( "VAR " & ESSAI & "__dat, " );
       REGIONS_PATH( D( XD_SOURCE_NAME, C_BASE ) );
       PUT_LINE( TYPE_INFO_STR( C_BASE ) & ".size" );
-      PUT_LINE( "VAR " & ESSAI & ", Q" );
+      PUT_LINE( "VAR " & ESSAI & ", " & CODI.T_ADR );
       PUT_LINE( tab & "LVA" & tab & LVL_STR & ", " & ESSAI & "__dat" );
       PUT_LINE( tab & "SA" & tab & LVL_STR & ", " & ESSAI );
 

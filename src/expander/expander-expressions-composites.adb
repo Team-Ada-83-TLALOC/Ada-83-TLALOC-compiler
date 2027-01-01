@@ -37,8 +37,8 @@ is
 	    -- d'info_ptr ; data_ptr = objet + OFS.  Laisse l'@doublet.
 	    LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	  begin
-	    PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	    PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	    PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 	    CODE_SELECTED( SELECTED, IS_SOURCE => FALSE );						-- @descripteur
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "__u" );
@@ -71,9 +71,9 @@ is
 	    if  BASE_REC.TY = DN_CONSTRAINED_RECORD  then
 	      BASE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, BASE_REC ) );
 	    end if;
-	    PUT_LINE( "VAR " & DST & ", Q" );
+	    PUT_LINE( "VAR " & DST & ", " & CODI.T_ADR );
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & DST );
-	    PUT_LINE( "VAR " & SRC & ", Q" );
+	    PUT_LINE( "VAR " & SRC & ", " & CODI.T_ADR );
 	    CODE_COMPOSITE_DATA_ADDRESS( SRC_EXP );							-- @data source (regle n 112)
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC );
 
@@ -145,16 +145,16 @@ is
 	    end	CHAMP_SOURCE;
 
 	  begin
-	    PUT_LINE( "VAR " & DST & ", Q" );
-	    PUT_LINE( "VAR " & SRC_D & ", Q" );
-	    PUT_LINE( "VAR " & SRC_I & ", Q" );
+	    PUT_LINE( "VAR " & DST & ", " & CODI.T_ADR );
+	    PUT_LINE( "VAR " & SRC_D & ", " & CODI.T_ADR );
+	    PUT_LINE( "VAR " & SRC_I & ", " & CODI.T_ADR );
 	    INF := CODE_INFO_ACCES( ACC_EXP );							-- @donnees destination
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & DST );
 	    CODE_ARRAY_OPERAND( SRC_EXP, "AFF_" & N, ARR );						-- @doublet source
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "LA" & tab & "-1, 0" );
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_D );
-	    PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	    PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_I );
 
 	    if  CODI.CHECKS_ENABLED  then
@@ -231,13 +231,13 @@ is
 	      NDIM := NDIM + 1;
 	    end loop;
 
-	    PUT_LINE( "VAR " & SRC_D & ", Q" );
-	    PUT_LINE( "VAR " & SRC_I & ", Q" );
+	    PUT_LINE( "VAR " & SRC_D & ", " & CODI.T_ADR );
+	    PUT_LINE( "VAR " & SRC_I & ", " & CODI.T_ADR );
 	    CODE_ARRAY_OPERAND( SRC_EXP, "CTA_" & N, ARR );						-- @doublet source
 	    PUT_LINE( tab & "DUP" );
 	    PUT_LINE( tab & "LA" & tab & "-1, 0" );
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_D );
-	    PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	    PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
 	    PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_I );
 
 	    if  CODI.CHECKS_ENABLED  then
@@ -277,7 +277,7 @@ is
 		AVANT	:constant STRING	:= "__CTF" & N;						--| un temporaire de la co-pile (BLKMOV
 												--| copie en montant, c52102a)
 	      begin
-		PUT_LINE( "VAR " & TMP & ", Q" );
+		PUT_LINE( "VAR " & TMP & ", " & CODI.T_ADR );
 		PUT_LINE( tab & "LA" & tab & LVL & ", " & DST_D );
 		PUT_LINE( tab & "LA" & tab & LVL & ", " & SRC_D );
 		PUT_LINE( tab & "CGT" );
@@ -439,7 +439,7 @@ is
 			--| La copie ne lit que les longueurs (glissement) : SIZ du composant = COMP_SIZ de
 			--| l'info de X (nom simple, sans effet de bord a re-evaluer), bornes 1 .. longueur.
 		CODE_ARRAY_OPERAND( D( AS_NAME, E ), ANON & "p", FULL_TYPE_VIEW( D( SM_EXP_TYPE, D( AS_NAME, E ) ) ) );
-		PUT_LINE( tab & "LA" & tab & "-1, 8" );						-- @info de X
+		PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );				-- @info de X
 		PUT_LINE( tab & "LD" & tab & ", 4" );							-- COMP_SIZ (bits)
 		PUT_LINE( tab & "DUP" );
 		CODI.CONTROLE_TAILLE;										--| lot Booch A22
@@ -540,8 +540,8 @@ is
 	      declare
 	        INF	: LABEL_TYPE	:= CODE_INFO_ACCES( PREFIXE_ACCES_TABLEAU( E, IMPLICITE => FALSE ) );
 	      begin
-	        PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	        PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	        PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	        PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 	        PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "_disp" );
 	        PUT_LINE( tab & "LA  " & LVL & ", __INF" & LABEL_STR( INF ) );
 	        PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "__u" );
@@ -568,8 +568,8 @@ is
 	        COMP_BITS	: INTEGER := COMP_SIZE_BITS( COMP_TYPE );
 	        COMP_BYTES  : INTEGER := COMP_BITS / CODI.STORAGE_UNIT;
 	      begin
-	        PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	        PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	        PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	        PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 
 	        PUT_LINE( "namespace " & ANON & "_info" );
 	        PUT_LINE( "  VAR SIZ__, D" );
@@ -615,8 +615,8 @@ is
 	        COMP_BITS	: INTEGER := COMP_SIZE_BITS( COMP_TYPE );
 	        COMP_BYTES  : INTEGER := COMP_BITS / CODI.STORAGE_UNIT;
 	      begin
-	        PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	        PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	        PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	        PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 	        PUT_LINE( "namespace " & ANON & "_info" );
 	        PUT_LINE( "  VAR SIZ__, D" );
 	        PUT_LINE( "  VAR _COMP_SIZ, D" );
@@ -659,8 +659,8 @@ is
 	    -- dans CODE_PROCEDURE_CALL : patron d'un sous-type NOMME, ou bloc _<comp>__type
 	    -- d'un composant de record de sous-type anonyme.  Lot 58 : regle unique
 	    -- CODE_INFO_COMPOSANT (et info locale pour X (I) a bornes elaborees).
-	      PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	      PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	      PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	      PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 	      CODE_OBJECT_ADDRESS( E );								-- @donnees dans la zone du parent
 	      PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "_disp" );
 	      CODE_INFO_COMPOSANT( E, ANON );							-- @info elaboree
@@ -745,8 +745,8 @@ is
 	        end		VALIDER_LES_BORNES;
 				------------------
 
-	        PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	        PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	        PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	        PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 
 	        PUT_LINE( "namespace " & ANON & "_info" );
 	        PUT_LINE( "  VAR SIZ__, D" );
@@ -850,15 +850,15 @@ is
     -- Normalise l'operande en @doublet (litteral, tranche, agregat, expression)
     -- puis en extrait data_ptr, info_ptr et la longueur en OCTETS (bornee a 0).
     begin
-      PUT_LINE( "VAR" & tab & ANON & "_data, Q" );
-      PUT_LINE( "VAR" & tab & ANON & "_info, Q" );
-      PUT_LINE( "VAR" & tab & ANON & "_len,  Q" );
+      PUT_LINE( "VAR" & tab & ANON & "_data, " & CODI.T_ADR );
+      PUT_LINE( "VAR" & tab & ANON & "_info, " & CODI.T_ADR );
+      PUT_LINE( "VAR" & tab & ANON & "_len, " & CODI.T_ADR );
 
       CODE_ARRAY_OPERAND( E, ANON, CONTEXT_TYPE );				-- @doublet
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "LA  ,  0" );
       PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "_data" );
-      PUT_LINE( tab & "LA  ,  8" );
+      PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );
       PUT_LINE( tab & "SA  " & LVL & ", " & ANON & "_info" );
 
       -- LEN = (LST_1 - FST_1 + 1) * COMP_BYTES ; lot 35 : produit des longueurs
@@ -904,10 +904,10 @@ is
         VRAI	:constant STRING	:= LABEL_STR( NEW_LABEL );
         FAUX	:constant STRING	:= LABEL_STR( NEW_LABEL );
       begin
-        PUT_LINE( "VAR " & CA & ", Q" );
-        PUT_LINE( "VAR " & CB & ", Q" );
-        PUT_LINE( "VAR " & N & ", Q" );
-        PUT_LINE( "VAR " & PAS & ", Q" );
+        PUT_LINE( "VAR " & CA & ", " & CODI.T_ADR );
+        PUT_LINE( "VAR " & CB & ", " & CODI.T_ADR );
+        PUT_LINE( "VAR " & N & ", " & CODI.T_ADR );
+        PUT_LINE( "VAR " & PAS & ", " & CODI.T_ADR );
         PUT_LINE( tab & "LA  " & LVL & ", " & ANON_G & "_len" );				-- nombres de composants
         PUT_LINE( tab & "LA  " & LVL & ", " & ANON_D & "_len" );
         PUT_LINE( tab & "CEQ" );
@@ -1059,8 +1059,8 @@ is
 
       -- Doublet resultat : les deux VAR doivent rester ADJACENTES
       -- ([@] = data_ptr, [@+8] = info_ptr).
-      PUT_LINE( "VAR" & tab & ANON_R & "_disp, Q" );
-      PUT_LINE( "VAR" & tab & ANON_R & "__u,   Q" );
+      PUT_LINE( "VAR" & tab & ANON_R & "_disp, " & CODI.T_ADR );
+      PUT_LINE( "VAR" & tab & ANON_R & "__u, " & CODI.T_ADR );
 
       SETUP_OPERAND( PRM_1, ANON_G );
       if  OP_STR /= """NOT"""  then

@@ -509,8 +509,8 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      if  DYN  then
 	        TROU( "CODE_ARRAY_AGGREGATE_OPERAND tableau multi-dimensions de records dynamiques", AGG );
 	      end if;
-	      PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	      PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	      PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	      PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 	      PUT_LINE( "namespace " & INFO );
 	      PUT_LINE( "  VAR SIZ__,      D" );
 	      PUT_LINE( "  VAR _COMP_SIZ, D" );
@@ -636,8 +636,8 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      TROU( "CODE_ARRAY_AGGREGATE_OPERAND agregat nomme sans choix intervalle (ou others hors contexte contraint)", AGG );	--| bornes = min..max des choix (LRM 4.3.2) : a faire
 	    end if;
 
-	    PUT_LINE( "VAR" & tab & ANON & "_disp, Q" );
-	    PUT_LINE( "VAR" & tab & ANON & "__u,   Q" );
+	    PUT_LINE( "VAR" & tab & ANON & "_disp, " & CODI.T_ADR );
+	    PUT_LINE( "VAR" & tab & ANON & "__u, " & CODI.T_ADR );
 
 	    PUT_LINE( "namespace " & ANON & "_info" );
 	    PUT_LINE( "  VAR SIZ__,      D" );
@@ -823,7 +823,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    -- Remplissage des données de l'agrégat.
 	    -- CODE_AGGREGATE attend l'adresse des données au sommet de pile.
 	    if  DYN  then
-	      PUT_LINE( "VAR" & tab & ANON & "_pas, Q" );						--| lot 28
+	      PUT_LINE( "VAR" & tab & ANON & "_pas, " & CODI.T_ADR );					--| lot 28
 	      PUT_LINE( tab & "LD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );
 	      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STORAGE_UNIT ) );
 	      PUT_LINE( tab & "DIV" );

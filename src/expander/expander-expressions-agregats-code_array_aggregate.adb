@@ -433,14 +433,14 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
         PUT_LINE( "  VAR _LST_"  & IMAGE( I ) & ", D" );
         PUT_LINE( "  VAR _LEN_"  & IMAGE( I ) & ", D" );
         PUT_LINE( "  VAR _STR_"  & IMAGE( I ) & ", D" );
-        PUT_LINE( "  VAR _PTR_"  & IMAGE( I ) & ", Q" );
+        PUT_LINE( "  VAR _PTR_"  & IMAGE( I ) & ", " & CODI.T_ADR );
         PUT_LINE( "  VAR _CNT_"  & IMAGE( I ) & ", D" );
         PUT_LINE( "  VAR _EMIS_" & IMAGE( I ) & ", D" );
         PUT_LINE( "  VAR _LO_"   & IMAGE( I ) & ", D" );					--| lot 36 : borne basse du sous-agregat
         PUT_LINE( "  VAR _AF_"   & IMAGE( I ) & ", D" );					--| courant, du premier, et drapeau
         PUT_LINE( "  VAR _VU_"   & IMAGE( I ) & ", D" );
         PUT_LINE( "  VAR _HI_"   & IMAGE( I ) & ", D" );
-        PUT_LINE( "  VAR _BAS_"  & IMAGE( I ) & ", Q" );					--| point 2 : debut du sous-tableau et
+        PUT_LINE( "  VAR _BAS_"  & IMAGE( I ) & ", " & CODI.T_ADR );				--| point 2 : debut du sous-tableau et
         PUT_LINE( "  VAR _IX_"   & IMAGE( I ) & ", D" );					--| indice courant (choix nommes + others)
       end loop;
       PUT_LINE( "end namespace" );
@@ -1636,10 +1636,10 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	return  IMAGE( DI( CD_LEVEL, TYPE_SPEC ) );						--| seulement sans descripteur
         end	TLVL;
       begin
-        PUT_LINE( "VAR " & DST & ", Q" );
+        PUT_LINE( "VAR " & DST & ", " & CODI.T_ADR );
         PUT_LINE( "VAR " & DST & "_F, D" );
         PUT_LINE( "VAR " & DST & "_L, D" );
-        PUT_LINE( "VAR " & DST & "_P, Q" );
+        PUT_LINE( "VAR " & DST & "_P, " & CODI.T_ADR );
         PUT_LINE( tab & "SA  " & LVL_S & ", " & DST );						-- @donnees (consommee)
         if  DESC_LOC'LENGTH > 0  then								--| lot 54 (c52008b) : composant dynamique
 	PUT_LINE( tab & "LID " & LVL_S & ", " & DESC_LOC & "," & INTEGER'IMAGE( CODI.DESC_FST_1 ) );	--| d'un record -- bornes et pas dans le

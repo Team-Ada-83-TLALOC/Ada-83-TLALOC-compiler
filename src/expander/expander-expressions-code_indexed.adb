@@ -313,12 +313,12 @@ separate ( EXPANDER.EXPRESSIONS )
         procedure  CHAMP	( OFS :STRING )	is
         begin
 	PUT_LINE( tab & "LA" & tab & LVL & ", " & PFX );
-	PUT_LINE( tab & "LA" & tab & "-1, 8" );
+	PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
 	PUT_LINE( tab & "LD" & tab & ", " & OFS );
         end	CHAMP;
 
       begin
-        PUT_LINE( "VAR " & PFX & ", Q" );
+        PUT_LINE( "VAR " & PFX & ", " & CODI.T_ADR );
         CODE_ARRAY_OPERAND( NAME, PFX & "_op", FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) ) );	-- @doublet de la tranche
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & PFX );
@@ -572,7 +572,7 @@ separate ( EXPANDER.EXPRESSIONS )
 			--| (PUT_INFO_DIRECT) et on empile l'@donnees.
 	  DESC_DYN := NEW_LABEL;
 	  DESC_N := CODI.DESC_DIMS( D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ) );
-	  PUT_LINE( "VAR __DESC" & LABEL_STR( DESC_DYN ) & ", Q" );
+	  PUT_LINE( "VAR __DESC" & LABEL_STR( DESC_DYN ) & ", " & CODI.T_ADR );
 	  PUT_LINE( tab & "DUP" );
 	  PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", __DESC" & LABEL_STR( DESC_DYN ) );
 	  CODI.DESC_VERS_DONNEES( D( SM_DEFN, D( AS_DESIGNATOR, NAME ) ) );
@@ -873,9 +873,9 @@ separate ( EXPANDER.EXPRESSIONS )
 
       begin
         CODE_EXP( NAME );			 -- appel : laisse @doublet anonyme
-        PUT_LINE( "VAR" & tab & ANON & "_inf, Q" );							--| lot 35 : info du doublet
+        PUT_LINE( "VAR" & tab & ANON & "_inf, " & CODI.T_ADR );						--| lot 35 : info du doublet
         PUT_LINE( tab & "DUP" );
-        PUT_LINE( tab & "LA  ,  8" );
+        PUT_LINE( tab & "LA  ,  " & CODI.OFS_INFO );
         PUT_LINE( tab & "SA  " & LVL_STR & ", " & ANON & "_inf" );
         PUT_LINE( tab & "LA" );		 -- @doublet -> data_ptr (pilier 3.7)
 

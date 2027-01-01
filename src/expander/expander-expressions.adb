@@ -184,7 +184,7 @@ is
       LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
       OBJ	:constant STRING	:= "__VCK" & LABEL_STR( NEW_LABEL );
     begin
-      PUT_LINE( "VAR " & OBJ & ", Q" );
+      PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "SA" & tab & LVL & ", " & OBJ );
       for  K  in  1 .. N  loop
@@ -1051,7 +1051,7 @@ is
       N		: LABEL_TYPE	:= NEW_LABEL;
       ARR		: TREE		:= TABLEAU_DESIGNE( D( SM_EXP_TYPE, ACC_EXP ) );
     begin
-      PUT_LINE( "VAR __INF" & LABEL_STR( N ) & ", Q" );
+      PUT_LINE( "VAR __INF" & LABEL_STR( N ) & ", " & CODI.T_ADR );
       CODE_EXP( ACC_EXP );
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "LI" & tab & "0" );								-- 64 bits : BT/BF ne testent que l'octet bas
@@ -1281,7 +1281,7 @@ is
         DESC	:constant STRING	:= "__DESC" & NEW_LABEL;
         LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
       begin
-        PUT_LINE( "VAR " & DESC & ", Q" );
+        PUT_LINE( "VAR " & DESC & ", " & CODI.T_ADR );
         CODE_SELECTED( NAME, IS_SOURCE => FALSE );						-- @descripteur
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & DESC );
@@ -1582,19 +1582,19 @@ is
         PFX	:constant STRING	:= "__SLP" & NEW_LABEL;
         LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
       begin
-        PUT_LINE( "VAR " & PFX & ", Q" );
+        PUT_LINE( "VAR " & PFX & ", " & CODI.T_ADR );
         CODE_ARRAY_OPERAND( NAME, PFX & "_op", FULL_TYPE_VIEW( D( SM_EXP_TYPE, NAME ) ) );		-- @doublet du prefixe
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & PFX );
         PUT_LINE( tab & "LA" & tab & "-1, 0" );								-- @donnees du prefixe
         CODE_DISCRETE_RANGE_BOUND( DISCRETE_RANGE, IS_LAST => FALSE );								-- FIRST(tranche)
         PUT_LINE( tab & "LA" & tab & LVL & ", " & PFX );
-        PUT_LINE( tab & "LA" & tab & "-1, 8" );								-- @info du prefixe
+        PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );						-- @info du prefixe
         PUT_LINE( tab & "LD" & tab & ", 8" );								-- FIRST(prefixe)
         PUT_LINE( tab & "SUB" );
         if  PAS_DYN  then
           PUT_LINE( tab & "LA" & tab & LVL & ", " & PFX );
-          PUT_LINE( tab & "LA" & tab & "-1, 8" );								-- @info du prefixe
+          PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );						-- @info du prefixe
           PUT_LINE( tab & "LD" & tab & ", 4" );								-- COMP_SIZ (bits)
           RANGER_PAS;
         else
@@ -1626,8 +1626,8 @@ is
         PUT( "namespace " & ANON_NAME );
         if  CODI.DEBUG  then PUT( tab50 & "; ensemble doublet @data/@info pour slice anonyme source" ); end if;
         NEW_LINE;
-        PUT_LINE( "VAR " & ANON_NAME & "_disp, Q" );
-        PUT_LINE( "VAR " & ANON_NAME & "__u, Q" );
+        PUT_LINE( "VAR " & ANON_NAME & "_disp, " & CODI.T_ADR );
+        PUT_LINE( "VAR " & ANON_NAME & "__u, " & CODI.T_ADR );
 
         PUT_LINE( "VAR " & "SIZ__, D" );
         PUT_LINE( "VAR " & "COMP_SIZ, D" );
@@ -2576,8 +2576,8 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
       LVL	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
       INFO	:constant STRING	:= STR_NAME & "_li";
     begin
-      PUT_LINE( "VAR" & tab & STR_NAME & "_ld, Q" );						-- doublet : data_ptr
-      PUT_LINE( "VAR" & tab & STR_NAME & "_lu, Q" );						--           info_ptr
+      PUT_LINE( "VAR" & tab & STR_NAME & "_ld, " & CODI.T_ADR );				-- doublet : data_ptr
+      PUT_LINE( "VAR" & tab & STR_NAME & "_lu, " & CODI.T_ADR );				--           info_ptr
       PUT_LINE( "namespace " & INFO );
       PUT_LINE( "  VAR SIZ__, D" );
       PUT_LINE( "  VAR _COMP_SIZ, D" );

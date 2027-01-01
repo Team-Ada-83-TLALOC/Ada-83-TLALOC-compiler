@@ -5228,7 +5228,7 @@ begin:
 L185:
 L184:
 VAR	ANON_492_11_disp, Q
-VAR	ANON_492_11__u,   Q
+VAR	ANON_492_11__u, Q
 namespace ANON_492_11_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
@@ -5250,7 +5250,7 @@ VAR	ANON_492_11_inf, Q
 	CLAMP0
 	SD  1,	W1_disp
 VAR	ANON_493_11_disp, Q
-VAR	ANON_493_11__u,   Q
+VAR	ANON_493_11__u, Q
 namespace ANON_493_11_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D

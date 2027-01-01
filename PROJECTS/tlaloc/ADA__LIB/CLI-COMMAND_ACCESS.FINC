@@ -81,7 +81,7 @@ ELB 1
 
 begin:
 VAR	ANON_32_12_disp, Q
-VAR	ANON_32_12__u,   Q
+VAR	ANON_32_12__u, Q
 namespace ANON_32_12_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
@@ -153,7 +153,7 @@ VAR	RET_INFO_L14, Q
 L12:
 L11:
 VAR	ANON_45_13_disp, Q
-VAR	ANON_45_13__u,   Q
+VAR	ANON_45_13__u, Q
 namespace ANON_45_13_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
@@ -163,8 +163,8 @@ end namespace
 	LVA 1, ANON_45_13_info.SIZ__
 	SA  1, ANON_45_13__u
 	LVA 1, ANON_45_13_disp
-	VAR SELARG_L15_disp, q
-	VAR SELARG_L15__u, q
+	VAR SELARG_L15_disp, Q
+	VAR SELARG_L15__u, Q
 	LA	 0, STANDARD.CLI.ENTRIES_disp
 	LD 0,	STANDARD.CLI.CURRENT_VERB_disp
 	DUP
@@ -472,7 +472,7 @@ LOOP__1:
 	CEQ
 	BF	L32
 VAR	ANON_97_12_disp, Q
-VAR	ANON_97_12__u,   Q
+VAR	ANON_97_12__u, Q
 namespace ANON_97_12_info
   VAR SIZ__, D
   VAR _COMP_SIZ, D
@@ -482,8 +482,8 @@ end namespace
 	LVA 1, ANON_97_12_info.SIZ__
 	SA  1, ANON_97_12__u
 	LVA 1, ANON_97_12_disp
-	VAR SELARG_L33_disp, q
-	VAR SELARG_L33__u, q
+	VAR SELARG_L33_disp, Q
+	VAR SELARG_L33__u, Q
 	LA	 0, STANDARD.CLI.VALUES_disp
 	LD 1,	VL28_disp
 	DUP

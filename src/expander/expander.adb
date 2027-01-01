@@ -71,6 +71,17 @@ is
     CHAR_SIZE			: constant		:= 1;					--| CARACTERE SUR 8 BITS
     INTG_SIZE			: constant		:= 8;					--| ENTIER SUR 64 BITS
 
+				--| Lot 6 : largeur d'une adresse et d'un mot de calcul.  Chaque emission dit laquelle
+				--| des deux elle veut ; seules les valeurs d'ici changeront avec le profil (P32 : 'D',
+				--| 'D', "4", "12", "16").  L'alignement sur 8 octets, lui, reste ecrit sur place.
+				--|	VAR X, T_ADR	LA SA	"L" & T_ADR	une adresse, ou une longueur ou un pas en octets
+				--|	VAR X, T_MOT		"L" & T_MOT	une valeur : entier, fixe, flottant, resultat scalaire
+    T_ADR				: constant CHARACTER	:= 'Q';					--| lettre LLIR d'une cellule d'adresse
+    T_MOT				: constant CHARACTER	:= 'Q';					--| lettre LLIR d'une cellule de calcul
+    OFS_INFO			: constant STRING		:= "8";					--| doublet : info_ptr, apres data_ptr (ADDR_SIZE)
+    OFS_IMAGES			: constant STRING		:= "16";					--| patron d'enumeration : doublet des images,
+    OFS_IMAGES_INFO		: constant STRING		:= "24";					--| apres SIZ__, FST, LST (3 mots de 32 bits), cadre
+
     type LOOP_CODE			is (DEC, GT, INC, LT);
 
     OUTPUT_CODE			: BOOLEAN			:= TRUE;					-- Dans le traitement de spécif on désactive le codage
@@ -868,7 +879,7 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 
 	PUT_LINE( "STANDARD = 'STANDARD'" );
 	PUT_LINE( "namespace STANDARD" );
-	PUT_LINE( "  virtual at 8" );
+	PUT_LINE( "  virtual at " & IMAGE( STACK_ELEMENT_SIZE ) );
 	PUT_LINE( "    VARzone::" );
 	PUT_LINE( "  end virtual" );
 

@@ -55,12 +55,12 @@ is
         LVL	:constant STRING	:= IMAGE( DI( CD_LEVEL, TS ) );
       begin
         PUT_LINE( tab & "DUP" );
-        PUT( tab & "LQ" & tab & LVL & ", " );
+        PUT( tab & "L" & CODI.T_MOT & tab & LVL & ", " );
         REGIONS_PATH( NOM );
         PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, NOM ) ) & ".COLL__" );
         PUT_LINE( tab & "ADD" );
         PUT_LINE( tab & "DUP" );
-        PUT( tab & "SQ" & tab & LVL & ", " );
+        PUT( tab & "S" & CODI.T_MOT & tab & LVL & ", " );
         REGIONS_PATH( NOM );
         PUT_LINE( '_' & PRINT_NAME( D( LX_SYMREP, NOM ) ) & ".COLL__" );
         CODE_EXP( D( SM_STORAGE_SIZE, TS ) );
@@ -264,7 +264,7 @@ is
     end	LE_PAS;
 
   begin
-    PUT_LINE( "VAR " & BASE & ", Q" );
+    PUT_LINE( "VAR " & BASE & ", " & CODI.T_ADR );
     PUT_LINE( "VAR __ASIZ" & N & ", D" );
     if  ARTICLES_DYN  then									--| _PAS du type tableau, fabrique avec lui
       PUT_LINE( "VAR " & PAS & ", D" );								--| (lot 54, GABARIT_ET_PAS)
@@ -336,8 +336,8 @@ is
         OBJ	:constant STRING	:= "__INI" & NEW_LABEL;						--| crees (les autres restent a zero)
         LEN	:constant STRING	:= OBJ & "_L";
       begin
-        PUT_LINE( "VAR " & OBJ & ", Q" );
-        PUT_LINE( "VAR " & LEN & ", Q" );
+        PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
+        PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & OBJ );
         PUT_LINE( tab & "LD" & tab & LVL & ", __ASIZ" & N );
@@ -353,10 +353,10 @@ is
         PASO	:constant STRING	:= OBJ & "_P";
         GAB	:constant STRING	:= OBJ & "_G";
       begin
-        PUT_LINE( "VAR " & OBJ & ", Q" );
-        PUT_LINE( "VAR " & LEN & ", Q" );
-        PUT_LINE( "VAR " & PASO & ", Q" );
-        PUT_LINE( "VAR " & GAB & ", Q" );
+        PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
+        PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );
+        PUT_LINE( "VAR " & PASO & ", " & CODI.T_ADR );
+        PUT_LINE( "VAR " & GAB & ", " & CODI.T_ADR );
         PUT_LINE( tab & "DUP" );
         PUT_LINE( tab & "SA" & tab & LVL & ", " & OBJ );
         PUT_LINE( tab & "LD" & tab & LVL & ", __ASIZ" & N );
@@ -413,9 +413,9 @@ is
     end	CHAMP_SOURCE;
 
   begin
-    PUT_LINE( "VAR " & BASE & ", Q" );
-    PUT_LINE( "VAR " & SRC_D & ", Q" );
-    PUT_LINE( "VAR " & SRC_I & ", Q" );
+    PUT_LINE( "VAR " & BASE & ", " & CODI.T_ADR );
+    PUT_LINE( "VAR " & SRC_D & ", " & CODI.T_ADR );
+    PUT_LINE( "VAR " & SRC_I & ", " & CODI.T_ADR );
     while  EXP.TY = DN_PARENTHESIZED  loop
       EXP := D( AS_EXP, EXP );
     end loop;
@@ -424,7 +424,7 @@ is
     PUT_LINE( tab & "DUP" );
     PUT_LINE( tab & "LA" & tab & "-1, 0" );
     PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_D );
-    PUT_LINE( tab & "LA" & tab & "-1, 8" );
+    PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
     PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_I );
 
     if  CODI.CHECKS_ENABLED  and then  QUAL_TYPE.TY = DN_CONSTRAINED_ARRAY  then
@@ -511,8 +511,8 @@ is
     end	CHAMP_SOURCE;
 
   begin
-    PUT_LINE( "VAR " & SRC_D & ", Q" );
-    PUT_LINE( "VAR " & SRC_I & ", Q" );
+    PUT_LINE( "VAR " & SRC_D & ", " & CODI.T_ADR );
+    PUT_LINE( "VAR " & SRC_I & ", " & CODI.T_ADR );
     while  EXP.TY = DN_PARENTHESIZED  loop
       EXP := D( AS_EXP, EXP );
     end loop;
@@ -520,7 +520,7 @@ is
     PUT_LINE( tab & "DUP" );
     PUT_LINE( tab & "LA" & tab & "-1, 0" );
     PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_D );
-    PUT_LINE( tab & "LA" & tab & "-1, 8" );
+    PUT_LINE( tab & "LA" & tab & "-1, " & CODI.OFS_INFO );
     PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC_I );
     if  CODI.CHECKS_ENABLED  then
       while  not IS_EMPTY( IDX_S )  loop
@@ -596,7 +596,7 @@ is
 	if  BASE_REC.TY = DN_CONSTRAINED_RECORD  then
 	  BASE_REC := FULL_TYPE_VIEW( D( SM_BASE_TYPE, BASE_REC ) );
 	end if;
-	PUT_LINE( "VAR " & SRC & ", Q" );
+	PUT_LINE( "VAR " & SRC & ", " & CODI.T_ADR );
 	CODE_COMPOSITE_DATA_ADDRESS( D( AS_EXP, QUALIFIED ) );
 	PUT_LINE( tab & "SA" & tab & LVL & ", " & SRC );
 	PUT( tab & "LID" & tab & LVL & ", " & SRC & ", " );
@@ -619,7 +619,7 @@ is
       REGIONS_PATH( DESIG_NAME );
       PUT_LINE( DESIG_STR & ".size" );
     elsif  DESIG_TYPE.TY in CLASS_SCALAR  or else  CODI.EST_ACCES( DESIG_TYPE )  then
-      PUT_LINE( tab & "LI" & tab & "8" );							-- scalaire ou acces : un mot au plus
+      PUT_LINE( tab & "LI" & tab & IMAGE( CODI.STACK_ELEMENT_SIZE ) );							-- scalaire ou acces : un mot au plus
     else
       PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );
       REGIONS_PATH( DESIG_NAME );
@@ -630,7 +630,7 @@ is
     ALLOUER;
 
     if  D( AS_EXP, QUALIFIED ).TY = DN_AGGREGATE  then
-      PUT_LINE( "VAR " & ANON & "_ptr, Q" );
+      PUT_LINE( "VAR " & ANON & "_ptr, " & CODI.T_ADR );
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & ANON & "_ptr" );
       CODE_AGGREGATE( D( AS_EXP, QUALIFIED ), DESIG_TYPE );
@@ -738,7 +738,7 @@ is
         declare
           OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
         begin
-          PUT_LINE( "VAR " & OBJ & ", Q" );
+          PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
           PUT_LINE( tab & "DUP" );								-- @objet (reste : valeur d'acces)
           PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & OBJ );
           DECLARATIONS.CODE_INIT_IMPLICITE( DESIG_TYPE, OBJ );
@@ -799,7 +799,7 @@ is
 	  declare
 	    OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
 	  begin
-	    PUT_LINE( "VAR " & OBJ & ", Q" );
+	    PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
 	    PUT_LINE( tab & "DUP" );								-- @objet (reste : valeur d'acces)
 	    PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & OBJ );
 	    DECLARATIONS.CODE_INIT_IMPLICITE( DESIG_TYPE, OBJ );
@@ -830,8 +830,8 @@ is
 	  OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
 	  LEN	:constant STRING	:= OBJ & "_L";
 	begin
-	  PUT_LINE( "VAR " & OBJ & ", Q" );
-	  PUT_LINE( "VAR " & LEN & ", Q" );
+	  PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
+	  PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );
 	  PUT_LINE( tab & "DUP" );								-- @donnees (reste : valeur d'acces)
 	  PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & OBJ );
 	  PUT_LINE( tab & "LD" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & NOM & ".SIZ__" );
@@ -866,10 +866,10 @@ is
 	NIV	:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
 	TNIV	:constant STRING	:= IMAGE( DI( CD_LEVEL, DESIG_TYPE ) );
         begin
-	PUT_LINE( "VAR " & OBJ & ", Q" );
-	PUT_LINE( "VAR " & LEN & ", Q" );
-	PUT_LINE( "VAR " & PAS & ", Q" );
-	PUT_LINE( "VAR " & GAB & ", Q" );
+	PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & PAS & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & GAB & ", " & CODI.T_ADR );
 	PUT_LINE( tab & "DUP" );								-- @donnees (reste : valeur d'acces)
 	PUT_LINE( tab & "SA" & tab & NIV & ", " & OBJ );
 	PUT( tab & "LD" & tab & TNIV & ", " );							-- longueur : SIZ / 8
@@ -900,8 +900,8 @@ is
 	OBJ	:constant STRING	:= "__INI" & NEW_LABEL;
 	LEN	:constant STRING	:= OBJ & "_L";
         begin
-	PUT_LINE( "VAR " & OBJ & ", Q" );
-	PUT_LINE( "VAR " & LEN & ", Q" );
+	PUT_LINE( "VAR " & OBJ & ", " & CODI.T_ADR );
+	PUT_LINE( "VAR " & LEN & ", " & CODI.T_ADR );
 	PUT_LINE( tab & "DUP" );								-- @donnees (reste : valeur d'acces)
 	PUT_LINE( tab & "SA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & OBJ );
 	PUT( tab & "LD" & tab & IMAGE( DI( CD_LEVEL, DESIG_TYPE ) ) & ", " );

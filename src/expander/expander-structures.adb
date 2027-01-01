@@ -713,7 +713,7 @@ is
         begin											--| lot 65 : corps de paquetage (instance comprise) :
 			-- PILIER 11 : frame porteur -> contexte de reprise (push a begin:, apres		--| meme contexte de reprise, dans le cadre englobant
 			-- l'elaboration : LRM 11.4.2 gratuit).  Publication d'EXC_TOP en DERNIER.		--| ou il s'elabore (LRM 11.4.1)
-	PUT_LINE( "VAR" & tab & CTX_NAME & ", q," & INTEGER'IMAGE( 8 + CODI.CUR_LEVEL ) );			-- 7 en-tete + (lvl+1) display
+	PUT_LINE( "VAR" & tab & CTX_NAME & ", " & CODI.T_ADR & "," & INTEGER'IMAGE( 8 + CODI.CUR_LEVEL ) );			-- 7 en-tete + (lvl+1) display
 	PUT_LINE( tab & "LA" & tab & "0, STANDARD.EXCEPTIONS_TOP_CTX_disp" );
 	PUT_LINE( tab & "SA " & LVL_STR & ',' & tab & CTX_NAME );						-- PREV_CTX
 	PUT_LINE( tab & "LCA" & tab & DSP_LBL );

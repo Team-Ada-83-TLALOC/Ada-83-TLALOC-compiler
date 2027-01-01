@@ -107,14 +107,14 @@ is
         end if;											--| type (LRM 3.8)
         PUT_LINE( TYPE_STR & " = '" & TYPE_STR & "'" );
         PUT_LINE( "namespace " & TYPE_STR );
-        PUT_LINE( "VAR use__info, Q" );								-- patron d'acces (comme
+        PUT_LINE( "VAR use__info, " & CODI.T_ADR );						-- patron d'acces (comme
         PUT_LINE( "VAR SIZ__, D" );									-- CODE_ACCESS_DECL) : lu par
         PUT_LINE( tab & "LVA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", SIZ__" );				-- les actuels generiques
         PUT_LINE( tab & "SA"  & tab & IMAGE( CODI.CUR_LEVEL ) & ", use__info" );
         PUT_LINE( tab & "LI"  & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
         CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD"  & tab & IMAGE( CODI.CUR_LEVEL ) & ", SIZ__" );
-        PUT_LINE( "VAR DESIG__u, Q" );
+        PUT_LINE( "VAR DESIG__u, " & CODI.T_ADR );
         if  SUFFIXE_PORTEUR( DES ) = "__desig"  then							--| lot 82 : son patron
           PUT_LINE( tab & "LA" & tab & IMAGE( CODI.CUR_LEVEL ) & ", " & TYPE_INFO_STR( DES ) & ".use__info" );
         else
@@ -279,7 +279,7 @@ is
       begin
         PUT_LINE( BASE_STR & " = '" & BASE_STR & "'" );
         PUT_LINE( "namespace " & BASE_STR );
-        PUT_LINE( "VAR use__info, Q" );
+        PUT_LINE( "VAR use__info, " & CODI.T_ADR );
         PUT_LINE( "BEGIN_BLOC_DEF" );
         CODE_ENUM_LITERAL_S( D( SM_LITERAL_S, BASE ) );
         PUT_LINE( "END_BLOC_DEF " & IMAGE( DI( CD_IMPL_SIZE, BASE ) )
@@ -290,7 +290,7 @@ is
 
         PUT_LINE( TYPE_STR & " = '" & TYPE_STR & "'" );					-- _T : patron de sous-type
         PUT_LINE( "namespace " & TYPE_STR );						-- (meme forme qu'ENUMERATION_SUBTYPE)
-        PUT_LINE( "VAR use__info, Q" );
+        PUT_LINE( "VAR use__info, " & CODI.T_ADR );
         PUT_LINE( "VAR SIZ__, D" );
         PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -303,16 +303,16 @@ is
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", FST" );
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => TRUE );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", LST" );
-        PUT_LINE( "VAR IMAGES__d, Q" );
-        PUT_LINE( "VAR IMAGES__i, Q" );
-        PUT_LINE( "VAR PARENT__u, Q" );
+        PUT_LINE( "VAR IMAGES__d, " & CODI.T_ADR );
+        PUT_LINE( "VAR IMAGES__i, " & CODI.T_ADR );
+        PUT_LINE( "VAR PARENT__u, " & CODI.T_ADR );
         PUT_LINE( tab & "LA" & tab & LVL_STR & ", " & BASE_STR & ".use__info" );
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", PARENT__u" );
         PUT_LINE( tab & "LA" & tab & LVL_STR & ", PARENT__u" );
-        PUT_LINE( tab & "LA  ,  16" );
+        PUT_LINE( tab & "LA  ,  " & CODI.OFS_IMAGES );
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", IMAGES__d" );
         PUT_LINE( tab & "LA" & tab & LVL_STR & ", PARENT__u" );
-        PUT_LINE( tab & "LA  ,  24" );
+        PUT_LINE( tab & "LA  ,  " & CODI.OFS_IMAGES_INFO );
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", IMAGES__i" );
         PUT_LINE( "end namespace" );
       end;
@@ -324,7 +324,7 @@ is
 
     PUT_LINE( TYPE_STR & " = '" & TYPE_STR & "'" );
     PUT_LINE( "namespace " & TYPE_STR );
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
 
     PUT_LINE( "BEGIN_BLOC_DEF" );
     CODE_ENUM_LITERAL_S( D( SM_LITERAL_S, TYPE_SPEC ) );
@@ -468,7 +468,7 @@ is
     PUT_LINE( TYPE_STR & " = '" & TYPE_STR & "'" );
     PUT_LINE( "namespace " & TYPE_STR );
 
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
     PUT_LINE( "VAR SIZ__, D" );									-- VAR taille de patron SIZ__
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );							-- Adresse debut patron sur SIZ__
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -587,7 +587,7 @@ is
     PUT_LINE( SUBTYPE_STR & " = '" & SUBTYPE_STR & "'" );
     PUT_LINE( "namespace " & SUBTYPE_STR );
 
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
     PUT_LINE( "VAR SIZ__, D" );
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -602,12 +602,12 @@ is
     BORNE( EXP_LST );
     PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", LST" );
 
-    PUT_LINE( "VAR NUMER, Q" );
-    PUT_LINE( "VAR DENOM, Q" );
+    PUT_LINE( "VAR NUMER, " & CODI.T_MOT );
+    PUT_LINE( "VAR DENOM, " & CODI.T_MOT );
     EMIT_TERME_SMALL( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
-    PUT_LINE( tab & "SQ" & tab & LVL_STR & ", NUMER" );
+    PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", NUMER" );
     EMIT_TERME_SMALL( PRINT_NUM( D( XD_DENOM, SMALL_VAL ) ) );
-    PUT_LINE( tab & "SQ" & tab & LVL_STR & ", DENOM" );
+    PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", DENOM" );
 
     PUT_LINE( "end namespace" );
 
@@ -718,11 +718,11 @@ is
     PUT_LINE( TYPE_STR & " = '" & TYPE_STR & "'" );
     PUT_LINE( "namespace " & TYPE_STR );
 
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
 
     PUT_LINE( "VAR SIZ__, D" );									-- VAR taille du patron
-    PUT_LINE( "VAR FST, Q" );
-    PUT_LINE( "VAR LST, Q" );
+    PUT_LINE( "VAR FST, " & CODI.T_MOT );
+    PUT_LINE( "VAR LST, " & CODI.T_MOT );
 
     declare
       FLOAT_RANGE	: TREE		:= D( SM_RANGE, FLOAT_SPEC );
@@ -738,10 +738,10 @@ is
       PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille de patron
 
       CODE_BORNE_FLOTTANTE( EXP_FST, FLOAT_SPEC );							--| lot 93 : borne fixe convertie
-      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", FST" );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", FST" );
 
       CODE_BORNE_FLOTTANTE( EXP_LST, FLOAT_SPEC );
-      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", LST" );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", LST" );
 
       EMIT_FLOAT_MODEL_INFO( LVL_STR, FLOAT_SPEC );						-- DIGITS .. BASE_MANTISSA
     end;
@@ -769,7 +769,7 @@ is
     E_TYPE	: TREE		:= CODI.FULL_TYPE_VIEW( COMP_TYPE );
     E_BASE	: TREE		:= E_TYPE;
   begin
-    PUT_LINE( "VAR _GABARIT, Q" );
+    PUT_LINE( "VAR _GABARIT, " & CODI.T_ADR );
     if  E_BASE.TY = DN_CONSTRAINED_RECORD  then
       E_BASE := CODI.FULL_TYPE_VIEW( D( SM_BASE_TYPE, E_BASE ) );
     end if;
@@ -865,7 +865,7 @@ is
     PUT_LINE( TYPE_ID_STR & " = '" & TYPE_ID_STR & "'" );
     PUT_LINE( "namespace " & TYPE_ID_STR );
 
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
     PUT_LINE( "VAR SIZ__, D" );									-- VAR taille de patron
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );							-- Adresse debut de patron
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -1501,7 +1501,7 @@ is
 
     DI( CD_LEVEL, TYPE_SPEC, INTEGER( LVL ) );
 
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
     PUT_LINE( "VAR SIZ__, D" );									-- VAR taille de patron
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );							-- Adresse debut de patron
     PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -1957,7 +1957,7 @@ is
         return  0;											-- INTENTIONNEL : non contraint -> non statique
 
       elsif  TS.TY = DN_FLOAT  then									--| lot 32 : FLOAT et LONG_FLOAT sont portes en
-	return  64;										--| double (LIQ / SQ) : 8 octets dans un record,
+	return  CODI.STACK_ELEMENT_SIZE * CODI.STORAGE_UNIT;							--| double (LIQ / SQ) : 8 octets dans un record,
 												--| comme dans un tableau (COMP_SIZE_BITS) ; avec
 												--| 4, le champ suivant ecrasait la moitie haute
 												--| (C : R := (5, 6.0, TRUE), c37009a)
@@ -2362,7 +2362,7 @@ is
     PUT_LINE( TYPE_ID_STR & " = '" & TYPE_ID_STR & "'" );
     PUT_LINE( "namespace " & TYPE_ID_STR );
 
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
     PUT_LINE( "VAR SIZ__, D" );									-- Var taille de patron
     if  DECLARATIONS.A_PATRON_CONTRAINTE( TYPE_SPEC )  then						--| lot 51 (LRM 3.7.4) : patron du TYPE
       PUT_LINE( "VAR _CONTR, D" );									--| a defauts, adjacent a SIZ__ : non
@@ -2460,7 +2460,7 @@ is
 		  NOM	:constant STRING	:= "__DC_" & PRINT_NAME( D( LX_SYMREP, COMP_ID ) ) & '_'
 						   & PRINT_NAME( D( LX_SYMREP, DI_ID ) );
 		begin
-		  PUT_LINE( "VAR " & NOM & ", Q" );
+		  PUT_LINE( "VAR " & NOM & ", " & CODI.T_MOT );
 		  EXPRESSIONS.CODE_EXP( EXP );						--| controle a la creation de l'objet
 		  PUT_LINE( tab & "S" & OPER_SIZ_CHAR( D( SM_OBJ_TYPE, DI_ID ) ) & tab & LVL_STR & ", " & NOM );
 		end;
@@ -3064,7 +3064,7 @@ begin
   if  TYPE_SPEC.TY = DN_CONSTRAINED_RECORD  and then  DECLARATIONS.A_PATRON_CONTRAINTE( TYPE_SPEC )
     and then  D( SM_TYPE_SPEC, TYPE_NAME ) = TYPE_SPEC
   then										--| lot 51 (LRM 3.7.4) : sous-type CONTRAINT
-    PUT_LINE( "VAR use__info, Q" );							--| d'un record a defauts -- patron PROPRE,
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );						--| d'un record a defauts -- patron PROPRE,
     PUT_LINE( "VAR SIZ__, D" );								--| disposition de celui du type, _CONTR = 1 ;
 												--| chaque nom a le sien (SUBTYPE T IS S :
 												--| noeud partage, XD_SOURCE_NAME renomme)
@@ -3226,7 +3226,7 @@ begin
     PUT_LINE( TYPE_STR & " = '" & TYPE_STR & "'" );
     PUT_LINE( "namespace " & TYPE_STR );
 
-    PUT_LINE( "VAR use__info, Q" );
+    PUT_LINE( "VAR use__info, " & CODI.T_ADR );
     PUT_LINE( "VAR SIZ__, D" );									-- VAR taille de patron
     PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );							-- Adresse debut de patron
     PUT_LINE( tab & "SA"  & tab & LVL_STR & ", use__info" );
@@ -3235,12 +3235,12 @@ begin
     PUT_LINE( tab & "SD"  & tab & LVL_STR & ", SIZ__" );							-- Taille de patron
 
     if  D( SM_STORAGE_SIZE, TYPE_SPEC ) /= TREE_VOID  then						--| lot 90 : compteur de la collection
-      PUT_LINE( "VAR COLL__, Q" );									--| a clause T'STORAGE_SIZE (octets
+      PUT_LINE( "VAR COLL__, " & CODI.T_MOT );								--| a clause T'STORAGE_SIZE (octets
       PUT_LINE( tab & "LI" & tab & '0' );								--| alloues ; ALLOCATEURS.ALLOUER)
-      PUT_LINE( tab & "SQ" & tab & LVL_STR & ", COLL__" );
+      PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", COLL__" );
     end if;
 
-    PUT_LINE( "VAR DESIG__u, Q" );
+    PUT_LINE( "VAR DESIG__u, " & CODI.T_ADR );
 
     if  DESIG_TYPE.TY = DN_PRIVATE  or else  DESIG_TYPE.TY = DN_L_PRIVATE
 	or else  DESIG_TYPE.TY = DN_INCOMPLETE  or else  DESIG_TYPE = TREE_VOID
@@ -3603,7 +3603,7 @@ begin
         PUT_LINE( SUBTYPE_STR & " = '" & SUBTYPE_STR & "'" );
         PUT_LINE( "namespace " & SUBTYPE_STR );
 
-        PUT_LINE( "VAR use__info, Q" );
+        PUT_LINE( "VAR use__info, " & CODI.T_ADR );
         PUT_LINE( "VAR SIZ__, D" );									-- VAR taille de patron
         PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );						-- Adresse debut de patron
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -3619,7 +3619,7 @@ begin
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( INT_RANGE, IS_LAST => TRUE );
         PUT_LINE( tab & 'S' & SIZE_CHAR & tab & LVL_STR & ", LST" );
 
-        PUT_LINE( "VAR PARENT__u, Q" );
+        PUT_LINE( "VAR PARENT__u, " & CODI.T_ADR );
         PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, BASE_TYPE ) ) & ", " );
         REGIONS_PATH( D( XD_SOURCE_NAME, D( SM_BASE_TYPE, TYPE_SPEC ) ) );
         PUT_LINE(  BASETYPE_STR & ".use__info"	);
@@ -3647,7 +3647,7 @@ begin
         PUT_LINE( SUBTYPE_STR & " = '" & SUBTYPE_STR & "'" );
         PUT_LINE( "namespace " & SUBTYPE_STR );
 
-        PUT_LINE( "VAR use__info, Q" );
+        PUT_LINE( "VAR use__info, " & CODI.T_ADR );
         PUT_LINE( "VAR SIZ__, D" );									-- VAR taille de patron
         PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );						-- Adresse debut patron
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", use__info" );
@@ -3672,18 +3672,18 @@ begin
         EXPRESSIONS.CODE_DISCRETE_RANGE_BOUND( ENUM_RANGE, IS_LAST => TRUE );
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", LST" );
 
-        PUT_LINE( "VAR IMAGES__d, Q" );								-- @16 : doublet des images
-        PUT_LINE( "VAR IMAGES__i, Q" );								-- @24   du type de base
-        PUT_LINE( "VAR PARENT__u, Q" );								-- @32
+        PUT_LINE( "VAR IMAGES__d, " & CODI.T_ADR );						-- @16 : doublet des images
+        PUT_LINE( "VAR IMAGES__i, " & CODI.T_ADR );						-- @24   du type de base
+        PUT_LINE( "VAR PARENT__u, " & CODI.T_ADR );						-- @32
         PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, BASE_TYPE ) ) & tab & ", " );
         REGIONS_PATH( D( XD_SOURCE_NAME, BASE_TYPE ) );
         PUT_LINE(  BASETYPE_STR & ".use__info"	);
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", PARENT__u" );
         PUT_LINE( tab & "LA" & tab & LVL_STR & ", PARENT__u" );
-        PUT_LINE( tab & "LA  ,  16" );
+        PUT_LINE( tab & "LA  ,  " & CODI.OFS_IMAGES );
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", IMAGES__d" );
         PUT_LINE( tab & "LA" & tab & LVL_STR & ", PARENT__u" );
-        PUT_LINE( tab & "LA  ,  24" );
+        PUT_LINE( tab & "LA  ,  " & CODI.OFS_IMAGES_INFO );
         PUT_LINE( tab & "SA" & tab & LVL_STR & ", IMAGES__i" );
 
         PUT_LINE( "end namespace" );
@@ -3735,10 +3735,10 @@ begin
         PUT_LINE( SUBTYPE_STR & " = '" & SUBTYPE_STR & "'" );
         PUT_LINE( "namespace " & SUBTYPE_STR );
 
-        PUT_LINE( "VAR use__info, Q" );
+        PUT_LINE( "VAR use__info, " & CODI.T_ADR );
         PUT_LINE( "VAR SIZ__, D" );									-- VAR taille patron
-        PUT_LINE( "VAR FST, Q" );
-        PUT_LINE( "VAR LST, Q" );
+        PUT_LINE( "VAR FST, " & CODI.T_MOT );
+        PUT_LINE( "VAR LST, " & CODI.T_MOT );
 
         PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );						-- Adresse debut patron
         PUT_LINE( tab & "SA"  & tab & LVL_STR & ", use__info" );
@@ -3748,14 +3748,14 @@ begin
         PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille patron
 
         EXPRESSIONS.CODE_EXP( EXP_FST );
-        PUT_LINE( tab & "SQ" & tab & LVL_STR & ", FST" );
+        PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", FST" );
 
         EXPRESSIONS.CODE_EXP( EXP_LST );
-        PUT_LINE( tab & "SQ" & tab & LVL_STR & ", LST" );
+        PUT_LINE( tab & "S" & CODI.T_MOT & tab & LVL_STR & ", LST" );
 
         EMIT_FLOAT_MODEL_INFO( LVL_STR, TYPE_SPEC );						-- DIGITS .. BASE_MANTISSA, avant PARENT__u
 
-        PUT_LINE( "VAR PARENT__u, Q" );
+        PUT_LINE( "VAR PARENT__u, " & CODI.T_ADR );
         PUT( tab & "LA " & IMAGE( DI( CD_LEVEL, BASE_TYPE ) ) & tab & ", " );
         REGIONS_PATH( D( XD_SOURCE_NAME, BASE_TYPE ) );
         PUT_LINE( BASETYPE_STR & ".use__info" );
@@ -3790,14 +3790,14 @@ begin
         DES	: TREE	:= D( SM_DESIG_TYPE, TYPE_SPEC );
         BASE	: TREE	:= D( SM_BASE_TYPE, TYPE_SPEC );
       begin
-        PUT_LINE( "VAR use__info, Q" );								--| patron d'acces, comme le type (CODE_ACCESS_DECL) :
+        PUT_LINE( "VAR use__info, " & CODI.T_ADR );						--| patron d'acces, comme le type (CODE_ACCESS_DECL) :
         PUT_LINE( "VAR SIZ__, D" );								--| lu par un allocateur dont le designe est ce
         PUT_LINE( tab & "LVA" & tab & LVL_STR & ", SIZ__" );					--| sous-type (NEW CA_UR'(...), c48009c)
         PUT_LINE( tab & "SA"  & tab & LVL_STR & ", use__info" );
         PUT_LINE( tab & "LI"  & tab & IMAGE( CODI.ADDR_SIZE * CODI.STORAGE_UNIT ) );
         CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
         PUT_LINE( tab & "SD"  & tab & LVL_STR & ", SIZ__" );
-        PUT_LINE( "VAR DESIG__u, Q" );
+        PUT_LINE( "VAR DESIG__u, " & CODI.T_ADR );
         if  BASE.TY = DN_ACCESS  and then  D( XD_SOURCE_NAME, BASE ).TY = DN_TYPE_ID  then		--| patron du designe : celui de la base nommee
 	  PUT( tab & "LA" & tab & IMAGE( DI( CD_LEVEL, BASE ) ) & ", " );
 	  REGIONS_PATH( D( XD_SOURCE_NAME, BASE ) );

@@ -78,10 +78,10 @@ is					-----
     LVL		:constant STRING	:= IMAGE( CODI.CUR_LEVEL );
   begin
     NUM_RESERVE := NUM_RESERVE + 1;
-    PUT_LINE( "VAR " & CELLULE & ", Q" );
-    PUT_LINE( tab & "SQ" & tab & LVL & ", " & CELLULE );
+    PUT_LINE( "VAR " & CELLULE & ", " & T_MOT );
+    PUT_LINE( tab & "S" & T_MOT & tab & LVL & ", " & CELLULE );
     PUT_LINE( tab & "LI" & tab & '0' );								-- lieu resultat
-    PUT_LINE( tab & "LQ" & tab & LVL & ", " & CELLULE );
+    PUT_LINE( tab & "L" & T_MOT & tab & LVL & ", " & CELLULE );
     PUT_LINE( tab & "CALL" & tab & "STANDARD. ,RESERVER_L12" );					-- ATTENTION : synchro avec STANDARD
   end	CODE_RESERVER;
 	-------------
@@ -368,7 +368,7 @@ is					-----
 	=> return TYPE_SIZE( D( SM_BASE_TYPE, TYPE_SPEC ) );
     when DN_ARRAY			=> return 2 * ADDR_SIZE;
     when DN_ENUMERATION | DN_INTEGER	=> return INTG_SIZE;
-    when DN_FLOAT			=> return ADDR_SIZE;			-- 8 octets = 64 bits IEEE 754 double
+    when DN_FLOAT			=> return STACK_ELEMENT_SIZE;			-- 8 octets = 64 bits IEEE 754 double
     when DN_L_PRIVATE		=> return TYPE_SIZE( D( SM_TYPE_SPEC, TYPE_SPEC ) );
     when others =>
       TROU( "TYPE_SIZE type illicite", TYPE_SPEC );
@@ -937,7 +937,8 @@ is					-----
     VUE		:constant TREE	:= FULL_TYPE_VIEW( DEFN );						--| taille de la vue PLEINE : un type prive
 												--| (ou incomplet) n'a pas de CD_IMPL_SIZE
   begin
-    if  VUE.TY = DN_FLOAT  or  EST_ACCES( VUE )  then return 'Q'; end if;
+    if  EST_ACCES( VUE )  then return  T_ADR; end if;
+    if  VUE.TY = DN_FLOAT  then return  T_MOT; end if;
 
     declare
       TS		: TREE		:= VUE;
@@ -983,7 +984,8 @@ is					-----
 
   begin
     -- Les flottants sont toujours en double IEEE 754 = 64 bits = qword
-    if  EXP_TYPE.TY = DN_FLOAT  or  EST_ACCES( EXP_TYPE ) then return 'Q'; end if;
+    if  EST_ACCES( EXP_TYPE )  then return  T_ADR; end if;
+    if  EXP_TYPE.TY = DN_FLOAT  then return  T_MOT; end if;
     declare
       SIZ		: NATURAL		:= DI( CD_IMPL_SIZE, EXP_TYPE );
     begin
