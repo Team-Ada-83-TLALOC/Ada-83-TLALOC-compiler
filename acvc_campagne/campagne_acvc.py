@@ -128,6 +128,17 @@ def pile_max():
 	except Exception:
 		pass
 
+CIBLES	= { 'X86_64': ( ".x86exe", None ), 'ARM64': ( ".arm64exe", "qemu-aarch64" ), 'RISCV64': ( ".riscv64exe", "qemu-riscv64" ) }
+	# lot 5 : cible des programmes de test -> suffixe de l'executable, emulateur (le compilateur, lui, reste en x86-64)
+
+def cible_de( a ):
+	return getattr( a, 'cible', None ) or 'X86_64'
+
+def verifie_cible( a ):
+	emulateur = CIBLES[ cible_de( a ) ][ 1 ]
+	if emulateur and not shutil.which( emulateur ):  sys.exit( "EMULATEUR INTROUVABLE : %s (cible %s)" % ( emulateur, cible_de( a ) ) )
+	if emulateur and getattr( a, 'optimise', False ):  sys.exit( "--optimise : x86-64 seulement" )
+
 def appel( exe_dir, exe, commande, delai ):
 	try:
 		p = subprocess.run( [ os.path.join( exe_dir, exe ) ], input = commande + "\n", cwd = exe_dir,
@@ -384,22 +395,25 @@ def lance_un( a, t, garder = False, exec_dir = None ):
 		if loc:  detail = loc
 	if verdict is None:
 		u = t[ 'principal' ]
+		suffixe, emulateur = CIBLES[ cible_de( a ) ]				# lot 5
+		pour = "/TARGET_CPU=" + cible_de( a ) + " " if emulateur else ""
 		for etape in ( "BIND", "CODE" ):
 			opt = "/OPTIMIZE " if etape == "CODE" and getattr( a, 'optimise', False ) else ""	# lot 2
+			opt = pour + opt						# lot 5 : BIND et CODE pour la cible
 			rc, out, dd = appel( exe_dir, exe, etape + " /PROJECT=" + w + "/ " + opt + u, a.delai_compil )
 			journal.append( "$ " + etape + " " + opt + u + "\n" + out )
 			if dd or rc != 0 or RE_EXC.search( out ):
 				verdict, detail = etape + "_KO", diagnostic( rc, out, dd )
 				break
 		if verdict is None:
-			x = os.path.join( w, "ADA__LIB", u + ".x86exe" )
+			x = os.path.join( w, "ADA__LIB", u + suffixe )
 			if not os.path.exists( x ):
 				verdict, detail = "CODE_KO", "executable absent"
 			else:
 				patch_memsz( x, a.reserve_test )
 				os.chmod( x, 0o755 )
 				delai = a.delai_exec_tasking if t.get( 'tasking' ) else a.delai_exec
-				verdict, detail = execute( x, exec_dir or w, delai, journal )
+				verdict, detail = execute( x, exec_dir or w, delai, journal, emulateur )
 	duree = time.time() - t0
 	with open( os.path.join( c, "journaux", t[ 'nom' ] + ".log" ), "w" ) as h:
 		h.write( "\n".join( journal ) )
@@ -416,12 +430,12 @@ def diagnostic( rc, out, dd ):
 	if not s:  s = ( "signal %d" % -rc ) if rc is not None and rc < 0 else ( "rc=%s : " % rc ) + ( l[ -1 ] if l else '' )
 	return s[ :200 ]
 
-def execute( x, w, delai, journal ):
+def execute( x, w, delai, journal, emulateur = None ):
 	p = None
 	try:
 		for essai in range( 20 ):
 			try:
-				p = subprocess.run( [ x ], cwd = w, stdin = subprocess.DEVNULL, capture_output = True, timeout = delai )
+				p = subprocess.run( [ emulateur, x ] if emulateur else [ x ], cwd = w, stdin = subprocess.DEVNULL, capture_output = True, timeout = delai )
 				break
 			except OSError as e:
 				if e.errno != 26 or essai == 19:  raise
@@ -465,6 +479,7 @@ def verifie_base( c, a, avec_t1 = True ):
 
 def cmd_lance( a ):
 	c = os.path.abspath( a.campagne )
+	verifie_cible( a )							# lot 5
 	verifie_base( c, a )
 	for d in ( "travail", "journaux" ):  os.makedirs( os.path.join( c, d ), exist_ok = True )
 	tests = inventaire( a.acvc, a.chapitres.split( ',' ) if a.chapitres else None, a.motif, a.serie, a.tasking )
@@ -619,6 +634,7 @@ def main():
 	p.add_argument( "--refaire", action = "store_true" )
 	p.add_argument( "--verdicts", default = None )
 	p.add_argument( "--base-perimee-ok", action = "store_true", help = "lancer meme si l'executable est plus recent que la base" )
+	p.add_argument( "--cible", choices = sorted( CIBLES ), default = "X86_64", help = "lot 5 : cible des tests ; ARM64 et RISCV64 passent par qemu" )
 	p.add_argument( "--optimise", action = "store_true", help = "lot 2 : les tests sont codes par CODE /OPTIMIZE" )
 	p = sp.add_parser( "rapport" )
 	p.add_argument( "--top", type = int, default = 25 )

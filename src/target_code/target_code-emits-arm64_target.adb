@@ -513,42 +513,77 @@ is					------------
 	------
 
 
-			---------
-  procedure		E_SDIV128									--| SDIV128_64_POS : (x3:x0) / x1, x1 > 0
-  is			---------									--| x0 = quotient, x3 = reste ; 29 mots,
-  begin												--| branchements internes FIXES (C3)
-    DD( 16#937FFC10# );										--| asr x16, x0, #63
-    DD( 16#EB10007F# );										--| cmp x3, x16
-    DD( 16#540000A1# );										--| b.ne slow (+7)
-    DD( 16#9AC10C02# );										--| sdiv x2, x0, x1
+			------
+  procedure		E_B_NE
+  is			------
+	--| Lot 5 : saut a STANDARD.ne_raise_ (NUMERIC_ERROR), fautes 128 (diviseur nul) et 129 (resultat signe hors de
+	--| 64 bits) de LLIR V8, comme en x86-64 (lot 46).  4 octets ; le branchement conditionnel qui precede l'enjambe.
+  begin
+    E_B( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "STANDARD.ne_raise_" ) ) );
+  end	E_B_NE;
+	------
+
+			------------------
+  procedure		E_DIVISEUR_NON_NUL
+  is			------------------
+	--| 8 octets (lot 5).  x1 = diviseur : nul -> NUMERIC_ERROR (faute 128)
+  begin
+    DD( 16#B5000041# );										--| cbnz x1, +8
+    E_B_NE;
+  end	E_DIVISEUR_NON_NUL;
+	------------------
+
+			-----------------
+  procedure		E_DIVISION_EXACTE
+  is			-----------------
+	--| 108 octets (lot 5 ; remplace SDIV128_64_POS, qui supposait le diviseur positif et ne controlait rien).
+	--| x3:x0 = dividende sur 128 bits, x1 = diviseur non nul.  |quotient| dans x0, |reste| dans x3, |diviseur| dans x1,
+	--| signe du quotient dans le bit 63 de x16.  Quotient de 2**64 ou plus -> NUMERIC_ERROR (faute 129).
+  begin
+    DD( 16#CA010070# );										--| eor x16, x3, x1
+    DD( 16#B6F80063# );										--| tbz x3, #63, +12
+    DD( 16#EB0003E0# );										--| negs x0, x0
+    DD( 16#DA0303E3# );										--| ngc x3, x3
+    DD( 16#F100003F# );										--| cmp x1, #0x0
+    DD( 16#DA815421# );										--| cneg x1, x1, mi
+    DD( 16#EB01007F# );										--| cmp x3, x1
+    DD( 16#54000043# );										--| b.cc +8
+    E_B_NE;
+    DD( 16#B50000A3# );										--| cbnz x3, +20
+    DD( 16#9AC10802# );										--| udiv x2, x0, x1
     DD( 16#9B018043# );										--| msub x3, x2, x1, x0
     DD( 16#AA0203E0# );										--| mov x0, x2
-    DD( 16#14000017# );										--| b fin (+23)
-    DD( 16#937FFC70# );										--| slow: asr x16, x3, #63
-    DD( 16#CA100000# );										--| eor x0, x0, x16
-    DD( 16#CA100063# );										--| eor x3, x3, x16
-    DD( 16#EB100000# );										--| subs x0, x0, x16
-    DD( 16#DA100063# );										--| sbc x3, x3, x16
+    DD( 16#1400000E# );										--| b +56
     DD( 16#AA0003E2# );										--| mov x2, x0
-    DD( 16#D2800000# );										--| mov x0, #0
-    DD( 16#D2800811# );										--| mov x17, #64
-    DD( 16#AB020042# );										--| boucle: adds x2, x2, x2
+    DD( 16#D2800000# );										--| mov x0, #0x0
+    DD( 16#D2800811# );										--| mov x17, #0x40
+    DD( 16#AB020042# );										--| adds x2, x2, x2
     DD( 16#BA030063# );										--| adcs x3, x3, x3
     DD( 16#D37FF800# );										--| lsl x0, x0, #1
-    DD( 16#54000062# );										--| b.cs soustraire (+3)
+    DD( 16#54000062# );										--| b.cs +12
     DD( 16#EB01007F# );										--| cmp x3, x1
-    DD( 16#54000063# );										--| b.lo suite (+3)
-    DD( 16#CB010063# );										--| soustraire: sub x3, x3, x1
-    DD( 16#B2400000# );										--| orr x0, x0, #1
-    DD( 16#F1000631# );										--| suite: subs x17, x17, #1
-    DD( 16#54FFFEE1# );										--| b.ne boucle (-9)
-    DD( 16#CA100000# );										--| eor x0, x0, x16
-    DD( 16#CB100000# );										--| sub x0, x0, x16
-    DD( 16#CA100063# );										--| eor x3, x3, x16
-    DD( 16#CB100063# );										--| sub x3, x3, x16
+    DD( 16#54000063# );										--| b.cc +12
+    DD( 16#CB010063# );										--| sub x3, x3, x1
+    DD( 16#B2400000# );										--| orr x0, x0, #0x1
+    DD( 16#F1000631# );										--| subs x17, x17, #0x1
+    DD( 16#54FFFEE1# );										--| b.ne -36
+  end	E_DIVISION_EXACTE;
+	-----------------
 
-  end	E_SDIV128;
-	---------
+			----------------
+  procedure		E_SIGNE_QUOTIENT
+  is			----------------
+	--| 24 octets (lot 5).  x0 = |quotient|, signe dans le bit 63 de x16 : x0 := quotient signe, NUMERIC_ERROR
+	--| s'il sort de [-2**63, 2**63).
+  begin
+    DD( 16#B7F80070# );										--| tbnz x16, #63, +12
+    DD( 16#B6F800A0# );										--| tbz x0, #63, +20
+    E_B_NE;
+    DD( 16#CB0003E0# );										--| neg x0, x0
+    DD( 16#F100001F# );										--| cmp x0, #0x0
+    DD( 16#54FFFFAC# );										--| b.gt -12
+  end	E_SIGNE_QUOTIENT;
+	----------------
 
 
 			-------
@@ -638,13 +673,14 @@ is					------------
 		-------------------------------------------------------------
 --		O P E R A T I O N S	  A R I T H M E T I Q U E   E N T I E R E
 
-    elsif  M = "DEC"  or else  M = "INC"  or else  M = "NEG"  then return  12;
-    elsif  M = "ABS"  then return  16;
+    elsif  M = "DEC"  or else  M = "INC"  or else  M = "NEG"  then return  20;							--| ldr, op, b.vc, b ne_raise_, str (lot 5)
+    elsif  M = "ABS"  then return  24;
     elsif  M = "CLAMP0"  then return  16;
-    elsif  M = "ADD"  or else  M = "SUB"  or else  M = "MUL"  then return  20;					--| POP_RAX + ldr, op, str
-    elsif  M = "DIV"  then return  28;									--| POP_RBX + POP_RAX + sdiv + PUSH_RAX
-    elsif  M = "REMI"  then return  32;									--| ... sdiv + msub ...
-    elsif  M = "MODI"  then return  48;		--| REMI + ajustement (cbz, eor, tbz, add)
+    elsif  M = "ADD"  or else  M = "SUB"  then return  28;							--| POP_RAX + ldr, op, b.vc, b ne_raise_, str (lot 5)
+    elsif  M = "MUL"  then return  36;
+    elsif  M = "DIV"  then return  52;
+    elsif  M = "REMI"  then return  40;
+    elsif  M = "MODI"  then return  56;
     elsif  M = "SAR"  then return  20;									--| POP + ldr, op, str
 
 
@@ -666,8 +702,8 @@ is					------------
 	---------------------------------------------------
 --	C O N V E R S I O N S   E N T I E R  <->  F I X E D
 
-    elsif  M = "CVTIX"  then return  156;								--| 3 POP + smulh + mul + SDIV128_64_POS (29 mots) + PUSH
-    elsif  M = "CVTXI"  then return  192;								--| 3 POP (24) + smulh, mul (8) + SDIV128_64_POS (116) + arrondi (36) + PUSH (8)
+    elsif  M = "CVTIX"  then return  180;
+    elsif  M = "CVTXI"  then return  204;
 
 
 				-----------------------
@@ -769,6 +805,8 @@ is					------------
 				------------------------------
 --				SPECIFIQUE  L I N U X   X86-64
 
+    elsif  M = "SYS_CTX_SAVE"  then return  104;								--| lot 5
+    elsif  M = "SYS_CTX_RESTORE"  then return  100;
     elsif  M = "SYS_CLOCK_GETTIME"  or else  M = "SYS_PUT_CHAR"  then return  24;
     elsif  M = "SYS_PUT_STR"  then return  44;								--| POP_RSI (8) + 9 mots
     elsif  M = "SYS_GET_CHAR"  then return  128;								--| termios : ioctl x3 + read
@@ -820,21 +858,29 @@ is					------------
       E_PUSH_RAX;
 
     elsif  M = "ADD"  then
-      E_POP_RAX;											--| x0 = B
-      DD( 16#F94003A1# );										--| ldr x1, [x29]	x1 = A
-      DD( 16#8B000021# );										--| add x1, x1, x0
+      E_POP_RAX;										--| B
+      DD( 16#F94003A1# );										--| ldr x1, [x29]
+      DD( 16#AB000021# );										--| adds x1, x1, x0
+      DD( 16#54000047# );										--| b.vc +8
+      E_B_NE;
       DD( 16#F90003A1# );										--| str x1, [x29]
 
     elsif  M = "SUB"  then
-      E_POP_RAX;
+      E_POP_RAX;										--| B
       DD( 16#F94003A1# );										--| ldr x1, [x29]
-      DD( 16#CB000021# );										--| sub x1, x1, x0
+      DD( 16#EB000021# );										--| subs x1, x1, x0
+      DD( 16#54000047# );										--| b.vc +8
+      E_B_NE;
       DD( 16#F90003A1# );										--| str x1, [x29]
 
     elsif  M = "MUL"  then
-      E_POP_RAX;
+      E_POP_RAX;										--| B
       DD( 16#F94003A1# );										--| ldr x1, [x29]
+      DD( 16#9B407C22# );										--| smulh x2, x1, x0
       DD( 16#9B007C21# );										--| mul x1, x1, x0
+      DD( 16#EB81FC5F# );										--| cmp x2, x1, asr #63
+      DD( 16#54000040# );										--| b.eq +8
+      E_B_NE;
       DD( 16#F90003A1# );										--| str x1, [x29]
 
     elsif  M = "BRA"  then
@@ -1044,11 +1090,23 @@ is					------------
 --			C A L C U L
 
     elsif  M = "NEG"  then
-      DD( 16#F94003A0# );  DD( 16#CB0003E0# );  DD( 16#F90003A0# );						--| ldr ; neg x0, x0 ; str
+      DD( 16#F94003A0# );										--| ldr x0, [x29]
+      DD( 16#EB0003E0# );										--| negs x0, x0
+      DD( 16#54000047# );										--| b.vc +8
+      E_B_NE;
+      DD( 16#F90003A0# );										--| str x0, [x29]
     elsif  M = "INC"  then
-      DD( 16#F94003A0# );  DD( 16#91000400# );  DD( 16#F90003A0# );						--| ldr ; add x0, x0, #1 ; str
+      DD( 16#F94003A0# );										--| ldr x0, [x29]
+      DD( 16#B1000400# );										--| adds x0, x0, #0x1
+      DD( 16#54000047# );										--| b.vc +8
+      E_B_NE;
+      DD( 16#F90003A0# );										--| str x0, [x29]
     elsif  M = "DEC"  then
-      DD( 16#F94003A0# );  DD( 16#D1000400# );  DD( 16#F90003A0# );						--| ldr ; sub x0, x0, #1 ; str
+      DD( 16#F94003A0# );										--| ldr x0, [x29]
+      DD( 16#F1000400# );										--| subs x0, x0, #0x1
+      DD( 16#54000047# );										--| b.vc +8
+      E_B_NE;
+      DD( 16#F90003A0# );										--| str x0, [x29]
     elsif  M = "FNEG"  then
       DD( 16#FD4003A0# );  DD( 16#1E614000# );  DD( 16#FD0003A0# );						--| ldr d0 ; fneg d0, d0 ; str d0
     elsif  M = "CLAMP0"  then
@@ -1060,23 +1118,31 @@ is					------------
       E_POP_RAX;
       DD( 16#F94003A1# );  DD( 16#CA000021# );  DD( 16#F90003A1# );						--| ldr x1 ; eor x1, x1, x0 ; str x1
     elsif  M = "DIV"  then
-      E_POP_RBX;											--| x1 = B
-      E_POP_RAX;											--| x0 = A
+      E_POP_RBX;
+      E_POP_RAX;
+      E_DIVISEUR_NON_NUL;
+      DD( 16#B100043F# );										--| cmn x1, #0x1
+      DD( 16#FA410800# );										--| ccmp x0, #0x1, #0x0, eq
+      DD( 16#54000047# );										--| b.vc +8
+      E_B_NE;
       DD( 16#9AC10C00# );										--| sdiv x0, x0, x1
       E_PUSH_RAX;
     elsif  M = "REMI"  then
       E_POP_RBX;
       E_POP_RAX;
+      E_DIVISEUR_NON_NUL;									--| lot 5 : faute 128
       DD( 16#9AC10C02# );										--| sdiv x2, x0, x1
       DD( 16#9B018040# );										--| msub x0, x2, x1, x0
       E_PUSH_RAX;
     elsif  M = "CVTIX"  then										--| I * DENOM / NUMER sur 128 bits
-      E_POP_RBX;											--| x1 = NUMER
-      E_POP_RCX;											--| x2 = DENOM
-      E_POP_RAX;											--| x0 = I
-      DD( 16#9B427C03# );										--| smulh x3, x0, x2
-      DD( 16#9B027C00# );										--| mul   x0, x0, x2
-      E_SDIV128;											--| x0 = quotient, x3 = reste
+      E_POP_RBX;										--| diviseur
+      E_POP_RCX;
+      E_POP_RAX;
+      E_DIVISEUR_NON_NUL;
+      DD( 16#9B427C03# );										--| smulh x3, x0, x2	produit sur 128 bits
+      DD( 16#9B027C00# );										--| mul x0, x0, x2
+      E_DIVISION_EXACTE;									--| quotient tronque
+      E_SIGNE_QUOTIENT;
       E_PUSH_RAX;
 
 			-----------------------
@@ -1255,8 +1321,10 @@ is					------------
 
     elsif  M = "ABS"  then
       DD( 16#F94003A0# );										--| ldr x0, [x29]
-      DD( 16#F100001F# );										--| cmp x0, #0   (alias de subs xzr, x0, #0)
-      DD( 16#DA805400# );										--| cneg x0, x0, mi  (mi = N=1 = negatif)
+      DD( 16#B6F80080# );										--| tbz x0, #63, +16
+      DD( 16#EB0003E0# );										--| negs x0, x0
+      DD( 16#54000047# );										--| b.vc +8
+      E_B_NE;
       DD( 16#F90003A0# );										--| str x0, [x29]
 
     elsif  M = "MODI"  then
@@ -1264,6 +1332,7 @@ is					------------
       DD( 16#D10023BD# );										--|           sub x29, x29, #8
       DD( 16#F94003A0# );										--| POP_RAX : ldr x0, [x29]
       DD( 16#D10023BD# );										--|           sub x29, x29, #8
+      E_DIVISEUR_NON_NUL;									--| lot 5 : faute 128
       DD( 16#9AC10C02# );										--| sdiv x2, x0, x1     (quotient dans x2)
       DD( 16#9B018040# );										--| msub x0, x2, x1, x0 (reste dans x0)
       DD( 16#B4000080# );										--| cbz x0, .end (saut +16 octets = 4 instr)
@@ -1337,21 +1406,21 @@ is					------------
       DD( 16#F90003A0# );										--| str x0, [x29]		(ecraser le double par l'entier)
 
     elsif  M = "CVTXI"  then										--| X * NUMER / DENOM, arrondi au plus proche
-      E_POP_RBX;											--| x1 = DENOM
-      E_POP_RCX;											--| x2 = NUMER
-      E_POP_RAX;											--| x0 = X
-      DD( 16#9B427C03# );										--| smulh x3, x0, x2
-      DD( 16#9B027C00# );										--| mul   x0, x0, x2
-      E_SDIV128;											--| x0 = quotient, x3 = reste
-      DD( 16#937FFC64# );										--| asr x4, x3, #63
-      DD( 16#CA040063# );										--| eor x3, x3, x4
-      DD( 16#CB040063# );										--| sub x3, x3, x4   abs(reste)
-      DD( 16#91000421# );										--| add x1, x1, #1
-      DD( 16#D341FC21# );										--| lsr x1, x1, #1   ceil(DENOM/2)
-      DD( 16#EB01007F# );										--| cmp x3, x1
-      DD( 16#54000063# );										--| b.lo no_round (+3)
-      DD( 16#B2400084# );										--| orr x4, x4, #1
-      DD( 16#8B040000# );										--| add x0, x0, x4
+      E_POP_RBX;										--| diviseur
+      E_POP_RCX;
+      E_POP_RAX;
+      E_DIVISEUR_NON_NUL;
+      DD( 16#9B427C03# );										--| smulh x3, x0, x2	produit sur 128 bits
+      DD( 16#9B027C00# );										--| mul x0, x0, x2
+      E_DIVISION_EXACTE;
+		--| arrondi au plus pres, moitie a l'ecart de zero : 2.|r| >= |diviseur|
+      DD( 16#CB030024# );										--| sub x4, x1, x3
+      DD( 16#EB04007F# );										--| cmp x3, x4
+      DD( 16#54000083# );										--| b.cc +16
+      DD( 16#B1000400# );										--| adds x0, x0, #0x1
+      DD( 16#54000043# );										--| b.cc +8
+      E_B_NE;
+      E_SIGNE_QUOTIENT;
       E_PUSH_RAX;
 
     elsif  M = "FCEQ"  then
@@ -1527,6 +1596,57 @@ is					------------
       DD( 16#D2800000# );										--| movz x0, #0		(arg1 = CLOCK_REALTIME)
       DD( 16#D2800E28# );										--| movz x8, #113		(sys_clock_gettime)
       DD( 16#D4000001# );										--| svc #0
+
+    elsif  M = "SYS_CTX_SAVE"  then									--| service machine 16 (LLIR V8) : ( @blk -- 0 ) ; lot 5
+      E_POP_RAX;										--| @blk
+      DD( 16#10000301# );										--| adr x1, +96	PC de reprise : apres le service
+      DD( 16#F9000001# );										--| str x1, [x0]
+      DD( 16#F900041D# );										--| str x29, [x0, #8]	DSP
+      DD( 16#910003E1# );										--| mov x1, sp
+      DD( 16#F9000801# );										--| str x1, [x0, #16]	RSP
+      DD( 16#F9000C1A# );										--| str x26, [x0, #24]	CFP
+      DD( 16#F900101B# );										--| str x27, [x0, #32]	CSP
+      DD( 16#F900141F# );										--| str xzr, [x0, #40]	DR
+      DD( 16#F9404381# );										--| ldr x1, [x28, #128]
+      DD( 16#F9001801# );										--| str x1, [x0, #48]	LIM_DSP
+      DD( 16#F9404781# );										--| ldr x1, [x28, #136]
+      DD( 16#F9001C01# );										--| str x1, [x0, #56]	LIM_RSP
+      DD( 16#F9403F81# );										--| ldr x1, [x28, #120]
+      DD( 16#F9002001# );										--| str x1, [x0, #64]	LIM_CSP
+      DD( 16#91012002# );										--| add x2, x0, #0x48
+      DD( 16#AA1C03E3# );										--| mov x3, x28
+      DD( 16#D28001E4# );										--| mov x4, #0xf
+      DD( 16#F8408461# );										--| ldr x1, [x3], #8
+      DD( 16#F8008441# );										--| str x1, [x2], #8
+      DD( 16#F1000484# );										--| subs x4, x4, #0x1
+      DD( 16#54FFFFA1# );										--| b.ne -12
+      DD( 16#D2800000# );										--| mov x0, #0x0
+      E_PUSH_RAX;
+
+    elsif  M = "SYS_CTX_RESTORE"  then									--| service machine 17 (LLIR V8) : ( @blk -- ) puis 1 ; lot 5
+      E_POP_RAX;										--| @blk
+      DD( 16#91012002# );										--| add x2, x0, #0x48
+      DD( 16#AA1C03E3# );										--| mov x3, x28
+      DD( 16#D28001E4# );										--| mov x4, #0xf
+      DD( 16#F8408441# );										--| ldr x1, [x2], #8
+      DD( 16#F8008461# );										--| str x1, [x3], #8
+      DD( 16#F1000484# );										--| subs x4, x4, #0x1
+      DD( 16#54FFFFA1# );										--| b.ne -12
+      DD( 16#F9401801# );										--| ldr x1, [x0, #48]
+      DD( 16#F9004381# );										--| str x1, [x28, #128]
+      DD( 16#F9401C01# );										--| ldr x1, [x0, #56]
+      DD( 16#F9004781# );										--| str x1, [x28, #136]
+      DD( 16#F9402001# );										--| ldr x1, [x0, #64]
+      DD( 16#F9003F81# );										--| str x1, [x28, #120]
+      DD( 16#F940041D# );										--| ldr x29, [x0, #8]
+      DD( 16#F9400801# );										--| ldr x1, [x0, #16]
+      DD( 16#9100003F# );										--| mov sp, x1
+      DD( 16#F9400C1A# );										--| ldr x26, [x0, #24]
+      DD( 16#F940101B# );										--| ldr x27, [x0, #32]
+      DD( 16#F9400010# );										--| ldr x16, [x0]
+      DD( 16#D2800020# );										--| mov x0, #0x1
+      E_PUSH_RAX;										--| r = 1, sur la pile data restauree
+      DD( 16#D61F0200# );										--| br x16
 
     elsif  M = "SYS_PUT_CHAR"  then
       DD( 16#AA1D03E1# );										--| mov x1, x29		(adresse du caractere = sommet de pile)

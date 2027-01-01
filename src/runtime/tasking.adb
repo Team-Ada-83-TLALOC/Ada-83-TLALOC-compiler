@@ -268,7 +268,8 @@ is
 
     P.CTX( PC )	 := LONG_INTEGER( ENTREE );
     P.CTX( DSP )	 := BASE;									-- cellule factice ; le premier push ecrit en BASE + 8
-    P.CTX( RSP )	 := COP;									-- pile des retours : descend depuis la co-pile
+    P.CTX( RSP )	 := COP - COP mod 16;								-- pile des retours : descend depuis la co-pile ;
+												-- multiple de 16 : sp d'ARM64 l'exige (lot 5)
     M( 6 * HUIT )	 := COP;									-- cellule de chainage de la co-pile
     P.CTX( CFP )	 := COP;
     P.CTX( CSP )	 := COP + 8;

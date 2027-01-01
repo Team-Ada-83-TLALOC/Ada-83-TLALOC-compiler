@@ -226,6 +226,12 @@ def inventaire( ref, series, filtre ):
 # ------------------------------------------------------------------------------------------- construction, execution
 
 OPTION = ""											# "/OPTIMIZE " si lance --optimise (lot 2)
+CIBLES	= { 'X86_64': ( ".x86exe", None ), 'ARM64': ( ".arm64exe", "qemu-aarch64" ), 'RISCV64': ( ".riscv64exe", "qemu-riscv64" ) }
+CIBLE	= 'X86_64'										# lance --cible (lot 5) : suffixe de l'executable, emulateur
+
+def ligne_de_commande( x ):
+	emulateur = CIBLES[ CIBLE ][ 1 ]
+	return [ emulateur, x ] if emulateur else [ x ]
 
 def construit( c, t, w, journal, delai ):
 	"""Un projet neuf par programme : le catalogue reste de taille constante. Rend le chemin de l'executable."""
@@ -234,7 +240,7 @@ def construit( c, t, w, journal, delai ):
 	rc, out = tlaloc( c, [ "PROJECT " + w, "PARENT " + os.path.join( c, t[ 'parente' ] ) ] + [ "LOAD " + s for s in t[ 'sources' ] ]
 			     + [ "MAKE " + OPTION + t[ 'nom' ] ], delai )
 	journal.append( "$ MAKE (rc=%s)\n%s" % ( rc, out ) )
-	x = os.path.join( w, "ADA__LIB", t[ 'nom' ] + ".x86exe" )
+	x = os.path.join( w, "ADA__LIB", t[ 'nom' ] + CIBLES[ CIBLE ][ 0 ] )
 	if not os.path.exists( x ):
 		m = [ l.strip() for l in out.splitlines() if RE_MESSAGE.search( l ) ]
 		return None, ( "delai depasse " if rc is None else "" ) + ' | '.join( m[ :3 ] )[ :220 ].replace( '\t', ' ' )
@@ -246,7 +252,7 @@ def execute( x, cwd, sortie, delai ):
 	with open( sortie, 'wb' ) as f:
 		for essai in range( 20 ):
 			try:
-				p = subprocess.Popen( [ x ], cwd = cwd, stdin = subprocess.DEVNULL, stdout = f, stderr = subprocess.STDOUT,
+				p = subprocess.Popen( ligne_de_commande( x ), cwd = cwd, stdin = subprocess.DEVNULL, stdout = f, stderr = subprocess.STDOUT,
 						      preexec_fn = pile_max )
 				break
 			except OSError as e:						# ETXTBSY : l'executable vient d'etre ecrit
@@ -261,7 +267,7 @@ def execute( x, cwd, sortie, delai ):
 def execute_mesure( c, x, cwd, sortie, delai ):
 	"""Comme execute, par le lanceur C : rend ( code, memoire residente maximale en Ko ou None )."""
 	lanceur = os.path.join( c, "lanceur" )
-	if not os.path.exists( lanceur ):
+	if not os.path.exists( lanceur ) or CIBLES[ CIBLE ][ 1 ]:				# lot 5 : sous qemu, la memoire est celle de l'emulateur
 		return execute( x, cwd, sortie, delai ), None
 	r = subprocess.run( [ lanceur, sortie, str( delai ), x ], cwd = cwd, capture_output = True, text = True ).stdout.split()
 	if len( r ) < 2:  return 'HARNAIS', None
@@ -445,8 +451,14 @@ def series_demandees( a ):
 	return s
 
 def cmd_lance( a ):
-	global OPTION
+	global OPTION, CIBLE
 	OPTION = "/OPTIMIZE " if a.optimise else ""
+	CIBLE = a.cible										# lot 5
+	emulateur = CIBLES[ CIBLE ][ 1 ]
+	if emulateur:
+		if a.optimise:  sys.exit( "--optimise : x86-64 seulement" )
+		if not shutil.which( emulateur ):  sys.exit( "EMULATEUR INTROUVABLE : %s (cible %s)" % ( emulateur, CIBLE ) )
+		OPTION = "/TARGET_CPU=" + CIBLE + " "
 	c = os.path.abspath( a.campagne )
 	verifie_base( c, a )
 	ref = reference( c )
@@ -553,6 +565,7 @@ def main():
 	p.add_argument( "--refaire", action = "store_true", help = "ignorer resultats_booch.tsv" )
 	p.add_argument( "--verdicts", default = None, help = "ne relancer que les programmes ayant ces verdicts" )
 	p.add_argument( "--base-perimee-ok", action = "store_true" )
+	p.add_argument( "--cible", choices = sorted( CIBLES ), default = "X86_64", help = "lot 5 : cible des programmes ; ARM64 et RISCV64 passent par qemu" )
 	p.add_argument( "--optimise", action = "store_true", help = "lot 2 : les programmes sont codes par MAKE /OPTIMIZE" )
 	p = sp.add_parser( "rapport" )
 	a = ap.parse_args()

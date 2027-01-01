@@ -60,3 +60,9 @@ booch_components/__pycache__
 # -----------------------------------------------------------
 bin/TLALOC_opt.x86exe
 booch_components/run_opt/
+
+# -----------------------------------------------------------
+# Verification des autres cibles (verifie_cibles.sh)
+# -----------------------------------------------------------
+booch_components/run_ARM64/
+booch_components/run_RISCV64/

@@ -1926,12 +1926,35 @@ separate ( EXPANDER )
 	------------------
 
 
-			------------------------
+			--------------
+  procedure		EMPILER_TAILLE	( TS :TREE )							--| 'STORAGE_SIZE du type tache TS : la taille
+  is			--------------								--| rangee dans le patron, ou celle par defaut
+    ID		: TREE		:= D( XD_SOURCE_NAME, TS );
+    OK		:constant STRING	:= NEW_LABEL;
+  begin
+    PUT( tab & "LID" & tab & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );
+    REGIONS_PATH( ID );
+    PUT_LINE( NOM_TACHE( ID ) & "__patron_disp, " & PATRON & "TAILLE" );
+    PUT_LINE( tab & "DUP" );
+    PUT_LINE( tab & "LI" & tab & "0" );									--| lot 5 : BT attend un booleen ; l'octet bas de
+    PUT_LINE( tab & "CNE" );										--| la taille (0 pour 4096) decidait en x86-64
+    PUT_LINE( tab & "BT" & tab & OK );
+    PUT_LINE( tab & "DROP" );
+    PUT_LINE( tab & "LI" & tab & "131072" );								--| TASKING.TAILLE_PAR_DEFAUT
+    PUT_LINE( OK & ':' );
+
+  end	EMPILER_TAILLE;
+	--------------
+
+
+			-----------------------
   procedure		CODE_CLAUSE_DE_LONGUEUR	( NAMED_REP :TREE )					--| for T'STORAGE_SIZE use E; (LRM 13.2)
   is			-----------------------
     ATTR		: TREE	:= D( AS_NAME, NAMED_REP );
     TS		: TREE;
     ID		: TREE;
+    NOM		: TREE;
+    DERIVE	: BOOLEAN	:= FALSE;
   begin
     if  ATTR.TY /= DN_ATTRIBUTE
         or else  PRINT_NAME( D( LX_SYMREP, D( AS_USED_NAME_ID, ATTR ) ) ) /= "STORAGE_SIZE"
@@ -1945,6 +1968,28 @@ separate ( EXPANDER )
     ID := D( XD_SOURCE_NAME, TS );
     EXPRESSIONS.CODE_EXP( D( AS_EXP, NAMED_REP ) );							--| evaluee ici, rangee dans le patron
     PUT_LINE( tab & "CLAMP0" );
+
+				--| lot 5 : un type derive partage le patron de son ancetre. Sa clause
+				--| ne peut qu'agrandir la taille commune, jamais reduire celle de l'ancetre.
+    NOM := D( AS_NAME, ATTR );
+    if  NOM.TY in CLASS_DESIGNATOR  and then  D( SM_DEFN, NOM ).TY in CLASS_TYPE_NAME  then
+      NOM    := SPEC_PROPRE( D( SM_DEFN, NOM ) );
+      DERIVE := D( SM_DERIVED, NOM ) /= TREE_VOID  and then  D( SM_DERIVED, NOM ) /= TREE_NIL;
+    end if;
+    if  DERIVE  then
+      declare
+        ASSEZ	:constant STRING	:= NEW_LABEL;
+      begin
+        PUT_LINE( tab & "DUP" );
+        EMPILER_TAILLE( TS );
+        PUT_LINE( tab & "CGE" );
+        PUT_LINE( tab & "BT" & tab & ASSEZ );
+        PUT_LINE( tab & "DROP" );
+        EMPILER_TAILLE( TS );
+        PUT_LINE( ASSEZ & ':' );
+      end;
+    end if;
+
     PUT( tab & "SID" & tab & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );
     REGIONS_PATH( ID );
     PUT_LINE( NOM_TACHE( ID ) & "__patron_disp, " & PATRON & "TAILLE" );
@@ -1987,20 +2032,7 @@ separate ( EXPANDER )
     PREFIXE	: TREE		:= D( AS_NAME, ATTRIBUTE );
   begin
     if  NOM_ATTR = "STORAGE_SIZE"  then									--| LRM 13.7.2 : la taille du patron
-      declare
-        TS	: TREE	:= TYPE_TACHE_DE( PREFIXE );
-        ID	: TREE	:= D( XD_SOURCE_NAME, TS );
-        OK	:constant STRING	:= NEW_LABEL;
-      begin
-        PUT( tab & "LID" & tab & IMAGE( DI( CD_LEVEL, TS ) ) & ", " );
-        REGIONS_PATH( ID );
-        PUT_LINE( NOM_TACHE( ID ) & "__patron_disp, " & PATRON & "TAILLE" );
-        PUT_LINE( tab & "DUP" );
-        PUT_LINE( tab & "BT" & tab & OK );
-        PUT_LINE( tab & "DROP" );
-        PUT_LINE( tab & "LI" & tab & "131072" );								--| TASKING.TAILLE_PAR_DEFAUT
-        PUT_LINE( OK & ':' );
-      end;
+      EMPILER_TAILLE( TYPE_TACHE_DE( PREFIXE ) );
       return;
     end if;
 
