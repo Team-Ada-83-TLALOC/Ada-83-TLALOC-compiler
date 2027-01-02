@@ -701,6 +701,45 @@ is				-------
   end	CHEMIN;
 	------
 
+			----------
+  function		ENGLOBANTE	( S :SCOPE_ID )			return SCOPE_ID				--| lot 7 bis
+  is			----------
+  begin
+    if  S = ROOT_SCOPE  then
+      return  ROOT_SCOPE;
+    end if;
+    return  SCOPES( S ).PARENT;
+  end	ENGLOBANTE;
+	----------
+
+			----------
+  function		NOM_SIMPLE	( S :SCOPE_ID )			return STRING				--| lot 7 bis
+  is			----------
+  begin
+    return  POOL( TABLE( SCOPES( S ).SELF ).NAME_FIRST .. TABLE( SCOPES( S ).SELF ).NAME_LAST );
+  end	NOM_SIMPLE;
+	----------
+
+			------------
+  function		VALUE_IS_SET	( S :SYM_ID )			return BOOLEAN				--| lot 7 bis
+  is			------------
+  begin
+    return  TABLE( S ).VALUE_SET;
+  end	VALUE_IS_SET;
+	------------
+
+			--------
+  function		CHERCHER		( PORTEE :SCOPE_ID; NAME :STRING )	return SYM_ID				--| lot 7 bis
+  is			--------
+    S	:constant SYM_ID	:= FIND( PORTEE, NAME );
+  begin
+    if  S = NO_SYM  or else  not TABLE( S ).VALUE_SET  then
+      return  NO_SYM;
+    end if;
+    return  S;
+  end	CHERCHER;
+	--------
+
 			--------
   procedure		DUMP_MAP
   is			--------

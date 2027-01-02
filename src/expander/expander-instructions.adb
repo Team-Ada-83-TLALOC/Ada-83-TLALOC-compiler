@@ -426,6 +426,7 @@ separate ( EXPANDER )
         PUT( "VAR" & tab & ITERATION_ID_VARSTR & ", " & TYPE_CHAR );
         if  CODI.DEBUG  then PUT( tab50 & "; compteur boucle " & LOOP_LBL_STR); end if;
         NEW_LINE;
+        SYMBOLIQUE.INDICE( ITERATION_ID, ITERATION_ID_VARSTR );						--| lot 7 bis
 
         if  ITERATION_RANGE = TREE_VOID  then
 	ITERATION_RANGE := D( SM_RANGE, D( SM_OBJ_TYPE, ITERATION_ID ) );

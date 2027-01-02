@@ -28,6 +28,8 @@ VAR STDOUT_PAGE_LENGTH_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_PAGE_LENGTH_disp
 
  hexa_show ' disp ', STDOUT_PAGE_LENGTH_disp
+;@V V 2 STDOUT_PAGE_LENGTH_disp STDOUT_PAGE_LENGTH
+;@T 2 I 4 U STANDARD.TEXT_IO.COUNT
 ;@8
  hexa_show 'var elab STDOUT_LINE_LENGTH ', $
 VAR STDOUT_LINE_LENGTH_disp, D
@@ -43,6 +45,7 @@ VAR STDOUT_LINE_LENGTH_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_LINE_LENGTH_disp
 
  hexa_show ' disp ', STDOUT_LINE_LENGTH_disp
+;@V V 2 STDOUT_LINE_LENGTH_disp STDOUT_LINE_LENGTH
 ;@9
  hexa_show 'var elab STDOUT_PAGE ', $
 VAR STDOUT_PAGE_disp, D
@@ -58,6 +61,7 @@ VAR STDOUT_PAGE_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_PAGE_disp
 
  hexa_show ' disp ', STDOUT_PAGE_disp
+;@V V 2 STDOUT_PAGE_disp STDOUT_PAGE
 ;@10
  hexa_show 'var elab STDOUT_LINE ', $
 VAR STDOUT_LINE_disp, D
@@ -73,6 +77,7 @@ VAR STDOUT_LINE_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_LINE_disp
 
  hexa_show ' disp ', STDOUT_LINE_disp
+;@V V 2 STDOUT_LINE_disp STDOUT_LINE
 ;@11
  hexa_show 'var elab STDOUT_COL ', $
 VAR STDOUT_COL_disp, D
@@ -88,6 +93,7 @@ VAR STDOUT_COL_disp, D
 	SD  0,	STANDARD.TEXT_IO.STDOUT_COL_disp
 
  hexa_show ' disp ', STDOUT_COL_disp
+;@V V 2 STDOUT_COL_disp STDOUT_COL
 ;@12
  hexa_show 'var elab TEMP_COUNT ', $
 VAR TEMP_COUNT_disp, D
@@ -103,6 +109,8 @@ VAR TEMP_COUNT_disp, D
 	SD  0,	STANDARD.TEXT_IO.TEMP_COUNT_disp
 
  hexa_show ' disp ', TEMP_COUNT_disp
+;@V V 3 TEMP_COUNT_disp TEMP_COUNT
+;@T 3 I 4 S STANDARD.INTEGER
 ;@14
  hexa_show 'var elab DEFAULT_INPUT ', $
 VAR DEFAULT_INPUT_disp, Q
@@ -126,6 +134,9 @@ VAR DEFAULT_INPUT__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', DEFAULT_INPUT_disp
+;@V I 4 DEFAULT_INPUT_disp DEFAULT_INPUT
+;@T 4 R STANDARD.TEXT_IO._FILE_TYPE STANDARD.TEXT_IO.FILE_TYPE
+;@C 3 N SLOT
 ;@15
  hexa_show 'var elab DEFAULT_OUTPUT ', $
 VAR DEFAULT_OUTPUT_disp, Q
@@ -149,6 +160,7 @@ VAR DEFAULT_OUTPUT__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', DEFAULT_OUTPUT_disp
+;@V I 4 DEFAULT_OUTPUT_disp DEFAULT_OUTPUT
 ;@16
  hexa_show 'var elab STD_INPUT ', $
 VAR STD_INPUT_disp, Q
@@ -172,6 +184,7 @@ VAR STD_INPUT__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', STD_INPUT_disp
+;@V I 4 STD_INPUT_disp STD_INPUT
 ;@17
  hexa_show 'var elab STD_OUTPUT ', $
 VAR STD_OUTPUT_disp, Q
@@ -195,6 +208,7 @@ VAR STD_OUTPUT__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', STD_OUTPUT_disp
+;@V I 4 STD_OUTPUT_disp STD_OUTPUT
 ;@25
 ;@26
 ;@27
@@ -362,6 +376,19 @@ VAR BUFS__u, Q
 	SA	0, BUFS_disp
 
  hexa_show ' disp ', BUFS_disp
+;@V T 5 BUFS_disp BUFS
+;@T 5 A D 1 -
+;@A 6
+;@I 3
+;@T 6 R STANDARD.TEXT_IO._IO_BUFFER STANDARD.TEXT_IO.IO_BUFFER
+;@C 7 N DATA
+;@C 3 N OUT_LEN
+;@C 3 N IN_POS
+;@C 3 N IN_LEN
+;@T 7 A S 1  1  16384 STANDARD.STRING
+;@A 8
+;@I 3
+;@T 8 C STANDARD.CHARACTER
 ;@48
 ;@49
 ;@50
@@ -540,6 +567,40 @@ VAR ETATS__u, Q
 	SA	0, ETATS_disp
 
  hexa_show ' disp ', ETATS_disp
+;@V T 9 ETATS_disp ETATS
+;@T 9 A D 1 -
+;@A 10
+;@I 3
+;@T 10 R STANDARD.TEXT_IO._ETAT_FICHIER STANDARD.TEXT_IO.ETAT_FICHIER
+;@C 3 N ID
+;@C 11 N NAME
+;@C 3 N NAME_LEN
+;@C 12 N IS_OPENED
+;@C 13 N MODE
+;@C 2 N PAGE_LENGTH
+;@C 2 N LINE_LENGTH
+;@C 2 N PAGE
+;@C 2 N LINE
+;@C 2 N COL
+;@C 2 N PREC_PAGE
+;@C 2 N PREC_LINE
+;@C 2 N PREC_COL
+;@C 12 N IS_DEFAULT_IO
+;@C 14 N LOOK
+;@C 3 N NB_LOOK
+;@C 8 N DERNIER
+;@C 12 N FIN_PHYSIQUE
+;@C 12 N AT_END_OF_FILE
+;@C 12 N IS_TEMP
+;@T 11 A S 1  1  1024 STANDARD.STRING
+;@A 8
+;@I 3
+;@T 12 B STANDARD.BOOLEAN
+;@T 13 E 1 STANDARD.TEXT_IO.FILE_MODE
+;@E IN_FILE OUT_FILE
+;@T 14 A S 1  1  4 STANDARD.STRING
+;@A 8
+;@I 3
 ;@76
  hexa_show 'var elab PROCHAIN_SLOT ', $
 VAR PROCHAIN_SLOT_disp, D
@@ -547,6 +608,7 @@ VAR PROCHAIN_SLOT_disp, D
 	SD  0,	STANDARD.TEXT_IO.PROCHAIN_SLOT_disp
 
  hexa_show ' disp ', PROCHAIN_SLOT_disp
+;@V V 3 PROCHAIN_SLOT_disp PROCHAIN_SLOT
 ;@85
 ;@87
 _GENRE_LEXEME = '_GENRE_LEXEME'
@@ -611,6 +673,7 @@ VAR CAPTE_SLOT_disp, D
 	SD  0,	STANDARD.TEXT_IO.CAPTE_SLOT_disp
 
  hexa_show ' disp ', CAPTE_SLOT_disp
+;@V V 3 CAPTE_SLOT_disp CAPTE_SLOT
 ;@109
  hexa_show 'var elab CAPTE ', $
 _CAPTE__type = '_CAPTE__type'
@@ -681,6 +744,10 @@ VAR CAPTE__u, Q
 	SA	0, CAPTE_disp
 
  hexa_show ' disp ', CAPTE_disp
+;@V T 15 CAPTE_disp CAPTE
+;@T 15 A D 1 STANDARD.STRING
+;@A 8
+;@I 3
 ;@110
  hexa_show 'var elab CAPTE_LEN ', $
 VAR CAPTE_LEN_disp, D
@@ -696,6 +763,7 @@ VAR CAPTE_LEN_disp, D
 	SD  0,	STANDARD.TEXT_IO.CAPTE_LEN_disp
 
  hexa_show ' disp ', CAPTE_LEN_disp
+;@V V 3 CAPTE_LEN_disp CAPTE_LEN
 ;@112
 _AUTOMATE_LEXEME = '_AUTOMATE_LEXEME'
 namespace _AUTOMATE_LEXEME
@@ -738,12 +806,15 @@ PRMS
 	PRM ID_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V v 3 ID_ofs ID
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 ;@124
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 ;@127
 
 if defined WRITE_SYSTEM_CALL_L4_
@@ -754,6 +825,8 @@ PRMS
 	PRM LENGTH_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 FILE_ID_ofs FILE_ID
+;@V v 3 LENGTH_ofs LENGTH
 ELB 2
 
 begin:
@@ -831,6 +904,8 @@ PRMS
 	PRM ITEM_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 ID_ofs ID
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 ;@151
 
@@ -842,6 +917,8 @@ PRMS
 	PRM LENGTH_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 FILE_ID_ofs FILE_ID
+;@V v 3 LENGTH_ofs LENGTH
 ELB 2
 
 begin:
@@ -901,6 +978,7 @@ PRO	FLUSH_OUT_L17
 PRMS
 	PRM ID_ofs
 endPRMS
+;@V v 3 ID_ofs ID
 ELB 1
 
 begin:
@@ -1093,6 +1171,7 @@ ELB 1
 begin:
 ;@187
 VAR	IDL30_disp, D
+;@V V 3 IDL30_disp ID
 	LI	0
 	SD  1,	IDL30_disp
 VAR	LMT_IDL30_disp, D
@@ -1130,6 +1209,7 @@ PRO	RESET_BUFFER_L31
 PRMS
 	PRM ID_ofs
 endPRMS
+;@V v 3 ID_ofs ID
 ELB 1
 
 begin:
@@ -1242,6 +1322,10 @@ PRMS
 	PRM NAME_ofs
 	PRM MODE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 3 ID_ofs ID
+;@V t 15 NAME_ofs NAME
+;@V v 13 MODE_ofs MODE
 ELB 1
 ;@216
  hexa_show 'var elab S ', $
@@ -1250,6 +1334,7 @@ VAR S_disp, D
 	SD  1,	S_disp
 
  hexa_show ' disp ', S_disp
+;@V V 3 S_disp S
 
 begin:
 ;@219
@@ -1940,6 +2025,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 
 begin:
@@ -2033,6 +2119,10 @@ PRMS
 	PRM NAME_ofs
 	PRM FORM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 13 MODE_ofs MODE
+;@V t 15 NAME_ofs NAME
+;@V t 15 FORM_ofs FORM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.CREATE_L2__elab
 	BF	STANDARD.pe_raise_
@@ -2041,6 +2131,7 @@ ELB 1
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
+;@V V 3 ERR_OR_ID_disp ERR_OR_ID
 ;@281
 
 if defined CREATE_SYSTEM_CALL_L57_
@@ -2050,6 +2141,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 15 NAME_ofs NAME
 ELB 2
 
 begin:
@@ -2157,6 +2249,7 @@ end namespace
 	SA	2, NUM__u
 
  hexa_show ' disp ', NUM_disp
+;@V T 15 NUM_disp NUM
 
 begin:
 ;@298
@@ -2451,6 +2544,10 @@ PRMS
 	PRM NAME_ofs
 	PRM FORM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 13 MODE_ofs MODE
+;@V t 15 NAME_ofs NAME
+;@V t 15 FORM_ofs FORM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.OPEN_L3__elab
 	BF	STANDARD.pe_raise_
@@ -2459,6 +2556,7 @@ ELB 1
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
+;@V V 3 ERR_OR_ID_disp ERR_OR_ID
 ;@329
 
 if defined OPEN_SYSTEM_CALL_L78_
@@ -2468,6 +2566,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 15 NAME_ofs NAME
 ELB 2
 
 begin:
@@ -2492,6 +2591,7 @@ PRMS
 	PRM ID_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 ID_ofs ID
 ELB 2
 
 begin:
@@ -2520,6 +2620,7 @@ PRMS
 	PRM FILE_ID_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 FILE_ID_ofs FILE_ID
 ELB 2
 
 begin:
@@ -2661,6 +2762,7 @@ VAR ERR_disp, D
 	SD  2,	ERR_disp
 
  hexa_show ' disp ', ERR_disp
+;@V V 3 ERR_disp ERR
 
 begin:
 ;@379
@@ -2724,6 +2826,7 @@ PRO	CLOSE_L4
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.CLOSE_L4__elab
 	BF	STANDARD.pe_raise_
@@ -2732,6 +2835,7 @@ ELB 1
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 ;@403
 
 if defined CLOSE_SYSTEM_CALL_L109_
@@ -2741,6 +2845,7 @@ PRMS
 	PRM FILE_ID_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 FILE_ID_ofs FILE_ID
 ELB 2
 
 begin:
@@ -2765,6 +2870,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 15 NAME_ofs NAME
 ELB 2
 
 begin:
@@ -3159,6 +3265,7 @@ PRO	DELETE_L5
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.DELETE_L5__elab
 	BF	STANDARD.pe_raise_
@@ -3167,6 +3274,7 @@ ELB 1
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 ;@453
 
 if defined DELETE_SYSTEM_CALL_L127_
@@ -3176,6 +3284,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 15 NAME_ofs NAME
 ELB 2
 
 begin:
@@ -3232,6 +3341,7 @@ VAR S_disp, D
 	SD  2,	S_disp
 
  hexa_show ' disp ', S_disp
+;@V V 3 S_disp S
 
 begin:
 ;@469
@@ -3374,6 +3484,8 @@ PRMS
 	PRM FILE_ofs
 	PRM MODE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 13 MODE_ofs MODE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.RESET_L6__elab
 	BF	STANDARD.pe_raise_
@@ -3382,6 +3494,7 @@ ELB 1
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 ;@484
 
 if defined SEEK_SYSTEM_CALL_L137_
@@ -3391,6 +3504,7 @@ PRMS
 	PRM FILE_ID_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 FILE_ID_ofs FILE_ID
 ELB 2
 
 begin:
@@ -3417,6 +3531,7 @@ PRMS
 	PRM FILE_ID_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 FILE_ID_ofs FILE_ID
 ELB 2
 
 begin:
@@ -3441,6 +3556,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 15 NAME_ofs NAME
 ELB 2
 
 begin:
@@ -4106,6 +4222,7 @@ PRO	RESET_L7
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.RESET_L7__elab
 	BF	STANDARD.pe_raise_
@@ -4176,6 +4293,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.MODE_L8__elab
 	BF	STANDARD.pe_raise_
@@ -4247,6 +4365,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.NAME_L9__elab
 	BF	STANDARD.pe_raise_
@@ -4431,6 +4550,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.FORM_L10__elab
 	BF	STANDARD.pe_raise_
@@ -4499,6 +4619,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.IS_OPEN_L11__elab
 	BF	STANDARD.pe_raise_
@@ -4541,6 +4662,7 @@ PRO	SET_INPUT_L12
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_INPUT_L12__elab
 	BF	STANDARD.pe_raise_
@@ -4625,6 +4747,7 @@ PRO	SET_OUTPUT_L13
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_OUTPUT_L13__elab
 	BF	STANDARD.pe_raise_
@@ -4828,12 +4951,15 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V i 8 ITEM_ofs ITEM
 ELB 1
 ;@699
  hexa_show 'var elab BYTES_READ ', $
 VAR BYTES_READ_disp, D
 
  hexa_show ' disp ', BYTES_READ_disp
+;@V V 3 BYTES_READ_disp BYTES_READ
 ;@702
 
 if defined READ_SYSTEM_CALL_L207_
@@ -4843,6 +4969,7 @@ PRMS
 	PRM FILE_ID_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 FILE_ID_ofs FILE_ID
 ELB 2
 
 begin:
@@ -5460,6 +5587,8 @@ PRMS
 	PRM FILE_ofs
 	PRM FIN_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V i 12 FIN_ofs FIN
 ELB 1
 ;@754
  hexa_show 'var elab S ', $
@@ -5469,11 +5598,13 @@ VAR S_disp, D
 	SD  1,	S_disp
 
  hexa_show ' disp ', S_disp
+;@V V 3 S_disp S
 ;@755
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 
 begin:
 ;@758
@@ -5857,6 +5988,8 @@ PRMS
 	PRM FILE_ofs
 	PRM K_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 3 K_ofs K
 ELB 1
 ;@791
  hexa_show 'var elab FIN ', $
@@ -5865,6 +5998,7 @@ VAR FIN_disp, B
 	SB  1,	FIN_disp
 
  hexa_show ' disp ', FIN_disp
+;@V V 12 FIN_disp FIN
 
 begin:
 ;@793
@@ -5923,6 +6057,8 @@ PRMS
 	PRM K_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 3 K_ofs K
 ELB 1
 
 begin:
@@ -5977,6 +6113,8 @@ PRMS
 	PRM K_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 3 K_ofs K
 ELB 1
 
 begin:
@@ -6069,6 +6207,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V i 8 ITEM_ofs ITEM
 ELB 1
 ;@829
  hexa_show 'var elab S ', $
@@ -6078,11 +6218,13 @@ VAR S_disp, D
 	SD  1,	S_disp
 
  hexa_show ' disp ', S_disp
+;@V V 3 S_disp S
 ;@830
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 
 begin:
 ;@833
@@ -6166,6 +6308,7 @@ L257:
 	SB  1,	CH_disp
 ;@840
 VAR	IL260_disp, D
+;@V V 3 IL260_disp I
 	LI	1
 	SD  1,	IL260_disp
 VAR	LMT_IL260_disp, D
@@ -6729,6 +6872,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 8 ITEM_ofs ITEM
 ELB 1
 ;@867
  hexa_show 'var elab S ', $
@@ -6738,10 +6883,12 @@ VAR S_disp, D
 	SD  1,	S_disp
 
  hexa_show ' disp ', S_disp
+;@V V 3 S_disp S
 
 begin:
 ;@869
 VAR	IL268_disp, D
+;@V V 3 IL268_disp I
 	LI	1
 	SD  1,	IL268_disp
 VAR	LMT_IL268_disp, D
@@ -7082,6 +7229,19 @@ PRMS
 	PRM CH_ofs
 	PRM ACCEPTE_ofs
 endPRMS
+;@V r 16 A_ofs A
+;@T 16 R STANDARD.TEXT_IO._AUTOMATE_LEXEME STANDARD.TEXT_IO.AUTOMATE_LEXEME
+;@C 17 N GENRE
+;@C 18 N PHASE
+;@C 8 N DELIM
+;@C 12 N POINT
+;@T 17 E 1 STANDARD.TEXT_IO.GENRE_LEXEME
+;@E LEX_ENTIER LEX_REEL LEX_ENUM
+;@T 18 E 1 STANDARD.TEXT_IO.PHASE_LEXEME
+;@E P_DEBUT P_SIGNE P_ENT P_ENT_SOUL P_OUVERT P_BASE P_BASE_SOUL P_BASE_PT P_BASE_FR P_BASE_FR_SOUL P_FERME P_PT P_FR P_FR_SOUL P_EXP P_EXP_SIGNE P_EXP_CH P_EXP_SOUL P_ID P_ID_SOUL P_CAR_OUVERT P_CAR
+;@E P_CAR_FERME
+;@V v 8 CH_ofs CH
+;@V i 12 ACCEPTE_ofs ACCEPTE
 ELB 1
 ;@890
  hexa_show 'var elab P ', $
@@ -7091,6 +7251,7 @@ VAR P_disp, B
 	SB  1,	P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 18 P_disp P
 ;@891
  hexa_show 'var elab OK ', $
 VAR OK_disp, B
@@ -7098,6 +7259,7 @@ VAR OK_disp, B
 	SB  1,	OK_disp
 
  hexa_show ' disp ', OK_disp
+;@V V 12 OK_disp OK
 ;@893
 
 if defined CHIFFRE_L270_
@@ -7107,6 +7269,7 @@ PRMS
 	PRM C_ofs
 	PRM result__ofs
 endPRMS
+;@V v 8 C_ofs C
 ELB 2
 
 begin:
@@ -7139,6 +7302,7 @@ PRMS
 	PRM C_ofs
 	PRM result__ofs
 endPRMS
+;@V v 8 C_ofs C
 ELB 2
 
 begin:
@@ -7192,6 +7356,7 @@ PRMS
 	PRM C_ofs
 	PRM result__ofs
 endPRMS
+;@V v 8 C_ofs C
 ELB 2
 
 begin:
@@ -7238,6 +7403,7 @@ PRMS
 	PRM C_ofs
 	PRM result__ofs
 endPRMS
+;@V v 8 C_ofs C
 ELB 2
 
 begin:
@@ -8021,6 +8187,7 @@ PRMS
 	PRM A_ofs
 	PRM result__ofs
 endPRMS
+;@V r 16 A_ofs A
 ELB 1
 
 begin:
@@ -8145,6 +8312,11 @@ PRMS
 	PRM TAMPON_ofs
 	PRM LONG_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 3 WIDTH_ofs WIDTH
+;@V v 17 GENRE_ofs GENRE
+;@V t 15 TAMPON_ofs TAMPON
+;@V i 3 LONG_ofs LONG
 ELB 1
 ;@1045
  hexa_show 'var elab A ', $
@@ -8175,16 +8347,19 @@ VAR A__dat, STANDARD.TEXT_IO._AUTOMATE_LEXEME.size
 	DROP
 
  hexa_show ' disp ', A_disp
+;@V I 16 A_disp A
 ;@1046
  hexa_show 'var elab CH ', $
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 ;@1047
  hexa_show 'var elab OK ', $
 VAR OK_disp, B
 
  hexa_show ' disp ', OK_disp
+;@V V 12 OK_disp OK
 ;@1048
  hexa_show 'var elab L ', $
 VAR L_disp, D
@@ -8200,6 +8375,7 @@ VAR L_disp, D
 	SD  1,	L_disp
 
  hexa_show ' disp ', L_disp
+;@V V 3 L_disp L
 ;@1049
  hexa_show 'var elab TROP ', $
 VAR TROP_disp, B
@@ -8207,6 +8383,7 @@ VAR TROP_disp, B
 	SB  1,	TROP_disp
 
  hexa_show ' disp ', TROP_disp
+;@V V 12 TROP_disp TROP
 
 begin:
 ;@1052
@@ -8668,6 +8845,10 @@ PRMS
 	PRM DEBUT_ofs
 	PRM FIN_ofs
 endPRMS
+;@V t 15 FROM_ofs FROM
+;@V v 17 GENRE_ofs GENRE
+;@V i 3 DEBUT_ofs DEBUT
+;@V i 3 FIN_ofs FIN
 ELB 1
 ;@1096
  hexa_show 'var elab A ', $
@@ -8698,6 +8879,7 @@ VAR A__dat, STANDARD.TEXT_IO._AUTOMATE_LEXEME.size
 	DROP
 
  hexa_show ' disp ', A_disp
+;@V I 16 A_disp A
 ;@1097
  hexa_show 'var elab P ', $
 VAR P_disp, D
@@ -8707,16 +8889,19 @@ VAR P_disp, D
 	SD  1,	P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 3 P_disp P
 ;@1098
  hexa_show 'var elab K ', $
 VAR K_disp, D
 
  hexa_show ' disp ', K_disp
+;@V V 3 K_disp K
 ;@1099
  hexa_show 'var elab OK ', $
 VAR OK_disp, B
 
  hexa_show ' disp ', OK_disp
+;@V V 12 OK_disp OK
 
 begin:
 ;@1102
@@ -8939,11 +9124,14 @@ PRMS
 	PRM CHAMP_ofs
 	PRM DERNIER_ofs
 endPRMS
+;@V t 15 CHAMP_ofs CHAMP
+;@V v 3 DERNIER_ofs DERNIER
 ELB 1
 
 begin:
 ;@1124
 VAR	IL463_disp, D
+;@V V 3 IL463_disp I
 	LD  1,	-DERNIER_ofs
 	LI	1
 	ADD
@@ -9062,6 +9250,7 @@ PRMS
 	PRM C_ofs
 	PRM result__ofs
 endPRMS
+;@V v 8 C_ofs C
 ELB 1
 
 begin:
@@ -9188,6 +9377,7 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V t 15 S_ofs S
 ELB 1
 ;@1150
  hexa_show 'var elab LIM ', $
@@ -9196,6 +9386,8 @@ VAR LIM_disp, Q
 	SQ  1,	LIM_disp
 
  hexa_show ' disp ', LIM_disp
+;@V V 19 LIM_disp LIM
+;@T 19 I 8 S STANDARD.LONG_INTEGER
 ;@1151
  hexa_show 'var elab I ', $
 VAR I_disp, D
@@ -9205,6 +9397,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 ;@1152
  hexa_show 'var elab NEG ', $
 VAR NEG_disp, B
@@ -9212,6 +9405,7 @@ VAR NEG_disp, B
 	SB  1,	NEG_disp
 
  hexa_show ' disp ', NEG_disp
+;@V V 12 NEG_disp NEG
 ;@1153
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, Q
@@ -9219,6 +9413,7 @@ VAR BASE_disp, Q
 	SQ  1,	BASE_disp
 
  hexa_show ' disp ', BASE_disp
+;@V V 19 BASE_disp BASE
 ;@1154
  hexa_show 'var elab V ', $
 VAR V_disp, Q
@@ -9226,11 +9421,13 @@ VAR V_disp, Q
 	SQ  1,	V_disp
 
  hexa_show ' disp ', V_disp
+;@V V 19 V_disp V
 ;@1155
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 
  hexa_show ' disp ', D_disp
+;@V V 19 D_disp D
 ;@1156
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -9238,6 +9435,7 @@ VAR E_disp, Q
 	SQ  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 19 E_disp E
 
 begin:
 ;@1159
@@ -10059,6 +10257,7 @@ L512:
 	BF	L518
 ;@1198
 VAR	NL520_disp, Q
+;@V V 19 NL520_disp N
 	LI	1
 	SQ  1,	NL520_disp
 VAR	LMT_NL520_disp, Q
@@ -10139,6 +10338,7 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V t 15 S_ofs S
 ELB 1
 ;@1215
  hexa_show 'var elab I ', $
@@ -10149,6 +10349,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 ;@1216
  hexa_show 'var elab NEG ', $
 VAR NEG_disp, B
@@ -10156,6 +10357,7 @@ VAR NEG_disp, B
 	SB  1,	NEG_disp
 
  hexa_show ' disp ', NEG_disp
+;@V V 12 NEG_disp NEG
 ;@1217
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, D
@@ -10163,6 +10365,7 @@ VAR BASE_disp, D
 	SD  1,	BASE_disp
 
  hexa_show ' disp ', BASE_disp
+;@V V 3 BASE_disp BASE
 ;@1218
  hexa_show 'var elab B ', $
 VAR B_disp, D
@@ -10170,6 +10373,7 @@ VAR B_disp, D
 	SD  1,	B_disp
 
  hexa_show ' disp ', B_disp
+;@V V 3 B_disp B
 ;@1219
  hexa_show 'var elab V ', $
 VAR V_disp, Q
@@ -10177,11 +10381,14 @@ VAR V_disp, Q
 	SQ  1,	V_disp
 
  hexa_show ' disp ', V_disp
+;@V V 20 V_disp V
+;@T 20 F 8 STANDARD.LONG_FLOAT
 ;@1220
  hexa_show 'var elab D ', $
 VAR D_disp, D
 
  hexa_show ' disp ', D_disp
+;@V V 3 D_disp D
 ;@1221
  hexa_show 'var elab FRAC ', $
 VAR FRAC_disp, D
@@ -10189,6 +10396,7 @@ VAR FRAC_disp, D
 	SD  1,	FRAC_disp
 
  hexa_show ' disp ', FRAC_disp
+;@V V 3 FRAC_disp FRAC
 ;@1222
  hexa_show 'var elab APRES_POINT ', $
 VAR APRES_POINT_disp, B
@@ -10196,6 +10404,7 @@ VAR APRES_POINT_disp, B
 	SB  1,	APRES_POINT_disp
 
  hexa_show ' disp ', APRES_POINT_disp
+;@V V 12 APRES_POINT_disp APRES_POINT
 ;@1223
  hexa_show 'var elab E ', $
 VAR E_disp, D
@@ -10203,6 +10412,7 @@ VAR E_disp, D
 	SD  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 3 E_disp E
 ;@1224
  hexa_show 'var elab E_NEG ', $
 VAR E_NEG_disp, B
@@ -10210,6 +10420,7 @@ VAR E_NEG_disp, B
 	SB  1,	E_NEG_disp
 
  hexa_show ' disp ', E_NEG_disp
+;@V V 12 E_NEG_disp E_NEG
 ;@1225
  hexa_show 'var elab BASEE ', $
 VAR BASEE_disp, B
@@ -10217,6 +10428,7 @@ VAR BASEE_disp, B
 	SB  1,	BASEE_disp
 
  hexa_show ' disp ', BASEE_disp
+;@V V 12 BASEE_disp BASEE
 
 begin:
 ;@1228
@@ -10323,6 +10535,7 @@ VAR J_disp, D
 	SD  2,	J_disp
 
  hexa_show ' disp ', J_disp
+;@V V 3 J_disp J
 
 begin:
 ;@1234
@@ -11234,6 +11447,7 @@ L572:
 	BF	L577
 ;@1275
 VAR	NL579_disp, D
+;@V V 3 NL579_disp N
 	LI	1
 	SD  1,	NL579_disp
 VAR	LMT_NL579_disp, D
@@ -11283,6 +11497,7 @@ L578:
 L577:
 ;@1280
 VAR	NL583_disp, D
+;@V V 3 NL583_disp N
 	LI	1
 	SD  1,	NL583_disp
 VAR	LMT_NL583_disp, D
@@ -11356,6 +11571,7 @@ PRO	DEBUT_ELEMENT_L586
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 
 begin:
@@ -11457,6 +11673,7 @@ PRO	FIN_ELEMENT_L593
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 
 begin:
@@ -11698,6 +11915,8 @@ PRMS
 	PRM EXP_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
+;@V v 3 EXP_ofs EXP
 ELB 1
 ;@1337
  hexa_show 'var elab B ', $
@@ -11824,6 +12043,7 @@ L608:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', B_disp
+;@V T 15 B_disp B
 ;@1338
  hexa_show 'var elab P ', $
 VAR P_disp, D
@@ -11841,6 +12061,7 @@ VAR P_disp, D
 	SD  1,	P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 3 P_disp P
 ;@1339
  hexa_show 'var elab V ', $
 VAR V_disp, D
@@ -11856,6 +12077,7 @@ VAR V_disp, D
 	SD  1,	V_disp
 
  hexa_show ' disp ', V_disp
+;@V V 3 V_disp V
 
 begin:
 ;@1341
@@ -12082,12 +12304,15 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 8 ITEM_ofs ITEM
 ELB 1
 ;@1360
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 ;@1363
 
 if defined WRITE_SYSTEM_CALL_L620_
@@ -12097,6 +12322,7 @@ PRMS
 	PRM ID_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 ID_ofs ID
 ELB 2
 
 begin:
@@ -12426,12 +12652,15 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 ;@1398
  hexa_show 'var elab ERR_CODE ', $
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 ;@1401
 
 if defined WRITE_SYSTEM_CALL_L631_
@@ -12442,6 +12671,8 @@ PRMS
 	PRM LENGTH_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 FILE_ID_ofs FILE_ID
+;@V v 3 LENGTH_ofs LENGTH
 ELB 2
 
 begin:
@@ -13234,6 +13465,7 @@ PRO	TERMINER_FICHIER_L56
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 
 begin:
@@ -13315,6 +13547,8 @@ PRMS
 	PRM FILE_ofs
 	PRM TO_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 2 TO_ofs TO
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_LINE_LENGTH_L18__elab
 	BF	STANDARD.pe_raise_
@@ -13420,6 +13654,7 @@ PRO	SET_LINE_LENGTH_L19
 PRMS
 	PRM TO_ofs
 endPRMS
+;@V v 2 TO_ofs TO
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_LINE_LENGTH_L19__elab
 	BF	STANDARD.pe_raise_
@@ -13454,6 +13689,8 @@ PRMS
 	PRM FILE_ofs
 	PRM TO_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 2 TO_ofs TO
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_PAGE_LENGTH_L20__elab
 	BF	STANDARD.pe_raise_
@@ -13559,6 +13796,7 @@ PRO	SET_PAGE_LENGTH_L21
 PRMS
 	PRM TO_ofs
 endPRMS
+;@V v 2 TO_ofs TO
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_PAGE_LENGTH_L21__elab
 	BF	STANDARD.pe_raise_
@@ -13593,6 +13831,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.LINE_LENGTH_L22__elab
 	BF	STANDARD.pe_raise_
@@ -13736,6 +13975,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.PAGE_LENGTH_L24__elab
 	BF	STANDARD.pe_raise_
@@ -13879,6 +14119,8 @@ PRMS
 	PRM FILE_ofs
 	PRM SPACING_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 2 SPACING_ofs SPACING
 ELB 1
 	LD	0, STANDARD.TEXT_IO.NEW_LINE_L26__elab
 	BF	STANDARD.pe_raise_
@@ -13942,6 +14184,7 @@ L691:
 L690:
 ;@1558
 VAR	NL693_disp, D
+;@V V 2 NL693_disp N
 	LI	1
 	SD  1,	NL693_disp
 VAR	LMT_NL693_disp, D
@@ -14214,6 +14457,7 @@ PRO	NEW_LINE_L27
 PRMS
 	PRM SPACING_ofs
 endPRMS
+;@V v 2 SPACING_ofs SPACING
 ELB 1
 	LD	0, STANDARD.TEXT_IO.NEW_LINE_L27__elab
 	BF	STANDARD.pe_raise_
@@ -14248,6 +14492,8 @@ PRMS
 	PRM FILE_ofs
 	PRM SPACING_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 2 SPACING_ofs SPACING
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SKIP_LINE_L28__elab
 	BF	STANDARD.pe_raise_
@@ -14256,6 +14502,7 @@ ELB 1
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 
 begin:
 ;@1593
@@ -14316,6 +14563,7 @@ L704:
 L703:
 ;@1596
 VAR	NL706_disp, D
+;@V V 2 NL706_disp N
 	LI	1
 	SD  1,	NL706_disp
 VAR	LMT_NL706_disp, D
@@ -14441,6 +14689,7 @@ PRO	SKIP_LINE_L29
 PRMS
 	PRM SPACING_ofs
 endPRMS
+;@V v 2 SPACING_ofs SPACING
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SKIP_LINE_L29__elab
 	BF	STANDARD.pe_raise_
@@ -14475,6 +14724,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.END_OF_LINE_L30__elab
 	BF	STANDARD.pe_raise_
@@ -14633,6 +14883,7 @@ PRO	NEW_PAGE_L32
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.NEW_PAGE_L32__elab
 	BF	STANDARD.pe_raise_
@@ -14897,6 +15148,7 @@ PRO	SKIP_PAGE_L34
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SKIP_PAGE_L34__elab
 	BF	STANDARD.pe_raise_
@@ -14905,6 +15157,7 @@ ELB 1
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 
 begin:
 ;@1681
@@ -15044,6 +15297,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.END_OF_PAGE_L36__elab
 	BF	STANDARD.pe_raise_
@@ -15241,6 +15495,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.END_OF_FILE_L38__elab
 	BF	STANDARD.pe_raise_
@@ -15470,6 +15725,8 @@ PRMS
 	PRM FILE_ofs
 	PRM TO_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 2 TO_ofs TO
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_COL_L40__elab
 	BF	STANDARD.pe_raise_
@@ -15478,6 +15735,7 @@ ELB 1
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 
 begin:
 ;@1760
@@ -15857,6 +16115,7 @@ PRO	SET_COL_L41
 PRMS
 	PRM TO_ofs
 endPRMS
+;@V v 2 TO_ofs TO
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_COL_L41__elab
 	BF	STANDARD.pe_raise_
@@ -15891,6 +16150,8 @@ PRMS
 	PRM FILE_ofs
 	PRM TO_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 2 TO_ofs TO
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_LINE_L42__elab
 	BF	STANDARD.pe_raise_
@@ -15899,6 +16160,7 @@ ELB 1
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 
 begin:
 ;@1811
@@ -16205,6 +16467,7 @@ PRO	SET_LINE_L43
 PRMS
 	PRM TO_ofs
 endPRMS
+;@V v 2 TO_ofs TO
 ELB 1
 	LD	0, STANDARD.TEXT_IO.SET_LINE_L43__elab
 	BF	STANDARD.pe_raise_
@@ -16239,6 +16502,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.COL_L44__elab
 	BF	STANDARD.pe_raise_
@@ -16382,6 +16646,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.LINE_L46__elab
 	BF	STANDARD.pe_raise_
@@ -16525,6 +16790,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.TEXT_IO.PAGE_L48__elab
 	BF	STANDARD.pe_raise_
@@ -16668,6 +16934,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V i 8 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.GET_L50__elab
 	BF	STANDARD.pe_raise_
@@ -16676,6 +16944,7 @@ ELB 1
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 
 begin:
 ;@1928
@@ -16803,6 +17072,7 @@ PRO	GET_L51
 PRMS
 	PRM ITEM_ofs
 endPRMS
+;@V i 8 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.GET_L51__elab
 	BF	STANDARD.pe_raise_
@@ -16837,6 +17107,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V v 8 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.PUT_L52__elab
 	BF	STANDARD.pe_raise_
@@ -17122,6 +17394,7 @@ PRO	PUT_L53
 PRMS
 	PRM ITEM_ofs
 endPRMS
+;@V v 8 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.PUT_L53__elab
 	BF	STANDARD.pe_raise_
@@ -17148,6 +17421,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.GET_L54__elab
 	BF	STANDARD.pe_raise_
@@ -17155,6 +17430,7 @@ ELB 1
 begin:
 ;@2004
 VAR	IL883_disp, D
+;@V V 3 IL883_disp I
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -17232,6 +17508,7 @@ PRO	GET_L55
 PRMS
 	PRM ITEM_ofs
 endPRMS
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.GET_L55__elab
 	BF	STANDARD.pe_raise_
@@ -17258,6 +17535,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.PUT_L56__elab
 	BF	STANDARD.pe_raise_
@@ -17343,6 +17622,7 @@ L891:
 	BF	L894
 ;@2032
 VAR	IL896_disp, D
+;@V V 3 IL896_disp I
 	LVA	1, -ITEM_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -17490,6 +17770,7 @@ PRO	PUT_L57
 PRMS
 	PRM ITEM_ofs
 endPRMS
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.PUT_L57__elab
 	BF	STANDARD.pe_raise_
@@ -17517,6 +17798,9 @@ PRMS
 	PRM ITEM_ofs
 	PRM LAST_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V t 15 ITEM_ofs ITEM
+;@V i 3 LAST_ofs LAST
 ELB 1
 	LD	0, STANDARD.TEXT_IO.GET_LINE_L58__elab
 	BF	STANDARD.pe_raise_
@@ -17525,6 +17809,7 @@ ELB 1
 VAR CH_disp, B
 
  hexa_show ' disp ', CH_disp
+;@V V 8 CH_disp CH
 ;@2063
  hexa_show 'var elab POS ', $
 VAR POS_disp, D
@@ -17542,11 +17827,13 @@ VAR POS_disp, D
 	SD  1,	POS_disp
 
  hexa_show ' disp ', POS_disp
+;@V V 3 POS_disp POS
 ;@2064
  hexa_show 'var elab DERNIER ', $
 VAR DERNIER_disp, D
 
  hexa_show ' disp ', DERNIER_disp
+;@V V 3 DERNIER_disp DERNIER
 
 begin:
 ;@2067
@@ -18004,6 +18291,8 @@ PRMS
 	PRM ITEM_ofs
 	PRM LAST_ofs
 endPRMS
+;@V t 15 ITEM_ofs ITEM
+;@V i 3 LAST_ofs LAST
 ELB 1
 	LD	0, STANDARD.TEXT_IO.GET_LINE_L59__elab
 	BF	STANDARD.pe_raise_
@@ -18047,6 +18336,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 4 FILE_ofs FILE
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.PUT_LINE_L60__elab
 	BF	STANDARD.pe_raise_
@@ -18084,6 +18375,7 @@ PRO	PUT_LINE_L61
 PRMS
 	PRM ITEM_ofs
 endPRMS
+;@V t 15 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.TEXT_IO.PUT_LINE_L61__elab
 	BF	STANDARD.pe_raise_
@@ -18118,6 +18410,7 @@ end if
 begin:
 ;@4729
 VAR	SL940_disp, D
+;@V V 3 SL940_disp S
 	LID	0, STANDARD.TEXT_IO.ETATS__u, STANDARD.TEXT_IO._ETATS__type.FST_1
 	SD  0,	SL940_disp
 VAR	LMT_SL940_disp, D
@@ -18487,6 +18780,7 @@ L939:
 	BLKMOV
 ;@4762
 VAR	IDL942_disp, D
+;@V V 3 IDL942_disp ID
 	LI	0
 	SD  0,	IDL942_disp
 VAR	LMT_IDL942_disp, D

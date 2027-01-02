@@ -1,7 +1,8 @@
+;@F ../../../src/sem_phase/idl-sem_phase-univ_ops.adb
+;@12
 UNIV_OPS = 'UNIV_OPS'
 namespace UNIV_OPS
 
-;@F ../../../src/sem_phase/idl-sem_phase-univ_ops.adb
 ;@14
  hexa_show 'var elab NUM_VAL ', $
 VAR NUM_VAL_disp, D
@@ -9,6 +10,8 @@ VAR NUM_VAL_disp, D
 	SD  1,	STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.NUM_VAL_disp
 
  hexa_show ' disp ', NUM_VAL_disp
+;@V V 1 NUM_VAL_disp NUM_VAL
+;@T 1 I 4 S STANDARD.INTEGER
 ;@16
 _UDIGIT_PAIR_TYPE = '_UDIGIT_PAIR_TYPE'
 namespace _UDIGIT_PAIR_TYPE
@@ -133,6 +136,11 @@ PRMS
 	PRM HIGH_ofs
 	PRM LOW_ofs
 endPRMS
+;@V v 2 A_ofs A
+;@T 2 I 2 S STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.UDIGIT
+;@V v 2 B_ofs B
+;@V i 2 HIGH_ofs HIGH
+;@V i 2 LOW_ofs LOW
 ELB 2
 ;@35
  hexa_show 'var elab A1 ', $
@@ -163,6 +171,7 @@ VAR A1_disp, W
 	SW  2,	A1_disp
 
  hexa_show ' disp ', A1_disp
+;@V V 2 A1_disp A1
 ;@36
  hexa_show 'var elab B1 ', $
 VAR B1_disp, W
@@ -192,6 +201,7 @@ VAR B1_disp, W
 	SW  2,	B1_disp
 
  hexa_show ' disp ', B1_disp
+;@V V 2 B1_disp B1
 ;@37
  hexa_show 'var elab A2 ', $
 VAR A2_disp, W
@@ -213,6 +223,7 @@ VAR A2_disp, W
 	SW  2,	A2_disp
 
  hexa_show ' disp ', A2_disp
+;@V V 2 A2_disp A2
 ;@38
  hexa_show 'var elab B2 ', $
 VAR B2_disp, W
@@ -234,6 +245,7 @@ VAR B2_disp, W
 	SW  2,	B2_disp
 
  hexa_show ' disp ', B2_disp
+;@V V 2 B2_disp B2
 ;@39
  hexa_show 'var elab XX ', $
 VAR XX_disp, W
@@ -279,6 +291,7 @@ VAR XX_disp, W
 	SW  2,	XX_disp
 
  hexa_show ' disp ', XX_disp
+;@V V 2 XX_disp XX
 ;@40
  hexa_show 'var elab LL ', $
 VAR LL_disp, W
@@ -330,6 +343,7 @@ VAR LL_disp, W
 	SW  2,	LL_disp
 
  hexa_show ' disp ', LL_disp
+;@V V 2 LL_disp LL
 
 begin:
 ;@42
@@ -435,21 +449,27 @@ PRMS
 	PRM A_ofs
 	PRM result__ofs
 endPRMS
+;@V v 2 H_ofs H
+;@V v 2 L_ofs L
+;@V v 2 A_ofs A
 ELB 2
 ;@49
  hexa_show 'var elab QUO ', $
 VAR QUO_disp, W
 
  hexa_show ' disp ', QUO_disp
+;@V V 2 QUO_disp QUO
 ;@50
  hexa_show 'var elab PH ', $
 VAR PH_disp, W
 
  hexa_show ' disp ', PH_disp
+;@V V 2 PH_disp PH
  hexa_show 'var elab PL ', $
 VAR PL_disp, W
 
  hexa_show ' disp ', PL_disp
+;@V V 2 PL_disp PL
 
 begin:
 ;@53
@@ -986,6 +1006,14 @@ PRMS
 	PRM V_ofs
 	PRM result__ofs
 endPRMS
+;@V r 3 V_ofs V
+;@T 3 R STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.VECTOR
+;@C 1 N L
+;@C 2 N S
+;@C 4 N D
+;@T 4 A S 1  1  252 STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.VECTOR_DIGITS
+;@A 2
+;@I 1
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.U_INT_L4__elab
 	BF	STANDARD.pe_raise_
@@ -1454,6 +1482,8 @@ VAR W_LEN_disp, B
 	SB  3,	W_LEN_disp
 
  hexa_show ' disp ', W_LEN_disp
+;@V V 5 W_LEN_disp W_LEN
+;@T 5 I 1 U STANDARD.IDL.LINE_IDX
 ;@113
  hexa_show 'var elab R ', $
 VAR R_disp, Q
@@ -1489,6 +1519,47 @@ VAR	ANON_113_19__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', R_disp
+;@V I 6 R_disp R
+;@T 6 R STANDARD.IDL._TREE STANDARD.IDL.TREE
+;@C 7 B PT 0 2
+;@( PT
+;@|  0  0  2  2
+;@C 8 B TY 24 8
+;@C 9 B PG 9 15
+;@C 5 B LN 2 7
+;@|  1  1
+;@C 10 B COL 24 8
+;@C 9 B SPG 9 15
+;@C 5 B SLN 2 7
+;@|  3  3
+;@C 8 B NOTY 24 8
+;@C 11 B ABSS 9 15
+;@C 5 B NSIZ 2 7
+;@)
+;@T 7 E 1 STANDARD.IDL.VPTR_TYPE
+;@E P S L HI
+;@T 8 E 1 STANDARD.DIANA_NODE_ATTR_CLASS_NAMES.NODE_NAME
+;@E DN_ROOT DN_TXTREP DN_NUM_VAL DN_FALSE DN_TRUE DN_NIL DN_LIST DN_SOURCELINE DN_ERROR DN_SYMBOL_REP DN_HASH DN_VOID DN_VARIABLE_ID DN_CONSTANT_ID DN_NUMBER_ID DN_COMPONENT_ID DN_DISCRIMINANT_ID
+;@E DN_IN_ID DN_IN_OUT_ID DN_OUT_ID DN_ENUMERATION_ID DN_CHARACTER_ID DN_ITERATION_ID DN_TYPE_ID DN_SUBTYPE_ID DN_PRIVATE_TYPE_ID DN_L_PRIVATE_TYPE_ID DN_PROCEDURE_ID DN_FUNCTION_ID DN_OPERATOR_ID
+;@E DN_PACKAGE_ID DN_GENERIC_ID DN_TASK_BODY_ID DN_LABEL_ID DN_BLOCK_LOOP_ID DN_ENTRY_ID DN_EXCEPTION_ID DN_ATTRIBUTE_ID DN_PRAGMA_ID DN_ARGUMENT_ID DN_BLTN_OPERATOR_ID DN_BLOCK_MASTER DN_DSCRMT_DECL
+;@E DN_IN DN_OUT DN_IN_OUT DN_CONSTANT_DECL DN_VARIABLE_DECL DN_NUMBER_DECL DN_EXCEPTION_DECL DN_DEFERRED_CONSTANT_DECL DN_TYPE_DECL DN_SUBTYPE_DECL DN_TASK_DECL DN_GENERIC_DECL DN_SUBPROG_ENTRY_DECL
+;@E DN_PACKAGE_DECL DN_RENAMES_OBJ_DECL DN_RENAMES_EXC_DECL DN_NULL_COMP_DECL DN_LENGTH_ENUM_REP DN_ADDRESS DN_RECORD_REP DN_USE DN_PRAGMA DN_SUBPROGRAM_BODY DN_PACKAGE_BODY DN_TASK_BODY DN_SUBUNIT
+;@E DN_ENUMERATION_DEF DN_SUBTYPE_INDICATION DN_INTEGER_DEF DN_FLOAT_DEF DN_FIXED_DEF DN_CONSTRAINED_ARRAY_DEF DN_UNCONSTRAINED_ARRAY_DEF DN_ACCESS_DEF DN_DERIVED_DEF DN_RECORD_DEF DN_PRIVATE_DEF
+;@E DN_L_PRIVATE_DEF DN_FORMAL_DSCRT_DEF DN_FORMAL_INTEGER_DEF DN_FORMAL_FIXED_DEF DN_FORMAL_FLOAT_DEF DN_ALTERNATIVE_S DN_ARGUMENT_ID_S DN_CHOICE_S DN_COMP_REP_S DN_COMPLTN_UNIT_S DN_CONTEXT_ELEM_S
+;@E DN_DECL_S DN_DSCRMT_DECL_S DN_GENERAL_ASSOC_S DN_DISCRETE_RANGE_S DN_ENUM_LITERAL_S DN_EXP_S DN_ITEM_S DN_INDEX_S DN_NAME_S DN_PARAM_S DN_PRAGMA_S DN_SCALAR_S DN_SOURCE_NAME_S DN_STM_S
+;@E DN_TEST_CLAUSE_ELEM_S DN_USE_PRAGMA_S DN_VARIANT_S DN_LABELED DN_NULL_STM DN_ABORT DN_RETURN DN_DELAY DN_ASSIGN DN_EXIT DN_CODE DN_CASE DN_GOTO DN_RAISE DN_ENTRY_CALL DN_PROCEDURE_CALL DN_ACCEPT
+;@E DN_LOOP DN_BLOCK DN_COND_ENTRY DN_TIMED_ENTRY DN_IF DN_SELECTIVE_WAIT DN_TERMINATE DN_STM_PRAGMA DN_NAMED DN_ASSOC DN_USED_CHAR DN_USED_OBJECT_ID DN_USED_OP DN_USED_NAME_ID DN_ATTRIBUTE DN_SELECTED
+;@E DN_FUNCTION_CALL DN_INDEXED DN_SLICE DN_ALL DN_SHORT_CIRCUIT DN_NUMERIC_LITERAL DN_NULL_ACCESS DN_RANGE_MEMBERSHIP DN_TYPE_MEMBERSHIP DN_CONVERSION DN_QUALIFIED DN_PARENTHESIZED DN_AGGREGATE
+;@E DN_STRING_LITERAL DN_QUALIFIED_ALLOCATOR DN_SUBTYPE_ALLOCATOR DN_RANGE DN_RANGE_ATTRIBUTE DN_DISCRETE_SUBTYPE DN_FLOAT_CONSTRAINT DN_FIXED_CONSTRAINT DN_INDEX_CONSTRAINT DN_DSCRMT_CONSTRAINT
+;@E DN_CHOICE_EXP DN_CHOICE_RANGE DN_CHOICE_OTHERS DN_PROCEDURE_SPEC DN_FUNCTION_SPEC DN_ENTRY DN_PACKAGE_SPEC DN_RENAMES_UNIT DN_INSTANTIATION DN_NAME_DEFAULT DN_BOX_DEFAULT DN_NO_DEFAULT
+;@E DN_BLOCK_BODY DN_STUB DN_IMPLICIT_NOT_EQ DN_DERIVED_SUBPROG DN_COND_CLAUSE DN_SELECT_ALTERNATIVE DN_SELECT_ALT_PRAGMA DN_IN_OP DN_NOT_IN DN_AND_THEN DN_OR_ELSE DN_FOR DN_REVERSE DN_WHILE
+;@E DN_ALTERNATIVE DN_ALTERNATIVE_PRAGMA DN_COMP_REP DN_COMP_REP_PRAGMA DN_CONTEXT_PRAGMA DN_WITH DN_VARIANT DN_VARIANT_PRAGMA DN_ALIGNMENT DN_VARIANT_PART DN_COMP_LIST DN_COMPILATION
+;@E DN_COMPILATION_UNIT DN_INDEX DN_TASK_SPEC DN_ENUMERATION DN_INTEGER DN_FLOAT DN_FIXED DN_ARRAY DN_RECORD DN_ACCESS DN_CONSTRAINED_ARRAY DN_CONSTRAINED_RECORD DN_CONSTRAINED_ACCESS DN_PRIVATE
+;@E DN_L_PRIVATE DN_INCOMPLETE DN_UNIVERSAL_INTEGER DN_UNIVERSAL_FIXED DN_UNIVERSAL_REAL DN_USER_ROOT DN_REAL_VAL DN_TRANS_WITH DN_LIB_INFO DN_DEF DN_ANY_ACCESS DN_ANY_COMPOSITE DN_ANY_STRING
+;@E DN_ANY_ACCESS_OF DN_ANY_INTEGER DN_ANY_REAL DN_IMPLICIT_CONV DN_NULLARY_CALL DN_VIRGIN
+;@T 9 I 2 U STANDARD.IDL.PAGE_IDX
+;@T 10 I 1 U STANDARD.IDL.SRCCOL_IDX
+;@T 11 I 2 U STANDARD.IDL.POSITIVE_SHORT
 
 begin:
 ;@116
@@ -1529,6 +1600,7 @@ VAR	ANON_118_24__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', ENTETE_disp
+;@V I 6 ENTETE_disp ENTETE
 
 begin:
 ;@120
@@ -1623,6 +1695,7 @@ VAR ROUND_LEN_disp, B
 	SB  4,	ROUND_LEN_disp
 
  hexa_show ' disp ', ROUND_LEN_disp
+;@V V 5 ROUND_LEN_disp ROUND_LEN
 ;@129
  hexa_show 'var elab VDP ', $
 VAR VDP_disp, Q
@@ -1634,6 +1707,11 @@ VAR VDP__u, Q
 	SA	4, VDP__u
 
  hexa_show ' disp ', VDP_disp
+;@V I 12 VDP_disp VDP
+;@T 12 R STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR_PAIRS STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.VECTOR_PAIRS
+;@C 1 N L
+;@C 2 N S
+;@C 0 N P
 ;@130
 
 if defined CAST_TREE_L42_
@@ -1643,6 +1721,10 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V r 13 S_ofs S
+;@T 13 R STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._UDIGIT_PAIR_TYPE STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.UDIGIT_PAIR_TYPE
+;@C 2 N U1
+;@C 2 N U2
 ELB 5
 begin:
 	LA	5, -result__ofs
@@ -1659,6 +1741,7 @@ end if
 begin:
 ;@132
 VAR	IL46_disp, B
+;@V V 5 IL46_disp I
 	LI	1
 	SB  4,	IL46_disp
 VAR	LMT_IL46_disp, B
@@ -1855,6 +1938,8 @@ PRMS
 	PRM DENOM_ofs
 	PRM result__ofs
 endPRMS
+;@V r 3 NUMER_ofs NUMER
+;@V r 3 DENOM_ofs DENOM
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.U_REAL_L5__elab
 	BF	STANDARD.pe_raise_
@@ -1884,6 +1969,7 @@ VAR	ANON_148_15__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', R_disp
+;@V I 6 R_disp R
 
 begin:
 ;@150
@@ -1943,6 +2029,8 @@ PRMS
 	PRM DENOM_ofs
 	PRM result__ofs
 endPRMS
+;@V r 6 NUMER_ofs NUMER
+;@V r 6 DENOM_ofs DENOM
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.U_REAL_L6__elab
 	BF	STANDARD.pe_raise_
@@ -1957,6 +2045,7 @@ VAR N_SPREAD__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, N_SPREAD__u
 
  hexa_show ' disp ', N_SPREAD_disp
+;@V I 3 N_SPREAD_disp N_SPREAD
  hexa_show 'var elab D_SPREAD ', $
 VAR D_SPREAD_disp, Q
 VAR D_SPREAD__u, Q
@@ -1967,6 +2056,7 @@ VAR D_SPREAD__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, D_SPREAD__u
 
  hexa_show ' disp ', D_SPREAD_disp
+;@V I 3 D_SPREAD_disp D_SPREAD
 ;@159
  hexa_show 'var elab THE_REAL ', $
 VAR THE_REAL_disp, Q
@@ -1993,6 +2083,7 @@ VAR	ANON_159_23__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', THE_REAL_disp
+;@V I 6 THE_REAL_disp THE_REAL
 
 begin:
 ;@161
@@ -2132,6 +2223,8 @@ PRMS
 	PRM T_ofs
 	PRM V_ofs
 endPRMS
+;@V r 6 T_ofs T
+;@V r 3 V_ofs V
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.SPREAD_L7__elab
 	BF	STANDARD.pe_raise_
@@ -2179,6 +2272,7 @@ ELB 3
 VAR IVAL_disp, D
 
  hexa_show ' disp ', IVAL_disp
+;@V V 1 IVAL_disp IVAL
 
 begin:
 ;@186
@@ -2327,6 +2421,7 @@ VAR	ANON_202_25__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', ENTETE_disp
+;@V I 6 ENTETE_disp ENTETE
 ;@203
  hexa_show 'var elab VDP ', $
 VAR VDP_disp, Q
@@ -2338,6 +2433,7 @@ VAR VDP__u, Q
 	SA	3, VDP__u
 
  hexa_show ' disp ', VDP_disp
+;@V I 12 VDP_disp VDP
 ;@204
 
 if defined CAST_UDIGIT_PAIR_L73_
@@ -2347,6 +2443,7 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V r 6 S_ofs S
 ELB 4
 begin:
 	LA	4, -result__ofs
@@ -2467,6 +2564,7 @@ L78:
 L76:
 ;@210
 VAR	IL80_disp, B
+;@V V 5 IL80_disp I
 	LI	1
 	SB  3,	IL80_disp
 VAR	LMT_IL80_disp, B
@@ -2627,6 +2725,7 @@ ELB 3
 VAR NN_disp, B
 
  hexa_show ' disp ', NN_disp
+;@V V 8 NN_disp NN
 
 begin:
 ;@226
@@ -2754,6 +2853,8 @@ PRMS
 	PRM I_ofs
 	PRM V_ofs
 endPRMS
+;@V v 1 I_ofs I
+;@V r 3 V_ofs V
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.SPREAD_L8__elab
 	BF	STANDARD.pe_raise_
@@ -2773,6 +2874,7 @@ VAR VAL_POS_disp, D
 	SD  2,	VAL_POS_disp
 
  hexa_show ' disp ', VAL_POS_disp
+;@V V 1 VAL_POS_disp VAL_POS
 
 begin:
 ;@241
@@ -2998,6 +3100,7 @@ PRO	NORMALIZE_L9
 PRMS
 	PRM V_ofs
 endPRMS
+;@V r 3 V_ofs V
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.NORMALIZE_L9__elab
 	BF	STANDARD.pe_raise_
@@ -3093,6 +3196,8 @@ PRMS
 	PRM A_ofs
 	PRM R_ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 R_ofs R
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_ADD_L10__elab
 	BF	STANDARD.pe_raise_
@@ -3104,11 +3209,13 @@ VAR ALEN_disp, D
 	SD  2,	ALEN_disp
 
  hexa_show ' disp ', ALEN_disp
+;@V V 1 ALEN_disp ALEN
 ;@278
  hexa_show 'var elab TEMP ', $
 VAR TEMP_disp, W
 
  hexa_show ' disp ', TEMP_disp
+;@V V 2 TEMP_disp TEMP
 ;@279
  hexa_show 'var elab CARRY ', $
 VAR CARRY_disp, W
@@ -3124,6 +3231,7 @@ VAR CARRY_disp, W
 	SW  2,	CARRY_disp
 
  hexa_show ' disp ', CARRY_disp
+;@V V 2 CARRY_disp CARRY
 
 begin:
 ;@281
@@ -3136,6 +3244,7 @@ begin:
 	BF	L109
 ;@282
 VAR	IL111_disp, D
+;@V V 1 IL111_disp I
 	LA 2, -R_ofs
 	LID	, 0, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.L
 	LI	1
@@ -3286,6 +3395,7 @@ L108:
 	SW
 ;@291
 VAR	IL113_disp, D
+;@V V 1 IL113_disp I
 	LI	1
 	SD  2,	IL113_disp
 VAR	LMT_IL113_disp, D
@@ -3450,6 +3560,7 @@ L114:
 L112:
 ;@302
 VAR	IL117_disp, D
+;@V V 1 IL117_disp I
 	LD 2,	ALEN_disp
 	LI	1
 	ADD
@@ -3622,6 +3733,8 @@ PRMS
 	PRM A_ofs
 	PRM R_ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 R_ofs R
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_SUB_L11__elab
 	BF	STANDARD.pe_raise_
@@ -3630,6 +3743,7 @@ ELB 2
 VAR TEMP_disp, W
 
  hexa_show ' disp ', TEMP_disp
+;@V V 2 TEMP_disp TEMP
 ;@321
  hexa_show 'var elab BORROW ', $
 VAR BORROW_disp, W
@@ -3645,6 +3759,7 @@ VAR BORROW_disp, W
 	SW  2,	BORROW_disp
 
  hexa_show ' disp ', BORROW_disp
+;@V V 2 BORROW_disp BORROW
 
 begin:
 ;@323
@@ -3687,6 +3802,7 @@ L124:
 L123:
 ;@329
 VAR	IL126_disp, D
+;@V V 1 IL126_disp I
 	LI	1
 	SD  2,	IL126_disp
 VAR	LMT_IL126_disp, D
@@ -3852,6 +3968,7 @@ L127:
 L125:
 ;@340
 VAR	IL130_disp, D
+;@V V 1 IL130_disp I
 	LA 2, -A_ofs
 	LID	, 0, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.L
 	LI	1
@@ -4026,6 +4143,9 @@ PRMS
 	PRM B_ofs
 	PRM R_ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 B_ofs B
+;@V r 3 R_ofs R
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_MUL_L12__elab
 	BF	STANDARD.pe_raise_
@@ -4034,23 +4154,28 @@ ELB 2
 VAR H_disp, W
 
  hexa_show ' disp ', H_disp
+;@V V 2 H_disp H
  hexa_show 'var elab L ', $
 VAR L_disp, W
 
  hexa_show ' disp ', L_disp
+;@V V 2 L_disp L
  hexa_show 'var elab TEMP ', $
 VAR TEMP_disp, W
 
  hexa_show ' disp ', TEMP_disp
+;@V V 2 TEMP_disp TEMP
  hexa_show 'var elab CARRY ', $
 VAR CARRY_disp, W
 
  hexa_show ' disp ', CARRY_disp
+;@V V 2 CARRY_disp CARRY
 ;@359
  hexa_show 'var elab K ', $
 VAR K_disp, D
 
  hexa_show ' disp ', K_disp
+;@V V 1 K_disp K
 
 begin:
 ;@361
@@ -4111,6 +4236,7 @@ L137:
 L136:
 ;@368
 VAR	IL140_disp, D
+;@V V 1 IL140_disp I
 	LI	1
 	SD  2,	IL140_disp
 VAR	LMT_IL140_disp, D
@@ -4161,6 +4287,7 @@ LOOP__10:
 L139:
 ;@372
 VAR	IL142_disp, D
+;@V V 1 IL142_disp I
 	LI	1
 	SD  2,	IL142_disp
 VAR	LMT_IL142_disp, D
@@ -4174,6 +4301,7 @@ VAR	LMT_IL142_disp, D
 LOOP__11:
 ;@373
 VAR	JL144_disp, D
+;@V V 1 JL144_disp J
 	LI	1
 	SD  2,	JL144_disp
 VAR	LMT_JL144_disp, D
@@ -4727,6 +4855,8 @@ PRMS
 	PRM A_ofs
 	PRM R_ofs
 endPRMS
+;@V v 1 A_ofs A
+;@V r 3 R_ofs R
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_SCALE_L13__elab
 	BF	STANDARD.pe_raise_
@@ -4735,10 +4865,12 @@ ELB 2
 VAR H_disp, W
 
  hexa_show ' disp ', H_disp
+;@V V 2 H_disp H
  hexa_show 'var elab L ', $
 VAR L_disp, W
 
  hexa_show ' disp ', L_disp
+;@V V 2 L_disp L
 ;@417
  hexa_show 'var elab CARRY ', $
 VAR CARRY_disp, W
@@ -4754,10 +4886,12 @@ VAR CARRY_disp, W
 	SW  2,	CARRY_disp
 
  hexa_show ' disp ', CARRY_disp
+;@V V 2 CARRY_disp CARRY
 
 begin:
 ;@419
 VAR	IL157_disp, D
+;@V V 1 IL157_disp I
 	LI	1
 	SD  2,	IL157_disp
 VAR	LMT_IL157_disp, D
@@ -5025,6 +5159,9 @@ PRMS
 	PRM R_ofs
 	PRM Q_ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 R_ofs R
+;@V r 3 Q_ofs Q
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_DIV_L14__elab
 	BF	STANDARD.pe_raise_
@@ -5070,19 +5207,23 @@ VAR A_TRIAL_disp, W
 	SW  2,	A_TRIAL_disp
 
  hexa_show ' disp ', A_TRIAL_disp
+;@V V 2 A_TRIAL_disp A_TRIAL
 ;@438
  hexa_show 'var elab QDIG ', $
 VAR QDIG_disp, W
 
  hexa_show ' disp ', QDIG_disp
+;@V V 2 QDIG_disp QDIG
  hexa_show 'var elab CARRY ', $
 VAR CARRY_disp, W
 
  hexa_show ' disp ', CARRY_disp
+;@V V 2 CARRY_disp CARRY
  hexa_show 'var elab TEMP ', $
 VAR TEMP_disp, W
 
  hexa_show ' disp ', TEMP_disp
+;@V V 2 TEMP_disp TEMP
 ;@439
  hexa_show 'var elab R_PREC ', $
 VAR R_PREC_disp, Q
@@ -5094,6 +5235,7 @@ VAR R_PREC__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, R_PREC__u
 
  hexa_show ' disp ', R_PREC_disp
+;@V I 3 R_PREC_disp R_PREC
 ;@440
  hexa_show 'var elab PPROD ', $
 VAR PPROD_disp, Q
@@ -5105,6 +5247,7 @@ VAR PPROD__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, PPROD__u
 
  hexa_show ' disp ', PPROD_disp
+;@V I 3 PPROD_disp PPROD
 
 begin:
 ;@443
@@ -5186,6 +5329,7 @@ VAR DIFF_disp, D
 	SD  3,	DIFF_disp
 
  hexa_show ' disp ', DIFF_disp
+;@V V 1 DIFF_disp DIFF
 
 begin:
 ;@453
@@ -5249,6 +5393,7 @@ L170:
 endPRO
 ;@460
 VAR	IL173_disp, D
+;@V V 1 IL173_disp I
 	LI	1
 	SD  2,	IL173_disp
 VAR	LMT_IL173_disp, D
@@ -5595,6 +5740,7 @@ L175:
 	SW  2,	CARRY_disp
 ;@481
 VAR	IL181_disp, D
+;@V V 1 IL181_disp I
 	LA 2, -R_ofs
 	LID	, 0, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.L
 	LA 2, -A_ofs
@@ -5804,6 +5950,8 @@ PRMS
 	PRM A_ofs
 	PRM R_ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 R_ofs R
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_REM_L15__elab
 	BF	STANDARD.pe_raise_
@@ -5818,6 +5966,7 @@ VAR INUTILE__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, INUTILE__u
 
  hexa_show ' disp ', INUTILE_disp
+;@V I 3 INUTILE_disp INUTILE
 
 begin:
 ;@507
@@ -5843,6 +5992,9 @@ PRMS
 	PRM B_ofs
 	PRM R_ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 B_ofs B
+;@V r 3 R_ofs R
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_GCD_L16__elab
 	BF	STANDARD.pe_raise_
@@ -5862,6 +6014,7 @@ VAR S__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	BLKMOV
 
  hexa_show ' disp ', S_disp
+;@V I 3 S_disp S
 
 begin:
 ;@515
@@ -5948,6 +6101,8 @@ PRMS
 	PRM A_ofs
 	PRM B_ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 B_ofs B
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_LOWEST_TERMS_L17__elab
 	BF	STANDARD.pe_raise_
@@ -5962,6 +6117,7 @@ VAR GCD__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, GCD__u
 
  hexa_show ' disp ', GCD_disp
+;@V I 3 GCD_disp GCD
 ;@533
  hexa_show 'var elab TREM ', $
 VAR TREM_disp, Q
@@ -5973,11 +6129,13 @@ VAR TREM__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, TREM__u
 
  hexa_show ' disp ', TREM_disp
+;@V I 3 TREM_disp TREM
 ;@534
  hexa_show 'var elab SIGN ', $
 VAR SIGN_disp, W
 
  hexa_show ' disp ', SIGN_disp
+;@V V 2 SIGN_disp SIGN
 
 begin:
 ;@536
@@ -6161,6 +6319,8 @@ PRMS
 	PRM B_ofs
 	PRM result__ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 B_ofs B
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_EQUAL_L18__elab
 	BF	STANDARD.pe_raise_
@@ -6362,6 +6522,8 @@ PRMS
 	PRM B_ofs
 	PRM result__ofs
 endPRMS
+;@V r 3 A_ofs A
+;@V r 3 B_ofs B
 ELB 2
 	LD	1, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.V_LESS_L19__elab
 	BF	STANDARD.pe_raise_
@@ -6388,6 +6550,7 @@ L220:
 L219:
 ;@574
 VAR	IL222_disp, D
+;@V V 1 IL222_disp I
 	LI	1
 	SD  2,	IL222_disp
 VAR	LMT_IL222_disp, D

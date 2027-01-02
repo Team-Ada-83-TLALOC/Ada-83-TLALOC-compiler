@@ -21,6 +21,9 @@ VAR SYSTEM_NAME_disp, B
 	SB  0,	STANDARD.SYSTEM.SYSTEM_NAME_disp
 
  hexa_show ' disp ', SYSTEM_NAME_disp
+;@V V 1 SYSTEM_NAME_disp SYSTEM_NAME
+;@T 1 E 1 STANDARD.SYSTEM.NAME
+;@E X86_64
 ;@8
 ;@9
 ;@10
@@ -101,6 +104,8 @@ VAR NULL_ADDRESS_disp, Q
 	SQ  0,	STANDARD.SYSTEM.NULL_ADDRESS_disp
 
  hexa_show ' disp ', NULL_ADDRESS_disp
+;@V V 2 NULL_ADDRESS_disp NULL_ADDRESS
+;@T 2 I 8 S STANDARD._ADDRESS
 ;@24
 ; EXC_LBL	L1
 end namespace

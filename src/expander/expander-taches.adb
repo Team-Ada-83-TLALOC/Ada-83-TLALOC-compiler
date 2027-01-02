@@ -1768,6 +1768,7 @@ separate ( EXPANDER )
         end loop;
       end;
       PUT_LINE( "endPRMS" );
+      SYMBOLIQUE.PARAMETRES( D( AS_PARAM_S, D( SM_SPEC, ENTRY_ID ) ) );						--| lot 7 bis
     end if;
     PUT_LINE( "ELB" & LEVEL_NUM'IMAGE( CODI.CUR_LEVEL ) );
 

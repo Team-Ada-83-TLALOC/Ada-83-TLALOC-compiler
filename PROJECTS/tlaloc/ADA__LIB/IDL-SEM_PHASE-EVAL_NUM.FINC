@@ -1,3 +1,5 @@
+;@F ../../../src/sem_phase/idl-sem_phase-eval_num.adb
+;@10
 EVAL_NUM = 'EVAL_NUM'
 PRO	EVAL_NUM_L584
  hexa_show 'EVAL_NUM_L584 ', $
@@ -5,8 +7,13 @@ PRMS
 	PRM TXT_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 TXT_ofs TXT
+;@T 1 A D 1 STANDARD.STRING
+;@A 2
+;@I 3
+;@T 2 C STANDARD.CHARACTER
+;@T 3 I 4 S STANDARD.INTEGER
 ELB 2
-;@F ../../../src/sem_phase/idl-sem_phase-eval_num.adb
 ;@13
  hexa_show 'var elab MAXCOL ', $
 VAR MAXCOL_disp, D
@@ -16,6 +23,7 @@ VAR MAXCOL_disp, D
 	SD  2,	MAXCOL_disp
 
  hexa_show ' disp ', MAXCOL_disp
+;@V V 3 MAXCOL_disp MAXCOL
 ;@14
  hexa_show 'var elab COL ', $
 VAR COL_disp, D
@@ -25,6 +33,7 @@ VAR COL_disp, D
 	SD  2,	COL_disp
 
  hexa_show ' disp ', COL_disp
+;@V V 3 COL_disp COL
 ;@15
  hexa_show 'var elab CHR ', $
 VAR CHR_disp, B
@@ -60,6 +69,7 @@ VAR CHR_disp, B
 	SB  2,	CHR_disp
 
  hexa_show ' disp ', CHR_disp
+;@V V 2 CHR_disp CHR
 ;@16
  hexa_show 'var elab SCALEFACTOR ', $
 VAR SCALEFACTOR_disp, D
@@ -67,6 +77,7 @@ VAR SCALEFACTOR_disp, D
 	SD  2,	SCALEFACTOR_disp
 
  hexa_show ' disp ', SCALEFACTOR_disp
+;@V V 3 SCALEFACTOR_disp SCALEFACTOR
 ;@17
  hexa_show 'var elab VNUMER ', $
 VAR VNUMER_disp, Q
@@ -78,6 +89,15 @@ VAR VNUMER__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, VNUMER__u
 
  hexa_show ' disp ', VNUMER_disp
+;@V I 4 VNUMER_disp VNUMER
+;@T 4 R STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.VECTOR
+;@C 3 N L
+;@C 5 N S
+;@C 6 N D
+;@T 5 I 2 S STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.UDIGIT
+;@T 6 A S 1  1  252 STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS.VECTOR_DIGITS
+;@A 5
+;@I 3
 ;@18
  hexa_show 'var elab VDENOM ', $
 VAR VDENOM_disp, Q
@@ -89,6 +109,7 @@ VAR VDENOM__dat, STANDARD.IDL.SEM_PHASE_L17.UNIV_OPS._VECTOR.size
 	SA	2, VDENOM__u
 
  hexa_show ' disp ', VDENOM_disp
+;@V I 4 VDENOM_disp VDENOM
 ;@19
  hexa_show 'var elab RADIX ', $
 VAR RADIX_disp, D
@@ -96,6 +117,7 @@ VAR RADIX_disp, D
 	SD  2,	RADIX_disp
 
  hexa_show ' disp ', RADIX_disp
+;@V V 3 RADIX_disp RADIX
 ;@20
  hexa_show 'var elab EXPONENT ', $
 VAR EXPONENT_disp, D
@@ -103,6 +125,7 @@ VAR EXPONENT_disp, D
 	SD  2,	EXPONENT_disp
 
  hexa_show ' disp ', EXPONENT_disp
+;@V V 3 EXPONENT_disp EXPONENT
 ;@21
  hexa_show 'var elab EXPONENT_POSITIVE ', $
 VAR EXPONENT_POSITIVE_disp, B
@@ -110,6 +133,8 @@ VAR EXPONENT_POSITIVE_disp, B
 	SB  2,	EXPONENT_POSITIVE_disp
 
  hexa_show ' disp ', EXPONENT_POSITIVE_disp
+;@V V 7 EXPONENT_POSITIVE_disp EXPONENT_POSITIVE
+;@T 7 B STANDARD.BOOLEAN
 ;@23
 
 if defined V_CLEAR_L1_
@@ -118,6 +143,7 @@ PRO	V_CLEAR_L1
 PRMS
 	PRM ARG_ofs
 endPRMS
+;@V r 4 ARG_ofs ARG
 ELB 3
 
 begin:
@@ -175,12 +201,15 @@ PRMS
 	PRM DLTA_ofs
 	PRM V_ofs
 endPRMS
+;@V v 3 DLTA_ofs DLTA
+;@V r 4 V_ofs V
 ELB 3
 ;@31
  hexa_show 'var elab TEMP ', $
 VAR TEMP_disp, W
 
  hexa_show ' disp ', TEMP_disp
+;@V V 5 TEMP_disp TEMP
 ;@32
  hexa_show 'var elab CARRY ', $
 VAR CARRY_disp, W
@@ -196,6 +225,7 @@ VAR CARRY_disp, W
 	SW  3,	CARRY_disp
 
  hexa_show ' disp ', CARRY_disp
+;@V V 5 CARRY_disp CARRY
 
 begin:
 ;@34
@@ -289,6 +319,7 @@ L7:
 	SW
 ;@41
 VAR	IL10_disp, D
+;@V V 3 IL10_disp I
 	LI	2
 	SD  3,	IL10_disp
 VAR	LMT_IL10_disp, D
@@ -959,6 +990,7 @@ L51:
 	BF	L54
 ;@133
 VAR	IL56_disp, D
+;@V V 3 IL56_disp I
 	LI	1
 	SD  2,	IL56_disp
 VAR	LMT_IL56_disp, D
@@ -992,6 +1024,7 @@ L54:
 	BF	L57
 ;@137
 VAR	IL59_disp, D
+;@V V 3 IL59_disp I
 	LI	1
 	SD  2,	IL59_disp
 VAR	LMT_IL59_disp, D

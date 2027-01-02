@@ -56,6 +56,8 @@ is					---
   DIRS			: array ( 1 .. DEPTH_MAX ) of DIR_TYPE;
   FTOP			: NATURAL	:= 0;
   SOURCES			: array ( 1 .. DEPTH_MAX ) of NATURAL;						--| lot 7 : source en cours dans chaque fichier de la pile
+  LECTURES		: array ( 1 .. DEPTH_MAX ) of NATURAL	:= ( others => 0 );				--| lot 7 bis : numero d'ordre de chacun
+  NB_LECTURES		: NATURAL		:= 0;
 
 		--  ligne courante
 
@@ -532,6 +534,9 @@ is					---
 
     elsif  LINE( 3 ) = 'R'  then
       MARQUES.NOTER_RELANCE;
+
+    else												--| lot 7 bis : objets et types
+      MARQUES.NOTER_SYMBOLE( LINE( 3 .. LEN ), LECTURES( FTOP ) );
     end if;
 
   end	REPERE;
@@ -703,6 +708,8 @@ is					---
 
       SOURCES( FTOP ) := MARQUES.FICHIER_EN_LECTURE;						--| lot 7
       FTOP := FTOP + 1;
+      NB_LECTURES := NB_LECTURES + 1;
+      LECTURES( FTOP ) := NB_LECTURES;								--| lot 7 bis
 
       if  LINE( F2 ) = '/'  then									--| lot 112 : chemin absolu
         DIRS( FTOP ).LEN := 0;

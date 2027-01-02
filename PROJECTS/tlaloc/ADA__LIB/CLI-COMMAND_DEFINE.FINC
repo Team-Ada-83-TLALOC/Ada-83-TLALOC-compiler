@@ -1,7 +1,8 @@
+;@F ../../../src/cli/cli-command_define.adb
+;@11
 COMMAND_DEFINE = 'COMMAND_DEFINE'
 namespace COMMAND_DEFINE
 
-;@F ../../../src/cli/cli-command_define.adb
 ;@20
 
 if defined RAISE_DEFINITION_ERROR_L1_
@@ -10,6 +11,12 @@ PRO	RAISE_DEFINITION_ERROR_L1
 PRMS
 	PRM MESSAGE_ofs
 endPRMS
+;@V t 1 MESSAGE_ofs MESSAGE
+;@T 1 A D 1 STANDARD.STRING
+;@A 2
+;@I 3
+;@T 2 C STANDARD.CHARACTER
+;@T 3 I 4 S STANDARD.INTEGER
 ELB 1
 
 begin:
@@ -319,6 +326,7 @@ PRMS
 	PRM TEXT_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 TEXT_ofs TEXT
 ELB 1
 ;@38
  hexa_show 'var elab S ', $
@@ -353,6 +361,10 @@ VAR S__dat, STANDARD.CLI._SPAN.size
 	SD
 
  hexa_show ' disp ', S_disp
+;@V I 4 S_disp S
+;@T 4 R STANDARD.CLI._SPAN STANDARD.CLI.SPAN
+;@C 3 N FIRST
+;@C 3 N LAST
 
 begin:
 ;@40
@@ -612,6 +624,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
 ELB 1
 
 begin:
@@ -682,6 +695,7 @@ L25:
 L24:
 ;@64
 VAR	IL29_disp, D
+;@V V 3 IL29_disp I
 	LVA	1, -NAME_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -790,6 +804,8 @@ PRMS
 	PRM ITEM_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 LIST_ofs LIST
+;@V t 1 ITEM_ofs ITEM
 ELB 1
 ;@82
  hexa_show 'var elab FIRST ', $
@@ -808,10 +824,12 @@ VAR FIRST_disp, D
 	SD  1,	FIRST_disp
 
  hexa_show ' disp ', FIRST_disp
+;@V V 3 FIRST_disp FIRST
 
 begin:
 ;@84
 VAR	IL39_disp, D
+;@V V 3 IL39_disp I
 	LVA	1, -LIST_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -1072,6 +1090,7 @@ PRMS
 	PRM LIST_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 LIST_ofs LIST
 ELB 1
 ;@102
  hexa_show 'var elab R ', $
@@ -1199,10 +1218,12 @@ __CTVL50:
 	BLKMOV
 
  hexa_show ' disp ', R_disp
+;@V T 1 R_disp R
 
 begin:
 ;@104
 VAR	IL54_disp, D
+;@V V 3 IL54_disp I
 	LID	1, STANDARD.CLI.COMMAND_DEFINE.BARRED_L48.R__u, STANDARD._STRING.FST_1
 	SD  1,	IL54_disp
 VAR	LMT_IL54_disp, D
@@ -1302,6 +1323,10 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V v 5 A_KIND_ofs A_KIND
+;@T 5 E 1 STANDARD.CLI.ENTRY_KIND
+;@E VERB PARAMETER FLAG_QUALIFIER LIST_QUALIFIER FREE_QUALIFIER
+;@V t 1 NAME_ofs NAME
 ELB 1
 ;@119
  hexa_show 'var elab U ', $
@@ -1329,6 +1354,7 @@ end namespace
 	SA	1, U__u
 
  hexa_show ' disp ', U_disp
+;@V T 1 U_disp U
 ;@120
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -1452,6 +1478,22 @@ VAR __INIL61, Q
 	SD
 
  hexa_show ' disp ', E_disp
+;@V I 6 E_disp E
+;@T 6 R STANDARD.CLI._ENTRY_RECORD STANDARD.CLI.ENTRY_RECORD
+;@C 5 N KIND
+;@C 4 N NAME
+;@C 3 N VERB_INDEX
+;@C 7 N REQUIRED
+;@C 7 N MULTIPLE
+;@C 7 N NEGATABLE
+;@C 7 N IMPLICIT_FIRST
+;@C 4 N VALUES_LIST
+;@C 4 N DEFAULT
+;@C 8 N STATUS
+;@C 3 N VALUES_FOUND
+;@T 7 B STANDARD.BOOLEAN
+;@T 8 E 1 STANDARD.CLI.COMMAND_ACCESS.QUALIFIER_STATUS
+;@E ABSENT PRESENT NEGATED
 
 begin:
 ;@122
@@ -1759,6 +1801,8 @@ PRMS
 	PRM TOOL_NAME_ofs
 	PRM QUALIFIER_MARK_ofs
 endPRMS
+;@V t 1 TOOL_NAME_ofs TOOL_NAME
+;@V v 2 QUALIFIER_MARK_ofs QUALIFIER_MARK
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_DEFINE.START_L1__elab
 	BF	STANDARD.pe_raise_
@@ -1937,6 +1981,7 @@ PRO	ADD_VERB_L2
 PRMS
 	PRM NAME_ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_DEFINE.ADD_VERB_L2__elab
 	BF	STANDARD.pe_raise_
@@ -1974,6 +2019,9 @@ PRMS
 	PRM REQUIRED_ofs
 	PRM MULTIPLE_ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
+;@V v 7 REQUIRED_ofs REQUIRED
+;@V v 7 MULTIPLE_ofs MULTIPLE
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_DEFINE.ADD_PARAMETER_L3__elab
 	BF	STANDARD.pe_raise_
@@ -1982,10 +2030,12 @@ ELB 1
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 
 begin:
 ;@203
 VAR	JL93_disp, D
+;@V V 3 JL93_disp J
 	LI	1
 	SD  1,	JL93_disp
 VAR	LMT_JL93_disp, D
@@ -2266,6 +2316,8 @@ PRMS
 	PRM NAME_ofs
 	PRM NEGATABLE_ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
+;@V v 7 NEGATABLE_ofs NEGATABLE
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_DEFINE.ADD_QUALIFIER_L4__elab
 	BF	STANDARD.pe_raise_
@@ -2274,6 +2326,7 @@ ELB 1
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 
 begin:
 ;@232
@@ -2329,6 +2382,11 @@ PRMS
 	PRM NEGATABLE_ofs
 	PRM DEFAULT_ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
+;@V t 1 VALUES_LIST_ofs VALUES_LIST
+;@V v 7 IMPLICIT_FIRST_VALUE_ofs IMPLICIT_FIRST_VALUE
+;@V v 7 NEGATABLE_ofs NEGATABLE
+;@V t 1 DEFAULT_ofs DEFAULT
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_DEFINE.ADD_QUALIFIER_L5__elab
 	BF	STANDARD.pe_raise_
@@ -2358,6 +2416,7 @@ end namespace
 	SA	1, U_LIST__u
 
  hexa_show ' disp ', U_LIST_disp
+;@V T 1 U_LIST_disp U_LIST
 ;@246
  hexa_show 'var elab U_DEFAULT ', $
 VAR U_DEFAULT_disp, Q
@@ -2384,11 +2443,13 @@ end namespace
 	SA	1, U_DEFAULT__u
 
  hexa_show ' disp ', U_DEFAULT_disp
+;@V T 1 U_DEFAULT_disp U_DEFAULT
 ;@247
  hexa_show 'var elab I ', $
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 
 begin:
 ;@250
@@ -2660,6 +2721,9 @@ PRMS
 	PRM NEGATABLE_ofs
 	PRM DEFAULT_ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
+;@V v 7 NEGATABLE_ofs NEGATABLE
+;@V t 1 DEFAULT_ofs DEFAULT
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_DEFINE.ADD_FREE_VALUE_QUALIFIER_L6__elab
 	BF	STANDARD.pe_raise_
@@ -2668,6 +2732,7 @@ ELB 1
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 
 begin:
 ;@277
@@ -2787,6 +2852,7 @@ PRO	SHOW_SYNTAX_L8
 PRMS
 	PRM VERB_ofs
 endPRMS
+;@V t 1 VERB_ofs VERB
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_DEFINE.SHOW_SYNTAX_L8__elab
 	BF	STANDARD.pe_raise_
@@ -2795,6 +2861,7 @@ ELB 1
 VAR V_disp, D
 
  hexa_show ' disp ', V_disp
+;@V V 3 V_disp V
 ;@307
 
 if defined IS_A_VERB_L124_
@@ -2804,6 +2871,7 @@ PRMS
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 I_ofs I
 ELB 2
 
 begin:
@@ -2874,6 +2942,7 @@ PRO	SHOW_VERB_L129
 PRMS
 	PRM V_ofs
 endPRMS
+;@V v 3 V_ofs V
 ELB 2
 ;@319
 
@@ -2884,6 +2953,7 @@ PRMS
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 I_ofs I
 ELB 3
 
 begin:
@@ -3033,6 +3103,7 @@ end namespace
 	CALL	STANDARD.TEXT_IO. ,PUT_L57
 ;@326
 VAR	IL139_disp, D
+;@V V 3 IL139_disp I
 	LI	1
 	SD  2,	IL139_disp
 VAR	LMT_IL139_disp, D
@@ -3227,6 +3298,7 @@ L138:
 	CALL	STANDARD.TEXT_IO. ,NEW_LINE_L27
 ;@342
 VAR	IL155_disp, D
+;@V V 3 IL155_disp I
 	LI	1
 	SD  2,	IL155_disp
 VAR	LMT_IL155_disp, D
@@ -3738,6 +3810,7 @@ begin:
 	BF	L186
 ;@377
 VAR	IL188_disp, D
+;@V V 3 IL188_disp I
 	LI	1
 	SD  1,	IL188_disp
 VAR	LMT_IL188_disp, D

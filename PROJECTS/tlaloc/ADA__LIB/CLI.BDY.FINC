@@ -304,6 +304,31 @@ VAR __INIL8, Q
 L5:
 
  hexa_show ' disp ', ENTRIES_disp
+;@V T 1 ENTRIES_disp ENTRIES
+;@T 1 A D 1 -
+;@A 2
+;@I 3
+;@T 2 R STANDARD.CLI._ENTRY_RECORD STANDARD.CLI.ENTRY_RECORD
+;@C 4 N KIND
+;@C 5 N NAME
+;@C 3 N VERB_INDEX
+;@C 6 N REQUIRED
+;@C 6 N MULTIPLE
+;@C 6 N NEGATABLE
+;@C 6 N IMPLICIT_FIRST
+;@C 5 N VALUES_LIST
+;@C 5 N DEFAULT
+;@C 7 N STATUS
+;@C 3 N VALUES_FOUND
+;@T 3 I 4 S STANDARD.INTEGER
+;@T 4 E 1 STANDARD.CLI.ENTRY_KIND
+;@E VERB PARAMETER FLAG_QUALIFIER LIST_QUALIFIER FREE_QUALIFIER
+;@T 5 R STANDARD.CLI._SPAN STANDARD.CLI.SPAN
+;@C 3 N FIRST
+;@C 3 N LAST
+;@T 6 B STANDARD.BOOLEAN
+;@T 7 E 1 STANDARD.CLI.COMMAND_ACCESS.QUALIFIER_STATUS
+;@E ABSENT PRESENT NEGATED
 ;@47
  hexa_show 'var elab ENTRY_COUNT ', $
 VAR ENTRY_COUNT_disp, D
@@ -319,6 +344,7 @@ VAR ENTRY_COUNT_disp, D
 	SD  0,	STANDARD.CLI.ENTRY_COUNT_disp
 
  hexa_show ' disp ', ENTRY_COUNT_disp
+;@V V 3 ENTRY_COUNT_disp ENTRY_COUNT
 ;@49
 _VALUE_RECORD = '_VALUE_RECORD'
 namespace _VALUE_RECORD
@@ -465,6 +491,13 @@ VAR __INIL12, Q
 L11:
 
  hexa_show ' disp ', VALUES_disp
+;@V T 8 VALUES_disp VALUES
+;@T 8 A D 1 -
+;@A 9
+;@I 3
+;@T 9 R STANDARD.CLI._VALUE_RECORD STANDARD.CLI.VALUE_RECORD
+;@C 5 N TEXT
+;@C 3 N OWNER
 ;@54
  hexa_show 'var elab VALUE_TOP ', $
 VAR VALUE_TOP_disp, D
@@ -480,6 +513,7 @@ VAR VALUE_TOP_disp, D
 	SD  0,	STANDARD.CLI.VALUE_TOP_disp
 
  hexa_show ' disp ', VALUE_TOP_disp
+;@V V 3 VALUE_TOP_disp VALUE_TOP
 ;@56
  hexa_show 'var elab DEFINITION_POOL ', $
 _DEFINITION_POOL__type = '_DEFINITION_POOL__type'
@@ -550,6 +584,11 @@ VAR DEFINITION_POOL__u, Q
 	SA	0, DEFINITION_POOL_disp
 
  hexa_show ' disp ', DEFINITION_POOL_disp
+;@V T 10 DEFINITION_POOL_disp DEFINITION_POOL
+;@T 10 A D 1 STANDARD.STRING
+;@A 11
+;@I 3
+;@T 11 C STANDARD.CHARACTER
 ;@57
  hexa_show 'var elab COMMAND_POOL ', $
 _COMMAND_POOL__type = '_COMMAND_POOL__type'
@@ -620,6 +659,7 @@ VAR COMMAND_POOL__u, Q
 	SA	0, COMMAND_POOL_disp
 
  hexa_show ' disp ', COMMAND_POOL_disp
+;@V T 10 COMMAND_POOL_disp COMMAND_POOL
 ;@58
  hexa_show 'var elab DEFINITION_TOP ', $
 VAR DEFINITION_TOP_disp, D
@@ -635,6 +675,7 @@ VAR DEFINITION_TOP_disp, D
 	SD  0,	STANDARD.CLI.DEFINITION_TOP_disp
 
  hexa_show ' disp ', DEFINITION_TOP_disp
+;@V V 3 DEFINITION_TOP_disp DEFINITION_TOP
 ;@59
  hexa_show 'var elab COMMAND_TOP ', $
 VAR COMMAND_TOP_disp, D
@@ -650,6 +691,7 @@ VAR COMMAND_TOP_disp, D
 	SD  0,	STANDARD.CLI.COMMAND_TOP_disp
 
  hexa_show ' disp ', COMMAND_TOP_disp
+;@V V 3 COMMAND_TOP_disp COMMAND_TOP
 ;@61
  hexa_show 'var elab TOOL ', $
 VAR TOOL_disp, Q
@@ -683,6 +725,7 @@ VAR TOOL__dat, STANDARD.CLI._SPAN.size
 	SD
 
  hexa_show ' disp ', TOOL_disp
+;@V I 5 TOOL_disp TOOL
 ;@62
  hexa_show 'var elab MARK ', $
 VAR MARK_disp, B
@@ -690,6 +733,7 @@ VAR MARK_disp, B
 	SB  0,	STANDARD.CLI.MARK_disp
 
  hexa_show ' disp ', MARK_disp
+;@V V 11 MARK_disp MARK
 ;@63
  hexa_show 'var elab DEFINING ', $
 VAR DEFINING_disp, B
@@ -697,6 +741,7 @@ VAR DEFINING_disp, B
 	SB  0,	STANDARD.CLI.DEFINING_disp
 
  hexa_show ' disp ', DEFINING_disp
+;@V V 6 DEFINING_disp DEFINING
 ;@64
  hexa_show 'var elab DEFINED ', $
 VAR DEFINED_disp, B
@@ -704,6 +749,7 @@ VAR DEFINED_disp, B
 	SB  0,	STANDARD.CLI.DEFINED_disp
 
  hexa_show ' disp ', DEFINED_disp
+;@V V 6 DEFINED_disp DEFINED
 ;@65
  hexa_show 'var elab DEFINING_VERB ', $
 VAR DEFINING_VERB_disp, D
@@ -719,6 +765,7 @@ VAR DEFINING_VERB_disp, D
 	SD  0,	STANDARD.CLI.DEFINING_VERB_disp
 
  hexa_show ' disp ', DEFINING_VERB_disp
+;@V V 3 DEFINING_VERB_disp DEFINING_VERB
 ;@66
  hexa_show 'var elab CURRENT_VERB ', $
 VAR CURRENT_VERB_disp, D
@@ -734,6 +781,7 @@ VAR CURRENT_VERB_disp, D
 	SD  0,	STANDARD.CLI.CURRENT_VERB_disp
 
  hexa_show ' disp ', CURRENT_VERB_disp
+;@V V 3 CURRENT_VERB_disp CURRENT_VERB
 ;@68
  hexa_show 'var elab ERROR_TEXT ', $
 _ERROR_TEXT__type = '_ERROR_TEXT__type'
@@ -804,6 +852,7 @@ VAR ERROR_TEXT__u, Q
 	SA	0, ERROR_TEXT_disp
 
  hexa_show ' disp ', ERROR_TEXT_disp
+;@V T 10 ERROR_TEXT_disp ERROR_TEXT
 ;@69
  hexa_show 'var elab ERROR_LENGTH ', $
 VAR ERROR_LENGTH_disp, D
@@ -819,6 +868,7 @@ VAR ERROR_LENGTH_disp, D
 	SD  0,	STANDARD.CLI.ERROR_LENGTH_disp
 
  hexa_show ' disp ', ERROR_LENGTH_disp
+;@V V 3 ERROR_LENGTH_disp ERROR_LENGTH
 ;@77
 
 if defined TO_UPPER_L16_
@@ -828,6 +878,7 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 S_ofs S
 ELB 1
 ;@79
  hexa_show 'var elab R ', $
@@ -955,10 +1006,12 @@ __CTVL18:
 	BLKMOV
 
  hexa_show ' disp ', R_disp
+;@V T 10 R_disp R
 
 begin:
 ;@81
 VAR	IL22_disp, D
+;@V V 3 IL22_disp I
 	LID	1, STANDARD.CLI.TO_UPPER_L16.R__u, STANDARD._STRING.FST_1
 	SD  1,	IL22_disp
 VAR	LMT_IL22_disp, D
@@ -1083,6 +1136,7 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V r 5 S_ofs S
 ELB 1
 ;@95
  hexa_show 'var elab R ', $
@@ -1288,6 +1342,7 @@ __CTVL29:
 	BLKMOV
 
  hexa_show ' disp ', R_disp
+;@V T 10 R_disp R
 
 begin:
 ;@97
@@ -1322,6 +1377,7 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V r 5 S_ofs S
 ELB 1
 ;@106
  hexa_show 'var elab R ', $
@@ -1527,6 +1583,7 @@ __CTVL36:
 	BLKMOV
 
  hexa_show ' disp ', R_disp
+;@V T 10 R_disp R
 
 begin:
 ;@108
@@ -1562,6 +1619,8 @@ PRMS
 	PRM VERB_INDEX_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 NAME_ofs NAME
+;@V v 3 VERB_INDEX_ofs VERB_INDEX
 ELB 1
 ;@120
  hexa_show 'var elab U ', $
@@ -1589,10 +1648,12 @@ end namespace
 	SA	1, U__u
 
  hexa_show ' disp ', U_disp
+;@V T 10 U_disp U
 
 begin:
 ;@123
 VAR	IL45_disp, D
+;@V V 3 IL45_disp I
 	LI	1
 	SD  1,	IL45_disp
 VAR	LMT_IL45_disp, D
@@ -1796,6 +1857,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 NAME_ofs NAME
 ELB 1
 ;@140
  hexa_show 'var elab U ', $
@@ -1823,10 +1885,12 @@ end namespace
 	SA	1, U__u
 
  hexa_show ' disp ', U_disp
+;@V T 10 U_disp U
 
 begin:
 ;@143
 VAR	IL57_disp, D
+;@V V 3 IL57_disp I
 	LI	1
 	SD  1,	IL57_disp
 VAR	LMT_IL57_disp, D
@@ -1988,6 +2052,7 @@ PRO	RAISE_COMMAND_ERROR_L64
 PRMS
 	PRM MESSAGE_ofs
 endPRMS
+;@V t 10 MESSAGE_ofs MESSAGE
 ELB 1
 
 begin:
@@ -2371,21 +2436,25 @@ VAR LINE__u, Q
 	SA	1, LINE_disp
 
  hexa_show ' disp ', LINE_disp
+;@V T 10 LINE_disp LINE
 ;@179
  hexa_show 'var elab LAST ', $
 VAR LAST_disp, D
 
  hexa_show ' disp ', LAST_disp
+;@V V 3 LAST_disp LAST
 ;@180
  hexa_show 'var elab FIRST ', $
 VAR FIRST_disp, D
 
  hexa_show ' disp ', FIRST_disp
+;@V V 3 FIRST_disp FIRST
 ;@181
  hexa_show 'var elab STOP ', $
 VAR STOP_disp, D
 
  hexa_show ' disp ', STOP_disp
+;@V V 3 STOP_disp STOP
 
 begin:
 ;@184
@@ -2945,6 +3014,7 @@ PRO	PARSE_COMMAND_FROM_VERB_L11
 PRMS
 	PRM LINE_ofs
 endPRMS
+;@V t 10 LINE_ofs LINE
 ELB 1
 	LD	0, STANDARD.CLI.PARSE_COMMAND_FROM_VERB_L11__elab
 	BF	STANDARD.pe_raise_
@@ -3019,6 +3089,7 @@ VAR TOKEN__u, Q
 	SA	1, TOKEN_disp
 
  hexa_show ' disp ', TOKEN_disp
+;@V T 10 TOKEN_disp TOKEN
 ;@218
  hexa_show 'var elab TOKEN_LENGTH ', $
 VAR TOKEN_LENGTH_disp, D
@@ -3034,6 +3105,7 @@ VAR TOKEN_LENGTH_disp, D
 	SD  1,	TOKEN_LENGTH_disp
 
  hexa_show ' disp ', TOKEN_LENGTH_disp
+;@V V 3 TOKEN_LENGTH_disp TOKEN_LENGTH
 ;@219
  hexa_show 'var elab HEAD_QUOTED ', $
 VAR HEAD_QUOTED_disp, B
@@ -3041,6 +3113,7 @@ VAR HEAD_QUOTED_disp, B
 	SB  1,	HEAD_QUOTED_disp
 
  hexa_show ' disp ', HEAD_QUOTED_disp
+;@V V 6 HEAD_QUOTED_disp HEAD_QUOTED
 ;@220
  hexa_show 'var elab POSITION ', $
 VAR POSITION_disp, D
@@ -3050,6 +3123,7 @@ VAR POSITION_disp, D
 	SD  1,	POSITION_disp
 
  hexa_show ' disp ', POSITION_disp
+;@V V 3 POSITION_disp POSITION
 ;@221
  hexa_show 'var elab NAME_LAST ', $
 VAR NAME_LAST_disp, D
@@ -3065,6 +3139,7 @@ VAR NAME_LAST_disp, D
 	SD  1,	NAME_LAST_disp
 
  hexa_show ' disp ', NAME_LAST_disp
+;@V V 3 NAME_LAST_disp NAME_LAST
 ;@222
  hexa_show 'var elab HAS_VALUE ', $
 VAR HAS_VALUE_disp, B
@@ -3072,6 +3147,7 @@ VAR HAS_VALUE_disp, B
 	SB  1,	HAS_VALUE_disp
 
  hexa_show ' disp ', HAS_VALUE_disp
+;@V V 6 HAS_VALUE_disp HAS_VALUE
 ;@223
  hexa_show 'var elab CURRENT_PARAMETER ', $
 VAR CURRENT_PARAMETER_disp, D
@@ -3087,11 +3163,13 @@ VAR CURRENT_PARAMETER_disp, D
 	SD  1,	CURRENT_PARAMETER_disp
 
  hexa_show ' disp ', CURRENT_PARAMETER_disp
+;@V V 3 CURRENT_PARAMETER_disp CURRENT_PARAMETER
 ;@225
  hexa_show 'var elab FOUND ', $
 VAR FOUND_disp, B
 
  hexa_show ' disp ', FOUND_disp
+;@V V 6 FOUND_disp FOUND
 ;@232
 
 if defined IS_BLANK_L96_
@@ -3101,6 +3179,7 @@ PRMS
 	PRM C_ofs
 	PRM result__ofs
 endPRMS
+;@V v 11 C_ofs C
 ELB 2
 
 begin:
@@ -3129,6 +3208,7 @@ PRO	APPEND_L99
 PRMS
 	PRM C_ofs
 endPRMS
+;@V v 11 C_ofs C
 ELB 2
 
 begin:
@@ -3196,6 +3276,7 @@ PRO	NEXT_TOKEN_L105
 PRMS
 	PRM FOUND_ofs
 endPRMS
+;@V i 6 FOUND_ofs FOUND
 ELB 2
 ;@258
  hexa_show 'var elab IN_QUOTES ', $
@@ -3204,11 +3285,13 @@ VAR IN_QUOTES_disp, B
 	SB  2,	IN_QUOTES_disp
 
  hexa_show ' disp ', IN_QUOTES_disp
+;@V V 6 IN_QUOTES_disp IN_QUOTES
 ;@259
  hexa_show 'var elab C ', $
 VAR C_disp, B
 
  hexa_show ' disp ', C_disp
+;@V V 11 C_disp C
 
 begin:
 ;@262
@@ -3574,6 +3657,7 @@ L131:
 	SD  1,	STANDARD.CLI.PARSE_COMMAND_FROM_VERB_L11.NAME_LAST_disp
 ;@313
 VAR	IL136_disp, D
+;@V V 3 IL136_disp I
 	LI	2
 	SD  2,	IL136_disp
 VAR	LMT_IL136_disp, D
@@ -3699,6 +3783,9 @@ PRMS
 	PRM NEGATABLE_ONLY_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 U_ofs U
+;@V v 6 WANT_VERB_ofs WANT_VERB
+;@V v 6 NEGATABLE_ONLY_ofs NEGATABLE_ONLY
 ELB 2
 ;@339
  hexa_show 'var elab FOUND ', $
@@ -3715,6 +3802,7 @@ VAR FOUND_disp, D
 	SD  2,	FOUND_disp
 
  hexa_show ' disp ', FOUND_disp
+;@V V 3 FOUND_disp FOUND
 ;@340
  hexa_show 'var elab COUNT ', $
 VAR COUNT_disp, D
@@ -3730,6 +3818,7 @@ VAR COUNT_disp, D
 	SD  2,	COUNT_disp
 
  hexa_show ' disp ', COUNT_disp
+;@V V 3 COUNT_disp COUNT
 ;@343
 
 if defined CANDIDATE_L145_
@@ -3739,6 +3828,7 @@ PRMS
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 I_ofs I
 ELB 3
 
 begin:
@@ -3874,6 +3964,7 @@ end if
 begin:
 ;@359
 VAR	IL156_disp, D
+;@V V 3 IL156_disp I
 	LI	1
 	SD  2,	IL156_disp
 VAR	LMT_IL156_disp, D
@@ -3948,6 +4039,7 @@ end namespace
 	SA	3, N__u
 
  hexa_show ' disp ', N_disp
+;@V T 10 N_disp N
 
 begin:
 ;@364
@@ -4324,11 +4416,13 @@ PRMS
 	PRM LIST_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 LIST_ofs LIST
 ELB 2
 
 begin:
 ;@387
 VAR	IL179_disp, D
+;@V V 3 IL179_disp I
 	LVA	2, -LIST_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -4535,6 +4629,8 @@ PRMS
 	PRM TEXT_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 LIST_ofs LIST
+;@V t 10 TEXT_ofs TEXT
 ELB 2
 ;@402
  hexa_show 'var elab U ', $
@@ -4562,6 +4658,7 @@ end namespace
 	SA	2, U__u
 
  hexa_show ' disp ', U_disp
+;@V T 10 U_disp U
 ;@403
  hexa_show 'var elab FIRST ', $
 VAR FIRST_disp, D
@@ -4571,6 +4668,7 @@ VAR FIRST_disp, D
 	SD  2,	FIRST_disp
 
  hexa_show ' disp ', FIRST_disp
+;@V V 3 FIRST_disp FIRST
 ;@404
  hexa_show 'var elab COUNT ', $
 VAR COUNT_disp, D
@@ -4586,6 +4684,7 @@ VAR COUNT_disp, D
 	SD  2,	COUNT_disp
 
  hexa_show ' disp ', COUNT_disp
+;@V V 3 COUNT_disp COUNT
 ;@405
  hexa_show 'var elab F_FIRST ', $
 VAR F_FIRST_disp, D
@@ -4593,6 +4692,7 @@ VAR F_FIRST_disp, D
 	SD  2,	F_FIRST_disp
 
  hexa_show ' disp ', F_FIRST_disp
+;@V V 3 F_FIRST_disp F_FIRST
 ;@406
  hexa_show 'var elab F_LAST ', $
 VAR F_LAST_disp, D
@@ -4600,10 +4700,12 @@ VAR F_LAST_disp, D
 	SD  2,	F_LAST_disp
 
  hexa_show ' disp ', F_LAST_disp
+;@V V 3 F_LAST_disp F_LAST
 
 begin:
 ;@409
 VAR	IL189_disp, D
+;@V V 3 IL189_disp I
 	LVA	2, -LIST_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -5431,6 +5533,8 @@ PRMS
 	PRM I_ofs
 	PRM TEXT_ofs
 endPRMS
+;@V v 3 I_ofs I
+;@V t 10 TEXT_ofs TEXT
 ELB 2
 ;@444
  hexa_show 'var elab S ', $
@@ -5465,6 +5569,7 @@ VAR S__dat, STANDARD.CLI._SPAN.size
 	SD
 
  hexa_show ' disp ', S_disp
+;@V I 5 S_disp S
 
 begin:
 ;@447
@@ -5859,6 +5964,7 @@ PRO	ADD_PARAMETER_VALUE_L231
 PRMS
 	PRM TEXT_ofs
 endPRMS
+;@V t 10 TEXT_ofs TEXT
 ELB 2
 ;@475
  hexa_show 'var elab NEXT ', $
@@ -5875,6 +5981,7 @@ VAR NEXT_disp, D
 	SD  2,	NEXT_disp
 
  hexa_show ' disp ', NEXT_disp
+;@V V 3 NEXT_disp NEXT
 
 begin:
 ;@478
@@ -5907,6 +6014,7 @@ L236:
 	BF	L235
 ;@481
 VAR	IL238_disp, D
+;@V V 3 IL238_disp I
 	LD 1,	STANDARD.CLI.PARSE_COMMAND_FROM_VERB_L11.CURRENT_PARAMETER_disp
 	LI	1
 	ADD
@@ -6168,11 +6276,13 @@ end namespace
 	SA	2, NAME__u
 
  hexa_show ' disp ', NAME_disp
+;@V T 10 NAME_disp NAME
 ;@505
  hexa_show 'var elab I ', $
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 ;@506
  hexa_show 'var elab NEGATED ', $
 VAR NEGATED_disp, B
@@ -6180,6 +6290,7 @@ VAR NEGATED_disp, B
 	SB  2,	NEGATED_disp
 
  hexa_show ' disp ', NEGATED_disp
+;@V V 6 NEGATED_disp NEGATED
 
 begin:
 ;@510
@@ -6896,6 +7007,7 @@ end namespace
 	BLKMOV
 
  hexa_show ' disp ', VALUE_disp
+;@V T 10 VALUE_disp VALUE
 
 begin:
 ;@536
@@ -7457,6 +7569,7 @@ begin:
 	SD  0,	STANDARD.CLI.ERROR_LENGTH_disp
 ;@572
 VAR	IL301_disp, D
+;@V V 3 IL301_disp I
 	LI	1
 	SD  2,	IL301_disp
 VAR	LMT_IL301_disp, D
@@ -7539,6 +7652,7 @@ ELB 2
 begin:
 ;@586
 VAR	IL306_disp, D
+;@V V 3 IL306_disp I
 	LI	1
 	SD  2,	IL306_disp
 VAR	LMT_IL306_disp, D

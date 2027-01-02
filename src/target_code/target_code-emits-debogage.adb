@@ -83,10 +83,18 @@ is				--------
 			  PRINCIPAL	: BOOLEAN		:= FALSE;
 			  SANS_APPELANT	: BOOLEAN		:= FALSE;					--| enveloppe d'une tache : lancee par le noyau
 			  NOM_ELF		: NATURAL		:= 0;					--| place dans .strtab
+			  PORTEE		: SYMBOLS.SCOPE_ID	:= SYMBOLS.ROOT_SCOPE;			--| lot 7 bis : ses objets y sont declares,
+			  NIVEAU		: NATURAL		:= 0;					--| dans le cadre FP( NIVEAU )
+			  CADRE_POSE	: ADRESSE		:= 0;					--| apres ELB
+			  OBJETS		: NATURAL		:= 0;					--| le premier de la liste (package OBJETS)
+			  BLOC		: BOOLEAN		:= FALSE;					--| un bloc, sans nom
 			end record;
   PROCS_MAX		:constant			:= 60_000;
   PROCS			: array ( 1 .. PROCS_MAX ) of PROC_CELL;
-  NB_PROCS		: NATURAL			:= 0;
+  NB_PROCS		: NATURAL			:= 0;							--| blocs compris
+  NB_BLOCS		: NATURAL			:= 0;
+  NB_DECRITS		: NATURAL			:= 0;							--| objets ecrits dans .debug_info
+  CADRE_ATTENDU		: NATURAL			:= 0;							--| le corps dont ELB vient d'etre emis
 
 		--  morceaux : un sous-programme interieur coupe le code de celui qui le contient
 
@@ -105,6 +113,7 @@ is				--------
   type CORPS_CELL		is record
 			  PORTEE		: SYMBOLS.SCOPE_ID	:= SYMBOLS.ROOT_SCOPE;
 			  PROC		: NATURAL		:= 0;					--| 0 : un bloc
+			  BLOC		: NATURAL		:= 0;					--| lot 7 bis : sa place dans PROCS
 			end record;
   PILE_MAX		:constant			:= 512;
   PILE			: array ( 1 .. PILE_MAX ) of CORPS_CELL;
@@ -179,7 +188,7 @@ is				--------
 
 
 			--------
-  function		NOM_CODE		( CHEMIN :STRING )		return STRING					--| STANDARD.CALENDAR.CLOCK_L2 -> calendar__clock__2
+  function		NOM_CODE		( CHEMIN :STRING; SOUS_PROGRAMME :BOOLEAN := TRUE ) return STRING			--| STANDARD.CALENDAR.CLOCK_L2 -> calendar__clock__2
   is			--------
     R	: STRING( 1 .. 2 * CHEMIN'LENGTH + 16 );
     N	: NATURAL		:= 0;
@@ -217,7 +226,9 @@ is				--------
         while  L > D  and then  CHEMIN( L ) in '0' .. '9'  loop
 	L := L - 1;
         end loop;
-        if  L = F  or else  L < D + 2  or else  CHEMIN( L ) /= 'L'  or else  CHEMIN( L - 1 ) /= '_'  then
+        if  L = F  or else  L < D + 2  or else  CHEMIN( L ) /= 'L'  or else  CHEMIN( L - 1 ) /= '_'
+	or else  ( not SOUS_PROGRAMME  and then  F = CHEMIN'LAST )							--| lot 7 bis : un objet peut s'appeler X_L2
+        then
 	L := 0;
         end if;
         if  NB > 0  then
@@ -236,7 +247,9 @@ is				--------
       D := F + 2;
     end loop;
 
-    if  NB = 1  and then  ( L = 0  or else  CHEMIN( L .. CHEMIN'LAST ) = "L1" )  then				--| sous-programme de bibliotheque
+    if  not SOUS_PROGRAMME  then
+      return  R( 1 .. N );
+    elsif  NB = 1  and then  ( L = 0  or else  CHEMIN( L .. CHEMIN'LAST ) = "L1" )  then				--| sous-programme de bibliotheque
       return  "_ada_" & R( 1 .. N );
     elsif  NB = 1  then										--| primitive cachee de STANDARD
       return  "standard__" & R( 1 .. N ) & "__" & CHEMIN( L + 1 .. CHEMIN'LAST );
@@ -301,6 +314,10 @@ is				--------
     PORTEE	: SYMBOLS.SCOPE_ID	:= IR.SCOPE_OF( E );
   begin
     MARQUES.SITUER( E );
+    if  CADRE_ATTENDU /= 0  then
+      PROCS( CADRE_ATTENDU ).CADRE_POSE := ICI;
+      CADRE_ATTENDU := 0;
+    end if;
 											-- la ligne
     if  NB_LIGNES = 0
       or else  LIGNES( NB_LIGNES ).LIGNE /= MARQUES.LIGNE  or else  LIGNES( NB_LIGNES ).FICHIER /= MARQUES.FICHIER
@@ -330,19 +347,30 @@ is				--------
       end;
       PROCS( NB_PROCS ).FICHIER := MARQUES.FICHIER;
       PROCS( NB_PROCS ).LIGNE   := MARQUES.LIGNE;
+      PROCS( NB_PROCS ).PORTEE  := PORTEE;
       SOMMET := SOMMET + 1;
       PILE( SOMMET ).PORTEE := PORTEE;
       PILE( SOMMET ).PROC   := NB_PROCS;
 
     elsif  M = "ELB"  then
       if  SOMMET > 0  and then  PILE( SOMMET ).PORTEE = PORTEE  and then  PILE( SOMMET ).PROC /= 0  then		--| l'entree du sous-programme
-        PROCS( PILE( SOMMET ).PROC ).DEBUT := ICI;
+        PROCS( PILE( SOMMET ).PROC ).DEBUT  := ICI;
+        PROCS( PILE( SOMMET ).PROC ).NIVEAU := INTEGER( OPV( E, 1, 0 ) );
+        CADRE_ATTENDU := PILE( SOMMET ).PROC;
         DECOUPER( PILE( SOMMET ).PROC );
       else
         if  SOMMET = PILE_MAX  then  COMPLET( "PILE_MAX" );  end if;
         SOMMET := SOMMET + 1;
         PILE( SOMMET ).PORTEE := PORTEE;								--| un bloc
         PILE( SOMMET ).PROC   := 0;
+        if  NB_PROCS = PROCS_MAX  then  COMPLET( "PROCS_MAX" );  end if;
+        NB_BLOCS := NB_BLOCS + 1;
+        NB_PROCS := NB_PROCS + 1;
+        PROCS( NB_PROCS ).BLOC   := TRUE;
+        PROCS( NB_PROCS ).PORTEE := PORTEE;
+        PROCS( NB_PROCS ).NIVEAU := INTEGER( OPV( E, 1, 0 ) );
+        PROCS( NB_PROCS ).DEBUT  := ICI;
+        PILE( SOMMET ).BLOC := NB_PROCS;
       end if;
 
     elsif  M = "endPRO"  and then  SOMMET > 0  and then  PILE( SOMMET ).PORTEE = PORTEE  then
@@ -351,6 +379,7 @@ is				--------
         SOMMET := SOMMET - 1;
         DECOUPER( PROC_ENGLOBANT );
       else
+        PROCS( PILE( SOMMET ).BLOC ).FIN := ICI;
         SOMMET := SOMMET - 1;
       end if;
     end if;
@@ -576,8 +605,10 @@ is				--------
     LA_LEVEE := TOP - PLACES( STRTAB );
     CHAINE_C( "exc_raise_" );										--| gdb : break exc_raise_ arrete a toute exception
     for  I in 1 .. NB_PROCS  loop
-      PROCS( I ).NOM_ELF := TOP - PLACES( STRTAB );
-      CHAINE_C( LEX.IMAGE( PROCS( I ).NOM ) );
+      if  not PROCS( I ).BLOC  then
+        PROCS( I ).NOM_ELF := TOP - PLACES( STRTAB );
+        CHAINE_C( LEX.IMAGE( PROCS( I ).NOM ) );
+      end if;
     end loop;
     FERMER( STRTAB );
 
@@ -713,6 +744,27 @@ is				--------
 	-------------
 
 
+			------
+  package			OBJETS
+  is			------
+
+    --| Lot 7 bis : les variables, les parametres et leurs types (;@V et ;@T des .FINC).
+
+    procedure PREPARER;										--| quel objet est a quel corps
+    procedure ABREVIATIONS;										--| a la suite de celles de ECRIRE_INFO
+    procedure ECRIRE_LES_TYPES;
+    procedure ECRIRE_LES_GLOBAUX;									--| ceux des paquetages de bibliotheque
+    procedure ECRIRE_LES_OBJETS	( CORPS :POSITIVE );							--| rang dans PROCS
+    procedure REGLE_DE_PILE	( NIVEAU :NATURAL );							--| .debug_frame, pour un corps de ce niveau
+    BLOC_LEXICAL	:constant		:= 29;								--| abreviation
+
+	------
+  end	OBJETS;
+	------
+
+  package body OBJETS is separate;									--| target_code-emits-debogage-objets.adb
+
+
 			-----------
   procedure		ECRIRE_INFO									--| .debug_abbrev et .debug_info, DWARF 4
   is			-----------
@@ -753,8 +805,10 @@ is				--------
       end if;
       B( 0 );  B( 0 );
     end loop;
+    OBJETS.ABREVIATIONS;
     B( 0 );
     FERMER( ABBREV );
+    OBJETS.PREPARER;
 
     for  I in 1 .. NB_PROCS  loop
       if  PROCS( I ).PRINCIPAL  then
@@ -776,6 +830,8 @@ is				--------
     D32( 0 );											--| .debug_line
     Q64( ENTRY_PT );
     D32( BASE_RELAIS + NB_RELAIS * TR.RELAIS_SIZE - ENTRY_PT );
+    OBJETS.ECRIRE_LES_TYPES;
+    OBJETS.ECRIRE_LES_GLOBAUX;
 
     for  I in 1 .. NB_PROCS  loop
       while  N > 0  and then  PILE_FIN( N ) <= PROCS( I ).DEBUT  loop
@@ -783,7 +839,8 @@ is				--------
         N := N - 1;
       end loop;
       declare
-        ENFANTS	:constant BOOLEAN	:= I < NB_PROCS  and then  PROCS( I + 1 ).DEBUT < PROCS( I ).FIN;
+        ENFANTS	:constant BOOLEAN	:= PROCS( I ).BLOC  or else  PROCS( I ).OBJETS /= 0
+				   or else  ( I < NB_PROCS  and then  PROCS( I + 1 ).DEBUT < PROCS( I ).FIN );
         CODE	: POSITIVE	:= 2;
       begin
         if  PROCS( I ).PRINCIPAL  then  CODE := 4;  end if;
@@ -792,12 +849,17 @@ is				--------
 	N := N + 1;
 	PILE_FIN( N ) := PROCS( I ).FIN;
         end if;
-        ULEB( CODE );
-        CHAINE_C( LEX.IMAGE( PROCS( I ).NOM ) );
-        ULEB( PROCS( I ).FICHIER );
-        ULEB( PROCS( I ).LIGNE );
+        if  PROCS( I ).BLOC  then
+	ULEB( OBJETS.BLOC_LEXICAL );
+        else
+	ULEB( CODE );
+	CHAINE_C( LEX.IMAGE( PROCS( I ).NOM ) );
+	ULEB( PROCS( I ).FICHIER );
+	ULEB( PROCS( I ).LIGNE );
+        end if;
         Q64( SYMBOLS.VALUE_TYPE( PROCS( I ).DEBUT ) );
         D32( PROCS( I ).FIN - PROCS( I ).DEBUT );
+        OBJETS.ECRIRE_LES_OBJETS( I );
       end;
     end loop;
     for  I in 0 .. N  loop
@@ -817,8 +879,9 @@ is				--------
     DEBUT		: NATURAL;
 
 		-----
-    procedure	CADRE	( ADR, LONGUEUR :INTEGER; PREMIER :BOOLEAN )
+    procedure	CADRE	( ADR, LONGUEUR :INTEGER; PREMIER :BOOLEAN; PROC :NATURAL := 0 )
     is		-----
+      AVANCE	: NATURAL;
     begin
       if  LONGUEUR = 0  then
         return;
@@ -830,6 +893,17 @@ is				--------
       Q64( SYMBOLS.VALUE_TYPE( LONGUEUR ) );
       if  PREMIER  then
         B( 7 );  ULEB( RETOUR );									--| DW_CFA_undefined : pas d'appelant
+      elsif  PROC /= 0  and then  PROC /= LEVEE  then							--| lot 7 bis : la pile de donnees de l'appelant,
+        AVANCE := 0;										--| une fois le cadre en place
+        if  ADR = PROCS( PROC ).DEBUT  then
+	AVANCE := PROCS( PROC ).CADRE_POSE - ADR;
+        end if;
+        if  AVANCE < LONGUEUR  then
+	if  AVANCE > 0  then
+	  B( 4 );  D32( AVANCE );									--| DW_CFA_advance_loc4
+	end if;
+	OBJETS.REGLE_DE_PILE( PROCS( PROC ).NIVEAU );
+        end if;
       end if;
       while  ( TOP - DEBUT - 4 ) mod 8 /= 0  loop
         B( 0 );
@@ -869,9 +943,11 @@ is				--------
 
     for  I in 1 .. NB_MORCEAUX  loop
       if  I < NB_MORCEAUX  then
-        CADRE( MORCEAUX( I ).ADR, MORCEAUX( I + 1 ).ADR - MORCEAUX( I ).ADR, SANS_APPELANT( MORCEAUX( I ).PROC ) );
+        CADRE( MORCEAUX( I ).ADR, MORCEAUX( I + 1 ).ADR - MORCEAUX( I ).ADR, SANS_APPELANT( MORCEAUX( I ).PROC ),
+	       MORCEAUX( I ).PROC );
       else
-        CADRE( MORCEAUX( I ).ADR, INTEGER( ENTRY_PT + ASM ) - MORCEAUX( I ).ADR, SANS_APPELANT( MORCEAUX( I ).PROC ) );
+        CADRE( MORCEAUX( I ).ADR, INTEGER( ENTRY_PT + ASM ) - MORCEAUX( I ).ADR, SANS_APPELANT( MORCEAUX( I ).PROC ),
+	       MORCEAUX( I ).PROC );
       end if;
     end loop;
     CADRE( BASE_RELAIS, NB_RELAIS * TR.RELAIS_SIZE, FALSE );
@@ -953,7 +1029,7 @@ is				--------
     ECRIRE_LES_SECTIONS;
 
     NEW_LINE;
-    PUT_LINE( "DEBUG :" & NATURAL'IMAGE( NB_PROCS ) & " subprograms," & NATURAL'IMAGE( NB_LIGNES ) & " line entries,"
+    PUT_LINE( "DEBUG :" & NATURAL'IMAGE( NB_PROCS - NB_BLOCS ) & " subprograms," & NATURAL'IMAGE( NB_DECRITS ) & " objects," & NATURAL'IMAGE( NB_LIGNES ) & " line entries,"
 	    & NATURAL'IMAGE( MARQUES.NOMBRE_DE_FICHIERS ) & " source files," & NATURAL'IMAGE( NB_RELAIS ) & " exception sites" );
 
   end	TERMINER;

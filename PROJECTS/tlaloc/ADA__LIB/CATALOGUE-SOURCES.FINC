@@ -1,7 +1,8 @@
+;@F ../../../src/ada_comp/catalogue-sources.adb
+;@9
 SOURCES = 'SOURCES'
 namespace SOURCES
 
-;@F ../../../src/ada_comp/catalogue-sources.adb
 ;@33
 ;@34
 _TEXTE = '_TEXTE'
@@ -154,6 +155,46 @@ VAR PREMIER_disp, Q
 	SA	0, PREMIER_disp
 
  hexa_show ' disp ', PREMIER_disp
+;@V V 1 PREMIER_disp PREMIER
+;@T 1 P STANDARD.CATALOGUE.SOURCES.TEXTE
+;@P 2
+;@T 2 R STANDARD.CATALOGUE.SOURCES._TEXTE_T STANDARD.CATALOGUE.SOURCES.TEXTE_T
+;@C 3 N NOM
+;@C 3 N EMPREINTE
+;@C 4 N FOURNIES
+;@C 4 N BESOINS
+;@C 4 N ATTENDUES
+;@C 5 N UTILE
+;@C 6 N DURS
+;@C 6 N MOUS
+;@C 7 N MARQUE
+;@C 8 N PASSAGE
+;@C 1 N SUIVANT
+;@C 1 N RESERVE
+;@T 3 P STANDARD.CATALOGUE.CHAINE
+;@P 9
+;@T 4 P STANDARD.CATALOGUE.LISTE
+;@P 10
+;@T 5 B STANDARD.BOOLEAN
+;@T 6 P STANDARD.CATALOGUE.SOURCES.ARC
+;@P 11
+;@T 7 E 1 STANDARD.CATALOGUE.SOURCES.MARQUE_T
+;@E NEUVE EN_COURS EMISE
+;@T 8 I 4 S STANDARD.INTEGER
+;@T 9 A H 1 STANDARD.STRING
+;@A 12
+;@I 8
+;@T 10 R STANDARD.CATALOGUE._MAILLON STANDARD.CATALOGUE.MAILLON
+;@C 3 N UNITE
+;@C 3 N FICHIER
+;@C 3 N EMPREINTE
+;@C 4 N SUIVANT
+;@C 4 N RESERVE
+;@T 11 R STANDARD.CATALOGUE.SOURCES._ARC_T STANDARD.CATALOGUE.SOURCES.ARC_T
+;@C 1 N VERS
+;@C 6 N SUIVANT
+;@C 6 N RESERVE
+;@T 12 C STANDARD.CHARACTER
 ;@62
  hexa_show 'var elab DERNIER ', $
 VAR DERNIER_disp, Q
@@ -161,6 +202,7 @@ VAR DERNIER_disp, Q
 	SA	0, DERNIER_disp
 
  hexa_show ' disp ', DERNIER_disp
+;@V V 1 DERNIER_disp DERNIER
 ;@63
  hexa_show 'var elab COURANT ', $
 VAR COURANT_disp, Q
@@ -168,6 +210,7 @@ VAR COURANT_disp, Q
 	SA	0, COURANT_disp
 
  hexa_show ' disp ', COURANT_disp
+;@V V 1 COURANT_disp COURANT
 ;@64
  hexa_show 'var elab VERIFIES ', $
 VAR VERIFIES_disp, Q
@@ -175,6 +218,7 @@ VAR VERIFIES_disp, Q
 	SA	0, VERIFIES_disp
 
  hexa_show ' disp ', VERIFIES_disp
+;@V V 4 VERIFIES_disp VERIFIES
 ;@65
  hexa_show 'var elab CONSTRUCTION ', $
 VAR CONSTRUCTION_disp, Q
@@ -182,6 +226,7 @@ VAR CONSTRUCTION_disp, Q
 	SA	0, CONSTRUCTION_disp
 
  hexa_show ' disp ', CONSTRUCTION_disp
+;@V V 4 CONSTRUCTION_disp CONSTRUCTION
 ;@66
  hexa_show 'var elab DERNIER_MOTIF ', $
 VAR DERNIER_MOTIF_disp, Q
@@ -189,6 +234,7 @@ VAR DERNIER_MOTIF_disp, Q
 	SA	0, DERNIER_MOTIF_disp
 
  hexa_show ' disp ', DERNIER_MOTIF_disp
+;@V V 3 DERNIER_MOTIF_disp DERNIER_MOTIF
 ;@67
  hexa_show 'var elab PASSAGE ', $
 VAR PASSAGE_disp, D
@@ -204,6 +250,7 @@ VAR PASSAGE_disp, D
 	SD  0,	STANDARD.CATALOGUE.SOURCES.PASSAGE_disp
 
  hexa_show ' disp ', PASSAGE_disp
+;@V V 8 PASSAGE_disp PASSAGE
 ;@68
  hexa_show 'var elab LONGUEUR_DE_LIGNE ', $
 VAR LONGUEUR_DE_LIGNE_disp, D
@@ -219,6 +266,7 @@ VAR LONGUEUR_DE_LIGNE_disp, D
 	SD  0,	STANDARD.CATALOGUE.SOURCES.LONGUEUR_DE_LIGNE_disp
 
  hexa_show ' disp ', LONGUEUR_DE_LIGNE_disp
+;@V V 8 LONGUEUR_DE_LIGNE_disp LONGUEUR_DE_LIGNE
 ;@69
  hexa_show 'var elab RESERVE_T ', $
 VAR RESERVE_T_disp, Q
@@ -226,6 +274,7 @@ VAR RESERVE_T_disp, Q
 	SA	0, RESERVE_T_disp
 
  hexa_show ' disp ', RESERVE_T_disp
+;@V V 1 RESERVE_T_disp RESERVE_T
 ;@70
  hexa_show 'var elab LIBRE_T ', $
 VAR LIBRE_T_disp, Q
@@ -233,6 +282,7 @@ VAR LIBRE_T_disp, Q
 	SA	0, LIBRE_T_disp
 
  hexa_show ' disp ', LIBRE_T_disp
+;@V V 1 LIBRE_T_disp LIBRE_T
 ;@71
  hexa_show 'var elab RESERVE_A ', $
 VAR RESERVE_A_disp, Q
@@ -240,6 +290,7 @@ VAR RESERVE_A_disp, Q
 	SA	0, RESERVE_A_disp
 
  hexa_show ' disp ', RESERVE_A_disp
+;@V V 6 RESERVE_A_disp RESERVE_A
 ;@72
  hexa_show 'var elab LIBRE_A ', $
 VAR LIBRE_A_disp, Q
@@ -247,6 +298,7 @@ VAR LIBRE_A_disp, Q
 	SA	0, LIBRE_A_disp
 
  hexa_show ' disp ', LIBRE_A_disp
+;@V V 6 LIBRE_A_disp LIBRE_A
 ;@76
 
 if defined NORMAL_L1_
@@ -256,6 +308,10 @@ PRMS
 	PRM SOURCE_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 SOURCE_ofs SOURCE
+;@T 13 A D 1 STANDARD.STRING
+;@A 12
+;@I 8
 ELB 1
 ;@78
  hexa_show 'var elab K ', $
@@ -266,6 +322,7 @@ VAR K_disp, D
 	SD  1,	K_disp
 
  hexa_show ' disp ', K_disp
+;@V V 8 K_disp K
 
 begin:
 ;@80
@@ -466,6 +523,7 @@ PRMS
 	PRM SOURCE_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 SOURCE_ofs SOURCE
 ELB 1
 ;@92
  hexa_show 'var elab T ', $
@@ -474,6 +532,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 ;@93
  hexa_show 'var elab NOM ', $
 VAR NOM_disp, Q
@@ -500,6 +559,7 @@ end namespace
 	SA	1, NOM__u
 
  hexa_show ' disp ', NOM_disp
+;@V T 13 NOM_disp NOM
 
 begin:
 ;@95
@@ -612,6 +672,9 @@ PRMS
 	PRM NOM_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 T_ofs T
+;@V v 12 NATURE_ofs NATURE
+;@V t 13 NOM_ofs NOM
 ELB 1
 ;@110
  hexa_show 'var elab M ', $
@@ -626,6 +689,7 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 
 begin:
 ;@112
@@ -775,6 +839,8 @@ PRMS
 	PRM NOM_ofs
 	PRM result__ofs
 endPRMS
+;@V v 12 NATURE_ofs NATURE
+;@V t 13 NOM_ofs NOM
 ELB 1
 ;@127
  hexa_show 'var elab T ', $
@@ -783,6 +849,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 
 begin:
 ;@129
@@ -838,6 +905,8 @@ PRMS
 	PRM NOM_ofs
 	PRM result__ofs
 endPRMS
+;@V v 12 NATURE_ofs NATURE
+;@V t 13 NOM_ofs NOM
 ELB 1
 ;@144
  hexa_show 'var elab E ', $
@@ -846,6 +915,31 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
+;@T 14 P STANDARD.CATALOGUE.ENTREE
+;@P 15
+;@T 15 R STANDARD.CATALOGUE._ENTREE_T STANDARD.CATALOGUE.ENTREE_T
+;@C 3 N FICHIER
+;@C 3 N NOM
+;@C 3 N GENRE
+;@C 3 N SOURCE
+;@C 3 N EMP_SOURCE
+;@C 3 N EMP_UNITE
+;@C 8 N ORDRE
+;@C 3 N ETAT
+;@C 4 N DEPENDANCES
+;@C 4 N SOUCHES
+;@C 5 N EXIGE_UN_CORPS
+;@C 16 N VERDICT
+;@C 3 N CAUSE
+;@C 5 N VISITEE
+;@C 5 N LOCALE
+;@C 3 N BIBLIO
+;@C 3 N PREFIXE
+;@C 14 N SUIVANTE
+;@C 14 N RESERVE
+;@T 16 E 1 STANDARD.CATALOGUE.VERDICT_T
+;@E INCONNU EN_VISITE BON MAUVAIS
 
 begin:
 ;@146
@@ -1021,6 +1115,7 @@ PRMS
 	PRM NOM_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 NOM_ofs NOM
 ELB 1
 ;@161
  hexa_show 'var elab K ', $
@@ -1031,6 +1126,7 @@ VAR K_disp, D
 	SD  1,	K_disp
 
  hexa_show ' disp ', K_disp
+;@V V 8 K_disp K
 
 begin:
 ;@163
@@ -1248,6 +1344,7 @@ PRMS
 	PRM NOM_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 NOM_ofs NOM
 ELB 1
 
 begin:
@@ -1341,6 +1438,7 @@ PRMS
 	PRM SOURCE_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 SOURCE_ofs SOURCE
 ELB 1
 ;@191
  hexa_show 'var elab F ', $
@@ -1365,6 +1463,9 @@ VAR F__dat, STANDARD.TEXT_IO._FILE_TYPE.size
 	SD
 
  hexa_show ' disp ', F_disp
+;@V I 17 F_disp F
+;@T 17 R STANDARD.TEXT_IO._FILE_TYPE STANDARD.TEXT_IO.FILE_TYPE
+;@C 8 N SLOT
 ;@192
  hexa_show 'var elab L ', $
 _L__type = '_L__type'
@@ -1435,11 +1536,13 @@ VAR L__u, Q
 	SA	1, L_disp
 
  hexa_show ' disp ', L_disp
+;@V T 13 L_disp L
 ;@193
  hexa_show 'var elab N ', $
 VAR N_disp, D
 
  hexa_show ' disp ', N_disp
+;@V V 8 N_disp N
 
 begin:
 ;@195
@@ -1927,6 +2030,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 
 begin:
 ;@243
@@ -2141,6 +2245,8 @@ PRMS
 	PRM SUIVANT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 VERS_ofs VERS
+;@V v 6 SUIVANT_ofs SUIVANT
 ELB 1
 ;@270
  hexa_show 'var elab A ', $
@@ -2149,6 +2255,7 @@ VAR A_disp, Q
 	SA	1, A_disp
 
  hexa_show ' disp ', A_disp
+;@V V 6 A_disp A
 
 begin:
 ;@272
@@ -2238,6 +2345,7 @@ PRMS
 	PRM NOM_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 NOM_ofs NOM
 ELB 1
 ;@290
  hexa_show 'var elab T ', $
@@ -2247,6 +2355,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 
 begin:
 ;@292
@@ -2318,6 +2427,8 @@ PRMS
 	PRM LETTRE_ofs
 	PRM ARGUMENT_ofs
 endPRMS
+;@V v 12 LETTRE_ofs LETTRE
+;@V t 13 ARGUMENT_ofs ARGUMENT
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.LIRE_LIGNE_L52__elab
 	BF	STANDARD.pe_raise_
@@ -2678,6 +2789,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 ;@336
  hexa_show 'var elab M ', $
 VAR M_disp, Q
@@ -2685,6 +2797,7 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 
 begin:
 ;@338
@@ -3510,6 +3623,8 @@ PRMS
 	PRM NATURE_ofs
 	PRM NOM_ofs
 endPRMS
+;@V v 12 NATURE_ofs NATURE
+;@V t 13 NOM_ofs NOM
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.NOTER_FOURNIE_L37__elab
 	BF	STANDARD.pe_raise_
@@ -3647,6 +3762,7 @@ L176:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', N_disp
+;@V T 13 N_disp N
 ;@393
  hexa_show 'var elab T ', $
 VAR T_disp, Q
@@ -3654,6 +3770,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 ;@394
  hexa_show 'var elab M ', $
 VAR M_disp, Q
@@ -3661,6 +3778,7 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 ;@395
  hexa_show 'var elab PRECEDENT ', $
 VAR PRECEDENT_disp, Q
@@ -3668,6 +3786,7 @@ VAR PRECEDENT_disp, Q
 	SA	1, PRECEDENT_disp
 
  hexa_show ' disp ', PRECEDENT_disp
+;@V V 4 PRECEDENT_disp PRECEDENT
 
 begin:
 ;@397
@@ -4087,6 +4206,7 @@ PRO	NOTER_BESOIN_L38
 PRMS
 	PRM NOM_ofs
 endPRMS
+;@V t 13 NOM_ofs NOM
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.NOTER_BESOIN_L38__elab
 	BF	STANDARD.pe_raise_
@@ -4152,6 +4272,7 @@ PRO	NOTER_ATTENDUE_L39
 PRMS
 	PRM NOM_ofs
 endPRMS
+;@V t 13 NOM_ofs NOM
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.NOTER_ATTENDUE_L39__elab
 	BF	STANDARD.pe_raise_
@@ -4212,6 +4333,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 ;@455
  hexa_show 'var elab N ', $
 VAR N_disp, D
@@ -4227,6 +4349,7 @@ VAR N_disp, D
 	SD  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 8 N_disp N
 
 begin:
 ;@457
@@ -4311,6 +4434,7 @@ PRMS
 	PRM SOURCE_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 SOURCE_ofs SOURCE
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.EST_CONNU_L41__elab
 	BF	STANDARD.pe_raise_
@@ -4342,6 +4466,7 @@ PRMS
 	PRM SOURCE_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 SOURCE_ofs SOURCE
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.EST_MODIFIE_L42__elab
 	BF	STANDARD.pe_raise_
@@ -4354,6 +4479,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 
 begin:
 ;@484
@@ -4555,6 +4681,7 @@ PRMS
 	PRM SOURCE_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 SOURCE_ofs SOURCE
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.EST_A_COMPILER_L43__elab
 	BF	STANDARD.pe_raise_
@@ -4567,6 +4694,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 ;@502
  hexa_show 'var elab M ', $
 VAR M_disp, Q
@@ -4574,6 +4702,7 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 ;@503
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -4581,6 +4710,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 
 begin:
 ;@505
@@ -5257,6 +5387,7 @@ PRO	OUBLIER_L50
 PRMS
 	PRM SOURCE_ofs
 endPRMS
+;@V t 13 SOURCE_ofs SOURCE
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.OUBLIER_L50__elab
 	BF	STANDARD.pe_raise_
@@ -5267,6 +5398,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 ;@547
  hexa_show 'var elab PRECEDENT ', $
 VAR PRECEDENT_disp, Q
@@ -5274,6 +5406,7 @@ VAR PRECEDENT_disp, Q
 	SA	1, PRECEDENT_disp
 
  hexa_show ' disp ', PRECEDENT_disp
+;@V V 1 PRECEDENT_disp PRECEDENT
 ;@548
  hexa_show 'var elab NOM ', $
 VAR NOM_disp, Q
@@ -5300,6 +5433,7 @@ end namespace
 	SA	1, NOM__u
 
  hexa_show ' disp ', NOM_disp
+;@V T 13 NOM_disp NOM
 
 begin:
 ;@550
@@ -5540,6 +5674,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 ;@578
  hexa_show 'var elab M ', $
 VAR M_disp, Q
@@ -5547,6 +5682,7 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 
 begin:
 ;@580
@@ -5977,6 +6113,7 @@ PRMS
 	PRM PRINCIPAL_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 PRINCIPAL_ofs PRINCIPAL
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.PREPARER_L46__elab
 	BF	STANDARD.pe_raise_
@@ -6006,6 +6143,7 @@ end namespace
 	SA	1, NOM_PRINCIPAL__u
 
  hexa_show ' disp ', NOM_PRINCIPAL_disp
+;@V T 13 NOM_PRINCIPAL_disp NOM_PRINCIPAL
 ;@622
  hexa_show 'var elab ERREUR ', $
 VAR ERREUR_disp, B
@@ -6013,6 +6151,7 @@ VAR ERREUR_disp, B
 	SB  1,	ERREUR_disp
 
  hexa_show ' disp ', ERREUR_disp
+;@V V 5 ERREUR_disp ERREUR
 ;@623
  hexa_show 'var elab T ', $
 VAR T_disp, Q
@@ -6020,6 +6159,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 1 T_disp T
 ;@624
  hexa_show 'var elab M ', $
 VAR M_disp, Q
@@ -6027,6 +6167,7 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 ;@626
 
 ;@629
@@ -6037,6 +6178,7 @@ PRO	SIGNALER_L328
 PRMS
 	PRM MESSAGE_ofs
 endPRMS
+;@V t 13 MESSAGE_ofs MESSAGE
 ELB 2
 
 begin:
@@ -6085,6 +6227,8 @@ PRMS
 	PRM NOM_ofs
 	PRM POUR_ofs
 endPRMS
+;@V t 13 NOM_ofs NOM
+;@V t 13 POUR_ofs POUR
 ELB 2
 ;@641
  hexa_show 'var elab SPEC ', $
@@ -6096,6 +6240,7 @@ VAR SPEC_disp, Q
 	SA	2, SPEC_disp
 
  hexa_show ' disp ', SPEC_disp
+;@V V 1 SPEC_disp SPEC
 ;@642
  hexa_show 'var elab CORPS ', $
 VAR CORPS_disp, Q
@@ -6106,6 +6251,7 @@ VAR CORPS_disp, Q
 	SA	2, CORPS_disp
 
  hexa_show ' disp ', CORPS_disp
+;@V V 1 CORPS_disp CORPS
 ;@643
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -6113,6 +6259,7 @@ VAR E_disp, Q
 	SA	2, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 
 begin:
 ;@645
@@ -6583,6 +6730,7 @@ PRO	REQUERIR_L327
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 1 T_ofs T
 ELB 2
 ;@671
  hexa_show 'var elab M ', $
@@ -6591,6 +6739,7 @@ VAR M_disp, Q
 	SA	2, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 ;@672
  hexa_show 'var elab P ', $
 VAR P_disp, Q
@@ -6598,6 +6747,7 @@ VAR P_disp, Q
 	SA	2, P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 1 P_disp P
 
 begin:
 ;@674
@@ -7310,6 +7460,8 @@ PRMS
 	PRM VERS_ofs
 	PRM result__ofs
 endPRMS
+;@V v 6 A_ofs A
+;@V v 1 VERS_ofs VERS
 ELB 2
 ;@721
  hexa_show 'var elab P ', $
@@ -7318,6 +7470,7 @@ VAR P_disp, Q
 	SA	2, P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 6 P_disp P
 
 begin:
 ;@723
@@ -7375,6 +7528,8 @@ PRMS
 	PRM DE_ofs
 	PRM VERS_ofs
 endPRMS
+;@V v 1 DE_ofs DE
+;@V v 1 VERS_ofs VERS
 ELB 2
 
 begin:
@@ -7444,6 +7599,8 @@ PRMS
 	PRM DE_ofs
 	PRM VERS_ofs
 endPRMS
+;@V v 1 DE_ofs DE
+;@V v 1 VERS_ofs VERS
 ELB 2
 ;@748
  hexa_show 'var elab M ', $
@@ -7452,6 +7609,7 @@ VAR M_disp, Q
 	SA	2, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 
 begin:
 ;@750
@@ -7587,6 +7745,8 @@ PRMS
 	PRM T_ofs
 	PRM NOM_ofs
 endPRMS
+;@V v 1 T_ofs T
+;@V t 13 NOM_ofs NOM
 ELB 2
 ;@766
  hexa_show 'var elab SPEC ', $
@@ -7598,6 +7758,7 @@ VAR SPEC_disp, Q
 	SA	2, SPEC_disp
 
  hexa_show ' disp ', SPEC_disp
+;@V V 1 SPEC_disp SPEC
 ;@767
  hexa_show 'var elab CORPS ', $
 VAR CORPS_disp, Q
@@ -7608,6 +7769,7 @@ VAR CORPS_disp, Q
 	SA	2, CORPS_disp
 
  hexa_show ' disp ', CORPS_disp
+;@V V 1 CORPS_disp CORPS
 
 begin:
 ;@769
@@ -7645,6 +7807,7 @@ PRO	RELIER_L441
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 1 T_ofs T
 ELB 2
 ;@782
  hexa_show 'var elab M ', $
@@ -7653,6 +7816,7 @@ VAR M_disp, Q
 	SA	2, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 
 begin:
 ;@784
@@ -7919,6 +8083,7 @@ PRMS
 	PRM T_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 T_ofs T
 ELB 2
 ;@809
  hexa_show 'var elab A ', $
@@ -7933,6 +8098,7 @@ VAR A_disp, Q
 	SA	2, A_disp
 
  hexa_show ' disp ', A_disp
+;@V V 6 A_disp A
 
 begin:
 ;@811
@@ -8056,6 +8222,7 @@ PRO	EMETTRE_L472
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 1 T_ofs T
 ELB 2
 ;@831
  hexa_show 'var elab A ', $
@@ -8070,6 +8237,7 @@ VAR A_disp, Q
 	SA	2, A_disp
 
  hexa_show ' disp ', A_disp
+;@V V 6 A_disp A
 
 begin:
 ;@833
@@ -9085,6 +9253,7 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 ;@923
  hexa_show 'var elab N ', $
 VAR N_disp, D
@@ -9100,6 +9269,7 @@ VAR N_disp, D
 	SD  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 8 N_disp N
 
 begin:
 ;@925
@@ -9170,6 +9340,7 @@ PRMS
 	PRM RANG_ofs
 	PRM result__ofs
 endPRMS
+;@V v 8 RANG_ofs RANG
 ELB 1
 	LD	0, STANDARD.CATALOGUE.SOURCES.A_CONSTRUIRE_L48__elab
 	BF	STANDARD.pe_raise_
@@ -9180,10 +9351,12 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 4 M_disp M
 
 begin:
 ;@940
 VAR	IL541_disp, D
+;@V V 8 IL541_disp I
 	LI	2
 	SD  1,	IL541_disp
 VAR	LMT_IL541_disp, D

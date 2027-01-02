@@ -365,12 +365,15 @@ VAR NUL_disp, B
 	SB  0,	STANDARD.ASCII.NUL_disp
 
  hexa_show ' disp ', NUL_disp
+;@V V 1 NUL_disp NUL
+;@T 1 C STANDARD.CHARACTER
  hexa_show 'var elab SOH ', $
 VAR SOH_disp, B
 	LI	1
 	SB  0,	STANDARD.ASCII.SOH_disp
 
  hexa_show ' disp ', SOH_disp
+;@V V 1 SOH_disp SOH
 ;@53
  hexa_show 'var elab STX ', $
 VAR STX_disp, B
@@ -378,12 +381,14 @@ VAR STX_disp, B
 	SB  0,	STANDARD.ASCII.STX_disp
 
  hexa_show ' disp ', STX_disp
+;@V V 1 STX_disp STX
  hexa_show 'var elab ETX ', $
 VAR ETX_disp, B
 	LI	3
 	SB  0,	STANDARD.ASCII.ETX_disp
 
  hexa_show ' disp ', ETX_disp
+;@V V 1 ETX_disp ETX
 ;@54
  hexa_show 'var elab EOT ', $
 VAR EOT_disp, B
@@ -391,12 +396,14 @@ VAR EOT_disp, B
 	SB  0,	STANDARD.ASCII.EOT_disp
 
  hexa_show ' disp ', EOT_disp
+;@V V 1 EOT_disp EOT
  hexa_show 'var elab ENQ ', $
 VAR ENQ_disp, B
 	LI	5
 	SB  0,	STANDARD.ASCII.ENQ_disp
 
  hexa_show ' disp ', ENQ_disp
+;@V V 1 ENQ_disp ENQ
 ;@55
  hexa_show 'var elab ACK ', $
 VAR ACK_disp, B
@@ -404,12 +411,14 @@ VAR ACK_disp, B
 	SB  0,	STANDARD.ASCII.ACK_disp
 
  hexa_show ' disp ', ACK_disp
+;@V V 1 ACK_disp ACK
  hexa_show 'var elab BEL ', $
 VAR BEL_disp, B
 	LI	7
 	SB  0,	STANDARD.ASCII.BEL_disp
 
  hexa_show ' disp ', BEL_disp
+;@V V 1 BEL_disp BEL
 ;@56
  hexa_show 'var elab BS ', $
 VAR BS_disp, B
@@ -417,12 +426,14 @@ VAR BS_disp, B
 	SB  0,	STANDARD.ASCII.BS_disp
 
  hexa_show ' disp ', BS_disp
+;@V V 1 BS_disp BS
  hexa_show 'var elab HT ', $
 VAR HT_disp, B
 	LI	9
 	SB  0,	STANDARD.ASCII.HT_disp
 
  hexa_show ' disp ', HT_disp
+;@V V 1 HT_disp HT
 ;@57
  hexa_show 'var elab LF ', $
 VAR LF_disp, B
@@ -430,12 +441,14 @@ VAR LF_disp, B
 	SB  0,	STANDARD.ASCII.LF_disp
 
  hexa_show ' disp ', LF_disp
+;@V V 1 LF_disp LF
  hexa_show 'var elab VT ', $
 VAR VT_disp, B
 	LI	11
 	SB  0,	STANDARD.ASCII.VT_disp
 
  hexa_show ' disp ', VT_disp
+;@V V 1 VT_disp VT
 ;@58
  hexa_show 'var elab FF ', $
 VAR FF_disp, B
@@ -443,12 +456,14 @@ VAR FF_disp, B
 	SB  0,	STANDARD.ASCII.FF_disp
 
  hexa_show ' disp ', FF_disp
+;@V V 1 FF_disp FF
  hexa_show 'var elab CR ', $
 VAR CR_disp, B
 	LI	13
 	SB  0,	STANDARD.ASCII.CR_disp
 
  hexa_show ' disp ', CR_disp
+;@V V 1 CR_disp CR
 ;@59
  hexa_show 'var elab SO ', $
 VAR SO_disp, B
@@ -456,12 +471,14 @@ VAR SO_disp, B
 	SB  0,	STANDARD.ASCII.SO_disp
 
  hexa_show ' disp ', SO_disp
+;@V V 1 SO_disp SO
  hexa_show 'var elab SI ', $
 VAR SI_disp, B
 	LI	15
 	SB  0,	STANDARD.ASCII.SI_disp
 
  hexa_show ' disp ', SI_disp
+;@V V 1 SI_disp SI
 ;@60
  hexa_show 'var elab DLE ', $
 VAR DLE_disp, B
@@ -469,12 +486,14 @@ VAR DLE_disp, B
 	SB  0,	STANDARD.ASCII.DLE_disp
 
  hexa_show ' disp ', DLE_disp
+;@V V 1 DLE_disp DLE
  hexa_show 'var elab DC1 ', $
 VAR DC1_disp, B
 	LI	17
 	SB  0,	STANDARD.ASCII.DC1_disp
 
  hexa_show ' disp ', DC1_disp
+;@V V 1 DC1_disp DC1
 ;@61
  hexa_show 'var elab DC2 ', $
 VAR DC2_disp, B
@@ -482,12 +501,14 @@ VAR DC2_disp, B
 	SB  0,	STANDARD.ASCII.DC2_disp
 
  hexa_show ' disp ', DC2_disp
+;@V V 1 DC2_disp DC2
  hexa_show 'var elab DC3 ', $
 VAR DC3_disp, B
 	LI	19
 	SB  0,	STANDARD.ASCII.DC3_disp
 
  hexa_show ' disp ', DC3_disp
+;@V V 1 DC3_disp DC3
 ;@62
  hexa_show 'var elab DC4 ', $
 VAR DC4_disp, B
@@ -495,12 +516,14 @@ VAR DC4_disp, B
 	SB  0,	STANDARD.ASCII.DC4_disp
 
  hexa_show ' disp ', DC4_disp
+;@V V 1 DC4_disp DC4
  hexa_show 'var elab NAK ', $
 VAR NAK_disp, B
 	LI	21
 	SB  0,	STANDARD.ASCII.NAK_disp
 
  hexa_show ' disp ', NAK_disp
+;@V V 1 NAK_disp NAK
 ;@63
  hexa_show 'var elab SYN ', $
 VAR SYN_disp, B
@@ -508,12 +531,14 @@ VAR SYN_disp, B
 	SB  0,	STANDARD.ASCII.SYN_disp
 
  hexa_show ' disp ', SYN_disp
+;@V V 1 SYN_disp SYN
  hexa_show 'var elab ETB ', $
 VAR ETB_disp, B
 	LI	23
 	SB  0,	STANDARD.ASCII.ETB_disp
 
  hexa_show ' disp ', ETB_disp
+;@V V 1 ETB_disp ETB
 ;@64
  hexa_show 'var elab CAN ', $
 VAR CAN_disp, B
@@ -521,12 +546,14 @@ VAR CAN_disp, B
 	SB  0,	STANDARD.ASCII.CAN_disp
 
  hexa_show ' disp ', CAN_disp
+;@V V 1 CAN_disp CAN
  hexa_show 'var elab EM ', $
 VAR EM_disp, B
 	LI	25
 	SB  0,	STANDARD.ASCII.EM_disp
 
  hexa_show ' disp ', EM_disp
+;@V V 1 EM_disp EM
 ;@65
  hexa_show 'var elab SUB ', $
 VAR SUB_disp, B
@@ -534,12 +561,14 @@ VAR SUB_disp, B
 	SB  0,	STANDARD.ASCII.SUB_disp
 
  hexa_show ' disp ', SUB_disp
+;@V V 1 SUB_disp SUB
  hexa_show 'var elab ESC ', $
 VAR ESC_disp, B
 	LI	27
 	SB  0,	STANDARD.ASCII.ESC_disp
 
  hexa_show ' disp ', ESC_disp
+;@V V 1 ESC_disp ESC
 ;@66
  hexa_show 'var elab FS ', $
 VAR FS_disp, B
@@ -547,12 +576,14 @@ VAR FS_disp, B
 	SB  0,	STANDARD.ASCII.FS_disp
 
  hexa_show ' disp ', FS_disp
+;@V V 1 FS_disp FS
  hexa_show 'var elab GS ', $
 VAR GS_disp, B
 	LI	29
 	SB  0,	STANDARD.ASCII.GS_disp
 
  hexa_show ' disp ', GS_disp
+;@V V 1 GS_disp GS
 ;@67
  hexa_show 'var elab RS ', $
 VAR RS_disp, B
@@ -560,12 +591,14 @@ VAR RS_disp, B
 	SB  0,	STANDARD.ASCII.RS_disp
 
  hexa_show ' disp ', RS_disp
+;@V V 1 RS_disp RS
  hexa_show 'var elab US ', $
 VAR US_disp, B
 	LI	31
 	SB  0,	STANDARD.ASCII.US_disp
 
  hexa_show ' disp ', US_disp
+;@V V 1 US_disp US
 ;@68
  hexa_show 'var elab DEL ', $
 VAR DEL_disp, B
@@ -573,6 +606,7 @@ VAR DEL_disp, B
 	SB  0,	STANDARD.ASCII.DEL_disp
 
  hexa_show ' disp ', DEL_disp
+;@V V 1 DEL_disp DEL
 ;@70
  hexa_show 'var elab EXCLAM ', $
 VAR EXCLAM_disp, B
@@ -580,6 +614,7 @@ VAR EXCLAM_disp, B
 	SB  0,	STANDARD.ASCII.EXCLAM_disp
 
  hexa_show ' disp ', EXCLAM_disp
+;@V V 1 EXCLAM_disp EXCLAM
 ;@71
  hexa_show 'var elab SHARP ', $
 VAR SHARP_disp, B
@@ -587,6 +622,7 @@ VAR SHARP_disp, B
 	SB  0,	STANDARD.ASCII.SHARP_disp
 
  hexa_show ' disp ', SHARP_disp
+;@V V 1 SHARP_disp SHARP
 ;@72
  hexa_show 'var elab PERCENT ', $
 VAR PERCENT_disp, B
@@ -594,6 +630,7 @@ VAR PERCENT_disp, B
 	SB  0,	STANDARD.ASCII.PERCENT_disp
 
  hexa_show ' disp ', PERCENT_disp
+;@V V 1 PERCENT_disp PERCENT
 ;@73
  hexa_show 'var elab COLON ', $
 VAR COLON_disp, B
@@ -601,6 +638,7 @@ VAR COLON_disp, B
 	SB  0,	STANDARD.ASCII.COLON_disp
 
  hexa_show ' disp ', COLON_disp
+;@V V 1 COLON_disp COLON
 ;@74
  hexa_show 'var elab QUERY ', $
 VAR QUERY_disp, B
@@ -608,6 +646,7 @@ VAR QUERY_disp, B
 	SB  0,	STANDARD.ASCII.QUERY_disp
 
  hexa_show ' disp ', QUERY_disp
+;@V V 1 QUERY_disp QUERY
 ;@75
  hexa_show 'var elab L_BRACKET ', $
 VAR L_BRACKET_disp, B
@@ -615,6 +654,7 @@ VAR L_BRACKET_disp, B
 	SB  0,	STANDARD.ASCII.L_BRACKET_disp
 
  hexa_show ' disp ', L_BRACKET_disp
+;@V V 1 L_BRACKET_disp L_BRACKET
 ;@76
  hexa_show 'var elab R_BRACKET ', $
 VAR R_BRACKET_disp, B
@@ -622,6 +662,7 @@ VAR R_BRACKET_disp, B
 	SB  0,	STANDARD.ASCII.R_BRACKET_disp
 
  hexa_show ' disp ', R_BRACKET_disp
+;@V V 1 R_BRACKET_disp R_BRACKET
 ;@77
  hexa_show 'var elab UNDERLINE ', $
 VAR UNDERLINE_disp, B
@@ -629,6 +670,7 @@ VAR UNDERLINE_disp, B
 	SB  0,	STANDARD.ASCII.UNDERLINE_disp
 
  hexa_show ' disp ', UNDERLINE_disp
+;@V V 1 UNDERLINE_disp UNDERLINE
 ;@78
  hexa_show 'var elab L_BRACE ', $
 VAR L_BRACE_disp, B
@@ -636,6 +678,7 @@ VAR L_BRACE_disp, B
 	SB  0,	STANDARD.ASCII.L_BRACE_disp
 
  hexa_show ' disp ', L_BRACE_disp
+;@V V 1 L_BRACE_disp L_BRACE
 ;@79
  hexa_show 'var elab R_BRACE ', $
 VAR R_BRACE_disp, B
@@ -643,6 +686,7 @@ VAR R_BRACE_disp, B
 	SB  0,	STANDARD.ASCII.R_BRACE_disp
 
  hexa_show ' disp ', R_BRACE_disp
+;@V V 1 R_BRACE_disp R_BRACE
 ;@81
  hexa_show 'var elab QUOTATION ', $
 VAR QUOTATION_disp, B
@@ -650,6 +694,7 @@ VAR QUOTATION_disp, B
 	SB  0,	STANDARD.ASCII.QUOTATION_disp
 
  hexa_show ' disp ', QUOTATION_disp
+;@V V 1 QUOTATION_disp QUOTATION
 ;@82
  hexa_show 'var elab DOLLAR ', $
 VAR DOLLAR_disp, B
@@ -657,6 +702,7 @@ VAR DOLLAR_disp, B
 	SB  0,	STANDARD.ASCII.DOLLAR_disp
 
  hexa_show ' disp ', DOLLAR_disp
+;@V V 1 DOLLAR_disp DOLLAR
 ;@83
  hexa_show 'var elab AMPERSAND ', $
 VAR AMPERSAND_disp, B
@@ -664,6 +710,7 @@ VAR AMPERSAND_disp, B
 	SB  0,	STANDARD.ASCII.AMPERSAND_disp
 
  hexa_show ' disp ', AMPERSAND_disp
+;@V V 1 AMPERSAND_disp AMPERSAND
 ;@84
  hexa_show 'var elab SEMICOLON ', $
 VAR SEMICOLON_disp, B
@@ -671,6 +718,7 @@ VAR SEMICOLON_disp, B
 	SB  0,	STANDARD.ASCII.SEMICOLON_disp
 
  hexa_show ' disp ', SEMICOLON_disp
+;@V V 1 SEMICOLON_disp SEMICOLON
 ;@85
  hexa_show 'var elab AT_SIGN ', $
 VAR AT_SIGN_disp, B
@@ -678,6 +726,7 @@ VAR AT_SIGN_disp, B
 	SB  0,	STANDARD.ASCII.AT_SIGN_disp
 
  hexa_show ' disp ', AT_SIGN_disp
+;@V V 1 AT_SIGN_disp AT_SIGN
 ;@86
  hexa_show 'var elab BACK_SLASH ', $
 VAR BACK_SLASH_disp, B
@@ -685,6 +734,7 @@ VAR BACK_SLASH_disp, B
 	SB  0,	STANDARD.ASCII.BACK_SLASH_disp
 
  hexa_show ' disp ', BACK_SLASH_disp
+;@V V 1 BACK_SLASH_disp BACK_SLASH
 ;@87
  hexa_show 'var elab CIRCUMFLEX ', $
 VAR CIRCUMFLEX_disp, B
@@ -692,6 +742,7 @@ VAR CIRCUMFLEX_disp, B
 	SB  0,	STANDARD.ASCII.CIRCUMFLEX_disp
 
  hexa_show ' disp ', CIRCUMFLEX_disp
+;@V V 1 CIRCUMFLEX_disp CIRCUMFLEX
 ;@88
  hexa_show 'var elab GRAVE ', $
 VAR GRAVE_disp, B
@@ -699,6 +750,7 @@ VAR GRAVE_disp, B
 	SB  0,	STANDARD.ASCII.GRAVE_disp
 
  hexa_show ' disp ', GRAVE_disp
+;@V V 1 GRAVE_disp GRAVE
 ;@89
  hexa_show 'var elab BAR ', $
 VAR BAR_disp, B
@@ -706,6 +758,7 @@ VAR BAR_disp, B
 	SB  0,	STANDARD.ASCII.BAR_disp
 
  hexa_show ' disp ', BAR_disp
+;@V V 1 BAR_disp BAR
 ;@90
  hexa_show 'var elab TILDE ', $
 VAR TILDE_disp, B
@@ -713,6 +766,7 @@ VAR TILDE_disp, B
 	SB  0,	STANDARD.ASCII.TILDE_disp
 
  hexa_show ' disp ', TILDE_disp
+;@V V 1 TILDE_disp TILDE
 ;@92
  hexa_show 'var elab LC_A ', $
 VAR LC_A_disp, B
@@ -720,12 +774,14 @@ VAR LC_A_disp, B
 	SB  0,	STANDARD.ASCII.LC_A_disp
 
  hexa_show ' disp ', LC_A_disp
+;@V V 1 LC_A_disp LC_A
  hexa_show 'var elab LC_B ', $
 VAR LC_B_disp, B
 	LI	98
 	SB  0,	STANDARD.ASCII.LC_B_disp
 
  hexa_show ' disp ', LC_B_disp
+;@V V 1 LC_B_disp LC_B
 ;@93
  hexa_show 'var elab LC_C ', $
 VAR LC_C_disp, B
@@ -733,12 +789,14 @@ VAR LC_C_disp, B
 	SB  0,	STANDARD.ASCII.LC_C_disp
 
  hexa_show ' disp ', LC_C_disp
+;@V V 1 LC_C_disp LC_C
  hexa_show 'var elab LC_D ', $
 VAR LC_D_disp, B
 	LI	100
 	SB  0,	STANDARD.ASCII.LC_D_disp
 
  hexa_show ' disp ', LC_D_disp
+;@V V 1 LC_D_disp LC_D
 ;@94
  hexa_show 'var elab LC_E ', $
 VAR LC_E_disp, B
@@ -746,12 +804,14 @@ VAR LC_E_disp, B
 	SB  0,	STANDARD.ASCII.LC_E_disp
 
  hexa_show ' disp ', LC_E_disp
+;@V V 1 LC_E_disp LC_E
  hexa_show 'var elab LC_F ', $
 VAR LC_F_disp, B
 	LI	102
 	SB  0,	STANDARD.ASCII.LC_F_disp
 
  hexa_show ' disp ', LC_F_disp
+;@V V 1 LC_F_disp LC_F
 ;@95
  hexa_show 'var elab LC_G ', $
 VAR LC_G_disp, B
@@ -759,12 +819,14 @@ VAR LC_G_disp, B
 	SB  0,	STANDARD.ASCII.LC_G_disp
 
  hexa_show ' disp ', LC_G_disp
+;@V V 1 LC_G_disp LC_G
  hexa_show 'var elab LC_H ', $
 VAR LC_H_disp, B
 	LI	104
 	SB  0,	STANDARD.ASCII.LC_H_disp
 
  hexa_show ' disp ', LC_H_disp
+;@V V 1 LC_H_disp LC_H
 ;@96
  hexa_show 'var elab LC_I ', $
 VAR LC_I_disp, B
@@ -772,12 +834,14 @@ VAR LC_I_disp, B
 	SB  0,	STANDARD.ASCII.LC_I_disp
 
  hexa_show ' disp ', LC_I_disp
+;@V V 1 LC_I_disp LC_I
  hexa_show 'var elab LC_J ', $
 VAR LC_J_disp, B
 	LI	106
 	SB  0,	STANDARD.ASCII.LC_J_disp
 
  hexa_show ' disp ', LC_J_disp
+;@V V 1 LC_J_disp LC_J
 ;@97
  hexa_show 'var elab LC_K ', $
 VAR LC_K_disp, B
@@ -785,12 +849,14 @@ VAR LC_K_disp, B
 	SB  0,	STANDARD.ASCII.LC_K_disp
 
  hexa_show ' disp ', LC_K_disp
+;@V V 1 LC_K_disp LC_K
  hexa_show 'var elab LC_L ', $
 VAR LC_L_disp, B
 	LI	108
 	SB  0,	STANDARD.ASCII.LC_L_disp
 
  hexa_show ' disp ', LC_L_disp
+;@V V 1 LC_L_disp LC_L
 ;@98
  hexa_show 'var elab LC_M ', $
 VAR LC_M_disp, B
@@ -798,12 +864,14 @@ VAR LC_M_disp, B
 	SB  0,	STANDARD.ASCII.LC_M_disp
 
  hexa_show ' disp ', LC_M_disp
+;@V V 1 LC_M_disp LC_M
  hexa_show 'var elab LC_N ', $
 VAR LC_N_disp, B
 	LI	110
 	SB  0,	STANDARD.ASCII.LC_N_disp
 
  hexa_show ' disp ', LC_N_disp
+;@V V 1 LC_N_disp LC_N
 ;@99
  hexa_show 'var elab LC_O ', $
 VAR LC_O_disp, B
@@ -811,12 +879,14 @@ VAR LC_O_disp, B
 	SB  0,	STANDARD.ASCII.LC_O_disp
 
  hexa_show ' disp ', LC_O_disp
+;@V V 1 LC_O_disp LC_O
  hexa_show 'var elab LC_P ', $
 VAR LC_P_disp, B
 	LI	112
 	SB  0,	STANDARD.ASCII.LC_P_disp
 
  hexa_show ' disp ', LC_P_disp
+;@V V 1 LC_P_disp LC_P
 ;@100
  hexa_show 'var elab LC_Q ', $
 VAR LC_Q_disp, B
@@ -824,12 +894,14 @@ VAR LC_Q_disp, B
 	SB  0,	STANDARD.ASCII.LC_Q_disp
 
  hexa_show ' disp ', LC_Q_disp
+;@V V 1 LC_Q_disp LC_Q
  hexa_show 'var elab LC_R ', $
 VAR LC_R_disp, B
 	LI	114
 	SB  0,	STANDARD.ASCII.LC_R_disp
 
  hexa_show ' disp ', LC_R_disp
+;@V V 1 LC_R_disp LC_R
 ;@101
  hexa_show 'var elab LC_S ', $
 VAR LC_S_disp, B
@@ -837,12 +909,14 @@ VAR LC_S_disp, B
 	SB  0,	STANDARD.ASCII.LC_S_disp
 
  hexa_show ' disp ', LC_S_disp
+;@V V 1 LC_S_disp LC_S
  hexa_show 'var elab LC_T ', $
 VAR LC_T_disp, B
 	LI	116
 	SB  0,	STANDARD.ASCII.LC_T_disp
 
  hexa_show ' disp ', LC_T_disp
+;@V V 1 LC_T_disp LC_T
 ;@102
  hexa_show 'var elab LC_U ', $
 VAR LC_U_disp, B
@@ -850,12 +924,14 @@ VAR LC_U_disp, B
 	SB  0,	STANDARD.ASCII.LC_U_disp
 
  hexa_show ' disp ', LC_U_disp
+;@V V 1 LC_U_disp LC_U
  hexa_show 'var elab LC_V ', $
 VAR LC_V_disp, B
 	LI	118
 	SB  0,	STANDARD.ASCII.LC_V_disp
 
  hexa_show ' disp ', LC_V_disp
+;@V V 1 LC_V_disp LC_V
 ;@103
  hexa_show 'var elab LC_W ', $
 VAR LC_W_disp, B
@@ -863,12 +939,14 @@ VAR LC_W_disp, B
 	SB  0,	STANDARD.ASCII.LC_W_disp
 
  hexa_show ' disp ', LC_W_disp
+;@V V 1 LC_W_disp LC_W
  hexa_show 'var elab LC_X ', $
 VAR LC_X_disp, B
 	LI	120
 	SB  0,	STANDARD.ASCII.LC_X_disp
 
  hexa_show ' disp ', LC_X_disp
+;@V V 1 LC_X_disp LC_X
 ;@104
  hexa_show 'var elab LC_Y ', $
 VAR LC_Y_disp, B
@@ -876,12 +954,14 @@ VAR LC_Y_disp, B
 	SB  0,	STANDARD.ASCII.LC_Y_disp
 
  hexa_show ' disp ', LC_Y_disp
+;@V V 1 LC_Y_disp LC_Y
  hexa_show 'var elab LC_Z ', $
 VAR LC_Z_disp, B
 	LI	122
 	SB  0,	STANDARD.ASCII.LC_Z_disp
 
  hexa_show ' disp ', LC_Z_disp
+;@V V 1 LC_Z_disp LC_Z
 ; EXC_LBL	L1
 end namespace
 ;@110
@@ -1167,11 +1247,14 @@ end namespace
 VAR EXCEPTIONS_TOP_CTX_disp, Q
 
  hexa_show ' disp ', EXCEPTIONS_TOP_CTX_disp
+;@V V 2 EXCEPTIONS_TOP_CTX_disp EXCEPTIONS_TOP_CTX
+;@T 2 I 8 S STANDARD.LONG_INTEGER
 ;@29
  hexa_show 'var elab EXCEPTIONS_CURRENT ', $
 VAR EXCEPTIONS_CURRENT_disp, Q
 
  hexa_show ' disp ', EXCEPTIONS_CURRENT_disp
+;@V V 2 EXCEPTIONS_CURRENT_disp EXCEPTIONS_CURRENT
 ;@31
 _FP_ARRAY = '_FP_ARRAY'
 namespace _FP_ARRAY
@@ -1269,6 +1352,20 @@ VAR EXC_CTX0__dat, STANDARD._EXCEPTION_CONTEXT.size
 	SA	0, EXC_CTX0__u
 
  hexa_show ' disp ', EXC_CTX0_disp
+;@V I 3 EXC_CTX0_disp EXC_CTX0
+;@T 3 R STANDARD._EXCEPTION_CONTEXT STANDARD.EXCEPTION_CONTEXT
+;@C 2 N PREV_CTX
+;@C 2 N DISPATCH
+;@C 2 N RBP
+;@C 2 N RSP
+;@C 2 N R13
+;@C 2 N R14
+;@C 2 N NXT_LVL
+;@C 4 N FRAME_POINTERS
+;@T 4 A S 1  0  31 STANDARD.FP_ARRAY
+;@A 2
+;@I 5
+;@T 5 I 4 S STANDARD.INTEGER
 ;@45
 
 ;@46
@@ -1617,6 +1714,12 @@ VAR TAS_disp, Q
 	SA	0, TAS_disp
 
  hexa_show ' disp ', TAS_disp
+;@V V 6 TAS_disp TAS
+;@T 6 P STANDARD._TAS
+;@P 7
+;@T 7 A S 1  1  8388607 STANDARD.LES_MOTS
+;@A 2
+;@I 5
 ;@93
  hexa_show 'var elab CARTE ', $
 VAR CARTE_disp, Q
@@ -1627,11 +1730,19 @@ VAR CARTE_disp, Q
 	SA	0, CARTE_disp
 
  hexa_show ' disp ', CARTE_disp
+;@V V 8 CARTE_disp CARTE
+;@T 8 P STANDARD._CARTE
+;@P 9
+;@T 9 A S 1  1  8388607 STANDARD.LES_ETATS
+;@A 10
+;@I 5
+;@T 10 I 2 S STANDARD.ETAT
 ;@94
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, Q
 
  hexa_show ' disp ', BASE_disp
+;@V V 2 BASE_disp BASE
 ;@95
  hexa_show 'var elab SOMMET ', $
 VAR SOMMET_disp, D
@@ -1657,6 +1768,7 @@ VAR SOMMET_disp, D
 	SD  0,	STANDARD.SOMMET_disp
 
  hexa_show ' disp ', SOMMET_disp
+;@V V 5 SOMMET_disp SOMMET
 ;@96
  hexa_show 'var elab LIBRES ', $
 VAR LIBRES_disp, Q
@@ -1769,6 +1881,10 @@ L17:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', LIBRES_disp
+;@V T 11 LIBRES_disp LIBRES
+;@T 11 A D 1 STANDARD.TETES
+;@A 5
+;@I 5
 ;@97
  hexa_show 'var elab GRANDS ', $
 VAR GRANDS_disp, D
@@ -1784,6 +1900,7 @@ VAR GRANDS_disp, D
 	SD  0,	STANDARD.GRANDS_disp
 
  hexa_show ' disp ', GRANDS_disp
+;@V V 5 GRANDS_disp GRANDS
 ;@98
  hexa_show 'var elab A_REGROUPER ', $
 VAR A_REGROUPER_disp, B
@@ -1791,6 +1908,8 @@ VAR A_REGROUPER_disp, B
 	SB  0,	STANDARD.A_REGROUPER_disp
 
  hexa_show ' disp ', A_REGROUPER_disp
+;@V V 12 A_REGROUPER_disp A_REGROUPER
+;@T 12 B STANDARD.BOOLEAN
 ;@101
 
 if defined WIDTH_L3_
@@ -1800,6 +1919,7 @@ PRMS
 	PRM BIT_SIZE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 5 BIT_SIZE_ofs BIT_SIZE
 ELB 1
 
 begin:
@@ -1865,12 +1985,14 @@ PRMS
 	PRM ITEM_ofs
 	PRM result__ofs
 endPRMS
+;@V v 2 ITEM_ofs ITEM
 ELB 1
 ;@122
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, D
 
  hexa_show ' disp ', LEN_disp
+;@V V 5 LEN_disp LEN
 
 begin:
 ;@126
@@ -1883,6 +2005,7 @@ VAR N_disp, Q
 	SQ  2,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 2 N_disp N
 
 begin:
 ;@131
@@ -2019,6 +2142,10 @@ VAR BUF__u, Q
 	SA	2, BUF_disp
 
  hexa_show ' disp ', BUF_disp
+;@V T 13 BUF_disp BUF
+;@T 13 A D 1 STANDARD.STRING
+;@A 1
+;@I 5
 ;@151
  hexa_show 'var elab POS ', $
 VAR POS_disp, D
@@ -2026,6 +2153,7 @@ VAR POS_disp, D
 	SD  2,	POS_disp
 
  hexa_show ' disp ', POS_disp
+;@V V 5 POS_disp POS
 ;@152
  hexa_show 'var elab N ', $
 VAR N_disp, Q
@@ -2033,11 +2161,13 @@ VAR N_disp, Q
 	SQ  2,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 2 N_disp N
 ;@153
  hexa_show 'var elab DIG ', $
 VAR DIG_disp, D
 
  hexa_show ' disp ', DIG_disp
+;@V V 5 DIG_disp DIG
 
 begin:
 ;@155
@@ -2259,6 +2389,8 @@ PRMS
 	PRM REP_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 IMAGES_ofs IMAGES
+;@V v 5 REP_ofs REP
 ELB 1
 ;@199
  hexa_show 'var elab I ', $
@@ -2277,6 +2409,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
 ;@200
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
@@ -2293,11 +2426,13 @@ VAR ITEM_REP_disp, D
 	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
+;@V V 5 ITEM_REP_disp ITEM_REP
 ;@201
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, D
 
  hexa_show ' disp ', LEN_disp
+;@V V 5 LEN_disp LEN
 
 begin:
 ;@203
@@ -2651,6 +2786,7 @@ __CTVL53:
 	BLKMOV
 
  hexa_show ' disp ', IMG_disp
+;@V T 13 IMG_disp IMG
 
 begin:
 ;@216
@@ -2729,6 +2865,7 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 S_ofs S
 ELB 1
 ;@242
  hexa_show 'var elab I ', $
@@ -2739,6 +2876,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
 ;@243
  hexa_show 'var elab N ', $
 VAR N_disp, Q
@@ -2746,6 +2884,7 @@ VAR N_disp, Q
 	SQ  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 2 N_disp N
 ;@244
  hexa_show 'var elab B ', $
 VAR B_disp, Q
@@ -2753,6 +2892,7 @@ VAR B_disp, Q
 	SQ  1,	B_disp
 
  hexa_show ' disp ', B_disp
+;@V V 2 B_disp B
 ;@245
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -2760,6 +2900,7 @@ VAR E_disp, Q
 	SQ  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 2 E_disp E
 ;@246
  hexa_show 'var elab NEGATIVE ', $
 VAR NEGATIVE_disp, B
@@ -2767,11 +2908,13 @@ VAR NEGATIVE_disp, B
 	SB  1,	NEGATIVE_disp
 
  hexa_show ' disp ', NEGATIVE_disp
+;@V V 12 NEGATIVE_disp NEGATIVE
 ;@247
  hexa_show 'var elab DELIM ', $
 VAR DELIM_disp, B
 
  hexa_show ' disp ', DELIM_disp
+;@V V 1 DELIM_disp DELIM
 ;@249
 
 if defined CHIFFRE_L58_
@@ -2781,6 +2924,7 @@ PRMS
 	PRM C_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 C_ofs C
 ELB 2
 
 begin:
@@ -2868,6 +3012,8 @@ PRMS
 	PRM BASE_ofs
 	PRM R_ofs
 endPRMS
+;@V v 2 BASE_ofs BASE
+;@V i 2 R_ofs R
 ELB 2
 ;@261
  hexa_show 'var elab V ', $
@@ -2876,11 +3022,13 @@ VAR V_disp, Q
 	SQ  2,	V_disp
 
  hexa_show ' disp ', V_disp
+;@V V 2 V_disp V
 ;@262
  hexa_show 'var elab DV ', $
 VAR DV_disp, Q
 
  hexa_show ' disp ', DV_disp
+;@V V 2 DV_disp DV
 
 begin:
 ;@264
@@ -3826,6 +3974,8 @@ PRMS
 	PRM N_ofs
 	PRM result__ofs
 endPRMS
+;@V v 2 X_ofs X
+;@V v 2 N_ofs N
 ELB 1
 ;@338
  hexa_show 'var elab R ', $
@@ -3834,6 +3984,7 @@ VAR R_disp, Q
 	SQ  1,	R_disp
 
  hexa_show ' disp ', R_disp
+;@V V 2 R_disp R
 ;@339
  hexa_show 'var elab B ', $
 VAR B_disp, Q
@@ -3841,6 +3992,7 @@ VAR B_disp, Q
 	SQ  1,	B_disp
 
  hexa_show ' disp ', B_disp
+;@V V 2 B_disp B
 ;@340
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -3848,6 +4000,7 @@ VAR E_disp, Q
 	SQ  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 2 E_disp E
 
 begin:
 ;@343
@@ -3903,6 +4056,8 @@ PRMS
 	PRM R_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 L_ofs L
+;@V t 13 R_ofs R
 ELB 1
 
 begin:
@@ -4046,6 +4201,7 @@ VAR RES__u, Q
 	SA	2, RES_disp
 
  hexa_show ' disp ', RES_disp
+;@V T 13 RES_disp RES
 
 begin:
 ;@377
@@ -4489,6 +4645,7 @@ VAR RES__u, Q
 	SA	2, RES_disp
 
  hexa_show ' disp ', RES_disp
+;@V T 13 RES_disp RES
 
 begin:
 ;@385
@@ -4817,6 +4974,8 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 IMAGES_ofs IMAGES
+;@V t 13 S_ofs S
 ELB 1
 ;@405
  hexa_show 'var elab F ', $
@@ -4827,6 +4986,7 @@ VAR F_disp, D
 	SD  1,	F_disp
 
  hexa_show ' disp ', F_disp
+;@V V 5 F_disp F
 ;@406
  hexa_show 'var elab L ', $
 VAR L_disp, D
@@ -4836,6 +4996,7 @@ VAR L_disp, D
 	SD  1,	L_disp
 
  hexa_show ' disp ', L_disp
+;@V V 5 L_disp L
 ;@407
  hexa_show 'var elab I ', $
 VAR I_disp, D
@@ -4845,6 +5006,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
 ;@408
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
@@ -4861,26 +5023,31 @@ VAR ITEM_REP_disp, D
 	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
+;@V V 5 ITEM_REP_disp ITEM_REP
 ;@409
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, D
 
  hexa_show ' disp ', LEN_disp
+;@V V 5 LEN_disp LEN
 ;@410
  hexa_show 'var elab K ', $
 VAR K_disp, D
 
  hexa_show ' disp ', K_disp
+;@V V 5 K_disp K
 ;@411
  hexa_show 'var elab C ', $
 VAR C_disp, B
 
  hexa_show ' disp ', C_disp
+;@V V 1 C_disp C
 ;@412
  hexa_show 'var elab EGAL ', $
 VAR EGAL_disp, B
 
  hexa_show ' disp ', EGAL_disp
+;@V V 12 EGAL_disp EGAL
 
 begin:
 ;@414
@@ -5331,6 +5498,9 @@ PRMS
 	PRM HI_ofs
 	PRM result__ofs
 endPRMS
+;@V t 13 IMAGES_ofs IMAGES
+;@V v 5 LO_ofs LO
+;@V v 5 HI_ofs HI
 ELB 1
 ;@459
  hexa_show 'var elab I ', $
@@ -5341,6 +5511,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
 ;@460
  hexa_show 'var elab ITEM_REP ', $
 VAR ITEM_REP_disp, D
@@ -5357,11 +5528,13 @@ VAR ITEM_REP_disp, D
 	SD  1,	ITEM_REP_disp
 
  hexa_show ' disp ', ITEM_REP_disp
+;@V V 5 ITEM_REP_disp ITEM_REP
 ;@461
  hexa_show 'var elab LEN ', $
 VAR LEN_disp, D
 
  hexa_show ' disp ', LEN_disp
+;@V V 5 LEN_disp LEN
 ;@462
  hexa_show 'var elab W ', $
 VAR W_disp, D
@@ -5369,6 +5542,7 @@ VAR W_disp, D
 	SD  1,	W_disp
 
  hexa_show ' disp ', W_disp
+;@V V 5 W_disp W
 
 begin:
 ;@464
@@ -5504,17 +5678,21 @@ PRMS
 	PRM HI_ofs
 	PRM result__ofs
 endPRMS
+;@V v 2 LO_ofs LO
+;@V v 2 HI_ofs HI
 ELB 1
 ;@486
  hexa_show 'var elab W1 ', $
 VAR W1_disp, D
 
  hexa_show ' disp ', W1_disp
+;@V V 5 W1_disp W1
 ;@487
  hexa_show 'var elab W2 ', $
 VAR W2_disp, D
 
  hexa_show ' disp ', W2_disp
+;@V V 5 W2_disp W2
 
 begin:
 ;@489
@@ -5609,6 +5787,7 @@ PRMS
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 5 I_ofs I
 ELB 1
 ;@505
  hexa_show 'var elab E ', $
@@ -5636,6 +5815,7 @@ VAR E_disp, D
 	SD  1,	E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 5 E_disp E
 ;@506
  hexa_show 'var elab L ', $
 VAR L_disp, D
@@ -5643,6 +5823,7 @@ VAR L_disp, D
 	SD  1,	L_disp
 
  hexa_show ' disp ', L_disp
+;@V V 5 L_disp L
 
 begin:
 ;@508
@@ -5682,6 +5863,7 @@ L194:
 L193:
 ;@514
 VAR	KL196_disp, D
+;@V V 5 KL196_disp K
 	LI	1
 	SD  1,	KL196_disp
 VAR	LMT_KL196_disp, D
@@ -5785,6 +5967,9 @@ PRMS
 	PRM L_ofs
 	PRM ETAT_LIBRE_ofs
 endPRMS
+;@V v 5 I_ofs I
+;@V v 5 L_ofs L
+;@V v 5 ETAT_LIBRE_ofs ETAT_LIBRE
 ELB 1
 ;@525
  hexa_show 'var elab Q ', $
@@ -5793,6 +5978,7 @@ VAR Q_disp, D
 	SD  1,	Q_disp
 
  hexa_show ' disp ', Q_disp
+;@V V 5 Q_disp Q
 
 begin:
 ;@527
@@ -5914,6 +6100,7 @@ L200:
 	SW
 ;@532
 VAR	KL203_disp, D
+;@V V 5 KL203_disp K
 	LI	1
 	SD  1,	KL203_disp
 VAR	LMT_KL203_disp, D
@@ -6043,6 +6230,8 @@ PRMS
 	PRM I_ofs
 	PRM L_ofs
 endPRMS
+;@V v 5 I_ofs I
+;@V v 5 L_ofs L
 ELB 1
 
 begin:
@@ -6181,6 +6370,10 @@ PRMS
 	PRM VOULU_ofs
 	PRM PRIS_ofs
 endPRMS
+;@V v 5 I_ofs I
+;@V v 5 L_ofs L
+;@V v 5 VOULU_ofs VOULU
+;@V i 5 PRIS_ofs PRIS
 ELB 1
 
 begin:
@@ -6295,6 +6488,9 @@ PRMS
 	PRM LIMITE_ofs
 	PRM PRIS_ofs
 endPRMS
+;@V v 5 VOULU_ofs VOULU
+;@V v 5 LIMITE_ofs LIMITE
+;@V i 5 PRIS_ofs PRIS
 ELB 1
 ;@572
  hexa_show 'var elab AVANT ', $
@@ -6311,6 +6507,7 @@ VAR AVANT_disp, D
 	SD  1,	AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@V V 5 AVANT_disp AVANT
 ;@573
  hexa_show 'var elab I ', $
 VAR I_disp, D
@@ -6326,11 +6523,13 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
 ;@574
  hexa_show 'var elab L ', $
 VAR L_disp, D
 
  hexa_show ' disp ', L_disp
+;@V V 5 L_disp L
 ;@575
  hexa_show 'var elab N ', $
 VAR N_disp, D
@@ -6338,6 +6537,7 @@ VAR N_disp, D
 	SD  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 5 N_disp N
 
 begin:
 ;@577
@@ -6588,17 +6788,20 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
  hexa_show 'var elab J ', $
 VAR J_disp, D
 	LD 0,	STANDARD.SOMMET_disp
 	SD  1,	J_disp
 
  hexa_show ' disp ', J_disp
+;@V V 5 J_disp J
 ;@597
  hexa_show 'var elab L ', $
 VAR L_disp, D
 
  hexa_show ' disp ', L_disp
+;@V V 5 L_disp L
 
 begin:
 ;@599
@@ -6918,12 +7121,15 @@ PRMS
 	PRM L_ofs
 	PRM PRIS_ofs
 endPRMS
+;@V v 5 L_ofs L
+;@V i 5 PRIS_ofs PRIS
 ELB 1
 ;@622
  hexa_show 'var elab I ', $
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
 
 begin:
 ;@624
@@ -6945,6 +7151,7 @@ begin:
 	BF	L240
 ;@626
 VAR	KL242_disp, D
+;@V V 5 KL242_disp K
 	LD  1,	-L_ofs
 	SD  1,	KL242_disp
 VAR	LMT_KL242_disp, D
@@ -7124,12 +7331,14 @@ PRMS
 	PRM OCTETS_ofs
 	PRM result__ofs
 endPRMS
+;@V v 2 OCTETS_ofs OCTETS
 ELB 1
 ;@645
  hexa_show 'var elab L ', $
 VAR L_disp, D
 
  hexa_show ' disp ', L_disp
+;@V V 5 L_disp L
 ;@646
  hexa_show 'var elab I ', $
 VAR I_disp, D
@@ -7145,6 +7354,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
 
 begin:
 ;@648
@@ -7520,6 +7730,7 @@ L261:
 L260:
 ;@685
 VAR	KL274_disp, D
+;@V V 5 KL274_disp K
 	LD 1,	I_disp
 	SD  1,	KL274_disp
 VAR	LMT_KL274_disp, D
@@ -7615,6 +7826,7 @@ PRO	RENDRE_L13
 PRMS
 	PRM ADRESSE_ofs
 endPRMS
+;@V v 2 ADRESSE_ofs ADRESSE
 ELB 1
 ;@698
  hexa_show 'var elab D ', $
@@ -7625,11 +7837,13 @@ VAR D_disp, Q
 	SQ  1,	D_disp
 
  hexa_show ' disp ', D_disp
+;@V V 2 D_disp D
 ;@699
  hexa_show 'var elab I ', $
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
+;@V V 5 I_disp I
 
 begin:
 ;@701

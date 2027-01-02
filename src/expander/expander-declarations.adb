@@ -186,6 +186,7 @@ is
         PUT( "endPRMS" );
         if CODI.DEBUG then PUT( tab50 & ";    fin parametrage" ); end if;
         NEW_LINE;
+        SYMBOLIQUE.PARAMETRES( PARAM_S );								--| lot 7 bis
       end if;
     end;
 
@@ -1938,6 +1939,7 @@ is
       if  CODI.GENERATE_BINARY_MAP  then
         PUT_LINE( " hexa_show ' disp ', " & PRINT_NAME( D( LX_SYMREP, VC_NAME ) ) & "_disp" );
       end if;
+      SYMBOLIQUE.OBJET( VC_NAME );									--| lot 7 bis
 
   end	CODE_VC_NAME;
 	------------
@@ -2061,6 +2063,7 @@ is
 
         DI( CD_LEVEL, SOURCE_NAME, INTEGER( LVL ) );
         DB( CD_COMPILED, SOURCE_NAME, TRUE );
+        SYMBOLIQUE.OBJET( SOURCE_NAME );								--| lot 7 bis
       end;
     end if;
 

@@ -1,7 +1,8 @@
+;@F ../../../src/target_code/target_code-ir.adb
+;@25
 IR = 'IR'
 namespace IR
 
-;@F ../../../src/target_code/target_code-ir.adb
 ;@28
 _ELT_CELL = '_ELT_CELL'
 namespace _ELT_CELL
@@ -219,6 +220,25 @@ VAR __INIL6, Q
 L4:
 
  hexa_show ' disp ', ELTS_disp
+;@V T 1 ELTS_disp ELTS
+;@T 1 A D 1 -
+;@A 2
+;@I 3
+;@T 2 R STANDARD.TARGET_CODE_L1.IR._ELT_CELL STANDARD.TARGET_CODE_L1.IR.ELT_CELL
+;@C 4 N KIND
+;@C 5 N MNEMO
+;@C 6 N SCOPE
+;@C 5 N LAZY
+;@C 7 N FIRST_OP
+;@C 7 N LAST_OP
+;@T 3 I 4 U STANDARD.TARGET_CODE_L1.IR.ELT_ID
+;@T 4 E 1 STANDARD.TARGET_CODE_L1.IR.ELT_KIND
+;@E MACRO_CALL LABEL_DEF ASSIGNMENT VIRT_OPEN VIRT_CLOSE MAP_NOTE AREA_DEF VIRT_REOPEN
+;@T 5 R STANDARD.TARGET_CODE_L1.LEX._SLICE STANDARD.TARGET_CODE_L1.LEX.SLICE
+;@C 7 N F
+;@C 7 N L
+;@T 6 I 4 U STANDARD.TARGET_CODE_L1.SYMBOLS.SCOPE_ID
+;@T 7 I 4 S STANDARD.INTEGER
 ;@38
  hexa_show 'var elab LAST_ELT ', $
 VAR LAST_ELT_disp, D
@@ -234,6 +254,7 @@ VAR LAST_ELT_disp, D
 	SD  1,	STANDARD.TARGET_CODE_L1.IR.LAST_ELT_disp
 
  hexa_show ' disp ', LAST_ELT_disp
+;@V V 3 LAST_ELT_disp LAST_ELT
 ;@40
 _OP_CELL = '_OP_CELL'
 namespace _OP_CELL
@@ -382,6 +403,19 @@ VAR __INIL10, Q
 L9:
 
  hexa_show ' disp ', OPS_disp
+;@V T 8 OPS_disp OPS
+;@T 8 A D 1 -
+;@A 9
+;@I 7
+;@T 9 R STANDARD.TARGET_CODE_L1.IR._OP_CELL STANDARD.TARGET_CODE_L1.IR.OP_CELL
+;@C 10 N TAG
+;@C 5 N TXT
+;@C 11 N IVAL
+;@C 12 N FVAL
+;@T 10 E 1 STANDARD.TARGET_CODE_L1.IR.OPERAND_TAG
+;@E EMPTY_OP INT_OP FLT_OP NAME_OP EXPR_OP STRB_OP
+;@T 11 I 8 S STANDARD.LONG_INTEGER
+;@T 12 F 8 STANDARD.LONG_FLOAT
 ;@48
  hexa_show 'var elab LAST_OP_G ', $
 VAR LAST_OP_G_disp, D
@@ -397,6 +431,7 @@ VAR LAST_OP_G_disp, D
 	SD  1,	STANDARD.TARGET_CODE_L1.IR.LAST_OP_G_disp
 
  hexa_show ' disp ', LAST_OP_G_disp
+;@V V 7 LAST_OP_G_disp LAST_OP_G
 ;@50
  hexa_show 'var elab DEFERS ', $
 _DEFERS__type = '_DEFERS__type'
@@ -454,6 +489,10 @@ VAR DEFERS__u, Q
 	SA	1, DEFERS_disp
 
  hexa_show ' disp ', DEFERS_disp
+;@V T 13 DEFERS_disp DEFERS
+;@T 13 A D 1 -
+;@A 3
+;@I 7
 ;@51
  hexa_show 'var elab LAST_DEFER ', $
 VAR LAST_DEFER_disp, D
@@ -469,6 +508,7 @@ VAR LAST_DEFER_disp, D
 	SD  1,	STANDARD.TARGET_CODE_L1.IR.LAST_DEFER_disp
 
  hexa_show ' disp ', LAST_DEFER_disp
+;@V V 7 LAST_DEFER_disp LAST_DEFER
 ;@53
  hexa_show 'var elab CUR_LAZY ', $
 VAR CUR_LAZY_disp, Q
@@ -502,6 +542,7 @@ VAR CUR_LAZY__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SD
 
  hexa_show ' disp ', CUR_LAZY_disp
+;@V I 5 CUR_LAZY_disp CUR_LAZY
 ;@57
 
 if defined FAULT_L11_
@@ -510,6 +551,11 @@ PRO	FAULT_L11
 PRMS
 	PRM MSG_ofs
 endPRMS
+;@V t 14 MSG_ofs MSG
+;@T 14 A D 1 STANDARD.STRING
+;@A 15
+;@I 7
+;@T 15 C STANDARD.CHARACTER
 ELB 2
 
 begin:
@@ -552,17 +598,19 @@ endPRO
 end if
 ;@71
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.NEW_ELT_L36__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.NEW_ELT_L40__elab
 
-if defined NEW_ELT_L36_
-PRO	NEW_ELT_L36
- hexa_show 'NEW_ELT_L36 ', $
+if defined NEW_ELT_L40_
+PRO	NEW_ELT_L40
+ hexa_show 'NEW_ELT_L40 ', $
 PRMS
 	PRM KIND_ofs
 	PRM MNEMO_ofs
 endPRMS
+;@V v 4 KIND_ofs KIND
+;@V r 5 MNEMO_ofs MNEMO
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.NEW_ELT_L36__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.NEW_ELT_L40__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -761,19 +809,23 @@ endPRO
 end if
 ;@91
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.ADD_OP_L37__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.ADD_OP_L41__elab
 
-if defined ADD_OP_L37_
-PRO	ADD_OP_L37
- hexa_show 'ADD_OP_L37 ', $
+if defined ADD_OP_L41_
+PRO	ADD_OP_L41
+ hexa_show 'ADD_OP_L41 ', $
 PRMS
 	PRM TAG_ofs
 	PRM TXT_ofs
 	PRM IVAL_ofs
 	PRM FVAL_ofs
 endPRMS
+;@V v 10 TAG_ofs TAG
+;@V r 5 TXT_ofs TXT
+;@V v 11 IVAL_ofs IVAL
+;@V v 12 FVAL_ofs FVAL
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.ADD_OP_L37__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.ADD_OP_L41__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -937,16 +989,17 @@ endPRO
 end if
 ;@114
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.SET_LAZY_L38__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.SET_LAZY_L42__elab
 
-if defined SET_LAZY_L38_
-PRO	SET_LAZY_L38
- hexa_show 'SET_LAZY_L38 ', $
+if defined SET_LAZY_L42_
+PRO	SET_LAZY_L42
+ hexa_show 'SET_LAZY_L42 ', $
 PRMS
 	PRM GUARD_ofs
 endPRMS
+;@V r 5 GUARD_ofs GUARD
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.SET_LAZY_L38__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.SET_LAZY_L42__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -965,13 +1018,13 @@ endPRO
 end if
 ;@124
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.CLEAR_LAZY_L39__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.CLEAR_LAZY_L43__elab
 
-if defined CLEAR_LAZY_L39_
-PRO	CLEAR_LAZY_L39
- hexa_show 'CLEAR_LAZY_L39 ', $
+if defined CLEAR_LAZY_L43_
+PRO	CLEAR_LAZY_L43
+ hexa_show 'CLEAR_LAZY_L43 ', $
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.CLEAR_LAZY_L39__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.CLEAR_LAZY_L43__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1007,13 +1060,13 @@ endPRO
 end if
 ;@135
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_LAST_L40__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_LAST_L44__elab
 
-if defined DEFER_LAST_L40_
-PRO	DEFER_LAST_L40
- hexa_show 'DEFER_LAST_L40 ', $
+if defined DEFER_LAST_L44_
+PRO	DEFER_LAST_L44
+ hexa_show 'DEFER_LAST_L44 ', $
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_LAST_L40__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_LAST_L44__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1098,16 +1151,16 @@ endPRO
 end if
 ;@157
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.ELT_COUNT_L41__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.ELT_COUNT_L45__elab
 
-if defined ELT_COUNT_L41_
-PRO	ELT_COUNT_L41
- hexa_show 'ELT_COUNT_L41 ', $
+if defined ELT_COUNT_L45_
+PRO	ELT_COUNT_L45
+ hexa_show 'ELT_COUNT_L45 ', $
 PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.ELT_COUNT_L41__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.ELT_COUNT_L45__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1140,16 +1193,16 @@ endPRO
 end if
 ;@166
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_COUNT_L42__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_COUNT_L46__elab
 
-if defined DEFER_COUNT_L42_
-PRO	DEFER_COUNT_L42
- hexa_show 'DEFER_COUNT_L42 ', $
+if defined DEFER_COUNT_L46_
+PRO	DEFER_COUNT_L46
+ hexa_show 'DEFER_COUNT_L46 ', $
 PRMS
 	PRM result__ofs
 endPRMS
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_COUNT_L42__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_COUNT_L46__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1174,17 +1227,18 @@ endPRO
 end if
 ;@176
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_AT_L43__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_AT_L47__elab
 
-if defined DEFER_AT_L43_
-PRO	DEFER_AT_L43
- hexa_show 'DEFER_AT_L43 ', $
+if defined DEFER_AT_L47_
+PRO	DEFER_AT_L47
+ hexa_show 'DEFER_AT_L47 ', $
 PRMS
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 7 I_ofs I
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_AT_L43__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.DEFER_AT_L47__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1247,6 +1301,7 @@ PRO	CHECK_ELT_L49
 PRMS
 	PRM E_ofs
 endPRMS
+;@V v 3 E_ofs E
 ELB 2
 
 begin:
@@ -1275,17 +1330,18 @@ endPRO
 end if
 ;@202
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.KIND_OF_L44__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.KIND_OF_L48__elab
 
-if defined KIND_OF_L44_
-PRO	KIND_OF_L44
- hexa_show 'KIND_OF_L44 ', $
+if defined KIND_OF_L48_
+PRO	KIND_OF_L48
+ hexa_show 'KIND_OF_L48 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.KIND_OF_L44__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.KIND_OF_L48__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1328,17 +1384,18 @@ endPRO
 end if
 ;@213
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.MNEMO_OF_L45__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.MNEMO_OF_L49__elab
 
-if defined MNEMO_OF_L45_
-PRO	MNEMO_OF_L45
- hexa_show 'MNEMO_OF_L45 ', $
+if defined MNEMO_OF_L49_
+PRO	MNEMO_OF_L49
+ hexa_show 'MNEMO_OF_L49 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.MNEMO_OF_L45__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.MNEMO_OF_L49__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1384,17 +1441,18 @@ endPRO
 end if
 ;@224
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.SCOPE_OF_L46__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.SCOPE_OF_L50__elab
 
-if defined SCOPE_OF_L46_
-PRO	SCOPE_OF_L46
- hexa_show 'SCOPE_OF_L46 ', $
+if defined SCOPE_OF_L50_
+PRO	SCOPE_OF_L50
+ hexa_show 'SCOPE_OF_L50 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.SCOPE_OF_L46__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.SCOPE_OF_L50__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1445,17 +1503,18 @@ endPRO
 end if
 ;@235
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.LAZY_OF_L47__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.LAZY_OF_L51__elab
 
-if defined LAZY_OF_L47_
-PRO	LAZY_OF_L47
- hexa_show 'LAZY_OF_L47 ', $
+if defined LAZY_OF_L51_
+PRO	LAZY_OF_L51
+ hexa_show 'LAZY_OF_L51 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.LAZY_OF_L47__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.LAZY_OF_L51__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1501,17 +1560,18 @@ endPRO
 end if
 ;@246
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.N_OPS_L48__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.N_OPS_L52__elab
 
-if defined N_OPS_L48_
-PRO	N_OPS_L48
- hexa_show 'N_OPS_L48 ', $
+if defined N_OPS_L52_
+PRO	N_OPS_L52
+ hexa_show 'N_OPS_L52 ', $
 PRMS
 	PRM E_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.N_OPS_L48__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.N_OPS_L52__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1656,6 +1716,8 @@ PRMS
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
+;@V v 7 I_ofs I
 ELB 2
 
 begin:
@@ -1675,7 +1737,7 @@ begin:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	CGT
 	OU
 	BF	L71
@@ -1742,18 +1804,20 @@ endPRO
 end if
 ;@273
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.OP_TAG_L49__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.OP_TAG_L53__elab
 
-if defined OP_TAG_L49_
-PRO	OP_TAG_L49
- hexa_show 'OP_TAG_L49 ', $
+if defined OP_TAG_L53_
+PRO	OP_TAG_L53
+ hexa_show 'OP_TAG_L53 ', $
 PRMS
 	PRM E_ofs
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
+;@V v 7 I_ofs I
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.OP_TAG_L49__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.OP_TAG_L53__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1804,18 +1868,20 @@ endPRO
 end if
 ;@283
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.OP_TXT_L50__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.OP_TXT_L54__elab
 
-if defined OP_TXT_L50_
-PRO	OP_TXT_L50
- hexa_show 'OP_TXT_L50 ', $
+if defined OP_TXT_L54_
+PRO	OP_TXT_L54
+ hexa_show 'OP_TXT_L54 ', $
 PRMS
 	PRM E_ofs
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
+;@V v 7 I_ofs I
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.OP_TXT_L50__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.OP_TXT_L54__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1869,18 +1935,20 @@ endPRO
 end if
 ;@293
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.OP_INT_L51__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.OP_INT_L55__elab
 
-if defined OP_INT_L51_
-PRO	OP_INT_L51
- hexa_show 'OP_INT_L51 ', $
+if defined OP_INT_L55_
+PRO	OP_INT_L55
+ hexa_show 'OP_INT_L55 ', $
 PRMS
 	PRM E_ofs
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
+;@V v 7 I_ofs I
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.OP_INT_L51__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.OP_INT_L55__elab
 	BF	STANDARD.pe_raise_
 
 begin:
@@ -1931,18 +1999,20 @@ endPRO
 end if
 ;@303
 	LI	1
-	SD	1, STANDARD.TARGET_CODE_L1.IR.OP_FLT_L52__elab
+	SD	1, STANDARD.TARGET_CODE_L1.IR.OP_FLT_L56__elab
 
-if defined OP_FLT_L52_
-PRO	OP_FLT_L52
- hexa_show 'OP_FLT_L52 ', $
+if defined OP_FLT_L56_
+PRO	OP_FLT_L56
+ hexa_show 'OP_FLT_L56 ', $
 PRMS
 	PRM E_ofs
 	PRM I_ofs
 	PRM result__ofs
 endPRMS
+;@V v 3 E_ofs E
+;@V v 7 I_ofs I
 ELB 2
-	LD	1, STANDARD.TARGET_CODE_L1.IR.OP_FLT_L52__elab
+	LD	1, STANDARD.TARGET_CODE_L1.IR.OP_FLT_L56__elab
 	BF	STANDARD.pe_raise_
 
 begin:

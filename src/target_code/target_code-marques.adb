@@ -34,6 +34,18 @@ is				-------
   NB_FICHIERS		: NATURAL		:= 0;
   EN_LECTURE		: NATURAL		:= 0;
 
+		--  lot 7 bis : lignes ;@V, ;@T... (pas de valeurs initiales : sans /DEBUG, ces pages ne sont pas touchees)
+
+  SYMBOLES_MAX		:constant		:= 1_500_000;
+  TEXTES_MAX		:constant		:= 60_000_000;
+  TEXTES			: STRING( 1 .. TEXTES_MAX );
+  FINS			: array ( 1 .. SYMBOLES_MAX ) of NATURAL;						--| le texte de I va de FINS( I - 1 ) + 1 a FINS( I )
+  PORTEES			: array ( 1 .. SYMBOLES_MAX ) of SYMBOLS.SCOPE_ID;
+  LECTURES		: array ( 1 .. SYMBOLES_MAX ) of NATURAL;
+  DECLARES		: array ( 1 .. SYMBOLES_MAX ) of NATURAL;						--| le repere de ligne en vigueur, rang dans TABLE
+  NB_SYMBOLES		: NATURAL		:= 0;
+  TEXTES_TOP		: NATURAL		:= 0;
+
 
 			---------
   function		SIMPLIFIE		( CHEMIN :STRING )		return STRING				--| retire "./" et "rep/../"
@@ -139,6 +151,90 @@ is				-------
     end if;
   end	NOTER_RELANCE;
 	-------------
+
+
+			-------------
+  procedure		NOTER_SYMBOLE	( TEXTE :STRING; LECTURE :NATURAL )
+  is			-------------
+  begin
+    if  NB_SYMBOLES = SYMBOLES_MAX  or else  TEXTES_TOP + TEXTE'LENGTH > TEXTES_MAX  then
+      PUT_LINE( "TARGET_CODE.MARQUES : table des symboles pleine (SYMBOLES_MAX, TEXTES_MAX)" );
+      raise  LEX.LEX_FAULT;
+    end if;
+    NB_SYMBOLES := NB_SYMBOLES + 1;
+    TEXTES( TEXTES_TOP + 1 .. TEXTES_TOP + TEXTE'LENGTH ) := TEXTE;
+    TEXTES_TOP := TEXTES_TOP + TEXTE'LENGTH;
+    FINS( NB_SYMBOLES )     := TEXTES_TOP;
+    PORTEES( NB_SYMBOLES )  := SYMBOLS.CURRENT_SCOPE;
+    LECTURES( NB_SYMBOLES ) := LECTURE;
+    DECLARES( NB_SYMBOLES ) := NB;
+
+  end	NOTER_SYMBOLE;
+	-------------
+
+
+			------------------
+  function		NOMBRE_DE_SYMBOLES					return NATURAL
+  is			------------------
+  begin
+    return  NB_SYMBOLES;
+  end	NOMBRE_DE_SYMBOLES;
+	------------------
+
+
+			-------
+  function		SYMBOLE		( T :POSITIVE )			return STRING
+  is			-------
+    DEBUT	: POSITIVE	:= 1;
+  begin
+    if  T > 1  then
+      DEBUT := FINS( T - 1 ) + 1;
+    end if;
+    return  TEXTES( DEBUT .. FINS( T ) );
+  end	SYMBOLE;
+	-------
+
+
+			-----------------
+  function		PORTEE_DU_SYMBOLE	( T :POSITIVE )			return SYMBOLS.SCOPE_ID
+  is			-----------------
+  begin
+    return  PORTEES( T );
+  end	PORTEE_DU_SYMBOLE;
+	-----------------
+
+
+			------------------
+  function		LECTURE_DU_SYMBOLE	( T :POSITIVE )			return NATURAL
+  is			------------------
+  begin
+    return  LECTURES( T );
+  end	LECTURE_DU_SYMBOLE;
+	------------------
+
+
+			----------------
+  function		LIGNE_DU_SYMBOLE	( T :POSITIVE )			return NATURAL
+  is			----------------
+  begin
+    if  DECLARES( T ) = 0  then
+      return  0;
+    end if;
+    return  TABLE( DECLARES( T ) ).LIGNE;
+  end	LIGNE_DU_SYMBOLE;
+	----------------
+
+
+			------------------
+  function		FICHIER_DU_SYMBOLE	( T :POSITIVE )			return NATURAL
+  is			------------------
+  begin
+    if  DECLARES( T ) = 0  then
+      return  0;
+    end if;
+    return  TABLE( DECLARES( T ) ).FICHIER;
+  end	FICHIER_DU_SYMBOLE;
+	------------------
 
 
 			------------------

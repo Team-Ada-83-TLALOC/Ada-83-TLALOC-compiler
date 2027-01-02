@@ -1,8 +1,9 @@
+;@F ../../../src/ada_comp/idl-lib_phase.adb
+;@11
 LIB_PHASE = 'LIB_PHASE'
 PRO	LIB_PHASE_L16
  hexa_show 'LIB_PHASE_L16 ', $
 ELB 1
-;@F ../../../src/ada_comp/idl-lib_phase.adb
 ;@14
  hexa_show 'var elab GENERIC_LIST ', $
 VAR GENERIC_LIST_disp, Q
@@ -28,6 +29,51 @@ VAR GENERIC_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	DROP
 
  hexa_show ' disp ', GENERIC_LIST_disp
+;@V I 1 GENERIC_LIST_disp GENERIC_LIST
+;@T 1 R STANDARD.IDL._SEQ_TYPE STANDARD.IDL.SEQ_TYPE
+;@C 2 N FIRST
+;@C 2 N NEXT
+;@T 2 R STANDARD.IDL._TREE STANDARD.IDL.TREE
+;@C 3 B PT 0 2
+;@( PT
+;@|  0  0  2  2
+;@C 4 B TY 24 8
+;@C 5 B PG 9 15
+;@C 6 B LN 2 7
+;@|  1  1
+;@C 7 B COL 24 8
+;@C 5 B SPG 9 15
+;@C 6 B SLN 2 7
+;@|  3  3
+;@C 4 B NOTY 24 8
+;@C 8 B ABSS 9 15
+;@C 6 B NSIZ 2 7
+;@)
+;@T 3 E 1 STANDARD.IDL.VPTR_TYPE
+;@E P S L HI
+;@T 4 E 1 STANDARD.DIANA_NODE_ATTR_CLASS_NAMES.NODE_NAME
+;@E DN_ROOT DN_TXTREP DN_NUM_VAL DN_FALSE DN_TRUE DN_NIL DN_LIST DN_SOURCELINE DN_ERROR DN_SYMBOL_REP DN_HASH DN_VOID DN_VARIABLE_ID DN_CONSTANT_ID DN_NUMBER_ID DN_COMPONENT_ID DN_DISCRIMINANT_ID
+;@E DN_IN_ID DN_IN_OUT_ID DN_OUT_ID DN_ENUMERATION_ID DN_CHARACTER_ID DN_ITERATION_ID DN_TYPE_ID DN_SUBTYPE_ID DN_PRIVATE_TYPE_ID DN_L_PRIVATE_TYPE_ID DN_PROCEDURE_ID DN_FUNCTION_ID DN_OPERATOR_ID
+;@E DN_PACKAGE_ID DN_GENERIC_ID DN_TASK_BODY_ID DN_LABEL_ID DN_BLOCK_LOOP_ID DN_ENTRY_ID DN_EXCEPTION_ID DN_ATTRIBUTE_ID DN_PRAGMA_ID DN_ARGUMENT_ID DN_BLTN_OPERATOR_ID DN_BLOCK_MASTER DN_DSCRMT_DECL
+;@E DN_IN DN_OUT DN_IN_OUT DN_CONSTANT_DECL DN_VARIABLE_DECL DN_NUMBER_DECL DN_EXCEPTION_DECL DN_DEFERRED_CONSTANT_DECL DN_TYPE_DECL DN_SUBTYPE_DECL DN_TASK_DECL DN_GENERIC_DECL DN_SUBPROG_ENTRY_DECL
+;@E DN_PACKAGE_DECL DN_RENAMES_OBJ_DECL DN_RENAMES_EXC_DECL DN_NULL_COMP_DECL DN_LENGTH_ENUM_REP DN_ADDRESS DN_RECORD_REP DN_USE DN_PRAGMA DN_SUBPROGRAM_BODY DN_PACKAGE_BODY DN_TASK_BODY DN_SUBUNIT
+;@E DN_ENUMERATION_DEF DN_SUBTYPE_INDICATION DN_INTEGER_DEF DN_FLOAT_DEF DN_FIXED_DEF DN_CONSTRAINED_ARRAY_DEF DN_UNCONSTRAINED_ARRAY_DEF DN_ACCESS_DEF DN_DERIVED_DEF DN_RECORD_DEF DN_PRIVATE_DEF
+;@E DN_L_PRIVATE_DEF DN_FORMAL_DSCRT_DEF DN_FORMAL_INTEGER_DEF DN_FORMAL_FIXED_DEF DN_FORMAL_FLOAT_DEF DN_ALTERNATIVE_S DN_ARGUMENT_ID_S DN_CHOICE_S DN_COMP_REP_S DN_COMPLTN_UNIT_S DN_CONTEXT_ELEM_S
+;@E DN_DECL_S DN_DSCRMT_DECL_S DN_GENERAL_ASSOC_S DN_DISCRETE_RANGE_S DN_ENUM_LITERAL_S DN_EXP_S DN_ITEM_S DN_INDEX_S DN_NAME_S DN_PARAM_S DN_PRAGMA_S DN_SCALAR_S DN_SOURCE_NAME_S DN_STM_S
+;@E DN_TEST_CLAUSE_ELEM_S DN_USE_PRAGMA_S DN_VARIANT_S DN_LABELED DN_NULL_STM DN_ABORT DN_RETURN DN_DELAY DN_ASSIGN DN_EXIT DN_CODE DN_CASE DN_GOTO DN_RAISE DN_ENTRY_CALL DN_PROCEDURE_CALL DN_ACCEPT
+;@E DN_LOOP DN_BLOCK DN_COND_ENTRY DN_TIMED_ENTRY DN_IF DN_SELECTIVE_WAIT DN_TERMINATE DN_STM_PRAGMA DN_NAMED DN_ASSOC DN_USED_CHAR DN_USED_OBJECT_ID DN_USED_OP DN_USED_NAME_ID DN_ATTRIBUTE DN_SELECTED
+;@E DN_FUNCTION_CALL DN_INDEXED DN_SLICE DN_ALL DN_SHORT_CIRCUIT DN_NUMERIC_LITERAL DN_NULL_ACCESS DN_RANGE_MEMBERSHIP DN_TYPE_MEMBERSHIP DN_CONVERSION DN_QUALIFIED DN_PARENTHESIZED DN_AGGREGATE
+;@E DN_STRING_LITERAL DN_QUALIFIED_ALLOCATOR DN_SUBTYPE_ALLOCATOR DN_RANGE DN_RANGE_ATTRIBUTE DN_DISCRETE_SUBTYPE DN_FLOAT_CONSTRAINT DN_FIXED_CONSTRAINT DN_INDEX_CONSTRAINT DN_DSCRMT_CONSTRAINT
+;@E DN_CHOICE_EXP DN_CHOICE_RANGE DN_CHOICE_OTHERS DN_PROCEDURE_SPEC DN_FUNCTION_SPEC DN_ENTRY DN_PACKAGE_SPEC DN_RENAMES_UNIT DN_INSTANTIATION DN_NAME_DEFAULT DN_BOX_DEFAULT DN_NO_DEFAULT
+;@E DN_BLOCK_BODY DN_STUB DN_IMPLICIT_NOT_EQ DN_DERIVED_SUBPROG DN_COND_CLAUSE DN_SELECT_ALTERNATIVE DN_SELECT_ALT_PRAGMA DN_IN_OP DN_NOT_IN DN_AND_THEN DN_OR_ELSE DN_FOR DN_REVERSE DN_WHILE
+;@E DN_ALTERNATIVE DN_ALTERNATIVE_PRAGMA DN_COMP_REP DN_COMP_REP_PRAGMA DN_CONTEXT_PRAGMA DN_WITH DN_VARIANT DN_VARIANT_PRAGMA DN_ALIGNMENT DN_VARIANT_PART DN_COMP_LIST DN_COMPILATION
+;@E DN_COMPILATION_UNIT DN_INDEX DN_TASK_SPEC DN_ENUMERATION DN_INTEGER DN_FLOAT DN_FIXED DN_ARRAY DN_RECORD DN_ACCESS DN_CONSTRAINED_ARRAY DN_CONSTRAINED_RECORD DN_CONSTRAINED_ACCESS DN_PRIVATE
+;@E DN_L_PRIVATE DN_INCOMPLETE DN_UNIVERSAL_INTEGER DN_UNIVERSAL_FIXED DN_UNIVERSAL_REAL DN_USER_ROOT DN_REAL_VAL DN_TRANS_WITH DN_LIB_INFO DN_DEF DN_ANY_ACCESS DN_ANY_COMPOSITE DN_ANY_STRING
+;@E DN_ANY_ACCESS_OF DN_ANY_INTEGER DN_ANY_REAL DN_IMPLICIT_CONV DN_NULLARY_CALL DN_VIRGIN
+;@T 5 I 2 U STANDARD.IDL.PAGE_IDX
+;@T 6 I 1 U STANDARD.IDL.LINE_IDX
+;@T 7 I 1 U STANDARD.IDL.SRCCOL_IDX
+;@T 8 I 2 U STANDARD.IDL.POSITIVE_SHORT
 ;@15
  hexa_show 'var elab LOADED_UNIT_LIST ', $
 VAR LOADED_UNIT_LIST_disp, Q
@@ -53,6 +99,7 @@ VAR LOADED_UNIT_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	DROP
 
  hexa_show ' disp ', LOADED_UNIT_LIST_disp
+;@V I 1 LOADED_UNIT_LIST_disp LOADED_UNIT_LIST
 ;@17
  hexa_show 'var elab NEW_UNIT_LIST ', $
 VAR NEW_UNIT_LIST_disp, Q
@@ -78,6 +125,7 @@ VAR NEW_UNIT_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	DROP
 
  hexa_show ' disp ', NEW_UNIT_LIST_disp
+;@V I 1 NEW_UNIT_LIST_disp NEW_UNIT_LIST
 ;@18
  hexa_show 'var elab TRANS_WITH_SEQ ', $
 VAR TRANS_WITH_SEQ_disp, Q
@@ -89,6 +137,7 @@ VAR TRANS_WITH_SEQ__dat, STANDARD.IDL._SEQ_TYPE.size
 	SA	1, TRANS_WITH_SEQ__u
 
  hexa_show ' disp ', TRANS_WITH_SEQ_disp
+;@V I 1 TRANS_WITH_SEQ_disp TRANS_WITH_SEQ
 ;@19
  hexa_show 'var elab CORPS_ANCETRE ', $
 VAR CORPS_ANCETRE_disp, Q
@@ -105,6 +154,7 @@ VAR CORPS_ANCETRE__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', CORPS_ANCETRE_disp
+;@V I 2 CORPS_ANCETRE_disp CORPS_ANCETRE
 ;@21
  hexa_show 'var elab DEBUG_LIB ', $
 VAR DEBUG_LIB_disp, B
@@ -112,6 +162,8 @@ VAR DEBUG_LIB_disp, B
 	SB  1,	DEBUG_LIB_disp
 
  hexa_show ' disp ', DEBUG_LIB_disp
+;@V V 9 DEBUG_LIB_disp DEBUG_LIB
+;@T 9 B STANDARD.BOOLEAN
 ;@23
 
 ;@24
@@ -263,6 +315,7 @@ VAR	ANON_41_38__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', USER_ROOT_disp
+;@V I 2 USER_ROOT_disp USER_ROOT
 ;@42
  hexa_show 'var elab COMPILATION ', $
 VAR COMPILATION_disp, Q
@@ -290,6 +343,7 @@ VAR	ANON_42_40__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', COMPILATION_disp
+;@V I 2 COMPILATION_disp COMPILATION
 ;@43
  hexa_show 'var elab COMP_UNIT_SEQ ', $
 VAR COMP_UNIT_SEQ_disp, Q
@@ -327,6 +381,7 @@ VAR	ANON_43_43__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', COMP_UNIT_SEQ_disp
+;@V I 1 COMP_UNIT_SEQ_disp COMP_UNIT_SEQ
 ;@44
  hexa_show 'var elab COMP_UNIT ', $
 VAR COMP_UNIT_disp, Q
@@ -346,6 +401,7 @@ VAR COMP_UNIT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', COMP_UNIT_disp
+;@V I 2 COMP_UNIT_disp COMP_UNIT
 ;@45
  hexa_show 'var elab SRC_NAME ', $
 VAR SRC_NAME_disp, Q
@@ -383,6 +439,12 @@ VAR	ANON_45_51__dat, STANDARD.IDL._TREE.size
 	SA	3, SRC_NAME__u
 
  hexa_show ' disp ', SRC_NAME_disp
+;@V T 10 SRC_NAME_disp SRC_NAME
+;@T 10 A D 1 STANDARD.STRING
+;@A 11
+;@I 12
+;@T 11 C STANDARD.CHARACTER
+;@T 12 I 4 S STANDARD.INTEGER
 
 begin:
 ;@48
@@ -542,6 +604,8 @@ PRMS
 	PRM SEC_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 PRI_ofs PRI
+;@V t 10 SEC_ofs SEC
 ELB 2
 
 begin:
@@ -613,6 +677,7 @@ PRO	INSERT_XD_LIB_NAME_IN_COMP_UNIT_L16
 PRMS
 	PRM COMP_UNIT_ofs
 endPRMS
+;@V r 2 COMP_UNIT_ofs COMP_UNIT
 ELB 2
 ;@97
  hexa_show 'var elab UNIT_BODY ', $
@@ -641,6 +706,7 @@ VAR	ANON_97_35__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', UNIT_BODY_disp
+;@V I 2 UNIT_BODY_disp UNIT_BODY
 ;@98
  hexa_show 'var elab FILE_SYM ', $
 VAR FILE_SYM_disp, Q
@@ -660,6 +726,7 @@ VAR FILE_SYM__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', FILE_SYM_disp
+;@V I 2 FILE_SYM_disp FILE_SYM
 
 begin:
 ;@100
@@ -702,6 +769,7 @@ VAR	ANON_103_45__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', BODY_SOURCE_NAME_disp
+;@V I 2 BODY_SOURCE_NAME_disp BODY_SOURCE_NAME
 ;@104
  hexa_show 'var elab BODY_SYMREP ', $
 VAR BODY_SYMREP_disp, Q
@@ -729,6 +797,7 @@ VAR	ANON_104_41__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', BODY_SYMREP_disp
+;@V I 2 BODY_SYMREP_disp BODY_SYMREP
 
 begin:
 ;@109
@@ -851,6 +920,7 @@ VAR	ANON_125_41__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', SUBUNIT_BODY_disp
+;@V I 2 SUBUNIT_BODY_disp SUBUNIT_BODY
 ;@126
  hexa_show 'var elab SUBUNIT_NAME ', $
 VAR SUBUNIT_NAME_disp, Q
@@ -878,6 +948,7 @@ VAR	ANON_126_41__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', SUBUNIT_NAME_disp
+;@V I 2 SUBUNIT_NAME_disp SUBUNIT_NAME
 ;@127
  hexa_show 'var elab SUBUNIT_SYMREP ', $
 VAR SUBUNIT_SYMREP_disp, Q
@@ -905,6 +976,7 @@ VAR	ANON_127_43__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', SUBUNIT_SYMREP_disp
+;@V I 2 SUBUNIT_SYMREP_disp SUBUNIT_SYMREP
 ;@128
  hexa_show 'var elab SEPARATE_PATH ', $
 VAR SEPARATE_PATH_disp, Q
@@ -932,6 +1004,7 @@ VAR	ANON_128_42__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', SEPARATE_PATH_disp
+;@V I 2 SEPARATE_PATH_disp SEPARATE_PATH
 ;@130
 
 if defined SECTION_NOM_SEGMENTE_L59_
@@ -941,6 +1014,7 @@ PRMS
 	PRM SELECTOR_ofs
 	PRM result__ofs
 endPRMS
+;@V r 2 SELECTOR_ofs SELECTOR
 ELB 4
 
 begin:
@@ -985,6 +1059,7 @@ VAR	ANON_134_41__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', HAUT_SELECTEUR_disp
+;@V I 2 HAUT_SELECTEUR_disp HAUT_SELECTEUR
 ;@135
  hexa_show 'var elab ELT_DESIGNANT ', $
 VAR ELT_DESIGNANT_disp, Q
@@ -1012,6 +1087,7 @@ VAR	ANON_135_39__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', ELT_DESIGNANT_disp
+;@V I 2 ELT_DESIGNANT_disp ELT_DESIGNANT
 ;@136
  hexa_show 'var elab CHN_DESIGNANT ', $
 VAR CHN_DESIGNANT_disp, Q
@@ -1039,6 +1115,7 @@ VAR	ANON_136_39__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', CHN_DESIGNANT_disp
+;@V I 2 CHN_DESIGNANT_disp CHN_DESIGNANT
 
 begin:
 ;@138
@@ -1319,6 +1396,7 @@ PRMS
 	PRM FILESYM_ARG_ofs
 	PRM result__ofs
 endPRMS
+;@V r 2 FILESYM_ARG_ofs FILESYM_ARG
 ELB 2
 ;@163
  hexa_show 'var elab FILESYM ', $
@@ -1336,6 +1414,7 @@ VAR FILESYM__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', FILESYM_disp
+;@V I 2 FILESYM_disp FILESYM
 ;@164
  hexa_show 'var elab UNIT ', $
 VAR UNIT_disp, Q
@@ -1352,11 +1431,13 @@ VAR UNIT__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', UNIT_disp
+;@V I 2 UNIT_disp UNIT
 ;@165
  hexa_show 'var elab DELTA_PG_OLD_TO_NEW ', $
 VAR DELTA_PG_OLD_TO_NEW_disp, D
 
  hexa_show ' disp ', DELTA_PG_OLD_TO_NEW_disp
+;@V V 12 DELTA_PG_OLD_TO_NEW_disp DELTA_PG_OLD_TO_NEW
 ;@168
 
 if defined OFFSET_L76_
@@ -1366,6 +1447,7 @@ PRMS
 	PRM T_ofs
 	PRM result__ofs
 endPRMS
+;@V r 2 T_ofs T
 ELB 3
 ;@170
  hexa_show 'var elab TEMP ', $
@@ -1383,6 +1465,7 @@ VAR TEMP__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', TEMP_disp
+;@V I 2 TEMP_disp TEMP
 
 begin:
 ;@172
@@ -1440,6 +1523,8 @@ PRMS
 	PRM UNIT_ofs
 	PRM WUNIT_SEQ_ofs
 endPRMS
+;@V r 2 UNIT_ofs UNIT
+;@V r 1 WUNIT_SEQ_ofs WUNIT_SEQ
 ELB 3
 ;@179
  hexa_show 'var elab RELOC_TABLE ', $
@@ -1587,6 +1672,10 @@ L82:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', RELOC_TABLE_disp
+;@V T 13 RELOC_TABLE_disp RELOC_TABLE
+;@T 13 A D 1 -
+;@A 5
+;@I 5
 ;@180
  hexa_show 'var elab PNTR ', $
 VAR PNTR_disp, Q
@@ -1603,6 +1692,7 @@ VAR PNTR__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', PNTR_disp
+;@V I 2 PNTR_disp PNTR
 ;@181
  hexa_show 'var elab LAST_PAGE ', $
 VAR LAST_PAGE_disp, W
@@ -1653,11 +1743,13 @@ VAR LAST_PAGE_disp, W
 	SW  3,	LAST_PAGE_disp
 
  hexa_show ' disp ', LAST_PAGE_disp
+;@V V 5 LAST_PAGE_disp LAST_PAGE
 ;@183
  hexa_show 'var elab NODE_KIND ', $
 VAR NODE_KIND_disp, B
 
  hexa_show ' disp ', NODE_KIND_disp
+;@V V 4 NODE_KIND_disp NODE_KIND
 
 begin:
 ;@186
@@ -1679,6 +1771,7 @@ VAR WUNIT_LIST__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WUNIT_LIST_disp
+;@V I 2 WUNIT_LIST_disp WUNIT_LIST
 ;@189
  hexa_show 'var elab WUNIT ', $
 VAR WUNIT_disp, Q
@@ -1698,6 +1791,7 @@ VAR WUNIT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', WUNIT_disp
+;@V I 2 WUNIT_disp WUNIT
 ;@192
 
 if defined FILL_RELOC_FOR_WUNIT_L87_
@@ -1706,6 +1800,7 @@ PRO	FILL_RELOC_FOR_WUNIT_L87
 PRMS
 	PRM WUNIT_ofs
 endPRMS
+;@V r 2 WUNIT_ofs WUNIT
 ELB 5
 ;@195
  hexa_show 'var elab WUNIT_RELOCATED ', $
@@ -1733,6 +1828,7 @@ VAR	ANON_195_29__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WUNIT_RELOCATED_disp
+;@V I 2 WUNIT_RELOCATED_disp WUNIT_RELOCATED
 ;@196
  hexa_show 'var elab WUNIT_SYM ', $
 VAR WUNIT_SYM_disp, Q
@@ -1760,6 +1856,7 @@ VAR	ANON_196_24__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WUNIT_SYM_disp
+;@V I 2 WUNIT_SYM_disp WUNIT_SYM
 ;@197
  hexa_show 'var elab WUNIT_SYM_RELOCATED ', $
 VAR WUNIT_SYM_RELOCATED_disp, Q
@@ -1786,6 +1883,7 @@ VAR	ANON_197_33__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WUNIT_SYM_RELOCATED_disp
+;@V I 2 WUNIT_SYM_RELOCATED_disp WUNIT_SYM_RELOCATED
 ;@198
  hexa_show 'var elab WUNIT_RECALL_SYMREP ', $
 VAR WUNIT_RECALL_SYMREP_disp, Q
@@ -1824,6 +1922,7 @@ end namespace
 	BLKMOV
 
  hexa_show ' disp ', WUNIT_RECALL_SYMREP_disp
+;@V I 2 WUNIT_RECALL_SYMREP_disp WUNIT_RECALL_SYMREP
 ;@199
  hexa_show 'var elab WUNIT_BLOCK_RECALL ', $
 VAR WUNIT_BLOCK_RECALL_disp, Q
@@ -1850,6 +1949,7 @@ VAR	ANON_199_33__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WUNIT_BLOCK_RECALL_disp
+;@V I 2 WUNIT_BLOCK_RECALL_disp WUNIT_BLOCK_RECALL
 ;@200
  hexa_show 'var elab FIRST_PAGE ', $
 VAR FIRST_PAGE_disp, W
@@ -1869,6 +1969,7 @@ VAR FIRST_PAGE_disp, W
 	SW  5,	FIRST_PAGE_disp
 
  hexa_show ' disp ', FIRST_PAGE_disp
+;@V V 5 FIRST_PAGE_disp FIRST_PAGE
 ;@201
  hexa_show 'var elab UNIT_PNTR ', $
 VAR UNIT_PNTR_disp, Q
@@ -1896,6 +1997,7 @@ VAR	ANON_201_24__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', UNIT_PNTR_disp
+;@V I 2 UNIT_PNTR_disp UNIT_PNTR
 ;@202
  hexa_show 'var elab DELTA_PG_OLD_TO_NEW ', $
 VAR DELTA_PG_OLD_TO_NEW_disp, D
@@ -1917,6 +2019,7 @@ VAR DELTA_PG_OLD_TO_NEW_disp, D
 	SD  5,	DELTA_PG_OLD_TO_NEW_disp
 
  hexa_show ' disp ', DELTA_PG_OLD_TO_NEW_disp
+;@V V 12 DELTA_PG_OLD_TO_NEW_disp DELTA_PG_OLD_TO_NEW
 ;@203
  hexa_show 'var elab NBR_PAGES ', $
 VAR NBR_PAGES_disp, W
@@ -1971,10 +2074,12 @@ VAR NBR_PAGES_disp, W
 	SW  5,	NBR_PAGES_disp
 
  hexa_show ' disp ', NBR_PAGES_disp
+;@V V 5 NBR_PAGES_disp NBR_PAGES
 
 begin:
 ;@206
 VAR	IL91_disp, W
+;@V V 5 IL91_disp I
 	LA	5, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.RELOCATE_UNIT_L79.FILL_RELOC_TABLE_FOR_WITHED.FILL_RELOC_FOR_WUNIT_L87.UNIT_PNTR_disp
 	LD
 	LI	9
@@ -2169,6 +2274,7 @@ L94:
 endPRO
 ;@226
 VAR	NEW_PAGEL98_disp, W
+;@V V 5 NEW_PAGEL98_disp NEW_PAGE
 	LA 3, -UNIT_ofs
 	LA	-1, 0
 	LD
@@ -2256,6 +2362,7 @@ VAR OLD_PAGE_disp, W
 	SW  4,	OLD_PAGE_disp
 
  hexa_show ' disp ', OLD_PAGE_disp
+;@V V 5 OLD_PAGE_disp OLD_PAGE
 
 begin:
 ;@232
@@ -2344,6 +2451,7 @@ VAR	ANON_241_22__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WORD_ZERO_disp
+;@V I 2 WORD_ZERO_disp WORD_ZERO
 
 begin:
 ;@243
@@ -2418,6 +2526,7 @@ L105:
 	BF	L107
 ;@253
 VAR	IL109_disp, B
+;@V V 6 IL109_disp I
 	LI	1
 	SB  4,	IL109_disp
 VAR	LMT_IL109_disp, B
@@ -2470,6 +2579,7 @@ VAR	ANON_257_26__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', FIELD_disp
+;@V I 2 FIELD_disp FIELD
 
 begin:
 ;@259
@@ -3127,6 +3237,7 @@ VAR PAS_disp, D
 	SD  4,	PAS_disp
 
  hexa_show ' disp ', PAS_disp
+;@V V 12 PAS_disp PAS
 
 begin:
 ;@43
@@ -3223,6 +3334,24 @@ PRMS
 	PRM MODE_ofs
 	PRM TEMP_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
+;@T 14 R STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO._FILE_TYPE STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.FILE_TYPE
+;@C 12 N ID
+;@C 15 N NAME
+;@C 12 N NAME_LEN
+;@C 9 N IS_OPENED
+;@C 9 N IS_TEMP
+;@C 16 N MODE
+;@C 9 N AT_END_OF_FILE
+;@T 15 A S 1  1  1024 STANDARD.STRING
+;@A 11
+;@I 12
+;@T 16 E 1 STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.FILE_MODE
+;@E IN_FILE OUT_FILE
+;@V v 12 ID_ofs ID
+;@V t 10 NAME_ofs NAME
+;@V v 16 MODE_ofs MODE
+;@V v 9 TEMP_ofs TEMP
 ELB 4
 
 begin:
@@ -3430,6 +3559,10 @@ PRMS
 	PRM NAME_ofs
 	PRM FORM_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
+;@V v 16 MODE_ofs MODE
+;@V t 10 NAME_ofs NAME
+;@V t 10 FORM_ofs FORM
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.CREATE_L1__elab
 	BF	STANDARD.pe_raise_
@@ -3438,6 +3571,7 @@ ELB 4
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
+;@V V 12 ERR_OR_ID_disp ERR_OR_ID
 
 begin:
 ;@85
@@ -3493,6 +3627,7 @@ end namespace
 	SA	5, NOM__u
 
  hexa_show ' disp ', NOM_disp
+;@V T 10 NOM_disp NOM
 
 begin:
 ;@90
@@ -3589,6 +3724,10 @@ PRMS
 	PRM NAME_ofs
 	PRM FORM_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
+;@V v 16 MODE_ofs MODE
+;@V t 10 NAME_ofs NAME
+;@V t 10 FORM_ofs FORM
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.OPEN_L2__elab
 	BF	STANDARD.pe_raise_
@@ -3597,6 +3736,7 @@ ELB 4
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
+;@V V 12 ERR_OR_ID_disp ERR_OR_ID
 
 begin:
 ;@116
@@ -3682,6 +3822,7 @@ VAR ERR_disp, D
 	SD  5,	ERR_disp
 
  hexa_show ' disp ', ERR_disp
+;@V V 12 ERR_disp ERR
 
 begin:
 ;@124
@@ -3730,6 +3871,7 @@ PRO	CLOSE_L3
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.CLOSE_L3__elab
 	BF	STANDARD.pe_raise_
@@ -3738,6 +3880,7 @@ ELB 4
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 12 ERR_CODE_disp ERR_CODE
 
 begin:
 ;@143
@@ -3869,6 +4012,7 @@ PRO	DELETE_L4
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.DELETE_L4__elab
 	BF	STANDARD.pe_raise_
@@ -3877,6 +4021,7 @@ ELB 4
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 12 ERR_CODE_disp ERR_CODE
 ;@161
  hexa_show 'var elab TEMP ', $
 VAR TEMP_disp, B
@@ -3885,6 +4030,7 @@ VAR TEMP_disp, B
 	SB  4,	TEMP_disp
 
  hexa_show ' disp ', TEMP_disp
+;@V V 9 TEMP_disp TEMP
 
 begin:
 ;@164
@@ -3991,6 +4137,8 @@ PRMS
 	PRM FILE_ofs
 	PRM MODE_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
+;@V v 16 MODE_ofs MODE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.RESET_L5__elab
 	BF	STANDARD.pe_raise_
@@ -3999,6 +4147,7 @@ ELB 4
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 12 ERR_CODE_disp ERR_CODE
 
 begin:
 ;@181
@@ -4147,6 +4296,7 @@ PRO	RESET_L6
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.RESET_L6__elab
 	BF	STANDARD.pe_raise_
@@ -4187,6 +4337,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.MODE_L7__elab
 	BF	STANDARD.pe_raise_
@@ -4228,6 +4379,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.NAME_L8__elab
 	BF	STANDARD.pe_raise_
@@ -4337,6 +4489,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.FORM_L9__elab
 	BF	STANDARD.pe_raise_
@@ -4390,6 +4543,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.IS_OPEN_L10__elab
 	BF	STANDARD.pe_raise_
@@ -4418,6 +4572,11 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
+;@V t 17 ITEM_ofs ITEM
+;@T 17 A D 1 STANDARD.IDL.PAGE_MAN.SECTOR
+;@A 2
+;@I 6
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.READ_L11__elab
 	BF	STANDARD.pe_raise_
@@ -4426,6 +4585,7 @@ ELB 4
 VAR BYTES_READ_disp, D
 
  hexa_show ' disp ', BYTES_READ_disp
+;@V V 12 BYTES_READ_disp BYTES_READ
 ;@264
  hexa_show 'var elab SIZE_BYTES ', $
 VAR SIZE_BYTES_disp, D
@@ -4434,11 +4594,13 @@ VAR SIZE_BYTES_disp, D
 	SD  4,	SIZE_BYTES_disp
 
  hexa_show ' disp ', SIZE_BYTES_disp
+;@V V 12 SIZE_BYTES_disp SIZE_BYTES
 ;@265
  hexa_show 'var elab MOTIF ', $
 VAR MOTIF_disp, D
 
  hexa_show ' disp ', MOTIF_disp
+;@V V 12 MOTIF_disp MOTIF
 
 begin:
 ;@268
@@ -4538,6 +4700,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
+;@V t 17 ITEM_ofs ITEM
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.WRITE_L12__elab
 	BF	STANDARD.pe_raise_
@@ -4546,6 +4710,7 @@ ELB 4
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 12 ERR_CODE_disp ERR_CODE
 ;@294
  hexa_show 'var elab SIZE_BYTES ', $
 VAR SIZE_BYTES_disp, D
@@ -4554,11 +4719,13 @@ VAR SIZE_BYTES_disp, D
 	SD  4,	SIZE_BYTES_disp
 
  hexa_show ' disp ', SIZE_BYTES_disp
+;@V V 12 SIZE_BYTES_disp SIZE_BYTES
 ;@295
  hexa_show 'var elab MOTIF ', $
 VAR MOTIF_disp, D
 
  hexa_show ' disp ', MOTIF_disp
+;@V V 12 MOTIF_disp MOTIF
 
 begin:
 ;@298
@@ -4649,6 +4816,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 14 FILE_ofs FILE
 ELB 4
 	LD	3, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_IO.END_OF_FILE_L13__elab
 	BF	STANDARD.pe_raise_
@@ -4657,11 +4825,13 @@ ELB 4
 VAR POS_BYTES_disp, D
 
  hexa_show ' disp ', POS_BYTES_disp
+;@V V 12 POS_BYTES_disp POS_BYTES
 ;@318
  hexa_show 'var elab SIZ_BYTES ', $
 VAR SIZ_BYTES_disp, D
 
  hexa_show ' disp ', SIZ_BYTES_disp
+;@V V 12 SIZ_BYTES_disp SIZ_BYTES
 
 begin:
 ;@321
@@ -4761,6 +4931,7 @@ VAR LIB_FILE__dat, STANDARD.IDL.LIB_PHASE_L16.LOAD_UNIT_L75.READ_UNIT_PAGES.SEQ_
 	SB
 
  hexa_show ' disp ', LIB_FILE_disp
+;@V I 14 LIB_FILE_disp LIB_FILE
 
 begin:
 ;@305
@@ -4927,6 +5098,7 @@ VAR	ANON_314_25__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', PAGET_disp
+;@V I 2 PAGET_disp PAGET
 ;@315
  hexa_show 'var elab ENTETE ', $
 VAR ENTETE_disp, Q
@@ -4946,6 +5118,7 @@ VAR ENTETE__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', ENTETE_disp
+;@V I 2 ENTETE_disp ENTETE
 
 begin:
 ;@317
@@ -5055,6 +5228,7 @@ VAR	ANON_318_19__dat, STANDARD.IDL._TREE.size
 	DROP
 ;@322
 VAR	IL260_disp, D
+;@V V 12 IL260_disp I
 	LI	2
 	SD  4,	IL260_disp
 VAR	LMT_IL260_disp, D
@@ -5205,6 +5379,7 @@ VAR	ANON_335_33__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', OLD_EXAMPLE_PTR_disp
+;@V I 2 OLD_EXAMPLE_PTR_disp OLD_EXAMPLE_PTR
 
 begin:
 ;@337
@@ -5259,6 +5434,7 @@ VAR	ANON_343_49__dat, STANDARD.IDL._SEQ_TYPE.size
 	BLKMOV
 
  hexa_show ' disp ', WUNIT_XD_WITH_LIST_disp
+;@V I 1 WUNIT_XD_WITH_LIST_disp WUNIT_XD_WITH_LIST
 ;@344
  hexa_show 'var elab WUNIT_LIST ', $
 VAR WUNIT_LIST_disp, Q
@@ -5274,6 +5450,7 @@ VAR WUNIT_LIST__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WUNIT_LIST_disp
+;@V I 2 WUNIT_LIST_disp WUNIT_LIST
 ;@345
  hexa_show 'var elab WUNIT ', $
 VAR WUNIT_disp, Q
@@ -5293,6 +5470,7 @@ VAR WUNIT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', WUNIT_disp
+;@V I 2 WUNIT_disp WUNIT
 ;@348
 
 if defined LOAD_WITHED_UNIT_L264_
@@ -5301,6 +5479,7 @@ PRO	LOAD_WITHED_UNIT_L264
 PRMS
 	PRM WUNIT_OLD_PLACE_ofs
 endPRMS
+;@V r 2 WUNIT_OLD_PLACE_ofs WUNIT_OLD_PLACE
 ELB 4
 ;@351
  hexa_show 'var elab RELOCATED_WUNIT ', $
@@ -5328,6 +5507,7 @@ VAR	ANON_351_44__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', RELOCATED_WUNIT_disp
+;@V I 2 RELOCATED_WUNIT_disp RELOCATED_WUNIT
 ;@352
  hexa_show 'var elab OLD_TW_FILENAME ', $
 VAR OLD_TW_FILENAME_disp, Q
@@ -5355,6 +5535,7 @@ VAR	ANON_352_44__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', OLD_TW_FILENAME_disp
+;@V I 2 OLD_TW_FILENAME_disp OLD_TW_FILENAME
 ;@353
  hexa_show 'var elab NEW_TW_FILENAME ', $
 VAR NEW_TW_FILENAME_disp, Q
@@ -5381,6 +5562,7 @@ VAR	ANON_353_44__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', NEW_TW_FILENAME_disp
+;@V I 2 NEW_TW_FILENAME_disp NEW_TW_FILENAME
 ;@354
  hexa_show 'var elab TW_FILENAME_SYM ', $
 VAR TW_FILENAME_SYM_disp, Q
@@ -5419,6 +5601,7 @@ end namespace
 	BLKMOV
 
  hexa_show ' disp ', TW_FILENAME_SYM_disp
+;@V I 2 TW_FILENAME_SYM_disp TW_FILENAME_SYM
 ;@355
  hexa_show 'var elab TW_UNIT ', $
 VAR TW_UNIT_disp, Q
@@ -5445,6 +5628,7 @@ VAR	ANON_355_37__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', TW_UNIT_disp
+;@V I 2 TW_UNIT_disp TW_UNIT
 
 begin:
 ;@357
@@ -5656,6 +5840,8 @@ PRMS
 	PRM SEC_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 PRI_ofs PRI
+;@V t 10 SEC_ofs SEC
 ELB 2
 
 begin:
@@ -5706,6 +5892,9 @@ PRMS
 	PRM INTROUVABLE_ofs
 	PRM result__ofs
 endPRMS
+;@V t 10 PRI_ofs PRI
+;@V t 10 SEC_ofs SEC
+;@V t 10 INTROUVABLE_ofs INTROUVABLE
 ELB 2
 ;@397
  hexa_show 'var elab FICHIER ', $
@@ -5744,6 +5933,7 @@ VAR	ANON_397_46__dat, STANDARD.IDL._TREE.size
 	SA	2, FICHIER__u
 
  hexa_show ' disp ', FICHIER_disp
+;@V T 10 FICHIER_disp FICHIER
 
 begin:
 ;@399
@@ -5886,6 +6076,8 @@ PRMS
 	PRM UNIT_ofs
 	PRM DIRECTE_ofs
 endPRMS
+;@V r 2 UNIT_ofs UNIT
+;@V v 9 DIRECTE_ofs DIRECTE
 ELB 2
 
 begin:
@@ -5941,6 +6133,7 @@ VAR FERMETURE__dat, STANDARD.IDL._SEQ_TYPE.size
 	BLKMOV
 
  hexa_show ' disp ', FERMETURE_disp
+;@V I 1 FERMETURE_disp FERMETURE
 ;@421
  hexa_show 'var elab ELEMENT ', $
 VAR ELEMENT_disp, Q
@@ -5960,6 +6153,7 @@ VAR ELEMENT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', ELEMENT_disp
+;@V I 2 ELEMENT_disp ELEMENT
 
 begin:
 ;@423
@@ -6035,6 +6229,7 @@ VAR	ANON_436_35__dat, STANDARD.IDL._SEQ_TYPE.size
 	BLKMOV
 
  hexa_show ' disp ', SUB_WITH_SEQ_disp
+;@V I 1 SUB_WITH_SEQ_disp SUB_WITH_SEQ
 ;@437
  hexa_show 'var elab SUB_ELEMENT ', $
 VAR SUB_ELEMENT_disp, Q
@@ -6054,6 +6249,7 @@ VAR SUB_ELEMENT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', SUB_ELEMENT_disp
+;@V I 2 SUB_ELEMENT_disp SUB_ELEMENT
 
 begin:
 ;@439
@@ -6117,6 +6313,7 @@ VAR	ANON_450_29__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', INTEGRAND_disp
+;@V I 2 INTEGRAND_disp INTEGRAND
 
 begin:
 ;@452
@@ -6197,6 +6394,7 @@ PRMS
 	PRM USED_ID_ofs
 	PRM result__ofs
 endPRMS
+;@V r 2 USED_ID_ofs USED_ID
 ELB 2
 ;@467
  hexa_show 'var elab USED_NAME_ID ', $
@@ -6224,6 +6422,7 @@ VAR	ANON_467_28__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', USED_NAME_ID_disp
+;@V I 2 USED_NAME_ID_disp USED_NAME_ID
 
 begin:
 ;@469
@@ -6282,6 +6481,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V r 2 NAME_ofs NAME
 ELB 2
 
 begin:
@@ -6341,6 +6541,7 @@ PRO	TREAT_SUBUNIT_PARENTS_L315
 PRMS
 	PRM SUBUNIT_ofs
 endPRMS
+;@V r 2 SUBUNIT_ofs SUBUNIT
 ELB 2
 ;@496
  hexa_show 'var elab PARENT_NAME_OUT_USED ', $
@@ -6369,6 +6570,7 @@ VAR	ANON_496_37__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', PARENT_NAME_OUT_USED_disp
+;@V I 2 PARENT_NAME_OUT_USED_disp PARENT_NAME_OUT_USED
 ;@497
  hexa_show 'var elab ANCESTOR_SYM ', $
 VAR ANCESTOR_SYM_disp, Q
@@ -6388,6 +6590,7 @@ VAR ANCESTOR_SYM__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', ANCESTOR_SYM_disp
+;@V I 2 ANCESTOR_SYM_disp ANCESTOR_SYM
 ;@499
  hexa_show 'var elab FILE_CHN ', $
 _FILE_CHN__type = '_FILE_CHN__type'
@@ -6445,6 +6648,7 @@ VAR FILE_CHN__u, Q
 	SA	2, FILE_CHN_disp
 
  hexa_show ' disp ', FILE_CHN_disp
+;@V T 10 FILE_CHN_disp FILE_CHN
 ;@500
  hexa_show 'var elab FILE_CHN_L ', $
 VAR FILE_CHN_L_disp, D
@@ -6460,6 +6664,7 @@ VAR FILE_CHN_L_disp, D
 	SD  2,	FILE_CHN_L_disp
 
  hexa_show ' disp ', FILE_CHN_L_disp
+;@V V 12 FILE_CHN_L_disp FILE_CHN_L
 ;@503
 
 if defined INCLUDE_PARENT_L316_
@@ -6468,6 +6673,7 @@ PRO	INCLUDE_PARENT_L316
 PRMS
 	PRM PARENT_NAME_OUT_USED_ofs
 endPRMS
+;@V r 2 PARENT_NAME_OUT_USED_ofs PARENT_NAME_OUT_USED
 ELB 3
 
 begin:
@@ -6529,6 +6735,7 @@ end namespace
 	SA	4, ANCESTOR_NAME__u
 
  hexa_show ' disp ', ANCESTOR_NAME_disp
+;@V T 10 ANCESTOR_NAME_disp ANCESTOR_NAME
 ;@514
  hexa_show 'var elab ANCESTOR_BASE ', $
 VAR ANCESTOR_BASE_disp, Q
@@ -6555,6 +6762,7 @@ end namespace
 	SA	4, ANCESTOR_BASE__u
 
  hexa_show ' disp ', ANCESTOR_BASE_disp
+;@V T 10 ANCESTOR_BASE_disp ANCESTOR_BASE
 ;@515
  hexa_show 'var elab ANC_UNIT ', $
 VAR ANC_UNIT_disp, Q
@@ -6583,6 +6791,7 @@ STR STR_L321, ".DCL"
 	BLKMOV
 
  hexa_show ' disp ', ANC_UNIT_disp
+;@V I 2 ANC_UNIT_disp ANC_UNIT
 
 begin:
 ;@517
@@ -7026,6 +7235,7 @@ VAR	ANON_551_47__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', GRAND_PARENT_NAME_OUT_USED_disp
+;@V I 2 GRAND_PARENT_NAME_OUT_USED_disp GRAND_PARENT_NAME_OUT_USED
 ;@552
  hexa_show 'var elab PARENT_SYM ', $
 VAR PARENT_SYM_disp, Q
@@ -7053,6 +7263,7 @@ VAR	ANON_552_33__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', PARENT_SYM_disp
+;@V I 2 PARENT_SYM_disp PARENT_SYM
 ;@553
  hexa_show 'var elab CUR_PARENT ', $
 VAR CUR_PARENT_disp, Q
@@ -7090,6 +7301,7 @@ VAR	ANON_553_55__dat, STANDARD.IDL._TREE.size
 	SA	4, CUR_PARENT__u
 
  hexa_show ' disp ', CUR_PARENT_disp
+;@V T 10 CUR_PARENT_disp CUR_PARENT
 
 begin:
 ;@555
@@ -7254,6 +7466,7 @@ end namespace
 	SA	5, BASE__u
 
  hexa_show ' disp ', BASE_disp
+;@V T 10 BASE_disp BASE
 
 begin:
 ;@561
@@ -7574,6 +7787,7 @@ end namespace
 	BLKMOV
 
  hexa_show ' disp ', TEST_UNIT_disp
+;@V I 2 TEST_UNIT_disp TEST_UNIT
 
 begin:
 ;@576
@@ -7950,6 +8164,7 @@ VAR	ANON_593_28__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', USED_NAME_disp
+;@V I 2 USED_NAME_disp USED_NAME
 
 begin:
 ;@595
@@ -8047,6 +8262,8 @@ PRMS
 	PRM CONTEXT_LIST_IN_ofs
 	PRM CONTEXT_ITEM_ofs
 endPRMS
+;@V r 1 CONTEXT_LIST_IN_ofs CONTEXT_LIST_IN
+;@V r 2 CONTEXT_ITEM_ofs CONTEXT_ITEM
 ELB 2
 ;@652
  hexa_show 'var elab USE_CLAUSE_LIST ', $
@@ -8085,6 +8302,7 @@ VAR	ANON_652_42__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', USE_CLAUSE_LIST_disp
+;@V I 1 USE_CLAUSE_LIST_disp USE_CLAUSE_LIST
 ;@653
  hexa_show 'var elab USE_CLAUSE ', $
 VAR USE_CLAUSE_disp, Q
@@ -8104,6 +8322,7 @@ VAR USE_CLAUSE__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', USE_CLAUSE_disp
+;@V I 2 USE_CLAUSE_disp USE_CLAUSE
 ;@654
  hexa_show 'var elab USE_ID_LIST ', $
 VAR USE_ID_LIST_disp, Q
@@ -8115,6 +8334,7 @@ VAR USE_ID_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	SA	2, USE_ID_LIST__u
 
  hexa_show ' disp ', USE_ID_LIST_disp
+;@V I 1 USE_ID_LIST_disp USE_ID_LIST
 ;@655
  hexa_show 'var elab USE_ID ', $
 VAR USE_ID_disp, Q
@@ -8134,6 +8354,7 @@ VAR USE_ID__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', USE_ID_disp
+;@V I 2 USE_ID_disp USE_ID
 ;@658
 
 if defined CHECK_ONE_USE_ID_L375_
@@ -8144,6 +8365,9 @@ PRMS
 	PRM CONTEXT_ITEM_ofs
 	PRM USE_ID_ofs
 endPRMS
+;@V r 1 CONTEXT_LIST_IN_ofs CONTEXT_LIST_IN
+;@V r 2 CONTEXT_ITEM_ofs CONTEXT_ITEM
+;@V r 2 USE_ID_ofs USE_ID
 ELB 3
 ;@661
  hexa_show 'var elab SYMREP ', $
@@ -8164,6 +8388,7 @@ VAR SYMREP__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', SYMREP_disp
+;@V I 2 SYMREP_disp SYMREP
 ;@662
  hexa_show 'var elab TEMP_CONTEXT_LIST ', $
 VAR TEMP_CONTEXT_LIST_disp, Q
@@ -8180,6 +8405,7 @@ VAR TEMP_CONTEXT_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	BLKMOV
 
  hexa_show ' disp ', TEMP_CONTEXT_LIST_disp
+;@V I 1 TEMP_CONTEXT_LIST_disp TEMP_CONTEXT_LIST
 ;@663
  hexa_show 'var elab TEMP_CONTEXT_ITEM ', $
 VAR TEMP_CONTEXT_ITEM_disp, Q
@@ -8199,6 +8425,7 @@ VAR TEMP_CONTEXT_ITEM__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', TEMP_CONTEXT_ITEM_disp
+;@V I 2 TEMP_CONTEXT_ITEM_disp TEMP_CONTEXT_ITEM
 ;@664
  hexa_show 'var elab WITH_ID_LIST ', $
 VAR WITH_ID_LIST_disp, Q
@@ -8210,6 +8437,7 @@ VAR WITH_ID_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	SA	3, WITH_ID_LIST__u
 
  hexa_show ' disp ', WITH_ID_LIST_disp
+;@V I 1 WITH_ID_LIST_disp WITH_ID_LIST
 ;@665
  hexa_show 'var elab WITH_ID ', $
 VAR WITH_ID_disp, Q
@@ -8229,6 +8457,7 @@ VAR WITH_ID__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', WITH_ID_disp
+;@V I 2 WITH_ID_disp WITH_ID
 
 begin:
 ;@667
@@ -8578,6 +8807,7 @@ PRO	PROCESS_WITH_CLAUSES_L399
 PRMS
 	PRM COMP_UNIT_ofs
 endPRMS
+;@V r 2 COMP_UNIT_ofs COMP_UNIT
 ELB 2
 ;@722
  hexa_show 'var elab UNIT_CONTEXT_LIST ', $
@@ -8616,6 +8846,7 @@ VAR	ANON_722_43__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', UNIT_CONTEXT_LIST_disp
+;@V I 1 UNIT_CONTEXT_LIST_disp UNIT_CONTEXT_LIST
 ;@723
  hexa_show 'var elab CONTEXT_ITEM_LIST ', $
 VAR CONTEXT_ITEM_LIST_disp, Q
@@ -8632,6 +8863,7 @@ VAR CONTEXT_ITEM_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	BLKMOV
 
  hexa_show ' disp ', CONTEXT_ITEM_LIST_disp
+;@V I 1 CONTEXT_ITEM_LIST_disp CONTEXT_ITEM_LIST
 ;@724
  hexa_show 'var elab CONTEXT_ITEM ', $
 VAR CONTEXT_ITEM_disp, Q
@@ -8651,6 +8883,7 @@ VAR CONTEXT_ITEM__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', CONTEXT_ITEM_disp
+;@V I 2 CONTEXT_ITEM_disp CONTEXT_ITEM
 ;@725
  hexa_show 'var elab WITH_NAME_LIST ', $
 VAR WITH_NAME_LIST_disp, Q
@@ -8662,6 +8895,7 @@ VAR WITH_NAME_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	SA	2, WITH_NAME_LIST__u
 
  hexa_show ' disp ', WITH_NAME_LIST_disp
+;@V I 1 WITH_NAME_LIST_disp WITH_NAME_LIST
 ;@726
  hexa_show 'var elab WITH_NAME ', $
 VAR WITH_NAME_disp, Q
@@ -8681,6 +8915,7 @@ VAR WITH_NAME__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', WITH_NAME_disp
+;@V I 2 WITH_NAME_disp WITH_NAME
 ;@727
  hexa_show 'var elab UNIT ', $
 VAR UNIT_disp, Q
@@ -8700,6 +8935,7 @@ VAR UNIT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', UNIT_disp
+;@V I 2 UNIT_disp UNIT
 
 begin:
 ;@730
@@ -9081,6 +9317,7 @@ VAR	ANON_766_26__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WITH_BODY_disp
+;@V I 2 WITH_BODY_disp WITH_BODY
 
 begin:
 ;@768
@@ -9128,6 +9365,7 @@ PRO	CHARGER_CORPS_GENERIQUES_L419
 PRMS
 	PRM COMP_UNIT_ofs
 endPRMS
+;@V r 2 COMP_UNIT_ofs COMP_UNIT
 ELB 2
 ;@794
  hexa_show 'var elab FERMETURE ', $
@@ -9145,6 +9383,7 @@ VAR FERMETURE__dat, STANDARD.IDL._SEQ_TYPE.size
 	BLKMOV
 
  hexa_show ' disp ', FERMETURE_disp
+;@V I 1 FERMETURE_disp FERMETURE
 ;@795
  hexa_show 'var elab ELEMENT ', $
 VAR ELEMENT_disp, Q
@@ -9164,6 +9403,7 @@ VAR ELEMENT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', ELEMENT_disp
+;@V I 2 ELEMENT_disp ELEMENT
 ;@796
  hexa_show 'var elab UNIT ', $
 VAR UNIT_disp, Q
@@ -9183,6 +9423,7 @@ VAR UNIT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', UNIT_disp
+;@V I 2 UNIT_disp UNIT
 ;@799
 
 if defined EST_DANS_L420_
@@ -9193,6 +9434,8 @@ PRMS
 	PRM LISTE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 2 U_ofs U
+;@V r 1 LISTE_ofs LISTE
 ELB 3
 ;@801
  hexa_show 'var elab RESTE ', $
@@ -9210,6 +9453,7 @@ VAR RESTE__dat, STANDARD.IDL._SEQ_TYPE.size
 	BLKMOV
 
  hexa_show ' disp ', RESTE_disp
+;@V I 1 RESTE_disp RESTE
 ;@802
  hexa_show 'var elab X ', $
 VAR X_disp, Q
@@ -9229,6 +9473,7 @@ VAR X__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', X_disp
+;@V I 2 X_disp X
 
 begin:
 ;@804
@@ -9283,6 +9528,7 @@ PRMS
 	PRM HEADER_ofs
 	PRM result__ofs
 endPRMS
+;@V r 2 HEADER_ofs HEADER
 ELB 3
 ;@820
  hexa_show 'var elab RESTE ', $
@@ -9295,6 +9541,7 @@ VAR RESTE__dat, STANDARD.IDL._SEQ_TYPE.size
 	SA	3, RESTE__u
 
  hexa_show ' disp ', RESTE_disp
+;@V I 1 RESTE_disp RESTE
 ;@821
  hexa_show 'var elab ITEM ', $
 VAR ITEM_disp, Q
@@ -9314,6 +9561,7 @@ VAR ITEM__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', ITEM_disp
+;@V I 2 ITEM_disp ITEM
 
 begin:
 ;@823
@@ -9336,6 +9584,7 @@ L430:
 L429:
 ;@826
 VAR	PARTIEL432_disp, D
+;@V V 12 PARTIEL432_disp PARTIE
 	LI	1
 	SD  3,	PARTIEL432_disp
 VAR	LMT_PARTIEL432_disp, D
@@ -9531,6 +9780,9 @@ PRMS
 	PRM CORPS_ofs
 	PRM TOUTES_ofs
 endPRMS
+;@V t 10 BASE_ofs BASE
+;@V r 2 CORPS_ofs CORPS
+;@V v 9 TOUTES_ofs TOUTES
 ELB 3
 ;@854
  hexa_show 'var elab ALL_DECL ', $
@@ -9559,6 +9811,7 @@ VAR	ANON_854_27__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', ALL_DECL_disp
+;@V I 2 ALL_DECL_disp ALL_DECL
 ;@855
  hexa_show 'var elab RESTE ', $
 VAR RESTE_disp, Q
@@ -9570,6 +9823,7 @@ VAR RESTE__dat, STANDARD.IDL._SEQ_TYPE.size
 	SA	3, RESTE__u
 
  hexa_show ' disp ', RESTE_disp
+;@V I 1 RESTE_disp RESTE
 ;@856
  hexa_show 'var elab ITEM ', $
 VAR ITEM_disp, Q
@@ -9589,6 +9843,7 @@ VAR ITEM__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', ITEM_disp
+;@V I 2 ITEM_disp ITEM
 ;@857
  hexa_show 'var elab SOUS ', $
 VAR SOUS_disp, Q
@@ -9608,6 +9863,7 @@ VAR SOUS__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', SOUS_disp
+;@V I 2 SOUS_disp SOUS
 
 begin:
 ;@859
@@ -9968,6 +10224,7 @@ VAR	ANON_876_74__dat, STANDARD.IDL._TREE.size
 	SA	4, NOM_SOUS__u
 
  hexa_show ' disp ', NOM_SOUS_disp
+;@V T 10 NOM_SOUS_disp NOM_SOUS
 
 begin:
 ;@878
@@ -10125,6 +10382,7 @@ PRO	CHARGER_CORPS_L471
 PRMS
 	PRM GENERIC_DECL_ofs
 endPRMS
+;@V r 2 GENERIC_DECL_ofs GENERIC_DECL
 ELB 3
 ;@900
  hexa_show 'var elab NOM ', $
@@ -10174,6 +10432,7 @@ VAR	ANON_900_58__dat, STANDARD.IDL._TREE.size
 	SA	3, NOM__u
 
  hexa_show ' disp ', NOM_disp
+;@V T 10 NOM_disp NOM
 ;@901
  hexa_show 'var elab FILESYM ', $
 VAR FILESYM_disp, Q
@@ -10193,6 +10452,7 @@ VAR FILESYM__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', FILESYM_disp
+;@V I 2 FILESYM_disp FILESYM
 ;@902
  hexa_show 'var elab CORPS ', $
 VAR CORPS_disp, Q
@@ -10209,6 +10469,7 @@ VAR CORPS__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', CORPS_disp
+;@V I 2 CORPS_disp CORPS
 
 begin:
 ;@904
@@ -10703,6 +10964,7 @@ PRO	LOAD_RELOC_LIB_BLOCKS_L17
 PRMS
 	PRM COMP_UNIT_ofs
 endPRMS
+;@V r 2 COMP_UNIT_ofs COMP_UNIT
 ELB 2
 ;@958
  hexa_show 'var elab FILE_SYM ', $
@@ -10731,6 +10993,7 @@ VAR	ANON_958_26__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', FILE_SYM_disp
+;@V I 2 FILE_SYM_disp FILE_SYM
 ;@959
  hexa_show 'var elab UNIT_BODY ', $
 VAR UNIT_BODY_disp, Q
@@ -10758,6 +11021,7 @@ VAR	ANON_959_27__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', UNIT_BODY_disp
+;@V I 2 UNIT_BODY_disp UNIT_BODY
 ;@960
  hexa_show 'var elab UNIT_KIND ', $
 VAR UNIT_KIND_disp, B
@@ -10769,6 +11033,7 @@ VAR UNIT_KIND_disp, B
 	SB  2,	UNIT_KIND_disp
 
  hexa_show ' disp ', UNIT_KIND_disp
+;@V V 4 UNIT_KIND_disp UNIT_KIND
 ;@961
  hexa_show 'var elab WITH_LIST ', $
 VAR WITH_LIST_disp, Q
@@ -10794,6 +11059,7 @@ VAR WITH_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	DROP
 
  hexa_show ' disp ', WITH_LIST_disp
+;@V I 1 WITH_LIST_disp WITH_LIST
 ;@962
  hexa_show 'var elab SPC_UNIT ', $
 VAR SPC_UNIT_disp, Q
@@ -10813,6 +11079,7 @@ VAR SPC_UNIT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', SPC_UNIT_disp
+;@V I 2 SPC_UNIT_disp SPC_UNIT
 
 begin:
 ;@964
@@ -10870,6 +11137,7 @@ STR STR_L518, "_STANDRD"
 	BLKMOV
 
  hexa_show ' disp ', SPC_STANDRD_disp
+;@V I 2 SPC_STANDRD_disp SPC_STANDRD
 
 begin:
 ;@972
@@ -11004,6 +11272,7 @@ VAR	ANON_995_67__dat, STANDARD.IDL._TREE.size
 	SA	3, UNIT_PRI__u
 
  hexa_show ' disp ', UNIT_PRI_disp
+;@V T 10 UNIT_PRI_disp UNIT_PRI
 
 begin:
 ;@997
@@ -11227,6 +11496,7 @@ VAR	ANON_1009_41__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', SPC_UNIT_ALL_DECL_disp
+;@V I 2 SPC_UNIT_ALL_DECL_disp SPC_UNIT_ALL_DECL
 ;@1011
  hexa_show 'var elab SPC_UNIT_IS_DECL_NOT_INSTANTIATION ', $
 VAR SPC_UNIT_IS_DECL_NOT_INSTANTIATION_disp, B
@@ -11263,6 +11533,7 @@ L549:
 	SB  4,	SPC_UNIT_IS_DECL_NOT_INSTANTIATION_disp
 
  hexa_show ' disp ', SPC_UNIT_IS_DECL_NOT_INSTANTIATION_disp
+;@V V 9 SPC_UNIT_IS_DECL_NOT_INSTANTIATION_disp SPC_UNIT_IS_DECL_NOT_INSTANTIATION
 ;@1015
  hexa_show 'var elab SPC_UNIT_IS_GENERIC_SUBP_SPEC ', $
 VAR SPC_UNIT_IS_GENERIC_SUBP_SPEC_disp, B
@@ -11306,6 +11577,7 @@ L550:
 	SB  4,	SPC_UNIT_IS_GENERIC_SUBP_SPEC_disp
 
  hexa_show ' disp ', SPC_UNIT_IS_GENERIC_SUBP_SPEC_disp
+;@V V 9 SPC_UNIT_IS_GENERIC_SUBP_SPEC_disp SPC_UNIT_IS_GENERIC_SUBP_SPEC
 
 begin:
 ;@1020
@@ -11662,6 +11934,7 @@ STR STR_L570, ".DCL"
 	BLKMOV
 
  hexa_show ' disp ', FILESYM_disp
+;@V I 2 FILESYM_disp FILESYM
 
 begin:
 ;@1048
@@ -12015,6 +12288,7 @@ VAR NOYAU__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', NOYAU_disp
+;@V I 2 NOYAU_disp NOYAU
 
 begin:
 ;@1082
@@ -12174,6 +12448,7 @@ PRMS
 	PRM NODE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 2 NODE_ofs NODE
 ELB 2
 ;@1111
  hexa_show 'var elab WORD_ZERO ', $
@@ -12210,6 +12485,7 @@ VAR	ANON_1111_25__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', WORD_ZERO_disp
+;@V I 2 WORD_ZERO_disp WORD_ZERO
 ;@1112
  hexa_show 'var elab NEW_NODE ', $
 VAR NEW_NODE_disp, Q
@@ -12253,10 +12529,12 @@ VAR	ANON_1112_24__dat, STANDARD.IDL._TREE.size
 	BLKMOV
 
  hexa_show ' disp ', NEW_NODE_disp
+;@V I 2 NEW_NODE_disp NEW_NODE
 
 begin:
 ;@1115
 VAR	IL599_disp, B
+;@V V 6 IL599_disp I
 	LI	0
 	SB  2,	IL599_disp
 VAR	LMT_IL599_disp, B
@@ -12353,6 +12631,7 @@ VAR GENERIC_DECL__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', GENERIC_DECL_disp
+;@V I 2 GENERIC_DECL_disp GENERIC_DECL
 ;@1155
  hexa_show 'var elab FORMAL_LIST ', $
 VAR FORMAL_LIST_disp, Q
@@ -12364,6 +12643,7 @@ VAR FORMAL_LIST__dat, STANDARD.IDL._SEQ_TYPE.size
 	SA	2, FORMAL_LIST__u
 
  hexa_show ' disp ', FORMAL_LIST_disp
+;@V I 1 FORMAL_LIST_disp FORMAL_LIST
 ;@1156
  hexa_show 'var elab FORMAL ', $
 VAR FORMAL_disp, Q
@@ -12383,6 +12663,7 @@ VAR FORMAL__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', FORMAL_disp
+;@V I 2 FORMAL_disp FORMAL
 ;@1157
  hexa_show 'var elab SUBPROGRAM_DEF ', $
 VAR SUBPROGRAM_DEF_disp, Q
@@ -12402,6 +12683,7 @@ VAR SUBPROGRAM_DEF__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', SUBPROGRAM_DEF_disp
+;@V I 2 SUBPROGRAM_DEF_disp SUBPROGRAM_DEF
 ;@1160
 
 if defined INSERT_SYMBOL_L600_
@@ -12410,6 +12692,7 @@ PRO	INSERT_SYMBOL_L600
 PRMS
 	PRM NAME_ofs
 endPRMS
+;@V r 2 NAME_ofs NAME
 ELB 3
 ;@1163
  hexa_show 'var elab DUMMY ', $
@@ -12430,6 +12713,7 @@ VAR DUMMY__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', DUMMY_disp
+;@V I 2 DUMMY_disp DUMMY
 
 begin:
 ;@1165
@@ -12669,6 +12953,7 @@ VAR UNIT__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', UNIT_disp
+;@V I 2 UNIT_disp UNIT
 ;@1199
  hexa_show 'var elab PNTR ', $
 VAR PNTR_disp, Q
@@ -12688,6 +12973,7 @@ VAR PNTR__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', PNTR_disp
+;@V I 2 PNTR_disp PNTR
 ;@1200
  hexa_show 'var elab WORD_ZERO ', $
 VAR WORD_ZERO_disp, Q
@@ -12707,11 +12993,13 @@ VAR WORD_ZERO__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', WORD_ZERO_disp
+;@V I 2 WORD_ZERO_disp WORD_ZERO
 ;@1201
  hexa_show 'var elab NODE_TYPE ', $
 VAR NODE_TYPE_disp, B
 
  hexa_show ' disp ', NODE_TYPE_disp
+;@V V 4 NODE_TYPE_disp NODE_TYPE
 ;@1202
  hexa_show 'var elab SYMREP ', $
 VAR SYMREP_disp, Q
@@ -12731,6 +13019,7 @@ VAR SYMREP__dat, STANDARD.IDL._TREE.size
 	SD
 
  hexa_show ' disp ', SYMREP_disp
+;@V I 2 SYMREP_disp SYMREP
 
 begin:
 ;@1204
@@ -12754,6 +13043,7 @@ LOOP__38:
 	BLKMOV
 ;@1208
 VAR	IL617_disp, D
+;@V V 12 IL617_disp I
 	LI	1
 	SD  2,	IL617_disp
 VAR	LMT_IL617_disp, D

@@ -78,6 +78,7 @@ is					-----
 		--	;@n		ce qui suit est le code de la ligne n de ce fichier
 		--	;@R		l'instruction qui suit relance une exception : son site est deja connu
 		--	;@D ...		ligne de LLIR qui ne compte que pour CODE /DEBUG
+		--	;@V ;@T ...	les objets et leurs types (lot 7 bis : EXPANDER.SYMBOLIQUE)
 		-- Le .FINC ne depend pas de l'option : rien n'est a recompiler pour deboguer.
 
 			-------
@@ -138,6 +139,7 @@ is					-----
   begin
     FICHIER_MARQUE_LEN := 0;
     LIGNE_MARQUEE      := 0;
+    NUMERO_DE_SORTIE   := NUMERO_DE_SORTIE + 1;								--| lot 7 bis (SYMBOLIQUE)
   end	OUBLIER_LES_MARQUES;
 	-------------------
 

@@ -20,6 +20,8 @@ VAR CHAR_CONTEXT_disp, B
 	SB  0,	STANDARD.LEX.CHAR_CONTEXT_disp
 
  hexa_show ' disp ', CHAR_CONTEXT_disp
+;@V V 7 CHAR_CONTEXT_disp CHAR_CONTEXT
+;@T 7 B STANDARD.BOOLEAN
 ;@14
  hexa_show 'var elab ATTRIBUTE_CONTEXT ', $
 VAR ATTRIBUTE_CONTEXT_disp, B
@@ -27,6 +29,7 @@ VAR ATTRIBUTE_CONTEXT_disp, B
 	SB  0,	STANDARD.LEX.ATTRIBUTE_CONTEXT_disp
 
  hexa_show ' disp ', ATTRIBUTE_CONTEXT_disp
+;@V V 7 ATTRIBUTE_CONTEXT_disp ATTRIBUTE_CONTEXT
 ;@16
 _TOKEN_TYPE = '_TOKEN_TYPE'
 namespace _TOKEN_TYPE
@@ -102,11 +105,18 @@ VAR TEXT__u, Q
 	SA	0, TEXT_disp
 
  hexa_show ' disp ', TEXT_disp
+;@V T 8 TEXT_disp TEXT
+;@T 8 A D 1 STANDARD.STRING
+;@A 9
+;@I 10
+;@T 9 C STANDARD.CHARACTER
+;@T 10 I 4 S STANDARD.INTEGER
 ;@18
  hexa_show 'var elab TOKEN_LENGTH ', $
 VAR TOKEN_LENGTH_disp, D
 
  hexa_show ' disp ', TOKEN_LENGTH_disp
+;@V V 10 TOKEN_LENGTH_disp TOKEN_LENGTH
 ;@20
  hexa_show 'var elab HASH_SIZE ', $
 VAR HASH_SIZE_disp, D
@@ -114,6 +124,7 @@ VAR HASH_SIZE_disp, D
 	SD  0,	STANDARD.LEX.HASH_SIZE_disp
 
  hexa_show ' disp ', HASH_SIZE_disp
+;@V V 10 HASH_SIZE_disp HASH_SIZE
 ;@21
  hexa_show 'var elab HASH_TABLE ', $
 _HASH_TABLE__type = '_HASH_TABLE__type'
@@ -249,6 +260,16 @@ L2:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', HASH_TABLE_disp
+;@V T 11 HASH_TABLE_disp HASH_TABLE
+;@T 11 A D 1 -
+;@A 12
+;@I 10
+;@T 12 E 1 STANDARD.LEX.LEX_TYPE
+;@E LT_ERROR LT_ABORT LT_ABS LT_ACCEPT LT_ACCESS LT_ALL LT_AND LT_ARRAY LT_AT LT_BEGIN LT_BODY LT_CASE LT_CONSTANT LT_DECLARE LT_DELAY LT_DELTA LT_DIGITS LT_DO LT_ELSE LT_ELSIF LT_END LT_ENTRY
+;@E LT_EXCEPTION LT_EXIT LT_FOR LT_FUNCTION LT_GENERIC LT_GOTO LT_IF LT_IN LT_IS LT_LIMITED LT_LOOP LT_MOD LT_NEW LT_NOT LT_NULL LT_OF LT_OR LT_OTHERS LT_OUT LT_PACKAGE LT_PRAGMA LT_PRIVATE
+;@E LT_PROCEDURE LT_RAISE LT_RANGE LT_RECORD LT_REM LT_RENAMES LT_RETURN LT_REVERSE LT_SELECT LT_SEPARATE LT_SUBTYPE LT_TASK LT_TERMINATE LT_THEN LT_TYPE LT_USE LT_WHEN LT_WHILE LT_WITH LT_XOR
+;@E LT_AMPERSAND LT_APOSTROPHE LT_LEFT_PAREN LT_RIGHT_PAREN LT_STAR LT_PLUS LT_COMMA LT_HYPHEN LT_PERIOD LT_SLASH LT_COLON LT_SEMICOLON LT_LESS_THAN LT_EQUAL LT_GREATER_THAN LT_VERTICAL_BAR LT_ARROW
+;@E LT_DOUBLE_DOT LT_DOUBLE_STAR LT_BECOMES LT_NOT_EQUAL LT_GREATER_EQUAL LT_LESS_EQUAL LT_LEFT_LABEL LT_RIGHT_LABEL LT_BOX LT_IDENTIFIER LT_NUMERIC_LIT LT_STRING_LIT LT_CHAR_LIT LT_END_MARK
 ;@25
 
 if defined HASH_POS_L5_
@@ -258,12 +279,14 @@ PRMS
 	PRM TXT_ofs
 	PRM result__ofs
 endPRMS
+;@V t 8 TXT_ofs TXT
 ELB 1
 ;@27
  hexa_show 'var elab I ', $
 VAR I_disp, D
 
  hexa_show ' disp ', I_disp
+;@V V 10 I_disp I
 
 begin:
 ;@30
@@ -469,6 +492,7 @@ PRMS
 	PRM TXT_ofs
 	PRM result__ofs
 endPRMS
+;@V t 8 TXT_ofs TXT
 ELB 1
 
 begin:
@@ -506,6 +530,11 @@ PRMS
 	PRM TTYPE_OUT_ofs
 	PRM TOK_LEN_ofs
 endPRMS
+;@V v 7 CHAR_CONTEXT_ofs CHAR_CONTEXT
+;@V i 13 TTYPE_OUT_ofs TTYPE_OUT
+;@T 13 E 1 STANDARD.LEX.TOKEN_TYPE
+;@E NIL IDENT PUNCT QUOTE INT DEC CHAR ERROR
+;@V i 10 TOK_LEN_ofs TOK_LEN
 ELB 1
 ;@61
 ;@63
@@ -513,46 +542,55 @@ ELB 1
 VAR W_COL_disp, D
 
  hexa_show ' disp ', W_COL_disp
+;@V V 10 W_COL_disp W_COL
 ;@64
  hexa_show 'var elab START_COL ', $
 VAR START_COL_disp, D
 
  hexa_show ' disp ', START_COL_disp
+;@V V 10 START_COL_disp START_COL
 ;@65
  hexa_show 'var elab TOK_TYP ', $
 VAR TOK_TYP_disp, B
 
  hexa_show ' disp ', TOK_TYP_disp
+;@V V 13 TOK_TYP_disp TOK_TYP
 ;@66
  hexa_show 'var elab CHR ', $
 VAR CHR_disp, B
 
  hexa_show ' disp ', CHR_disp
+;@V V 9 CHR_disp CHR
 ;@67
  hexa_show 'var elab QUOTE_CHR ', $
 VAR QUOTE_CHR_disp, B
 
  hexa_show ' disp ', QUOTE_CHR_disp
+;@V V 9 QUOTE_CHR_disp QUOTE_CHR
 ;@68
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, D
 
  hexa_show ' disp ', BASE_disp
+;@V V 10 BASE_disp BASE
 ;@69
  hexa_show 'var elab BASE_DIGIT ', $
 VAR BASE_DIGIT_disp, B
 
  hexa_show ' disp ', BASE_DIGIT_disp
+;@V V 9 BASE_DIGIT_disp BASE_DIGIT
 ;@70
  hexa_show 'var elab BASE_LETTER ', $
 VAR BASE_LETTER_disp, B
 
  hexa_show ' disp ', BASE_LETTER_disp
+;@V V 9 BASE_LETTER_disp BASE_LETTER
 ;@71
  hexa_show 'var elab LINE_LENGTH ', $
 VAR LINE_LENGTH_disp, D
 
  hexa_show ' disp ', LINE_LENGTH_disp
+;@V V 10 LINE_LENGTH_disp LINE_LENGTH
 ;@74
 VAR SL_disp, Q
 	LA	0, STANDARD.LEX.SLINE_disp
@@ -560,6 +598,13 @@ VAR SL_disp, Q
 VAR SL__u, Q
 	LVA	0, STANDARD.LEX._LINE_OF_SOURCE.SIZ__
 	SA	1, SL__u
+;@V I 14 SL_disp SL
+;@T 14 R STANDARD.LEX._LINE_OF_SOURCE STANDARD.LEX.LINE_OF_SOURCE
+;@C 10 N LEN
+;@C 15 N BDY
+;@T 15 A S 1  1  255 STANDARD.STRING
+;@A 9
+;@I 10
 
 begin:
 ;@77
@@ -2165,6 +2210,7 @@ L129:
 	SD  1,	BASE_disp
 ;@271
 VAR	IL165_disp, D
+;@V V 10 IL165_disp I
 	LI	1
 	SD  1,	IL165_disp
 VAR	LMT_IL165_disp, D
@@ -5313,11 +5359,13 @@ ELB 1
 VAR TOK_TYP_disp, B
 
  hexa_show ' disp ', TOK_TYP_disp
+;@V V 13 TOK_TYP_disp TOK_TYP
 ;@615
  hexa_show 'var elab TOK_LEN ', $
 VAR TOK_LEN_disp, D
 
  hexa_show ' disp ', TOK_LEN_disp
+;@V V 10 TOK_LEN_disp TOK_LEN
 
 begin:
 ;@618
@@ -5466,6 +5514,7 @@ VAR REEL_disp, B
 	SB  2,	REEL_disp
 
  hexa_show ' disp ', REEL_disp
+;@V V 7 REEL_disp REEL
 
 begin:
 ;@635
@@ -5789,6 +5838,7 @@ L386:
 	SD  0,	STANDARD.LEX.E_COL_disp
 ;@645
 VAR	KL400_disp, D
+;@V V 10 KL400_disp K
 	LD 0,	STANDARD.LEX.F_COL_disp
 	SD  2,	KL400_disp
 VAR	LMT_KL400_disp, D
@@ -6369,6 +6419,7 @@ PRMS
 	PRM LT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 12 LT_ofs LT
 ELB 1
 	LD	0, STANDARD.LEX.LEX_IMAGE_L3__elab
 	BF	STANDARD.pe_raise_
@@ -6535,6 +6586,7 @@ __CTVL439:
 	BLKMOV
 
  hexa_show ' disp ', OP_TEXT_disp
+;@V T 8 OP_TEXT_disp OP_TEXT
 ;@706
  hexa_show 'var elab II ', $
 VAR II_disp, D
@@ -6582,6 +6634,7 @@ VAR II_disp, D
 	SD  2,	II_disp
 
  hexa_show ' disp ', II_disp
+;@V V 10 II_disp II
 ;@708
  hexa_show 'var elab TEMP_STRING ', $
 _TEMP_STRING__type = '_TEMP_STRING__type'
@@ -6774,6 +6827,7 @@ __CTVL440:
 	BLKMOV
 
  hexa_show ' disp ', TEMP_STRING_disp
+;@V T 8 TEMP_STRING_disp TEMP_STRING
 
 begin:
 ;@711
@@ -6964,6 +7018,7 @@ end namespace
 	SA	2, IMAGE__u
 
  hexa_show ' disp ', IMAGE_disp
+;@V T 8 IMAGE_disp IMAGE
 ;@719
  hexa_show 'var elab TRONQ ', $
 _TRONQ__type = '_TRONQ__type'
@@ -7165,6 +7220,7 @@ __CTVL451:
 	BLKMOV
 
  hexa_show ' disp ', TRONQ_disp
+;@V T 8 TRONQ_disp TRONQ
 
 begin:
 ;@721
@@ -7318,6 +7374,7 @@ end if
 begin:
 ;@737
 VAR	LTL471_disp, B
+;@V V 12 LTL471_disp LT
 	LI	1
 	SB  0,	LTL471_disp
 VAR	LMT_LTL471_disp, B

@@ -185,6 +185,24 @@ VAR COURANT_disp, Q
 	SA	0, COURANT_disp
 
  hexa_show ' disp ', COURANT_disp
+;@V V 2 COURANT_disp COURANT
+;@T 2 P STANDARD.TASKING.POINT
+;@P 3
+;@T 3 R STANDARD.TASKING._DESCRIPTEUR STANDARD.TASKING.DESCRIPTEUR
+;@C 4 N CTX
+;@C 5 N MEMOIRE
+;@C 6 N TAILLE
+;@C 2 N SUIVANT
+;@T 4 A S 1  0  25 STANDARD.TASKING.CONTEXTE
+;@A 7
+;@I 6
+;@T 5 P STANDARD.TASKING.ACCES_BLOC
+;@P 8
+;@T 6 I 4 S STANDARD.INTEGER
+;@T 7 I 8 S STANDARD.LONG_INTEGER
+;@T 8 A H 1 STANDARD.TASKING.BLOC
+;@A 7
+;@I 6
 ;@47
  hexa_show 'var elab LIBRES ', $
 VAR LIBRES_disp, Q
@@ -192,6 +210,7 @@ VAR LIBRES_disp, Q
 	SA	0, LIBRES_disp
 
  hexa_show ' disp ', LIBRES_disp
+;@V V 2 LIBRES_disp LIBRES
 ;@48
  hexa_show 'var elab A_RENDRE ', $
 VAR A_RENDRE_disp, Q
@@ -199,6 +218,7 @@ VAR A_RENDRE_disp, Q
 	SA	0, A_RENDRE_disp
 
  hexa_show ' disp ', A_RENDRE_disp
+;@V V 2 A_RENDRE_disp A_RENDRE
 ;@53
 _STATUT_DE_TACHE = '_STATUT_DE_TACHE'
 namespace _STATUT_DE_TACHE
@@ -526,6 +546,59 @@ VAR COURANTE_disp, Q
 	SA	0, COURANTE_disp
 
  hexa_show ' disp ', COURANTE_disp
+;@V V 9 COURANTE_disp COURANTE
+;@T 9 P STANDARD.TASKING.TACHE
+;@P 10
+;@T 10 R STANDARD.TASKING._BLOC_DE_CONTROLE STANDARD.TASKING.BLOC_DE_CONTROLE
+;@C 2 N PT
+;@C 11 N STATUT
+;@C 12 N EVENEMENT
+;@C 13 N FROIDE
+;@C 9 N SUIVANT
+;@C 6 N PRIORITE
+;@C 6 N PRIORITE_AVANT
+;@C 6 N ATTENDUS
+;@C 13 N ECHEC
+;@C 9 N MAITRE
+;@C 6 N NIVEAU_MAITRE
+;@C 9 N FRERE
+;@C 9 N FILLES
+;@C 6 N PROFONDEUR
+;@C 9 N ACTIVATRICE
+;@C 9 N A_ACTIVER
+;@C 6 N NB_ENTREES
+;@C 14 N ENTREES
+;@C 9 N SERVIS
+;@C 9 N SERVI_SUIVANT
+;@C 15 N PARAMETRES
+;@C 9 N SERVEUR
+;@C 6 N ENTREE_APPELEE
+;@C 13 N ERREUR
+;@C 13 N EN_SERVICE
+;@C 15 N EXCEPTION_RECUE
+;@C 15 N PATRON
+;@C 9 N DESIGNEES
+;@C 9 N DESIGNEE_SUIVANTE
+;@C 16 N ECHEANCE
+;@C 13 N EN_HORLOGE
+;@C 9 N HORLOGE_SUIVANTE
+;@T 11 E 1 STANDARD.TASKING.STATUT_DE_TACHE
+;@E NON_ACTIVEE EN_ACTIVATION ACTIVE ATTEND_ACTIVATIONS APPELANTE EN_SELECTION EN_SELECTION_TERMINATE EN_DELAI ATTEND_DEPENDANTES ACHEVEE ANORMALE TERMINEE
+;@T 12 E 1 STANDARD.TASKING.EVENEMENT_DE_TACHE
+;@E AUCUN ACTIVATIONS_FINIES APPEL_RECU FIN_DU_RENDEZ_VOUS ERREUR_DE_TACHE ECHEANCE_ATTEINTE DEPENDANTES_FINIES
+;@T 13 B STANDARD.BOOLEAN
+;@T 14 P STANDARD.TASKING.ACCES_ENTREES
+;@P 17
+;@T 15 I 8 S STANDARD._ADDRESS
+;@T 16 X 8  1 000536870912 STANDARD.DURATION
+;@T 17 A H 1 STANDARD.TASKING.TABLE_D_ENTREES
+;@A 18
+;@I 6
+;@T 18 R STANDARD.TASKING._FILE_D_ENTREE STANDARD.TASKING.FILE_D_ENTREE
+;@C 9 N PREMIER
+;@C 9 N DERNIER
+;@C 13 N OUVERTE
+;@C 6 N RANG
 ;@124
  hexa_show 'var elab PREMIERE_CHAUDE ', $
 VAR PREMIERE_CHAUDE_disp, Q
@@ -565,6 +638,10 @@ L4:
 L5:
 
  hexa_show ' disp ', PREMIERE_CHAUDE_disp
+;@V T 19 PREMIERE_CHAUDE_disp PREMIERE_CHAUDE
+;@T 19 A D 1 STANDARD.TASKING.FILES_CHAUDES
+;@A 9
+;@I 6
 ;@125
  hexa_show 'var elab DERNIERE_CHAUDE ', $
 VAR DERNIERE_CHAUDE_disp, Q
@@ -604,6 +681,7 @@ L7:
 L8:
 
  hexa_show ' disp ', DERNIERE_CHAUDE_disp
+;@V T 19 DERNIERE_CHAUDE_disp DERNIERE_CHAUDE
 ;@126
  hexa_show 'var elab HORLOGE ', $
 VAR HORLOGE_disp, Q
@@ -611,11 +689,14 @@ VAR HORLOGE_disp, Q
 	SA	0, HORLOGE_disp
 
  hexa_show ' disp ', HORLOGE_disp
+;@V V 9 HORLOGE_disp HORLOGE
 ;@127
  hexa_show 'var elab DEBUT ', $
 VAR DEBUT_disp, Q
 
  hexa_show ' disp ', DEBUT_disp
+;@V V 20 DEBUT_disp DEBUT
+;@T 20 X 8  1 000536870912 STANDARD.CALENDAR.TIME
 ;@128
  hexa_show 'var elab DEBUT_PRIS ', $
 VAR DEBUT_PRIS_disp, B
@@ -623,6 +704,7 @@ VAR DEBUT_PRIS_disp, B
 	SB  0,	STANDARD.TASKING.DEBUT_PRIS_disp
 
  hexa_show ' disp ', DEBUT_PRIS_disp
+;@V V 13 DEBUT_PRIS_disp DEBUT_PRIS
 ;@129
  hexa_show 'var elab CEDER ', $
 VAR CEDER_disp, B
@@ -630,6 +712,7 @@ VAR CEDER_disp, B
 	SB  0,	STANDARD.TASKING.CEDER_disp
 
  hexa_show ' disp ', CEDER_disp
+;@V V 13 CEDER_disp CEDER
 ;@135
 
 if defined PHOTOGRAPHIER_L9_
@@ -638,6 +721,7 @@ PRO	PHOTOGRAPHIER_L9
 PRMS
 	PRM BLK_ofs
 endPRMS
+;@V v 15 BLK_ofs BLK
 ELB 1
 
 begin:
@@ -666,6 +750,8 @@ PRMS
 	PRM DE_ofs
 	PRM VERS_ofs
 endPRMS
+;@V v 15 DE_ofs DE
+;@V v 15 VERS_ofs VERS
 ELB 1
 
 begin:
@@ -709,6 +795,7 @@ PRO	LIRE_EXCEPTION_L15
 PRMS
 	PRM DANS_ofs
 endPRMS
+;@V v 15 DANS_ofs DANS
 ELB 1
 
 begin:
@@ -730,6 +817,7 @@ PRO	LEVER_L18
 PRMS
 	PRM IDENTITE_ofs
 endPRMS
+;@V v 15 IDENTITE_ofs IDENTITE
 ELB 1
 
 begin:
@@ -753,6 +841,7 @@ PRO	SORTIR_L21
 PRMS
 	PRM CODE_ofs
 endPRMS
+;@V v 6 CODE_ofs CODE
 ELB 1
 
 begin:
@@ -800,6 +889,7 @@ PRO	BASCULER_L30
 PRMS
 	PRM VERS_ofs
 endPRMS
+;@V v 2 VERS_ofs VERS
 ELB 1
 	LD	0, STANDARD.TASKING.BASCULER_L30__elab
 	BF	STANDARD.pe_raise_
@@ -810,6 +900,7 @@ VAR DE_disp, Q
 	SA	1, DE_disp
 
  hexa_show ' disp ', DE_disp
+;@V V 2 DE_disp DE
 
 begin:
 ;@222
@@ -854,6 +945,7 @@ PRMS
 	PRM TAILLE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 6 TAILLE_ofs TAILLE
 ELB 1
 ;@234
  hexa_show 'var elab P ', $
@@ -862,12 +954,14 @@ VAR P_disp, Q
 	SA	1, P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 2 P_disp P
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, Q
 	LI	0
 	SA	1, AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@V V 2 AVANT_disp AVANT
 
 begin:
 ;@236
@@ -1111,6 +1205,8 @@ PRMS
 	PRM P_ofs
 	PRM ENTREE_ofs
 endPRMS
+;@V v 2 P_ofs P
+;@V v 15 ENTREE_ofs ENTREE
 ELB 1
 ;@260
  hexa_show 'var elab MOTS ', $
@@ -1147,6 +1243,7 @@ VAR MOTS_disp, D
 	SD  1,	MOTS_disp
 
  hexa_show ' disp ', MOTS_disp
+;@V V 6 MOTS_disp MOTS
 ;@261
  hexa_show 'var elab HUIT ', $
 VAR HUIT_disp, D
@@ -1176,6 +1273,7 @@ VAR HUIT_disp, D
 	SD  1,	HUIT_disp
 
  hexa_show ' disp ', HUIT_disp
+;@V V 6 HUIT_disp HUIT
 ;@262
  hexa_show 'var elab M ', $
 VAR M_disp, Q
@@ -1189,16 +1287,19 @@ VAR M_disp, Q
 	SA	1, M_disp
 
  hexa_show ' disp ', M_disp
+;@V V 5 M_disp M
 ;@263
  hexa_show 'var elab BASE ', $
 VAR BASE_disp, Q
 
  hexa_show ' disp ', BASE_disp
+;@V V 7 BASE_disp BASE
 ;@264
  hexa_show 'var elab COP ', $
 VAR COP_disp, Q
 
  hexa_show ' disp ', COP_disp
+;@V V 7 COP_disp COP
 
 begin:
 ;@266
@@ -1513,6 +1614,8 @@ PRMS
 	PRM TAILLE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 15 ENTREE_ofs ENTREE
+;@V v 6 TAILLE_ofs TAILLE
 ELB 1
 	LD	0, STANDARD.TASKING.CREER_L29__elab
 	BF	STANDARD.pe_raise_
@@ -1533,6 +1636,7 @@ VAR P_disp, Q
 	SA	1, P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 2 P_disp P
 
 begin:
 ;@293
@@ -1616,6 +1720,7 @@ PRO	RETIRER_HORLOGE_L53
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 ;@324
  hexa_show 'var elab H ', $
@@ -1624,12 +1729,14 @@ VAR H_disp, Q
 	SA	1, H_disp
 
  hexa_show ' disp ', H_disp
+;@V V 9 H_disp H
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, Q
 	LI	0
 	SA	1, AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@V V 9 AVANT_disp AVANT
 
 begin:
 ;@326
@@ -1734,6 +1841,8 @@ PRMS
 	PRM T_ofs
 	PRM ECHEANCE_ofs
 endPRMS
+;@V v 9 T_ofs T
+;@V v 16 ECHEANCE_ofs ECHEANCE
 ELB 1
 ;@344
  hexa_show 'var elab H ', $
@@ -1742,12 +1851,14 @@ VAR H_disp, Q
 	SA	1, H_disp
 
  hexa_show ' disp ', H_disp
+;@V V 9 H_disp H
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, Q
 	LI	0
 	SA	1, AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@V V 9 AVANT_disp AVANT
 
 begin:
 ;@346
@@ -1858,6 +1969,9 @@ PRMS
 	PRM ENTREE_ofs
 	PRM C_ofs
 endPRMS
+;@V v 9 T_ofs T
+;@V v 6 ENTREE_ofs ENTREE
+;@V v 9 C_ofs C
 ELB 1
 ;@365
  hexa_show 'var elab E ', $
@@ -1872,6 +1986,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 
 begin:
 ;@367
@@ -2056,6 +2171,7 @@ PRO	RETIRER_DE_FILE_L77
 PRMS
 	PRM C_ofs
 endPRMS
+;@V v 9 C_ofs C
 ELB 1
 ;@384
  hexa_show 'var elab E ', $
@@ -2075,6 +2191,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 ;@385
  hexa_show 'var elab N ', $
 VAR N_disp, D
@@ -2096,6 +2213,7 @@ VAR N_disp, D
 	SD  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 6 N_disp N
 ;@386
  hexa_show 'var elab F ', $
 VAR F_disp, Q
@@ -2103,12 +2221,14 @@ VAR F_disp, Q
 	SA	1, F_disp
 
  hexa_show ' disp ', F_disp
+;@V V 9 F_disp F
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, Q
 	LI	0
 	SA	1, AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@V V 9 AVANT_disp AVANT
 
 begin:
 ;@388
@@ -2335,6 +2455,7 @@ PRO	METTRE_CHAUDE_L89
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 ;@410
  hexa_show 'var elab R ', $
@@ -2357,6 +2478,7 @@ VAR R_disp, D
 	SD  1,	R_disp
 
  hexa_show ' disp ', R_disp
+;@V V 6 R_disp R
 
 begin:
 ;@412
@@ -2460,6 +2582,8 @@ PRMS
 	PRM T_ofs
 	PRM EVENEMENT_ofs
 endPRMS
+;@V v 9 T_ofs T
+;@V v 12 EVENEMENT_ofs EVENEMENT
 ELB 1
 
 begin:
@@ -2544,11 +2668,13 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 9 T_disp T
 ;@446
  hexa_show 'var elab H ', $
 VAR H_disp, Q
 
  hexa_show ' disp ', H_disp
+;@V V 16 H_disp H
 
 begin:
 ;@448
@@ -2701,11 +2827,17 @@ end namespace
 	SA	1, MESSAGE__u
 
  hexa_show ' disp ', MESSAGE_disp
+;@V T 21 MESSAGE_disp MESSAGE
+;@T 21 A D 1 STANDARD.STRING
+;@A 22
+;@I 6
+;@T 22 C STANDARD.CHARACTER
 ;@468
  hexa_show 'var elab R ', $
 VAR R_disp, D
 
  hexa_show ' disp ', R_disp
+;@V V 6 R_disp R
 
 begin:
 ;@470
@@ -2741,6 +2873,7 @@ VAR P_disp, Q
 	SA	1, P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 2 P_disp P
 
 begin:
 ;@482
@@ -2794,6 +2927,7 @@ VAR SUIVANTE_disp, Q
 	SA	1, SUIVANTE_disp
 
  hexa_show ' disp ', SUIVANTE_disp
+;@V V 9 SUIVANTE_disp SUIVANTE
 
 begin:
 ;@498
@@ -2805,6 +2939,7 @@ LOOP__7:
 	CALL	STANDARD.TASKING. ,REVEILLER_ECHEANCES_L101
 ;@501
 VAR	RL123_disp, D
+;@V V 6 RL123_disp R
 	LI	0
 	SD  1,	RL123_disp
 VAR	LMT_RL123_disp, D
@@ -2925,6 +3060,7 @@ PRO	REFROIDIR_L132
 PRMS
 	PRM STATUT_ofs
 endPRMS
+;@V v 11 STATUT_ofs STATUT
 ELB 1
 ;@528
  hexa_show 'var elab T ', $
@@ -2933,6 +3069,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 9 T_disp T
 ;@529
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, B
@@ -2945,6 +3082,7 @@ VAR AVANT_disp, B
 	SB  1,	AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@V V 11 AVANT_disp AVANT
 
 begin:
 ;@531
@@ -3022,6 +3160,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@556
  hexa_show 'var elab R ', $
 VAR R_disp, D
@@ -3042,6 +3181,7 @@ VAR R_disp, D
 	SD  1,	R_disp
 
  hexa_show ' disp ', R_disp
+;@V V 6 R_disp R
 
 begin:
 ;@558
@@ -3164,6 +3304,7 @@ PRMS
 	PRM T_ofs
 	PRM result__ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 
 begin:
@@ -3220,6 +3361,7 @@ PRO	PREVENIR_MAITRES_L153
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 ;@597
  hexa_show 'var elab A ', $
@@ -3234,6 +3376,7 @@ VAR A_disp, Q
 	SA	1, A_disp
 
  hexa_show ' disp ', A_disp
+;@V V 9 A_disp A
 
 begin:
 ;@599
@@ -3336,6 +3479,7 @@ PRO	FIN_D_ANORMALE_L164
 PRMS
 	PRM C_ofs
 endPRMS
+;@V v 9 C_ofs C
 ELB 1
 ;@614
  hexa_show 'var elab A ', $
@@ -3344,6 +3488,7 @@ VAR A_disp, Q
 	SA	1, A_disp
 
  hexa_show ' disp ', A_disp
+;@V V 9 A_disp A
 
 begin:
 ;@616
@@ -3402,6 +3547,7 @@ PRO	REFUSER_LES_APPELANTS_L169
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 ;@628
  hexa_show 'var elab E ', $
@@ -3416,6 +3562,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 ;@629
  hexa_show 'var elab C ', $
 VAR C_disp, Q
@@ -3423,16 +3570,19 @@ VAR C_disp, Q
 	SA	1, C_disp
 
  hexa_show ' disp ', C_disp
+;@V V 9 C_disp C
  hexa_show 'var elab S ', $
 VAR S_disp, Q
 	LI	0
 	SA	1, S_disp
 
  hexa_show ' disp ', S_disp
+;@V V 9 S_disp S
 
 begin:
 ;@631
 VAR	IL173_disp, D
+;@V V 6 IL173_disp I
 	LI	1
 	SD  1,	IL173_disp
 VAR	LMT_IL173_disp, D
@@ -3730,6 +3880,7 @@ PRO	RETIRER_CHAUDE_L182
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 ;@668
  hexa_show 'var elab F ', $
@@ -3738,16 +3889,19 @@ VAR F_disp, Q
 	SA	1, F_disp
 
  hexa_show ' disp ', F_disp
+;@V V 9 F_disp F
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, Q
 	LI	0
 	SA	1, AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@V V 9 AVANT_disp AVANT
 
 begin:
 ;@670
 VAR	RL186_disp, D
+;@V V 6 RL186_disp R
 	LI	0
 	SD  1,	RL186_disp
 VAR	LMT_RL186_disp, D
@@ -3892,6 +4046,7 @@ PRO	RENDRE_LE_POINT_L194
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 
 begin:
@@ -3992,6 +4147,7 @@ PRMS
 	PRM T_ofs
 	PRM result__ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 ;@713
  hexa_show 'var elab F ', $
@@ -4006,6 +4162,7 @@ VAR F_disp, Q
 	SA	1, F_disp
 
  hexa_show ' disp ', F_disp
+;@V V 9 F_disp F
 
 begin:
 ;@715
@@ -4103,6 +4260,7 @@ PRO	TERMINER_PAR_LE_MAITRE_L211
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 ;@733
  hexa_show 'var elab F ', $
@@ -4117,6 +4275,7 @@ VAR F_disp, Q
 	SA	1, F_disp
 
  hexa_show ' disp ', F_disp
+;@V V 9 F_disp F
 
 begin:
 ;@735
@@ -4193,6 +4352,7 @@ PRO	TUER_L147
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 ;@753
  hexa_show 'var elab F ', $
@@ -4201,6 +4361,7 @@ VAR F_disp, Q
 	SA	1, F_disp
 
  hexa_show ' disp ', F_disp
+;@V V 9 F_disp F
 ;@754
  hexa_show 'var elab A ', $
 VAR A_disp, Q
@@ -4208,6 +4369,7 @@ VAR A_disp, Q
 	SA	1, A_disp
 
  hexa_show ' disp ', A_disp
+;@V V 9 A_disp A
 ;@755
  hexa_show 'var elab VIVANTE ', $
 VAR VIVANTE_disp, B
@@ -4221,6 +4383,7 @@ VAR VIVANTE_disp, B
 	SB  1,	VIVANTE_disp
 
  hexa_show ' disp ', VIVANTE_disp
+;@V V 13 VIVANTE_disp VIVANTE
 
 begin:
 ;@757
@@ -4471,6 +4634,7 @@ PRMS
 	PRM TAILLE_DEMANDEE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 6 TAILLE_DEMANDEE_ofs TAILLE_DEMANDEE
 ELB 1
 ;@805
  hexa_show 'var elab TAILLE ', $
@@ -4487,6 +4651,7 @@ VAR TAILLE_disp, D
 	SD  1,	TAILLE_disp
 
  hexa_show ' disp ', TAILLE_disp
+;@V V 6 TAILLE_disp TAILLE
 
 begin:
 ;@807
@@ -4606,6 +4771,16 @@ PRMS
 	PRM NIVEAU_ofs
 	PRM result__ofs
 endPRMS
+;@V v 2 P_ofs P
+;@V r 23 PATRON_ofs PATRON
+;@T 23 R STANDARD.TASKING._PATRON_DE_TACHE STANDARD.TASKING.PATRON_DE_TACHE
+;@C 15 N CORPS
+;@C 6 N ENTREES
+;@C 6 N PRIORITE
+;@C 6 N TAILLE
+;@V v 15 ADRESSE_DU_PATRON_ofs ADRESSE_DU_PATRON
+;@V v 9 MAITRE_ofs MAITRE
+;@V v 6 NIVEAU_ofs NIVEAU
 ELB 1
 ;@827
  hexa_show 'var elab B ', $
@@ -4614,6 +4789,7 @@ VAR B_disp, Q
 	SA	1, B_disp
 
  hexa_show ' disp ', B_disp
+;@V V 9 B_disp B
 ;@828
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -4621,6 +4797,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 
 begin:
 ;@830
@@ -5094,6 +5271,7 @@ VAR __RES4, Q
 	SQ  1,	E_disp
 ;@865
 VAR	IL249_disp, D
+;@V V 6 IL249_disp I
 	LI	1
 	SD  1,	IL249_disp
 VAR	LMT_IL249_disp, D
@@ -5288,6 +5466,9 @@ PRMS
 	PRM PATRON_ofs
 	PRM LISTE_ofs
 endPRMS
+;@V i 9 T_ofs T
+;@V r 23 PATRON_ofs PATRON
+;@V i 9 LISTE_ofs LISTE
 ELB 1
 	LD	0, STANDARD.TASKING.CREER_TACHE_L3__elab
 	BF	STANDARD.pe_raise_
@@ -5298,6 +5479,7 @@ VAR B_disp, Q
 	SA	1, B_disp
 
  hexa_show ' disp ', B_disp
+;@V V 9 B_disp B
 ;@890
  hexa_show 'var elab P ', $
 VAR P_disp, Q
@@ -5305,6 +5487,7 @@ VAR P_disp, Q
 	SA	1, P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 2 P_disp P
 
 begin:
 ;@892
@@ -5387,6 +5570,8 @@ PRMS
 	PRM LISTE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 23 PATRON_ofs PATRON
+;@V v 9 LISTE_ofs LISTE
 ELB 1
 	LD	0, STANDARD.TASKING.NOUVELLE_TACHE_L4__elab
 	BF	STANDARD.pe_raise_
@@ -5397,6 +5582,7 @@ VAR B_disp, Q
 	SA	1, B_disp
 
  hexa_show ' disp ', B_disp
+;@V V 9 B_disp B
 ;@909
  hexa_show 'var elab P ', $
 VAR P_disp, Q
@@ -5404,6 +5590,7 @@ VAR P_disp, Q
 	SA	1, P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 2 P_disp P
 
 begin:
 ;@911
@@ -5487,6 +5674,10 @@ PRMS
 	PRM NIVEAU_ofs
 	PRM result__ofs
 endPRMS
+;@V r 23 PATRON_ofs PATRON
+;@V v 9 LISTE_ofs LISTE
+;@V v 9 MAITRE_ofs MAITRE
+;@V v 6 NIVEAU_ofs NIVEAU
 ELB 1
 	LD	0, STANDARD.TASKING.NOUVELLE_TACHE_DE_L5__elab
 	BF	STANDARD.pe_raise_
@@ -5497,6 +5688,7 @@ VAR B_disp, Q
 	SA	1, B_disp
 
  hexa_show ' disp ', B_disp
+;@V V 9 B_disp B
 ;@929
  hexa_show 'var elab P ', $
 VAR P_disp, Q
@@ -5504,6 +5696,7 @@ VAR P_disp, Q
 	SA	1, P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 2 P_disp P
 
 begin:
 ;@931
@@ -5617,6 +5810,7 @@ PRO	ACTIVER_L7
 PRMS
 	PRM LISTE_ofs
 endPRMS
+;@V i 9 LISTE_ofs LISTE
 ELB 1
 	LD	0, STANDARD.TASKING.ACTIVER_L7__elab
 	BF	STANDARD.pe_raise_
@@ -5627,6 +5821,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@957
  hexa_show 'var elab T ', $
 VAR T_disp, Q
@@ -5634,12 +5829,14 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 9 T_disp T
  hexa_show 'var elab S ', $
 VAR S_disp, Q
 	LI	0
 	SA	1, S_disp
 
  hexa_show ' disp ', S_disp
+;@V V 9 S_disp S
 ;@958
  hexa_show 'var elab PREC ', $
 VAR PREC_disp, Q
@@ -5647,6 +5844,7 @@ VAR PREC_disp, Q
 	SA	1, PREC_disp
 
  hexa_show ' disp ', PREC_disp
+;@V V 9 PREC_disp PREC
 ;@959
  hexa_show 'var elab SANS_CORPS ', $
 VAR SANS_CORPS_disp, B
@@ -5654,6 +5852,7 @@ VAR SANS_CORPS_disp, B
 	SB  1,	SANS_CORPS_disp
 
  hexa_show ' disp ', SANS_CORPS_disp
+;@V V 13 SANS_CORPS_disp SANS_CORPS
 
 begin:
 ;@961
@@ -5746,6 +5945,7 @@ VAR P__u, Q
 	SA	2, P__u
 
  hexa_show ' disp ', P_disp
+;@V I 23 P_disp P
 
 begin:
 ;@979
@@ -5828,6 +6028,7 @@ VAR P__u, Q
 	SA	2, P__u
 
  hexa_show ' disp ', P_disp
+;@V I 23 P_disp P
 
 begin:
 ;@994
@@ -6020,6 +6221,7 @@ PRO	FIN_D_ACTIVATION_L8
 PRMS
 	PRM REUSSIE_ofs
 endPRMS
+;@V v 13 REUSSIE_ofs REUSSIE
 ELB 1
 	LD	0, STANDARD.TASKING.FIN_D_ACTIVATION_L8__elab
 	BF	STANDARD.pe_raise_
@@ -6030,6 +6232,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 9 T_disp T
 ;@1033
  hexa_show 'var elab A ', $
 VAR A_disp, Q
@@ -6037,6 +6240,7 @@ VAR A_disp, Q
 	SA	1, A_disp
 
  hexa_show ' disp ', A_disp
+;@V V 9 A_disp A
 
 begin:
 ;@1035
@@ -6187,6 +6391,8 @@ PRMS
 	PRM NIVEAU_ofs
 	PRM STATUT_ofs
 endPRMS
+;@V v 6 NIVEAU_ofs NIVEAU
+;@V v 11 STATUT_ofs STATUT
 ELB 1
 ;@1069
  hexa_show 'var elab MOI ', $
@@ -6195,6 +6401,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@1070
  hexa_show 'var elab F ', $
 VAR F_disp, Q
@@ -6202,17 +6409,20 @@ VAR F_disp, Q
 	SA	1, F_disp
 
  hexa_show ' disp ', F_disp
+;@V V 9 F_disp F
  hexa_show 'var elab AVANT ', $
 VAR AVANT_disp, Q
 	LI	0
 	SA	1, AVANT_disp
 
  hexa_show ' disp ', AVANT_disp
+;@V V 9 AVANT_disp AVANT
 ;@1071
  hexa_show 'var elab VIVANTE ', $
 VAR VIVANTE_disp, B
 
  hexa_show ' disp ', VIVANTE_disp
+;@V V 13 VIVANTE_disp VIVANTE
 
 begin:
 ;@1073
@@ -6573,6 +6783,7 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 9 T_disp T
 
 begin:
 ;@1139
@@ -6643,6 +6854,8 @@ PRMS
 	PRM ENTREE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 9 T_ofs T
+;@V v 6 ENTREE_ofs ENTREE
 ELB 1
 ;@1161
  hexa_show 'var elab E ', $
@@ -6657,6 +6870,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 
 begin:
 ;@1163
@@ -6742,6 +6956,8 @@ PRMS
 	PRM ENTREE_ofs
 	PRM PARAMETRES_ofs
 endPRMS
+;@V v 6 ENTREE_ofs ENTREE
+;@V i 15 PARAMETRES_ofs PARAMETRES
 ELB 1
 ;@1174
  hexa_show 'var elab MOI ', $
@@ -6750,6 +6966,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@1175
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -6762,6 +6979,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 ;@1176
  hexa_show 'var elab C ', $
 VAR C_disp, Q
@@ -6795,6 +7013,7 @@ VAR __INFL327, Q
 	SA	1, C_disp
 
  hexa_show ' disp ', C_disp
+;@V V 9 C_disp C
 
 begin:
 ;@1178
@@ -6925,11 +7144,13 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@1197
  hexa_show 'var elab IDENTITE ', $
 VAR IDENTITE_disp, Q
 
  hexa_show ' disp ', IDENTITE_disp
+;@V V 15 IDENTITE_disp IDENTITE
 
 begin:
 ;@1199
@@ -7009,6 +7230,9 @@ PRMS
 	PRM ENTREE_ofs
 	PRM PARAMETRES_ofs
 endPRMS
+;@V v 9 T_ofs T
+;@V v 6 ENTREE_ofs ENTREE
+;@V v 15 PARAMETRES_ofs PARAMETRES
 ELB 1
 	LD	0, STANDARD.TASKING.APPELER_L13__elab
 	BF	STANDARD.pe_raise_
@@ -7019,6 +7243,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 
 begin:
 ;@1220
@@ -7116,6 +7341,11 @@ PRMS
 	PRM DELAI_ofs
 	PRM ACCEPTEE_ofs
 endPRMS
+;@V v 9 T_ofs T
+;@V v 6 ENTREE_ofs ENTREE
+;@V v 15 PARAMETRES_ofs PARAMETRES
+;@V v 16 DELAI_ofs DELAI
+;@V i 13 ACCEPTEE_ofs ACCEPTEE
 ELB 1
 	LD	0, STANDARD.TASKING.APPELER_AVANT_L17__elab
 	BF	STANDARD.pe_raise_
@@ -7126,6 +7356,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 
 begin:
 ;@1250
@@ -7353,6 +7584,8 @@ PRMS
 	PRM ENTREE_ofs
 	PRM PARAMETRES_ofs
 endPRMS
+;@V v 6 ENTREE_ofs ENTREE
+;@V i 15 PARAMETRES_ofs PARAMETRES
 ELB 1
 	LD	0, STANDARD.TASKING.ACCEPTER_L14__elab
 	BF	STANDARD.pe_raise_
@@ -7363,6 +7596,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@1301
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -7375,6 +7609,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 
 begin:
 ;@1303
@@ -7516,6 +7751,8 @@ PRMS
 	PRM RANG_ofs
 	PRM ENTREE_ofs
 endPRMS
+;@V v 6 RANG_ofs RANG
+;@V v 6 ENTREE_ofs ENTREE
 ELB 1
 	LD	0, STANDARD.TASKING.OUVRIR_L18__elab
 	BF	STANDARD.pe_raise_
@@ -7531,6 +7768,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 
 begin:
 ;@1322
@@ -7625,6 +7863,10 @@ PRMS
 	PRM CHOISIE_ofs
 	PRM PARAMETRES_ofs
 endPRMS
+;@V v 16 DELAI_ofs DELAI
+;@V v 13 TERMINAISON_ofs TERMINAISON
+;@V i 6 CHOISIE_ofs CHOISIE
+;@V i 15 PARAMETRES_ofs PARAMETRES
 ELB 1
 	LD	0, STANDARD.TASKING.SELECTIONNER_L19__elab
 	BF	STANDARD.pe_raise_
@@ -7635,6 +7877,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@1337
  hexa_show 'var elab E ', $
 VAR E_disp, Q
@@ -7647,11 +7890,13 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 ;@1338
  hexa_show 'var elab UNE_OUVERTE ', $
 VAR UNE_OUVERTE_disp, B
 
  hexa_show ' disp ', UNE_OUVERTE_disp
+;@V V 13 UNE_OUVERTE_disp UNE_OUVERTE
 ;@1339
  hexa_show 'var elab PREMIER_TOUR ', $
 VAR PREMIER_TOUR_disp, B
@@ -7659,11 +7904,13 @@ VAR PREMIER_TOUR_disp, B
 	SB  1,	PREMIER_TOUR_disp
 
  hexa_show ' disp ', PREMIER_TOUR_disp
+;@V V 13 PREMIER_TOUR_disp PREMIER_TOUR
 ;@1340
  hexa_show 'var elab ECHEANCE ', $
 VAR ECHEANCE_disp, Q
 
  hexa_show ' disp ', ECHEANCE_disp
+;@V V 16 ECHEANCE_disp ECHEANCE
 ;@1341
  hexa_show 'var elab RESULTAT ', $
 VAR RESULTAT_disp, D
@@ -7679,6 +7926,7 @@ VAR RESULTAT_disp, D
 	SD  1,	RESULTAT_disp
 
  hexa_show ' disp ', RESULTAT_disp
+;@V V 6 RESULTAT_disp RESULTAT
 ;@1342
  hexa_show 'var elab ADRESSE ', $
 VAR ADRESSE_disp, Q
@@ -7686,6 +7934,7 @@ VAR ADRESSE_disp, Q
 	SQ  1,	ADRESSE_disp
 
  hexa_show ' disp ', ADRESSE_disp
+;@V V 15 ADRESSE_disp ADRESSE
 ;@1344
 
 if defined GUETTER_L374_
@@ -7694,11 +7943,13 @@ PRO	GUETTER_L374
 PRMS
 	PRM OUVERTE_ofs
 endPRMS
+;@V v 13 OUVERTE_ofs OUVERTE
 ELB 2
 
 begin:
 ;@1347
 VAR	IL378_disp, D
+;@V V 6 IL378_disp I
 	LI	1
 	SD  2,	IL378_disp
 VAR	LMT_IL378_disp, D
@@ -7805,6 +8056,7 @@ ELB 2
 begin:
 ;@1357
 VAR	IL387_disp, D
+;@V V 6 IL387_disp I
 	LI	1
 	SD  2,	IL387_disp
 VAR	LMT_IL387_disp, D
@@ -7893,6 +8145,7 @@ LOOP__32:
 	SB  1,	UNE_OUVERTE_disp
 ;@1366
 VAR	IL393_disp, D
+;@V V 6 IL393_disp I
 	LI	1
 	SD  1,	IL393_disp
 VAR	LMT_IL393_disp, D
@@ -8240,6 +8493,7 @@ PRO	RENDRE_L_APPELANT_L419
 PRMS
 	PRM IDENTITE_ofs
 endPRMS
+;@V v 15 IDENTITE_ofs IDENTITE
 ELB 1
 ;@1426
  hexa_show 'var elab MOI ', $
@@ -8248,6 +8502,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@1427
  hexa_show 'var elab C ', $
 VAR C_disp, Q
@@ -8260,6 +8515,7 @@ VAR C_disp, Q
 	SA	1, C_disp
 
  hexa_show ' disp ', C_disp
+;@V V 9 C_disp C
 
 begin:
 ;@1429
@@ -8392,6 +8648,7 @@ ELB 1
 VAR IDENTITE_disp, Q
 
  hexa_show ' disp ', IDENTITE_disp
+;@V V 15 IDENTITE_disp IDENTITE
 
 begin:
 ;@1461
@@ -8420,6 +8677,7 @@ PRO	DESIGNER_L20
 PRMS
 	PRM T_ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 	LD	0, STANDARD.TASKING.DESIGNER_L20__elab
 	BF	STANDARD.pe_raise_
@@ -8430,6 +8688,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@1474
  hexa_show 'var elab D ', $
 VAR D_disp, Q
@@ -8442,6 +8701,7 @@ VAR D_disp, Q
 	SA	1, D_disp
 
  hexa_show ' disp ', D_disp
+;@V V 9 D_disp D
 
 begin:
 ;@1476
@@ -8519,6 +8779,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 ;@1493
  hexa_show 'var elab T ', $
 VAR T_disp, Q
@@ -8526,12 +8787,14 @@ VAR T_disp, Q
 	SA	1, T_disp
 
  hexa_show ' disp ', T_disp
+;@V V 9 T_disp T
  hexa_show 'var elab S ', $
 VAR S_disp, Q
 	LI	0
 	SA	1, S_disp
 
  hexa_show ' disp ', S_disp
+;@V V 9 S_disp S
 
 begin:
 ;@1495
@@ -8699,6 +8962,7 @@ PRO	FIXER_PRIORITE_L24
 PRMS
 	PRM PRIORITE_ofs
 endPRMS
+;@V v 6 PRIORITE_ofs PRIORITE
 ELB 1
 	LD	0, STANDARD.TASKING.FIXER_PRIORITE_L24__elab
 	BF	STANDARD.pe_raise_
@@ -8709,6 +8973,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 
 begin:
 ;@1541
@@ -8753,6 +9018,7 @@ PRO	ATTENDRE_L22
 PRMS
 	PRM DELAI_ofs
 endPRMS
+;@V v 16 DELAI_ofs DELAI
 ELB 1
 	LD	0, STANDARD.TASKING.ATTENDRE_L22__elab
 	BF	STANDARD.pe_raise_
@@ -8763,6 +9029,7 @@ VAR MOI_disp, Q
 	SA	1, MOI_disp
 
  hexa_show ' disp ', MOI_disp
+;@V V 9 MOI_disp MOI
 
 begin:
 ;@1556
@@ -8818,6 +9085,7 @@ PRMS
 	PRM T_ofs
 	PRM result__ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 	LD	0, STANDARD.TASKING.APPELABLE_L25__elab
 	BF	STANDARD.pe_raise_
@@ -8849,6 +9117,7 @@ PRMS
 	PRM T_ofs
 	PRM result__ofs
 endPRMS
+;@V v 9 T_ofs T
 ELB 1
 	LD	0, STANDARD.TASKING.TERMINEE_L26__elab
 	BF	STANDARD.pe_raise_
@@ -8884,6 +9153,7 @@ PRMS
 	PRM ENTREE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 6 ENTREE_ofs ENTREE
 ELB 1
 	LD	0, STANDARD.TASKING.NOMBRE_D_APPELANTS_L27__elab
 	BF	STANDARD.pe_raise_
@@ -8899,6 +9169,7 @@ VAR E_disp, Q
 	SA	1, E_disp
 
  hexa_show ' disp ', E_disp
+;@V V 14 E_disp E
 ;@1592
  hexa_show 'var elab C ', $
 VAR C_disp, Q
@@ -8932,6 +9203,7 @@ VAR __INFL453, Q
 	SA	1, C_disp
 
  hexa_show ' disp ', C_disp
+;@V V 9 C_disp C
 ;@1593
  hexa_show 'var elab N ', $
 VAR N_disp, D
@@ -8947,6 +9219,7 @@ VAR N_disp, D
 	SD  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 6 N_disp N
 
 begin:
 ;@1595

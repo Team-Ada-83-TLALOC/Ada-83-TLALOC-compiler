@@ -35,6 +35,8 @@ end namespace
 VAR HCODE_disp, D
 
  hexa_show ' disp ', HCODE_disp
+;@V V 1 HCODE_disp HCODE
+;@T 1 I 4 S STANDARD.INTEGER
 ;@18
 _HTABLE_TYPE = '_HTABLE_TYPE'
 namespace _HTABLE_TYPE
@@ -269,6 +271,20 @@ L5:
 L3:
 
  hexa_show ' disp ', HTABLE_disp
+;@V T 2 HTABLE_disp HTABLE
+;@T 2 A D 1 -
+;@A 3
+;@I 1
+;@T 3 R STANDARD.GRMR_OPS._HTABLE_TYPE STANDARD.GRMR_OPS.HTABLE_TYPE
+;@C 4 N HN
+;@C 5 N HP
+;@T 4 A S 1  1  17 STANDARD.STRING
+;@A 6
+;@I 1
+;@T 5 E 1 STANDARD.GRMR_OPS.GRMR_OP
+;@E G_ERROR N_0 N_DEF N_1 N_2 N_N2 N_V2 N_3 N_N3 N_V3 N_L G_INFIX G_UNARY G_LX_SYMREP G_LX_NUMREP G_LX_DEFAULT G_NOT_LX_DEFAULT G_NIL G_INSERT G_APPEND G_CAT G_VOID G_LIST G_EXCH_1 G_EXCH_2
+;@E G_CHECK_NAME G_CHECK_SUBP_NAME G_CHECK_ACCEPT_NAME
+;@T 6 C STANDARD.CHARACTER
 ;@24
  hexa_show 'var elab ITABLE ', $
 _ITABLE__type = '_ITABLE__type'
@@ -326,6 +342,11 @@ VAR ITABLE__u, Q
 	SA	0, ITABLE_disp
 
  hexa_show ' disp ', ITABLE_disp
+;@V T 7 ITABLE_disp ITABLE
+;@T 7 A D 1 -
+;@A 8
+;@I 5
+;@T 8 I 1 U STANDARD.GRMR_OPS.HASH_BYTE
 ;@29
 
 if defined HASH_SEARCH_L8_
@@ -334,6 +355,10 @@ PRO	HASH_SEARCH_L8
 PRMS
 	PRM S_ofs
 endPRMS
+;@V t 9 S_ofs S
+;@T 9 A D 1 STANDARD.STRING
+;@A 6
+;@I 1
 ELB 1
 ;@32
  hexa_show 'var elab A_17 ', $
@@ -460,6 +485,7 @@ L10:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', A_17_disp
+;@V T 9 A_17_disp A_17
 
 begin:
 ;@34
@@ -832,6 +858,7 @@ PRMS
 	PRM S_ofs
 	PRM result__ofs
 endPRMS
+;@V t 9 S_ofs S
 ELB 1
 	LD	0, STANDARD.GRMR_OPS.GRMR_OP_VALUE_L1__elab
 	BF	STANDARD.pe_raise_
@@ -879,6 +906,7 @@ PRMS
 	PRM GO_ofs
 	PRM result__ofs
 endPRMS
+;@V v 5 GO_ofs GO
 ELB 1
 	LD	0, STANDARD.GRMR_OPS.GRMR_OP_IMAGE_L2__elab
 	BF	STANDARD.pe_raise_
@@ -889,6 +917,7 @@ VAR LL_disp, D
 	SD  1,	LL_disp
 
  hexa_show ' disp ', LL_disp
+;@V V 1 LL_disp LL
 ;@63
  hexa_show 'var elab TXT ', $
 _TXT__type = '_TXT__type'
@@ -980,6 +1009,7 @@ VAR TXT__u, Q
 	BLKMOV
 
  hexa_show ' disp ', TXT_disp
+;@V T 9 TXT_disp TXT
 
 begin:
 ;@65
@@ -1107,6 +1137,8 @@ PRMS
 	PRM P_ofs
 	PRM S_ofs
 endPRMS
+;@V v 5 P_ofs P
+;@V t 9 S_ofs S
 ELB 2
 ;@81
  hexa_show 'var elab A_17 ', $
@@ -1233,6 +1265,7 @@ L36:
 	BT	STANDARD.ce_raise_
 
  hexa_show ' disp ', A_17_disp
+;@V T 9 A_17_disp A_17
 
 begin:
 ;@83

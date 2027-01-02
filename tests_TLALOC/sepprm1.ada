@@ -1,0 +1,64 @@
+-- Lot 7 bis (LRM 10.2) : les parametres d'un sous-programme de bibliotheque sont visibles directement dans ses
+-- sous-unites, et dans les sous-unites de celles-ci.
+PROCEDURE SEPPRM1_A (N : INTEGER; S : STRING; R : IN OUT INTEGER; T : OUT INTEGER) IS
+     LOCAL : INTEGER := N + 1;
+     PACKAGE P IS
+          PROCEDURE A;
+     END P;
+     PACKAGE BODY P IS SEPARATE;
+     PROCEDURE Q (N : STRING) IS SEPARATE;
+BEGIN
+     T := 0;
+     P.A;
+     Q ("ABCDE");
+END SEPPRM1_A;
+SEPARATE (SEPPRM1_A)
+PACKAGE BODY P IS
+     PROCEDURE B (X : INTEGER) IS SEPARATE;
+     PROCEDURE A IS
+     BEGIN
+          R := R + N * 100 + S'LENGTH;
+          B (LOCAL);
+     END A;
+END P;
+SEPARATE (SEPPRM1_A.P)
+PROCEDURE B (X : INTEGER) IS
+BEGIN
+     IF X = N + 1 AND S (S'FIRST) = 'x' THEN
+          T := X;
+     END IF;
+END B;
+SEPARATE (SEPPRM1_A)
+PROCEDURE Q (N : STRING) IS
+BEGIN                                                       -- N CACHE CELUI DE SEPPRM1_A
+     R := R + N'LENGTH * 10_000 + SEPPRM1_A.N * 100_000;
+END Q;
+FUNCTION SEPPRM1_F (N : INTEGER) RETURN INTEGER;
+FUNCTION SEPPRM1_F (N : INTEGER) RETURN INTEGER IS
+     FUNCTION G RETURN INTEGER IS SEPARATE;
+BEGIN
+     RETURN G + 1;
+END SEPPRM1_F;
+SEPARATE (SEPPRM1_F)
+FUNCTION G RETURN INTEGER IS
+BEGIN
+     RETURN 2 * N;
+END G;
+WITH REPORT, SEPPRM1_A, SEPPRM1_F; USE REPORT;
+PROCEDURE SEPPRM1 IS
+     R    : INTEGER := 1;
+     T    : INTEGER := 7;
+BEGIN
+     TEST ("SEPPRM1", "PARAMETRES VISIBLES DANS LES SOUS-UNITES");
+     SEPPRM1_A (4, "xyz", R, T);
+     IF R /= IDENT_INT (450_404) THEN
+          FAILED ("R =" & INTEGER'IMAGE (R));
+     END IF;
+     IF T /= 5 THEN
+          FAILED ("T =" & INTEGER'IMAGE (T));
+     END IF;
+     IF SEPPRM1_F (IDENT_INT (20)) /= 41 THEN
+          FAILED ("FONCTION A DECLARATION SEPAREE");
+     END IF;
+     RESULT;
+END SEPPRM1;

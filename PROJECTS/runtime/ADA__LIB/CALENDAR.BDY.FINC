@@ -16,6 +16,8 @@ VAR EPOCH_DIFF_S_disp, Q
 	SQ  0,	STANDARD.CALENDAR.EPOCH_DIFF_S_disp
 
  hexa_show ' disp ', EPOCH_DIFF_S_disp
+;@V V 1 EPOCH_DIFF_S_disp EPOCH_DIFF_S
+;@T 1 I 8 S STANDARD.LONG_INTEGER
 ;@13
  hexa_show 'var elab SCALE ', $
 VAR SCALE_disp, Q
@@ -23,6 +25,7 @@ VAR SCALE_disp, Q
 	SQ  0,	STANDARD.CALENDAR.SCALE_disp
 
  hexa_show ' disp ', SCALE_disp
+;@V V 1 SCALE_disp SCALE
 ;@14
  hexa_show 'var elab DAYS_1900 ', $
 VAR DAYS_1900_disp, Q
@@ -30,6 +33,7 @@ VAR DAYS_1900_disp, Q
 	SQ  0,	STANDARD.CALENDAR.DAYS_1900_disp
 
  hexa_show ' disp ', DAYS_1900_disp
+;@V V 1 DAYS_1900_disp DAYS_1900
 ;@15
  hexa_show 'var elab SECONDS_PER_DAY ', $
 VAR SECONDS_PER_DAY_disp, Q
@@ -37,6 +41,7 @@ VAR SECONDS_PER_DAY_disp, Q
 	SQ  0,	STANDARD.CALENDAR.SECONDS_PER_DAY_disp
 
  hexa_show ' disp ', SECONDS_PER_DAY_disp
+;@V V 1 SECONDS_PER_DAY_disp SECONDS_PER_DAY
 ;@16
  hexa_show 'var elab NS_PER_SEC ', $
 VAR NS_PER_SEC_disp, Q
@@ -44,6 +49,7 @@ VAR NS_PER_SEC_disp, Q
 	SQ  0,	STANDARD.CALENDAR.NS_PER_SEC_disp
 
  hexa_show ' disp ', NS_PER_SEC_disp
+;@V V 1 NS_PER_SEC_disp NS_PER_SEC
 ;@17
  hexa_show 'var elab FIRST_SECOND ', $
 VAR FIRST_SECOND_disp, Q
@@ -53,6 +59,7 @@ VAR FIRST_SECOND_disp, Q
 	SQ  0,	STANDARD.CALENDAR.FIRST_SECOND_disp
 
  hexa_show ' disp ', FIRST_SECOND_disp
+;@V V 1 FIRST_SECOND_disp FIRST_SECOND
 ;@18
  hexa_show 'var elab END_SECOND ', $
 VAR END_SECOND_disp, Q
@@ -62,6 +69,7 @@ VAR END_SECOND_disp, Q
 	SQ  0,	STANDARD.CALENDAR.END_SECOND_disp
 
  hexa_show ' disp ', END_SECOND_disp
+;@V V 1 END_SECOND_disp END_SECOND
 ;@22
 
 if defined CHECKED_L2_
@@ -71,6 +79,8 @@ PRMS
 	PRM T_ofs
 	PRM result__ofs
 endPRMS
+;@V v 2 T_ofs T
+;@T 2 X 8  1 000536870912 STANDARD.DURATION
 ELB 1
 
 begin:
@@ -138,32 +148,41 @@ PRMS
 	PRM D_IN_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 Y_IN_ofs Y_IN
+;@V v 1 M_IN_ofs M_IN
+;@V v 1 D_IN_ofs D_IN
 ELB 1
 ;@37
  hexa_show 'var elab Y ', $
 VAR Y_disp, Q
 
  hexa_show ' disp ', Y_disp
+;@V V 1 Y_disp Y
  hexa_show 'var elab M_ADJ ', $
 VAR M_ADJ_disp, Q
 
  hexa_show ' disp ', M_ADJ_disp
+;@V V 1 M_ADJ_disp M_ADJ
  hexa_show 'var elab ERA ', $
 VAR ERA_disp, Q
 
  hexa_show ' disp ', ERA_disp
+;@V V 1 ERA_disp ERA
  hexa_show 'var elab YOE ', $
 VAR YOE_disp, Q
 
  hexa_show ' disp ', YOE_disp
+;@V V 1 YOE_disp YOE
  hexa_show 'var elab DOY ', $
 VAR DOY_disp, Q
 
  hexa_show ' disp ', DOY_disp
+;@V V 1 DOY_disp DOY
  hexa_show 'var elab DOE ', $
 VAR DOE_disp, Q
 
  hexa_show ' disp ', DOE_disp
+;@V V 1 DOE_disp DOE
 
 begin:
 ;@40
@@ -295,45 +314,58 @@ PRMS
 	PRM M_ofs
 	PRM D_ofs
 endPRMS
+;@V v 1 DAYS_ofs DAYS
+;@V i 1 Y_ofs Y
+;@V i 1 M_ofs M
+;@V i 1 D_ofs D
 ELB 1
 ;@66
  hexa_show 'var elab ERA ', $
 VAR ERA_disp, Q
 
  hexa_show ' disp ', ERA_disp
+;@V V 1 ERA_disp ERA
  hexa_show 'var elab DOE ', $
 VAR DOE_disp, Q
 
  hexa_show ' disp ', DOE_disp
+;@V V 1 DOE_disp DOE
  hexa_show 'var elab YOE ', $
 VAR YOE_disp, Q
 
  hexa_show ' disp ', YOE_disp
+;@V V 1 YOE_disp YOE
  hexa_show 'var elab Y_OUT ', $
 VAR Y_OUT_disp, Q
 
  hexa_show ' disp ', Y_OUT_disp
+;@V V 1 Y_OUT_disp Y_OUT
  hexa_show 'var elab DOY ', $
 VAR DOY_disp, Q
 
  hexa_show ' disp ', DOY_disp
+;@V V 1 DOY_disp DOY
  hexa_show 'var elab MP ', $
 VAR MP_disp, Q
 
  hexa_show ' disp ', MP_disp
+;@V V 1 MP_disp MP
  hexa_show 'var elab M_OUT ', $
 VAR M_OUT_disp, Q
 
  hexa_show ' disp ', M_OUT_disp
+;@V V 1 M_OUT_disp M_OUT
  hexa_show 'var elab D_OUT ', $
 VAR D_OUT_disp, Q
 
  hexa_show ' disp ', D_OUT_disp
+;@V V 1 D_OUT_disp D_OUT
 ;@67
  hexa_show 'var elab TMP ', $
 VAR TMP_disp, Q
 
  hexa_show ' disp ', TMP_disp
+;@V V 1 TMP_disp TMP
 
 begin:
 ;@70
@@ -554,16 +586,22 @@ VAR LTV__dat, STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL.size
 	SA	1, LTV__u
 
  hexa_show ' disp ', LTV_disp
+;@V I 3 LTV_disp LTV
+;@T 3 R STANDARD.CALENDAR.CLOCK_L2._LINUX_TIMEVAL STANDARD.CALENDAR.CLOCK_L2.LINUX_TIMEVAL
+;@C 1 N SEC
+;@C 1 N NANOSEC
 ;@104
  hexa_show 'var elab T ', $
 VAR T_disp, Q
 
  hexa_show ' disp ', T_disp
+;@V V 2 T_disp T
 ;@105
  hexa_show 'var elab NANOSEC_PART ', $
 VAR NANOSEC_PART_disp, Q
 
  hexa_show ' disp ', NANOSEC_PART_disp
+;@V V 2 NANOSEC_PART_disp NANOSEC_PART
 ;@107
 
 if defined GETTIME_SYSCALL_L22_
@@ -572,6 +610,7 @@ PRO	GETTIME_SYSCALL_L22
 PRMS
 	PRM TV_ofs
 endPRMS
+;@V r 3 TV_ofs TV
 ELB 2
 
 begin:
@@ -662,6 +701,8 @@ PRMS
 	PRM DATE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 DATE_ofs DATE
+;@T 4 X 8  1 000536870912 STANDARD.CALENDAR.TIME
 ELB 1
 ;@130
  hexa_show 'var elab D ', $
@@ -686,6 +727,7 @@ VAR D_disp, Q
 	SQ  1,	D_disp
 
  hexa_show ' disp ', D_disp
+;@V V 2 D_disp D
 
 begin:
 ;@133
@@ -728,6 +770,7 @@ PRMS
 	PRM DATE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 DATE_ofs DATE
 ELB 1
 	LD	0, STANDARD.CALENDAR.YEAR_L3__elab
 	BF	STANDARD.pe_raise_
@@ -740,6 +783,7 @@ VAR SECONDS_TOTAL_disp, Q
 	SQ  1,	SECONDS_TOTAL_disp
 
  hexa_show ' disp ', SECONDS_TOTAL_disp
+;@V V 1 SECONDS_TOTAL_disp SECONDS_TOTAL
 ;@148
  hexa_show 'var elab DAYS_FROM_1900 ', $
 VAR DAYS_FROM_1900_disp, Q
@@ -753,19 +797,23 @@ VAR DAYS_FROM_1900_disp, Q
 	SQ  1,	DAYS_FROM_1900_disp
 
  hexa_show ' disp ', DAYS_FROM_1900_disp
+;@V V 1 DAYS_FROM_1900_disp DAYS_FROM_1900
 ;@149
  hexa_show 'var elab Y ', $
 VAR Y_disp, Q
 
  hexa_show ' disp ', Y_disp
+;@V V 1 Y_disp Y
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 
  hexa_show ' disp ', M_disp
+;@V V 1 M_disp M
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 
  hexa_show ' disp ', D_disp
+;@V V 1 D_disp D
 
 begin:
 ;@152
@@ -838,6 +886,7 @@ PRMS
 	PRM DATE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 DATE_ofs DATE
 ELB 1
 	LD	0, STANDARD.CALENDAR.MONTH_L4__elab
 	BF	STANDARD.pe_raise_
@@ -850,6 +899,7 @@ VAR SECONDS_TOTAL_disp, Q
 	SQ  1,	SECONDS_TOTAL_disp
 
  hexa_show ' disp ', SECONDS_TOTAL_disp
+;@V V 1 SECONDS_TOTAL_disp SECONDS_TOTAL
 ;@164
  hexa_show 'var elab DAYS_FROM_1900 ', $
 VAR DAYS_FROM_1900_disp, Q
@@ -863,19 +913,23 @@ VAR DAYS_FROM_1900_disp, Q
 	SQ  1,	DAYS_FROM_1900_disp
 
  hexa_show ' disp ', DAYS_FROM_1900_disp
+;@V V 1 DAYS_FROM_1900_disp DAYS_FROM_1900
 ;@165
  hexa_show 'var elab Y ', $
 VAR Y_disp, Q
 
  hexa_show ' disp ', Y_disp
+;@V V 1 Y_disp Y
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 
  hexa_show ' disp ', M_disp
+;@V V 1 M_disp M
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 
  hexa_show ' disp ', D_disp
+;@V V 1 D_disp D
 
 begin:
 ;@168
@@ -948,6 +1002,7 @@ PRMS
 	PRM DATE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 DATE_ofs DATE
 ELB 1
 	LD	0, STANDARD.CALENDAR.DAY_L5__elab
 	BF	STANDARD.pe_raise_
@@ -960,6 +1015,7 @@ VAR SECONDS_TOTAL_disp, Q
 	SQ  1,	SECONDS_TOTAL_disp
 
  hexa_show ' disp ', SECONDS_TOTAL_disp
+;@V V 1 SECONDS_TOTAL_disp SECONDS_TOTAL
 ;@180
  hexa_show 'var elab DAYS_FROM_1900 ', $
 VAR DAYS_FROM_1900_disp, Q
@@ -973,19 +1029,23 @@ VAR DAYS_FROM_1900_disp, Q
 	SQ  1,	DAYS_FROM_1900_disp
 
  hexa_show ' disp ', DAYS_FROM_1900_disp
+;@V V 1 DAYS_FROM_1900_disp DAYS_FROM_1900
 ;@181
  hexa_show 'var elab Y ', $
 VAR Y_disp, Q
 
  hexa_show ' disp ', Y_disp
+;@V V 1 Y_disp Y
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 
  hexa_show ' disp ', M_disp
+;@V V 1 M_disp M
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 
  hexa_show ' disp ', D_disp
+;@V V 1 D_disp D
 
 begin:
 ;@184
@@ -1058,6 +1118,7 @@ PRMS
 	PRM DATE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 DATE_ofs DATE
 ELB 1
 	LD	0, STANDARD.CALENDAR.SECONDS_L6__elab
 	BF	STANDARD.pe_raise_
@@ -1070,6 +1131,7 @@ VAR SECONDS_TOTAL_disp, Q
 	SQ  1,	SECONDS_TOTAL_disp
 
  hexa_show ' disp ', SECONDS_TOTAL_disp
+;@V V 1 SECONDS_TOTAL_disp SECONDS_TOTAL
 ;@196
  hexa_show 'var elab SEC_OF_DAY ', $
 VAR SEC_OF_DAY_disp, Q
@@ -1083,6 +1145,7 @@ VAR SEC_OF_DAY_disp, Q
 	SQ  1,	SEC_OF_DAY_disp
 
  hexa_show ' disp ', SEC_OF_DAY_disp
+;@V V 1 SEC_OF_DAY_disp SEC_OF_DAY
 ;@197
  hexa_show 'var elab FRAC_PART ', $
 VAR FRAC_PART_disp, Q
@@ -1119,6 +1182,7 @@ VAR FRAC_PART_disp, Q
 	SQ  1,	FRAC_PART_disp
 
  hexa_show ' disp ', FRAC_PART_disp
+;@V V 2 FRAC_PART_disp FRAC_PART
 
 begin:
 ;@200
@@ -1175,6 +1239,12 @@ PRMS
 	PRM DAY_ofs
 	PRM SECONDS_ofs
 endPRMS
+;@V v 4 DATE_ofs DATE
+;@V i 5 YEAR_ofs YEAR
+;@T 5 I 4 S STANDARD.INTEGER
+;@V i 5 MONTH_ofs MONTH
+;@V i 5 DAY_ofs DAY
+;@V i 2 SECONDS_ofs SECONDS
 ELB 1
 	LD	0, STANDARD.CALENDAR.SPLIT_L7__elab
 	BF	STANDARD.pe_raise_
@@ -1187,6 +1257,7 @@ VAR SEC_TOTAL_disp, Q
 	SQ  1,	SEC_TOTAL_disp
 
  hexa_show ' disp ', SEC_TOTAL_disp
+;@V V 1 SEC_TOTAL_disp SEC_TOTAL
 ;@216
  hexa_show 'var elab DAYS_FROM_1900 ', $
 VAR DAYS_FROM_1900_disp, Q
@@ -1200,6 +1271,7 @@ VAR DAYS_FROM_1900_disp, Q
 	SQ  1,	DAYS_FROM_1900_disp
 
  hexa_show ' disp ', DAYS_FROM_1900_disp
+;@V V 1 DAYS_FROM_1900_disp DAYS_FROM_1900
 ;@217
  hexa_show 'var elab SEC_OF_DAY ', $
 VAR SEC_OF_DAY_disp, Q
@@ -1213,6 +1285,7 @@ VAR SEC_OF_DAY_disp, Q
 	SQ  1,	SEC_OF_DAY_disp
 
  hexa_show ' disp ', SEC_OF_DAY_disp
+;@V V 1 SEC_OF_DAY_disp SEC_OF_DAY
 ;@218
  hexa_show 'var elab FRAC_PART ', $
 VAR FRAC_PART_disp, Q
@@ -1249,19 +1322,23 @@ VAR FRAC_PART_disp, Q
 	SQ  1,	FRAC_PART_disp
 
  hexa_show ' disp ', FRAC_PART_disp
+;@V V 2 FRAC_PART_disp FRAC_PART
 ;@219
  hexa_show 'var elab Y ', $
 VAR Y_disp, Q
 
  hexa_show ' disp ', Y_disp
+;@V V 1 Y_disp Y
  hexa_show 'var elab M ', $
 VAR M_disp, Q
 
  hexa_show ' disp ', M_disp
+;@V V 1 M_disp M
  hexa_show 'var elab D ', $
 VAR D_disp, Q
 
  hexa_show ' disp ', D_disp
+;@V V 1 D_disp D
 
 begin:
 ;@222
@@ -1405,6 +1482,10 @@ PRMS
 	PRM SECONDS_ofs
 	PRM result__ofs
 endPRMS
+;@V v 5 YEAR_ofs YEAR
+;@V v 5 MONTH_ofs MONTH
+;@V v 5 DAY_ofs DAY
+;@V v 2 SECONDS_ofs SECONDS
 ELB 1
 	LD	0, STANDARD.CALENDAR.TIME_OF_L8__elab
 	BF	STANDARD.pe_raise_
@@ -1419,6 +1500,7 @@ VAR DAYS_FROM_HINNANT_disp, Q
 	SQ  1,	DAYS_FROM_HINNANT_disp
 
  hexa_show ' disp ', DAYS_FROM_HINNANT_disp
+;@V V 1 DAYS_FROM_HINNANT_disp DAYS_FROM_HINNANT
 ;@241
  hexa_show 'var elab DAYS_FROM_1900_LOCAL ', $
 VAR DAYS_FROM_1900_LOCAL_disp, Q
@@ -1428,6 +1510,7 @@ VAR DAYS_FROM_1900_LOCAL_disp, Q
 	SQ  1,	DAYS_FROM_1900_LOCAL_disp
 
  hexa_show ' disp ', DAYS_FROM_1900_LOCAL_disp
+;@V V 1 DAYS_FROM_1900_LOCAL_disp DAYS_FROM_1900_LOCAL
 ;@242
  hexa_show 'var elab DAYS_IN_MONTH ', $
 VAR DAYS_IN_MONTH_disp, D
@@ -1443,6 +1526,7 @@ VAR DAYS_IN_MONTH_disp, D
 	SD  1,	DAYS_IN_MONTH_disp
 
  hexa_show ' disp ', DAYS_IN_MONTH_disp
+;@V V 5 DAYS_IN_MONTH_disp DAYS_IN_MONTH
 
 begin:
 ;@245
@@ -1582,6 +1666,8 @@ PRMS
 	PRM RIGHT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 LEFT_ofs LEFT
+;@V v 2 RIGHT_ofs RIGHT
 ELB 1
 	LD	0, STANDARD.CALENDAR._PLUS__L9__elab
 	BF	STANDARD.pe_raise_
@@ -1670,6 +1756,8 @@ PRMS
 	PRM RIGHT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 2 LEFT_ofs LEFT
+;@V v 4 RIGHT_ofs RIGHT
 ELB 1
 	LD	0, STANDARD.CALENDAR._PLUS__L10__elab
 	BF	STANDARD.pe_raise_
@@ -1758,6 +1846,8 @@ PRMS
 	PRM RIGHT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 LEFT_ofs LEFT
+;@V v 2 RIGHT_ofs RIGHT
 ELB 1
 	LD	0, STANDARD.CALENDAR._MINUS__L11__elab
 	BF	STANDARD.pe_raise_
@@ -1846,6 +1936,8 @@ PRMS
 	PRM RIGHT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 LEFT_ofs LEFT
+;@V v 4 RIGHT_ofs RIGHT
 ELB 1
 	LD	0, STANDARD.CALENDAR._MINUS__L12__elab
 	BF	STANDARD.pe_raise_
@@ -1940,6 +2032,8 @@ PRMS
 	PRM RIGHT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 LEFT_ofs LEFT
+;@V v 4 RIGHT_ofs RIGHT
 ELB 1
 	LD	0, STANDARD.CALENDAR._LT__L13__elab
 	BF	STANDARD.pe_raise_
@@ -1986,6 +2080,8 @@ PRMS
 	PRM RIGHT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 LEFT_ofs LEFT
+;@V v 4 RIGHT_ofs RIGHT
 ELB 1
 	LD	0, STANDARD.CALENDAR._LE__L14__elab
 	BF	STANDARD.pe_raise_
@@ -2032,6 +2128,8 @@ PRMS
 	PRM RIGHT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 LEFT_ofs LEFT
+;@V v 4 RIGHT_ofs RIGHT
 ELB 1
 	LD	0, STANDARD.CALENDAR._GT__L15__elab
 	BF	STANDARD.pe_raise_
@@ -2078,6 +2176,8 @@ PRMS
 	PRM RIGHT_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 LEFT_ofs LEFT
+;@V v 4 RIGHT_ofs RIGHT
 ELB 1
 	LD	0, STANDARD.CALENDAR._GE__L16__elab
 	BF	STANDARD.pe_raise_

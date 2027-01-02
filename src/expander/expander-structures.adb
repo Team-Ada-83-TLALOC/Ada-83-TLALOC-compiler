@@ -65,6 +65,7 @@ is
 
     when  DN_SUBPROGRAM_BODY		=>
       CODI.IN_SPEC_UNIT := FALSE;
+      CODI.MARQUER( UNIT_ALL_DECL );									--| lot 7 bis : la ligne de PROCEDURE, avant PRO
       CODE_SUBPROGRAM_BODY( UNIT_ALL_DECL );
 
     when  DN_PACKAGE_BODY		=>
@@ -126,6 +127,7 @@ is
 	  R := D( XD_REGION, R );
 	end loop;
         end;
+        CODI.MARQUER( SUB_BODY );									--| lot 7 bis
         if  SUB_BODY.TY = DN_SUBPROGRAM_BODY  then
 	CODI.CUR_LEVEL := DI( CD_LEVEL, FIRST_DECL_ID ) - 1;					-- l'INC_LEVEL du corps retablira CD_LEVEL ; -1 sur une valeur non posee (0) => CONSTRAINT_ERROR : bruyant
 

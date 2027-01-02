@@ -200,6 +200,7 @@ is
     function  EST_ACCES		( T : TREE )			return BOOLEAN;			--| DN_ACCESS ou DN_CONSTRAINED_ACCESS (3.8)
     function  EST_INDIRECT		( DEFN : TREE )			return BOOLEAN;			--| lot 72 : objet renommant ou a clause d'adresse (_disp porte l'ADRESSE)
     procedure MARQUER		( NOEUD :TREE );							--| lot 7 : repere de ligne source de NOEUD dans le .FINC
+    NUMERO_DE_SORTIE		: NATURAL		:= 0;						--| lot 7 bis : change avec le fichier qui s'ecrit
     procedure MARQUER_RELANCE;									--| lot 7 : le saut qui suit relance une exception deja situee
     procedure CODE_RESERVER;									--| lot 4 : ( octets -- @bloc ), tas du run-time
     function  EST_ACCES_TABLEAU_NC	( ACC_TYPE : TREE )			return BOOLEAN;			--| Q1b : designe de base = tableau NON contraint
@@ -455,6 +456,22 @@ is
 	-----------------
 
   package body REPRESENTED_ITEMS is separate;
+
+
+				----------
+	package			SYMBOLIQUE								--| lot 7 bis : objets et types pour le debogueur
+				----------
+  is
+
+    procedure OBJET			( ID :TREE );							--| apres l'elaboration de sa declaration
+    procedure INDICE		( ID :TREE; SYMBOLE :STRING );					--| parametre de boucle
+    procedure PARAMETRES		( PARAM_S :TREE );							--| apres endPRMS
+
+	----------
+  end	SYMBOLIQUE;
+	----------
+
+  package body SYMBOLIQUE is separate;
 
 
 

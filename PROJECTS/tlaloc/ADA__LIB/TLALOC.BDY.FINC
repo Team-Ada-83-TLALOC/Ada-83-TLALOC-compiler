@@ -86,11 +86,12 @@ if ~ definite CODE_RETOUR
 include 'CODE_RETOUR.FINC'
 display 'including trans withed unit CODE_RETOUR.FINC', 10
 end if
+;@F ../../../src/ada_comp/tlaloc.adb
+;@55
 TLALOC = 'TLALOC'
 PRO	TLALOC_L1
  hexa_show 'TLALOC_L1 ', $
 ELB 1
-;@F ../../../src/ada_comp/tlaloc.adb
 ;@62
 _STOP_PHASE_KIND = '_STOP_PHASE_KIND'
 namespace _STOP_PHASE_KIND
@@ -163,11 +164,18 @@ VAR CMD__u, Q
 	SA	1, CMD_disp
 
  hexa_show ' disp ', CMD_disp
+;@V T 1 CMD_disp CMD
+;@T 1 A D 1 STANDARD.STRING
+;@A 2
+;@I 3
+;@T 2 C STANDARD.CHARACTER
+;@T 3 I 4 S STANDARD.INTEGER
 ;@65
  hexa_show 'var elab CMD_LENGTH ', $
 VAR CMD_LENGTH_disp, D
 
  hexa_show ' disp ', CMD_LENGTH_disp
+;@V V 3 CMD_LENGTH_disp CMD_LENGTH
 ;@67
  hexa_show 'var elab SESSION_PROJECT ', $
 _SESSION_PROJECT__type = '_SESSION_PROJECT__type'
@@ -225,6 +233,7 @@ VAR SESSION_PROJECT__u, Q
 	SA	1, SESSION_PROJECT_disp
 
  hexa_show ' disp ', SESSION_PROJECT_disp
+;@V T 1 SESSION_PROJECT_disp SESSION_PROJECT
 ;@68
  hexa_show 'var elab SESSION_PROJECT_LENGTH ', $
 VAR SESSION_PROJECT_LENGTH_disp, D
@@ -240,6 +249,7 @@ VAR SESSION_PROJECT_LENGTH_disp, D
 	SD  1,	SESSION_PROJECT_LENGTH_disp
 
  hexa_show ' disp ', SESSION_PROJECT_LENGTH_disp
+;@V V 3 SESSION_PROJECT_LENGTH_disp SESSION_PROJECT_LENGTH
 ;@69
  hexa_show 'var elab WITH_PROMPT ', $
 VAR WITH_PROMPT_disp, B
@@ -247,6 +257,8 @@ VAR WITH_PROMPT_disp, B
 	SB  1,	WITH_PROMPT_disp
 
  hexa_show ' disp ', WITH_PROMPT_disp
+;@V V 4 WITH_PROMPT_disp WITH_PROMPT
+;@T 4 B STANDARD.BOOLEAN
 ;@70
  hexa_show 'var elab SESSION_ENDED ', $
 VAR SESSION_ENDED_disp, B
@@ -254,6 +266,7 @@ VAR SESSION_ENDED_disp, B
 	SB  1,	SESSION_ENDED_disp
 
  hexa_show ' disp ', SESSION_ENDED_disp
+;@V V 4 SESSION_ENDED_disp SESSION_ENDED
 ;@71
  hexa_show 'var elab SESSION_FAILED ', $
 VAR SESSION_FAILED_disp, B
@@ -261,6 +274,7 @@ VAR SESSION_FAILED_disp, B
 	SB  1,	SESSION_FAILED_disp
 
  hexa_show ' disp ', SESSION_FAILED_disp
+;@V V 4 SESSION_FAILED_disp SESSION_FAILED
 ;@75
 
 if defined ORDER_FAILURE_L1_
@@ -269,6 +283,7 @@ PRO	ORDER_FAILURE_L1
 PRMS
 	PRM MESSAGE_ofs
 endPRMS
+;@V t 1 MESSAGE_ofs MESSAGE
 ELB 2
 
 begin:
@@ -740,6 +755,7 @@ end namespace
 	SA	2, P__u
 
  hexa_show ' disp ', P_disp
+;@V T 1 P_disp P
 
 begin:
 ;@183
@@ -1309,6 +1325,11 @@ PRMS
 	PRM PHASE_ofs
 	PRM LOAD_ONLY_ofs
 endPRMS
+;@V t 1 SOURCE_ofs SOURCE
+;@V v 5 PHASE_ofs PHASE
+;@T 5 E 1 STANDARD.TLALOC_L1.STOP_PHASE_KIND
+;@E SYNTAX LIB SEMANTICS EXPAND WRITELIB
+;@V v 4 LOAD_ONLY_ofs LOAD_ONLY
 ELB 2
 ;@215
  hexa_show 'var elab SEPARATOR ', $
@@ -1337,15 +1358,19 @@ VAR SEPARATOR_disp, D
 	SD  2,	SEPARATOR_disp
 
  hexa_show ' disp ', SEPARATOR_disp
+;@V V 3 SEPARATOR_disp SEPARATOR
 ;@217
  hexa_show 'var elab START_TIME ', $
 VAR START_TIME_disp, Q
 
  hexa_show ' disp ', START_TIME_disp
+;@V V 6 START_TIME_disp START_TIME
+;@T 6 X 8  1 000536870912 STANDARD.CALENDAR.TIME
  hexa_show 'var elab END_TIME ', $
 VAR END_TIME_disp, Q
 
  hexa_show ' disp ', END_TIME_disp
+;@V V 6 END_TIME_disp END_TIME
 
 begin:
 ;@220
@@ -1362,6 +1387,7 @@ begin:
 	SD
 ;@222
 VAR	IL103_disp, D
+;@V V 3 IL103_disp I
 	LVA	2, -SOURCE_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -1574,6 +1600,7 @@ end namespace
 	BLKMOV
 
  hexa_show ' disp ', NOM_TEXTE_disp
+;@V T 1 NOM_TEXTE_disp NOM_TEXTE
 ;@232
  hexa_show 'var elab CHEMIN_RELATIF ', $
 VAR CHEMIN_RELATIF_disp, Q
@@ -1675,6 +1702,7 @@ end namespace
 	BLKMOV
 
  hexa_show ' disp ', CHEMIN_RELATIF_disp
+;@V T 1 CHEMIN_RELATIF_disp CHEMIN_RELATIF
 ;@235
 
 if defined CHEMIN_TEXTE_L108_
@@ -2273,6 +2301,7 @@ VAR PHASE_disp, B
 	SB  2,	PHASE_disp
 
  hexa_show ' disp ', PHASE_disp
+;@V V 5 PHASE_disp PHASE
 
 begin:
 ;@300
@@ -3398,6 +3427,7 @@ STR STR_L225, "DIR"
 	SA	2, DIR__u
 
  hexa_show ' disp ', DIR_disp
+;@V T 1 DIR_disp DIR
 
 begin:
 ;@392
@@ -4066,10 +4096,12 @@ __CTVL263:
 	BLKMOV
 
  hexa_show ' disp ', NAME_disp
+;@V T 1 NAME_disp NAME
 
 begin:
 ;@450
 VAR	IL268_disp, D
+;@V V 3 IL268_disp I
 	LID	3, STANDARD.TLALOC_L1.MAIN_NAME_L253.BLOCK__2.NAME__u, STANDARD._STRING.FST_1
 	SD  3,	IL268_disp
 VAR	LMT_IL268_disp, D
@@ -4219,6 +4251,7 @@ end namespace
 	SA	2, MAIN__u
 
  hexa_show ' disp ', MAIN_disp
+;@V T 1 MAIN_disp MAIN
 ;@472
  hexa_show 'var elab CPU ', $
 VAR CPU_disp, Q
@@ -4255,6 +4288,7 @@ STR STR_L274, "TARGET_CPU"
 	SA	2, CPU__u
 
  hexa_show ' disp ', CPU_disp
+;@V T 1 CPU_disp CPU
 ;@473
  hexa_show 'var elab OS ', $
 VAR OS_disp, Q
@@ -4291,6 +4325,7 @@ STR STR_L275, "TARGET_OS"
 	SA	2, OS__u
 
  hexa_show ' disp ', OS_disp
+;@V T 1 OS_disp OS
 ;@474
  hexa_show 'var elab LIST_ONLY ', $
 VAR LIST_ONLY_disp, B
@@ -4301,6 +4336,7 @@ STR STR_L276, "LIST"
 	SB  2,	LIST_ONLY_disp
 
  hexa_show ' disp ', LIST_ONLY_disp
+;@V V 4 LIST_ONLY_disp LIST_ONLY
 ;@475
  hexa_show 'var elab WITH_CODE ', $
 VAR WITH_CODE_disp, B
@@ -4313,6 +4349,7 @@ STR STR_L277, "CODE"
 	SB  2,	WITH_CODE_disp
 
  hexa_show ' disp ', WITH_CODE_disp
+;@V V 4 WITH_CODE_disp WITH_CODE
 ;@476
  hexa_show 'var elab WITH_MAP ', $
 VAR WITH_MAP_disp, B
@@ -4323,6 +4360,7 @@ STR STR_L278, "MAP"
 	SB  2,	WITH_MAP_disp
 
  hexa_show ' disp ', WITH_MAP_disp
+;@V V 4 WITH_MAP_disp WITH_MAP
 ;@477
  hexa_show 'var elab OPTIMIZED ', $
 VAR OPTIMIZED_disp, B
@@ -4333,6 +4371,7 @@ STR STR_L279, "OPTIMIZE"
 	SB  2,	OPTIMIZED_disp
 
  hexa_show ' disp ', OPTIMIZED_disp
+;@V V 4 OPTIMIZED_disp OPTIMIZED
 ;@478
  hexa_show 'var elab WITH_DEBUG ', $
 VAR WITH_DEBUG_disp, B
@@ -4343,11 +4382,13 @@ STR STR_L280, "DEBUG"
 	SB  2,	WITH_DEBUG_disp
 
  hexa_show ' disp ', WITH_DEBUG_disp
+;@V V 4 WITH_DEBUG_disp WITH_DEBUG
 ;@479
  hexa_show 'var elab CHANGED ', $
 VAR CHANGED_disp, B
 
  hexa_show ' disp ', CHANGED_disp
+;@V V 4 CHANGED_disp CHANGED
 ;@480
  hexa_show 'var elab COUNT ', $
 VAR COUNT_disp, D
@@ -4363,6 +4404,7 @@ VAR COUNT_disp, D
 	SD  2,	COUNT_disp
 
  hexa_show ' disp ', COUNT_disp
+;@V V 3 COUNT_disp COUNT
 ;@483
 
 if defined OPEN_CATALOGUE_L281_
@@ -4511,6 +4553,7 @@ L288:
 	SB  2,	CHANGED_disp
 ;@501
 VAR	IL293_disp, D
+;@V V 3 IL293_disp I
 	LI	1
 	SD  2,	IL293_disp
 VAR	LMT_IL293_disp, D
@@ -4561,6 +4604,7 @@ end namespace
 	SA	3, SOURCE__u
 
  hexa_show ' disp ', SOURCE_disp
+;@V T 1 SOURCE_disp SOURCE
 
 begin:
 ;@505
@@ -4720,6 +4764,7 @@ L287:
 	BF	L306
 ;@520
 VAR	IL308_disp, D
+;@V V 3 IL308_disp I
 	LI	1
 	SD  2,	IL308_disp
 VAR	LMT_IL308_disp, D
@@ -5008,6 +5053,7 @@ L306:
 L305:
 ;@531
 VAR	IL318_disp, D
+;@V V 3 IL318_disp I
 	LI	1
 	SD  2,	IL318_disp
 VAR	LMT_IL318_disp, D
@@ -5058,6 +5104,7 @@ end namespace
 	SA	3, SOURCE__u
 
  hexa_show ' disp ', SOURCE_disp
+;@V T 1 SOURCE_disp SOURCE
 
 begin:
 ;@535
@@ -5644,11 +5691,13 @@ PRMS
 	PRM LINE_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 LINE_ofs LINE
 ELB 2
 
 begin:
 ;@591
 VAR	IL361_disp, D
+;@V V 3 IL361_disp I
 	LVA	2, -LINE_ofs
 	LIA	, , 8
 	LD	, STANDARD._STRING.FST_1
@@ -6253,6 +6302,7 @@ end namespace
 	SA	3, VERB__u
 
  hexa_show ' disp ', VERB_disp
+;@V T 1 VERB_disp VERB
 
 begin:
 ;@629

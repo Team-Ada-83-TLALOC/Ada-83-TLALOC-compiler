@@ -1,7 +1,8 @@
+;@F ../../../src/target_code/target_code-emits-arm64_target.adb
+;@10
 ARM64_TARGET = 'ARM64_TARGET'
 namespace ARM64_TARGET
 
-;@F ../../../src/target_code/target_code-emits-arm64_target.adb
 ;@43
 
 if defined DD_L1_
@@ -10,6 +11,8 @@ PRO	DD_L1
 PRMS
 	PRM V_ofs
 endPRMS
+;@V v 1 V_ofs V
+;@T 1 I 8 S STANDARD.LONG_INTEGER
 ELB 2
 ;@45
  hexa_show 'var elab U ', $
@@ -18,10 +21,13 @@ VAR U_disp, Q
 	SQ  2,	U_disp
 
  hexa_show ' disp ', U_disp
+;@V V 1 U_disp U
 
 begin:
 ;@47
 VAR	IL5_disp, D
+;@V V 2 IL5_disp I
+;@T 2 I 4 S STANDARD.INTEGER
 	LI	1
 	SD  2,	IL5_disp
 VAR	LMT_IL5_disp, D
@@ -92,6 +98,8 @@ PRMS
 	PRM IDX_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 V_ofs V
+;@V v 2 IDX_ofs IDX
 ELB 2
 ;@58
  hexa_show 'var elab U ', $
@@ -100,10 +108,12 @@ VAR U_disp, Q
 	SQ  2,	U_disp
 
  hexa_show ' disp ', U_disp
+;@V V 1 U_disp U
 
 begin:
 ;@60
 VAR	IL10_disp, D
+;@V V 2 IL10_disp I
 	LI	1
 	SD  2,	IL10_disp
 VAR	LMT_IL10_disp, D
@@ -167,6 +177,7 @@ PRMS
 	PRM V_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 V_ofs V
 ELB 2
 ;@78
  hexa_show 'var elab NZ ', $
@@ -175,6 +186,7 @@ VAR NZ_disp, Q
 	SQ  2,	NZ_disp
 
  hexa_show ' disp ', NZ_disp
+;@V V 1 NZ_disp NZ
 ;@79
  hexa_show 'var elab NF ', $
 VAR NF_disp, Q
@@ -182,11 +194,13 @@ VAR NF_disp, Q
 	SQ  2,	NF_disp
 
  hexa_show ' disp ', NF_disp
+;@V V 1 NF_disp NF
 ;@80
  hexa_show 'var elab C ', $
 VAR C_disp, Q
 
  hexa_show ' disp ', C_disp
+;@V V 1 C_disp C
 
 begin:
 ;@82
@@ -230,6 +244,7 @@ L17:
 L14:
 ;@87
 VAR	IDXL20_disp, D
+;@V V 2 IDXL20_disp IDX
 	LI	0
 	SD  2,	IDXL20_disp
 VAR	LMT_IDXL20_disp, D
@@ -338,6 +353,8 @@ PRMS
 	PRM RD_ofs
 	PRM V_ofs
 endPRMS
+;@V v 1 RD_ofs RD
+;@V v 1 V_ofs V
 ELB 2
 ;@110
  hexa_show 'var elab NZ ', $
@@ -346,6 +363,7 @@ VAR NZ_disp, Q
 	SQ  2,	NZ_disp
 
  hexa_show ' disp ', NZ_disp
+;@V V 1 NZ_disp NZ
 ;@111
  hexa_show 'var elab NF ', $
 VAR NF_disp, Q
@@ -353,11 +371,13 @@ VAR NF_disp, Q
 	SQ  2,	NF_disp
 
  hexa_show ' disp ', NF_disp
+;@V V 1 NF_disp NF
 ;@112
  hexa_show 'var elab C ', $
 VAR C_disp, Q
 
  hexa_show ' disp ', C_disp
+;@V V 1 C_disp C
 ;@113
  hexa_show 'var elab EMITTED ', $
 VAR EMITTED_disp, B
@@ -365,6 +385,8 @@ VAR EMITTED_disp, B
 	SB  2,	EMITTED_disp
 
  hexa_show ' disp ', EMITTED_disp
+;@V V 3 EMITTED_disp EMITTED
+;@T 3 B STANDARD.BOOLEAN
 
 begin:
 ;@115
@@ -425,6 +447,7 @@ L35:
 L32:
 ;@122
 VAR	IDXL38_disp, D
+;@V V 2 IDXL38_disp IDX
 	LI	0
 	SD  2,	IDXL38_disp
 VAR	LMT_IDXL38_disp, D
@@ -489,6 +512,7 @@ L41:
 L37:
 ;@131
 VAR	IDXL44_disp, D
+;@V V 2 IDXL44_disp IDX
 	LI	0
 	SD  2,	IDXL44_disp
 VAR	LMT_IDXL44_disp, D
@@ -670,6 +694,7 @@ PRO	E_B_L59
 PRMS
 	PRM TARGET_ofs
 endPRMS
+;@V v 1 TARGET_ofs TARGET
 ELB 2
 ;@168
  hexa_show 'var elab DISP ', $
@@ -684,6 +709,7 @@ VAR DISP_disp, Q
 	SQ  2,	DISP_disp
 
  hexa_show ' disp ', DISP_disp
+;@V V 1 DISP_disp DISP
 ;@169
  hexa_show 'var elab W ', $
 VAR W_disp, Q
@@ -705,6 +731,7 @@ VAR W_disp, Q
 	SQ  2,	W_disp
 
  hexa_show ' disp ', W_disp
+;@V V 1 W_disp W
 
 begin:
 ;@171
@@ -876,6 +903,7 @@ PRO	E_FPA_L83
 PRMS
 	PRM LVL_ofs
 endPRMS
+;@V v 1 LVL_ofs LVL
 ELB 2
 
 begin:
@@ -920,6 +948,7 @@ PRO	E_RAX_FP_L90
 PRMS
 	PRM LVL_ofs
 endPRMS
+;@V v 1 LVL_ofs LVL
 ELB 2
 
 begin:
@@ -944,6 +973,7 @@ PRO	E_FP_RBP_L93
 PRMS
 	PRM LVL_ofs
 endPRMS
+;@V v 1 LVL_ofs LVL
 ELB 2
 
 begin:
@@ -969,6 +999,7 @@ PRMS
 	PRM LVL_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 LVL_ofs LVL
 ELB 2
 
 begin:
@@ -1005,6 +1036,7 @@ PRO	E_BASE_L101
 PRMS
 	PRM LVL_ofs
 endPRMS
+;@V v 1 LVL_ofs LVL
 ELB 2
 
 begin:
@@ -1039,6 +1071,8 @@ PRMS
 	PRM SCALE_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 D_ofs D
+;@V v 1 SCALE_ofs SCALE
 ELB 2
 
 begin:
@@ -1123,6 +1157,11 @@ PRMS
 	PRM OPU_ofs
 	PRM OPR_ofs
 endPRMS
+;@V v 1 D_ofs D
+;@V v 1 SCALE_ofs SCALE
+;@V v 1 OPS_ofs OPS
+;@V v 1 OPU_ofs OPU
+;@V v 1 OPR_ofs OPR
 ELB 2
 
 begin:
@@ -1219,6 +1258,7 @@ PRO	E_FETCH_UB_L124
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1243,6 +1283,7 @@ PRO	E_FETCH_UW_L127
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1267,6 +1308,7 @@ PRO	E_FETCH_UD_L130
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1291,6 +1333,7 @@ PRO	E_FETCH_B_L133
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1315,6 +1358,7 @@ PRO	E_FETCH_W_L136
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1339,6 +1383,7 @@ PRO	E_FETCH_D_L139
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1363,6 +1408,7 @@ PRO	E_FETCH_Q_L142
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1387,6 +1433,7 @@ PRO	E_STORE_B_L145
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1411,6 +1458,7 @@ PRO	E_STORE_W_L148
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1435,6 +1483,7 @@ PRO	E_STORE_D_L151
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1459,6 +1508,7 @@ PRO	E_STORE_Q_L154
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1484,6 +1534,8 @@ PRMS
 	PRM LVL_ofs
 	PRM D_ofs
 endPRMS
+;@V v 1 LVL_ofs LVL
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1508,6 +1560,7 @@ PRMS
 	PRM D_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1566,6 +1619,7 @@ PRO	E_ADD_L167
 PRMS
 	PRM D_ofs
 endPRMS
+;@V v 1 D_ofs D
 ELB 2
 
 begin:
@@ -1645,6 +1699,8 @@ PRMS
 	PRM RD_ofs
 	PRM V_ofs
 endPRMS
+;@V v 1 RD_ofs RD
+;@V v 1 V_ofs V
 ELB 2
 
 begin:
@@ -1724,6 +1780,9 @@ PRMS
 	PRM RA_ofs
 	PRM RD_ofs
 endPRMS
+;@V v 1 OFS_ofs OFS
+;@V v 1 RA_ofs RA
+;@V v 1 RD_ofs RD
 ELB 2
 
 begin:
@@ -1768,6 +1827,9 @@ PRMS
 	PRM RA_ofs
 	PRM RS_ofs
 endPRMS
+;@V v 1 OFS_ofs OFS
+;@V v 1 RA_ofs RA
+;@V v 1 RS_ofs RS
 ELB 2
 
 begin:
@@ -1812,6 +1874,8 @@ PRMS
 	PRM ALLOC_ofs
 	PRM result__ofs
 endPRMS
+;@V v 1 LVL_ofs LVL
+;@V v 1 ALLOC_ofs ALLOC
 ELB 2
 ;@442
  hexa_show 'var elab A8 ', $
@@ -1830,6 +1894,7 @@ VAR A8_disp, Q
 	SQ  2,	A8_disp
 
  hexa_show ' disp ', A8_disp
+;@V V 1 A8_disp A8
 ;@443
  hexa_show 'var elab N ', $
 VAR N_disp, Q
@@ -1845,6 +1910,7 @@ VAR N_disp, Q
 	SQ  2,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 1 N_disp N
 
 begin:
 ;@446
@@ -1937,6 +2003,7 @@ PRO	E_CONTROLE_PILES_L200
 PRMS
 	PRM A8_ofs
 endPRMS
+;@V v 1 A8_ofs A8
 ELB 2
 
 begin:
@@ -2001,6 +2068,8 @@ PRMS
 	PRM LVL_ofs
 	PRM ALLOC_ofs
 endPRMS
+;@V v 1 LVL_ofs LVL
+;@V v 1 ALLOC_ofs ALLOC
 ELB 2
 ;@487
  hexa_show 'var elab A8 ', $
@@ -2019,6 +2088,7 @@ VAR A8_disp, Q
 	SQ  2,	A8_disp
 
  hexa_show ' disp ', A8_disp
+;@V V 1 A8_disp A8
 
 begin:
 ;@489
@@ -2323,6 +2393,8 @@ PRMS
 	PRM CHAINE_ofs
 	PRM CIBLE_ofs
 endPRMS
+;@V v 1 CHAINE_ofs CHAINE
+;@V v 1 CIBLE_ofs CIBLE
 ELB 2
 	LD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.RELAIS_L239__elab
 	BF	STANDARD.pe_raise_
@@ -2363,6 +2435,8 @@ PRMS
 	PRM E_ofs
 	PRM result__ofs
 endPRMS
+;@V v 4 E_ofs E
+;@T 4 I 4 U STANDARD.TARGET_CODE_L1.IR.ELT_ID
 ELB 2
 	LD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.SIZE_OF_L236__elab
 	BF	STANDARD.pe_raise_
@@ -2401,7 +2475,7 @@ VAR	ANON_607_38__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,MNEMO_OF_L45
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,MNEMO_OF_L49
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	DUP
 	LA
@@ -2410,6 +2484,11 @@ VAR	ANON_607_38__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA	2, M__u
 
  hexa_show ' disp ', M_disp
+;@V T 5 M_disp M
+;@T 5 A D 1 STANDARD.STRING
+;@A 6
+;@I 2
+;@T 6 C STANDARD.CHARACTER
 
 begin:
 ;@610
@@ -2424,7 +2503,7 @@ begin:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,KIND_OF_L44
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,KIND_OF_L48
 	LI	0
 	CNE
 	BF	L236
@@ -2662,7 +2741,7 @@ L249:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	1
 	CLT
 	DUP
@@ -2687,7 +2766,7 @@ L249:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	2
 	CNE
 L252:
@@ -2721,7 +2800,7 @@ L250:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_FLT_L52
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_FLT_L56
 	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DOUBLE_BITS_L144
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,QC_LEN_L11
 	LI	8
@@ -7759,6 +7838,7 @@ VAR P_disp, Q
 	SQ  3,	P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 1 P_disp P
 
 begin:
 ;@749
@@ -7899,6 +7979,7 @@ VAR LVL_disp, Q
 	SQ  3,	LVL_disp
 
  hexa_show ' disp ', LVL_disp
+;@V V 1 LVL_disp LVL
 
 begin:
 ;@767
@@ -8387,6 +8468,7 @@ VAR LVL_disp, Q
 	SQ  3,	LVL_disp
 
  hexa_show ' disp ', LVL_disp
+;@V V 1 LVL_disp LVL
 ;@787
  hexa_show 'var elab CTX ', $
 VAR CTX_disp, Q
@@ -8414,6 +8496,7 @@ VAR CTX_disp, Q
 	SQ  3,	CTX_disp
 
  hexa_show ' disp ', CTX_disp
+;@V V 1 CTX_disp CTX
 ;@788
  hexa_show 'var elab N ', $
 VAR N_disp, Q
@@ -8427,6 +8510,7 @@ VAR N_disp, Q
 	SQ  3,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 1 N_disp N
 
 begin:
 ;@790
@@ -8469,6 +8553,7 @@ begin:
 	SQ  3,	N_disp
 ;@792
 VAR	IL537_disp, D
+;@V V 2 IL537_disp I
 	LI	0
 	SD  3,	IL537_disp
 VAR	LMT_IL537_disp, D
@@ -8966,6 +9051,7 @@ VAR SIZC_disp, Q
 	SQ  3,	SIZC_disp
 
  hexa_show ' disp ', SIZC_disp
+;@V V 1 SIZC_disp SIZC
 
 begin:
 ;@813
@@ -9845,7 +9931,7 @@ L620:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	1
 	CGE
 	DUP
@@ -9870,7 +9956,7 @@ L620:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	1
 	CEQ
 L624:
@@ -9896,7 +9982,7 @@ L624:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L51
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L55
 	LI	0
 	CNE
 L623:
@@ -9922,7 +10008,7 @@ L623:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L51
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L55
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,QC_LEN_L11
 	LI	8
 	ADD
@@ -9986,6 +10072,7 @@ PRO	ENCODE_L237
 PRMS
 	PRM E_ofs
 endPRMS
+;@V v 4 E_ofs E
 ELB 2
 	LD	1, STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET.ENCODE_L237__elab
 	BF	STANDARD.pe_raise_
@@ -10024,7 +10111,7 @@ VAR	ANON_855_42__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,MNEMO_OF_L45
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,MNEMO_OF_L49
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	DUP
 	LA
@@ -10033,11 +10120,13 @@ VAR	ANON_855_42__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	SA	2, M__u
 
  hexa_show ' disp ', M_disp
+;@V T 5 M_disp M
 ;@856
  hexa_show 'var elab V ', $
 VAR V_disp, Q
 
  hexa_show ' disp ', V_disp
+;@V V 1 V_disp V
 
 begin:
 ;@859
@@ -10201,7 +10290,7 @@ L637:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	1
 	CLT
 	BF	L639
@@ -10488,7 +10577,7 @@ L652:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	1
 	CLT
 	DUP
@@ -10513,7 +10602,7 @@ L652:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	3
 	CNE
 L655:
@@ -10536,7 +10625,7 @@ L653:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,SCOPE_OF_L46
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,SCOPE_OF_L50
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SCOPE_ID.FST
 	CLT
@@ -10587,7 +10676,7 @@ VAR	ANON_905_58__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L50
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L54
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -10772,7 +10861,7 @@ L662:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	1
 	CLT
 	DUP
@@ -10797,7 +10886,7 @@ L662:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	3
 	CNE
 L669:
@@ -10873,7 +10962,7 @@ VAR	ANON_916_58__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L50
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L54
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -11003,7 +11092,7 @@ L677:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	1
 	CLT
 	DUP
@@ -11028,7 +11117,7 @@ L677:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	3
 	CNE
 L680:
@@ -11051,7 +11140,7 @@ L678:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,SCOPE_OF_L46
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,SCOPE_OF_L50
 	DUP
 	ULD	1, STANDARD.TARGET_CODE_L1.SYMBOLS._SCOPE_ID.FST
 	CLT
@@ -11102,7 +11191,7 @@ VAR	ANON_933_58__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L50
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L54
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,IMAGE_L2
 	CALL	STANDARD.TARGET_CODE_L1.SYMBOLS. ,RESOLVE_L15
 	DUP
@@ -11127,7 +11216,7 @@ VAR	ANON_933_58__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	2
 	CGE
 	DUP
@@ -11152,7 +11241,7 @@ VAR	ANON_933_58__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	1
 	CEQ
 L684:
@@ -11178,7 +11267,7 @@ L684:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L51
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L55
 	ADD
 	SQ  2,	V_disp
 	BRA	L682
@@ -11194,7 +11283,7 @@ L683:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	2
 	CGE
 	DUP
@@ -11219,7 +11308,7 @@ L683:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	4
 	CEQ
 L686:
@@ -11254,7 +11343,7 @@ VAR	ANON_937_21__dat, STANDARD.TARGET_CODE_L1.LEX._SLICE.size
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L50
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TXT_L54
 	CALL	STANDARD.TARGET_CODE_L1.LEX. ,EVAL_L5
 	ADD
 	SQ  2,	V_disp
@@ -11390,7 +11479,7 @@ L692:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	1
 	CLT
 	DUP
@@ -11415,7 +11504,7 @@ L692:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	2
 	CNE
 L695:
@@ -11448,7 +11537,7 @@ L693:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_FLT_L52
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_FLT_L56
 	CALL	STANDARD.TARGET_CODE_L1.EMITS. ,DOUBLE_BITS_L144
 	LI	0
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,E_QUAD_CONST_L29
@@ -14184,6 +14273,7 @@ VAR LVL_disp, Q
 	SQ  3,	LVL_disp
 
  hexa_show ' disp ', LVL_disp
+;@V V 1 LVL_disp LVL
 
 begin:
 ;@1007
@@ -14371,6 +14461,7 @@ VAR LVL_disp, Q
 	SQ  3,	LVL_disp
 
  hexa_show ' disp ', LVL_disp
+;@V V 1 LVL_disp LVL
 
 begin:
 ;@1017
@@ -14462,6 +14553,7 @@ VAR LVL_disp, Q
 	SQ  3,	LVL_disp
 
  hexa_show ' disp ', LVL_disp
+;@V V 1 LVL_disp LVL
 
 begin:
 ;@1027
@@ -14891,6 +14983,7 @@ VAR P_disp, Q
 	SQ  3,	P_disp
 
  hexa_show ' disp ', P_disp
+;@V V 1 P_disp P
 
 begin:
 ;@1085
@@ -16247,6 +16340,7 @@ VAR LVL_disp, Q
 	SQ  3,	LVL_disp
 
  hexa_show ' disp ', LVL_disp
+;@V V 1 LVL_disp LVL
 ;@1208
  hexa_show 'var elab CTX ', $
 VAR CTX_disp, Q
@@ -16274,6 +16368,7 @@ VAR CTX_disp, Q
 	SQ  3,	CTX_disp
 
  hexa_show ' disp ', CTX_disp
+;@V V 1 CTX_disp CTX
 
 begin:
 ;@1210
@@ -16345,6 +16440,7 @@ L900:
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,E_SQ_L186
 ;@1221
 VAR	IL905_disp, D
+;@V V 2 IL905_disp I
 	LI	0
 	SD  3,	IL905_disp
 VAR	LMT_IL905_disp, D
@@ -16469,6 +16565,7 @@ VAR TOPD_disp, Q
 	SQ  3,	TOPD_disp
 
  hexa_show ' disp ', TOPD_disp
+;@V V 1 TOPD_disp TOPD
 
 begin:
 ;@1231
@@ -18883,6 +18980,7 @@ VAR SIZC_disp, Q
 	SQ  3,	SIZC_disp
 
  hexa_show ' disp ', SIZC_disp
+;@V V 1 SIZC_disp SIZC
 ;@1558
  hexa_show 'var elab SGN ', $
 VAR SGN_disp, Q
@@ -18910,6 +19008,7 @@ VAR SGN_disp, Q
 	SQ  3,	SGN_disp
 
  hexa_show ' disp ', SGN_disp
+;@V V 1 SGN_disp SGN
 
 begin:
 ;@1560
@@ -20572,7 +20671,7 @@ L1079:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L48
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,N_OPS_L52
 	LI	1
 	CGE
 	DUP
@@ -20597,7 +20696,7 @@ L1079:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L49
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_TAG_L53
 	LI	1
 	CEQ
 L1083:
@@ -20623,7 +20722,7 @@ L1083:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L51
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L55
 	LI	0
 	CNE
 L1082:
@@ -20648,7 +20747,7 @@ L1082:
 	ULD	1, STANDARD.TARGET_CODE_L1.IR._ELT_ID.LST
 	CGT
 	BT	STANDARD.ce_raise_
-	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L51
+	CALL	STANDARD.TARGET_CODE_L1.IR. ,OP_INT_L55
 	LI	0
 	CALL	STANDARD.TARGET_CODE_L1.EMITS.ARM64_TARGET. ,E_QUAD_CONST_L29
 	BRA	L1080
@@ -20716,6 +20815,7 @@ VAR T0_disp, D
 	SD  2,	T0_disp
 
  hexa_show ' disp ', T0_disp
+;@V V 2 T0_disp T0
 
 begin:
 ;@1909

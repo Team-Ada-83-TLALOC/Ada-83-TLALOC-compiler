@@ -1,7 +1,8 @@
+;@F ../../../src/cli/cli-command_access.adb
+;@9
 COMMAND_ACCESS = 'COMMAND_ACCESS'
 namespace COMMAND_ACCESS
 
-;@F ../../../src/cli/cli-command_access.adb
 ;@14
 
 if defined LOOKUP_L1_
@@ -11,6 +12,12 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
+;@T 1 A D 1 STANDARD.STRING
+;@A 2
+;@I 3
+;@T 2 C STANDARD.CHARACTER
+;@T 3 I 4 S STANDARD.INTEGER
 ELB 1
 ;@17
  hexa_show 'var elab I ', $
@@ -38,6 +45,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 
 begin:
 ;@19
@@ -230,6 +238,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_ACCESS.IS_PRESENT_L15__elab
 	BF	STANDARD.pe_raise_
@@ -276,6 +285,7 @@ PRMS
 	PRM QUALIFIER_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 QUALIFIER_ofs QUALIFIER
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_ACCESS.STATUS_OF_L16__elab
 	BF	STANDARD.pe_raise_
@@ -320,6 +330,7 @@ PRMS
 	PRM NAME_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_ACCESS.VALUE_COUNT_L17__elab
 	BF	STANDARD.pe_raise_
@@ -373,6 +384,8 @@ PRMS
 	PRM INDEX_ofs
 	PRM result__ofs
 endPRMS
+;@V t 1 NAME_ofs NAME
+;@V v 3 INDEX_ofs INDEX
 ELB 1
 	LD	0, STANDARD.CLI.COMMAND_ACCESS.GET_VALUE_L18__elab
 	BF	STANDARD.pe_raise_
@@ -393,6 +406,7 @@ VAR I_disp, D
 	SD  1,	I_disp
 
  hexa_show ' disp ', I_disp
+;@V V 3 I_disp I
 ;@86
  hexa_show 'var elab N ', $
 VAR N_disp, D
@@ -408,6 +422,7 @@ VAR N_disp, D
 	SD  1,	N_disp
 
  hexa_show ' disp ', N_disp
+;@V V 3 N_disp N
 
 begin:
 ;@89
@@ -440,6 +455,7 @@ L26:
 L25:
 ;@93
 VAR	VL28_disp, D
+;@V V 3 VL28_disp V
 	LI	1
 	SD  1,	VL28_disp
 VAR	LMT_VL28_disp, D

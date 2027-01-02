@@ -187,6 +187,10 @@ is					-----------
     function  CLASS_OF	( S :SYM_ID )			return SYM_CLASS;
     function  VALUE_OF	( S :SYM_ID )			return VALUE_TYPE;				--| leve si valeur non posee (garde anti bug de phase)
     function  CHEMIN	( S :SCOPE_ID )			return STRING;				--| noms des portees, de la racine a S, separes par '.'
+    function  NOM_SIMPLE	( S :SCOPE_ID )			return STRING;				--| lot 7 bis : le dernier seulement
+    function  ENGLOBANTE	( S :SCOPE_ID )			return SCOPE_ID;				--| lot 7 bis
+    function  VALUE_IS_SET	( S :SYM_ID )			return BOOLEAN;				--| lot 7 bis : VALUE_OF ne levera pas
+    function  CHERCHER	( PORTEE :SCOPE_ID; NAME :STRING )	return SYM_ID;				--| lot 7 bis : dans cette portee seulement, et value
     function  SCOPE_UNDER	( S :SYM_ID )			return SCOPE_ID;				--| scope OUVERT par S (classe SCOPE_NAME)
     procedure SET_EPOCH	( N :NATURAL );								--| epoque des boucles d'elements (TC-24)
 
@@ -291,6 +295,8 @@ is					-----------
     procedure NOTER_FICHIER	( NOM :STRING );								--| ;@F
     procedure NOTER_LIGNE	( N :NATURAL );								--| ;@n (0 : plus de ligne connue)
     procedure NOTER_RELANCE;										--| ;@R
+    procedure NOTER_SYMBOLE	( TEXTE :STRING; LECTURE :NATURAL );						--| lot 7 bis : les autres, ;@V, ;@T et leurs suites,
+												--| gardes tels quels avec la portee courante
     function  FICHIER_EN_LECTURE				return NATURAL;				--| a garder par LEX le temps d'un include
     procedure REPRENDRE	( FICHIER :NATURAL );
 
@@ -300,6 +306,13 @@ is					-----------
     function  FICHIER						return NATURAL;				--| son rang, 0 : inconnu
     function  RELANCE						return BOOLEAN;				--| exception relancee : son site est deja connu
 
+    function  NOMBRE_DE_SYMBOLES				return NATURAL;
+    function  SYMBOLE	( T :POSITIVE )			return STRING;				--| sans ";@"
+    function  PORTEE_DU_SYMBOLE	( T :POSITIVE )		return SYMBOLS.SCOPE_ID;
+    function  LECTURE_DU_SYMBOLE	( T :POSITIVE )		return NATURAL;				--| le .FINC, a un numero pres : ses types y sont
+												--| numerotes
+    function  LIGNE_DU_SYMBOLE	( T :POSITIVE )			return NATURAL;				--| de sa declaration, 0 : inconnue
+    function  FICHIER_DU_SYMBOLE	( T :POSITIVE )		return NATURAL;
     function  NOMBRE_DE_MARQUES					return NATURAL;
     function  NOMBRE_DE_FICHIERS				return NATURAL;
     function  NOM_DU_FICHIER	( F :POSITIVE )			return STRING;

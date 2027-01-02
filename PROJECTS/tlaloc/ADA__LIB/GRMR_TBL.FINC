@@ -363,6 +363,35 @@ VAR GRMR__dat, STANDARD.GRMR_TBL._GRMR_TBL_RECORD.size
 	SA	0, GRMR__u
 
  hexa_show ' disp ', GRMR_disp
+;@V I 1 GRMR_disp GRMR
+;@T 1 R STANDARD.GRMR_TBL._GRMR_TBL_RECORD STANDARD.GRMR_TBL.GRMR_TBL_RECORD
+;@C 2 N ST_TBL
+;@C 3 N ST_TBL_LAST
+;@C 4 N AC_SYM
+;@C 5 N AC_TBL
+;@C 3 N AC_SYM_LAST
+;@C 3 N AC_TBL_LAST
+;@C 6 N NTER_PG
+;@C 7 N NTER_LN
+;@C 3 N NTER_LAST
+;@T 2 A S 1  1  1000 STANDARD.GRMR_TBL.ST_TBL_TYPE
+;@A 3
+;@I 3
+;@T 3 I 4 S STANDARD.INTEGER
+;@T 4 A S 1  1  4800 STANDARD.GRMR_TBL.AC_SYM_TYPE
+;@A 8
+;@I 3
+;@T 5 A S 1  1  6000 STANDARD.GRMR_TBL.AC_TBL_TYPE
+;@A 9
+;@I 3
+;@T 6 A S 1  1  255 STANDARD.GRMR_TBL.NTER_PG_TYPE
+;@A 8
+;@I 3
+;@T 7 A S 1  1  255 STANDARD.GRMR_TBL.NTER_LN_TYPE
+;@A 8
+;@I 3
+;@T 8 I 1 U STANDARD.GRMR_TBL.AC_BYTE
+;@T 9 I 2 S STANDARD.GRMR_TBL.AC_SHORT
 ;@45
 GRMR_TBL_IO = 'GRMR_TBL_IO'
 namespace GRMR_TBL_IO
@@ -655,6 +684,7 @@ VAR PAS_disp, D
 	SD  1,	PAS_disp
 
  hexa_show ' disp ', PAS_disp
+;@V V 3 PAS_disp PAS
 
 begin:
 ;@43
@@ -751,6 +781,29 @@ PRMS
 	PRM MODE_ofs
 	PRM TEMP_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
+;@T 10 R STANDARD.GRMR_TBL.GRMR_TBL_IO._FILE_TYPE STANDARD.GRMR_TBL.GRMR_TBL_IO.FILE_TYPE
+;@C 3 N ID
+;@C 11 N NAME
+;@C 3 N NAME_LEN
+;@C 12 N IS_OPENED
+;@C 12 N IS_TEMP
+;@C 13 N MODE
+;@C 12 N AT_END_OF_FILE
+;@T 11 A S 1  1  1024 STANDARD.STRING
+;@A 14
+;@I 3
+;@T 12 B STANDARD.BOOLEAN
+;@T 13 E 1 STANDARD.GRMR_TBL.GRMR_TBL_IO.FILE_MODE
+;@E IN_FILE OUT_FILE
+;@T 14 C STANDARD.CHARACTER
+;@V v 3 ID_ofs ID
+;@V t 15 NAME_ofs NAME
+;@T 15 A D 1 STANDARD.STRING
+;@A 14
+;@I 3
+;@V v 13 MODE_ofs MODE
+;@V v 12 TEMP_ofs TEMP
 ELB 1
 
 begin:
@@ -958,6 +1011,10 @@ PRMS
 	PRM NAME_ofs
 	PRM FORM_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
+;@V v 13 MODE_ofs MODE
+;@V t 15 NAME_ofs NAME
+;@V t 15 FORM_ofs FORM
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.CREATE_L1__elab
 	BF	STANDARD.pe_raise_
@@ -966,6 +1023,7 @@ ELB 1
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
+;@V V 3 ERR_OR_ID_disp ERR_OR_ID
 
 begin:
 ;@85
@@ -1021,6 +1079,7 @@ end namespace
 	SA	2, NOM__u
 
  hexa_show ' disp ', NOM_disp
+;@V T 15 NOM_disp NOM
 
 begin:
 ;@90
@@ -1117,6 +1176,10 @@ PRMS
 	PRM NAME_ofs
 	PRM FORM_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
+;@V v 13 MODE_ofs MODE
+;@V t 15 NAME_ofs NAME
+;@V t 15 FORM_ofs FORM
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.OPEN_L2__elab
 	BF	STANDARD.pe_raise_
@@ -1125,6 +1188,7 @@ ELB 1
 VAR ERR_OR_ID_disp, D
 
  hexa_show ' disp ', ERR_OR_ID_disp
+;@V V 3 ERR_OR_ID_disp ERR_OR_ID
 
 begin:
 ;@116
@@ -1210,6 +1274,7 @@ VAR ERR_disp, D
 	SD  2,	ERR_disp
 
  hexa_show ' disp ', ERR_disp
+;@V V 3 ERR_disp ERR
 
 begin:
 ;@124
@@ -1258,6 +1323,7 @@ PRO	CLOSE_L3
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.CLOSE_L3__elab
 	BF	STANDARD.pe_raise_
@@ -1266,6 +1332,7 @@ ELB 1
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 
 begin:
 ;@143
@@ -1397,6 +1464,7 @@ PRO	DELETE_L4
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.DELETE_L4__elab
 	BF	STANDARD.pe_raise_
@@ -1405,6 +1473,7 @@ ELB 1
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 ;@161
  hexa_show 'var elab TEMP ', $
 VAR TEMP_disp, B
@@ -1413,6 +1482,7 @@ VAR TEMP_disp, B
 	SB  1,	TEMP_disp
 
  hexa_show ' disp ', TEMP_disp
+;@V V 12 TEMP_disp TEMP
 
 begin:
 ;@164
@@ -1519,6 +1589,8 @@ PRMS
 	PRM FILE_ofs
 	PRM MODE_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
+;@V v 13 MODE_ofs MODE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.RESET_L5__elab
 	BF	STANDARD.pe_raise_
@@ -1527,6 +1599,7 @@ ELB 1
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 
 begin:
 ;@181
@@ -1675,6 +1748,7 @@ PRO	RESET_L6
 PRMS
 	PRM FILE_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.RESET_L6__elab
 	BF	STANDARD.pe_raise_
@@ -1715,6 +1789,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.MODE_L7__elab
 	BF	STANDARD.pe_raise_
@@ -1756,6 +1831,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.NAME_L8__elab
 	BF	STANDARD.pe_raise_
@@ -1865,6 +1941,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.FORM_L9__elab
 	BF	STANDARD.pe_raise_
@@ -1918,6 +1995,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.IS_OPEN_L10__elab
 	BF	STANDARD.pe_raise_
@@ -1946,6 +2024,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
+;@V r 1 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.READ_L11__elab
 	BF	STANDARD.pe_raise_
@@ -1954,6 +2034,7 @@ ELB 1
 VAR BYTES_READ_disp, D
 
  hexa_show ' disp ', BYTES_READ_disp
+;@V V 3 BYTES_READ_disp BYTES_READ
 ;@264
  hexa_show 'var elab SIZE_BYTES ', $
 VAR SIZE_BYTES_disp, D
@@ -1962,11 +2043,13 @@ VAR SIZE_BYTES_disp, D
 	SD  1,	SIZE_BYTES_disp
 
  hexa_show ' disp ', SIZE_BYTES_disp
+;@V V 3 SIZE_BYTES_disp SIZE_BYTES
 ;@265
  hexa_show 'var elab MOTIF ', $
 VAR MOTIF_disp, D
 
  hexa_show ' disp ', MOTIF_disp
+;@V V 3 MOTIF_disp MOTIF
 
 begin:
 ;@268
@@ -2066,6 +2149,8 @@ PRMS
 	PRM FILE_ofs
 	PRM ITEM_ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
+;@V r 1 ITEM_ofs ITEM
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.WRITE_L12__elab
 	BF	STANDARD.pe_raise_
@@ -2074,6 +2159,7 @@ ELB 1
 VAR ERR_CODE_disp, D
 
  hexa_show ' disp ', ERR_CODE_disp
+;@V V 3 ERR_CODE_disp ERR_CODE
 ;@294
  hexa_show 'var elab SIZE_BYTES ', $
 VAR SIZE_BYTES_disp, D
@@ -2082,11 +2168,13 @@ VAR SIZE_BYTES_disp, D
 	SD  1,	SIZE_BYTES_disp
 
  hexa_show ' disp ', SIZE_BYTES_disp
+;@V V 3 SIZE_BYTES_disp SIZE_BYTES
 ;@295
  hexa_show 'var elab MOTIF ', $
 VAR MOTIF_disp, D
 
  hexa_show ' disp ', MOTIF_disp
+;@V V 3 MOTIF_disp MOTIF
 
 begin:
 ;@298
@@ -2177,6 +2265,7 @@ PRMS
 	PRM FILE_ofs
 	PRM result__ofs
 endPRMS
+;@V r 10 FILE_ofs FILE
 ELB 1
 	LD	0, STANDARD.GRMR_TBL.GRMR_TBL_IO.END_OF_FILE_L13__elab
 	BF	STANDARD.pe_raise_
@@ -2185,11 +2274,13 @@ ELB 1
 VAR POS_BYTES_disp, D
 
  hexa_show ' disp ', POS_BYTES_disp
+;@V V 3 POS_BYTES_disp POS_BYTES
 ;@318
  hexa_show 'var elab SIZ_BYTES ', $
 VAR SIZ_BYTES_disp, D
 
  hexa_show ' disp ', SIZ_BYTES_disp
+;@V V 3 SIZ_BYTES_disp SIZ_BYTES
 
 begin:
 ;@321
