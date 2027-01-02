@@ -1,0 +1,68 @@
+#!/bin/bash
+# Lot 8 : bibliotheque du run-time du profil P32 (32 bits, sans LONG_INTEGER) dans PROJECTS/runtime_p32.
+#	comp_PREDEFS_P32 T1	avec T1 ; sans argument, avec T2
+# Les sources sont ceux du profil P64, src/runtime, deduits par les regles ci-dessous, sauf ceux de
+# src/runtime/p32 (STANDARD, SYSTEM, CALENDAR), ecrits pour ce profil.  Rien n'est a entretenir en double.
+set -e
+trap 'echo "          ECHEC : comp_PREDEFS_P32, ligne $LINENO : $BASH_COMMAND"' ERR
+cd "$(dirname "$0")"
+
+rm -f diana.bin
+
+COMPILATEUR=${1:-T2}
+SRC="../src/runtime"
+PROJET="../PROJECTS/runtime_p32"
+rm -rf $PROJET
+mkdir -p $PROJET/ADA__LIB $PROJET/src
+
+# LONG_INTEGER et LONG_FLOAT n'existent plus.  Dans le code machine, un parametre ou un resultat tient un mot,
+# de 4 octets au lieu de 8 : les deplacements sont divises par 2, et l'acces a un mot de calcul (Q) devient
+# celui d'une adresse (A).
+for F in $SRC/*.ad[sb]
+do
+  LC_ALL=C sed -e 's/LONG_INTEGER/INTEGER/g' -e 's/LONG_FLOAT/FLOAT/g' \
+      -e 's/^\(  OCTETS_PAR_MOT[^:]*:constant[^:]*:= \)8;/\14;/' \
+      -e '/ASM_OP_[23]/{
+	s/\(OFS *=> *-\)8 /\14 /;	t fait
+	s/\(OFS *=> *-\)16 /\18 /;	t fait
+	s/\(OFS *=> *-\)24 /\112 /;	t fait
+	s/\(OFS *=> *-\)32 /\116 /;	t fait
+	s/\(OFS *=> *\)80 /\140 /;	t fait
+	s/\(OFS *=> *\)192 /\196 /;	t fait
+	s/\(OFS *=> *\)200 /\1100 /;	t fait
+	:fait
+	s/\(DISP *=> *-\)8,/\14,/;	t suite
+	s/\(DISP *=> *-\)16,/\18,/
+	:suite
+	s/\(OPCODE *=> *S\)Q/\1A/
+	s/\(OPCODE *=> *L\)Q/\1A/
+	s/\(OPCODE *=> *SI\)Q/\1A/
+	s/\(OPCODE *=> *LI\)Q/\1A/
+	}' $F > $PROJET/src/$(basename $F)
+done
+cp $SRC/p32/*.ad[sb] $PROJET/src/
+
+# Primitives de STANDARD propres a P32, en fin de la liste des declarations et en fin de corps.
+LC_ALL=C sed -i -e "/^  procedure.RENDRE.*;/r $SRC/p32/_standrd_declarations.inc" \
+	-e "/^  end.RENDRE;/{
+		n
+		r $SRC/p32/_standrd_corps.inc
+	}" $PROJET/src/_standrd.adb
+[ $(grep -c QUOTIENT_FIXE $PROJET/src/_standrd.adb) = 3 ]
+
+# FIXED_IO : le corps de src/runtime compte en LONG_FLOAT (53 bits) ; celui de P32, en entiers, le remplace.
+LC_ALL=C sed -i -e "/^.package body.*TEXT_IO/,/^is/{ /^is/r $SRC/p32/text_io_types.inc
+	}" -e "/^  package body.*FIXED_IO/,/^  end.FIXED_IO;/{ /^  end.FIXED_IO;/r $SRC/p32/text_io_fixed_io.inc
+	d
+	}" $PROJET/src/text_io.adb
+[ $(grep -c "^  end.FIXED_IO;" $PROJET/src/text_io.adb) = 1 ]
+
+UNITES="_standrd.ads system.ads machine_code.ads calendar.ads io_exceptions.ads appels_systeme.ads text_io.ads
+	direct_io.ads sequential_io.ads unchecked_conversion.ads unchecked_deallocation.ads tasking.ads
+	_standrd.adb calendar.adb text_io.adb appels_systeme.adb direct_io.adb sequential_io.adb tasking.adb"
+
+echo "          -----------------------------------"
+echo "          Compile P32 PREDEF UNITS with $COMPILATEUR"
+echo "          -----------------------------------"
+for F in $UNITES ; do ./$COMPILATEUR LOAD /PROJECT=$PROJET src/$F ; done
+for F in $UNITES ; do ./$COMPILATEUR COMPILE /PROJECT=$PROJET src/$F ; done

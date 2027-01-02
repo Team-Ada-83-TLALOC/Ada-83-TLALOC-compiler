@@ -34,7 +34,7 @@ Ada 83 powered some of the most critical systems in computing history:
 - **Modern Bootstrap Toolchain**: Initially built with GNAT 13.3.0, can generate text FASM assembly or direct code for 3 processor types.
 - **Separate Compilation**: Full library management with `.DCL`, `.BDY`, `.SUB` files
 - **Debug-Friendly**: Multiple well separated compilation phases with inspection options
-- **Portable Stack Machine Backend**: LLIR (Low Level Intermediate Representation) with code generation for x86-64/Linux, AArch64/Linux, risc-V64/Linux.
+- **Portable Stack Machine Backend**: LLIR (Low Level Intermediate Representation) with code generation for x86-64/Linux, AArch64/Linux, risc-V64/Linux, and ARMv6/Linux (32 bits, profile without LONG_INTEGER).
 
 ---
 
@@ -113,7 +113,7 @@ Ada83_TLALOC/
 
 ### Target Platform
 - **OS**: Linux (Ubuntu 24.04+)
-- **Processors**: x86-64, arm AArch64, RISC-V64
+- **Processors**: x86-64, arm AArch64, RISC-V64, arm 32 bits from ARMv6 on (Raspberry Pi B+)
 - **Assembler**: fasmg (Flat Assembler) or TLALOC.TARGET_CODE
 - **Output**: ELF 64 Linux executables
 - **tested SBC**:

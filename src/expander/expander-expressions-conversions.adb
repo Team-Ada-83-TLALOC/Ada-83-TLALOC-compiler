@@ -441,16 +441,16 @@ is
       OK		: BOOLEAN;
     begin
       BORNES_DE_BASE( TARGET_TYPE, BAS, HAUT, OK );
-      if  not CODI.CHECKS_ENABLED  or else  not OK  or else  HAUT /= LONG_INTEGER'LAST  then
+      if  not CODI.CHECKS_ENABLED  or else  not OK  or else  HAUT /= CODI.MOT_LAST  then
         return;
       end if;
       PUT_LINE( tab & "DUP" );
-      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( LONG_INTEGER'FIRST ) );
+      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( CODI.MOT_FIRST ) );
       PUT_LINE( tab & "CVTIF" );
       PUT_LINE( tab & "FCLT" );
       PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
       PUT_LINE( tab & "DUP" );
-      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( LONG_INTEGER'LAST ) );
+      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( CODI.MOT_LAST ) );
       PUT_LINE( tab & "CVTIF" );
       PUT_LINE( tab & "FCGE" );
       PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
@@ -476,12 +476,8 @@ is
         begin
 	  declare
 		SMALL_VAL : TREE		:= D( CD_IMPL_SMALL, SRC_TYPE );
-		NUMER	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_NUMER, SMALL_VAL ) ) );
-		DENOM	: LONG_INTEGER	:= LONG_INTEGER'VALUE( PRINT_NUM( D( XD_DENOM, SMALL_VAL ) ) );
 	  begin
-		PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( NUMER ) );
-		PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( DENOM ) );
-		PUT_LINE( tab & "CVTXI" );
+		FIXES.EMIT_RAPPORT( FIXES.TERME_SMALL( SMALL_VAL, TRUE ), FIXES.TERME_SMALL( SMALL_VAL, FALSE ), "CVTXI" );
 	  end;
 
         end		FIXED_TO_INT;
@@ -514,14 +510,12 @@ is
 		  PUT_LINE( tab & "CVTIF" );								-- La mantisse fixed est deja au sommet de la pile.
 
 		  if  NUMER_SMALL /= 1  then
-		    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, SOURCE_SMALL ) ) );
-		    PUT_LINE( tab & "CVTIF" );
+		    FIXES.EMIT_FLOTTANT( FIXES.TERME_SMALL( SOURCE_SMALL, TRUE ) );
 		    PUT_LINE( tab & "FMUL" );
 		  end if;
 
 		  if DENOM_SMALL /= 1 then
-		    PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, SOURCE_SMALL ) ) );
-		    PUT_LINE( tab & "CVTIF" );
+		    FIXES.EMIT_FLOTTANT( FIXES.TERME_SMALL( SOURCE_SMALL, FALSE ) );
 		    PUT_LINE( tab & "FDIV" );
 		  end if;
 		end	FIXED_TO_FLOAT_USUAL;
@@ -551,9 +545,8 @@ is
 
     begin
         if  SRC_TYPE.TY = DN_INTEGER  or  SRC_TYPE.TY = DN_UNIVERSAL_INTEGER  then			-- INTEGER deja empile (lot 67 : FIX (3),
-	PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );				-- litteral universel ; il restait non converti)
-	PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );				-- NUMER
-	PUT_LINE( tab & "CVTIX" );
+	FIXES.EMIT_RAPPORT( FIXES.TERME_SMALL( TARGET_SMALL, FALSE ),						-- litteral universel ; il restait non converti)
+			FIXES.TERME_SMALL( TARGET_SMALL, TRUE ), "CVTIX" );
 
         elsif  SRC_TYPE.TY = DN_FLOAT  or  SRC_TYPE.TY = DN_UNIVERSAL_REAL  then				-- LONG_FLOAT deja empile
 				--------------------
@@ -564,14 +557,12 @@ is
 
 	begin
 	  if  DENOM_SMALL /= 1  then
-		PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_DENOM, TARGET_SMALL ) ) );
-		PUT_LINE( tab & "CVTIF" );
+		FIXES.EMIT_FLOTTANT( FIXES.TERME_SMALL( TARGET_SMALL, FALSE ) );
 		PUT_LINE( tab & "FMUL" );
 	  end if;
 
 	  if  NUMER_SMALL /= 1  then
-		PUT_LINE( tab & "LI" & tab & PRINT_NUM( D( XD_NUMER, TARGET_SMALL ) ) );
-		PUT_LINE( tab & "CVTIF" );
+		FIXES.EMIT_FLOTTANT( FIXES.TERME_SMALL( TARGET_SMALL, TRUE ) );
 		PUT_LINE( tab & "FDIV" );
 	  end if;
 
@@ -629,7 +620,7 @@ is
 	end if;
 	REP := QUOTIENT( PRODUIT( V, LIRE( PRINT_NUM( D( XD_DENOM, SMALL ) ) ) ),
 		       LIRE( PRINT_NUM( D( XD_NUMER, SMALL ) ) ) );
-	if  TIENT_64( REP )  then
+	if  TIENT_MOT( REP )  then
 	  PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( REP ) );
 	else
 	  PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );					--| hors du type de base
@@ -1016,7 +1007,7 @@ is
 	    PUT_LINE( tab & "DUP" );
 	    if COMP_BITS /= 1 then
 	      PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
-	      PUT_LINE( tab & "MUL" );
+	      CODI.PRODUIT_DE_TAILLE;
 	    end if;
 	    CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	    PUT_LINE( tab & "SD  " & LVL_STR & ", " & ANON & "_info.SIZ__" );

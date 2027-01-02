@@ -58,7 +58,7 @@ is				--------
 				-- LE TAS (lot 4)
 				-- L'expanseur appelle RESERVER pour tout allocateur et RENDRE pour UNCHECKED_DEALLOCATION.
 				--
-				-- Le tas est un tableau de mots de 8 octets.  Un bloc est repere par le rang de son premier
+				-- Le tas est un tableau de mots de 8 octets (4 en P32).  Un bloc est repere par le rang de son premier
 				-- mot et ne porte aucun en-tete : son etat et sa longueur sont dans la CARTE, un octet par mot.
 				-- Les blocs neufs sont pris du haut vers le bas (SOMMET), les blocs rendus sont repris par
 				-- longueur exacte (LIBRES) ou dans la liste des grands ; le premier mot d'un bloc libre porte
@@ -74,7 +74,9 @@ is				--------
 				-- Les types _tas et _carte ont un nom qu'aucun programme ne peut ecrire : leurs NEW sont les seuls
 				-- que l'expanseur code par HEAP_ALLOC.
 
-  DERNIER_MOT	:constant		:= 8 * 1024 * 1024 - 1;						-- 64 Mio moins un mot
+  OCTETS_PAR_MOT	:constant		:= 8;								-- lot 8 : comp_PREDEFS_P32 met 4
+  MOT_ENTAME	:constant		:= OCTETS_PAR_MOT - 1;
+  DERNIER_MOT	:constant		:= 8 * 1024 * 1024 - 1;						-- 64 Mio moins un mot (P32 : 32 Mio)
   PETIT		:constant		:= 60;
   LIBRE		:constant		:= 64;
   ESSAIS		:constant		:= 64;								-- grands blocs examines avant de prendre du neuf
@@ -645,10 +647,10 @@ is				--------
     L		: INTEGER;
     I		: RANG	:= 0;
   begin
-    if  OCTETS < 0  or else  OCTETS > 8 * DERNIER_MOT  then
+    if  OCTETS < 0  or else  OCTETS > OCTETS_PAR_MOT * DERNIER_MOT  then
       raise STORAGE_ERROR;
     end if;
-    L := INTEGER( ( OCTETS + 7 ) / 8 );
+    L := INTEGER( ( OCTETS + MOT_ENTAME ) / OCTETS_PAR_MOT );
     if  L = 0  then
       L := 1;											-- objet vide : une adresse a lui
     end if;
@@ -670,7 +672,7 @@ is				--------
         if  BASE = 0  then
 	BASE := LONG_INTEGER( TAS( 1 )'ADDRESS );
         end if;
-        return  BASE + 8 * LONG_INTEGER( SOMMET - 1 );
+        return  BASE + OCTETS_PAR_MOT * LONG_INTEGER( SOMMET - 1 );
       end if;
       DANS_LE_RENDU( L, I );
       if  I = 0  and then  A_REGROUPER  then
@@ -685,7 +687,7 @@ is				--------
     for  K in I .. I + L - 1  loop
       TAS( K ) := 0;
     end loop;
-    return  BASE + 8 * LONG_INTEGER( I - 1 );
+    return  BASE + OCTETS_PAR_MOT * LONG_INTEGER( I - 1 );
   end	RESERVER;
 	--------
 
@@ -698,10 +700,10 @@ is				--------
     D		: LONG_INTEGER	:= ADRESSE - BASE;
     I		: MOT;
   begin
-    if  BASE = 0  or else  D < 0  or else  D >= 8 * DERNIER_MOT  or else  D mod 8 /= 0  then
+    if  BASE = 0  or else  D < 0  or else  D >= OCTETS_PAR_MOT * DERNIER_MOT  or else  D mod OCTETS_PAR_MOT /= 0  then
       return;
     end if;
-    I := INTEGER( D / 8 ) + 1;
+    I := INTEGER( D / OCTETS_PAR_MOT ) + 1;
     if  CARTE( I ) in 1 .. PETIT + 1  then
       RANGER( I, LONGUEUR( I ) );
       A_REGROUPER := TRUE;

@@ -31,6 +31,8 @@ is
   R_RSP		:constant	:=  256;
   R_CSP		:constant	:= 1024;
 
+  OCTETS_PAR_MOT	:constant	:= 8;									-- lot 8 : comp_PREDEFS_P32 met 4
+
   type CONTEXTE		is array( 0 .. 25 ) of LONG_INTEGER;
 
   type BLOC		is array( NATURAL range <> ) of LONG_INTEGER;
@@ -245,7 +247,7 @@ is
     end loop;
 
     P := new DESCRIPTEUR;
-    P.MEMOIRE := new BLOC( 0 .. TAILLE / 8 - 1 );
+    P.MEMOIRE := new BLOC( 0 .. TAILLE / OCTETS_PAR_MOT - 1 );
     P.TAILLE  := TAILLE;
     P.SUIVANT := null;
     return  P;
@@ -257,14 +259,14 @@ is
 			--------
   procedure		PREPARER		( P :POINT; ENTREE :SYSTEM.ADDRESS )				-- apres PHOTOGRAPHIER, qui a pris le display
   is			--------
-    MOTS	:constant NATURAL	:= P.TAILLE / 8;
+    MOTS	:constant NATURAL	:= P.TAILLE / OCTETS_PAR_MOT;
     HUIT	:constant NATURAL	:= MOTS / 8;							-- un huitieme du bloc, en mots
     M	: ACCES_BLOC	:= P.MEMOIRE;
     BASE	: LONG_INTEGER;
     COP	: LONG_INTEGER;
   begin
     BASE := LONG_INTEGER( M( 0 )'ADDRESS );
-    COP  := BASE + LONG_INTEGER( 8 * 6 * HUIT );							-- co-pile : les deux derniers huitiemes
+    COP  := BASE + LONG_INTEGER( OCTETS_PAR_MOT * 6 * HUIT );							-- co-pile : les deux derniers huitiemes
 
     P.CTX( PC )	 := LONG_INTEGER( ENTREE );
     P.CTX( DSP )	 := BASE;									-- cellule factice ; le premier push ecrit en BASE + 8
@@ -274,9 +276,9 @@ is
     P.CTX( CFP )	 := COP;
     P.CTX( CSP )	 := COP + 8;
     P.CTX( DR )	 := 0;
-    P.CTX( LIM_DSP ) := BASE + LONG_INTEGER( 8 * 5 * HUIT ) - R_DSP;				-- pile data : cinq huitiemes
-    P.CTX( LIM_RSP ) := BASE + LONG_INTEGER( 8 * 5 * HUIT ) + R_RSP;				-- retours : un huitieme
-    P.CTX( LIM_CSP ) := BASE + LONG_INTEGER( 8 * MOTS ) - R_CSP;
+    P.CTX( LIM_DSP ) := BASE + LONG_INTEGER( OCTETS_PAR_MOT * 5 * HUIT ) - R_DSP;				-- pile data : cinq huitiemes
+    P.CTX( LIM_RSP ) := BASE + LONG_INTEGER( OCTETS_PAR_MOT * 5 * HUIT ) + R_RSP;				-- retours : un huitieme
+    P.CTX( LIM_CSP ) := BASE + LONG_INTEGER( OCTETS_PAR_MOT * MOTS ) - R_CSP;
     P.CTX( EXC_TOP )	   := 0;								-- l'enveloppe d'une tache traite toute exception
     P.CTX( EXC_CURRENT ) := 0;
 

@@ -105,7 +105,7 @@ def installe_sources( t, w ):
 def patch_memsz( fichier, reserve ):
 	with open( fichier, 'r+b' ) as h:
 		b = bytearray( h.read( 128 ) )
-		if b[ :4 ] != b'\x7fELF':  return
+		if b[ :4 ] != b'\x7fELF'  or  b[ 4 ] == 1:  return				# ELF de 32 bits : rien a rogner (lot 8)
 		phoff  = struct.unpack_from( '<Q', b, 32 )[ 0 ]
 		filesz = struct.unpack_from( '<Q', b, phoff + 32 )[ 0 ]
 		memsz  = struct.unpack_from( '<Q', b, phoff + 40 )[ 0 ]
@@ -128,11 +128,22 @@ def pile_max():
 	except Exception:
 		pass
 
-CIBLES	= { 'X86_64': ( ".x86exe", None ), 'ARM64': ( ".arm64exe", "qemu-aarch64" ), 'RISCV64': ( ".riscv64exe", "qemu-riscv64" ) }
+CIBLES	= { 'X86_64': ( ".x86exe", None ), 'ARM64': ( ".arm64exe", "qemu-aarch64" ), 'RISCV64': ( ".riscv64exe", "qemu-riscv64" ),
+	    'ARMV6': ( ".armv6exe", "qemu-arm" ) }
 	# lot 5 : cible des programmes de test -> suffixe de l'executable, emulateur (le compilateur, lui, reste en x86-64)
 
 def cible_de( a ):
 	return getattr( a, 'cible', None ) or 'X86_64'
+
+def choisit_profil( a ):
+	"""Lot 8 : ARMV6 est du profil P32, qui a son runtime (bin/comp_PREDEFS_P32 en ecrit les sources) et ses macros."""
+	global RUNTIME, MACROS, TYPES_ABSENTS
+	if cible_de( a ) != 'ARMV6':  return
+	os.environ[ 'QEMU_CPU' ] = 'arm1176'							# celui de la Raspberry Pi B+ : rien d'ARMv7
+	RUNTIME	= os.path.join( DEPOT, "PROJECTS", "runtime_p32", "src" )
+	MACROS	= lit_macros( os.path.join( ICI, "macros_tlaloc_p32.dfs" ) )
+	if not MACROS:  sys.exit( "MACROS ACVC ABSENTES : macros_tlaloc_p32.dfs" )
+	TYPES_ABSENTS	= [ MACROS[ m ] for m in ( 'NAME', 'FLOAT_NAME', 'FIXED_NAME' ) if MACROS.get( m, '' ).startswith( 'NO_SUCH_' ) ] + [ "LONG_INTEGER", "LONG_FLOAT" ]
 
 def verifie_cible( a ):
 	emulateur = CIBLES[ cible_de( a ) ][ 1 ]
@@ -192,7 +203,9 @@ def prepare_base( exe_dir, exe, base, acvc ):
 		shutil.copy( os.path.join( acvc, "support", f ), base )
 	for f in SUPPORT_OPT:
 		shutil.copy( os.path.join( acvc, "support", f ), base )
-	shutil.copy( os.path.join( ICI, "fcndecl_tlaloc.ada" ), os.path.join( base, "fcndecl.ada" ) )		# lot 72 : SPPRT13
+	texte = open( os.path.join( ICI, "fcndecl_tlaloc.ada" ) ).read()								# lot 72 : SPPRT13
+	if 'runtime_p32' in RUNTIME:  texte = texte.replace( "LONG_INTEGER", "INTEGER" )						# lot 8
+	open( os.path.join( base, "fcndecl.ada" ), "w" ).write( texte )
 	open( os.path.join( base, "spprt13.ada" ), "w" ).write( substitue( open( os.path.join( acvc, "support", "spprt13sp.tst" ), errors = 'replace' ).read() ) )
 	lib = os.path.join( base, "ADA__LIB" )
 	for f in PREDEFS + SUPPORT + SUPPORT_OPT + SUPPORT_13:
@@ -282,10 +295,10 @@ def compile_serie( exe_dir, exe, w, fichiers, delai ):
 		ls = out.splitlines()
 		errs = [ ( m.group( 1 ), ls[ i - 1 ] if i else '' ) for i, m in enumerate( map( RE_ERREUR.match, ls ) ) if m ]
 		if errs:
-			reels = [ e for e, src in errs if not re.search( r'N/A\s*=>\s*ERROR', src, re.I ) and not RE_ERREUR.match( src ) ]
-			if not reels and all( re.search( r'N/A\s*=>\s*ERROR', src, re.I ) for e, src in errs if not RE_ERREUR.match( src ) ):
+			reels = [ e for e, src in errs if not re.search( r'N/?A\s*=>\s*ERROR', src, re.I ) and not RE_ERREUR.match( src ) ]
+			if not reels and all( re.search( r'N/?A\s*=>\s*ERROR', src, re.I ) for e, src in errs if not RE_ERREUR.match( src ) ):
 				return 'NA_REJET', errs[ 0 ][ 0 ], journal
-			na = [ e for e, src in errs if re.search( r'N/A\s*=>\s*ERROR', src, re.I ) ]
+			na = [ e for e, src in errs if re.search( r'N/?A\s*=>\s*ERROR', src, re.I ) ]
 			if na:  return 'NA_REJET', na[ 0 ] + " (+ erreurs consecutives)", journal
 				# lot 72 : une ligne N/A => ERROR rejetee rend le test non applicable ; les erreurs
 				# qui suivent (type inexistant reutilise plus loin) en sont la consequence
@@ -294,8 +307,8 @@ def compile_serie( exe_dir, exe, w, fichiers, delai ):
 				return 'NA_REJET', refus[ 0 ] + " (critere d'applicabilite)", journal
 				# lot 78 : corps generique compile dans un autre fichier, apres l'unite qui l'instancie : le refus
 				# (LRM 10.3) est celui que le test declare non applicable (APPLICABILITY CRITERIA : ca2009c, ca2009f)
-			trop = [ e for e in reels if 'TOO LARGE FOR IMPLEMENTATION' in e ]
-			if trop and len( trop ) == len( reels ) and any( RE_APPLICABILITE.search( x ) and re.search( r'N/A\s*=>\s*ERROR', x, re.I )
+			trop = [ e for e in reels if 'TOO LARGE FOR IMPLEMENTATION' in e  or  'FIXED TYPE TOO LARGE' in e ]		# lot 8 : DELTA 2.0 ** (-48) en P32
+			if trop and ( len( trop ) == len( reels )  or  'FIXED' in trop[ 0 ] ) and any( RE_APPLICABILITE.search( x ) and re.search( r'N/?A\s*=>\s*ERROR', x, re.I )
 			                                                  for x in ( open( q, errors = 'replace' ).read() for _, _, q in fichiers ) ):
 				return 'NA_REJET', trop[ 0 ] + " (critere d'applicabilite)", journal
 				# lot 93 : c46012s -- DIGITS 23 non supporte, la declaration DOIT etre rejetee ; le
@@ -621,6 +634,7 @@ def main():
 	p.add_argument( "--tlaloc", default = os.path.join( DEPOT, "bin", "TLALOC.x86exe" ) )
 	p.add_argument( "--t1", default = None )
 	p.add_argument( "--reserve", type = int, default = 4 << 30 )
+	p.add_argument( "--cible", choices = sorted( CIBLES ), default = "X86_64", help = "lot 8 : ARMV6 prepare la base du profil P32 ; les autres ont la meme" )
 	p = sp.add_parser( "lance" )
 	p.add_argument( "--chapitres", default = None )
 	p.add_argument( "--motif", default = None )
@@ -641,6 +655,7 @@ def main():
 	p = sp.add_parser( "rapport" )
 	p.add_argument( "--top", type = int, default = 25 )
 	a = ap.parse_args()
+	choisit_profil( a )
 	{ "prepare": cmd_prepare, "lance": cmd_lance, "rapport": cmd_rapport }[ a.cmd ]( a )
 
 if __name__ == "__main__":

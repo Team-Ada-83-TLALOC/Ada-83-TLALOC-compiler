@@ -479,6 +479,7 @@ is				------
       when X86_64  => DISPLAY := 15;	PILE := 6;
       when ARM64   => DISPLAY := 28;	PILE := 29;
       when RISCV64 => DISPLAY := 9;	PILE := 8;
+      when ARMV6   => DISPLAY := 10;	PILE := 11;								--| lot 8
     end case;
     OP_BASE( DISPLAY, 8 * NIVEAU );  OP( 16#06# );								--| deref
     if  NIVEAU > 0  then
@@ -506,6 +507,7 @@ is				------
       when X86_64  => ULEB( 6 );
       when ARM64   => ULEB( 29 );
       when RISCV64 => ULEB( 8 );
+      when ARMV6   => ULEB( 11 );									--| lot 8
     end case;
     ECRIRE_EXPR;
 

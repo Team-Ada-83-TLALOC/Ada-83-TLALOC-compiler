@@ -448,6 +448,36 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
     end	DECLARE_TEMPORARIES;
 	-------------------
 
+			---------------
+    procedure		LONGUEUR_BORNEE	( I :POSITIVE )
+    is			---------------
+	--| Lot 8 (P32) : bornes de tout le sous-type d'indice (T range <>), INTEGER'FIRST .. INTEGER'LAST souvent :
+	--| cette longueur, que rien ne lira, ne tient pas dans un mot.  Au-dela de 2**30 par les moities : INTEGER'LAST.
+      GRANDE	:constant STRING	:= LABEL_STR( NEW_LABEL );
+      FIN		:constant STRING	:= LABEL_STR( NEW_LABEL );
+    begin
+      PUT_LINE( tab & "LD  " & LVL_STR & ", " & LST_NAME( I ) );
+      PUT_LINE( tab & "LI" & tab & "1" );
+      PUT_LINE( tab & "SAR" );
+      PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( I ) );
+      PUT_LINE( tab & "LI" & tab & "1" );
+      PUT_LINE( tab & "SAR" );
+      PUT_LINE( tab & "SUB" );
+      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( CODI.PUISSANCE_MOT - 1 ) );
+      PUT_LINE( tab & "CGE" );
+      PUT_LINE( tab & "BT" & tab & GRANDE );
+      PUT_LINE( tab & "LD  " & LVL_STR & ", " & LST_NAME( I ) );
+      PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( I ) );
+      PUT_LINE( tab & "SUB" );
+      PUT_LINE( tab & "INC" );
+      PUT_LINE( tab & "CLAMP0" );
+      PUT_LINE( tab & "BRA" & tab & FIN );
+      PUT_LINE( GRANDE & ':' );
+      PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( CODI.MOT_LAST ) );
+      PUT_LINE( FIN & ':' );
+    end	LONGUEUR_BORNEE;
+	---------------
+
 			--------------------
     procedure		COMPUTE_DYNAMIC_DIMS
     is			--------------------
@@ -480,11 +510,15 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
         PUT_LINE( tab & "SD  " & LVL_STR & ", " & LST_NAME( I ) );
         end if;
 
+        if  IDL.PROFIL_32  and then  not LONGUEURS_SURES  then
+	LONGUEUR_BORNEE( I );									--| lot 8
+        else
         PUT_LINE( tab & "LD  " & LVL_STR & ", " & LST_NAME( I ) );
         PUT_LINE( tab & "LD  " & LVL_STR & ", " & FST_NAME( I ) );
         PUT_LINE( tab & "SUB" );
         PUT_LINE( tab & "INC" );
         PUT_LINE( tab & "CLAMP0" );
+        end if;
         PUT_LINE( tab & "SD  " & LVL_STR & ", " & LEN_NAME( I ) );
       end loop;
 

@@ -144,6 +144,21 @@ is
     end	PREFIX_TYPE_SPEC;
 	----------------
 
+		------------
+    procedure	GARDE_DU_MOT	( EXTREME :LONG_INTEGER )
+    is		------------
+	--| Lot 8 : INTEGER est le mot de calcul en P32 ; 'SUCC et 'PRED de son extreme y leveraient la faute de la
+	--| machine, NUMERIC_ERROR, avant le controle du type de base, qui doit CONSTRAINT_ERROR (LRM 3.5.5).
+    begin
+      if  IDL.PROFIL_32  and then  CODI.CHECKS_ENABLED  and then  PREFIX_TYPE_SPEC.TY = DN_INTEGER  then
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( EXTREME ) );
+        PUT_LINE( tab & "CEQ" );
+        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      end if;
+    end	GARDE_DU_MOT;
+	------------
+
 		----------
     function	FLOAT_BITS	return INTEGER
     is		----------
@@ -306,6 +321,7 @@ is
 	exception
 	  when CONSTRAINT_ERROR =>  GRAND := TRUE;						--| lot 105 : numerateur ou denominateur
 	end;											--| hors de 64 bits (small 2**(-63),
+	GRAND := GRAND  or else  abs NV > CODI.MOT_LAST  or else  DV > CODI.MOT_LAST;				--| lot 8
 	if  GRAND  then										--| c35a04b) : double exact le plus proche
 	  FIXES.CODE_VALEUR_STATIQUE( VAL, TREE_VOID );
 	else
@@ -1449,7 +1465,7 @@ is
 	    HI_B  := VALEUR_64( D( AS_EXP2, RNG ) );
 	    if  HI_B < LO  then
 	      LEN := 0;							-- intervalle nul
-	    elsif  LO < 0  and then  HI_B >= LO + LONG_INTEGER'LAST  then			--| longueur hors de 64 bits
+	    elsif  LO < 0  and then  HI_B >= LO + CODI.MOT_LAST  then			--| longueur hors d'un mot
 	      PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
 	      PUT_LINE( tab & "LI" & tab & "0" );
 	      return;
@@ -2385,6 +2401,7 @@ is
         if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
 	TROU( "CODE_ATTRIBUTE 'PRED : forme directe AS_EXP imprevue" );
         end if;
+        GARDE_DU_MOT( CODI.MOT_FIRST );
         PUT_LINE( tab & "DEC" );
         CODE_CONTROLE_TYPE_DE_BASE( PREFIX_TYPE_SPEC, "STANDARD.ce_raise_", DISCRET => TRUE );		--| lot 48 : LRM 3.5.5
 
@@ -2425,6 +2442,7 @@ is
         if  D( AS_EXP, ATTRIBUTE ) /= TREE_VOID  then
 	TROU( "CODE_ATTRIBUTE 'SUCC : forme directe AS_EXP imprevue" );
         end if;
+        GARDE_DU_MOT( CODI.MOT_LAST );
         PUT_LINE( tab & "INC" );
         CODE_CONTROLE_TYPE_DE_BASE( PREFIX_TYPE_SPEC, "STANDARD.ce_raise_", DISCRET => TRUE );		--| lot 48 : LRM 3.5.5
       elsif  CHN_ATTR( 6 ) = 'E'  then

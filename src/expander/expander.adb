@@ -42,6 +42,7 @@ is
     TAILLE_MAX_BITS		: constant		:= 2 ** 31 - 1;					--| lot Booch A22 : tailles rangees sur 32 bits ;
     TAILLE_MAX_OCTETS		: constant		:= TAILLE_MAX_BITS / 8;				--| objet de 256 Mio ou plus : STORAGE_ERROR
     TAILLE_SENTINELLE		: constant		:= -2 ** 31;					--| taille d'un TYPE trop grand : toute allocation la refuse
+    procedure PRODUIT_DE_TAILLE;										--| lot 8 : MUL d'une longueur et d'une taille de composant
     procedure CONTROLE_TAILLE ( EN_BITS :BOOLEAN := TRUE; PATRON :BOOLEAN := FALSE );				--| taille au sommet, gardee ; -1 (non contraint) passe
 
     UNITE_COURANTE			: TREE		:= TREE_VOID;					--| tasking E1 : l'unite de compilation en cours d'expansion
@@ -65,22 +66,27 @@ is
     subtype OFFSET_VAL		is INTEGER		range -MAX_OFFSET .. MAX_OFFSET;
 
     STORAGE_UNIT			: constant		:= 8;					--| OCTET DE 8 bits
-    STACK_ELEMENT_SIZE		: constant		:= 8;					--| LA PILE EST GEREE PAR QUAD WORDS SUR X86-64
-    ADDR_SIZE			: constant		:= 8;					--| ADRESSES SUR 64 BITS
+    STACK_ELEMENT_SIZE		: POSITIVE		:= 8;					--| LA PILE EST GEREE PAR QUAD WORDS SUR X86-64
+    ADDR_SIZE			: POSITIVE		:= 8;					--| ADRESSES SUR 64 BITS
     BOOL_SIZE			: constant		:= 1;					--| BOOLEEN SUR 1 OCTET
     CHAR_SIZE			: constant		:= 1;					--| CARACTERE SUR 8 BITS
-    INTG_SIZE			: constant		:= 8;					--| ENTIER SUR 64 BITS
+    INTG_SIZE			: POSITIVE		:= 8;					--| ENTIER SUR 64 BITS
 
 				--| Lot 6 : largeur d'une adresse et d'un mot de calcul.  Chaque emission dit laquelle
-				--| des deux elle veut ; seules les valeurs d'ici changeront avec le profil (P32 : 'D',
-				--| 'D', "4", "12", "16").  L'alignement sur 8 octets, lui, reste ecrit sur place.
+				--| des deux elle veut ; seules les valeurs d'ici changent avec le profil (lot 8,
+				--| CHOISIR_LE_PROFIL).  L'alignement sur 8 octets, lui, reste ecrit sur place.
 				--|	VAR X, T_ADR	LA SA	"L" & T_ADR	une adresse, ou une longueur ou un pas en octets
 				--|	VAR X, T_MOT		"L" & T_MOT	une valeur : entier, fixe, flottant, resultat scalaire
-    T_ADR				: constant CHARACTER	:= 'Q';					--| lettre LLIR d'une cellule d'adresse
-    T_MOT				: constant CHARACTER	:= 'Q';					--| lettre LLIR d'une cellule de calcul
-    OFS_INFO			: constant STRING		:= "8";					--| doublet : info_ptr, apres data_ptr (ADDR_SIZE)
-    OFS_IMAGES			: constant STRING		:= "16";					--| patron d'enumeration : doublet des images,
-    OFS_IMAGES_INFO		: constant STRING		:= "24";					--| apres SIZ__, FST, LST (3 mots de 32 bits), cadre
+    T_ADR				: CHARACTER		:= 'Q';					--| lettre LLIR d'une cellule d'adresse
+    T_MOT				: CHARACTER		:= 'Q';					--| lettre LLIR d'une cellule de calcul
+    OFS_INFO			: STRING( 1 .. 1 )		:= "8";					--| doublet : info_ptr, apres data_ptr (ADDR_SIZE)
+    OFS_IMAGES			: STRING( 1 .. 2 )		:= "16";					--| patron d'enumeration : doublet des images,
+    OFS_IMAGES_INFO		: STRING( 1 .. 2 )		:= "24";					--| apres SIZ__, FST, LST (3 mots de 32 bits), cadre
+    MOT_FIRST			: LONG_INTEGER		:= LONG_INTEGER'FIRST;				--| lot 8 : les valeurs d'un mot de calcul de la cible
+    MOT_LAST			: LONG_INTEGER		:= LONG_INTEGER'LAST;
+    PUISSANCE_MOT			: LONG_INTEGER		:= 2 ** 62;					--| la plus grande puissance de 2 qui y tient
+
+    procedure CHOISIR_LE_PROFIL;										--| lot 8 : les valeurs de P32 si IDL.PROFIL_32
 
     type LOOP_CODE			is (DEC, GT, INC, LT);
 
@@ -326,6 +332,7 @@ is
       function  QUOTIENT		( A, B :ENTIER_EXACT )	return ENTIER_EXACT;			--| tronque vers zero (comme "/" d'Ada)
       function  RESTE		( A, B :ENTIER_EXACT )	return ENTIER_EXACT;			--| signe de A (comme "rem")
       function  PGCD		( A, B :ENTIER_EXACT )	return ENTIER_EXACT;			--| positif ; PGCD( 0, 0 ) = 0
+      function  TIENT_MOT		( E :ENTIER_EXACT )		return BOOLEAN;				--| lot 8 : MOT_FIRST .. MOT_LAST
       function  TIENT_64		( E :ENTIER_EXACT )		return BOOLEAN;				--| -2**63 .. 2**63 - 1
       function  VALEUR_64		( E :ENTIER_EXACT )		return LONG_INTEGER;			--| exige TIENT_64
 
@@ -859,6 +866,11 @@ is
 
 
 begin
+  if  NOM_TEXTE /= ""  then
+    IDL.PROFIL_32 := CPU_NAME = "ARMV6";									--| lot 8 : BIND ; CODE verifiera que la bibliotheque l'est
+  end if;
+  CODI.CHOISIR_LE_PROFIL;
+
   if  NOM_TEXTE = ""  then										-- Pas de fabrication du .fas (tête d'assemblage fasmg)
     OPEN_IDL_TREE_FILE( LIB_PATH(1..LIB_PATH_LENGTH) & "$$$.TMP" );
     if DI( XD_ERR_COUNT, TREE_ROOT ) = 0
@@ -904,6 +916,9 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 
 	elsif  CPU_NAME = "RISCV64"  then
 	  PUT( "riscv64" );
+
+	elsif  CPU_NAME = "ARMV6"  then								--| lot 8
+	  PUT( "armv6" );
 	end if;
 	PUT_LINE( ".finc'" );
 
@@ -916,7 +931,7 @@ FIND_DOT_IF_ANY_AND_UPCASE:
 	PUT_LINE( tab & "LINK" & tab & "0, loc_siz" );
 				-- Lot 7.  Les lignes ";@D" ne comptent que pour CODE /DEBUG ; ailleurs, ce sont des commentaires.
 				-- EXC_SITE : @doublet de la chaine "fichier:ligne" de la derniere levee d'exception.
-	PUT_LINE( ";@D VAR EXC_SITE_disp, Q" );
+	PUT_LINE( ";@D VAR EXC_SITE_disp, " & CODI.T_ADR );
 	PUT_LINE( ";@D STR EXC_INCONNU__, '?'" );
 	PUT_LINE( ";@D LCA EXC_INCONNU__.data_ptr" );
 	PUT_LINE( ";@D SA 0, EXC_SITE_disp" );

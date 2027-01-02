@@ -226,7 +226,8 @@ def inventaire( ref, series, filtre ):
 # ------------------------------------------------------------------------------------------- construction, execution
 
 OPTION = ""											# "/OPTIMIZE " si lance --optimise (lot 2)
-CIBLES	= { 'X86_64': ( ".x86exe", None ), 'ARM64': ( ".arm64exe", "qemu-aarch64" ), 'RISCV64': ( ".riscv64exe", "qemu-riscv64" ) }
+CIBLES	= { 'X86_64': ( ".x86exe", None ), 'ARM64': ( ".arm64exe", "qemu-aarch64" ), 'RISCV64': ( ".riscv64exe", "qemu-riscv64" ),
+	    'ARMV6': ( ".armv6exe", "qemu-arm" ) }
 CIBLE	= 'X86_64'										# lance --cible (lot 5) : suffixe de l'executable, emulateur
 
 def ligne_de_commande( x ):
@@ -548,6 +549,7 @@ def main():
 	ap.add_argument( "--campagne", default = os.path.join( ICI, "run" ), help = "repertoire de travail" )
 	sp = ap.add_subparsers( dest = "cmd", required = True )
 	p = sp.add_parser( "prepare" )
+	p.add_argument( "--cible", choices = sorted( CIBLES ), default = "X86_64", help = "lot 8 : ARMV6 prepare la bibliotheque du profil P32 (bin/comp_PREDEFS_P32 d'abord)" )
 	p.add_argument( "--tlaloc", default = os.path.join( DEPOT, "bin", "TLALOC.x86exe" ) )
 	p.add_argument( "--booch", default = os.path.join( ICI, "src" ), help = "les 1 002 sources Booch, jamais modifies" )
 	p.add_argument( "--reference", default = os.path.join( ICI, "doc", "tests_booch_reference.zip" ),
@@ -569,6 +571,10 @@ def main():
 	p.add_argument( "--optimise", action = "store_true", help = "lot 2 : les programmes sont codes par MAKE /OPTIMIZE" )
 	p = sp.add_parser( "rapport" )
 	a = ap.parse_args()
+	if getattr( a, 'cible', None ) == 'ARMV6':						# lot 8 : profil P32
+		global RUNTIME
+		os.environ[ 'QEMU_CPU' ] = 'arm1176'						# celui de la Raspberry Pi B+
+		RUNTIME = os.path.join( DEPOT, "PROJECTS", "runtime_p32", "src" )
 	{ "prepare": cmd_prepare, "lance": cmd_lance, "rapport": cmd_rapport }[ a.cmd ]( a )
 
 if __name__ == "__main__":

@@ -2599,6 +2599,7 @@ begin
       if  SRC_NAME = "_standrd.ads"  then
 
         FIX_PRE;
+        PROFIL_32 := IS_EMPTY( LIST( STORE_SYM( "LONG_INTEGER" ) ) );						--| LOT 8
 
       else
         SEM_GLOB.INITIALIZE_GLOBAL_DATA;

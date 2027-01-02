@@ -916,7 +916,7 @@ is
         PUT_LINE( tab & "DUP" );						-- COUNT preserve pour l'allocation
         if  COMP_BITS /= 1  then
 	PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
-	PUT_LINE( tab & "MUL" );
+	CODI.PRODUIT_DE_TAILLE;
         end if;
         CODI.CONTROLE_TAILLE;										--| lot Booch A22
         PUT_LINE( tab & "SD  " & LVL_STR & ", " & INFO_STR & ".SIZ__" );
@@ -3708,7 +3708,7 @@ is
         PUT_LINE( tab & "SUB" );
         PUT_LINE( tab & "INC" );
         PUT_LINE( tab & "CLAMP0" );
-        PUT_LINE( tab & "MUL" );
+        CODI.PRODUIT_DE_TAILLE;
       end loop;
       PUT_LINE( tab & "DUP" );
       CODI.CONTROLE_TAILLE;										--| lot Booch A22

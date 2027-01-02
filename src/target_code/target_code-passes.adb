@@ -221,8 +221,8 @@ is					------
       end if;
 
       FTOP := FTOP + 1;
-      VPOSES( FTOP ) := 8;
-      PPOSES( FTOP ) := 8;
+      VPOSES( FTOP ) := CELLULE;									--| lot 8 : CELLULE, partout ou 8 etait le mot
+      PPOSES( FTOP ) := CELLULE;
       FSCOPES( FTOP ) := S;
 
     end	PUSH_FRAME;
@@ -483,7 +483,7 @@ is					------
 	    end if;
 	    FTOP := 1;
 	    VPOSES( 1 ) := SPOSES( STOP );				--| $ courant de la zone englobante (8)
-	    PPOSES( 1 ) := 8;
+	    PPOSES( 1 ) := CELLULE;
 	    FRAME0 := TRUE;
 
 	  elsif IR.KIND_OF( EI ) = IR.VIRT_REOPEN
@@ -549,7 +549,7 @@ is					------
 	      end if;
   -- chaque liste de parametres est un nouveau
   -- virtual at 8 dans le codi
-	      PPOSES( FTOP ) := 8;
+	      PPOSES( FTOP ) := CELLULE;
 
 	    elsif  MNEMO_IS( EI, "PRM" )  then
 	      if  FTOP = 0
@@ -561,14 +561,14 @@ is					------
 
 	      SYMBOLS.DECLARE_SYM( LEX.IMAGE( IR.OP_TXT( EI, 1 ) ),
 				   SYMBOLS.PARAM_OFFSET, PPOSES( FTOP ) );
-	      PPOSES( FTOP ) := PPOSES( FTOP ) + 8;			--| dq ?
+	      PPOSES( FTOP ) := PPOSES( FTOP ) + CELLULE;			--| dq ?
 
 	    elsif  MNEMO_IS( EI, "endPRMS" )  then
 	      if  FTOP = 0  then
 		FAULT( "endPRMS hors sous-programme" );
 	      end if;
 	      SYMBOLS.DECLARE_SYM( "prm_siz", SYMBOLS.PLAIN_VALUE,
-				   PPOSES( FTOP ) - 8 );		--| $-8
+				   PPOSES( FTOP ) - CELLULE );		--| $-8
 
 	    elsif  MNEMO_IS( EI, "ELB" )  then
  		-- Un PRO a deja ouvert la frame d'un sous-programme.
@@ -582,7 +582,7 @@ is					------
 	        end if;
 	      end;
 	      SYMBOLS.DECLARE_SYM( "elab", SYMBOLS.CODE_LABEL );
-	      VPOSES( FTOP ) := 8;
+	      VPOSES( FTOP ) := CELLULE;
 
 --	      if FTOP = 0
 --	      then
@@ -599,10 +599,10 @@ is					------
 	      then										--| charge, dimensionnee par EMITS)
 	        FAULT( "forme USEINFO inattendue" );
 	      end if;
-	      VPOSES( FTOP ) := ALIGNED( VPOSES( FTOP ), 8 );
+	      VPOSES( FTOP ) := ALIGNED( VPOSES( FTOP ), CELLULE );
 	      SYMBOLS.DECLARE_SYM( LEX.IMAGE( IR.OP_TXT( EI, 2 ) ) & "__u",
 				   SYMBOLS.FRAME_OFFSET, VPOSES( FTOP ) );
-	      VPOSES( FTOP ) := VPOSES( FTOP ) + 8;
+	      VPOSES( FTOP ) := VPOSES( FTOP ) + CELLULE;
 
 	    elsif  MNEMO_IS( EI, "endPRO" )  then
 	      if  FTOP = 0  then

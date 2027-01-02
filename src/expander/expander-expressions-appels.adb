@@ -596,7 +596,7 @@ is
 	  PUT_LINE( tab & "ADD" );
 	  if CODI.STORAGE_UNIT /= 1 then
 	    PUT_LINE( tab & "LI"  & tab & IMAGE( CODI.STORAGE_UNIT ) );
-	    PUT_LINE( tab & "MUL" );
+	    CODI.PRODUIT_DE_TAILLE;
 	  end if;
 	  CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	  PUT_LINE( tab & "SD  " & LVL & ", " & ANON_R & "_info.SIZ__" );
@@ -895,7 +895,7 @@ is
 	      PUT_LINE( FIN & ':' );
 	    end;
 
-	elsif  PRM_1.TY = DN_NUMERIC_LITERAL  and then  DI( SM_VALUE, PRM_1 ) = 2  then
+	elsif  not IDL.PROFIL_32  and then  PRM_1.TY = DN_NUMERIC_LITERAL  and then  DI( SM_VALUE, PRM_1 ) = 2  then
 	  PUT_LINE( tab & "SHL" );								--| lot 105 : 2 ** N = ( 2 SHL N ) SHR 1 ;
 	  PUT_LINE( tab & "LI" & tab & "1" );							--| l'ancien 2 SHL ( N - 1 ) rendait 0
 	  PUT_LINE( tab & "SHR" );								--| pour N = 0 (decalage de -1)

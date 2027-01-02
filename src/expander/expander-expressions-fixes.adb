@@ -20,7 +20,6 @@ is
   package CODI	renames EXPANDER.UTILS;
   use CODI;
 
-  DEUX_PUISSANCE_62	: constant LONG_INTEGER	:= 4_611_686_018_427_387_904;		--| lot 43 : facteur de 2**62 (diviseurs >= 2**63)
 
 
 
@@ -80,10 +79,10 @@ is
   begin
     REP := QUOTIENT( PRODUIT( LIRE( PRINT_NUM( D( XD_NUMER, VALUE ) ) ), LIRE( PRINT_NUM( D( XD_DENOM, SMALL ) ) ) ),
 		 PRODUIT( LIRE( PRINT_NUM( D( XD_DENOM, VALUE ) ) ), LIRE( PRINT_NUM( D( XD_NUMER, SMALL ) ) ) ) );
-    if  TIENT_64( REP )  then
+    if  TIENT_MOT( REP )  then
       PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( REP ) );
-    elsif  BORNE_DE_TYPE  and then  EGAL( REP, OPPOSE( EXACT( LONG_INTEGER'FIRST ) ) )  then			--| borne 2**63 . small (RANGE .. 1.0, small 2**-63) :
-      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( EXACT( LONG_INTEGER'LAST ) ) );				--| a un small du dernier nombre modele (LRM 3.5.9)
+    elsif  BORNE_DE_TYPE  and then  EGAL( REP, OPPOSE( EXACT( CODI.MOT_FIRST ) ) )  then			--| borne 2**63 . small (RANGE .. 1.0, small 2**-63) :
+      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( EXACT( CODI.MOT_LAST ) ) );				--| a un small du dernier nombre modele (LRM 3.5.9)
     else
       PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );					--| valeur hors du type de base
       PUT_LINE( tab & "LI" & tab & "0" );
@@ -119,8 +118,8 @@ is
     RESTE_A_DIVISER	: ENTIER_EXACT	:= DIVISEUR;
     FACTEUR		: ENTIER_EXACT;
   begin
-    while  not TIENT_64( RESTE_A_DIVISER )  loop
-      FACTEUR := PGCD( RESTE_A_DIVISER, EXACT( DEUX_PUISSANCE_62 ) );
+    while  not TIENT_MOT( RESTE_A_DIVISER )  loop
+      FACTEUR := PGCD( RESTE_A_DIVISER, EXACT( CODI.PUISSANCE_MOT ) );
       if  EGAL( FACTEUR, EXACT( 1 ) )  then
         TROU( "EMIT_DIVISEUR_EXACT : diviseur de recadrage >= 2**63 sans facteur 2 (" & IMAGE_EXACTE( DIVISEUR ) & ")" );
       end if;
@@ -133,6 +132,58 @@ is
       PUT_LINE( tab & "DIV" );
     end if;
   end	EMIT_DIVISEUR_EXACT;
+
+		------------
+  procedure	EMIT_RAPPORT	( MULT, DIV :ENTIERS_EXACTS.ENTIER_EXACT;  OPERATION :STRING )
+  is		------------
+	--| Lot 8 : pile x -> x * MULT / DIV par CVTIX ou CVTXI.  En P32, un terme peut valoir 2**31
+	--| (small de 2**-31) : les deux sont alors changes de signe.  Au-dela : un multiplicateur
+	--| ne laisse passer que 0 ; un diviseur est mis en facteurs (CVTIX), ou rend 0 (CVTXI, vers
+	--| un entier : un small de moins de 2**-31 ne donne a aucun fixe une valeur de 0.5).
+    use ENTIERS_EXACTS;
+    LIMITE	: ENTIER_EXACT	:= OPPOSE( EXACT( CODI.MOT_FIRST ) );
+    M_OK	: BOOLEAN		:= TIENT_MOT( MULT );
+    D_OK	: BOOLEAN		:= TIENT_MOT( DIV );
+  begin
+    if  not IDL.PROFIL_32  or else  ( M_OK  and then  D_OK )  then
+      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( MULT ) );
+      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( DIV ) );
+      PUT_LINE( tab & OPERATION );
+    elsif  ( M_OK  or else  EGAL( MULT, LIMITE ) )  and then  ( D_OK  or else  EGAL( DIV, LIMITE ) )  then
+      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( OPPOSE( MULT ) ) );
+      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( OPPOSE( DIV ) ) );
+      PUT_LINE( tab & OPERATION );
+    elsif  D_OK  then
+      PUT_LINE( tab & "LI" & tab & "0" );
+      PUT_LINE( tab & "CNE" );
+      PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      PUT_LINE( tab & "LI" & tab & "0" );
+    elsif  M_OK  and then  OPERATION = "CVTIX"  then
+      LIMITE := PGCD( DIV, EXACT( CODI.PUISSANCE_MOT ) );
+      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( MULT ) );
+      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( LIMITE ) );
+      PUT_LINE( tab & "CVTIX" );
+      EMIT_DIVISEUR_EXACT( QUOTIENT( DIV, LIMITE ) );
+    else
+      PUT_LINE( tab & "DROP" );
+      PUT_LINE( tab & "LI" & tab & "0" );
+    end if;
+  end	EMIT_RAPPORT;
+	------------
+
+		-------------
+  procedure	EMIT_FLOTTANT	( V :ENTIERS_EXACTS.ENTIER_EXACT )
+  is		-------------
+	--| Lot 8 : un terme de small, en flottant.
+  begin
+    if  ENTIERS_EXACTS.TIENT_MOT( V )  or else  not IDL.PROFIL_32  then
+      PUT_LINE( tab & "LI" & tab & ENTIERS_EXACTS.IMAGE_EXACTE( V ) );
+      PUT_LINE( tab & "CVTIF" );
+    else
+      PUT_LINE( tab & "LIF" & tab & ENTIERS_EXACTS.IMAGE_EXACTE( V ) & ".0" );
+    end if;
+  end	EMIT_FLOTTANT;
+	-------------
 
 		-----------------
   procedure	EMIT_FIXED_RESCALE  ( MULT, DIV : ENTIERS_EXACTS.ENTIER_EXACT )
@@ -151,10 +202,14 @@ is
     if  EGAL( M, EXACT( 1 ) )  and then  EGAL( DV, EXACT( 1 ) )  then
       return;								-- identite (cas TEQ)
     end if;
-    if  not TIENT_64( M )  then
+    if  IDL.PROFIL_32  and then  ( not TIENT_MOT( M )  or else  not TIENT_MOT( DV ) )  then			--| lot 8
+      EMIT_RAPPORT( M, DV, "CVTIX" );
+      return;
+    end if;
+    if  not TIENT_MOT( M )  then
       TROU( "EMIT_FIXED_RESCALE : multiplicateur de recadrage >= 2**63 (" & IMAGE_EXACTE( M ) & ")" );
     end if;
-    if  TIENT_64( DV )  then
+    if  TIENT_MOT( DV )  then
       PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( M ) );			-- role DENOM = multiplicateur
       PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( DV ) );			-- role NUMER = diviseur
       PUT_LINE( tab & "CVTIX" );
@@ -265,11 +320,11 @@ is
 	DV	: ENTIER_EXACT	:= QUOTIENT( DEN, G );
 	D1	: ENTIER_EXACT	:= DV;
         begin
-	if  not TIENT_64( M )  then
+	if  not TIENT_MOT( M )  then
 	  TROU( "FIX * FIX : multiplicateur >= 2**63 (" & IMAGE_EXACTE( M ) & ")" );
 	end if;
-	if  not TIENT_64( D1 )  then						-- premier facteur de D : sa part
-	  D1 := PGCD( DV, EXACT( DEUX_PUISSANCE_62 ) );					-- en puissance de 2 (EMIT_DIVISEUR_EXACT
+	if  not TIENT_MOT( D1 )  then						-- premier facteur de D : sa part
+	  D1 := PGCD( DV, EXACT( CODI.PUISSANCE_MOT ) );					-- en puissance de 2 (EMIT_DIVISEUR_EXACT
 	end if;									-- fait le reste)
 	CODE_EXP( PRM_1 );							-- rX
 	if  not EGAL( M, EXACT( 1 ) )  then
@@ -277,6 +332,15 @@ is
 	  PUT_LINE( tab & "MUL" );						-- rX.M (M = 1 pour des smalls binaires)
 	end if;
 	CODE_EXP( PRM_2 );							-- rY
+	if  IDL.PROFIL_32  and then  not TIENT_MOT( DV )
+	  and then  EST_NUL( RESTE( DV, OPPOSE( EXACT( CODI.MOT_FIRST ) ) ) )		--| lot 8 : diviser d'abord par 2**31 (et
+	then									--| non 2**30), sans quoi un produit dont le
+	  PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( EXACT( CODI.MOT_FIRST ) ) );	--| resultat convient deborderait en route
+	  PUT_LINE( tab & "CVTIX" );
+	  PUT_LINE( tab & "NEG" );
+	  EMIT_DIVISEUR_EXACT( QUOTIENT( DV, OPPOSE( EXACT( CODI.MOT_FIRST ) ) ) );
+	  return;
+	end if;
 	PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( D1 ) );
 	PUT_LINE( tab & "CVTIX" );						-- trunc( rX.M.rY / D1 ), 128 bits
 	EMIT_DIVISEUR_EXACT( QUOTIENT( DV, D1 ) );
@@ -306,7 +370,30 @@ is
 	M	: ENTIER_EXACT	:= QUOTIENT( NUM, G );
 	DV	: ENTIER_EXACT	:= QUOTIENT( DEN, G );
         begin
-	if  not TIENT_64( M )  then
+	if  IDL.PROFIL_32  and then  not TIENT_MOT( M )  then				--| lot 8 : rX.2**K / rY, M = IMPAIR . 2**K, par
+	  declare								--| une primitive de STANDARD propre a P32
+	    IMPAIR	: ENTIER_EXACT	:= M;						--| (src/runtime/p32)
+	    K	: NATURAL		:= 0;
+	  begin
+	    while  EST_NUL( RESTE( IMPAIR, EXACT( 2 ) ) )  loop
+	      IMPAIR := QUOTIENT( IMPAIR, EXACT( 2 ) );
+	      K := K + 1;
+	    end loop;
+	    PUT_LINE( tab & "LI" & tab & "0" );					-- lieu resultat
+	    CODE_EXP( PRM_2 );							-- rY
+	    EMIT_ZERO_CHECK;
+	    PUT_LINE( tab & "LI" & tab & IMAGE( K ) );
+	    CODE_EXP( PRM_1 );							-- rX
+	    if  not EGAL( IMPAIR, EXACT( 1 ) )  then
+	      PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( IMPAIR ) );
+	      PUT_LINE( tab & "MUL" );
+	    end if;
+	    PUT_LINE( tab & "CALL" & tab & "STANDARD. ,QUOTIENT_FIXE_L14" );
+	  end;
+	  EMIT_DIVISEUR_EXACT( DV );
+	  return;
+	end if;
+	if  not TIENT_MOT( M )  then
 	  TROU( "FIX / FIX : multiplicateur >= 2**63 (" & IMAGE_EXACTE( M ) & ")" );
 	end if;
 	CODE_EXP( PRM_1 );							-- rX
@@ -338,11 +425,13 @@ is
 	--| ( LIF 2#1.bbb#E+e ), converti exactement par FLOAT_IO.GET (lot 7).
 	--| On cherche s tel que q = N.2**s / D tienne dans 2**52 .. 2**53 - 1 ;
 	--| la valeur est alors (q / 2**52) . 2**(52 - s).
+	--| Lot 8 : en P32, IEEE simple, NB_BITS = 23 au lieu de 52.
     use ENTIERS_EXACTS;
     N		: ENTIER_EXACT	:= LIRE( PRINT_NUM( D( XD_NUMER, VALUE ) ) );
     DN		: ENTIER_EXACT	:= LIRE( PRINT_NUM( D( XD_DENOM, VALUE ) ) );
     NEGATIVE	: BOOLEAN		:= N.NEGATIF;
-    DEUX_52	: constant LONG_INTEGER	:= 4_503_599_627_370_496;
+    NB_BITS	: INTEGER		:= 52;
+    DEUX_NB	: LONG_INTEGER	:= 4_503_599_627_370_496;
     S		: INTEGER;
     NUM, DEN	: ENTIER_EXACT;
     Q, R2	: ENTIER_EXACT;
@@ -388,6 +477,10 @@ is
 	-----
 
   begin
+    if  IDL.PROFIL_32  then
+      NB_BITS := 23;
+      DEUX_NB := 2 ** 23;
+    end if;
     if  EST_NUL( N )  then
       PUT_LINE( tab & "LIF" & tab & "0.0" );
       return;
@@ -395,18 +488,18 @@ is
     if  NEGATIVE  then  N := OPPOSE( N );  end if;
     if  DN.NEGATIF  then  DN := OPPOSE( DN );  NEGATIVE := not NEGATIVE;  end if;
 
-    S := 52 + ( IMAGE_EXACTE( DN )'LENGTH - IMAGE_EXACTE( N )'LENGTH ) * 3322 / 1000;
+    S := NB_BITS + ( IMAGE_EXACTE( DN )'LENGTH - IMAGE_EXACTE( N )'LENGTH ) * 3322 / 1000;
     for  ESSAI  in 1 .. 64  loop
       FRACTION;
       if  not TIENT_64( Q )  then
         S := S - 8;
       else
         QV := VALEUR_64( Q );
-        if  QV >= 2 * DEUX_52  then
+        if  QV >= 2 * DEUX_NB  then
 	S := S - 1;
         elsif  QV = 0  then
 	S := S + 8;
-        elsif  QV < DEUX_52  then
+        elsif  QV < DEUX_NB  then
 	S := S + 1;
         else
 	exit;
@@ -420,18 +513,23 @@ is
         QV := QV + 1;
       end if;
     end if;
-    if  QV = 2 * DEUX_52  then
-      QV := DEUX_52;
+    if  QV = 2 * DEUX_NB  then
+      QV := DEUX_NB;
       S := S - 1;
     end if;
 
-    if  52 - S > 1023  or else  52 - S < -1022  then
+    if  IDL.PROFIL_32  and then  NB_BITS - S >= 128  then								--| lot 8 : hors de FLOAT (LRM 4.10)
+      PUT_LINE( tab & "BRA" & tab & "STANDARD.ce_raise_" );
+      PUT_LINE( tab & "LIF" & tab & "0.0" );
+      return;
+    end if;
+    if  NB_BITS - S > 1023  or else  ( NB_BITS - S < -1022  and then  not IDL.PROFIL_32 )  then
       TROU( "CODE_VALEUR_FLOTTANTE : hors des doubles normalises" );
     end if;
 
     declare
-      BITS	: STRING( 1 .. 52 );
-      M	: LONG_INTEGER	:= QV - DEUX_52;
+      BITS	: STRING( 1 .. NB_BITS );
+      M	: LONG_INTEGER	:= QV - DEUX_NB;
       DERNIER	: NATURAL		:= 1;
     begin
       for  K  in reverse BITS'RANGE  loop
@@ -441,7 +539,7 @@ is
       for  K  in BITS'RANGE  loop
         if  BITS( K ) = '1'  then  DERNIER := K;  end if;
       end loop;
-      PUT_LINE( tab & "LIF" & tab & "2#1." & BITS( 1 .. DERNIER ) & "#E" & EXPO( 52 - S ) );
+      PUT_LINE( tab & "LIF" & tab & "2#1." & BITS( 1 .. DERNIER ) & "#E" & EXPO( NB_BITS - S ) );
     end;
     if  NEGATIVE  then
       PUT_LINE( tab & "FNEG" );
@@ -468,7 +566,7 @@ is
     R		: TREE;
     B1, B2	: ENTIER_EXACT;
   begin
-    if  not TIENT_64( V )  then
+    if  not TIENT_MOT( V )  then
       return  FALSE;
     end if;
     if  T /= TREE_VOID  then
@@ -489,7 +587,7 @@ is
     end if;
     B1 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP1, R ) ) ) );
     B2 := LIRE( PRINT_NUM( D( SM_VALUE, D( AS_EXP2, R ) ) ) );
-    if  not TIENT_64( B1 )  or else  not TIENT_64( B2 )  then
+    if  not TIENT_MOT( B1 )  or else  not TIENT_MOT( B2 )  then
       return  TRUE;
     end if;
     return  VALEUR_64( V ) >= VALEUR_64( B1 )  and then  VALEUR_64( V ) <= VALEUR_64( B2 );

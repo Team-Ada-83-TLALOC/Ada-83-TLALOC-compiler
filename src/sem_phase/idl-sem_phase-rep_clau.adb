@@ -377,6 +377,9 @@ package body REP_CLAU is
         end if;
         return U_VAL (64);
       when DN_ACCESS =>
+        if PROFIL_32 then										--| LOT 8
+	return U_VAL (32);
+        end if;
         return U_VAL (64);
       when DN_RECORD =>
         if ST.TY /= DN_RECORD then

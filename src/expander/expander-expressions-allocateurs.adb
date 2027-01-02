@@ -305,7 +305,7 @@ is
       PUT_LINE( tab & "SUB" );
       PUT_LINE( tab & "INC" );
       PUT_LINE( tab & "CLAMP0" );
-      PUT_LINE( tab & "MUL" );
+      CODI.PRODUIT_DE_TAILLE;
     end loop;
     PUT_LINE( tab & "DUP" );
     CODI.CONTROLE_TAILLE;										--| lot Booch A22

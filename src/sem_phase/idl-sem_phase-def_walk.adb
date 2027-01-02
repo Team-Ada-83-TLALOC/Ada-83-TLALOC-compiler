@@ -425,7 +425,7 @@ is					--------
         ACCURACY			: TREE;								-- Le DELTA
         LOWER_BOUND, UPPER_BOUND	: TREE;
         DERIVED_BASE		: TREE;
-        MAX_MANTISSA_SIZE		: INTEGER		:= DI( CD_IMPL_SIZE, PREDEFINED_LONG_INTEGER ) - 1;	-- 63 bits sur 64 bits machine
+        MAX_MANTISSA_SIZE		: INTEGER		:= DI( CD_IMPL_SIZE, PREDEFINED_LARGEST_INTEGER ) - 1;	-- 63 bits sur 64 bits machine, 31 en P32
         POWER_MAX_MANTISSA		:constant TREE	:= U_VAL( 2 )**U_VAL( MAX_MANTISSA_SIZE );		-- 2**63
         TYPE_IMPL_SMALL		: TREE;								-- Plus grande puissance de 2 inferieure ou egale a ACCURACY
 

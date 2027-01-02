@@ -1195,7 +1195,7 @@ is					-----
   is			-----------------
     C	: CHARACTER	:= OPER_SIZ_CHAR( DEFN );
   begin
-    if  C /= 'Q'  and then  IS_UNSIGNED_TYPE( DEFN )  then
+    if  C /= T_MOT  and then  IS_UNSIGNED_TYPE( DEFN )  then
       return "UL" & C;
     else
       return "L" & C;
@@ -1210,7 +1210,7 @@ is					-----
   is			------------------
     C	: CHARACTER	:= OPER_SIZ_CHAR( DEFN );
   begin
-    if  C /= 'Q'  and then  IS_UNSIGNED_TYPE( DEFN )  then
+    if  C /= T_MOT  and then  IS_UNSIGNED_TYPE( DEFN )  then
       return "ULI" & C;
     else
       return "LI" & C;
@@ -2808,6 +2808,17 @@ end	SUBPROGRAM_ORIGIN;
       return X;
     end	PGCD;
 
+		---------
+    function	TIENT_MOT	( E :ENTIER_EXACT )	return BOOLEAN						--| lot 8
+    is		---------
+    begin
+      if  E.NEGATIF  then
+        return COMPARER_ABS( E, EXACT( MOT_FIRST ) ) <= 0;
+      else
+        return COMPARER_ABS( E, EXACT( MOT_LAST ) ) <= 0;
+      end if;
+    end	TIENT_MOT;
+
 		--------
     function	TIENT_64	( E :ENTIER_EXACT )	return BOOLEAN
     is		--------
@@ -2836,6 +2847,77 @@ end	SUBPROGRAM_ORIGIN;
 
 	end	ENTIERS_EXACTS;
 	------------------
+
+
+				-----------------
+  procedure			CHOISIR_LE_PROFIL							--| lot 8
+  is				-----------------
+  begin
+    if  not IDL.PROFIL_32  then
+      return;											--| P64 : les valeurs initiales
+    end if;
+    STACK_ELEMENT_SIZE := 4;
+    ADDR_SIZE	   := 4;
+    INTG_SIZE	   := 4;
+    T_ADR		   := 'D';
+    T_MOT		   := 'D';
+    OFS_INFO	   := "4";
+    OFS_IMAGES	   := "12";
+    OFS_IMAGES_INFO	   := "16";
+    MOT_FIRST	   := - 2 ** 31;
+    MOT_LAST	   := 2 ** 31 - 1;
+    PUISSANCE_MOT	   := 2 ** 30;
+
+  end	CHOISIR_LE_PROFIL;
+	-----------------
+
+
+				-----------------
+  procedure			PRODUIT_DE_TAILLE
+  is				-----------------
+	--| Lot 8. ( longueur taille -- produit ).  En P64 le produit est fait sur 64 bits et CONTROLE_TAILLE le juge.
+	--| En P32 il leverait la faute de la machine, NUMERIC_ERROR, la ou un type trop grand est permis et un objet
+	--| trop grand doit STORAGE_ERROR : au-dela d'un mot, le produit est TAILLE_SENTINELLE.
+  begin
+    if  not IDL.PROFIL_32  then
+      PUT_LINE( tab & "MUL" );
+      return;
+    end if;
+    declare
+      IMG		:constant STRING	:= NATURAL'IMAGE( NUM_TAILLE );
+      NOM		:constant STRING	:= "__PT" & IMG( 2 .. IMG'LAST );
+      LVL		:constant STRING	:= IMAGE( CUR_LEVEL ) & ", " & NOM;
+    begin
+      NUM_TAILLE := NUM_TAILLE + 1;
+      PUT_LINE( "VAR " & NOM & "A, D" );
+      PUT_LINE( "VAR " & NOM & "B, D" );
+      PUT_LINE( tab & "SD" & tab & LVL & 'B' );
+      PUT_LINE( tab & "SD" & tab & LVL & 'A' );
+      PUT_LINE( tab & "LD" & tab & LVL & 'B' );
+      PUT_LINE( tab & "LI" & tab & "0" );
+      PUT_LINE( tab & "CGT" );
+      PUT_LINE( tab & "BF" & tab & NOM & 'M' );								--| composant vide, ou de taille inconnue (-1)
+      PUT_LINE( tab & "LD" & tab & LVL & 'A' );
+      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( TAILLE_MAX_BITS ) );
+      PUT_LINE( tab & "LD" & tab & LVL & 'B' );
+      PUT_LINE( tab & "DIV" );
+      PUT_LINE( tab & "CGT" );
+      PUT_LINE( tab & "BT" & tab & NOM & 'G' );
+      PUT_LINE( tab & "LD" & tab & LVL & 'A' );
+      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( TAILLE_SENTINELLE ) );						--| dimension precedente deja trop grande
+      PUT_LINE( tab & "CNE" );
+      PUT_LINE( tab & "BT" & tab & NOM & 'M' );
+      PUT_LINE( NOM & "G:" );
+      PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( TAILLE_SENTINELLE ) );
+      PUT_LINE( tab & "BRA" & tab & NOM & 'F' );
+      PUT_LINE( NOM & "M:" );
+      PUT_LINE( tab & "LD" & tab & LVL & 'A' );
+      PUT_LINE( tab & "LD" & tab & LVL & 'B' );
+      PUT_LINE( tab & "MUL" );
+      PUT_LINE( NOM & "F:" );
+    end;
+  end	PRODUIT_DE_TAILLE;
+	-----------------
 
 
 				---------------

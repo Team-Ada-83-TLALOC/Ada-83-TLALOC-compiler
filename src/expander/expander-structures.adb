@@ -563,6 +563,9 @@ is
 	if  CODI.CORPS_SEPARE  and then  CODI.CUR_LEVEL = 0  then						--| lot 111 : la specification est recodee (etiquettes, CD_*),
 	  CODI.COUPER_SORTIE;										--| pas reecrite : elle est dans <unite>.FINC
 	end if;
+	if  IDL.PROFIL_32  and then  PACK_NAME = "_STANDRD"  then						--| lot 8 : marque lue par CODE
+	  PUT_LINE( "PROFIL_P32 = 'PROFIL_P32'" );
+	end if;
 	PUT( "elab_spec:" );
 	if  CODI.DEBUG  then PUT_LINE( tab50 & ";    SPEC ELAB" ); end if;
 	NEW_LINE;

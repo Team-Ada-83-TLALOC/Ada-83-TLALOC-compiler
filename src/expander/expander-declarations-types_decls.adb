@@ -528,10 +528,10 @@ is
       use ENTIERS_EXACTS;
       V		: ENTIER_EXACT	:= LIRE( S );
     begin
-      if  TIENT_64( V )  then
+      if  TIENT_MOT( V )  then
         PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( V ) );
-      elsif  EGAL( V, OPPOSE( EXACT( LONG_INTEGER'FIRST ) ) )  then
-        PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( EXACT( LONG_INTEGER'FIRST ) ) );		--| 2**63 : motif non signe
+      elsif  EGAL( V, OPPOSE( EXACT( CODI.MOT_FIRST ) ) )  then
+        PUT_LINE( tab & "LI" & tab & IMAGE_EXACTE( EXACT( CODI.MOT_FIRST ) ) );		--| 2**63 : motif non signe
       else											--| lot 105 : small sous 2**(-64) (delta
         PUT_LINE( "; small hors de 64 bits : terme inconnu des generiques (" & S & ")" );	--| tres fin, bornes tres petites,
         PUT_LINE( tab & "LI" & tab & "0" );							--| c35a03c) : les attributs sont plies
@@ -1525,7 +1525,7 @@ is
         end;
       end if;
 
-      PUT_LINE( tab & "MUL" );
+      CODI.PRODUIT_DE_TAILLE;
       CODI.CONTROLE_TAILLE( PATRON => TRUE );							--| lot Booch A22
       PUT_LINE( tab & "SD" & tab & LVL_STR & ", SIZ__" );							-- Taille de patron
 

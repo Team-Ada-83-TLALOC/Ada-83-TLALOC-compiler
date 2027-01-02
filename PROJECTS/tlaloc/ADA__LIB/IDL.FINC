@@ -420,62 +420,70 @@ VAR TASKING_VU_disp, B
  hexa_show ' disp ', TASKING_VU_disp
 ;@V V 4 TASKING_VU_disp TASKING_VU
 ;@T 4 B STANDARD.BOOLEAN
-;@27
+;@25
+ hexa_show 'var elab PROFIL_32 ', $
+VAR PROFIL_32_disp, B
+	LI	0
+	SB  0,	STANDARD.IDL.PROFIL_32_disp
+
+ hexa_show ' disp ', PROFIL_32_disp
+;@V V 4 PROFIL_32_disp PROFIL_32
+;@33
 
 VAR CREATE_IDL_TREE_FILE_L10__elab, D
 	LI	0
 	SD	0, CREATE_IDL_TREE_FILE_L10__elab
-;@28
+;@34
 
 VAR OPEN_IDL_TREE_FILE_L11__elab, D
 	LI	0
 	SD	0, OPEN_IDL_TREE_FILE_L11__elab
-;@29
+;@35
 
 VAR CLOSE_IDL_TREE_FILE_L12__elab, D
 	LI	0
 	SD	0, CLOSE_IDL_TREE_FILE_L12__elab
-;@30
+;@36
 
 VAR DELETE_IDL_TREE_FILE_L13__elab, D
 	LI	0
 	SD	0, DELETE_IDL_TREE_FILE_L13__elab
-;@35
+;@41
 
 VAR PAR_PHASE_L14__elab, D
 	LI	0
 	SD	0, PAR_PHASE_L14__elab
-;@36
+;@42
 
 VAR SRC_PHASE_L15__elab, D
 	LI	0
 	SD	0, SRC_PHASE_L15__elab
-;@37
+;@43
 
 VAR LIB_PHASE_L16__elab, D
 	LI	0
 	SD	0, LIB_PHASE_L16__elab
-;@38
+;@44
 
 VAR SEM_PHASE_L17__elab, D
 	LI	0
 	SD	0, SEM_PHASE_L17__elab
-;@39
+;@45
 
 VAR ERR_PHASE_L18__elab, D
 	LI	0
 	SD	0, ERR_PHASE_L18__elab
-;@40
+;@46
 
 VAR WRITE_LIB_L19__elab, D
 	LI	0
 	SD	0, WRITE_LIB_L19__elab
-;@41
+;@47
 
 VAR PRETTY_DIANA_L20__elab, D
 	LI	0
 	SD	0, PRETTY_DIANA_L20__elab
-;@43
+;@49
  hexa_show 'var elab NB_ERREURS ', $
 VAR NB_ERREURS_disp, D
 	LI	0
@@ -491,7 +499,7 @@ VAR NB_ERREURS_disp, D
 
  hexa_show ' disp ', NB_ERREURS_disp
 ;@V V 3 NB_ERREURS_disp NB_ERREURS
-;@49
+;@55
 _SHORT = '_SHORT'
 namespace _SHORT
 VAR use__info, Q
@@ -520,7 +528,7 @@ __TZ3B:
 	LI	32767
 	SW	0, LST
 end namespace
-;@50
+;@56
 _POSITIVE_SHORT = '_POSITIVE_SHORT'
 namespace _POSITIVE_SHORT
 VAR use__info, Q
@@ -548,7 +556,7 @@ __TZ4B:
 	LI	32767
 	SW	0, LST
 end namespace
-;@51
+;@57
 _PAGE_IDX = '_PAGE_IDX'
 namespace _PAGE_IDX
 VAR use__info, Q
@@ -576,7 +584,7 @@ __TZ5B:
 	LI	32767
 	SW	0, LST
 end namespace
-;@52
+;@58
 _LINE_IDX = '_LINE_IDX'
 namespace _LINE_IDX
 VAR use__info, Q
@@ -604,7 +612,7 @@ __TZ6B:
 	LI	127
 	SB	0, LST
 end namespace
-;@53
+;@59
 _ATTR_NBR = '_ATTR_NBR'
 namespace _ATTR_NBR
 VAR use__info, Q
@@ -635,7 +643,7 @@ VAR PARENT__u, Q
 	LA	0, STANDARD.IDL._LINE_IDX.use__info
 	SA	0, PARENT__u
 end namespace
-;@54
+;@60
 _LINE_NBR = '_LINE_NBR'
 namespace _LINE_NBR
 VAR use__info, Q
@@ -663,7 +671,7 @@ __TZ8B:
 	LI	128
 	SW	0, LST
 end namespace
-;@56
+;@62
 _SRCCOL_IDX = '_SRCCOL_IDX'
 namespace _SRCCOL_IDX
 VAR use__info, Q
@@ -691,7 +699,7 @@ __TZ9B:
 	LI	255
 	SB	0, LST
 end namespace
-;@58
+;@64
 _VPTR_TYPE = '_VPTR_TYPE'
 namespace _VPTR_TYPE
 VAR use__info, Q
@@ -705,7 +713,7 @@ END_BLOC_DEF 8, 0, 3
 	LCA	SIZ
 	SA	0, use__info
 end namespace
-;@60
+;@66
 _TREE = '_TREE'
 namespace _TREE
 VAR use__info, Q
@@ -728,7 +736,7 @@ __TZ10B:
 	SD	0, SIZ__
 size = 4
 end namespace
-;@90
+;@96
  hexa_show 'var elab TREE_NIL ', $
 VAR TREE_NIL_disp, Q
 VAR TREE_NIL__u, Q
@@ -802,7 +810,7 @@ VAR TREE_NIL__dat, STANDARD.IDL._TREE.size
 ;@T 9 I 1 U STANDARD.IDL.LINE_IDX
 ;@T 10 I 1 U STANDARD.IDL.SRCCOL_IDX
 ;@T 11 I 2 U STANDARD.IDL.POSITIVE_SHORT
-;@91
+;@97
  hexa_show 'var elab TREE_VOID ', $
 VAR TREE_VOID_disp, Q
 VAR TREE_VOID__u, Q
@@ -835,7 +843,7 @@ VAR TREE_VOID__dat, STANDARD.IDL._TREE.size
 
  hexa_show ' disp ', TREE_VOID_disp
 ;@V I 5 TREE_VOID_disp TREE_VOID
-;@92
+;@98
  hexa_show 'var elab TREE_ROOT ', $
 VAR TREE_ROOT_disp, Q
 VAR TREE_ROOT__u, Q
@@ -868,7 +876,7 @@ VAR TREE_ROOT__dat, STANDARD.IDL._TREE.size
 
  hexa_show ' disp ', TREE_ROOT_disp
 ;@V I 5 TREE_ROOT_disp TREE_ROOT
-;@93
+;@99
  hexa_show 'var elab TREE_VIRGIN ', $
 VAR TREE_VIRGIN_disp, Q
 VAR TREE_VIRGIN__u, Q
@@ -901,7 +909,7 @@ VAR TREE_VIRGIN__dat, STANDARD.IDL._TREE.size
 
  hexa_show ' disp ', TREE_VIRGIN_disp
 ;@V I 5 TREE_VIRGIN_disp TREE_VIRGIN
-;@95
+;@101
 _SEQ_TYPE = '_SEQ_TYPE'
 namespace _SEQ_TYPE
 VAR use__info, Q
@@ -930,122 +938,122 @@ __TZ11H:
 __TZ11B:
 	SD	0, SIZ__
 end namespace
-;@102
+;@108
 
 VAR MAKE_L21__elab, D
 	LI	0
 	SD	0, MAKE_L21__elab
-;@104
+;@110
 
 VAR D_L22__elab, D
 	LI	0
 	SD	0, D_L22__elab
-;@105
+;@111
 
 VAR D_L23__elab, D
 	LI	0
 	SD	0, D_L23__elab
-;@106
+;@112
 
 VAR A_ATTRIBUT_L24__elab, D
 	LI	0
 	SD	0, A_ATTRIBUT_L24__elab
-;@108
+;@114
 
 VAR DB_L25__elab, D
 	LI	0
 	SD	0, DB_L25__elab
-;@109
+;@115
 
 VAR DB_L26__elab, D
 	LI	0
 	SD	0, DB_L26__elab
-;@111
+;@117
 
 VAR DI_L27__elab, D
 	LI	0
 	SD	0, DI_L27__elab
-;@112
+;@118
 
 VAR DI_L28__elab, D
 	LI	0
 	SD	0, DI_L28__elab
-;@114
+;@120
 
 VAR LIST_L29__elab, D
 	LI	0
 	SD	0, LIST_L29__elab
-;@115
+;@121
 
 VAR IS_EMPTY_L30__elab, D
 	LI	0
 	SD	0, IS_EMPTY_L30__elab
-;@116
+;@122
 
 VAR POP_L31__elab, D
 	LI	0
 	SD	0, POP_L31__elab
-;@118
+;@124
 
 VAR PRINT_NAME_L32__elab, D
 	LI	0
 	SD	0, PRINT_NAME_L32__elab
-;@119
+;@125
 
 VAR PRINT_NUM_L33__elab, D
 	LI	0
 	SD	0, PRINT_NUM_L33__elab
-;@120
+;@126
 
 VAR NODE_IMAGE_L34__elab, D
 	LI	0
 	SD	0, NODE_IMAGE_L34__elab
-;@121
+;@127
 
 VAR ATTR_IMAGE_L35__elab, D
 	LI	0
 	SD	0, ATTR_IMAGE_L35__elab
-;@123
+;@129
 
 VAR GET_LIB_PREFIX_L36__elab, D
 	LI	0
 	SD	0, GET_LIB_PREFIX_L36__elab
-;@124
+;@130
 
 VAR NOM_DE_FICHIER_L37__elab, D
 	LI	0
 	SD	0, NOM_DE_FICHIER_L37__elab
-;@125
+;@131
 
 VAR DECLS_EXIGENT_UN_CORPS_L38__elab, D
 	LI	0
 	SD	0, DECLS_EXIGENT_UN_CORPS_L38__elab
-;@126
+;@132
 
 VAR ANONYMOUS_NAME_AT_L39__elab, D
 	LI	0
 	SD	0, ANONYMOUS_NAME_AT_L39__elab
-;@128
+;@134
 
 VAR DEBUG_STOP_L40__elab, D
 	LI	0
 	SD	0, DEBUG_STOP_L40__elab
-;@131
+;@137
 PRINT_NOD = 'PRINT_NOD'
 namespace PRINT_NOD
 
  hexa_show ' spec ', $
-;@134
+;@140
 
 VAR PRINT_TREE_L41__elab, D
 	LI	0
 	SD	0, PRINT_TREE_L41__elab
-;@135
+;@141
 
 VAR L_PRINT_TREE_L42__elab, D
 	LI	0
 	SD	0, L_PRINT_TREE_L42__elab
-;@136
+;@142
 
 VAR PRINT_NODE_L43__elab, D
 	LI	0

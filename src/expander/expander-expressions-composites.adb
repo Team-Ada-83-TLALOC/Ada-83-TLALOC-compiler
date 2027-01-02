@@ -458,7 +458,7 @@ is
 		CODE_DISCRETE_RANGE_BOUND( RNG, IS_LAST => FALSE );
 		PUT_LINE( tab & "SUB" );  PUT_LINE( tab & "INC" );  PUT_LINE( tab & "CLAMP0" );
 		PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
-		PUT_LINE( tab & "MUL" );
+		CODI.PRODUIT_DE_TAILLE;
 		CODI.CONTROLE_TAILLE;										--| lot Booch A22
 		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 	        end if;
@@ -779,7 +779,7 @@ is
 		PUT_LINE( tab & "INC" );
 		PUT_LINE( tab & "CLAMP0" );
 		PUT_LINE( tab & "LI"  & tab & IMAGE( SEL_COMP_BITS ) );
-		PUT_LINE( tab & "MUL" );
+		CODI.PRODUIT_DE_TAILLE;
 		CODI.CONTROLE_TAILLE;										--| lot Booch A22
 		PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 	        end;

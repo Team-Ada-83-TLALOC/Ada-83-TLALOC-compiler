@@ -58,6 +58,7 @@ is					---
   SOURCES			: array ( 1 .. DEPTH_MAX ) of NATURAL;						--| lot 7 : source en cours dans chaque fichier de la pile
   LECTURES		: array ( 1 .. DEPTH_MAX ) of NATURAL	:= ( others => 0 );				--| lot 7 bis : numero d'ordre de chacun
   NB_LECTURES		: NATURAL		:= 0;
+  BIBLIOTHEQUE_P32		: BOOLEAN		:= FALSE;							--| lot 8 : _STANDRD.FINC porte la marque PROFIL_P32
 
 		--  ligne courante
 
@@ -642,6 +643,9 @@ is					---
 
       if  POS <= LEN  and then  LINE( POS ) = '''  then							--| garde n 97 : seul "defini" compte
         SYMBOLS.DECLARE_SYM( LINE( WF .. WL ), SYMBOLS.GUARD );
+        if  EQL( WF, WL, "PROFIL_P32" )  then
+	BIBLIOTHEQUE_P32 := TRUE;
+        end if;
 
       else											--| affectation generale : IR, evaluee en P2
         IR.NEW_ELT( IR.ASSIGNMENT, STORE( LINE( WF .. WL ) ) );
@@ -901,6 +905,9 @@ is					---
 
     if  GTOP /= 0  then
       FAULT( "if sans end if a la fin des sources" );
+    end if;
+    if  BIBLIOTHEQUE_P32  /=  ( CELLULE = 4 )  then								--| lot 8 : le code d'un profil ne va pas a une cible de l'autre
+      FAULT( "la bibliotheque n'est pas du profil de la cible " & CPU_KIND'IMAGE( TARGET_CPU ) );
     end if;
 
   end	RUN_P0;

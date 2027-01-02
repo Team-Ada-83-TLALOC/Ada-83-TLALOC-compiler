@@ -53,12 +53,15 @@ is					-----------
 
   --				C I B L E S   E T   T R A I T S
 
-  type CPU_KIND		is ( X86_64, ARM64, RISCV64 );
+  type CPU_KIND		is ( X86_64, ARM64, RISCV64, ARMV6 );
 
   TARGET_CPU		: CPU_KIND	:= X86_64;						--| choisi par option de commande ("a la DCL", a venir)
 
   GENERATE_BINARY_MAP	: BOOLEAN		:= FALSE;							--| pendant du flag homonyme de l'expander : reproduit
 												--| les display/hexa_show (carto) sous option
+
+  CELLULE			: LONG_INTEGER	:= 8;							--| lot 8 : octets d'un mot de pile et d'une adresse,
+												--| 4 pour une cible du profil P32 (ARMV6)
 
   OPTIMISER		: BOOLEAN		:= FALSE;							--| lot 2 : EMITS.X86_64_TARGET.OPTIMISEUR. Sans l'option,
 												--| les octets sont ceux d'avant le lot
@@ -406,6 +409,7 @@ is					-----------
       when ARM64   => return "arm64.finc";
 
       when RISCV64 => return "riscv64.finc";
+      when ARMV6   => return "armv6.finc";
     end case;
   end	CODI_NAME;
 	---------
@@ -435,6 +439,7 @@ is					-----------
         else
 	return ".RISCV64FAS";
         end if;
+      when ARMV6   => return ".ARMV6LFAS";								--| lot 8 : Linux seulement
     end case;
 
   end	FAS_EXT;
@@ -448,6 +453,7 @@ is					-----------
       when X86_64  => return ".x86exe";
       when ARM64   => return ".arm64exe";
       when RISCV64 => return ".riscv64exe";
+      when ARMV6   => return ".armv6exe";
     end case;
 
   end	EXE_EXT;
@@ -469,10 +475,17 @@ begin
   if  CPU_NAME = "X86_64"  then TARGET_CPU := X86_64;
   elsif CPU_NAME = "ARM64"  then TARGET_CPU := ARM64;
   elsif CPU_NAME = "RISCV64"  then TARGET_CPU := RISCV64;
+  elsif CPU_NAME = "ARMV6"  then TARGET_CPU := ARMV6;
+  end if;
+  if  TARGET_CPU = ARMV6  then
+    CELLULE := 4;											--| lot 8 : profil P32
   end if;
 
   GENERATE_BINARY_MAP	:= MAP;
-  DEBOGUER		:= DEBUG;
+  DEBOGUER		:= DEBUG  and then  CELLULE = 8;
+  if  DEBUG  and then  not DEBOGUER  then									--| lot 8 : ELF et DWARF de 32 bits restent a ecrire
+    PUT_LINE( "CODE : NO SYMBOLS YET FOR " & CPU_NAME & ", ORDINARY CODE" );
+  end if;
   OPTIMISER		:= OPTIMIZE  and then  TARGET_CPU = X86_64;
   if  OPTIMIZE  and then  not OPTIMISER  then
     PUT_LINE( "CODE : NO OPTIMIZATION YET FOR " & CPU_NAME & ", ORDINARY CODE" );

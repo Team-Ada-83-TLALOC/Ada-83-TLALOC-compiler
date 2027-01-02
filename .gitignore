@@ -66,3 +66,4 @@ booch_components/run_opt/
 # -----------------------------------------------------------
 booch_components/run_ARM64/
 booch_components/run_RISCV64/
+booch_components/run_ARMV6/

@@ -548,7 +548,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	        PUT_LINE( tab & "SUB" );
 	        PUT_LINE( tab & "INC" );
 	        PUT_LINE( tab & "CLAMP0" );
-	        PUT_LINE( tab & "MUL" );
+	        CODI.PRODUIT_DE_TAILLE;
 	      end loop;
 	      PUT_LINE( tab & "DUP" );
 	      CODI.CONTROLE_TAILLE;										--| lot Booch A22
@@ -786,7 +786,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );
 	      PUT_LINE( tab & "DUP" );								-- SIZ = COUNT * COMP_SIZ
 	      PUT_LINE( tab & "LD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );
-	      PUT_LINE( tab & "MUL" );
+	      CODI.PRODUIT_DE_TAILLE;
 	      CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	      PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );
 	      PUT_LINE( tab & "LD  " & LVL & ", " & ANON & "_info._COMP_SIZ" );			-- donnees : COUNT * COMP_SIZ / 8
@@ -802,7 +802,7 @@ separate ( EXPANDER.EXPRESSIONS.AGREGATS )
 	    PUT_LINE( tab & "DUP" );
 	    if COMP_BITS /= 1 then
 	      PUT_LINE( tab & "LI" & tab & IMAGE( COMP_BITS ) );
-	      PUT_LINE( tab & "MUL" );
+	      CODI.PRODUIT_DE_TAILLE;
 	    end if;
 	    CODI.CONTROLE_TAILLE;										--| lot Booch A22
 	    PUT_LINE( tab & "SD  " & LVL & ", " & ANON & "_info.SIZ__" );

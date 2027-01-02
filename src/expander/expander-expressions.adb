@@ -225,6 +225,8 @@ is
     function  VALEUR_FIXE_STATIQUE	( EXP, FIXED_TYPE :TREE )		return TREE;
     procedure CODE_FIXED_MUL_DIV_CONVERSION ( CONVERSION : TREE );
     procedure EMIT_FIXED_RESCALE	( MULT, DIV : ENTIERS_EXACTS.ENTIER_EXACT );
+    procedure EMIT_RAPPORT		( MULT, DIV :ENTIERS_EXACTS.ENTIER_EXACT;  OPERATION :STRING );		--| lot 8
+    procedure EMIT_FLOTTANT		( V :ENTIERS_EXACTS.ENTIER_EXACT );					--| lot 8
     function  TERME_SMALL		( SMALL :TREE;  NUMERATEUR :BOOLEAN )	return ENTIERS_EXACTS.ENTIER_EXACT;
     procedure CODE_VALEUR_STATIQUE	( VALUE, CIBLE :TREE );						--| lot 73 : valeur statique dans le type CIBLE
     function  DANS_LE_TYPE_DE_BASE	( VALUE, CIBLE :TREE )		return BOOLEAN;		--| lot 2 bis : valeur entiere statique
@@ -567,8 +569,33 @@ is
 				--^^^^^^^^--
   procedure			  CODE_EXP		( EXP :TREE )
   is				------------
+
+		----------------
+    function	ENTIERE_STATIQUE				return BOOLEAN					--| lot 8 : - 2 ** 31, 2 ** 31 - 1 (LRM 4.9, 4.10)
+    is		----------------
+      VAL	: TREE;
+      T	: TREE;
+    begin
+      if  EXP.TY /= DN_FUNCTION_CALL  and then  EXP.TY /= DN_PARENTHESIZED  then
+        return  FALSE;
+      end if;
+      VAL := D( SM_VALUE, EXP );
+      T   := D( SM_EXP_TYPE, EXP );
+      if  VAL = TREE_VOID  or else  T = TREE_VOID
+        or else  not ( ( VAL.PT = HI  and then  VAL.NOTY = DN_NUM_VAL )  or else  ( VAL.PT = P  and then  VAL.TY = DN_NUM_VAL ) )
+      then
+        return  FALSE;
+      end if;
+      T := FULL_TYPE_VIEW( T );
+      return  T.TY = DN_INTEGER  or else  T.TY = DN_UNIVERSAL_INTEGER;
+    end	ENTIERE_STATIQUE;
+	----------------
+
   begin
-    if EXP.TY in CLASS_NAME  then
+    if  IDL.PROFIL_32  and then  ENTIERE_STATIQUE  then							--| lot 8 : en 32 bits, le calcul a l'execution deborderait
+      FIXES.CODE_VALEUR_STATIQUE( D( SM_VALUE, EXP ), D( SM_EXP_TYPE, EXP ) );				--| sur 2 ** 31, que l'expression depasse sans faute
+
+    elsif EXP.TY in CLASS_NAME  then
       CODE_NAME( EXP );
 
     elsif  EXP.TY in CLASS_EXP_EXP  then
@@ -1650,7 +1677,7 @@ is
         PUT_LINE( tab & "INC" );
         PUT_LINE( tab & "CLAMP0" );
         EMPILER_PAS( EN_BITS => TRUE );								-- En bits
-        PUT_LINE( tab & "MUL" );
+        CODI.PRODUIT_DE_TAILLE;
         CODI.CONTROLE_TAILLE;										--| lot Booch A22
         PUT_LINE( tab & "SD" & tab & IMAGE( CODI.CUR_LEVEL )  & ", SIZ__" );
 
@@ -2597,6 +2624,12 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
       end if;
       PUT_LINE( tab & "DUP" );
       PUT_LINE( tab & "SD" & tab & LVL & ", " & INFO & "._FST_1" );
+      if  IDL.PROFIL_32  and then  LEN = 0  then								--| lot 8 : S'FIRST - 1 sans la faute de la machine
+        PUT_LINE( tab & "DUP" );
+        PUT_LINE( tab & "LI" & tab & LONG_INTEGER'IMAGE( CODI.MOT_FIRST ) );
+        PUT_LINE( tab & "CEQ" );
+        PUT_LINE( tab & "BT" & tab & "STANDARD.ce_raise_" );
+      end if;
       PUT_LINE( tab & "LI" & tab & INTEGER'IMAGE( LEN - 1 ) );
       PUT_LINE( tab & "ADD" );
       PUT_LINE( tab & "SD" & tab & LVL & ", " & INFO & "._LST_1" );
@@ -2675,6 +2708,9 @@ elsif  DESIGNATOR_DEFN.TY in CLASS_PARAM_NAME  then
         if  NUM_LIT_TYPE.TY = DN_FIXED  then								-- Valeur FIXED limitation temporaire NUMER = 1
 
 	  CODE_STATIC_FIXED_VALUE( VALUE, NUM_LIT_TYPE );							--| lot 42 : calcul exact, formule unique
+
+        elsif  IDL.PROFIL_32  then									--| lot 8 : arrondi au simple en une fois, hors de FLOAT
+	FIXES.CODE_VALEUR_STATIQUE( VALUE, TREE_VOID );							--| CONSTRAINT_ERROR
 
         else											-- Valeur flottante
 	declare

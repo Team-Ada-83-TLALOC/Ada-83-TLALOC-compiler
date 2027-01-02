@@ -926,6 +926,7 @@ is				--------
       when X86_64  => SP := 7;	RETOUR := 16;
       when ARM64   => SP := 31;	RETOUR := 30;
       when RISCV64 => SP := 2;	RETOUR := 1;
+      when ARMV6   => SP := 13;	RETOUR := 14;								--| lot 8 : pour memoire, /DEBUG y est refuse
     end case;
 
     OUVRIR( FRAME, 8 );

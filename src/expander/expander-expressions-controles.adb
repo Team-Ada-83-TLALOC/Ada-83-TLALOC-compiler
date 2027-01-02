@@ -102,10 +102,10 @@ is
       B	: ENTIER_EXACT	:= LIRE( PRINT_NUM( BAS ) );
       H	: ENTIER_EXACT	:= LIRE( PRINT_NUM( HAUT ) );
     begin
-      if  EGAL( B, EXACT( LONG_INTEGER'FIRST ) )  and then  EGAL( H, EXACT( LONG_INTEGER'LAST ) )  then
-        return;										--| 64 bits : faute 129 de la machine
+      if  EGAL( B, EXACT( CODI.MOT_FIRST ) )  and then  EGAL( H, EXACT( CODI.MOT_LAST ) )  then
+        return;										--| le mot entier : faute 129 de la machine
       end if;
-      if  not TIENT_64( B )  or else  not TIENT_64( H )  then
+      if  not TIENT_MOT( B )  or else  not TIENT_MOT( H )  then
         return;
       end if;
       PUT_LINE( tab & "DUP" );

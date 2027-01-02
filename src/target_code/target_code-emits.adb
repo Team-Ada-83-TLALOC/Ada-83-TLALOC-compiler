@@ -145,6 +145,19 @@ is					-----
 	---
 
 
+			-------
+  procedure		MOT_ADR		( V :SYMBOLS.VALUE_TYPE )						--| lot 8 : une adresse, CELLULE octets
+  is			-------
+  begin
+    if  CELLULE = 4  then
+      D32( INTEGER( V ) );
+    else
+      Q64( V );
+    end if;
+  end	MOT_ADR;
+	-------
+
+
   --| extraction par arithmetique EXACTE (multiplications par 2) - la						--| 52 bits de mantisse, 11 d'exposant,
   --| mantisse de LONG_FLOAT (double hote) tient dans 52 bits, le residu					--| 1 de signe
   --| final est nul. Denormaux, infinis, NaN : hors corpus, refus bruyant.
@@ -436,6 +449,44 @@ is					-----
   package body RISCV64_TARGET is separate;
 
 
+				------------
+  package				ARMV6_TARGET									--| lot 8 : ARM 32 bits, profil P32
+  is				------------
+
+    TRAITS	:constant TARGET_TRAITS
+		:= ( E_MACHINE		=> 40,							--| EM_ARM
+		     ORIG			=> 16#400000#,
+		     ENTRY_POINT		=> 16#400078#,
+		     PAD_BYTE		=> 0,
+		     CALL_FRAME		=> 4,							--| un mot par appel
+		     MEMSZ_RESERVE		=> 0,
+		     PROLOGUE_SIZE		=> 228,
+		     BRA_SIZE		=> 4,
+		     RELAIS_SIZE		=> 28 );
+
+    function  SIZE_OF		( E :IR.ELT_ID )		return SYMBOLS.VALUE_TYPE;
+    procedure ENCODE		( E :IR.ELT_ID );
+    procedure PROLOGUE;
+    procedure RELAIS		( CHAINE, CIBLE :SYMBOLS.VALUE_TYPE );
+
+	------------
+  end	ARMV6_TARGET;
+	------------
+  package body ARMV6_TARGET is separate;
+
+
+
+		-------------
+  function	TAILLE_PATRON				return SYMBOLS.VALUE_TYPE					--| lot 8 : END_BLOC_DEF, bourrage a part
+  is		-------------
+  begin
+    if  CELLULE = 4  then
+      return  36;											--| 4 mots ; SIZ, FST, LST ; doublet
+    end if;
+    return  48;											--| les memes, un mot de bourrage, doublet de 16
+  end	TAILLE_PATRON;
+	-------------
+
 
   --|  Quatre points de dispatch, et quatre seulement : TRAITS, PROLOGUE,
   --|  SIZE_OF, ENCODE. Les mnemoniques de DONNEES (db, END_BLOC_DEF, STR/CST
@@ -451,6 +502,7 @@ is					-----
       when X86_64  => return X86_64_TARGET.TRAITS;
       when ARM64   => return ARM64_TARGET.TRAITS;
       when RISCV64 => return RISCV64_TARGET.TRAITS;
+      when ARMV6   => return ARMV6_TARGET.TRAITS;
     end case;
   end	TRAITS;
 	------
@@ -463,6 +515,7 @@ is					-----
       when X86_64  => X86_64_TARGET.PROLOGUE;
       when ARM64   => ARM64_TARGET.PROLOGUE;
       when RISCV64 => RISCV64_TARGET.PROLOGUE;
+      when ARMV6   => ARMV6_TARGET.PROLOGUE;
     end case;
   end	PROLOGUE;
 	--------
@@ -475,6 +528,7 @@ is					-----
       when X86_64  => X86_64_TARGET.RELAIS( CHAINE, CIBLE );
       when ARM64   => ARM64_TARGET.RELAIS( CHAINE, CIBLE );
       when RISCV64 => RISCV64_TARGET.RELAIS( CHAINE, CIBLE );
+      when ARMV6   => ARMV6_TARGET.RELAIS( CHAINE, CIBLE );
     end case;
   end	RELAIS;
 	------
@@ -496,13 +550,14 @@ is					-----
     elsif  M = "PRMS"  or else  M = "PRM"  or else  M = "endPRMS"  or else  M = "endPRO"
       then  return  0;											--| pure declaration : zero octet
     elsif  M = "END_BLOC_DEF"  then									--| info dd x4 + align_q + dd x4 + dq x2 :
-      return  48 + ( 8 - ( ( CURADDR + 16 ) mod 8 ) ) mod 8;							--| l'adresse du point d'appel donne le bourrage
+      return  TAILLE_PATRON + ( 8 - ( ( CURADDR + 16 ) mod 8 ) ) mod 8;							--| l'adresse du point d'appel donne le bourrage
     end if;
 
     case  TARGET_CPU  is
       when X86_64  => return X86_64_TARGET.SIZE_OF( E );
       when ARM64   => return ARM64_TARGET.SIZE_OF( E );
       when RISCV64 => return RISCV64_TARGET.SIZE_OF( E );
+      when ARMV6   => return ARMV6_TARGET.SIZE_OF( E );
     end case;
 
   end	SIZE_OF;
@@ -545,9 +600,11 @@ is					-----
         D32( INTEGER( OPV( E, 1, 0 ) ) );								--| SIZ (en bits pour un enumere)
         D32( INTEGER( OPV( E, 2, 0 ) ) );								--| FST
         D32( INTEGER( OPV( E, 3, 0 ) ) );								--| LST
-        D32( 0 );
-        Q64( D0 );											--| data_ptr
-        Q64( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "IMAGES.info" ) ) );						--| info_ptr
+        if  CELLULE = 8  then
+	D32( 0 );
+        end if;
+        MOT_ADR( D0 );										--| data_ptr
+        MOT_ADR( SYMBOLS.VALUE_OF( SYMBOLS.RESOLVE( "IMAGES.info" ) ) );					--| info_ptr
       end;
 
     else
@@ -555,6 +612,7 @@ is					-----
         when X86_64  => X86_64_TARGET.ENCODE( E );
         when ARM64   => ARM64_TARGET.ENCODE( E );
         when RISCV64 => RISCV64_TARGET.ENCODE( E );
+        when ARMV6   => ARMV6_TARGET.ENCODE( E );
       end case;
     end if;
 
@@ -670,9 +728,9 @@ is					-----
 	    if PLACING
 	    then
 	      SYMBOLS.SET_VALUE( SYMBOLS.RESOLVE( NAME & ".data_ptr" ), P );
-	      SYMBOLS.SET_VALUE( SYMBOLS.RESOLVE( NAME & ".info_ptr" ), P + 8 );
-	      SYMBOLS.SET_VALUE( SYMBOLS.RESOLVE( NAME & ".info" ),     P + 16 );
-	      SYMBOLS.SET_VALUE( SYMBOLS.RESOLVE( NAME & ".data" ),     P + 32 );
+	      SYMBOLS.SET_VALUE( SYMBOLS.RESOLVE( NAME & ".info_ptr" ), P + CELLULE );
+	      SYMBOLS.SET_VALUE( SYMBOLS.RESOLVE( NAME & ".info" ),     P + 2 * CELLULE );
+	      SYMBOLS.SET_VALUE( SYMBOLS.RESOLVE( NAME & ".data" ),     P + 2 * CELLULE + 16 );
 	    else
 	      while ORG + SYMBOLS.VALUE_TYPE( TOP ) < P
 	      loop
@@ -683,15 +741,15 @@ is					-----
 	      then
 		FAULT( "placement STR incoherent P2B/P3 : " & NAME );
 	      end if;
-	      Q64( P + 32 );									--| dq data
-	      Q64( P + 16 );									--| dq info
+	      MOT_ADR( P + 2 * CELLULE + 16 );							--| dq data
+	      MOT_ADR( P + 2 * CELLULE );								--| dq info
 	      D32( INTEGER( 8 * LEN ) );								--| SIZ  (bits)
 	      D32( 8 );										--| COMP_SIZ
 	      D32( 1 );										--| FST_1
 	      D32( INTEGER( LEN ) );									--| LST_1
 	      EMIT_STR_CONTENT( E );
 	    end if;
-	    CUR := P + 32 + LEN;
+	    CUR := P + 2 * CELLULE + 16 + LEN;
 	  end;
 
 	elsif M = "CST"
@@ -771,10 +829,51 @@ is					-----
   --			en-tete ELF64 + Phdr (codi queue) et amorcage (codi tete)
   -------------------------------------------------------------------------------------------------------------------
 
+			-----------------
+  procedure		EMIT_ELF32_HEADER								--| lot 8 ; complete par des zeros jusqu'a ENTRY_PT
+  is			-----------------
+  begin
+    B( 16#7F# ); B( CHARACTER'POS( 'E' ) ); B( CHARACTER'POS( 'L' ) ); B( CHARACTER'POS( 'F' ) );
+    B( 1 ); B( 1 ); B( 1 ); B( 0 );									--| CLASS32, 2LSB, EV_CURRENT, SYSTEM_V
+    for I in 1 .. 8
+    loop
+      B( 0 );
+    end loop;
+    W16( 2 );											--| ET_EXEC
+    W16( TR.E_MACHINE );
+    D32( 1 );											--| e_version
+    D32( ENTRY_PT );										--| e_entry
+    D32( 52 );											--| e_phoff
+    D32( 0 );											--| e_shoff
+    D32( 16#05000400# );										--| e_flags : EABI 5, flottant materiel
+    W16( 52 );											--| e_ehsize
+    W16( 32 );											--| e_phentsize
+    W16( 1 );											--| e_phnum
+    W16( 0 ); W16( 0 ); W16( 0 );									--| e_shentsize, e_shnum, e_shstrndx
+    --  Phdr
+    D32( 1 );											--| PT_LOAD
+    D32( 16#78# );											--| p_offset
+    D32( ENTRY_PT );										--| p_vaddr
+    D32( 0 );											--| p_paddr
+    D32( INTEGER( ASM ) );										--| p_filesz
+    D32( INTEGER( ASM ) );										--| p_memsz
+    D32( 7 );											--| RWX
+    D32( 4096 );											--| p_align
+    while  TOP < 16#78#  loop
+      B( 0 );
+    end loop;
+
+  end	EMIT_ELF32_HEADER;
+	-----------------
+
 			---------------
   procedure		EMIT_ELF_HEADER
   is			---------------
   begin
+    if  CELLULE = 4  then
+      EMIT_ELF32_HEADER;
+      return;
+    end if;
     B( 16#7F# ); B( CHARACTER'POS( 'E' ) ); B( CHARACTER'POS( 'L' ) ); B( CHARACTER'POS( 'F' ) );
     B( 2 ); B( 1 ); B( 1 ); B( 0 );									--| CLASS64, 2LSB, EV_CURRENT, SYSTEM_V
     for I in 1 .. 8
@@ -856,9 +955,9 @@ is					-----
 	    SYMBOLS.ENTER_SCOPE( "IMAGES" );								--| qu'avant, 16 mod 8 = 0 -> SIZE_OF intact
 	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "data_end", SYMBOLS.CODE_LABEL ), CUR );
 	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "info", SYMBOLS.CODE_LABEL ), CUR + PS );
-	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "data_ptr", SYMBOLS.CODE_LABEL ), CUR + PS + 32 );
-	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "info_ptr", SYMBOLS.CODE_LABEL ), CUR + PS + 40 );
-	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "skip", SYMBOLS.CODE_LABEL ), CUR + PS + 48 );
+	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "data_ptr", SYMBOLS.CODE_LABEL ), CUR + PS + TAILLE_PATRON - 2 * CELLULE );
+	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "info_ptr", SYMBOLS.CODE_LABEL ), CUR + PS + TAILLE_PATRON - CELLULE );
+	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "skip", SYMBOLS.CODE_LABEL ), CUR + PS + TAILLE_PATRON );
 	    SYMBOLS.USE_SCOPE( IR.SCOPE_OF( E ) );
 	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "SIZ", SYMBOLS.CODE_LABEL ), CUR + PS + 16 );
 	    SYMBOLS.SET_VALUE( SYMBOLS.DECLARE_SYM( "FST", SYMBOLS.CODE_LABEL ), CUR + PS + 20 );
